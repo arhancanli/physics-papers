@@ -26,6 +26,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Long-range order of phonon-bound electron pairs in a lattice model of Jahn-Teller molecules | `phonon-pair-order/` | complete |
 | A spectral gap above all zero-energy states of lattice bosons with Kapit-Mueller hopping: three-body repulsion, and two-body repulsion conditional on planar gaps | `lattice-boson-gap/` | complete |
 | Phase order at arbitrary offset charges and Coulomb blockade in Josephson junction arrays | `josephson-arrays/` | complete |
+| Two-sided bounds for the residual entropy of hexagonal and cubic ice: a computer-assisted proof | `ice-residual-entropy/` | complete |
 
 More papers are added when their last checks are done.
 

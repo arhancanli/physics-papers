@@ -1,0 +1,702 @@
+\documentclass[11pt]{amsart}
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,xcolor,tikz,microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Ih}{\mathrm{Ih}}
+\newcommand{\Ic}{\mathrm{Ic}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\eps}{\varepsilon}
+\emergencystretch=1.5em
+
+\title[Residual entropy of ice Ih and ice Ic]{Two-sided bounds for the residual entropy\\ of hexagonal and cubic ice:\\ a computer-assisted proof}
+\author{\PaperAuthor}
+\date{23 December 2026}
+
+\begin{document}
+\begin{abstract}
+In the ice model every oxygen of the crystal has two hydrogens near and two far. The number of such arrangements grows like $W^n$ with the number $n$ of molecules; Pauling's estimate of 1935 is $W\approx\frac32$. We prove $1.5070250\le W\le1.5109874$ for hexagonal ice (Ih) and $1.5069533\le W\le1.5107897$ for cubic ice (Ic). For the lower bounds the model is written as a ferromagnetic spin system, so that Griffiths' inequalities apply. The upper bounds use cylinders and a known inequality for two-fold covers. Each of these four bounds was proved by two separate programs, at least one of them in exact integers. A larger computation with one exact program lowers the upper bounds to $1.5106977$ and $1.5104573$. The value $1.50685$ that is quoted from Nagle's work of 1966 is too low for both lattices. Whether $W$ differs between the two lattices remains open. No human specialist has reviewed this work.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+Giauque and Stout~\cite{GS} measured the heat capacity of ice down to $15$\,K and found that the entropy of ice does not go to zero with the temperature: about $3.4$\,J\,K$^{-1}$mol$^{-1}$ are missing. Pauling's explanation~\cite{Pauling} appeared in 1935. In ice every oxygen atom has four oxygen neighbours, with one hydrogen on each of the four bonds. By the rules of Bernal and Fowler~\cite{BF} a hydrogen sits near one of the two ends of its bond, and every oxygen has two hydrogens near and two far. Many arrangements satisfy these rules, and in a real crystal they are frozen in. If a crystal with $n$ molecules has about $W^n$ of them, the residual entropy per mole is $R\ln W$.
+
+Pauling estimated $W$ as follows. The $2n$ bonds have $2^{2n}$ arrangements, and at each oxygen $6$ of the $16$ local arrangements are allowed. If the oxygens were independent, one would get $W=2^2\cdot\frac6{16}=\frac32$, hence $R\ln\frac32=3.37$\,J\,K$^{-1}$mol$^{-1}$, in good agreement with the measurement. The oxygens are not independent, because the bonds form closed rings, and the exact value of $W$ is not known for any three-dimensional ice. For the square lattice Lieb~\cite{LiebPRL,LiebPR} found $W=(4/3)^{3/2}$.
+
+We treat the two oxygen networks of ice at low pressure: the network of ordinary, hexagonal ice Ih, and the network of cubic ice Ic, in which the oxygens form a diamond lattice. The second model is the same as the problem of Anderson~\cite{Anderson} for the pyrochlore lattice, known from the ``spin ice'' materials~\cite{Ramirez}.
+
+\subsection{The result}
+Draw on every bond an arrow that points from the far oxygen to the near one. An \emph{ice configuration} is a choice of arrows such that at every oxygen two arrows point in and two point out. Let $Z(\Lambda)$ be the number of ice configurations of a finite periodic crystal $\Lambda$ with $\abs\Lambda$ oxygens, and let $W=\lim Z(\Lambda)^{1/\abs\Lambda}$ as all periods of $\Lambda$ go to infinity. The limit exists (Proposition~\ref{prop:limit}). We write $W(\Ih)$ and $W(\Ic)$ for the two networks; precise definitions are in Section~\ref{sec:model}.
+
+\begin{theorem}\label{thm:main}
+\begin{align*}
+ 1.5070250&\ \le\ W(\Ih)\ \le\ 1.5109874, \\
+ 1.5069533&\ \le\ W(\Ic)\ \le\ 1.5107897 .
+\end{align*}
+\end{theorem}
+
+A larger computation gives slightly smaller upper bounds.
+
+\begin{proposition}\label{prop:n31}
+$W(\Ih)\le1.5106977$ and $W(\Ic)\le1.5104573$.
+\end{proposition}
+
+We keep the proposition apart from the theorem because its certificates were computed only once, by one exact program; a second program confirms them in single precision, which is not a proof.
+
+In units of J\,K$^{-1}$mol$^{-1}$ Theorem~\ref{thm:main} says that the residual entropy $R\ln W$ of the model lies between $3.4100$ and $3.4320$ for Ih and between $3.4096$ and $3.4309$ for Ic. The proof is computer-assisted. Everything that leads from the finite computations to the theorem is proved in Sections~\ref{sec:model}--\ref{sec:upper}. The computations are described in Section~\ref{sec:cert}. Each bound of Theorem~\ref{thm:main} was proved by two programs with separate code. For the upper bounds both work with integers only. For the lower bounds one works with integers only and the other in double precision with a proved bound for the rounding errors. In Section~\ref{sec:four} we show that a natural strengthening of the inequality behind the upper bounds is false.
+
+\subsection{Earlier work}\label{sec:earlier}
+\emph{Bounds.} That Pauling's value is a lower bound, $W\ge\frac32$, was proved by Onsager and Dupuis~\cite{OD}; it holds for every $4$-regular graph, see Lieb and Wu~\cite{LiebWu} and Schrijver~\cite{Schrijver}. Onsager and Dupuis are also credited with the inequality
+\begin{equation}\label{eq:OD}
+ W(\Ih)\ \ge\ W(\Ic),
+\end{equation}
+of which Chen and Ran~\cite{ChenRan} give a proof that covers all stackings of the layers. Table~\ref{tab:earlier} lists the best earlier bounds that we know. Those that improve $\frac32$ are all from 2026, and none of them has been refereed as far as we know. Because of~\eqref{eq:OD}, a lower bound for Ic is one for Ih, and an upper bound for Ih is one for Ic. So the best earlier lower bound for Ih is in effect $1.506717705$. Among the bounds that we could read by 23~December 2026, those of Theorem~\ref{thm:main} are the sharpest. One reservation is needed. The preprint of Matsumoto~\cite{Matsumoto} has a third version, of 17~December 2026, which we could not open. The numbers in the table come from the manuscript with the same title in the author's public repository, last changed on 16~December 2026.
+
+\begin{table}[htb]
+\caption{Proved bounds for $W$. ``Preprint'' and ``web post'' mean that no journal has reviewed the source; we have not checked these results ourselves.}\label{tab:earlier}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+source & \multicolumn{2}{c}{Ih} & \multicolumn{2}{c}{Ic}\\
+ & lower & upper & lower & upper\\
+\midrule
+Onsager--Dupuis~\cite{OD}, Lieb--Wu~\cite{LiebWu}, Schrijver~\cite{Schrijver} & $1.5$ & & $1.5$ &\\
+Chen--Ran~\cite{ChenRan}, preprint & $1.503360$ & $1.540196$ & $1.503360$ & $1.527699$\\
+Matsumoto~\cite{Matsumoto}, manuscript\textsuperscript{a} & $1.5045724$ & $1.5225694$ & $1.5045434$ & $1.5225694$\\
+web post~\cite{Post915}, unreviewed & $1.5061315$ & & $1.5061315$ &\\
+web post~\cite{Post}, unreviewed & & & $1.5067177$ & $1.51171$\\
+this paper, Theorem~\ref{thm:main} & $1.5070250$ & $1.5109874$ & $1.5069533$ & $1.5107897$\\
+this paper, Proposition~\ref{prop:n31}\textsuperscript{b} & & $1.5106977$ & & $1.5104573$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{0.93\textwidth}{\footnotesize\raggedright\textsuperscript{a}From the manuscript in the author's public repository; version~3 on the preprint server was not read. According to the source the upper bound, from a reduction to one layer, is certified in interval arithmetic, and the lower bounds, from tubes with open sides, in floating point with bounds for the rounding errors.\\
+\textsuperscript{b}One exact program.}
+\end{table}
+
+A preprint of Srimani, Verstraete and Yang~\cite{SVY} contains a general lower bound for the number of Eulerian orientations of a regular graph in terms of its cycles; the web posts quote the value $1.5053744$ for Ic from it.
+
+\emph{Credit for the method of the upper bound.} The upper bound for Ic in the web post~\cite{Post} comes from an infinite cylinder of the lattice together with the two-cover inequality of Csikv\'ari and Imolay~\cite{CI}, which Bencs, Borb\'enyi and Csikv\'ari~\cite{BBC} used for limits of graph sequences. The post works with $21$ and then with $25$ cut bonds and also uses that the flux of the arrows through the cut is conserved. Our Section~\ref{sec:upper} uses the same method. What we add there are the lattice Ih and larger cylinders. The value $1.51171$ of the post is that of Table~\ref{tab:upper} for Ic and $N=25$. We do not know an earlier use of the lower-bound method of Section~\ref{sec:lower} for ice.
+
+\emph{Estimates.} Nagle~\cite{Nagle} developed a series method of DiMarzio and Stillinger~\cite{DS}, a series in the closed loops of the lattice; the loop form of Section~\ref{sec:model} is credited to him. The abstract of~\cite{Nagle} gives the entropy $0.8145\pm0.0002$\,cal\,K$^{-1}$mol$^{-1}$ for both lattices. With today's value of $R$ this is $W=1.50663\pm0.00015$. The value quoted later is $W=1.50685\pm0.00015$, or $0.8148\pm0.0002$\,cal\,K$^{-1}$mol$^{-1}$; Berg, Muguruma and Okamoto~\cite{Berg}, from whom we take it, explain the difference between the two entropies by better values of the physical constants. The error bar is an estimate of the terms that were left out, not a proof; see~\cite{Berg}. Later numerical values are $1.50738(16)$ by Berg, Muguruma and Okamoto~\cite{Berg} and $1.50746$ by Kolafa~\cite{Kolafa} (Monte Carlo), and $1.507456$ by Vanderstraeten, Vanhecke and Verstraete~\cite{VVV} (tensor networks). They all lie inside the intervals of Theorem~\ref{thm:main}. Herrero and Ram\'irez~\cite{HR} treated many forms of ice by thermodynamic integration.
+
+Theorem~\ref{thm:main} allows a statement about Nagle's estimate. Both central values, $1.50663$ and $1.50685$, are too low for both lattices. The range from the abstract ends at $1.50678$ and is excluded for both. The range quoted later ends at $1.50700$; it is excluded for Ih, since $W\ge1.5070082$ (this weaker bound needs only $19$ columns in Section~\ref{sec:lower}), but not for Ic. The simulations have pointed to this since 2007.
+
+\subsection{What is not shown}\label{sec:limits}
+\begin{itemize}[leftmargin=2em]
+\item The exact value of $W$ is not found. The intervals of Theorem~\ref{thm:main} are shorter than $0.0040$ and $0.0039$.
+\item The two intervals overlap. We do not show that $W(\Ih)>W(\Ic)$, nor that the values are equal. The manuscript of Matsumoto~\cite{Matsumoto} reports evidence from Monte Carlo runs and series for a positive difference of about $2\cdot10^{-6}$ to $4\cdot10^{-6}$, and calls it evidence, not a proof; Xu, Lin and Zhang~\cite{XLZ} find no difference with tensor networks. We know of no proof in either direction.
+\item The theorem is about the ice model: a perfect lattice, all ice configurations with the same weight. In a real crystal the configurations have slightly different energies, and there are ionic and orientational defects. At low temperature an ordered phase can form, as in ice doped with KOH~\cite{Tajima}. Nothing is shown about these effects or about the measured entropy.
+\item $W$ is defined with periodic boundaries, and free boundaries give the same value. With arbitrary fixed arrows on the boundary this is false (Remark~\ref{rem:fixed}).
+\item No human specialist has reviewed this work.
+\end{itemize}
+
+\section{The idea}\label{sec:idea}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.78,
+ A/.style={circle,fill=black,inner sep=1.5pt},B/.style={circle,draw=black,fill=white,inner sep=1.4pt}]
+ \begin{scope}
+  \clip (-2.75,-1.25) rectangle (2.75,4.1);
+  \foreach \j in {-3,...,4}{\foreach \k in {-3,...,4}{
+    \draw[gray!65] ({0.866*(\j-\k)},{1.5*(\j+\k)+1}) -- ++(-0.866,0.5);
+    \draw[gray!65] ({0.866*(\j-\k)},{1.5*(\j+\k)+1}) -- ++(0.866,0.5);
+    \draw[blue!60!black,line width=1.6pt] ({0.866*(\j-\k)},{1.5*(\j+\k)}) -- ++(0,1);}}
+  \draw[red!75!black,line width=2.4pt] (0,0) -- (0,1);
+  \foreach \j in {-3,...,4}{\foreach \k in {-3,...,4}{
+    \node[B] at ({0.866*(\j-\k)},{1.5*(\j+\k)}) {}; \node[A] at ({0.866*(\j-\k)},{1.5*(\j+\k)+1}) {};}}
+ \end{scope}
+ \node[font=\small] at (0,-1.75) {(a) one layer, from above};
+ \begin{scope}[shift={(5.2,0)}]
+  \foreach \l/\y in {0/0,2/2.7}{
+   \draw[blue!60!black,line width=1.6pt] (0,\y) -- (1,\y+0.35);
+   \draw[blue!60!black,line width=1.6pt] (1,\y+1.35) -- (0,\y+1.7);
+   \draw[thick] (1,\y+0.35) -- (1,\y+1.35);}
+  \draw[thick] (0,1.7) -- (0,2.7); \draw[thick] (0,-0.7) -- (0,0); \draw[thick] (0,4.4)--(0,4.9);
+  \foreach \y in {0,2.7}{\node[B] at (0,\y){};\node[A] at (1,\y+0.35){};\node[A] at (1,\y+1.35){};\node[B] at (0,\y+1.7){};}
+  \node[font=\scriptsize,left] at (-0.1,0) {$B_1$}; \node[font=\scriptsize,right] at (1.1,0.35) {$A_1$};
+  \node[font=\scriptsize,right] at (1.1,1.35) {$A_2$}; \node[font=\scriptsize,left] at (-0.1,1.7) {$B_2$};
+  \node[font=\scriptsize,left] at (-0.1,2.7) {$B_1$};
+  \node[font=\small] at (0.5,-1.75) {(b) a column of Ih};
+ \end{scope}
+ \begin{scope}[shift={(9.6,0)}]
+  \foreach \i in {0,1,2,3}{
+   \draw[blue!60!black,line width=1.6pt] (\i*0.75,\i*1.2) -- (\i*0.75+0.75,\i*1.2+0.35);
+   \draw[thick] (\i*0.75+0.75,\i*1.2+0.35) -- (\i*0.75+0.75,\i*1.2+1.2);}
+  \draw[thick] (0,-0.7) -- (0,0);
+  \foreach \i in {0,1,2,3}{\node[B] at (\i*0.75,\i*1.2){};\node[A] at (\i*0.75+0.75,\i*1.2+0.35){};}
+  \node[font=\scriptsize,left] at (-0.1,0) {$B$}; \node[font=\scriptsize,right] at (0.85,0.35) {$A$};
+  \node[font=\scriptsize,left] at (0.65,1.2) {$B$}; \node[font=\scriptsize,right] at (1.6,1.55) {$A$};
+  \node[font=\small] at (1.4,-1.75) {(c) a column of Ic};
+ \end{scope}
+\end{tikzpicture}
+\caption{The two networks. (a)~Both are stacks of the same layer, a honeycomb net of oxygens $A$ (filled) and $B$ (open). The thick bonds join the two oxygens of a layer that belong to the same column; one column is marked in red. (b),~(c)~Side views of one column. In Ih every second layer is the mirror image of the one below; in Ic all layers are the same, but shifted.}\label{fig:net}
+\end{figure}
+
+\emph{Ice as a ferromagnet.} Nagle's identity writes the number of ice configurations as $Z=2^{\#\text{bonds}}(3/8)^{\#\text{oxygens}}f$, where $f=\sum_H3^{-n_2(H)}$ runs over the sets $H$ of bonds that meet every oxygen in $0$, $2$ or $4$ bonds, and $n_2$ counts the oxygens with two. Pauling's estimate is the term $H=\emptyset$. All terms are positive. We read the same sum as a system of spins $\pm1$ on the bonds with ferromagnetic couplings: the four spins at an oxygen have product $+1$, and equal spins are preferred. For such systems Griffiths' inequalities say that adding a further interaction can only increase the correlations.
+
+\emph{Lower bound.} Build the crystal column by column (Figure~\ref{fig:net}). The factor by which a new column increases $f$ is an expectation, in the system of the columns already present, of a polynomial in the spins with non-negative coefficients. By Griffiths' inequality this factor becomes smaller if some of the earlier columns are deleted. Keep only the $20$ earlier columns next to the new one. The factor is then the ratio of two growth rates for $21$ and for $20$ columns, two numbers that a computer can bound.
+
+\emph{Upper bound.} Roll the crystal up to an infinite cylinder. The crystal is a limit of two-fold covers of two-fold covers of the cylinder. A two-fold cover of a graph $G$ has at most $Z(G)^2$ ice configurations. So the growth rate of the cylinder is an upper bound for $W$. With a suitable order of the oxygens, only $29$ bonds are cut at any time, and since the number of arrows that point up is conserved, a vector with $\binom{29}{14}=77\,558\,760$ entries is enough ($31$ bonds and $300\,540\,195$ entries for Proposition~\ref{prop:n31}).
+
+\emph{Size of the errors.} The correlations of the ice model are believed to decay like the field of a dipole, with the third power of the distance~\cite{Isakov}. So one expects both errors to decay slowly, for a cylinder that cuts $N$ bonds like $N^{-3/2}$. This is why a bracket of width $0.004$ already needs vectors of this size, and why the simulations are more accurate, although they are not proofs.
+
+\section{The model, loops and spins}\label{sec:model}
+
+\subsection{The networks}
+Let $t_1,t_2,t_3$ be a basis of the group $\Z^3$ of lattice translations. The network of \emph{Ic} has two oxygens $A(t)$, $B(t)$ for each $t\in\Z^3$ and the bonds
+\begin{equation}\label{eq:Ic}
+ A(t)\sim B(t),\ B(t+t_1),\ B(t+t_2),\ B(t+t_3).
+\end{equation}
+The network of \emph{Ih} has four oxygens $A_1(t),B_1(t),A_2(t),B_2(t)$ for each $t$ and the bonds
+\begin{equation}\label{eq:Ih}
+ A_i(t)\sim B_i(t),\ B_i(t+t_1),\ B_i(t+t_2)\quad(i=1,2),\qquad A_1(t)\sim A_2(t),\qquad B_2(t)\sim B_1(t+t_3).
+\end{equation}
+A program derives both lists from the crystal coordinates (Section~\ref{sec:tests}). All we use about the networks is~\eqref{eq:Ic} and~\eqref{eq:Ih}. In both cases the oxygens form \emph{layers} and \emph{columns}: for $c\in\Z^2$ and $l\in\Z$ there are two oxygens $A(c,l)$, $B(c,l)$ in column~$c$ and layer~$l$, joined to each other, and inside the layer $A(c,l)\sim B(c+e_1,l),B(c+e_2,l)$. The fourth bond goes to the next layer and stays in the column: $A(c,l)\sim B(c,l+1)$ for Ic, and $A(c,l)\sim A(c,l+1)$ for even $l$, $B(c,l)\sim B(c,l+1)$ for odd $l$ in the case of Ih (Figure~\ref{fig:net}).
+
+We work with finite $4$-regular multigraphs $G$ that may have loops, multiple bonds and \emph{loose bonds}. A loose bond has one end at a vertex and one free end; its arrow is arbitrary. Every vertex has four bond ends. A finite piece of a network becomes such a graph if every bond that leaves the piece is kept as a loose bond at each of its ends inside. $Z(G)$ is the number of choices of arrows on all bonds such that at each vertex two arrows point in and two out. We write $V$ and $E$ for the numbers of vertices and of bonds, loose bonds included.
+
+\subsection{The loop form}
+
+\begin{lemma}[Nagle~\cite{Nagle}]\label{lem:loop}
+$Z(G)=2^E(3/8)^V f(G)$ with
+\begin{equation}\label{eq:f}
+ f(G)=\sum_H 3^{-n_2(H)} ,
+\end{equation}
+where $H$ runs over the sets of bonds with two ends such that every vertex has degree $0$, $2$ or $4$ in $H$, and $n_2(H)$ is the number of vertices of degree $2$.
+\end{lemma}
+
+\begin{proof}
+Give the four bond ends at a vertex the signs $s_i=+1$ (arrow out) and $-1$ (arrow in). Then
+\begin{equation}\label{eq:rule}
+ 1[s_1+s_2+s_3+s_4=0]=\tfrac38\Bigl(1-\tfrac13\sum_{i<j}s_is_j+s_1s_2s_3s_4\Bigr);
+\end{equation}
+if all signs are equal the bracket is $1-2+1=0$, if one differs it is $1-0-1=0$, and for two and two it is $1+\frac23+1=\frac83$. Multiply over all vertices, expand, and average over the arrows. A term survives if every bond is chosen at both of its ends or at none, and no loose bond is chosen. The two ends of a bond have opposite signs, so a term $H$ has the sign $(-1)^{\abs H}(-1)^{n_2}$. If $n_4$ is the number of vertices of degree $4$ in $H$, then $2n_2+4n_4=2\abs H$, so this sign is $+1$.
+\end{proof}
+
+In a periodic crystal $E=2V$, so $Z^{1/V}=\frac32 f^{1/V}$. Next we write $f$ with other signs. Let $\sigma_e=\pm1$ be independent fair signs, one for each bond $e$, loose or not, and let $\E$ be their average. For a vertex $v$ whose four ends belong to the bonds $e_1,\dots,e_4$ (a loop occurs twice) put
+\begin{equation}\label{eq:w}
+ w_v=1+\tfrac13\sum_{i<j}\sigma_{e_i}\sigma_{e_j}+\sigma_{e_1}\sigma_{e_2}\sigma_{e_3}\sigma_{e_4}.
+\end{equation}
+The same expansion gives
+\begin{equation}\label{eq:spin}
+ f(G)=\E\prod_v w_v .
+\end{equation}
+The value of $w_v$ is $4$ if the four signs are equal, $\frac43$ if there are two of each, and $0$ if one differs from the others.
+
+\begin{lemma}[Griffiths' inequalities]\label{lem:gks}
+For a set $P$ of vertices put
+\[ \av F_P=\frac{\E\bigl[F\prod_{v\in P}w_v\bigr]}{\E\bigl[\prod_{v\in P}w_v\bigr]} . \]
+Let $F$ and $F'$ be polynomials in the $\sigma_e$ with non-negative coefficients. Then
+\[ \av F_P\ge0,\qquad \av{FF'}_P\ge\av F_P\av{F'}_P,\qquad \av F_{P\cup Q}\ge\av F_P\quad\text{for every set $Q$ of vertices.} \]
+\end{lemma}
+
+\begin{proof}
+Let $K=\frac18\ln3>0$. As $K_4\to\infty$,
+\[ 4e^{-6K-K_4}\exp\Bigl(K\sum_{i<j}\sigma_{e_i}\sigma_{e_j}+K_4\,\sigma_{e_1}\sigma_{e_2}\sigma_{e_3}\sigma_{e_4}\Bigr)\longrightarrow w_v ,\]
+because the exponent is $6K+K_4$, $-2K+K_4$ and $-K_4$ in the three cases and $e^{-8K}=\frac13$. So $\av\cdot_P$ is a limit of Gibbs measures of spins $\pm1$ whose couplings are all $\ge0$. For these the first two inequalities are those of Griffiths~\cite{Griffiths}, in the general form of Kelly and Sherman~\cite{KS}; they pass to the limit. For the third let $F''=\prod_{v\in Q\setminus P}w_v$, which has non-negative coefficients and a constant term at least~$1$, so $\av{F''}_P\ge1$. Then $\av F_{P\cup Q}=\av{FF''}_P/\av{F''}_P\ge\av F_P$.
+\end{proof}
+
+\begin{lemma}[cutting a bond]\label{lem:cut}
+Let $G'$ arise from $G$ by cutting a bond with two ends into two loose bonds. Then $f(G')\le f(G)\le2f(G')$. If $G$ falls into parts $G_1,G_2$ after some bonds are cut, then $f(G)\ge f(G_1)f(G_2)$. Always $f(G)\ge1$.
+\end{lemma}
+
+\begin{proof}
+Let $\sigma,\sigma'$ be the signs of the two loose bonds in $G'$. Gluing them together means to multiply by $2\cdot1[\sigma=\sigma']=1+\sigma\sigma'$, so $f(G)=f(G')(1+\av{\sigma\sigma'})$ with the average of $G'$. By Lemma~\ref{lem:gks} $0\le\av{\sigma\sigma'}\le1$. The second statement follows, since $f$ is multiplicative over disjoint parts, and the third is the term $H=\emptyset$ of~\eqref{eq:f}.
+\end{proof}
+
+\begin{proposition}\label{prop:limit}
+For boxes $\Lambda$ of $n_1\times n_2\times n_3$ cells of one of the two networks, with loose bonds at the surface, $\frac1{\abs\Lambda}\ln f(\Lambda)$ converges as $n_1,n_2,n_3\to\infty$ to its supremum over all boxes. For periodic boxes the limit exists and is the same. It equals $\ln(W/\frac32)$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:cut} $\ln f$ is superadditive when a box is divided into boxes, and it is at most a constant times the volume. This gives the first claim (Fekete's lemma). A periodic box becomes one with loose bonds when the $S$ bonds through its faces are cut, so $f(\Lambda)\le f(\Lambda_{\mathrm{per}})\le2^Sf(\Lambda)$, and $S/\abs\Lambda\to0$. The last claim is $Z^{1/V}=\frac32f^{1/V}$ for periodic boxes.
+\end{proof}
+
+In particular $W\ge\frac32$. We shall use that $\ln(W/\frac32)$ is the supremum over all boxes with loose bonds.
+
+\begin{remark}\label{rem:fixed}
+The value of $W$ is the same for free and for periodic boundaries, but not for every choice of fixed arrows. In Section~\ref{sec:upper} the oxygens of a network are ordered in time such that each one has two earlier and two later neighbours. If in a finite piece all arrows on the bonds that come from earlier oxygens outside are fixed to point forward in time, then only one configuration is left: the first oxygen has two arrows in, so both later arrows point out, and so on.
+\end{remark}
+
+\section{The lower bound}\label{sec:lower}
+
+We order the columns $c=(j,k)\in\Z^2$ of the network: $(j',k')$ is \emph{earlier} than $(j,k)$ if $k'<k$, or $k'=k$ and $j'<j$. This order is invariant under translations. For a finite set $S\subset\Z^2$ of columns let $S_T$ be the piece that consists of the first $T$ layers of these columns ($T$ even for Ih); all bonds to other columns and through the two ends are loose. By Lemma~\ref{lem:cut} the limit
+\begin{equation}\label{eq:lam}
+ \lambda(S)=\lim_{T\to\infty}f(S_T)^{1/T}
+\end{equation}
+exists. Put $\lambda(\emptyset)=1$.
+
+\begin{theorem}\label{thm:lower}
+Let $R$ be a finite set of columns that are earlier than the column $0$. Then
+\begin{equation}\label{eq:lower}
+ \Bigl(\frac W{3/2}\Bigr)^2\ \ge\ \frac{\lambda(R\cup\{0\})}{\lambda(R)} .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Take the columns $c\in\{1,\dots,n\}^2$ with $T$ layers, a box with $2n^2T$ oxygens. Add its columns in the order just defined, and let $P(c)$ be the set of columns of the box that are earlier than $c$. By~\eqref{eq:spin}
+\begin{equation}\label{eq:prod}
+ f(\text{box})=\prod_c\frac{f\bigl((P(c)\cup\{c\})_T\bigr)}{f\bigl(P(c)_T\bigr)}=\prod_c\Bigl\langle\prod_{v\in c}w_v\Bigr\rangle_{P(c)} .
+\end{equation}
+The product over the oxygens $v$ of the column~$c$ is a polynomial with non-negative coefficients. If $c+R$ lies in the box, then $c+R\subset P(c)$, because $R$ is earlier than $0$ and the order is translation invariant. By the third inequality of Lemma~\ref{lem:gks} the factor of $c$ is at least the same expectation for the columns $c+R$ alone, that is $f((R\cup\{0\})_T)/f(R_T)$. For the other columns, at most $C_Rn$ in number, the factor is at least~$1$. Hence
+\[ \ln f(\text{box})\ \ge\ (n^2-C_Rn)\,\ln\frac{f((R\cup\{0\})_T)}{f(R_T)} . \]
+Divide by $2n^2T$. By Proposition~\ref{prop:limit} the left side is at most $\ln(W/\frac32)$. Let $T\to\infty$ and then $n\to\infty$.
+\end{proof}
+
+The hypothesis that $R$ is earlier than $0$ is needed. With eight columns on all sides of the column $0$ the right side of~\eqref{eq:lower} would give $W\ge1.517$ for Ih and $W\ge1.518$ for Ic, which contradicts Theorem~\ref{thm:main}.
+
+\subsection*{The growth rates}
+The numbers $\lambda(S)$ belong to matrices with non-negative entries. Let $S$ have $n$ columns. For the loop form~\eqref{eq:f} the state is the set of those columns whose vertical bond between two layers is in $H$; there are $2^n$ states. Let $M$ be the matrix that adds one layer (Ic) or two layers (Ih).
+
+\begin{lemma}\label{lem:cw}
+\textup{(a)} Let $e_\emptyset$ be the unit vector of the empty state, and let $x\ge0$ be a vector that is non-zero exactly where $M^me_\emptyset$ is non-zero, for some $m$. Suppose that $Mx$ is zero wherever $x$ is zero. If $ax\le Mx\le bx$ entry by entry, then $a\le\lambda\le b$, where $\lambda=\lambda(S)$ for Ic and $\lambda=\lambda(S)^2$ for Ih.
+\textup{(b)} Let $\widetilde M\ge0$ be the matrix that counts ice configurations directly, with the arrows of the $n$ vertical bonds as the state, and let $\zeta(S)$ be the growth rate of $Z(S_T)$ per layer. If $ux\le\widetilde Mx\le u'x$ for a vector $x$ with positive entries, then $u\le\zeta\le u'$, where $\zeta=\zeta(S)$ for Ic and $\zeta=\zeta(S)^2$ for Ih.
+\end{lemma}
+
+\begin{proof}
+(a) By induction $a^kx\le M^kx\le b^kx$. The vector $x$ lies between two positive multiples of $M^me_\emptyset$. The entry of $M^{k+m}e_\emptyset$ at the empty state is $f$ of a piece with $k+m$ steps, because loose bonds are not in $H$; it is at least $1$, and so $x$ is positive at the empty state. Hence this $f$ lies between positive multiples of $a^k$ and $b^k$. (b) The number of configurations of $k$ steps is the sum of the entries of $\widetilde M^k\mathbf 1$, and $\mathbf 1$ lies between two positive multiples of~$x$.
+\end{proof}
+
+Bounds of this kind go back to Collatz~\cite{Collatz} and Wielandt~\cite{Wielandt}. The formulation in~(a) avoids the question whether $M$ is irreducible, which is not the case when the columns of $S$ are not connected.
+
+In the arrow form~\eqref{eq:lower} becomes very simple. Per layer, $R\cup\{0\}$ has two oxygens more than $R$ and $d$ bonds more, so $\lambda(R\cup\{0\})/\lambda(R)=2^{-d}(8/3)^2\,\zeta(R\cup\{0\})/\zeta(R)$. In a layer the column $0$ has one inner bond, one vertical bond and four bonds to the columns $(\pm1,0)$, $(0,\pm1)$. If $(-1,0)$ and $(0,-1)$ belong to $R$, then $d=4$ and~\eqref{eq:lower} reads
+\begin{equation}\label{eq:zeta}
+ W^2\ \ge\ \frac{\zeta(R\cup\{0\})}{\zeta(R)} .
+\end{equation}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}
+ \begin{scope}[shift={(0,0)},scale=0.74]
+  \draw[gray!60] (-4.00,-3.464) circle (0.13);
+  \draw[gray!60] (-3.00,-3.464) circle (0.13);
+  \draw[gray!60] (-2.00,-3.464) circle (0.13);
+  \draw[gray!60] (-1.00,-3.464) circle (0.13);
+  \draw[gray!60] (0.00,-3.464) circle (0.13);
+  \draw[gray!60] (1.00,-3.464) circle (0.13);
+  \draw[gray!60] (2.00,-3.464) circle (0.13);
+  \draw[gray!60] (3.00,-3.464) circle (0.13);
+  \draw[gray!60] (-4.50,-2.598) circle (0.13);
+  \fill[blue!55!black] (-3.50,-2.598) circle (0.33); \node[font=\scriptsize,text=white] at (-3.50,-2.598) {19};
+  \fill[blue!55!black] (-2.50,-2.598) circle (0.33); \node[font=\scriptsize,text=white] at (-2.50,-2.598) {16};
+  \fill[blue!55!black] (-1.50,-2.598) circle (0.33); \node[font=\scriptsize,text=white] at (-1.50,-2.598) {14};
+  \fill[blue!55!black] (-0.50,-2.598) circle (0.33); \node[font=\scriptsize,text=white] at (-0.50,-2.598) {13};
+  \fill[blue!55!black] (0.50,-2.598) circle (0.33); \node[font=\scriptsize,text=white] at (0.50,-2.598) {15};
+  \draw[gray!60] (1.50,-2.598) circle (0.13);
+  \draw[gray!60] (2.50,-2.598) circle (0.13);
+  \draw[gray!60] (3.50,-2.598) circle (0.13);
+  \fill[blue!55!black] (-4.00,-1.732) circle (0.33); \node[font=\scriptsize,text=white] at (-4.00,-1.732) {20};
+  \fill[blue!55!black] (-3.00,-1.732) circle (0.33); \node[font=\scriptsize,text=white] at (-3.00,-1.732) {12};
+  \fill[blue!55!black] (-2.00,-1.732) circle (0.33); \node[font=\scriptsize,text=white] at (-2.00,-1.732) {8};
+  \fill[blue!55!black] (-1.00,-1.732) circle (0.33); \node[font=\scriptsize,text=white] at (-1.00,-1.732) {7};
+  \fill[blue!55!black] (0.00,-1.732) circle (0.33); \node[font=\scriptsize,text=white] at (0.00,-1.732) {5};
+  \fill[blue!55!black] (1.00,-1.732) circle (0.33); \node[font=\scriptsize,text=white] at (1.00,-1.732) {11};
+  \draw[gray!60] (2.00,-1.732) circle (0.13);
+  \draw[gray!60] (3.00,-1.732) circle (0.13);
+  \draw[gray!60] (4.00,-1.732) circle (0.13);
+  \draw[gray!60] (-4.50,-0.866) circle (0.13);
+  \fill[blue!55!black] (-3.50,-0.866) circle (0.33); \node[font=\scriptsize,text=white] at (-3.50,-0.866) {18};
+  \fill[blue!55!black] (-2.50,-0.866) circle (0.33); \node[font=\scriptsize,text=white] at (-2.50,-0.866) {10};
+  \fill[blue!55!black] (-1.50,-0.866) circle (0.33); \node[font=\scriptsize,text=white] at (-1.50,-0.866) {4};
+  \fill[blue!55!black] (-0.50,-0.866) circle (0.33); \node[font=\scriptsize,text=white] at (-0.50,-0.866) {2};
+  \fill[blue!55!black] (0.50,-0.866) circle (0.33); \node[font=\scriptsize,text=white] at (0.50,-0.866) {3};
+  \fill[blue!55!black] (1.50,-0.866) circle (0.33); \node[font=\scriptsize,text=white] at (1.50,-0.866) {6};
+  \draw[gray!60] (2.50,-0.866) circle (0.13);
+  \draw[gray!60] (3.50,-0.866) circle (0.13);
+  \draw[gray!60] (4.50,-0.866) circle (0.13);
+  \draw[gray!60] (-4.00,0.000) circle (0.13);
+  \fill[blue!55!black] (-3.00,0.000) circle (0.33); \node[font=\scriptsize,text=white] at (-3.00,0.000) {17};
+  \fill[blue!55!black] (-2.00,0.000) circle (0.33); \node[font=\scriptsize,text=white] at (-2.00,0.000) {9};
+  \fill[blue!55!black] (-1.00,0.000) circle (0.33); \node[font=\scriptsize,text=white] at (-1.00,0.000) {1};
+  \draw[gray!60] (1.00,0.000) circle (0.13);
+  \draw[gray!60] (2.00,0.000) circle (0.13);
+  \draw[gray!60] (3.00,0.000) circle (0.13);
+  \draw[gray!60] (4.00,0.000) circle (0.13);
+  \draw[gray!60] (-4.50,0.866) circle (0.13);
+  \draw[gray!60] (-3.50,0.866) circle (0.13);
+  \draw[gray!60] (-2.50,0.866) circle (0.13);
+  \draw[gray!60] (-1.50,0.866) circle (0.13);
+  \draw[gray!60] (-0.50,0.866) circle (0.13);
+  \draw[gray!60] (0.50,0.866) circle (0.13);
+  \draw[gray!60] (1.50,0.866) circle (0.13);
+  \draw[gray!60] (2.50,0.866) circle (0.13);
+  \draw[gray!60] (3.50,0.866) circle (0.13);
+  \draw[gray!60] (4.50,0.866) circle (0.13);
+  \fill[red!75!black] (0,0) circle (0.33); \node[font=\scriptsize,text=white] at (0,0) {0};
+  \node at (0,-4.95) {\small Ih};
+ \end{scope}
+ \begin{scope}[shift={(8.2,0)},scale=0.74]
+  \draw[gray!60] (-4.33,-3.771) circle (0.13);
+  \draw[gray!60] (-3.33,-3.771) circle (0.13);
+  \draw[gray!60] (-2.33,-3.771) circle (0.13);
+  \draw[gray!60] (-1.33,-3.771) circle (0.13);
+  \fill[blue!55!black] (-0.33,-3.771) circle (0.33); \node[font=\scriptsize,text=white] at (-0.33,-3.771) {20};
+  \draw[gray!60] (0.67,-3.771) circle (0.13);
+  \draw[gray!60] (1.67,-3.771) circle (0.13);
+  \draw[gray!60] (2.67,-3.771) circle (0.13);
+  \draw[gray!60] (3.67,-3.771) circle (0.13);
+  \draw[gray!60] (-4.00,-2.828) circle (0.13);
+  \fill[blue!55!black] (-3.00,-2.828) circle (0.33); \node[font=\scriptsize,text=white] at (-3.00,-2.828) {17};
+  \fill[blue!55!black] (-2.00,-2.828) circle (0.33); \node[font=\scriptsize,text=white] at (-2.00,-2.828) {15};
+  \fill[blue!55!black] (-1.00,-2.828) circle (0.33); \node[font=\scriptsize,text=white] at (-1.00,-2.828) {13};
+  \fill[blue!55!black] (0.00,-2.828) circle (0.33); \node[font=\scriptsize,text=white] at (0.00,-2.828) {14};
+  \fill[blue!55!black] (1.00,-2.828) circle (0.33); \node[font=\scriptsize,text=white] at (1.00,-2.828) {16};
+  \draw[gray!60] (2.00,-2.828) circle (0.13);
+  \draw[gray!60] (3.00,-2.828) circle (0.13);
+  \draw[gray!60] (4.00,-2.828) circle (0.13);
+  \draw[gray!60] (-3.67,-1.886) circle (0.13);
+  \fill[blue!55!black] (-2.67,-1.886) circle (0.33); \node[font=\scriptsize,text=white] at (-2.67,-1.886) {11};
+  \fill[blue!55!black] (-1.67,-1.886) circle (0.33); \node[font=\scriptsize,text=white] at (-1.67,-1.886) {9};
+  \fill[blue!55!black] (-0.67,-1.886) circle (0.33); \node[font=\scriptsize,text=white] at (-0.67,-1.886) {7};
+  \fill[blue!55!black] (0.33,-1.886) circle (0.33); \node[font=\scriptsize,text=white] at (0.33,-1.886) {5};
+  \fill[blue!55!black] (1.33,-1.886) circle (0.33); \node[font=\scriptsize,text=white] at (1.33,-1.886) {12};
+  \draw[gray!60] (2.33,-1.886) circle (0.13);
+  \draw[gray!60] (3.33,-1.886) circle (0.13);
+  \draw[gray!60] (4.33,-1.886) circle (0.13);
+  \draw[gray!60] (-4.33,-0.943) circle (0.13);
+  \fill[blue!55!black] (-3.33,-0.943) circle (0.33); \node[font=\scriptsize,text=white] at (-3.33,-0.943) {19};
+  \fill[blue!55!black] (-2.33,-0.943) circle (0.33); \node[font=\scriptsize,text=white] at (-2.33,-0.943) {10};
+  \fill[blue!55!black] (-1.33,-0.943) circle (0.33); \node[font=\scriptsize,text=white] at (-1.33,-0.943) {4};
+  \fill[blue!55!black] (-0.33,-0.943) circle (0.33); \node[font=\scriptsize,text=white] at (-0.33,-0.943) {2};
+  \fill[blue!55!black] (0.67,-0.943) circle (0.33); \node[font=\scriptsize,text=white] at (0.67,-0.943) {3};
+  \fill[blue!55!black] (1.67,-0.943) circle (0.33); \node[font=\scriptsize,text=white] at (1.67,-0.943) {8};
+  \draw[gray!60] (2.67,-0.943) circle (0.13);
+  \draw[gray!60] (3.67,-0.943) circle (0.13);
+  \draw[gray!60] (-4.00,0.000) circle (0.13);
+  \fill[blue!55!black] (-3.00,0.000) circle (0.33); \node[font=\scriptsize,text=white] at (-3.00,0.000) {18};
+  \fill[blue!55!black] (-2.00,0.000) circle (0.33); \node[font=\scriptsize,text=white] at (-2.00,0.000) {6};
+  \fill[blue!55!black] (-1.00,0.000) circle (0.33); \node[font=\scriptsize,text=white] at (-1.00,0.000) {1};
+  \draw[gray!60] (1.00,0.000) circle (0.13);
+  \draw[gray!60] (2.00,0.000) circle (0.13);
+  \draw[gray!60] (3.00,0.000) circle (0.13);
+  \draw[gray!60] (4.00,0.000) circle (0.13);
+  \draw[gray!60] (-3.67,0.943) circle (0.13);
+  \draw[gray!60] (-2.67,0.943) circle (0.13);
+  \draw[gray!60] (-1.67,0.943) circle (0.13);
+  \draw[gray!60] (-0.67,0.943) circle (0.13);
+  \draw[gray!60] (0.33,0.943) circle (0.13);
+  \draw[gray!60] (1.33,0.943) circle (0.13);
+  \draw[gray!60] (2.33,0.943) circle (0.13);
+  \draw[gray!60] (3.33,0.943) circle (0.13);
+  \draw[gray!60] (4.33,0.943) circle (0.13);
+  \fill[red!75!black] (0,0) circle (0.33); \node[font=\scriptsize,text=white] at (0,0) {0};
+  \node at (0,-4.95) {\small Ic};
+ \end{scope}
+\end{tikzpicture}
+\caption{The columns used for the lower bounds, seen along the axis of the columns (Ih: the hexagonal axis; Ic: a direction $[110]$). The column $0$ is new; the earlier columns $1,\dots,20$ form the set $R$. They were chosen one after the other so that the bound increases as much as possible; the choice has no influence on the validity of the proof. Open circles are other columns.}\label{fig:cols}
+\end{figure}
+
+The sets $R$ with $20$ columns are shown in Figure~\ref{fig:cols}. Table~\ref{tab:lower} shows how the bound grows with the number of columns. The last column proves the lower bounds of Theorem~\ref{thm:main}.
+
+\begin{table}[htb]
+\caption{Lower bounds from the first $n$ columns of Figure~\ref{fig:cols}, cut after the seventh decimal. Both programs give all the digits shown.}\label{tab:lower}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+$n$ & 4 & 8 & 12 & 16 & 19 & 20\\
+\midrule
+Ih & $1.5053375$ & $1.5060915$ & $1.5066607$ & $1.5069302$ & $1.5070082$ & $1.5070250$\\
+Ic & $1.5052388$ & $1.5057763$ & $1.5065807$ & $1.5068352$ & & $1.5069533$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The upper bound}\label{sec:upper}
+
+\subsection{Two-fold covers}
+Let $G$ be a finite $4$-regular multigraph, possibly with loose bonds. A \emph{two-fold cover} $\widehat G$ has two vertices $v^0,v^1$ over every vertex $v$ and two bonds over every bond: over a bond between $v$ and $v'$ either $v^0v'^0,\ v^1v'^1$ (the bond is \emph{straight}) or $v^0v'^1,\ v^1v'^0$ (it is \emph{twisted}); over a loose bond at $v$ one loose bond at $v^0$ and one at $v^1$.
+
+\begin{lemma}[Csikv\'ari and Imolay~\cite{CI}]\label{lem:cover}
+$Z(\widehat G)\le Z(G)^2$.
+\end{lemma}
+
+The inequality is known. We include a proof, also because we need loose bonds.
+
+\begin{proof}
+Describe a configuration of $\widehat G$ by the signs $s^0_i,s^1_i$ (out $+1$, in $-1$) at the lifts of every bond end $i$ of $G$. Let $U$ be the set of bonds of $G$ on whose ends $s^0\ne s^1$; if the two signs differ at one end of a bond, they also differ at the other end. At a vertex $v$ of $G$ let $b$ be the sum of $s^0_i$ over the ends not in $U$ and $u$ the sum of $s_i^0$ over the ends in $U$. The ice rules at $v^0$ and $v^1$ say $b+u=0$ and $b-u=0$, so $b=u=0$. Outside $U$ the signs $s^0$ are an orientation of the bonds with equally many arrows in and out at each vertex; we call it balanced. Inside $U$ the signs $s^0$ are balanced at each vertex as well. At the two ends of a straight bond of $U$ they are opposite, but at the two ends of a twisted bond they are equal, since there $s_i^0=-s_{i'}^1=s_{i'}^0$. Therefore
+\begin{equation}\label{eq:recode}
+ Z(\widehat G)=\sum_U\eps(U^c)\,\eps_{\mathrm{tw}}(U),\qquad Z(G)^2=\sum_U\eps(U^c)\,\eps(U),
+\end{equation}
+where $\eps$ counts balanced orientations and $\eps_{\mathrm{tw}}$ counts balanced sign patterns with this rule for twisted bonds. The second equation is the first one for the cover without twisted bonds. We show $\eps_{\mathrm{tw}}(U)\le\eps(U)$. If some vertex has odd degree in $U$, both counts are $0$. So let all degrees in $U$ be even.
+
+At each vertex of degree $4$ in $U$ join the four ends to two pairs. There are three ways to do this, and for a balanced pattern exactly two of them join only opposite signs. At a vertex of degree $2$ the two ends form one pair with opposite signs. So $\eps_{\mathrm{tw}}(U)=2^{-n_4(U)}\sum_\pi N_\pi$, where $\pi$ runs over all choices of pairs and $N_\pi$ is the number of sign patterns that obey the rules on the bonds and are opposite in each pair. The pairs divide $U$ into closed circuits and strings that end in loose bonds. Along a circuit or string one sign determines all others. A string has $2$ patterns. A circuit has $2$ patterns if it contains an even number of twisted bonds and none if this number is odd. Without twisted bonds every circuit has $2$ patterns. So $N_\pi$ is largest without twisted bonds.
+\end{proof}
+
+\subsection{Cylinders}
+Let $h=(p,q,r)$ be integers without common divisor, and
+\[ \Gamma=\{xt_1+yt_2+zt_3:\ px+qy+rz=0\}, \]
+a group of translations of rank~$2$. The quotient $C=L/\Gamma$ of a network $L$ is an infinite cylinder. Its cells are numbered by $m=px+qy+rz\in\Z$; an oxygen of type $a$ in cell $m$ is written $(a,m)$. The bonds~\eqref{eq:Ic} become $A(m)\sim B(m),B(m+p),B(m+q),B(m+r)$, and similarly for Ih. Choose for each type a time $\tau_a$, and give $(a,m)$ the time $m+\tau_a$. Let $C_M$ be the piece of all oxygens with times in $[0,M)$, with loose bonds, and let
+\begin{equation}\label{eq:g}
+ g(h)=\lim_{M\to\infty}Z(C_M)^{1/\abs{C_M}} .
+\end{equation}
+The limit exists as in Proposition~\ref{prop:limit}; the times do not influence it, because they change only a bounded number of oxygens at the two ends.
+
+\begin{theorem}\label{thm:upper}
+$W\le g(h)$ for each of the two networks and every $h$.
+\end{theorem}
+
+\begin{proof}
+The group $2^k\Gamma$ has index $4^k$ in $\Gamma$, and there is a chain of subgroups between them, each of index $2$ in the one before. If $\Gamma''$ has index $2$ in $\Gamma'$, then $L/\Gamma''$ is a two-fold cover of $L/\Gamma'$. Let $S_k$ be the preimage of $C_M$ in $L/2^k\Gamma$. It has $4^k\abs{C_M}$ vertices, and by Lemma~\ref{lem:cover}, used $2k$ times, $Z(S_k)\le Z(C_M)^{4^k}$. The factors $2^E(3/8)^V$ of Lemma~\ref{lem:loop} multiply in the same way, so
+\begin{equation}\label{eq:slab}
+ f(S_k)\le f(C_M)^{4^k}.
+\end{equation}
+$S_k$ is a slab: it consists of all oxygens of $L$ with times in $[0,M)$, repeated with the periods $2^k\Gamma$. Let $\Lambda$ be a fixed box with loose bonds. Translates of $\Lambda$ fill the slab without overlap up to a fraction $\delta=O(1/M)+O(2^{-k})$ of its oxygens, where the constants depend on $\Lambda$. By Lemma~\ref{lem:cut}
+\[ \frac{\ln f(C_M)}{\abs{C_M}}\ \ge\ \frac{\ln f(S_k)}{\abs{S_k}}\ \ge\ (1-\delta)\,\frac{\ln f(\Lambda)}{\abs\Lambda} . \]
+Let $k\to\infty$, then $M\to\infty$. Since $C_M$ has two bonds per oxygen up to a bounded number, the left side tends to $\ln(g(h)/\frac32)$. Take the supremum over $\Lambda$ and use Proposition~\ref{prop:limit}.
+\end{proof}
+
+\subsection{One oxygen at a time}
+Suppose that every oxygen of $C$ has exactly two earlier and two later neighbours. Then the configurations of $C_M$ can be counted by adding the oxygens in the order of their times. At each moment there is a fixed number $N$ of \emph{pending} bonds, bonds from an oxygen that has been added to one that has not. The state is the set of arrows on them; we write $1$ for an arrow that points forward in time (up) and $0$ for one that points back. A new oxygen replaces its two earlier bonds by its two later ones. Two arrows in and two out means that the number of up arrows is the same before and after. So on the two bonds the oxygen acts as the \emph{gate}
+\begin{equation}\label{eq:gate}
+ \lvert00\rangle\mapsto\lvert00\rangle,\qquad \lvert11\rangle\mapsto\lvert11\rangle,\qquad \lvert01\rangle,\lvert10\rangle\mapsto\lvert01\rangle+\lvert10\rangle ,
+\end{equation}
+and the total number of up arrows is conserved. We do not prove that such times exist for every $h$. For the two cylinders that prove Theorem~\ref{thm:main} they are given in Table~\ref{tab:times}, and can be checked by hand. The same times work with $30$ and $15$ in place of $28$ and $14$; this gives the cylinders of Proposition~\ref{prop:n31}.
+
+\begin{table}[htb]
+\caption{The cylinders of Theorem~\ref{thm:main}. The third column gives the time of each oxygen of cell $m$, the last one the time differences to its four neighbours.}\label{tab:times}
+\small
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+network & $h$ & oxygen, time & neighbours & time differences\\
+\midrule
+Ic & $(4,5,28)$ & $A(m)$: $m$ & $B(m),B(m{+}4),B(m{+}5),B(m{+}28)$ & $-4.5,\,-0.5,\,0.5,\,23.5$\\
+ & & $B(m)$: $m-4.5$ & $A(m),A(m{-}4),A(m{-}5),A(m{-}28)$ & $4.5,\,0.5,\,-0.5,\,-23.5$\\
+\midrule
+Ih & $(3,14,1)$ & $A_1(m)$: $m$ & $B_1(m),B_1(m{+}3),B_1(m{+}14)$; $A_2(m)$ & $-3.25,\,-0.25,\,10.75$; $0.25$\\
+ & & $B_1(m)$: $m-3.25$ & $A_1(m),A_1(m{-}3),A_1(m{-}14)$; $B_2(m{-}1)$ & $3.25,\,0.25,\,-10.75$; $-0.25$\\
+ & & $A_2(m)$: $m+0.25$ & $B_2(m),B_2(m{+}3),B_2(m{+}14)$; $A_1(m)$ & $-2.75,\,0.25,\,11.25$; $-0.25$\\
+ & & $B_2(m)$: $m-2.5$ & $A_2(m),A_2(m{-}3),A_2(m{-}14)$; $B_1(m{+}1)$ & $2.75,\,-0.25,\,-11.25$; $0.25$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The number $N$ is the sum of the absolute time differences over the bonds of one cell. For Ic it is $4.5+0.5+0.5+23.5=29$. For Ih it is $(3.25+0.25+10.75)+0.25+(2.75+0.25+11.25)+0.25=29$. For the cylinders of Proposition~\ref{prop:n31} it is $31$.
+
+\begin{lemma}\label{lem:sector}
+Let $Z_k(C_M)$ be the number of configurations of $C_M$ with $k$ up arrows. Then $Z(C_M)\le2^{\floor{N/2}+1}Z_k(C_M)$ for $k=\floor{N/2}$.
+\end{lemma}
+
+\begin{proof}
+Choose $j=\floor{N/2}$ disjoint pairs $\{e,e'\}$ among the $N$ loose bonds at the lower end of $C_M$. The product $\prod(1+\sigma_e\sigma_{e'})$ over these pairs has non-negative coefficients and constant term $1$, so by~\eqref{eq:spin}
+\begin{equation}\label{eq:pairs}
+ f(C_M)\ \le\ \E\Bigl[\prod_vw_v\prod_{\text{pairs}}(1+\sigma_e\sigma_{e'})\Bigr].
+\end{equation}
+We translate the right side into arrows. Let $D$ be a set of loose bonds, $s_e$ the sign of the arrow of $e\in D$ at its vertex, and $\E_s$ the average over all arrows. If $\prod_v$ of the brackets in~\eqref{eq:rule} times $\prod_{e\in D}s_e$ is expanded, the surviving terms are the sets $H$ of bonds with two ends such that $H\cup D$ has only even degrees, with the sign $(-1)^{\abs H}(-1)^{n_2}$. Now $2n_2+4n_4=2\abs H+\abs D$, so the sign is $(-1)^{\abs D/2}$. Hence $\E_s[\prod_v(\cdots)\prod_Ds_e]=(-1)^{\abs D/2}\,\E[\prod_vw_v\prod_D\sigma_e]$. Applied to unions of pairs this shows that~\eqref{eq:pairs}, multiplied by $2^E(3/8)^V$, is
+\[ Z(C_M)\ \le\ \sum_{\text{configurations}}\ \prod_{\text{pairs}}(1-s_es_{e'}) . \]
+The factor $1-s_es_{e'}$ is $2$ if the two arrows are opposite and $0$ otherwise. So the right side is $2^j$ times the number of configurations with opposite arrows in all pairs. These have $N/2$ up arrows if $N$ is even, and $(N-1)/2$ or $(N+1)/2$ if $N$ is odd. Reversing all arrows exchanges the last two cases.
+\end{proof}
+
+Let $T$ be the matrix that adds one cell of the cylinder, with the pending bonds shifted back by one cell, on the states with $\floor{N/2}$ up arrows. If $x$ is a vector with positive entries and $T^\mu x\le bx$ entry by entry, then $Z_k(C_{\mu i})\le\text{const}\cdot b^i$, and with Lemma~\ref{lem:sector} and Theorem~\ref{thm:upper}
+\begin{equation}\label{eq:cert}
+ W\ \le\ g(h)\ \le\ b^{1/(\mu a)},\qquad a=\text{number of oxygens per cell}.
+\end{equation}
+Any positive vector gives a valid bound. A good one is found by applying $T^\mu$ several times.
+
+\section{The computations}\label{sec:cert}
+
+The programs and their outputs are at \PaperDataLink. For each bound of Theorem~\ref{thm:main} there are two programs that share no code, and both prove all of its digits. Proposition~\ref{prop:n31} rests on one exact program.
+
+\subsection{Lower bounds}
+\emph{Program A} works with the loop form. Its state vector has $2^n$ entries for $n$ columns, times $2^5$ for the bonds inside a layer that are pending while the columns are added one by one. It starts from the empty state, iterates the matrix $M$ of Lemma~\ref{lem:cw}(a) until the largest and the smallest quotient $(Mx)_i/x_i$ agree to a relative $10^{-9}$, checks that no new entries become non-zero, and uses the smallest quotient for $R\cup\{0\}$ and the largest one for $R$. It computes in double precision. All numbers are non-negative and are only added and multiplied. In one application of $M$ every entry passes at most $42$ operations (one for each column and layer) with fewer than $50$ roundings each, so the relative error of $(Mx)_i$ is below $2100\cdot2^{-53}<10^{-12}$. There is no underflow; the program checks that the smallest non-zero entry is above $10^{-200}$ times the largest; one application of $M$ multiplies a contribution by at least $9^{-42}>10^{-41}$, so no entry can become $0$ by rounding. The quotient of the two rates is lowered by the relative amount $10^{-11}$, and the decimals are cut.
+
+\emph{Program B} counts arrows, as in Lemma~\ref{lem:cw}(b), and uses only integers of $64$ bits. Before every operation the vector is divided by a power of two such that no sum can reach $2^{63}$. This division rounds down in the computation for $R\cup\{0\}$, which gives a vector $\le\widetilde Mx$, and up in the computation for $R$, which gives a vector $\ge\widetilde Mx$. After $12$ steps the extreme quotient is a fraction $P/Q$ times a power of two. The decimals are the largest ones allowed by an exact comparison of integers. For the sets with $20$ columns the results are $1.507025059$ (Ih) and $1.506953307$ (Ic) in program B, and $1.50702505$ and $1.50695331$ in program A.
+
+\subsection{Upper bounds}\label{sec:certup}
+Programs A and B for the upper bounds work with integers only. They start from the vector $(1,\dots,1)$, apply $T^\mu$ with $\mu a=48$ oxygens several times, and after each application divide by a power of two, round down and add~$1$. The result is a vector $x$ of positive integers below $2^{28}$. Then $y=T^\mu x$ is computed exactly, and $b=\max_iy_i/x_i=P/Q$ is found by exact comparison of products of $128$ bits. Table~\ref{tab:cert} lists the fractions. The vectors are not stored, since the programs reproduce them.
+
+\begin{table}[htb]
+\caption{Certificates for the upper bounds: $W\le(P/Q)^{1/48}$. The vectors have $77\,558\,760$ entries for $N=29$ and $300\,540\,195$ entries for $N=31$.}\label{tab:cert}
+\small
+\begin{tabular}{@{}llllll@{}}
+\toprule
+network, $h$ & $N$ & program & $P/Q$ & largest entry of $y$ & $(P/Q)^{1/48}\le$\\
+\midrule
+Ih, $(3,14,1)$ & $29$ & A & $7113379590347/17683$ & $25337324375064842<2^{54.5}$ & $1.5109873698$\\
+ & & B & $70823219082907/176058$ & $49368738470324775<2^{55.5}$ & $1.5109873597$\\
+Ic, $(4,5,28)$ & $29$ & A & $18411461770212/46057$ & $13915507949140251<2^{53.7}$ & $1.5107896921$\\
+ & & B & $550851299261/1378$ & $34217615569659636<2^{55.0}$ & $1.5107891511$\\
+\midrule
+Ih, $(3,15,1)$ & $31$ & A & $13551939247/34$ & $18004270672128203<2^{54.0}$ & $1.5106976468$\\
+Ic, $(4,5,30)$ & $31$ & A & $1002728176366/2535$ & $13308948380921093<2^{53.6}$ & $1.5104572665$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The upper bounds of Theorem~\ref{thm:main} are the runs with $N=29$. The upper bounds of Proposition~\ref{prop:n31} are the two runs of program~A with $N=31$; program~B was not run for them. Program~C, which is written separately, uses single precision and a factor for the rounding errors; it gives $1.5106964$ for Ih and $1.5104554$ for Ic with the same cylinders. These values are a little smaller because program~C iterates longer. We use them only as a confirmation, since the bound for the rounding errors in~C assumes that no entry falls into the range of reduced precision, which~C does not test. Theorem~\ref{thm:main} does not depend on this: there programs A and~B are both exact.
+
+\emph{No overflow.} A gate~\eqref{eq:gate} replaces two entries $u,v$ of the vector by $u+v,u+v$. So the largest entry never decreases and at most doubles. In the runs with $N=29$ both programs compare the largest entry with a limit before every gate, $2^{63}$ in program~A and $2^{62}$ in program~B, and stop if it is reached. If they do not stop, no sum has reached $2^{64}$, and the arithmetic of unsigned integers was exact.
+
+The runs with $N=31$ were made with a version of program~A that did not have this test. For them we argue as follows. The entries of $x$ are at most $2^{26}$ in program~A. Since entries never decrease under a gate, it is enough that the exact vector $T^\mu x$ has entries below $2^{64}$, and $T^\mu x\le2^{26}\,T^\mu\mathbf 1$. Divide the $48$ gates into four blocks of $12$, $T^\mu=T^{(4)}T^{(3)}T^{(2)}T^{(1)}$. If $T^{(i)}\mathbf 1\le m_i\mathbf 1$ for each $i$, then $T^\mu\mathbf 1\le m_1m_2m_3m_4\mathbf 1$. A block of $12$ gates acts on at most $24$ of the $31$ pending bonds, so that $m_i$ can be computed on at most $2^{24}$ states. The result is $T^\mu\mathbf 1\le2^{34.3}$ for Ih and $\le2^{33.6}$ for Ic, so all entries are below $2^{60.3}$. The largest entries that occurred are those of Table~\ref{tab:cert}; they are smaller than $2^{64}$ by factors of more than 1000.
+
+\emph{Decimals.} $W\le(P/Q)^{1/48}\le d\cdot10^{-7}$ is equivalent to $P\cdot10^{336}\le Q\,d^{48}$. This is checked in exact integers for each fraction and the corresponding seven decimals. With $d$ replaced by $d-1$ the inequality is false for five of the six fractions. The exception is program~B for Ic with $N=29$, which allows $1.5107892$; we print only digits that both programs prove.
+
+Program A finds the times of the oxygens by a search on a grid and program B by another search on another grid, and both verify for every oxygen that two neighbours are earlier and two are later. Table~\ref{tab:upper} shows how the bound depends on $N$.
+
+\begin{table}[htb]
+\caption{Upper bounds from cylinders of different size, rounded up. For $N\le29$ the two exact programs give all the digits shown; for $N=31$ programs A and~C do.}\label{tab:upper}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\multicolumn{3}{c}{Ih} & \multicolumn{3}{c}{Ic}\\
+$h$ & $N$ & $W\le$ & $h$ & $N$ & $W\le$\\
+\midrule
+$(2,7,1)$ & $15$ & $1.51730$ & $(3,4,14)$ & $15$ & $1.51702$\\
+$(2,10,1)$ & $21$ & $1.51345$ & $(3,4,20)$ & $21$ & $1.51300$\\
+$(3,12,1)$ & $25$ & $1.51229$ & $(4,5,24)$ & $25$ & $1.51171$\\
+$(3,14,1)$ & $29$ & $1.51099$ & $(4,5,28)$ & $29$ & $1.51079$\\
+$(3,15,1)$ & $31$ & $1.51070$ & $(4,5,30)$ & $31$ & $1.51046$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Cost.} The four runs with $N=29$ need just under $1$\,GB of memory each. The two runs with $N=31$ need $3.7$\,GB and took about twenty minutes each on a busy laptop. All other computations together take less than ten minutes.
+
+\section{Tests and controls}\label{sec:tests}
+
+\subsection{Tests of the definitions}
+A program builds the two networks from the crystallographic positions of the oxygens (space group $P6_3/mmc$, positions $4f$ with $z=\frac1{16}$ and the ideal axis ratio, for Ih; diamond for Ic), joins nearest neighbours, and confirms the lists~\eqref{eq:Ic} and~\eqref{eq:Ih}. On these finite crystals it counts the ice configurations exactly: $114$ for the orthorhombic cell of Ih with $8$ oxygens, $90$ for the cubic cell of Ic with $8$ oxygens, $2970$ for one cell with $16$ oxygens of each network. Lemma~\ref{lem:loop} holds exactly in all cases.
+
+For ten small cylinders with $N\le9$, the trace of $T^M$ over all states is the number of ice configurations of a finite periodic crystal. For both programs these traces agree with a direct count on the crystal built from coordinates. The largest of these crystals, for Ih with $h=(1,3,1)$ and $M=5$, has $15738$ configurations.
+
+The two inequalities behind the proof were tested in exact arithmetic: Lemma~\ref{lem:cover} on $300$ random multigraphs with loops, multiple bonds and loose bonds (no violation, equality in $33$ cases), and the monotonicity used in Theorem~\ref{thm:lower} on $48$ pairs of small sets of columns.
+
+\subsection{Square ice}
+For the square lattice the exact value is $(4/3)^{3/2}=1.539600\dots$~\cite{LiebPRL}. The same two methods, in small programs of their own, give the lower bounds $1.5205$, $1.5284$, \dots, $1.5376$ for one to eight earlier columns, and the upper bounds $1.5637$, $1.5536$, $1.5452$, $1.5442$, $1.5426$ for cylinders with $5$, $7$, $11$, $13$ and $15$ cut bonds. Every bound lies on the correct side.
+
+\subsection{Controls that must fail}
+A check that cannot fail shows nothing. Each of the following wrong inputs is refused by the programs.
+\begin{itemize}[leftmargin=2em]
+\item \emph{Columns that are not earlier.} With columns on both sides of the column $0$ the formula of Theorem~\ref{thm:lower} gives values above the proved upper bounds. The programs refuse such a set.
+\item \emph{A wrong number of up arrows.} With $6$ instead of $7$ up arrows on a cylinder with $N=15$ one obtains $1.5036$ for Ic and $1.5031$ for Ih, below the proved lower bounds. So Lemma~\ref{lem:sector} is needed.
+\item \emph{A wrong bond.} If the bond $B_2(t)\sim B_1(t+t_3)$ of Ih is moved by one cell in program~A, the trace for $h=(1,3,1)$ and $M=5$ is $16248$ instead of $15738$. The nine smaller crystals do not see this error.
+\item \emph{A wrong entry.} If one entry of $y$ is doubled, the bound is no longer the one in the table.
+\item \emph{Overflow.} If the start vector is multiplied by $2^{40}$, the overflow test stops the program.
+\item \emph{Another local rule.} If one or three arrows point out at every vertex instead of two, the inequality of Lemma~\ref{lem:cover} is violated in $75$ of the $300$ random cases. So its proof must use the ice rule, as it does.
+\item \emph{Sharper digits.} No bound of Theorem~\ref{thm:main} with its last digit improved by one follows from both programs, and none of Proposition~\ref{prop:n31} from program~A.
+\end{itemize}
+
+\section{A stronger inequality that is false}\label{sec:four}
+
+The upper bounds would improve a lot if the two-cover inequality had the following strengthening. Let the bonds of a finite $4$-regular multigraph $Q$ carry labels in the group $\{0,a,b,c\}\cong(\Z/2)^2$. They define a four-fold cover $Q_{ab}$ and three two-fold covers $Q_a,Q_b,Q_c$ between $Q_{ab}$ and $Q$. The inequality would be
+\begin{equation}\label{eq:four}
+ Z(Q_{ab})\,Z(Q)^2\ \le\ Z(Q_a)\,Z(Q_b)\,Z(Q_c) .
+\end{equation}
+For cylinders it would give $W\le\sqrt{g_ag_bg_c/g}$, where $g$ belongs to $\Gamma$ and $g_a,g_b,g_c$ to its three subgroups of index~$2$. Tests with $400$ random bipartite graphs of two to six vertices show no violation. But~\eqref{eq:four} is false, even for cylinders of ice.
+
+\begin{proposition}\label{prop:four}
+There are finite $4$-regular graphs $Q$ with labels in $(\Z/2)^2$ that violate~\eqref{eq:four}.
+\end{proposition}
+
+\begin{proof}
+Take the network Ih and $\Gamma=\{xt_1+yt_2+zt_3:\ x+2y+2z=0\}$. Label the bonds such that the sheet of a cell is given by the parities of $y$ and $z$. The four-fold cover of $L/\Gamma$ is then $L/2\Gamma$, and the two-fold covers belong to the parities of $y$, of $z$ and of $y+z$. Let $T$, $T_y$, $T_z$, $T_{y+z}$ and $T_4$ be the matrices that add one cell of $L/\Gamma$, on all states, for $L/\Gamma$ and its covers. The numbers of pending bonds are $6$, $12$, $12$, $12$ and $24$. For the spectral radii $\rho$ of these matrices a computation in integers gives
+\begin{equation}\label{eq:rho}
+\begin{gathered}
+ \rho(T)\ge6.1072,\qquad \rho(T_4)\ge773.89,\\
+ \rho(T_y)\le30.0016,\qquad \rho(T_z)\le31.2449,\qquad \rho(T_{y+z})\le30.7545 .
+\end{gathered}
+\end{equation}
+Let $Q^{(M)}$ be the quotient of $L$ by the group generated by $\Gamma$ and $Mt_1$, with the same labels. It has $4M$ vertices and, for $M\ge5$, neither loops nor multiple bonds. Since $t_1$ leads from cell $m$ to cell $m+1$ and has $y=z=0$, $Z(Q^{(M)})=\operatorname{tr}T^M$, and the same holds for the covers. The matrices $T_y,T_z,T_{y+z}$ have $2^{12}$ rows, so their traces are at most $2^{12}\rho^M$. For a matrix with non-negative entries there is a period $\pi$ such that $\operatorname{tr}T^M\ge(1-o(1))\rho^M$ along the multiples $M$ of $\pi$ (Perron and Frobenius). Along the common multiples for $T$ and $T_4$
+\[ \frac{Z(Q_{ab})Z(Q)^2}{Z(Q_a)Z(Q_b)Z(Q_c)}\ \ge\ (1-o(1))\,2^{-36}\Bigl(\frac{773.89\cdot6.1072^2}{30.0016\cdot31.2449\cdot30.7545}\Bigr)^{M}, \]
+and the fraction in brackets is larger than $1.0012$. So the left side tends to infinity.
+\end{proof}
+
+The bounds in~\eqref{eq:rho} follow from positive integer vectors $x$ as before: $T_yx\le cx$ on all states gives $\rho(T_y)\le c$, and $T_4x\ge cx$ on the states with half of the arrows up gives $\rho(T_4)\ge c$. A second program, written separately, proves the same five bounds. For $M=4$ the traces of $T$, $T_y$, $T_z$ and $T_{y+z}$ were compared with direct counts on crystals with $16$ and $32$ oxygens. As a second control, the first program confirms that for $x+2y+z=0$ the inequality between the growth rates holds. The violation is small, and it appears only for long graphs: the proof needs $M$ of about $2\cdot10^4$, and we have not determined the smallest $M$. This is why random tests with small graphs were misleading.
+
+\section{Remarks}\label{sec:remarks}
+
+\subsection{What would improve the bounds}
+Larger sets of columns and larger cylinders give better bounds with the same proof. But the memory doubles with every column, and for the cylinders it grows by a factor of about four when $N$ grows by two, while the error of the cylinders is expected to fall only like $N^{-3/2}$. To decide in this way whether $W(\Ih)>W(\Ic)$, one would have to resolve a difference that is of the order of $10^{-6}$ according to~\cite{Matsumoto}. This is out of reach, and another idea is needed. An inequality that takes the place of~\eqref{eq:four} would be the most useful improvement of the upper bounds.
+
+\subsection{How the result was checked}
+The proof, the programs and the numbers went through an internal review by a separate AI system, which wrote its own programs. It found no wrong step and asked for four additions, which are included here: Lemma~\ref{lem:cut}, which compares free and periodic boundaries; part~(a) of Lemma~\ref{lem:cw}, which does not assume irreducibility; the explicit order of the oxygens in Table~\ref{tab:times}; and the overflow test. The programs~B of this paper go back to that review. The released programs are tidied versions of the reviewed ones and were run again, except for $N=31$ (Section~\ref{sec:certup}). That review covered the bounds of Theorem~\ref{thm:main}.
+
+A second internal review by another AI system read the whole paper. With its own programs it repeated the argument that the runs with $N=31$ did not overflow, the counterexample of Section~\ref{sec:four}, the time differences of Table~\ref{tab:times} and small cases of Tables~\ref{tab:lower} and~\ref{tab:upper}. It found no wrong bound. It asked that the bounds with $N=31$ be stated apart, as Proposition~\ref{prop:n31}, and for corrections of the text, among them one entry of Table~\ref{tab:upper}, which are included here. It did not repeat the runs with $N=29$ and $N=31$. The runs with $N=31$ were not repeated by anybody. The second program for~\eqref{eq:rho}, the released form of the random tests, the control with the wrong bond and the check of the rounding in Table~\ref{tab:upper} were added after this review. No human specialist has reviewed the proof or the programs.
+
+\subsection*{Use of AI} \PaperAIStatement
+
+\begin{thebibliography}{99}\raggedright
+
+\bibitem{Anderson} P.~W. Anderson, \emph{Ordering and antiferromagnetism in ferrites}, Phys. Rev. \textbf{102} (1956), 1008--1013. \href{https://doi.org/10.1103/PhysRev.102.1008}{doi:10.1103/PhysRev.102.1008}
+
+\bibitem{BBC} F. Bencs, M. Borb\'enyi and P. Csikv\'ari, \emph{Number of Eulerian orientations for Benjamini--Schramm convergent graph sequences}, preprint (2024). \href{https://arxiv.org/abs/2409.18012}{arXiv:2409.18012}
+
+\bibitem{Berg} B.~A. Berg, C. Muguruma and Y. Okamoto, \emph{Residual entropy of ordinary ice from multicanonical simulations}, Phys. Rev. B \textbf{75} (2007), 092202. \href{https://arxiv.org/abs/cond-mat/0609211}{arXiv:cond-mat/0609211}
+
+\bibitem{BF} J.~D. Bernal and R.~H. Fowler, \emph{A theory of water and ionic solution, with particular reference to hydrogen and hydroxyl ions}, J. Chem. Phys. \textbf{1} (1933), 515--548. \href{https://doi.org/10.1063/1.1749327}{doi:10.1063/1.1749327}
+
+\bibitem{ChenRan} Z. Chen and S. Ran, \emph{Hexagonal stacking maximizes proton configurational entropy among ice-I polytypes}, preprint (2026). \href{https://arxiv.org/abs/2608.07613}{arXiv:2608.07613v2}
+
+\bibitem{Collatz} L. Collatz, \emph{Einschlie\ss ungssatz f\"ur die charakteristischen Zahlen von Matrizen}, Math. Z. \textbf{48} (1942), 221--226. \href{https://doi.org/10.1007/BF01180013}{doi:10.1007/BF01180013}
+
+\bibitem{CI} P. Csikv\'ari and A. Imolay, \emph{Covers, orientations and factors}, preprint (2019). \href{https://arxiv.org/abs/1905.06678}{arXiv:1905.06678}
+
+\bibitem{DS} E.~A. DiMarzio and F.~H. Stillinger, \emph{Residual entropy of ice}, J. Chem. Phys. \textbf{40} (1964), 1577--1581. \href{https://doi.org/10.1063/1.1725363}{doi:10.1063/1.1725363}
+
+\bibitem{GS} W.~F. Giauque and J.~W. Stout, \emph{The entropy of water and the third law of thermodynamics. The heat capacity of ice from $15$ to $273^\circ$K}, J. Amer. Chem. Soc. \textbf{58} (1936), 1144--1150. \href{https://doi.org/10.1021/ja01298a023}{doi:10.1021/ja01298a023}
+
+\bibitem{Griffiths} R.~B. Griffiths, \emph{Correlations in Ising ferromagnets. I, II}, J. Math. Phys. \textbf{8} (1967), 478--483 and 484--489. \href{https://doi.org/10.1063/1.1705219}{doi:10.1063/1.1705219}
+
+\bibitem{HR} C.~P. Herrero and R. Ram\'irez, \emph{Configurational entropy of hydrogen-disordered ice polymorphs}, J. Chem. Phys. \textbf{140} (2014), 234502. \href{https://doi.org/10.1063/1.4882650}{doi:10.1063/1.4882650}
+
+\bibitem{Isakov} S.~V. Isakov, K. Gregor, R. Moessner and S.~L. Sondhi, \emph{Dipolar spin correlations in classical pyrochlore magnets}, Phys. Rev. Lett. \textbf{93} (2004), 167204. \href{https://doi.org/10.1103/PhysRevLett.93.167204}{doi:10.1103/PhysRevLett.93.167204}
+
+\bibitem{KS} D.~G. Kelly and S. Sherman, \emph{General Griffiths' inequalities on correlations in Ising ferromagnets}, J. Math. Phys. \textbf{9} (1968), 466--484. \href{https://doi.org/10.1063/1.1664600}{doi:10.1063/1.1664600}
+
+\bibitem{Kolafa} J. Kolafa, \emph{Residual entropy of ices and clathrates from Monte Carlo simulation}, J. Chem. Phys. \textbf{140} (2014), 204507. \href{https://doi.org/10.1063/1.4879061}{doi:10.1063/1.4879061}
+
+\bibitem{LiebPRL} E.~H. Lieb, \emph{Exact solution of the problem of the entropy of two-dimensional ice}, Phys. Rev. Lett. \textbf{18} (1967), 692--694. \href{https://doi.org/10.1103/PhysRevLett.18.692}{doi:10.1103/PhysRevLett.18.692}
+
+\bibitem{LiebPR} E.~H. Lieb, \emph{Residual entropy of square ice}, Phys. Rev. \textbf{162} (1967), 162--172. \href{https://doi.org/10.1103/PhysRev.162.162}{doi:10.1103/PhysRev.162.162}
+
+\bibitem{LiebWu} E.~H. Lieb and F.~Y. Wu, \emph{Two-dimensional ferroelectric models}, in: C. Domb and M.~S. Green (eds.), Phase transitions and critical phenomena, vol.~1, Academic Press, London, 1972, 331--490 (page numbers cited from the literature).
+
+\bibitem{Matsumoto} M. Matsumoto, \emph{Evidence for strictly higher residual entropy in hexagonal than cubic ice and certified deterministic bounds}, ChemRxiv preprint, version~3, 17~December 2026. \href{https://doi.org/10.26434/chemrxiv.15013629/v3}{doi:10.26434/chemrxiv.15013629/v3}. Version~3 was not read; we cite the manuscript with this title of 16~December 2026 in the author's repository \href{https://github.com/vitroid/M2026G}{github.com/vitroid/M2026G}
+
+\bibitem{Nagle} J.~F. Nagle, \emph{Lattice statistics of hydrogen bonded crystals. I. The residual entropy of ice}, J. Math. Phys. \textbf{7} (1966), 1484--1491. \href{https://doi.org/10.1063/1.1705058}{doi:10.1063/1.1705058}
+
+\bibitem{OD} L. Onsager and M. Dupuis, \emph{The electrical properties of ice}, in: Termodinamica dei processi irreversibili, Rendiconti della Scuola Internazionale di Fisica ``Enrico Fermi'', Corso X, Zanichelli, Bologna, 1960, 294--315.
+
+\bibitem{Pauling} L. Pauling, \emph{The structure and entropy of ice and of other crystals with some randomness of atomic arrangement}, J. Amer. Chem. Soc. \textbf{57} (1935), 2680--2684. \href{https://doi.org/10.1021/ja01315a102}{doi:10.1021/ja01315a102}
+
+\bibitem{Post} \emph{Residual entropy of the ice model on the diamond lattice (cubic ice Ic)}, pull request 146906 in the repository \texttt{lefttosolve2/open-math-agents} on GitHub, with bounds posted there on 30~November and 1~December 2026, not reviewed. \href{https://github.com/lefttosolve2/open-math-agents/pull/146906}{github.com/lefttosolve2/open-math-agents/pull/146906}
+
+\bibitem{Post915} Issue 915 in the repository \texttt{We-Solve/research} on GitHub, 1~December 2026, not reviewed. \href{https://github.com/We-Solve/research/issues/915}{github.com/We-Solve/research/issues/915}
+
+\bibitem{Ramirez} A.~P. Ramirez, A. Hayashi, R.~J. Cava, R. Siddharthan and B.~S. Shastry, \emph{Zero-point entropy in `spin ice'}, Nature \textbf{399} (1999), 333--335. \href{https://doi.org/10.1038/20619}{doi:10.1038/20619}
+
+\bibitem{Schrijver} A. Schrijver, \emph{Bounds on the number of Eulerian orientations}, Combinatorica \textbf{3} (1983), 375--380. \href{https://doi.org/10.1007/BF02579193}{doi:10.1007/BF02579193}
+
+\bibitem{SVY} S. Srimani, J. Verstraete and J. Yang, \emph{Counting Eulerian orientations in regular graphs}, preprint (2026). \href{https://arxiv.org/abs/2611.29726}{arXiv:2611.29726}
+
+\bibitem{Tajima} Y. Tajima, T. Matsuo and H. Suga, \emph{Phase transition in KOH-doped hexagonal ice}, Nature \textbf{299} (1982), 810--812. \href{https://doi.org/10.1038/299810a0}{doi:10.1038/299810a0}
+
+\bibitem{VVV} L. Vanderstraeten, B. Vanhecke and F. Verstraete, \emph{Residual entropies for three-dimensional frustrated spin systems with tensor networks}, Phys. Rev. E \textbf{98} (2018), 042145. \href{https://arxiv.org/abs/1805.10598}{arXiv:1805.10598}
+
+\bibitem{Wielandt} H. Wielandt, \emph{Unzerlegbare, nicht negative Matrizen}, Math. Z. \textbf{52} (1950), 642--648. \href{https://doi.org/10.1007/BF02230720}{doi:10.1007/BF02230720}
+
+\bibitem{XLZ} X.-Z. Xu, T.-Y. Lin and G.-M. Zhang, \emph{Equivalence of residual entropy of hexagonal and cubic ices from tensor network methods}, Phys. Rev. B \textbf{113} (2026), 214416. \href{https://doi.org/10.1103/3myh-6pdf}{doi:10.1103/3myh-6pdf}, \href{https://arxiv.org/abs/2511.22477}{arXiv:2511.22477}
+
+\end{thebibliography}
+\end{document}
+

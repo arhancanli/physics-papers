@@ -1,0 +1,53 @@
+# Two-sided bounds for the residual entropy of hexagonal and cubic ice: a computer-assisted proof
+
+| file | content |
+|---|---|
+| `ice-residual-entropy.pdf`, `ice-residual-entropy.tex` | the paper (version 1) and its source |
+| `programs/` | all programs, reference logs, controls and a README of its own |
+| `LICENSE` | CC BY 4.0 |
+| `SHA256SUMS` | checksums of all other files in this folder |
+
+Author: Arhan Canli. Use of AI tools: The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction. Programs: https://github.com/arhancanli/physics-papers.
+
+## What the paper proves
+
+In the ice model every oxygen has two arrows in and two arrows out. The number of configurations of a crystal with n molecules grows like W^n.
+
+| network | proved |
+|---|---|
+| ice Ih (hexagonal) | 1.5070250 <= W <= 1.5109874 |
+| ice Ic (cubic, diamond lattice) | 1.5069533 <= W <= 1.5107897 |
+
+- Each of these four bounds is proved by two separate programs, at least one of them in exact integers.
+- A larger computation gives W <= 1.5106977 (Ih) and W <= 1.5104573 (Ic). These two bounds are proved by one exact program and confirmed by a
+  second program in single precision, which is not a proof. They are stated apart, as Proposition 1.2.
+- The lower bounds use that the ice model is a ferromagnetic spin system (Griffiths' inequalities).
+- The upper bounds use infinite cylinders and the inequality of Csikvari and Imolay for two-fold covers. This method was used for Ic before
+  in an unreviewed web post, which is cited in the paper. New here are the lattice Ih and larger cylinders.
+- A stronger inequality for four-fold covers is shown to be false.
+
+## Limits
+
+- The exact value of W is not found. The two intervals overlap: it is not shown whether W(Ih) > W(Ic) or W(Ih) = W(Ic).
+- The theorem is about the ideal model: perfect lattice, equal weights. Real ice has defects, small energy differences and, at low
+  temperature, an ordered phase. Nothing is shown about these or about the measured entropy.
+- W is defined with periodic or free boundaries, not with arbitrary fixed boundary arrows.
+- The proof is computer-assisted. The mathematics that connects the runs with the theorem is proved in the text and has to be read.
+- The two runs behind Proposition 1.2 (N = 31 cut bonds) were made once and have not been repeated by anybody.
+- Version 3 (17 December 2026) of the preprint of Matsumoto was not read; its numbers are taken from the manuscript in its public repository.
+- Nothing is formally verified. No human specialist has reviewed the paper or the programs.
+
+## How to verify
+
+    shasum -a 256 -c SHA256SUMS          # or: sha256sum -c SHA256SUMS
+    cd programs
+    python3 -m pip install -r requirements.txt
+    sh verify_all.sh python3 1 small     # about five minutes, less than 1 GB of memory; last line: SMALL PARTS VERIFIED
+    sh verify_all.sh python3 1           # also the runs with N = 29, less than an hour, 1 GB of memory; last line: ALL VERIFIED
+    sh verify_all.sh python3 1 rerun31   # repeats the two runs with N = 31, 3.7 GB of memory
+
+A C++17 compiler (`c++`, or set `CXX`) is needed. The run can be stopped and started again; finished parts are kept.
+
+ALL VERIFIED includes the decimals of the N = 31 bounds from the recorded fractions and the proof that these runs did not overflow, but not the
+two runs themselves. They were made with a version of the program without the overflow test; the mode `rerun31` with the test has not been
+carried out by us.
