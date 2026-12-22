@@ -13,6 +13,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A uniform spectral gap in the Yao-Kivelson model throughout its phase with odd Chern number | `yao-kivelson/` | complete |
 | A uniform gap for SU(2)-symmetric chiral spin liquids of Yao-Lee type | `su2-spin-liquid/` | complete |
 | Pair order from repulsion away from half filling: a scaling-limit theorem for coupled plaquettes | `pair-order-doped/` | complete |
+| Gapless light-like excitations in a three-dimensional quantum lattice model with finite local dimension | `light-like-waves-finite/` | complete |
 
 More papers are added when their last checks are done.
 
