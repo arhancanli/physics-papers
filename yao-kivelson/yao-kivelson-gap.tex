@@ -1,0 +1,1661 @@
+\documentclass[11pt]{amsart}
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,xcolor,tikz,microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Pf}{Pf}
+\DeclareMathOperator{\spec}{spec}
+\DeclareMathOperator{\ran}{ran}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\avg}{avg}
+\DeclareMathOperator{\cof}{cof}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\av}{\mathsf a}
+\newcommand{\refl}{\mathsf r}
+\newcommand{\bs}{\mathbf r}
+\newcommand{\pat}{\varphi}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\emergencystretch=1.5em
+
+\title[Uniform gap in the Yao--Kivelson model]{A uniform spectral gap in the Yao--Kivelson model\\ throughout its phase with odd Chern number}
+\author{\PaperAuthor}
+\date{22 December 2026}
+
+\begin{document}
+\begin{abstract}
+The Yao--Kivelson model is a solvable spin-$1/2$ model on the star lattice, in which conserved $\Z_2$ fluxes are coupled to free Majorana fermions.
+We prove that it has a spectral gap that is uniform in the volume in the whole phase $0<J'/J<\sqrt3$, where the fermions have Chern number $\pm1$. On all sufficiently large tori of bounded aspect ratio a sector with $n$ flux defects lies
+at least a constant times $n$ above the ground state, and a finite ground-state multiplet is separated from the rest of the spectrum. Time reversal is spontaneously broken, and an isolated vortex binds an odd number of zero modes.
+The proof combines a reflection inequality that holds at every frequency, a chessboard estimate on triangles and a locality argument. The positivity of the cost of a defect is proved without computation; explicit constants come from certified numerical bounds.
+At $J'=J$ tori of side at least $850$ are large enough if they are not exponentially long.
+By known theorems on spectral flow, the gap survives weak finite-range perturbations that respect time reversal; their admissible strength is not explicit.
+As a second application of the method we treat Kitaev's honeycomb model with a three-spin term of strength $\kappa$, for $0<\abs\kappa\le10^{-3}$ and equal or nearly equal couplings. For equal couplings
+a recent preprint of Y.~Xu contains a stronger result, with $0<\abs\kappa\le\frac25$.
+\end{abstract}
+\maketitle
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+Kitaev's honeycomb model \cite{Kitaev06} and its relatives are spin systems with an extensive set of conserved $\Z_2$ fluxes. In a
+fixed flux sector the Hamiltonian is that of free Majorana fermions hopping in a static $\Z_2$ gauge field, so every
+eigenvalue is known once the spectrum of one matrix is known. This does not by itself give the low-energy spectrum of the
+spin system. The number of flux sectors grows exponentially with the volume, and one has to compare the fermionic ground-state
+energies of all of them. Two facts are needed for a gap above the ground states. First, the fermions must be gapped in
+the sector without flux defects. Second, every flux defect must cost an energy that does not shrink as the volume grows. The
+first is a computation with a finite matrix. The second concerns all sectors at once, and it is the subject of this paper.
+
+We prove both facts for the Yao--Kivelson model, in the whole phase in which its vortex-free fermions have an odd Chern number. In Kitaev's classification this is the
+phase with non-Abelian vortices. The method also applies to the honeycomb model with a three-spin term. For that model a preprint of Xu \cite{Xu26} contains stronger results if the three couplings are equal; we compare them with ours after Theorem~\ref{thm:honey}.
+
+\subsection{Models and results}
+\emph{The star lattice.} Replace every vertex of the honeycomb lattice by a triangle. The result is the star lattice of
+Figure~\ref{fig:star}. Each site lies on two \emph{triangle bonds} and one \emph{outer bond}. The bonds carry colours
+$\alpha\in\{1,2,3\}$ such that each site meets each colour once. The Yao--Kivelson Hamiltonian \cite{YK07} is
+\begin{equation}\label{eq:HYK}
+ H=J\sum_{\text{triangle bonds }jk}\sigma^{\alpha_{jk}}_j\sigma^{\alpha_{jk}}_k
+  +J'\sum_{\text{outer bonds }jk}\sigma^{\alpha_{jk}}_j\sigma^{\alpha_{jk}}_k ,\qquad J>0,\; J'>0 .
+\end{equation}
+We put $J=1$ and $x=J'/J$, so energies are in units of $J$. The twelve-sided plaquettes are centred at the points of a
+triangular lattice $\Lambda=\Z\av_1+\Z\av_2$, where $\av_1,\av_2$ are unit vectors at an angle of $60^\circ$. We work on the torus
+$T=\R^2/\Gamma$ with $\Gamma=\Z L_1\av_1+\Z L_2\av_2$ and write $L=\min(L_1,L_2)$. There are $L_1L_2$ twelve-gons, $2L_1L_2$ triangles and
+$6L_1L_2$ spins.
+
+The model is even under time reversal. Each triangle $t$ carries a conserved \emph{chirality} $\chi_t=\pm1$, the product of
+three spin components, one from each corner. It is odd under time reversal. Each twelve-gon $p$ carries a conserved flux $v_p=\pm1$.
+Precise definitions are in Section~\ref{sec:majorana}. A \emph{defect} is a twelve-gon with $v_p=-1$ (a \emph{vortex}) or an outer bond that joins
+two triangles of opposite chirality (a \emph{mismatched bond}). We write $n$ for the number of defects. A sector is
+\emph{vortex-free} if $n=0$, that is, all $v_p=1$ and all $\chi_t$ are equal.
+
+\begin{theorem}[Star lattice]\label{thm:star}
+Let $0<x<\sqrt3$ and $a\ge1$. There are $c_0(x)>0$ and $g(x)>0$, bounded below by positive constants on every compact subinterval of $(0,\sqrt3)$, and $L_0=L_0(x,a)$, bounded on compact subintervals, such that the following
+holds for all tori with $L\ge L_0$ and $L_1,L_2\le aL$. Let $E_0$ be the ground-state energy of $H$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item Every eigenvalue of $H$ in a sector with $n\ge1$ defects is at least $E_0+\tfrac12c_0\,n$.
+\item Let $q=6$ if $L_1L_2$ is even and $q=2$ if $L_1L_2$ is odd. The vortex-free sectors contain exactly $q$ eigenstates, $q/2$ for each
+ chirality, with energies in $[E_0,E_0+\delta_L]$, where $\delta_L\le C_mL^{-m}$ for every $m$. Every other eigenstate of $H$ has energy at least
+ $E_0+\min(\tfrac12c_0,g)-\delta_L$.
+\item The vortex-free fermions are gapped, with Chern number $+1$ or $-1$.
+\end{enumerate}
+For $1/2\le x\le8/5$ one can take $c_0\ge5\cdot10^{-4}$ and $g\ge0.18$. At $x=1$ one has $g\ge0.82$, and \textup{(a)}, \textup{(b)} hold for all tori with $L\ge850$ and $L_1L_2\le e^{L/4}$, with
+$0.004$ in place of $\frac12c_0$ and $\delta_L\le30\,(L_1L_2/L)\,e^{-0.52L}$; the condition $L_1,L_2\le aL$ is then not needed.
+\end{theorem}
+
+So $H$ has $q$ nearly degenerate ground states and a gap above them that is uniform in the volume. In each vortex-free sector all $\chi_t$
+are equal, and time reversal exchanges the two chiralities. So time reversal is spontaneously broken, with saturated long-range order:
+$\langle\chi_t\chi_{t'}\rangle=1$ for all $t,t'$ in every ground state.
+
+The constants cannot be uniform up to the ends of the interval $(0,\sqrt3)$. At $x=0$ the triangles decouple and the energy does not depend on the fluxes, and at $x=\sqrt3$ the fermion gap closes.
+The value $850$ is what the proof gives, not an estimate of the true threshold. A condition of the form $L\ge L_0$ cannot be dropped, however. On the $2\times2$ torus (24 spins) at $x=1$ the true ground state has
+$12$ defects and energy $-18.583$, while the best vortex-free state has energy $-18.353$. On the $3\times3$ torus a state with $30$ defects lies below the vortex-free ones, at $x=1$ by $3\cdot10^{-4}$. Near the ends of the interval larger tori are needed: at $x=1.7$ a sector with defects lies below all vortex-free states on the $9\times9$ torus (Appendix~\ref{app:numerics}).
+
+\begin{remark}\label{rem:sign}
+The spectrum of $H$ does not change if $J$ is replaced by $-J$, so $J>0$ is no restriction. For $J'<0$ and $x=\abs{J'}/J$, parts (a) and (c) are unchanged, but the multiplet has three states per chirality for every
+parity of $L_1L_2$. For $J'>0$, $x>\sqrt3$ and $L_1L_2$ even, (a) and (b) hold with $q=8$, and the Chern number is $0$. See the end of Section~\ref{sec:vf}.
+\end{remark}
+
+\emph{A second application: the honeycomb lattice.} Now put one spin at each vertex of the honeycomb lattice, that is, one at the centre of each unit
+triangle of $\Lambda$, and colour the bonds by their three directions. For $J\in\{1,-1\}$ and $\kappa\in\R$ let
+\begin{equation}\label{eq:Hkappa}
+ H_\kappa=J\sum_{jk}\sigma^{\alpha_{jk}}_j\sigma^{\alpha_{jk}}_k+\kappa\sum_{j-k-l}\sigma^{\alpha}_j\,\sigma^{\beta}_k\,\sigma^{\gamma}_l .
+\end{equation}
+The second sum runs over the three pairs $\{j,l\}$ of neighbours of each site $k$; here $\alpha$ and $\gamma$ are the colours of the bonds
+$jk$ and $kl$, and $\beta$ is the third colour. This is the term by which Kitaev \cite[Section~6.2]{Kitaev06} represents a weak
+magnetic field while keeping the fluxes conserved. Third-order perturbation theory in a field also produces a product of three spins on the three
+neighbours of a site. That term is quartic in the fermions. We leave it out, as in \cite{Kitaev06}. The conserved fluxes are
+$w_p=\pm1$, one for each hexagon, and $n$ is now the number of hexagons with $w_p=-1$. The torus is $\R^2/\Gamma$ as above, with $2L_1L_2$ spins.
+
+\begin{theorem}[Honeycomb lattice]\label{thm:honey}
+Let $a\ge1$ and $0<\abs\kappa\le\kappa_0:=1/1000$. There are $c\ge0.009$, $g(\kappa)>0$ and
+$L_0(\kappa,a)$ with the following property for all tori with $L\ge L_0(\kappa,a)$ and $L_1,L_2\le aL$. Let $E_0$ be the ground-state energy of $H_\kappa$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item Every eigenvalue in a sector with $n\ge1$ vortices is at least $E_0+c\,n$.
+\item Let $q=3$ if $L_1L_2$ is even or $J=-1$, and $q=1$ if $L_1L_2$ is odd and $J=1$. Exactly $q$ eigenstates have energies in $[E_0,E_0+\delta_L]$,
+ where $\delta_L\le C_m(\kappa)L^{-m}$ for every $m$. All others have energy at least $E_0+\min(c,g(\kappa))-\delta_L$.
+\item The vortex-free fermions are gapped, with Chern number $+1$ or $-1$.
+\end{enumerate}
+The same holds, with possibly smaller positive constants, for all couplings $(J_1,J_2,J_3,\kappa')$ in an open neighbourhood of $(J,J,J,\kappa)$.
+\end{theorem}
+
+\emph{Comparison with Xu's preprint.} For equal couplings and tori of bounded aspect ratio, \cite[Theorem~1.3]{Xu26} states a cost of at least $0.001\,\abs J$ per vortex for all $0\le\abs\kappa\le\frac25\abs J$, and more than $0.0417\,\abs J$ at $\kappa=0$. Its proof gives more for small $\kappa$, namely more than $0.029\,\abs J$ for $\abs\kappa\le\abs J/100$ \cite[Table~6]{Xu26}. So for equal couplings both the range and the constant of Theorem~\ref{thm:honey} are weaker. At $\kappa=0$ Proposition~\ref{prop:hc0} is weaker as well: its constant is $0.018$, and it concerns only the average over boundary conditions. That work also uses reflection positivity at fixed frequency and equilateral chambers. Two things in Theorem~\ref{thm:honey} are not stated in \cite{Xu26}: a cost per vortex for slightly unequal couplings (the gap alone follows for them from the stability theorem there), and the case $J=1$, where the number of ground states is different if $L_1L_2$ is odd. The torus size is not explicit in either work. We include the honeycomb model because it shows how the method works when the crossing terms do not have the sign that reflection positivity needs, and we claim no priority for it.
+The Yao--Kivelson model is not treated in \cite{Xu26}.
+
+The value of $\kappa_0$ does not depend on $a$. It is what the proof gives, not an estimate of the true range. Numerically the cost of a vortex grows with $\kappa$ up to at least $\kappa=0.1$ (Appendix~\ref{app:numerics}).
+The number $L_0(\kappa,a)$ is not explicit.
+
+At $\kappa=0$ and equal couplings the fermions are gapless and Theorem~\ref{thm:honey} does not apply. What we prove there is an energy cost after averaging over
+boundary conditions: for every gauge field on every torus, the fermionic ground-state energy averaged over all boundary twists is at least
+$2L_1L_2\,e_0+0.018\,n$, where $e_0$ is the vortex-free energy per site (Proposition~\ref{prop:hc0}).
+
+\emph{Perturbations.} The third theorem concerns perturbations that need not conserve the fluxes. Let $H_0$ be one of the following:
+\begin{itemize}[leftmargin=2.6em]
+\item[(S)] the Hamiltonian \eqref{eq:HYK} with a fixed $x$, $0<x<\sqrt3$;
+\item[(K)] the Hamiltonian \eqref{eq:Hkappa} with $J=\pm1$ and a fixed $\kappa$, $0<\abs\kappa\le1/1000$.
+\end{itemize}
+Let $q$ be the multiplicity of Theorem~\ref{thm:star} or~\ref{thm:honey}, and let $\gamma_0>0$ be a lower bound, uniform in $L$, for the gap above the $q$ ground states. Let $V=\sum_{p\in\Lambda/\Gamma}V_p$, where $V_p$ is self-adjoint, acts on the spins within distance $r_0$ of $p$, and has
+$\norm{V_p}\le1$. Neither translation invariance nor conservation of fluxes is assumed. In case (S) \emph{we assume in addition that every $V_p$ is even under time reversal}. Heisenberg and other two-spin or four-spin exchange terms satisfy this; a magnetic field does not. In case (K) there is no such condition.
+
+\begin{theorem}[Stability]\label{thm:stab}
+For every $r_0$ there are $\lambda_0>0$, $C$ and $L_*$, depending only on $H_0$, $a$ and $r_0$, such that the following holds for $\abs\lambda\le\lambda_0$ and all tori with $L\ge L_*$ and $L_1,L_2\le aL$. The operator $H_0+\lambda V$ has exactly $q$ eigenvalues in an interval of length $\delta_L$ at the bottom of its spectrum, and all others lie
+at least $(1-C\abs\lambda)\gamma_0-\delta_L$ above them. In case \textup{(S)}, $\langle\chi_t\chi_{t'}\rangle\ge1-C\abs\lambda$ for all pairs of triangles in every state of the $q$-dimensional spectral subspace.
+\end{theorem}
+
+In case \textup{(S)} the numbers $\lambda_0$, $C$ and $L_*$ can be chosen uniformly for $x$ in a compact subinterval of $(0,\sqrt3)$, because $c_0(x)$ and $g(x)$ are bounded below there and $L_0(x,a)$ is bounded above.
+The theorem has the following limits.
+\begin{itemize}[leftmargin=1.5em]
+\item It relies on published theorems on spectral flow \cite{NSY19,MZ13}, which we quote in Section~\ref{ssec:flow} and do not reprove.
+\item $\lambda_0$ is not explicit. The constants of the proof as written would give a value below $10^{-10}$ (rough estimate, Section~\ref{sec:stab}).
+\item For $J=-1$ case (K) overlaps with \cite[Theorems~1.2 and~1.3]{Xu26}. Those hold in a larger range, $0<\abs\kappa\le\frac25\abs J$, for perturbations with exponentially decaying terms, and also in infinite volume. What Theorem~\ref{thm:stab} adds there is only the form $(1-C\abs\lambda)\gamma_0$ of the bound. Case (S), where a symmetry of the perturbation exchanges the two halves of the multiplet, is not treated there.
+\item On the star lattice a perturbation that is odd under time reversal is allowed only in the presence of a field that selects one chirality (Theorem~\ref{thm:field}).
+\end{itemize}
+
+\subsection{Method}
+The main tool is a matrix inequality that compares a gauge field with its two mirror-symmetric extensions. Reflection positivity for fermions in gauge fields goes back to
+Lieb \cite{Lieb94}; for spin systems see \cite{FILS78}. We use the inequality for trace norms (Lemma~\ref{lem:refl}) and for determinants at each fixed frequency (Lemma~\ref{lem:freq}), where it comes with a formula for the deficit.
+With mirror lines in the three directions of the triangular lattice it gives a chessboard estimate
+(Proposition~\ref{prop:chess}): the energy density of a periodic flux pattern is at least the average, over the triangles
+of a regular tiling, of the energy densities of the patterns obtained by folding the plane onto one triangle. For the honeycomb model at $\kappa=0$ such an estimate is also in \cite[Lemma~3.2]{Xu26}.
+
+With tiles of side $1$ this shows that no periodic pattern has a lower energy density than the vortex-free one. In the case of equality, the deficit formula forces the resolvents on the two sides of every mirror line
+to agree on that line, and two of their moments determine the fluxes and chiralities there. So every pattern with a defect has a strictly larger energy density (Theorem~\ref{thm:strict}). With tiles of
+side $2$ and $3$ only four folded patterns matter, and we obtain a cost per
+defect for energies averaged over boundary twists. The step to the actual boundary
+condition of a large torus uses only locality: the derivative of the energy with respect to the twist is concentrated near the
+defects, and the twists that matter are of size $O(1/L)$. So for general $x$ Theorem~\ref{thm:star}, without the values of its constants, is proved without any computation by machine. At $x=1$ we make the last step explicit. We certify the energies of all $1024$ contents of a tile of side $3$ and compare them, tile by tile, with a bound on the currents near the defects.
+
+For the honeycomb model with $\kappa\ne0$ the terms that cross a mirror line do not have the sign that the inequality needs. But there is a matrix $h'$ that differs from the hopping matrix by $O(\kappa^2)$ and for which, up to an explicit factor,
+the inequality holds at every frequency. It is obtained by integrating out two auxiliary Majorana modes at each site. We then compare the two matrices \emph{per vortex}. Vortices at distance $r$ or more
+from a site, together with any low-energy modes they carry, change the local density matrix at that site only by $O(r^{-2}\log r)$, and the gap opened by $\kappa$ cuts off the sum over sites at $r\approx1/\abs\kappa$. So the comparison costs only $O(\kappa^2\log^2\abs\kappa)$ per vortex.
+
+\subsection{What was known}
+For the star lattice, Yao and Kivelson \cite{YK07} identified the vortex-free sector as the lowest one by perturbation theory in two limits and
+by numerics. They also found the transition at $J'=\sqrt3J$, the Chern numbers, the threefold degeneracy per chirality and, numerically, the zero modes at vortices. Lemmas~\ref{lem:chern} and~\ref{lem:count} and Proposition~\ref{prop:zero} give proofs of these. A recent study of the same model is \cite{RI26}; for the square-hexagon-dodecagon lattice the same authors classify mean-field spin liquids by their projective symmetries \cite{RI26b}. Lieb's flux-phase theorem \cite{Lieb94} (see also \cite{LL93,MN96}) puts the ground state of the honeycomb model at $\kappa=0$ in the vortex-free sector.
+For arbitrary couplings Wang \cite[Theorem~5]{Wang26} states the same for the Kitaev and the Kekul\'e--Kitaev model on the honeycomb lattice. The argument there is that in this sector every term of an expansion of the partition function is positive, and it is extended to the square-octagon lattice. The cost of a defect, a gap that is uniform in the volume, and the star lattice are not treated there.
+
+Reflection positivity for Majorana operators was developed by Jaffe and Pedrocchi \cite{JP15,JP14}, and
+Chesi, Jaffe, Loss and Pedrocchi \cite{CJLP13} used it to study vortices in ground states. For lattice fermions coupled to a $\Z_2$ gauge field, Goller and Porta
+\cite{GP26} proved stability of the $\pi$-flux phase by reflection positivity and chessboard estimates, and Bachmann, Goller and Porta \cite{BGP25} studied its anyons.
+The same authors \cite{BGP26} proved a uniform gap for a weakly interacting gauged Chern insulator in an Abelian phase. In the introduction of that paper (page~1 of the arXiv version)
+they compare it with Kitaev's honeycomb model: ``In [7] each flux sector is solved exactly, but the vortex-free ground state is inferred from Lieb's flux-phase theorem [20], and vortex energies are obtained numerically
+or perturbatively; to our knowledge no uniform vortex mass, and hence no uniform many-body gap, has been established.'' (Their references [7] and [20] are \cite{Kitaev06} and \cite{Lieb94} here.)
+That was written in November 2026. In December 2026 the preprint \cite{Xu26} appeared, which states such a vortex mass for the isotropic honeycomb model with $0\le\abs\kappa\le\frac25\abs J$, the stability of the threefold ground band, and the gap of the model without three-spin term in a weak uniform magnetic field. We learned of \cite{Xu26} after the proofs below had been written.
+A preprint of Washburn \cite{Wash26} treats, according to its abstract, the exact solution on finite tori, and proves Lieb's theorem for the spin Hamiltonian with $J_x=J_y$ on tori with a mirror; it takes no limit of large volume.
+Pei \cite{Pei26} treats, according to the abstract, the honeycomb model with random bond strengths, and proves that much spin spectral weight lies at low energies if weak bonds are frequent enough.
+For free fermions on the square lattice at quarter filling, Zhang \cite{Zha26} states, according to the abstract, that the uniform fluxes $\pm\pi/2$ are optimal, with a positive lower bound on the energy per flux defect.
+
+For another part of the phase diagram a gap is easier to obtain. If one of the three couplings is larger in absolute value than the sum of the absolute values of the other two, and these are not zero, the honeycomb model \emph{without} a three-spin term has four or two ground states and a gap that is uniform in the volume.
+This can be derived from the exact solution; \cite{Comp} does so with explicit constants. That phase is Abelian. For $\kappa=0$ and couplings that satisfy the triangle inequalities, in particular equal ones, the fermions are gapless \cite{Kitaev06}, and there is no such gap. Theorem~\ref{thm:honey} concerns equal or nearly equal couplings with $\kappa\ne0$.
+
+The idea that reflection positivity selects the flux sector is therefore not new. The purpose of this paper is a lower bound on the energy of each
+defect of the Yao--Kivelson model that is uniform in the volume, for every coupling in the phase with odd Chern number, and with it the uniform gap above the ground states. Not contained in \cite{Xu26} are the star lattice with its two kinds of defects; the formula for the deficit and, from it, the strict positivity of the cost for every $x$ without computation; ground states in two multiplets that time reversal exchanges, and their stability; an explicit torus size; and the statement on zero modes.
+
+The paper \cite{CJLP13} proves that reflection-symmetric Majorana Hamiltonians have vortex-free ground states and treats other cases
+by numerics and perturbation theory. We found no lower bound on the energy of a vortex there. For the star lattice, \cite{RI26} computes
+the energies of all flux patterns with a period of up to four unit cells and finds the vortex-free pattern lowest at every coupling
+it tests; it also notes that small tori can have a different lowest sector.
+
+\subsection{What is not proved here}
+The theorems concern models with bond-dependent couplings and (before perturbation) conserved fluxes. They say nothing about the Heisenberg model on the kagome,
+triangular or any other lattice. The torus size is explicit only at $x=1$, where $L_0=850$, and $\kappa_0=1/1000$ is explicit; neither is close to optimal. The numbers $L_0(x,a)$ for other $x$ and $L_0(\kappa,a)$
+exist but are not computed. We do not construct operators that move vortices, and we do not prove braiding relations. What we establish is the
+uniform gap, the odd Chern number, the multiplicity of the ground states, and an odd number of zero modes at an isolated vortex. These are the
+properties from which Kitaev's classification \cite{Kitaev06} infers anyons of Ising type.
+
+A magnetic field on the honeycomb lattice is covered only as a weak perturbation of a model that already has $\kappa\neq0$. We prove nothing about a field acting on the gapless model with $\kappa=0$; that case is the subject of \cite[Theorem~1.1]{Xu26}.
+
+\subsection{Organisation}
+Sections~\ref{sec:majorana}--\ref{sec:vf} prove Theorem~\ref{thm:star}, Section~\ref{sec:honey} proves Theorem~\ref{thm:honey}, and Section~\ref{sec:zero} treats zero modes.
+Section~\ref{sec:stab} proves Theorem~\ref{thm:stab}.
+Appendices~\ref{app:size} and~\ref{app:compare} contain the estimates behind $L_0=850$ and $\kappa_0=1/1000$. The others describe the certificate programs, the machine-checked proof of Lemma~\ref{lem:refl}, and numerical checks that are not part of the proofs.
+
+\section{Majorana representation, sectors and parity}\label{sec:majorana}
+
+\subsection{Geometry and notation}\label{ssec:geom}
+The lattice $\Lambda=\Z\av_1+\Z\av_2$ cuts the plane into \emph{unit triangles}. The triangle with corners $p,p+\av_1,p+\av_2$ is an \emph{up} triangle; the one with
+corners $p+\av_1,p+\av_1+\av_2,p+\av_2$ is a \emph{down} triangle. The triangles of the star lattice sit at the centres of the unit triangles, and we use the
+same letter $t$ for both. A site of the star lattice is a pair $(t,b)$, where $b$ is an edge of the unit triangle $t$. We place it inside $t$ close to the midpoint of $b$.
+Every unit edge $b$ separates an up triangle $t$ from a down triangle $t'$. The sites $(t,b)$ and $(t',b)$ are joined by an outer bond, which crosses $b$ and is also denoted by $b$. All
+bonds are shorter than $1$. A unit edge parallel to $\av_1$, $\av_2$, $\av_2-\av_1$ has colour $1$, $2$, $3$, respectively. The outer bond $b$ has the colour of the edge $b$, and the triangle bond between $(t,b)$ and $(t,b')$ has
+the colour of the third edge of $t$. Then each site meets each colour once. Going counterclockwise around a triangle, up or down, the edges have colours $1,3,2$ in cyclic order.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x={(1.32cm,0cm)},y={(0.66cm,1.1432cm)},line cap=round]
+ \fill[blue!10] (1,0)--(3,0)--(1,2)--cycle;
+ \foreach \j in {0,1,2,3} \draw[gray!55,thin] (0,\j)--(4,\j);
+ \foreach \i in {0,1,2,3,4} \draw[gray!55,thin] (\i,0)--(\i,3);
+ \foreach \d in {1,2,3} \draw[gray!55,thin] (\d,0)--(0,\d);
+ \foreach \d in {4,5,6} \draw[gray!55,thin] (4,\d-4)--(\d-3,3);
+ \draw[blue!60,thick] (1,0)--(3,0)--(1,2)--cycle;
+ \foreach \i in {0,1,2,3}{\foreach \j in {0,1,2}{
+   \draw[thick] (\i+0.455,\j+0.09)--(\i+0.455,\j+0.455)--(\i+0.09,\j+0.455)--cycle;
+   \draw[thick] (\i+0.545,\j+0.91)--(\i+0.91,\j+0.545)--(\i+0.545,\j+0.545)--cycle;
+   \draw[thick,red!75!black] (\i+0.455,\j+0.455)--(\i+0.545,\j+0.545);
+   \fill (\i+0.455,\j+0.09) circle (1.15pt); \fill (\i+0.455,\j+0.455) circle (1.15pt); \fill (\i+0.09,\j+0.455) circle (1.15pt);
+   \fill (\i+0.545,\j+0.91) circle (1.15pt); \fill (\i+0.91,\j+0.545) circle (1.15pt); \fill (\i+0.545,\j+0.545) circle (1.15pt);
+ }}
+ \foreach \i in {0,1,2,3}{\foreach \j in {1,2} {\draw[thick,red!75!black] (\i+0.455,\j+0.09)--(\i+0.545,\j-0.09);}}
+ \foreach \i in {1,2,3}{\foreach \j in {0,1,2} {\draw[thick,red!75!black] (\i+0.09,\j+0.455)--(\i-0.09,\j+0.545);}}
+ \foreach \i in {0,1,2,3,4}{\foreach \j in {0,1,2,3} {\fill[gray] (\i,\j) circle (0.9pt);}}
+ \draw[->,thick] (4.35,0.4)--(5.35,0.4) node[right] {$\av_1$};
+ \draw[->,thick] (4.35,0.4)--(4.35,1.4) node[above] {$\av_2$};
+\end{tikzpicture}
+\caption{The star lattice (black triangle bonds, red outer bonds) and the triangular lattice $\Lambda$ of plaquette centres (grey). Each unit
+triangle of $\Lambda$ contains one triangle of the star lattice, and each unit edge is crossed by one outer bond. The shaded region is a chamber of side $2$ (Section~\ref{sec:chess}).
+Contracting each black triangle to a point gives the honeycomb lattice.}
+\label{fig:star}
+\end{figure}
+
+\subsection{Majorana operators}
+Following \cite{Kitaev06}, introduce at each site $j$ four Majorana operators $b^1_j,b^2_j,b^3_j,c_j$: self-adjoint, with square $1$, and anticommuting with
+each other and with those of other sites. On the subspace where
+\begin{equation}\label{eq:D}
+ D_j:=b^1_jb^2_jb^3_jc_j=1\quad\text{for all }j ,
+\end{equation}
+the operators $\sigma^\alpha_j=ib^\alpha_jc_j$ satisfy the algebra of the Pauli matrices. The subspace \eqref{eq:D} is called \emph{physical}. For a bond $jk$ of colour $\alpha$ put
+$u_{jk}=ib^\alpha_jb^\alpha_k=-u_{kj}$. Then
+\begin{equation}\label{eq:K}
+ K_{jk}:=\sigma^\alpha_j\sigma^\alpha_k=-i\,u_{jk}\,c_jc_k .
+\end{equation}
+The $u_{jk}$ have eigenvalues $\pm1$, commute with one another and with all $c_jc_k$. For fixed values of the $u_{jk}$ the Hamiltonian \eqref{eq:HYK} is
+\begin{equation}\label{eq:HA}
+ H=\frac i4\sum_{j,k}A_{jk}c_jc_k,\qquad A_{jk}=-2J_{jk}u_{jk},
+\end{equation}
+where $J_{jk}\in\{1,x\}$ is the coupling of the bond. The matrix $A$ is real and antisymmetric. The operator $D_j$ anticommutes with the three $u_{jk}$ at $j$. It implements the
+\emph{gauge transformation} that changes the sign of row and column $j$ of $A$.
+
+\begin{lemma}\label{lem:free}
+Let $A$ be a real antisymmetric $N\times N$ matrix with $N$ even, and let $\pm\epsilon_m$, $\epsilon_m\ge0$, $1\le m\le N/2$, be the eigenvalues of the Hermitian matrix $iA$. Then $\frac i4\sum A_{jk}c_jc_k$, acting on the $2^{N/2}$-dimensional
+irreducible representation of the $c_j$, has the eigenvalues $E(A)+\sum_{m\in S}\epsilon_m$, $S\subset\{1,\dots,N/2\}$, where
+\begin{equation}\label{eq:E}
+ E(A)=-\tfrac12\sum_m\epsilon_m=-\tfrac14\Tr\abs{iA}.
+\end{equation}
+If $\det A\ne0$, the eigenvalue of $i^{N/2}c_1c_2\cdots c_N$ in the lowest state is $(-1)^{N/2}\sgn\Pf A$.
+\end{lemma}
+\begin{proof}
+Write $A=O^t\widehat AO$ with $O$ real orthogonal and $\widehat A$ block diagonal with blocks $\bigl(\begin{smallmatrix}0&\epsilon_m\\-\epsilon_m&0\end{smallmatrix}\bigr)$. With $\tilde c=Oc$ the Hamiltonian is
+$\sum_m\frac{\epsilon_m}2\,i\tilde c_{2m-1}\tilde c_{2m}$. The operators $i\tilde c_{2m-1}\tilde c_{2m}$ commute and have eigenvalues $\pm1$, independently. This gives the spectrum. The lowest state has
+$i\tilde c_{2m-1}\tilde c_{2m}=-1$ for all $m$. Finally $\tilde c_1\cdots\tilde c_N=\det(O)\,c_1\cdots c_N$ and $\Pf A=\det(O)\prod_m\epsilon_m$.
+\end{proof}
+
+We write $h=iA$. Since $A$ is real, $\bar h=-h$, so the spectrum of $h$ is symmetric. The lowest state of a sector is called its \emph{vacuum}, and an excitation of energy $\epsilon_m$ a \emph{fermion}. The operator $i^{N/2}c_1\cdots c_N$ is the \emph{fermion parity}, up to a sign.
+
+\subsection{Chirality, fluxes and the gauge convention}\label{ssec:gauge}
+Let $1,2,3$ be the sites of a triangle $t$ in counterclockwise order, with outer colours $\gamma_1,\gamma_2,\gamma_3$, a cyclic permutation of $1,3,2$. Define $\chi_t=\sigma_1^{\gamma_1}\sigma_2^{\gamma_2}\sigma_3^{\gamma_3}$.
+It commutes with $H$: an outer bond at site $i$ acts there with $\sigma_i^{\gamma_i}$, and a triangle bond of $t$ anticommutes with exactly two of the three factors. It is odd under time reversal, which changes the sign of every spin
+component. Multiplying Pauli matrices gives $K_{12}K_{23}K_{31}=-i\chi_t$, and \eqref{eq:K} gives $K_{12}K_{23}K_{31}=i\,u_{12}u_{23}u_{31}$. Hence
+\begin{equation}\label{eq:chi}
+ \chi_t=-u_{12}u_{23}u_{31}=\sgn(A_{12}A_{23}A_{31}).
+\end{equation}
+By gauge transformations at the sites of $t$ one can make the three signs equal. So we may and do assume the following \emph{convention}:
+\begin{align}
+ &\text{on a triangle bond of }t,\ \text{taken counterclockwise: } A_{jk}=2\chi_t; \label{eq:conv1}\\
+ &\text{on an outer bond }b\text{ with up site }j\text{ and down site }k:\ A_{jk}=2x\,s_b,\quad s_b=\pm1. \label{eq:conv2}
+\end{align}
+Three signs are in use: the bond variables $u_{jk}$, the matrix entries $A_{jk}=-2J_{jk}u_{jk}$, and, in this convention, $\chi_t$ and $s_b$, which are the signs of $A$ on triangle bonds (counterclockwise) and outer bonds (up to down).
+
+The remaining gauge transformations change the sign of all three $c_j$ of a triangle. Such a \emph{flip} of a triangle changes $s_b$ for its three outer bonds. The flux of the twelve-gon centred at $p\in\Lambda$ is
+\begin{equation}\label{eq:vp}
+ v_p=\prod_{b\ni p}s_b\ \prod_{t\ni p}\chi_t ,
+\end{equation}
+where $b$ runs over the six unit edges and $t$ over the six unit triangles that contain $p$. A flip of $t\ni p$ changes two of the $s_b$, so $v_p$ is gauge invariant. Up to a sign that is the same for all $p$, it is the
+product of the twelve $u_{jk}$ around the twelve-gon, and hence the product over its twelve sites of the spin component whose colour is that of the bond leaving the twelve-gon. In particular it is a
+conserved quantity of the spin model.
+
+Regard the triangles as the vertices of a honeycomb lattice. For given $\chi$, the signs $s$ form a $\Z_2$ gauge field on it, with prescribed product around each hexagon. On a simply connected region the
+fluxes $v_p$ therefore determine $s$ up to flips. On the torus there are in addition two \emph{holonomies}, the products of $s_b$ along two non-contractible loops. Multiplying \eqref{eq:vp} over all $p$ gives $\prod_pv_p=\prod_t\chi_t$, and this is
+the only relation. A \emph{sector} is given by $\chi$, $v$ and the two holonomies. With $M=L_1L_2$ there are $2^{2M}\cdot2^{M-1}\cdot4=2^{3M+1}$ sectors.
+
+In a vortex-free sector we may take $\chi\equiv\pm1$ and $s_b=1$, except for $s_b=-1$ on the outer bonds that cross one or both of two fixed non-contractible lines.
+
+\subsection{The parity rule}
+\begin{lemma}\label{lem:parity}
+In each sector the physical subspace is one of the two parity subspaces of the $c$-fermions, namely the one where
+\begin{equation}\label{eq:parity}
+ \prod_b\bigl(i\,s_b\,c_{b^+}c_{b^-}\bigr)=\prod_t\chi_t .
+\end{equation}
+Here $b$ runs over all outer bonds, $b^+$ is the up site and $b^-$ the down site of $b$.
+\end{lemma}
+\begin{proof}
+Each site lies on exactly one outer bond, and it enters $K_b$ through the same spin component by which it enters the chirality of its triangle. So $\prod_bK_b=\prod_t\chi_t$ as spin operators. By \eqref{eq:HA} and \eqref{eq:conv2},
+$xK_b=\frac i2A_{b^+b^-}c_{b^+}c_{b^-}=i\,x\,s_b\,c_{b^+}c_{b^-}$. This proves \eqref{eq:parity} on physical states. The left side is $\pm i^{N/2}$ times the product of all $c_j$, $N=6M$, so \eqref{eq:parity} fixes the
+fermion parity.
+
+It remains to see that the physical subspace of a sector is not smaller than this parity subspace. The projection on \eqref{eq:D} is $\prod_j\frac12(1+D_j)$, the average over all gauge transformations. The only non-trivial product of the $D_j$ that commutes with all $u_{jk}$ is the product over all $j$, and in a fixed gauge field it is $\pm$ the fermion parity. So the
+physical states of a gauge class correspond to one eigenspace of the parity, of dimension $2^{3M-1}$. As a check, the total is $2^{3M+1}\cdot2^{3M-1}=2^{6M}$, the dimension of the spin space.
+\end{proof}
+
+So the spectrum of $H$ in a sector consists of the energies $E(A)+\sum_{m\in S}\epsilon_m$ with $\abs S$ even if the vacuum satisfies \eqref{eq:parity}, and with $\abs S$ odd if it does not. We then call the vacuum
+\emph{physical} or \emph{unphysical}. In either case no eigenvalue of the sector is below $E(A)$.
+
+\section{The reflection inequality}\label{sec:refl}
+
+\begin{lemma}\label{lem:refl}
+Let $X,Y,K$ be complex square matrices of the same size, $X$ and $Y$ Hermitian and $K\ge0$. Then
+\begin{equation}\label{eq:refl}
+ \Tr\left|\begin{pmatrix}X&K\\K&Y\end{pmatrix}\right|\le\frac12\Tr\left|\begin{pmatrix}X&K\\K&-X\end{pmatrix}\right|+\frac12\Tr\left|\begin{pmatrix}-Y&K\\K&Y\end{pmatrix}\right| .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $M$ be the matrix on the left and $W=\bigl(\begin{smallmatrix}P&Q\\Q^*&R\end{smallmatrix}\bigr)$ its sign, with $\sgn0:=1$. Then $W=W^*$, $W^2=1$ and $\Tr\abs M=\Tr MW$. The diagonal blocks of $W^2=1$ are
+$P^2+QQ^*=1$ and $R^2+Q^*Q=1$. Put
+\[ S=(1-P^2)^{1/2}=\abs{Q^*},\qquad S'=(1-R^2)^{1/2}=\abs Q . \]
+$S$ commutes with $P$ and $S'$ commutes with $R$, so
+\[ W_1=\begin{pmatrix}P&S\\S&-P\end{pmatrix},\qquad W_2=\begin{pmatrix}-R&S'\\S'&R\end{pmatrix} \]
+are Hermitian with square $1$. For Hermitian $N$ and any contraction $W'$ we have $\Tr\abs N\ge\operatorname{Re}\Tr NW'$. Hence the right side of \eqref{eq:refl} is at least
+\[ \tfrac12\Tr\begin{pmatrix}X&K\\K&-X\end{pmatrix}W_1+\tfrac12\Tr\begin{pmatrix}-Y&K\\K&Y\end{pmatrix}W_2=\Tr XP+\Tr KS+\Tr YR+\Tr KS' . \]
+The left side is $\Tr XP+\Tr YR+\Tr K(Q+Q^*)$. It remains to show $\Tr K(Q+Q^*)\le\Tr K(S+S')$. Let $Z=\bigl(\begin{smallmatrix}0&Q\\Q^*&0\end{smallmatrix}\bigr)$. Then $\abs Z$ is block diagonal with blocks $\abs{Q^*}=S$ and
+$\abs Q=S'$, and $\abs Z-Z\ge0$. Compressing with the row $(1\ \,1)$ gives $S+S'-Q-Q^*\ge0$. The trace of its product with $K\ge0$ is non-negative.
+\end{proof}
+
+A formal proof of Lemma~\ref{lem:refl} has been checked by the Lean proof assistant (Appendix~\ref{app:lean}). The condition $K\ge0$ is needed: for $X=Y=\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)$ and $K=\operatorname{diag}(1,-1)$ the left side is
+$4\sqrt2$ and the right side is $4$.
+
+\subsection*{The inequality at a fixed frequency}
+\begin{lemma}\label{lem:detineq}
+For complex $n\times n$ matrices $A,B$
+\begin{equation}\label{eq:detineq}
+ \abs{\det(1+AB)}^2\le\det(1+AA^*)\,\det(1+B^*B),
+\end{equation}
+with equality if and only if $B=A^*$.
+\end{lemma}
+\begin{proof}
+Let $C=(1\ \,A)$ and $D=\bigl(\begin{smallmatrix}1\\B\end{smallmatrix}\bigr)$. Then $CD=1+AB$, $CC^*=1+AA^*$ and $D^*D=1+B^*B$. Let $Q=D(D^*D)^{-1}D^*$ be the projection on $\ran D$. Then
+\[ \abs{\det CD}^2/\det(D^*D)=\det(CQC^*)\le\det(CC^*), \]
+because $0\le CQC^*\le CC^*$. Since $CC^*>0$, equality of the two determinants forces $CQC^*=CC^*$, that is, $(1-Q)C^*=0$. Then $\bigl(\begin{smallmatrix}1\\A^*\end{smallmatrix}\bigr)=\bigl(\begin{smallmatrix}1\\B\end{smallmatrix}\bigr)T$ for some $T$, so $T=1$ and $B=A^*$. The converse is clear.
+\end{proof}
+
+\begin{lemma}\label{lem:freq}
+Let $X,Y,K$ be as in Lemma~\ref{lem:refl}, and let $M$, $N_1$, $N_2$ be the three block matrices in \eqref{eq:refl}, in this order. For real $w\ne0$ put $g_X=K^{1/2}(X-iw)^{-1}K^{1/2}$ and $g_Y=K^{1/2}(Y-iw)^{-1}K^{1/2}$. Then
+\begin{equation}\label{eq:freq}
+ \abs{\det(M-iw)}^2\le\abs{\det(N_1-iw)}\,\abs{\det(N_2-iw)},
+\end{equation}
+with equality if and only if $g_Y=-g_X^*$, and
+\begin{equation}\label{eq:deficit}
+ \tfrac12\Tr\abs{N_1}+\tfrac12\Tr\abs{N_2}-\Tr\abs M=\frac1{2\pi}\int_{\R}\log\frac{\det(1+g_Xg_X^*)\,\det(1+g_Y^*g_Y)}{\abs{\det(1-g_Xg_Y)}^2}\,dw .
+\end{equation}
+The integrand is non-negative.
+\end{lemma}
+\begin{proof}
+By the Schur complement formula $\det(M-iw)=\det(X-iw)\det(Y-iw)\det(1-g_Xg_Y)$. For $N_1$ replace $Y$ by $-X$. Since $g_{-X}=-g_X^*$ and $\abs{\det(-X-iw)}=\abs{\det(X-iw)}$, we get $\abs{\det(N_1-iw)}=\abs{\det(X-iw)}^2\det(1+g_Xg_X^*)$, and similarly
+$\abs{\det(N_2-iw)}=\abs{\det(Y-iw)}^2\det(1+g_Y^*g_Y)$. So \eqref{eq:freq} and the case of equality are Lemma~\ref{lem:detineq} with $A=g_X$, $B=-g_Y$. For a Hermitian matrix $M$ of size $N$,
+\begin{equation}\label{eq:TrLog}
+ \Tr\abs M=\frac1{2\pi}\int_{\R}\log\frac{\abs{\det(M-iw)}^2}{w^{2N}}\,dw,
+\end{equation}
+because $\int_\R\log(1+\mu^2/w^2)\,dw=2\pi\abs\mu$. This gives \eqref{eq:deficit}.
+\end{proof}
+
+This is a second proof of Lemma~\ref{lem:refl}. It says more, since \eqref{eq:freq} holds at every frequency and the deficit is explicit. The formal proof mentioned above concerns Lemma~\ref{lem:refl} only.
+
+\subsection*{Application to gauge fields}
+Let $\gamma,\gamma'$ be two parallel lines through points of $\Lambda$, in one of the three directions of $\Lambda$, and suppose that they cut a torus into two halves $\mathcal L$ and $\mathcal R$ that are exchanged by the reflection $\refl$ in $\gamma$ (which is
+then also the reflection in $\gamma'$). No star-lattice triangle meets $\gamma\cup\gamma'$, and the only bonds that cross these lines are the outer bonds $b\subset\gamma\cup\gamma'$. Each of them joins a site to its mirror image.
+Identify $\mathcal R$ with $\mathcal L$ by $\refl$. A gauge field then has the form
+\begin{equation}\label{eq:blocks}
+ A=\begin{pmatrix}A_{\mathcal L}&D\\-D&A_{\mathcal R}\end{pmatrix},\qquad D\text{ real and diagonal}.
+\end{equation}
+
+\begin{lemma}\label{lem:gaugeRP}
+Suppose $D\ge0$ in \eqref{eq:blocks}. Then
+\begin{equation}\label{eq:RP}
+ E(A)\ge\tfrac12E(A^{\mathcal L})+\tfrac12E(A^{\mathcal R}),\quad A^{\mathcal L}=\begin{pmatrix}A_{\mathcal L}&D\\-D&-A_{\mathcal L}\end{pmatrix},\ A^{\mathcal R}=\begin{pmatrix}-A_{\mathcal R}&D\\-D&A_{\mathcal R}\end{pmatrix}.
+\end{equation}
+Moreover:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item In the convention \eqref{eq:conv1}--\eqref{eq:conv2}, $D\ge0$ means that $s_b=1$ for all $b$ on one of the lines and $s_b=-1$ for all $b$ on the other. Every gauge field can be brought to this form by flipping triangles of $\mathcal L$ that
+ have an edge on $\gamma\cup\gamma'$.
+\item $A^{\mathcal L}$ is the gauge field that agrees with $A$ on $\mathcal L$ and on the crossing bonds and satisfies $\chi_{\refl t}=\chi_t$, $s_{\refl b}=s_b$. Every twelve-gon centred on $\gamma\cup\gamma'$ has $v_p=1$ in $A^{\mathcal L}$. The same holds for $A^{\mathcal R}$, with $\mathcal R$ in place of $\mathcal L$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Conjugating $iA$ with the unitary $\operatorname{diag}(1,i)$ gives $\bigl(\begin{smallmatrix}iA_{\mathcal L}&D\\D&iA_{\mathcal R}\end{smallmatrix}\bigr)$. Apply Lemma~\ref{lem:refl} with $X=iA_{\mathcal L}$, $Y=iA_{\mathcal R}$, $K=D$, undo the conjugation in the two matrices on the
+right, and multiply by $-\frac14$. This is \eqref{eq:RP}.
+
+(i) Let $j\in\mathcal L$ be an end of a crossing bond. Seen from $\mathcal L$, the triangles with an edge on $\gamma$ are all of one orientation and those with an edge on $\gamma'$ are all of the other, because $\mathcal L$ lies on opposite sides of the two lines. If the triangle of $j$ is up, then $D_{jj}=2x\,s_b$. If it is down, then
+$D_{jj}=-2x\,s_b$. So $D\ge0$ means $s_b=1$ on the first line and $s_b=-1$ on the second. A triangle has exactly one edge in each direction, so each triangle of $\mathcal L$ has at most one crossing bond, and the signs of the crossing bonds can be changed independently.
+
+(ii) The reflection exchanges up and down triangles and reverses orientation. If $j\to k$ is a counterclockwise bond of $t$, then $\refl k\to\refl j$ is a counterclockwise bond of $\refl t$. So $A_{\refl j\,\refl k}=-A_{jk}$ says that $\chi_{\refl t}=\chi_t$.
+If $j$ is the up site and $k$ the down site of an outer bond $b$ in $\mathcal L$, then $\refl k$ is the up site of $\refl b$, and $A_{\refl j\,\refl k}=-A_{jk}$ says $s_{\refl b}=s_b$. Now let $p\in\gamma$. The six triangles at $p$ form three mirror pairs.
+Four of the six unit edges at $p$ form two mirror pairs, and the other two lie on $\gamma$, where $s_b$ is constant by (i). So $v_p=1$ by \eqref{eq:vp}.
+\end{proof}
+
+The sign $-1$ on one of the two lines is essential. If one takes $s_b=1$ on both lines, then $D$ is indefinite and \eqref{eq:RP} fails (Appendix~\ref{app:numerics}).
+
+\section{A chessboard estimate on triangles}\label{sec:chess}
+
+\subsection{Energy densities}
+A \emph{flux pattern} $\pat=(\chi,v)$ assigns signs $\chi_t$ to the unit triangles of the plane and $v_p$ to the points of $\Lambda$. It is \emph{periodic} if it is invariant under a sublattice of $\Lambda$ of finite index. Then there are a sublattice $\Gamma_1$ and
+a $\Gamma_1$-periodic gauge field with fluxes $\pat$: on the torus defined by a period lattice of $\pat$ the only obstruction is the sign $\prod_pv_p\prod_t\chi_t$, and this sign is $1$ after doubling the period cell. Let $A(k)$ be the Bloch matrix of the gauge field and $N_1$ the number of
+unit triangles in its cell. Define the energy density per triangle
+\begin{equation}\label{eq:density}
+ e(\pat)=-\frac1{4N_1}\int_{[0,2\pi]^2}\frac{dk}{(2\pi)^2}\Tr\abs{iA(k)} .
+\end{equation}
+Two choices of the gauge field differ by a gauge transformation and holonomies, that is, by a shift of $k$. So $e(\pat)$ depends only on $\pat$. On the torus $\R^2/\Gamma'$ with $\Gamma'\subset\Gamma_1$, the energy of this gauge field with any holonomies, divided by the number of triangles,
+is a Riemann sum for \eqref{eq:density}. The integrand is continuous. So, uniformly in the holonomies,
+\begin{equation}\label{eq:limit}
+ \frac{E(A)}{\#\text{triangles}}\longrightarrow e(\pat)
+\end{equation}
+when the length of the shortest non-zero vector of $\Gamma'$ tends to infinity.
+
+\subsection{Chambers and folding}
+Fix an integer $\ell\ge1$. In coordinates $p=p_1\av_1+p_2\av_2$ consider the three families of lines
+\[ \text{family }1:\ p_2\in\ell\Z,\qquad \text{family }2:\ p_1\in\ell\Z,\qquad\text{family }3:\ p_1+p_2\in\ell\Z , \]
+which are parallel to $\av_1$, $\av_2$ and $\av_2-\av_1$. The reflections in these lines generate a group $\mathcal W_\ell$. Its \emph{chambers} are the closed triangles of side $\ell$ cut out by the lines. Each contains $\ell^2$ unit triangles, and
+$\mathcal W_\ell$ acts simply transitively on them. The \emph{folding map} sends each point of the plane to the point of a fixed reference chamber in its $\mathcal W_\ell$-orbit.
+
+The \emph{content} of a chamber $\mathcal C$ consists of the signs $\chi_t$ for $t\subset\mathcal C$ and $v_p$ for $p$ in the interior of $\mathcal C$. Let $\pat^{\mathcal C}$ be the $\mathcal W_\ell$-invariant pattern that agrees with the content of $\mathcal C$ on $\mathcal C$ and has $v_p=1$ for all $p$ on the lines. By
+Lemma~\ref{lem:gaugeRP}(ii), $v_p=1$ is what reflection produces.
+
+\begin{proposition}[Chessboard estimate]\label{prop:chess}
+Let $\pat$ be a periodic flux pattern and $\ell\ge1$. Then
+\begin{equation}\label{eq:chess}
+ e(\pat)\ge\avg_{\mathcal C}\,e(\pat^{\mathcal C}),
+\end{equation}
+where the average is over the chambers $\mathcal C$ of $\mathcal W_\ell$ in a common period of $\pat$ and $\mathcal W_\ell$.
+\end{proposition}
+
+For rectangular chambers such an estimate follows from two families of perpendicular mirrors, used one after the other. Here a reflection in one family exchanges the other two families, and reflecting in one family destroys part of what the previous reflections achieved. The proof keeps track of the density of
+failures, which halves at each step. For the honeycomb model at $\kappa=0$ such an estimate is \cite[Lemma~3.2]{Xu26}. There the three directions are combined by minimising over translation invariant probability laws of flux patterns; here they alternate. The proof has three steps.
+
+\subsection{Step 1: one family of mirrors}\label{ssec:step1}
+The lines of family $i$ cut the plane into strips of height $\ell\sqrt3/2$. For a strip $S$ let $\pat^S$ be the pattern obtained from the restriction of $\pat$ to $S$ (the $\chi_t$ in $S$ and the $v_p$ in the interior of $S$) by repeated reflection in the lines of family $i$,
+with $v_p=1$ on these lines. We claim
+\begin{equation}\label{eq:strips}
+ e(\pat)\ge\avg_S\,e(\pat^S).
+\end{equation}
+
+By symmetry let $i=1$, so the lines are horizontal. The vector $2\av_2-\av_1$ is vertical, of length $\sqrt3$. Choose $n_0,m_0$ such that $n_0\av_1$ and $m_0\ell(2\av_2-\av_1)$ are periods of a gauge field with fluxes $\pat$. For an integer $k\ge1$ consider the rectangular torus $T_k$ with periods
+$kn_0\av_1$ and $km_0\ell(2\av_2-\av_1)$. It contains $2m$ strips $S_1,\dots,S_{2m}$, $m=km_0$, and is invariant under the reflections in all lines $\gamma_1,\dots,\gamma_{2m}$, where $\gamma_j$ separates $S_j$ from $S_{j+1}$ and indices are taken mod $2m$. The reflection in $\gamma_j$ is also the one in $\gamma_{j+m}$.
+
+Each outer bond on a line $\gamma_j$ belongs to exactly one up triangle, and each up triangle has exactly one horizontal edge. So by flipping up triangles we can prescribe the signs $s_b$ on all lines $\gamma_j$. On the torus $T_1$ we make them all $+1$ and extend the resulting gauge field periodically to $T_k$.
+We then change the sign of $s_b$ on one line, which we call \emph{exceptional}. This changes a holonomy and no flux. The exceptional line can be moved from $\gamma_{j-1}$ to $\gamma_j$ by flipping all triangles of $S_j$, which does not change the signs inside $S_j$.
+
+Since all bonds on the lines have $s_b=1$ up to the exceptional line, any sequence of strip contents defines a gauge field. So we may treat contents as letters and gauge fields as words. Read the gauge field inside each strip in folded coordinates, that is, after moving it into a fixed reference strip by an element of the group generated by the reflections. We regard the result as a letter $w_j$. By the last remark the energy is a function $\mathcal E(w_1,\dots,w_{2m})$ of the word $\mathbf w=(w_1,\dots,w_{2m})$ and does not depend on which line is exceptional.
+Take the pair $\gamma_j,\gamma_{j+m}$ and make one of the two exceptional, so that $D\ge0$ in \eqref{eq:blocks} for $\mathcal L=S_{j+1}\cup\dots\cup S_{j+m}$. Lemma~\ref{lem:gaugeRP} applies. The gauge fields $A^{\mathcal L}$ and $A^{\mathcal R}$ again have exactly one exceptional line, and
+by part (ii) of the lemma their words are obtained by reflection (Figure~\ref{fig:strips}):
+\begin{equation}\label{eq:words}
+ \mathcal E(\mathbf w)\ge\tfrac12\mathcal E(\mathbf w^{\mathcal L})+\tfrac12\mathcal E(\mathbf w^{\mathcal R}),\qquad \mathbf w^{\mathcal L}_{j+i}=\mathbf w^{\mathcal L}_{j+1-i}=w_{j+i}\quad(1\le i\le m),
+\end{equation}
+and similarly for $\mathbf w^{\mathcal R}$.
+
+\begin{figure}[t]
+\centering
+\newcommand{\stripbox}[4]{\fill[#4] (#1,#2) rectangle ++(4.2,1); \node at (#1+2.1,#2+0.5) {#3};}
+\begin{tikzpicture}[scale=0.5]
+ \stripbox{0}{0}{$w_1$}{blue!22}\stripbox{0}{1}{$w_2$}{blue!10}\stripbox{0}{2}{$w_3$}{orange!30}
+ \stripbox{0}{3}{$w_4$}{green!22}\stripbox{0}{4}{$w_5$}{red!18}\stripbox{0}{5}{$w_6$}{gray!25}
+ \stripbox{8}{0}{$w_6$}{gray!25}\stripbox{8}{1}{$w_5$}{red!18}\stripbox{8}{2}{$w_4$}{green!22}
+ \stripbox{8}{3}{$w_4$}{green!22}\stripbox{8}{4}{$w_5$}{red!18}\stripbox{8}{5}{$w_6$}{gray!25}
+ \stripbox{14}{0}{$w_1$}{blue!22}\stripbox{14}{1}{$w_2$}{blue!10}\stripbox{14}{2}{$w_3$}{orange!30}
+ \stripbox{14}{3}{$w_3$}{orange!30}\stripbox{14}{4}{$w_2$}{blue!10}\stripbox{14}{5}{$w_1$}{blue!22}
+ \foreach \o in {0,8,14}{
+  \foreach \y in {1,2,4,5} {\draw[gray!80] (\o,\y)--++(4.2,0);}
+  \draw[very thick] (\o,3)--++(4.2,0); \draw[very thick,dashed] (\o,0)--++(4.2,0); \draw[very thick,dashed] (\o,6)--++(4.2,0);}
+ \node[left] at (0,3) {$\gamma_3$}; \node[left] at (0,0) {$\gamma_6$}; \node[left] at (0,6) {$\gamma_6$};
+ \node[right] at (4.2,4.5) {$\mathcal L$}; \node[right] at (4.2,1.5) {$\mathcal R$};
+ \node[below] at (2.1,-0.15) {$\mathbf w$}; \node[below] at (10.1,-0.15) {$\mathbf w^{\mathcal L}$}; \node[below] at (16.1,-0.15) {$\mathbf w^{\mathcal R}$};
+ \draw[->,thick] (5.6,3)--(7.0,3);
+\end{tikzpicture}
+\caption{Folding of strips for $2m=6$ and the pair $\gamma_3,\gamma_6$. The top and bottom lines are identified. The dashed line is the exceptional one, with $s_b=-1$. Letters are read in folded coordinates, so a strip and its mirror image carry the same letter.}
+\label{fig:strips}
+\end{figure}
+
+\emph{Claim.} $\mathcal E(w_1,\dots,w_{2m})\ge\frac1{2m}\sum_{j=1}^{2m}\mathcal E(w_j,\dots,w_j)$.
+
+Let $\mathcal A$ be the finite set of letters occurring in $\mathbf w$. For words over $\mathcal A$ let $F(\mathbf w)$ be the difference of the two sides. The averages match: the letters of $\mathcal L$ occur twice in $\mathbf w^{\mathcal L}$ and those of $\mathcal R$ twice in $\mathbf w^{\mathcal R}$. So
+$F(\mathbf w)\ge\frac12F(\mathbf w^{\mathcal L})+\frac12F(\mathbf w^{\mathcal R})$. Let $\mu=\min F$. Among the minimisers of $F$ choose a word $\mathbf w$ with a cyclic run of equal letters of the largest possible length $r$. Suppose $r<2m$. Let $\gamma_j$ be the line at the lower end of the run, so the run is $w_{j+1}=\dots=w_{j+r}$.
+Since $\mu$ is the minimum, $\mathbf w^{\mathcal L}$ is also a minimiser. By \eqref{eq:words} it has equal letters in positions $j+1-i$ and $j+i$ for $1\le i\le\min(r,m)$, a run of length $\min(2r,2m)>r$. This contradicts the choice of $\mathbf w$. So $r=2m$, the word is constant, and
+$\mu=F(\mathbf w)=0$. This proves the claim.
+
+The constant word $(w_j,\dots,w_j)$ is a gauge field with flux pattern $\pat^{S_j}$: the fluxes inside the strips are those of $S_j$ and its mirror images, and $v_p=1$ on the lines by the argument of Lemma~\ref{lem:gaugeRP}(ii), since the two bonds at $p$ on the line have equal signs. Only the $2m_0$ strips of $T_1$ give different patterns. Divide the claim
+by the number of triangles of $T_k$ and let $k\to\infty$. By \eqref{eq:limit} the result is \eqref{eq:strips}.
+
+\subsection{Step 2: alternating the families}
+A \emph{wall} is a common edge of two chambers. Call a wall \emph{good} if the contents of its two chambers are mirror images of each other in the wall and $v_p=1$ for all $p$ in the relative interior of the wall. Otherwise it is \emph{bad}. For a periodic pattern let $b_i(\pat)$ be the number of bad
+walls on lines of family $i$ divided by the number of chambers, counted in a period, and $b=b_1+b_2+b_3$.
+
+Consider $\pat^S$ for a strip $S$ of family $i$, and let $j,k$ be the other two families.
+\begin{itemize}[leftmargin=1.5em]
+\item All walls of family $i$ are good in $\pat^S$, by construction.
+\item $S$ is a row of chambers. The walls between neighbouring chambers of the row belong to families $j$ and $k$, and their relative interiors lie in the interior of $S$. So their status in $\pat^S$ is the same as in $\pat$.
+\item The reflections of family $i$ map lines of family $j$ to lines of family $k$ and conversely. So if $S$ has, per chamber, $\beta_j(S)$ and $\beta_k(S)$ bad walls of the two families, then half of the strips of $\pat^S$ have $(\beta_j,\beta_k)$ and the other half $(\beta_k,\beta_j)$, and $b_j(\pat^S)=b_k(\pat^S)=\frac12(\beta_j(S)+\beta_k(S))$.
+\end{itemize}
+Averaging over $S$, the densities change by $b_i\mapsto0$ and $b_j,b_k\mapsto\frac12(b_j+b_k)$. Furthermore the average over $S$ keeps the distribution of chamber contents in folded coordinates: for every function $G$ of the folded content,
+\begin{equation}\label{eq:keep}
+ \avg_S\ \avg_{\mathcal C\text{ in }\pat^S}G=\avg_{\mathcal C\text{ in }\pat}G .
+\end{equation}
+
+Apply \eqref{eq:strips} with the families $1,2,3,1,2,3,\dots$ in turn, each time to every pattern produced so far. After the first step the average densities are $(0,u,u)$ with $u=\frac12(b_2+b_3)$, after the second $(\frac u2,0,\frac u2)$, after the third $(\frac u4,\frac u4,0)$, and so on. Every step
+after the first halves the sum. After $N$ steps we have finitely many periodic patterns $\pat_\nu$ and weights $p_\nu\ge0$, $\sum p_\nu=1$, with
+\begin{equation}\label{eq:afterN}
+ e(\pat)\ge\sum_\nu p_\nu\,e(\pat_\nu),\qquad\sum_\nu p_\nu\,b(\pat_\nu)\le C\,2^{-N},\qquad\sum_\nu p_\nu\avg_{\mathcal C\text{ in }\pat_\nu}G=\avg_{\mathcal C\text{ in }\pat}G .
+\end{equation}
+The corners of the chambers lie on lines of all three families. So $v_p=1$ at every corner of a chamber in each $\pat_\nu$, from the first step on.
+
+\subsection{Step 3: few bad walls}
+\begin{lemma}\label{lem:few}
+Let $\pat$ be a periodic pattern with $v_p=1$ at all corners of chambers of $\mathcal W_\ell$. Then
+\[ \Bigl|e(\pat)-\avg_{\mathcal C}e(\pat^{\mathcal C})\Bigr|\le C\,b(\pat)^{1/3} \]
+with $C$ depending only on $\ell$ and $x$.
+\end{lemma}
+\begin{proof}
+Let $R\ge1$ be an integer. The chambers $\Delta$ of $\mathcal W_{R\ell}$ are triangles of side $R\ell$, each a union of $R^2$ chambers of $\mathcal W_\ell$. Remove from the gauge field all outer bonds that cross the boundary of some $\Delta$. Removing one outer bond changes $iA$ by a matrix with non-zero eigenvalues $\pm2x$ and trace norm $4x$. So it changes
+$E=-\frac14\Tr\abs{iA}$ by at most $x$. There are $\frac32R\ell$ such bonds per $\Delta$, which contains $(R\ell)^2$ unit triangles. So the change of the energy per triangle is at most $C/R$. After the removal the energy is a sum of energies $E_{\mathrm{op}}(\Delta;\pat)$ of pieces with open boundary.
+
+Call $\Delta$ \emph{good} if no wall in its interior is bad. In a good $\Delta$ any two neighbouring chambers have mirror-image contents, so all chambers in $\Delta$ have the same folded content. The points of $\Lambda$ in the interior of $\Delta$ are interior to a chamber, or lie in the relative interior of a good wall, or are corners of chambers. So $\pat$ and $\pat^{\mathcal C}$ agree inside
+$\Delta$ for every chamber $\mathcal C\subset\Delta$. As $\Delta$ is simply connected, the two gauge fields in $\Delta$ are gauge equivalent, and $E_{\mathrm{op}}(\Delta;\pat)=E_{\mathrm{op}}(\Delta;\pat^{\mathcal C})$. The pattern $\pat^{\mathcal C}$ is invariant under $\mathcal W_{R\ell}\subset\mathcal W_\ell$. So its
+restrictions to the other chambers of $\mathcal W_{R\ell}$ are images of its restriction to $\Delta$ under reflections, which change the matrix $A$ to $-A$ by the proof of Lemma~\ref{lem:gaugeRP}(ii) and preserve the open-boundary energy. Hence $\abs{E_{\mathrm{op}}(\Delta;\pat)-(R\ell)^2e(\pat^{\mathcal C})}\le CR$ for each $\mathcal C\subset\Delta$, and therefore also for the average over $\mathcal C\subset\Delta$.
+
+For the other $\Delta$ we use only that all energies are at most $C(R\ell)^2$ in absolute value. A bad $\Delta$ contains a bad wall, and there are $R^2\,b(\pat)$ bad walls per $\Delta$. So the fraction of bad $\Delta$ is at most $R^2b(\pat)$. Altogether
+\[ \Bigl|e(\pat)-\avg_{\mathcal C}e(\pat^{\mathcal C})\Bigr|\le C\bigl(R^{-1}+R^2b(\pat)\bigr). \]
+If $b(\pat)=0$ let $R\to\infty$. If $0<b(\pat)\le1$ take $R=\lceil b(\pat)^{-1/3}\rceil\le2b(\pat)^{-1/3}$. If $b(\pat)>1$ the statement holds for $C$ large, since both energies are bounded.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:chess}]
+Apply Lemma~\ref{lem:few} to each $\pat_\nu$ in \eqref{eq:afterN} and use the last relation there with $G(\mathcal C)=e(\pat^{\mathcal C})$, which depends only on the folded content of $\mathcal C$. Since $b\mapsto b^{1/3}$ is concave, Jensen's inequality gives
+\[ e(\pat)\ge\avg_{\mathcal C\text{ in }\pat}e(\pat^{\mathcal C})-C\sum_\nu p_\nu b(\pat_\nu)^{1/3}\ge\avg_{\mathcal C\text{ in }\pat}e(\pat^{\mathcal C})-C'2^{-N/3}. \]
+Let $N\to\infty$.
+\end{proof}
+
+\begin{remark}[Fixed frequency]\label{rem:chessw}
+Fix $w\ne0$ and replace $E(A)$ by $E_w(A)=-\log\abs{\det(iA-iw)}$, and $e(\pat)$ by the corresponding density, the average of $E_w(A(k))$ over $k$ divided by $N_1$. Proposition~\ref{prop:chess} holds for this functional, with the same proof. Lemma~\ref{lem:freq} takes the place of Lemma~\ref{lem:refl}. The integrand is continuous in $k$, $E_w(-A)=E_w(A)$, and
+removing a bond changes $E_w$ by a bounded amount, because it is a perturbation of bounded rank and $(iA-iw)^{-1}$ is bounded by $1/\abs w$. So $C$ in Lemma~\ref{lem:few} now depends also on $w$. The remark also applies if every site carries a finite-dimensional real space and the entries of $A$ are
+blocks, as long as reflection of a gauge field has the form \eqref{eq:RP} with a positive semidefinite block $D$.
+\end{remark}
+
+\section{Strict positivity and the cost of a defect}\label{sec:numbers}
+
+\subsection{The folded patterns}
+Let $e_0$ be the energy per triangle of the vortex-free pattern with $\chi\equiv1$. The pattern with $\chi\equiv-1$ has the same energy. More generally $A\mapsto-A$, followed by a flip of all up triangles, maps the pattern $(\chi,v)$ to $(-\chi,v)$ and does not change the energy.
+
+\emph{Side $\ell=1$.} A chamber is one triangle, and all points of $\Lambda$ are corners of chambers. So every folded pattern is vortex-free, and Proposition~\ref{prop:chess} gives
+\begin{equation}\label{eq:s1}
+ e(\pat)\ge e_0\qquad\text{for every periodic pattern }\pat .
+\end{equation}
+
+\emph{Side $\ell=2$.} A chamber consists of three corner triangles and a central one. It has three inner outer-bonds, between the centre and the corners, and no point of $\Lambda$ in its interior. There are $2^4=16$ contents. Up to the symmetries of the chamber and global reversal of $\chi$ they are determined by the number of corner
+triangles whose chirality differs from that of the centre: none (uniform), one (\emph{corner}), two (\emph{two corners}), or three (\emph{centre}). This number is also the number of mismatched bonds inside the chamber.
+
+\emph{Side $\ell=3$.} A chamber has nine triangles, nine inner outer-bonds and one interior point of $\Lambda$. We need one pattern: \emph{vortex} has uniform chirality and $v=-1$ at the interior point.
+
+\begin{figure}[t]
+\centering
+\newcommand{\sidetwo}{\draw (0,0)--(2,0)--(0,2)--cycle; \draw (1,0)--(1,1)--(0,1)--cycle;}
+\newcommand{\mis}[2]{\fill[red!80!black] (#1,#2) circle (2pt);}
+\begin{tikzpicture}[x={(0.95cm,0cm)},y={(0.475cm,0.8227cm)}]
+ \begin{scope}
+  \fill[blue!25] (0,0)--(1,0)--(0,1)--cycle; \sidetwo \mis{0.5}{0.5} \node[below] at (1,-0.15) {corner};
+ \end{scope}
+ \begin{scope}[shift={(3,0)}]
+  \fill[blue!25] (0,0)--(1,0)--(0,1)--cycle; \fill[blue!25] (1,0)--(2,0)--(1,1)--cycle; \sidetwo \mis{0.5}{0.5}\mis{1}{0.5} \node[below] at (1,-0.15) {two corners};
+ \end{scope}
+ \begin{scope}[shift={(6,0)}]
+  \fill[blue!25] (1,0)--(1,1)--(0,1)--cycle; \sidetwo \mis{0.5}{0.5}\mis{1}{0.5}\mis{0.5}{1} \node[below] at (1,-0.15) {centre};
+ \end{scope}
+ \begin{scope}[shift={(9,0)}]
+  \draw (0,0)--(3,0)--(0,3)--cycle; \draw (1,0)--(1,2)--(0,2)--(2,0)--(2,1)--(0,1)--cycle;
+  \fill[red!80!black] (1,1) circle (3pt); \node[below] at (1.5,-0.15) {vortex};
+ \end{scope}
+\end{tikzpicture}
+\caption{The four chamber contents. Shaded unit triangles have $\chi=-1$, white ones $\chi=+1$. Small red dots mark mismatched outer bonds. The large red dot marks $v=-1$.}
+\label{fig:chambers}
+\end{figure}
+
+For a content $P$ of side $\ell$ let $\varepsilon_P=\ell^2(e(\pat^P)-e_0)$, the excess energy per chamber. By \eqref{eq:s1}, $\varepsilon_P\ge0$ for every $P$. We show next that $\varepsilon_P>0$ unless $P$ is vortex-free.
+
+\subsection{Strict positivity}\label{ssec:strict}
+\begin{theorem}\label{thm:strict}
+Let $x>0$, and let $\pat$ be a periodic flux pattern with at least one defect. Then $e(\pat)>e_0$.
+\end{theorem}
+
+The proof uses neither a computation nor a gap of $h$. A strict inequality in a finite volume would not be enough, since it could be lost on division by the volume. We therefore argue in the other direction. If $e(\pat)=e_0$, then the \emph{total} deficit of a long ring at fixed horizontal momentum tends to $0$. So the deficit at each single
+mirror line vanishes in the limit, and the case of equality in Lemma~\ref{lem:freq} relates the two half planes at that line.
+
+\begin{proof}
+Let $e(\pat)=e_0$. We show that $\pat$ is vortex-free. We use the notation of Section~\ref{ssec:step1} with $\ell=1$ and horizontal lines.
+
+\emph{1. Fixed horizontal momentum.} The gauge field on $T_1$ has the horizontal period $n_0\av_1$. In this proof $q$ is a momentum, not the multiplicity of Theorem~\ref{thm:star}, $\mathbf w$ is a word of strip contents and $w$ a frequency. For $q\in[0,2\pi)$ let $\mathcal E_q(\mathbf w)=-\frac14\Tr\abs{h_q}$, where $h_q$ is the restriction of $h$ to the functions with $\psi(\bs+n_0\av_1)=e^{iq}\psi(\bs)$ on the ring of $2m$ strips with contents $\mathbf w$ and one exceptional line. The reflections in horizontal lines commute with
+horizontal translations. So mirror images still satisfy $A_{\mathcal R,q}=-A_{\mathcal L,q}$, and Lemma~\ref{lem:refl} applies to the Hermitian matrices $iA_{\mathcal L,q}$, $iA_{\mathcal R,q}$. Hence \eqref{eq:words} and the Claim hold for each $\mathcal E_q$, not only for the sum over $q$. Let $\mathbf w^{(k)}$ be the word of $\pat$ on $T_k$, of length $2m=2km_0$, and
+\[ F_q(k)=\mathcal E_q(\mathbf w^{(k)})-\frac1{2m}\sum_{j=1}^{2m}\mathcal E_q(w_j,\dots,w_j)\ge0 . \]
+This is a total energy, not a density. We claim that $F_q(k)=kb_q+O(1/k)$ as $k\to\infty$, for each $q$. With one exceptional line, the vertical Bloch phase of the cell $T_1$ takes the $k$ values $\phi\in\frac\pi k(2\Z+1)$ modulo $2\pi$, so $\mathcal E_q(\mathbf w^{(k)})=\sum_\phi\epsilon(q,\phi)$ with $\epsilon(q,\phi)=-\frac14\Tr\abs{h(q,\phi)}$. The eigenvalues of
+$h(q,\phi)$ can be chosen real-analytic in $\phi$. So $\epsilon(q,\cdot)$ is Lipschitz and its derivative has bounded variation, and the error of the midpoint rule is $O(k^{-2})$. Therefore $\mathcal E_q(\mathbf w^{(k)})$ is $k$ times the mean of $\epsilon(q,\cdot)$, up to $O(1/k)$. The same argument applies to the constant words. This proves the claim. Since $F_q(k)\ge0$ for all $k$ we have $b_q\ge0$, and the integral of
+$b_q$ over $q$ is a positive multiple of $e(\pat)-\avg_Se(\pat^S)$.
+
+\emph{2. No deficit.} By \eqref{eq:s1}, $e(\pat^S)\ge e_0$ for every strip $S$. So $e_0=e(\pat)\ge\avg_Se(\pat^S)\ge e_0$, and $b_q=0$ for almost every $q$. Fix such a $q$. Then $F_q(k)\to0$. Take a line $\gamma_j$ and the pair $\gamma_j,\gamma_{j+m}$. The averages over letters on the two sides of \eqref{eq:words} match and the function $F$ of the Claim is non-negative at $\mathbf w^{\mathcal L}$ and $\mathbf w^{\mathcal R}$. So for $\mathbf w=\mathbf w^{(k)}$
+\begin{equation}\label{eq:nodeficit}
+ 0\le\mathcal E_q(\mathbf w)-\tfrac12\mathcal E_q(\mathbf w^{\mathcal L})-\tfrac12\mathcal E_q(\mathbf w^{\mathcal R})\le F_q(k)\longrightarrow0 .
+\end{equation}
+
+\emph{3. One line.} By Lemma~\ref{lem:freq}, four times the middle term in \eqref{eq:nodeficit} is the integral \eqref{eq:deficit} with $X=iA_{\mathcal L,q}$, $Y=iA_{\mathcal R,q}$, $K=D$. The matrix $D$ is $2x$ on the sites with an edge on $\gamma_j\cup\gamma_{j+m}$ and $0$ elsewhere, so $g_X$ and $g_Y$ act on a space of dimension $2n_0$ for all $k$. Fix $w\ne0$. The resolvents of $X$ and $Y$ at $iw$ are bounded by $1/\abs w$ and decay exponentially
+with the distance \cite{CT73}. So as $k\to\infty$ the blocks of $g_X$ and $g_Y$ between the two lines tend to $0$, and the blocks at each line converge to those of the half planes on its two sides. The inverse of $1-g_Xg_Y$ is $1+K^{1/2}[(M-iw)^{-1}]_{11}K^{1/2}g_Y$, where $M$ is as in Lemma~\ref{lem:freq}, and its norm is at most $1+4x^2/w^2$. So $\abs{\det(1-g_Xg_Y)}$ stays away from $0$, and
+the integrand in \eqref{eq:deficit} converges to a sum of two terms of the same form, one for each line, which are non-negative by Lemma~\ref{lem:detineq}. By Fatou's lemma the term of $\gamma=\gamma_j$ is $0$ for almost every $w$, and by continuity for every $w\ne0$.
+
+Let $A^+$ and $A^-$ be the gauge fields in the half planes above and below $\gamma$, with mirror images identified and $s_b=1$ on $\gamma$, and let $P$ be the projection on the sites with an edge on $\gamma$. The case of equality in Lemma~\ref{lem:freq} is
+\[ P(iA^-_q-iw)^{-1}P=-P(iA^+_q+iw)^{-1}P\qquad(w\ne0). \]
+Expanding at large $w$ we get $P(A^-_q)^nP=(-1)^nP(A^+_q)^nP$ for all $n\ge0$. This holds for almost every $q$. Both sides are trigonometric polynomials in $q$, so it holds for all $q$, and therefore for the operators on the half planes. For all sites $i,i'$ above $\gamma$ with an edge on $\gamma$
+\begin{equation}\label{eq:moments}
+ \bigl((A^-)^n\bigr)_{\refl i,\refl i'}=(-1)^n\bigl((A^+)^n\bigr)_{i,i'}\qquad(n\ge0).
+\end{equation}
+
+\emph{4. Reading off the fluxes.} Let $i_p$ be the site above $\gamma$ on the edge $[p,p+\av_1]\subset\gamma$, and $t_p$ its triangle. The entry $((A^+)^n)_{i_p,i_{p'}}$ is a sum over walks of $n$ steps above $\gamma$. Consider walks that do not use an outer bond twice in succession; other walks become shorter when such pairs of steps are removed. A walk from $t_p$ to $t_{p+\av_1}$ makes at least two outer steps, and if it makes two, it passes through the down
+triangle between the two. A walk from $t_p$ to $t_{p+2\av_1}$ makes at least four, and with four its route is unique, since $\av_1$ is an extreme point of the hexagon of second-neighbour vectors. In every triangle on the route there is at least one step. So there is exactly one walk of $5$ steps from $i_p$ to $i_{p+\av_1}$, exactly one of $9$ steps from $i_p$ to $i_{p+2\av_1}$, and no shorter one. The weight of such a walk is a constant, which
+depends only on $x$, times the product of the $\chi_t$ of the triangles and the $s_b$ of the outer bonds on it. For a mirror-symmetric gauge field \eqref{eq:moments} holds. So for a general gauge field \eqref{eq:moments} says that the product of these signs over the walk and its mirror image is $1$.
+\begin{itemize}[leftmargin=1.5em]
+\item $n=5$. The product runs over the six triangles at $p+\av_1$ and the four unit edges at $p+\av_1$ that do not lie on $\gamma$. Since $s_b=1$ on $\gamma$, it is $v_{p+\av_1}$. So $v=1$ on $\gamma$.
+\item $n=9$. The product runs over the four such edges at $p+\av_1$, the four at $p+2\av_1$, and ten triangles, each once. In the product $v_{p+\av_1}v_{p+2\av_1}$ the triangles $t=t_{p+\av_1}$ and $\refl t$ occur twice. So the product is $v_{p+\av_1}v_{p+2\av_1}\chi_t\chi_{\refl t}$, and $\chi_t=\chi_{\refl t}$.
+\end{itemize}
+Every point of $\Lambda$ and every edge parallel to $\av_1$ lie on a horizontal line, so $v=1$ everywhere and the two triangles at each horizontal edge have equal chirality. The same holds for the other two families of lines. So any two triangles with a common edge have the same chirality, and $\pat$ is vortex-free.
+\end{proof}
+
+\begin{remark}\label{rem:strict}
+For the honeycomb model at $\kappa=0$ (Section~\ref{sec:honey}) the same proof shows $e(\pat)>e_0$ for every periodic pattern with a vortex. There the only walk of two steps from $t_p$ to $t_{p+\av_1}$ gives $w_{p+\av_1}=1$.
+\end{remark}
+
+\subsection{Counting}
+We now turn positivity for a few patterns into a lower bound for the energy density of an arbitrary periodic pattern.
+\begin{proposition}\label{prop:cost}
+Let $x>0$, and let $\pat$ be a periodic pattern with $\nu_v$ vortices and $\nu_d$ mismatched bonds per unit triangle. Then $e(\pat)-e_0\ge c_0(x)\,(\nu_v+\nu_d)$, where
+\begin{equation}\label{eq:c0}
+ c_0=\tfrac29\,\varepsilon_{\mathrm{vortex}}\,\tau,\qquad \tau=\frac{\eta/2}{\eta/2+\frac89\varepsilon_{\mathrm{vortex}}},\qquad \eta=\min\bigl(\varepsilon_{\mathrm{corner}},\tfrac12\varepsilon_{\mathrm{two\,corners}},\tfrac13\varepsilon_{\mathrm{centre}}\bigr).
+\end{equation}
+The function $c_0$ is positive and continuous on $(0,\infty)$, and $c_0\ge5\cdot10^{-4}$ on $[1/2,8/5]$. At $x=1$ the inequality holds with $0.0083$ in place of $c_0$.
+\end{proposition}
+\begin{proof}
+Proposition~\ref{prop:chess} also holds for the translates of $\mathcal W_\ell$ by vectors of $\Lambda$. There are $\ell^2$ different translates, and we average over them.
+
+Take $\ell=2$. By the definition of $\eta$, a chamber with $m$ mismatched inner bonds has $\varepsilon_P\ge\eta m$. A given outer bond lies on a line of $\mathcal W_2$ for one half of the translates, and is an inner bond of a chamber for the other half. A chamber has four triangles, so the average number of mismatched inner bonds per chamber is
+$\frac12\cdot4\nu_d$. Hence
+\begin{equation}\label{eq:l2}
+ e(\pat)-e_0\ge\tfrac14\,\eta\cdot2\nu_d=\tfrac12\eta\,\nu_d .
+\end{equation}
+
+Take $\ell=3$. A point $p=(p_1,p_2)$ is interior to a chamber if and only if, in the translated coordinates, none of $p_1,p_2,p_1+p_2$ is divisible by $3$. This happens for $2$ of the $9$ translates. An outer bond is an inner bond for $6$ of the $9$ translates. Consider the chambers with an inner vortex. If the chirality is
+uniform, the content is \emph{vortex}, with cost $\varepsilon_{\mathrm{vortex}}$. If it is not, the chamber contains a mismatched inner bond. All costs are non-negative. So the number of chambers with cost $\varepsilon_{\mathrm{vortex}}$ is at least the number of inner vortices minus the number of mismatched inner bonds. Per chamber (nine
+triangles) this is on average $\frac29\cdot9\nu_v-\frac69\cdot9\nu_d$. Hence
+\begin{equation}\label{eq:l3}
+ e(\pat)-e_0\ge\tfrac19\,\varepsilon_{\mathrm{vortex}}\,(2\nu_v-6\nu_d).
+\end{equation}
+
+Add $1-\tau$ times \eqref{eq:l2} and $\tau$ times \eqref{eq:l3}. The coefficient of $\nu_v$ is $\frac29\varepsilon_{\mathrm{vortex}}\tau$, and that of $\nu_d$ is $(1-\tau)\frac\eta2-\frac23\varepsilon_{\mathrm{vortex}}\tau$. The two are equal for the value of $\tau$ in \eqref{eq:c0}.
+
+For a fixed pattern $-e(\pat)$ is an average of trace norms of matrices that are affine in $x$. So $e(\pat)$ is concave and continuous in $x>0$. By Theorem~\ref{thm:strict} the four $\varepsilon_P$ are positive for every $x>0$. So $c_0$ is positive and continuous. It is increasing in $\eta$ and in $\varepsilon_{\mathrm{vortex}}$, so lower bounds may be inserted.
+From Table~\ref{tab:eps}, program A gives $c_0\ge5.6\cdot10^{-4}$ on $[1/2,8/5]$, and program B gives $5.1\cdot10^{-4}$.
+
+At $x=1$ we do not use \eqref{eq:c0}. A chamber of side $3$ has $2^9\cdot2=1024$ contents, which form $120$ classes under the symmetries of the chamber and global reversal of $\chi$. For a content $P$ with $n_d$ mismatched inner bonds and $n_v\in\{0,1\}$ inner vortices we have
+\begin{equation}\label{eq:allcontents}
+ \varepsilon_P\ge0.0083\,\bigl(\tfrac92n_v+\tfrac32n_d\bigr)\qquad(x=1).
+\end{equation}
+This was certified for all $120$ classes by three programs (Table~\ref{tab:size} in Appendix~\ref{app:size}). By the counts above, the average of $\frac92n_v+\frac32n_d$ over all chambers of all translates is $9(\nu_v+\nu_d)$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lccc}
+\toprule
+ & \multicolumn{2}{c}{lower bound for all $x\in[1/2,8/5]$} & value at $x=1$\\
+\cmidrule(lr){2-3}
+pattern & program A & program B & (not certified)\\
+\midrule
+corner & $0.00960$ & $0.00813$ & $0.03965$\\
+two corners & $0.01573$ & $0.01536$ & $0.05946$\\
+centre & $0.01449$ & $0.01388$ & $0.05947$\\
+vortex & $0.03663$ & $0.02106$ & $0.13304$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Certified lower bounds for $\varepsilon_P$, in units of $J$, for the four patterns of Figure~\ref{fig:chambers}. The two programs share no code (Appendix~\ref{app:programs}). The entries are rounded down.}
+\label{tab:eps}
+\end{table}
+
+\section{From energy densities to large tori}\label{sec:torus}
+
+We formulate the argument so that it applies to both models. Let $u$ denote a gauge field on the torus $T$, with $n$ defects, and $h=iA$ its matrix. Let $\bs_j$ be the position of the site $j$. For $\theta\in\R^2$ define the \emph{twisted} matrix
+\begin{equation}\label{eq:twist}
+ h_\theta(j,k)=h(j,k)\,e^{i\theta\cdot(\bs_j-\bs_k)},\qquad E(u;\theta)=-\tfrac14\Tr\abs{h_\theta},
+\end{equation}
+where $\bs_j-\bs_k$ is the short displacement along the bond. Up to gauge equivalence $h_\theta$ is periodic in $\theta$ with period lattice $2\pi\Gamma^*$, where $\Gamma^*$ is the dual lattice of $\Gamma$, because $e^{i\theta\cdot\bs}$ is a function on $T$ for $\theta\in2\pi\Gamma^*$. By Bloch's theorem for the
+$\Gamma$-periodic lift $\pat$ of the flux pattern of $u$,
+\begin{equation}\label{eq:avg}
+ \avg_\theta E(u;\theta)=\abs T\,e(\pat),
+\end{equation}
+where $\abs T=2L_1L_2$ is the number of unit triangles and $\theta$ runs over a period cell. One can choose the cell so that $\abs\theta\le C/L$ on it. The energy that enters the spin model is $E(u;0)$.
+
+Assumptions for this section:
+\begin{enumerate}[label=(A\arabic*),leftmargin=2.6em]
+\item\label{A1} $h$ connects only sites at distance at most $1$. Each entry is bounded by a constant and is a product of at most two bond variables along a path that stays within distance $1$ of its starting point. $\norm{h_\theta}\le R_0$ for all $\theta$.
+\item\label{A2} On a region of the plane that is simply connected and contains no defect, $h$ is gauge equivalent to $h_0$ or to $-h_0$, where $h_0$ is the vortex-free operator on the infinite plane.
+\item\label{A3} The spectrum of $h_0$ does not meet $(-g,g)$, with $g>0$.
+\end{enumerate}
+For the star lattice \ref{A1} holds with $R_0=2\sqrt3+2x$, and \ref{A2} was shown in Section~\ref{ssec:gauge}. The sign in \ref{A2} is the chirality in the region: by the remark at the beginning of Section~\ref{sec:numbers}, $-h_0$ is gauge equivalent to the vortex-free operator with $\chi\equiv-1$. \ref{A3} is proved in Section~\ref{sec:vf}. We put $\sgn0=0$ from now on. Open balls $B(j,r)$ are taken in the Euclidean distance on $T$. The shortest non-zero
+vector of $\Gamma$ has length $L$. So balls of radius $r\le L/2$ are embedded discs. A vortex sits at its plaquette centre and a mismatched bond at the midpoint of the unit edge it crosses.
+
+\begin{lemma}[Locality]\label{lem:local}
+Assume \ref{A1}--\ref{A3}. There is a decreasing sequence $\zeta_r$ with $\zeta_r\le C_mr^{-m}$ for every $m$, depending only on $R_0$, $g$ and the bound on the entries of $h$, such that the following holds. Let $r\le L/2$, let $B(j,r)$ contain no defect, and let $k$ be a site with $h(j,k)\ne0$. Then for all $\theta$
+\[ \bigl|h_\theta(j,k)\,\sgn(h_\theta)(k,j)-h_0(j,k)\,\sgn(h_0)(k,j)\bigr|\le\zeta_r , \]
+where on the right $j,k$ denote the corresponding sites of the plane.
+\end{lemma}
+\begin{proof}
+For bounded $r$ there is nothing to prove, so let $r\ge4$. Let $f$ be a polynomial of degree at most $r-3$. The entry $f(h_\theta)(k,j)$ is a sum over walks from $j$ to $k$ that stay inside $B(j,r-1)$. This ball lifts to a disc in the plane. On it $h_\theta$ is gauge equivalent to $h$, since $e^{i\theta\cdot\bs}$ is defined there, and $h$ is gauge equivalent to
+$\pm h_0$ by \ref{A2}. The quantity $h(j,k)\sgn(h)(k,j)$ is invariant under gauge transformations and under $h\mapsto-h$. So we may assume that $h_\theta=h_0$ on $B(j,r-1)$ and
+\begin{equation}\label{eq:samepoly}
+ f(h_\theta)(k,j)=f(h_0)(k,j),\qquad f(h_\theta)(j,j)=f(h_0)(j,j).
+\end{equation}
+
+Let $F$ be smooth and odd, $\abs F\le1$, with $F=\sgn$ outside $(-g/2,g/2)$. Let $\beta$ be smooth, $0\le\beta\le1$, with $\beta=1$ on $[-g/2,g/2]$ and support in $(-g,g)$. By Jackson's theorem \cite[Ch.~7]{DL93} there are polynomials of degree at most $r-3$ that approximate $F$ and $\beta$ on $[-R_0,R_0]$ with an error $d_r\le C_mr^{-m}$ for every $m$. By \eqref{eq:samepoly},
+\[ \abs{F(h_\theta)(k,j)-F(h_0)(k,j)}\le2d_r,\qquad \abs{\beta(h_\theta)(j,j)-\beta(h_0)(j,j)}\le2d_r . \]
+By \ref{A3}, $F(h_0)=\sgn(h_0)$ and $\beta(h_0)=0$. Let $P$ be the spectral projection of $h_\theta$ on $(-g/2,g/2)$. Then
+\begin{equation}\label{eq:Pj}
+ \norm{P\delta_j}^2=P(j,j)\le\beta(h_\theta)(j,j)\le2d_r .
+\end{equation}
+The function $\sgn-F$ vanishes outside $(-g/2,g/2)$ and is bounded by $2$. So
+\[ \abs{(\sgn-F)(h_\theta)(k,j)}\le2\norm{P\delta_k}\norm{P\delta_j}\le2\sqrt{2d_r}. \]
+Together,
+\[ \abs{\sgn(h_\theta)(k,j)-\sgn(h_0)(k,j)}\le2d_r+2\sqrt{2d_r}. \]
+Multiply by the bound on $\abs{h(j,k)}$.
+\end{proof}
+
+The estimate \eqref{eq:Pj} is the reason why other vortices do not matter. They may carry eigenvalues of $h_\theta$ close to or equal to zero, in any number, but the weight of these modes at $j$ is bounded by a quantity that is itself local.
+
+\begin{proposition}\label{prop:twist}
+Assume \ref{A1}--\ref{A3}. Then for all $\theta$
+\begin{equation}\label{eq:twistbound}
+ \abs{E(u;\theta)-E(u;0)}\le C\abs\theta\,\bigl(n+\abs T\,\zeta_{L/2}\bigr),
+\end{equation}
+where $C$ and the sequence $\zeta$ depend only on $R_0$, $g$ and the bound on the entries of $h$.
+\end{proposition}
+\begin{proof}
+Fix $\theta$ and consider $E(u;t\theta)$ for $0\le t\le1$. The matrix $h_{t\theta}$ is analytic in $t$, so its eigenvalues $\mu_i(t)$ and orthonormal eigenvectors can be chosen analytic. If $\mu_i$ is not identically zero, it vanishes for finitely many $t$ only. If it is identically zero, then $\frac{d}{dt}\abs{\mu_i}=0$. So for all but
+finitely many $t$, with $\sgn0=0$,
+\begin{equation}\label{eq:dE}
+ \frac{d}{dt}E(u;t\theta)=-\frac14\sum_i\sgn(\mu_i)\,\mu_i'=-\frac14\Tr\bigl(h_{t\theta}'\sgn(h_{t\theta})\bigr)=-\frac14\sum_j\theta\cdot I_j,
+\end{equation}
+\[ I_j=\sum_ki(\bs_j-\bs_k)\,h_{t\theta}(j,k)\,\sgn(h_{t\theta})(k,j). \]
+The function $t\mapsto E(u;t\theta)$ is continuous and piecewise smooth, so it is the integral of its derivative.
+
+The vectors $I_j$ add up to a current. A vortex-free ground state on the plane carries no net current, although single $I_j$ may be non-zero; so only the surroundings of defects contribute. We now make this precise. Let $I^0_j$ be the corresponding vector for $h_0$ on the plane. It depends only on the position of $j$ in the unit cell. Its sum over a unit cell is zero. Indeed, for $\theta\in\R^2$ the operator on the plane with entries $h_0(j,k)e^{i\theta\cdot(\bs_j-\bs_k)}$ is unitarily equivalent to $h_0$ by a diagonal unitary. So its energy per unit cell does not depend on $\theta$. This energy is differentiable since
+$h_0$ is gapped, and its derivative at $\theta=0$ is $-\frac14\sum_{j\in\text{cell}}I_j^0$. (The single vectors $I^0_j$ need not vanish.) Grouping the sites of the torus by unit cells we get $\sum_jI_j=\sum_j(I_j-I_j^0)$.
+
+Let $r_j$ be the smaller of $L/2$ and the distance from $j$ to the nearest defect. By Lemma~\ref{lem:local}, $\abs{I_j-I^0_j}\le C\zeta_{r_j}$. The sites with $r_j<L/2$ are assigned to their nearest defect. At most $C(\rho+1)$ sites have distance between $\rho$ and $\rho+1$ from a given defect. So
+\[ \sum_j\zeta_{r_j}\le Cn\sum_{\rho\ge0}(\rho+1)\zeta_\rho+C\abs T\,\zeta_{L/2}\le C'\bigl(n+\abs T\,\zeta_{L/2}\bigr), \]
+because $\zeta_\rho$ decays faster than any power. Insert this in \eqref{eq:dE} and integrate over $t$.
+\end{proof}
+
+\begin{corollary}\label{cor:torus}
+Let $I$ be a compact subinterval of $(0,\sqrt3)$. For the star lattice with $x\in I$, every gauge field $u$ with $n$ defects satisfies
+\begin{equation}\label{eq:lower}
+ E(u;0)\ge\abs T\,e_0+c_0(x)\,n-\frac CL\bigl(n+\abs T\zeta_{L/2}\bigr).
+\end{equation}
+If $n=0$, then $\abs{E(u;0)-\abs Te_0}\le\frac CL\abs T\zeta_{L/2}$. Here $C$ and $\zeta$ depend only on $I$.
+\end{corollary}
+\begin{proof}
+By \eqref{eq:avg} and Proposition~\ref{prop:cost}, $\avg_\theta E(u;\theta)\ge\abs Te_0+c_0n$. If $n=0$, the average equals $\abs Te_0$. By Proposition~\ref{prop:twist} the difference between $E(u;0)$ and the average is at most $\frac CL(n+\abs T\zeta_{L/2})$. The constants are uniform in $x\in I$ since $R_0$ and $g$ are (Lemma~\ref{lem:gap}).
+\end{proof}
+
+If $L_1,L_2\le aL$ then $\abs T\le2a^2L^2$, and $\abs T\zeta_{L/2}$ decays faster than any power of $L$.
+
+At $x=1$ this step can be made explicit.
+\begin{proposition}\label{prop:size}
+Let $x=1$ and $L\ge450$, and put $\tau_L=15\,(L_1L_2/L)\,e^{-0.52L}$. Every gauge field $u$ with $n$ defects satisfies
+\begin{equation}\label{eq:size}
+ E(u;0)\ge\abs T\,e_0+0.0083\Bigl(1-\frac{425}L\Bigr)n-\tau_L .
+\end{equation}
+If $n=0$, then $\abs{E(u;0)-\abs Te_0}\le\tau_L$.
+\end{proposition}
+The proof is in Appendix~\ref{app:size}. A polynomial approximation of the sign function bounds the current through an outer bond by an explicit number that depends on its distance to the nearest defect. These numbers are assigned to the chambers of side $3$ that contain the defects, and in each chamber their sum, divided by $L$, is compared with $\varepsilon_P$.
+
+\section{The vortex-free sector and proof of Theorem~\ref{thm:star}}\label{sec:vf}
+
+\subsection{The determinant}\label{ssec:det}
+Take $\chi\equiv1$ and $s_b=1$. A unit cell consists of an up and a down triangle. Order the three sites of each by the colour of their edge in the order $1,3,2$, which is counterclockwise. With $k_i=k\cdot\av_i$ the Bloch matrix is
+\begin{equation}\label{eq:Ak}
+ A(k)=2\begin{pmatrix}T_0&xD\\-xD^*&T_0\end{pmatrix},\qquad T_0=\begin{pmatrix}0&1&-1\\-1&0&1\\1&-1&0\end{pmatrix},\qquad D=\operatorname{diag}(e^{-ik_2},1,e^{-ik_1}).
+\end{equation}
+Write $\omega_1,\omega_2,\omega_3$ for the diagonal entries of $D$ and let
+\[ f=\abs{\omega_1+\omega_2+\omega_3}^2=\abs{1+e^{ik_1}+e^{ik_2}}^2\in[0,9]. \]
+
+\begin{lemma}\label{lem:det}
+$\det A(k)=64\,x^2\bigl(x^4+(3-f)x^2+f\bigr)=64\,x^2\bigl[(x^2-3)^2+(9-f)(x^2-1)\bigr]$.
+\end{lemma}
+\begin{proof}
+Conjugating with $\operatorname{diag}(1,D)$ replaces the four blocks of $\frac12A(k)$ by $T_0,\,x,\,-x,\,\widetilde T=DT_0D^*$. The off-diagonal blocks are then multiples of the identity, so $\det A(k)=64\det(T_0\widetilde T+x^2)$. For a $3\times3$ matrix $N$ we have $\det(N+y)=y^3+y^2\Tr N+y\Tr\cof N+\det N$, where $\cof N$ is the cofactor matrix. Let $N=T_0\widetilde T$. Since $T_0$ is antisymmetric of odd size, $\det N=0$. Next,
+\[ \Tr N=\sum_{i\ne j}(T_0)_{ij}(T_0)_{ji}\,\omega_j\bar\omega_i=-\sum_{i\ne j}\omega_j\bar\omega_i=3-f . \]
+The kernel of $T_0$ is spanned by $\mathbf e=(1,1,1)^t$ and $\cof T_0=\mathbf e\mathbf e^t$. Cofactors are multiplicative, and $\cof D=\det(D)\,D^*$ for a diagonal unitary $D$. So $\cof\widetilde T=D^*\mathbf e\mathbf e^tD$ and $\Tr\cof N=\Tr(\mathbf e\mathbf e^tD^*\mathbf e\mathbf e^tD)=\abs{\mathbf e^tD\mathbf e}^2=f$. With $y=x^2$ this is the first formula. The second is the same polynomial, reordered.
+\end{proof}
+
+\begin{lemma}\label{lem:gap}
+Let $x>0$. Then $\det A(k)>0$ except at $k=0$, $x=\sqrt3$. So for $0<x\ne\sqrt3$ the smallest value $g(x)$ of $\abs E$ over the eigenvalues $E$ of all $h_0(k)=iA(k)$ is positive, and it is continuous in $x$. Moreover $g(x)\ge0.18$ on $[1/2,8/5]$ and $g(1)\ge0.82$ (certified by computation).
+\end{lemma}
+\begin{proof}
+The discriminant of $y^2+(3-f)y+f$ is $(f-1)(f-9)$. For $1<f<9$ it is negative. For $f\le1$ all coefficients are non-negative and the polynomial is positive for $y>0$. For $f=9$ it is $(y-3)^2$. And $f=9$ only at $k=0$. This proves the first statement, and the second follows because $k$ runs over a compact set.
+
+The numerical bounds come from the eigenvalues at finitely many points $(k,x)$ and from $\norm{h_0(k)-h_0(k')}\le2x\max_i\abs{k_i-k_i'}$ and $\norm{\partial_xh_0}\le2$ (Appendix~\ref{app:programs}).
+\end{proof}
+
+Lemma~\ref{lem:gap} proves \ref{A3}, with $g$ uniform on compact subintervals of $(0,\sqrt3)$. On the torus the eigenvalues of a vortex-free $h$ with any holonomies are eigenvalues of some $\pm h_0(k)$, so they also satisfy $\abs E\ge g(x)$.
+
+\subsection{The Chern number}
+\begin{lemma}\label{lem:chern}
+The Chern number of the projection on the negative eigenvalues of $h_0(k)$ is $\pm1$ for $0<x<\sqrt3$ and $0$ for $x>\sqrt3$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:gap} the Chern number is constant on each of the two intervals. As $x\to\infty$, $\frac1xh_0(k)$ tends to $2\bigl(\begin{smallmatrix}0&iD\\-iD^*&0\end{smallmatrix}\bigr)$. Its negative bands are spanned by three vectors, with components $(1,i\bar\omega_j)$ on the $j$th pair of sites. They are periodic in $k$ and have no zeros, so the
+bundle is trivial and the Chern number is $0$ for $x>\sqrt3$.
+
+Consider the crossing at $x=\sqrt3$. At $k=0$ the matrix $A(0)$ is real, and by Lemma~\ref{lem:det} $\Pf A(0)=\pm8x(3-x^2)$ has a simple zero at $\sqrt3$. So exactly one pair of eigenvalues $\pm\epsilon$ vanishes there, and it does so linearly in $x-\sqrt3$. The kernel of $A(0)$ at $x=\sqrt3$ is the complexification of a real plane. For $(k,x)$ near $(0,\sqrt3)$ the two small
+eigenvalues of $h_0(k)$ are those of a Hermitian $2\times2$ matrix $V=a_0+a_1\tau_1+a_2\tau_2+a_3\tau_3$, with $\tau_i$ the Pauli matrices, which depends smoothly on $(k,x)$. Start from a real basis of the plane and continue it so that $\overline{h_0(k)}=-h_0(-k)$ becomes $\overline{V(k)}=-V(-k)$. Then $a_0,a_1,a_3$ are odd in $k$ and $a_2$ is even. So
+$a_2=\mu\,(x-\sqrt3)+O((x-\sqrt3)^2+\abs k^2)$ with $\mu\ne0$, and $a_0,a_1,a_3$ are linear in $k$ to leading order. At $x=\sqrt3$ Lemma~\ref{lem:det} gives $\det A(k)=384\,(9-f)$ with $9-f=k_1^2+k_2^2+(k_1-k_2)^2+O(\abs k^4)$. This is $-\det V=a_1^2+a_2^2+a_3^2-a_0^2$ times a positive function. So $a_1^2+a_3^2-a_0^2$ has a positive definite quadratic
+part, and the linear part of $k\mapsto(a_1,a_3)$ is injective. The projection on the lower band of $V$ does not depend on $a_0$. So the crossing is a single non-degenerate Dirac cone whose mass $a_2$ changes sign, and the Chern number changes by $1$ in absolute value.
+\end{proof}
+
+\subsection{Physical vacua}
+\begin{lemma}\label{lem:count}
+Let $0<x<\sqrt3$. For each chirality, exactly three of the four vortex-free sectors have a physical vacuum if $L_1L_2$ is even, and exactly one if $L_1L_2$ is odd.
+\end{lemma}
+\begin{proof}
+In a vortex-free sector $\prod_t\chi_t=(\pm1)^{2L_1L_2}=1$. So by Lemma~\ref{lem:parity} the vacuum is physical if and only if $\prod_b(is_bc_{b^+}c_{b^-})=1$ in it. The operator on the left is $\pm$ the fermion parity and does not depend on $x$. Its value in the vacuum is constant in $x$ as long as $\det A\ne0$.
+
+For $x\to\infty$ the energy is dominated by $x\sum_bis_bc_{b^+}c_{b^-}$, so $is_bc_{b^+}c_{b^-}=-1$ for each of the $3L_1L_2$ outer bonds. For $x>\sqrt3$ the value is therefore $(-1)^{L_1L_2}$ in all four sectors and for both chiralities.
+
+Now decrease $x$ through $\sqrt3$. On the torus $\det A=\prod_k\det A(k)$, where $k$ runs over the momenta allowed by the holonomies. By Lemma~\ref{lem:gap} it vanishes only if $k=0$ is allowed. This is the case in exactly one of the four sectors, the periodic one. (For $\chi\equiv-1$ the matrix is gauge equivalent to $-A$ and the same is true.) In that sector $(\Pf A)^2=\det A$ is $(\Pf A(0))^2=64x^2(3-x^2)^2$ times a function that is positive for all $x>0$. So $\Pf A$ is
+$x(3-x^2)$ times a continuous function without zeros, and it changes sign once. By Lemma~\ref{lem:free} the parity of the vacuum changes in the periodic sector and in no other. So for $x<\sqrt3$ the value is $(-1)^{L_1L_2}$ in three sectors and $-(-1)^{L_1L_2}$ in the periodic one.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:star}}
+Part (c) is Lemmas~\ref{lem:gap} and~\ref{lem:chern}. Let $x$ be in a compact subinterval $I$ of $(0,\sqrt3)$. By Lemma~\ref{lem:count} at least one vortex-free sector has a physical vacuum. With Corollary~\ref{cor:torus} this gives $E_0\le\abs Te_0+\delta$, where $\delta=\frac CL\abs T\zeta_{L/2}$ decays faster than any power of $L$. Let $u$ be a gauge field with $n\ge1$ defects. No eigenvalue in its sector is below $E(u;0)$, and
+by \eqref{eq:lower}
+\begin{equation}\label{eq:sectorbound}
+ E(u;0)\ge\abs Te_0+\Bigl(c_0-\frac CL\Bigr)n-\delta\ge E_0+\Bigl(c_0-\frac CL-2\delta\Bigr)n\ge E_0+\tfrac12c_0n
+\end{equation}
+for $L\ge L_0$. Since $\min_Ic_0>0$ by Proposition~\ref{prop:cost}, $L_0$ can be chosen in dependence on $I$ and $a$ only. This is (a). It also shows that the ground states lie in vortex-free sectors, so $E_0\ge\abs Te_0-\delta$.
+
+In a vortex-free sector with a physical vacuum the vacuum has energy within $\delta$ of $\abs Te_0$, hence in $[E_0,E_0+2\delta]$. There are $q$ of these by Lemma~\ref{lem:count}. All other states of the vortex-free sectors contain at least one fermion and have energy at least $\abs Te_0-\delta+g\ge E_0+g-2\delta$. With (a), this proves (b) with $\delta_L=2\delta$.
+
+The bounds on $[1/2,8/5]$ are those of Proposition~\ref{prop:cost} and Lemma~\ref{lem:gap}. Now let $x=1$, $L\ge850$ and $L_1L_2\le e^{L/4}$. In the argument above use Proposition~\ref{prop:size} in place of Corollary~\ref{cor:torus}, and $\tau_L$ in place of $\delta$. For $n\ge1$ it gives $E(u;0)\ge E_0+0.00415\,n-2\tau_L$, and $2\tau_L\le\frac{30}Le^{-0.27L}<10^{-90}$. So $E(u;0)\ge E_0+0.004\,n$. This
+is (a), and (b) follows as before with $\delta_L=2\tau_L$. \qed
+
+\subsection*{The case $x>\sqrt3$}
+For $x>\sqrt3$ and $L_1L_2$ even the same proof applies. The gap $g(x)$ and the cost $c_0(x)$ are positive, by the proof of Lemma~\ref{lem:count} the vacua of all eight vortex-free sectors are physical, and the Chern number is $0$. If $L_1L_2$ is odd, none of these vacua is physical, and we make no statement.
+
+\subsection*{The signs of $J'$ and $J$}
+Let $J'<0$ and $x=\abs{J'}$. Define $s_b$ by $A_{b^+b^-}=2xs_b$ as before. Then $J'K_b=ixs_bc_{b^+}c_{b^-}$, so $K_b=-is_bc_{b^+}c_{b^-}$, and the parity rule \eqref{eq:parity} acquires the factor $(-1)^{3L_1L_2}$. The set of matrices $A$ is unchanged. So the vortex-free vacua are physical in all four sectors for $x>\sqrt3$, and in all but the periodic one for $x<\sqrt3$, for every parity of $L_1L_2$.
+
+The sign of $J$ plays no role. Replace $J$ by $-J$ and $u_{jk}$ by $-u_{jk}$ on all triangle bonds. Then $A$ does not change, all $\chi_t$ change sign, all $v_p$ and holonomies stay, and \eqref{eq:parity} stays because the number of triangles is even. So $H$ has the same spectrum for $J$ and $-J$ on every torus. This gives Remark~\ref{rem:sign}.
+
+\section{A second application: the honeycomb model}\label{sec:honey}
+This section proves Theorem~\ref{thm:honey}. For equal couplings \cite{Xu26} treats a larger range of $\kappa$, with a better constant; see the comparison after Theorem~\ref{thm:honey}.
+
+\subsection{Majorana form}
+The sites are now the unit triangles themselves. We place each at the centre of its triangle. Bonds cross unit edges and have the colour of the edge. Neighbours have distance $1/\sqrt3$ and second neighbours distance $1$. As in Section~\ref{sec:majorana}, $K_{jk}=-iu_{jk}c_jc_k$. For a path $j-k-l$ with bond colours $\alpha$, $\gamma$ and third colour $\beta$ let
+$\epsilon_{\alpha\gamma\beta}=\pm1$ be the sign of the permutation. Then $K_{jk}K_{kl}=\sigma_j^\alpha\sigma_k^\alpha\sigma_k^\gamma\sigma_l^\gamma=i\epsilon_{\alpha\gamma\beta}\,\sigma^\alpha_j\sigma^\beta_k\sigma^\gamma_l$ and $K_{jk}K_{kl}=-u_{jk}u_{kl}c_jc_l$, so
+\begin{equation}\label{eq:3spin}
+ \sigma^\alpha_j\sigma^\beta_k\sigma^\gamma_l=i\,\epsilon_{\alpha\gamma\beta}\,u_{jk}u_{kl}\,c_jc_l .
+\end{equation}
+So $H_\kappa=\frac i4\sum A_{jk}c_jc_k$ with
+\begin{equation}\label{eq:Ahc}
+ A_{jk}=2s_{jk}\ \ (j\text{ up},\ k\text{ down neighbours}),\qquad A_{jl}=-2\kappa\,\epsilon_{\alpha\gamma\beta}\,s_{jk}s_{kl}\ \ (j-k-l),
+\end{equation}
+where $s_b=-Ju_{b^+b^-}=\pm1$ is attached to the unoriented bond $b$. The sign of $J$ has disappeared from $A$. The flux of the hexagon at $p$ is $w_p=\prod_{b\ni p}s_b$, which agrees with Kitaev's operator. There are no chiralities, and $\prod_pw_p=1$, so vortices come in pairs.
+A sector is given by the $w_p$ and two holonomies. We write $h_{\kappa,u,\theta}$ for the twisted matrix \eqref{eq:twist}, $E_\kappa(u;\theta)=-\frac14\Tr\abs{h_{\kappa,u,\theta}}$, $h_{0,\kappa}$ for the vortex-free operator on the plane, and $e_\kappa(\pat)$ for the energy per site of $h_\kappa$ in a periodic flux pattern $\pat$ of the plane. The vortex-free pattern is denoted by $0$, and $e_\kappa=e_\kappa(0)$. The number of sites is $\abs T=2L_1L_2$, and the norm of $h_{\kappa,u,\theta}$ is at most $6+12\abs\kappa$.
+
+\subsection{Zero field: an energy cost for each vortex}
+Let $\kappa=0$. Lemma~\ref{lem:gaugeRP} holds with each triangle replaced by a single site: an up site has exactly one bond of each colour; the crossing bonds join mirror images; the reflection extends $s$ symmetrically; the signs of the crossing bonds can be changed one by one; hexagons centred on a mirror line get $w_p=1$. The proof of
+Proposition~\ref{prop:chess} carries over without change, and removing a bond now costs at most $1$. With $\ell=1$ we obtain $e(\pat)\ge e_0$ for all periodic flux patterns, where $e_0=e_{\kappa=0}$ is now the energy per site. With $\ell=3$ a chamber has nine sites and one interior hexagon. Let
+\[ \varepsilon_{\mathrm{hc}}=9\,\bigl(e(\pat^{\mathrm{vortex}})-e_0\bigr), \]
+where $\pat^{\mathrm{vortex}}$ is the folded pattern with $w=-1$ at the interior hexagon of each chamber. Programs A, B and C certify the lower bounds $0.0817$, $0.0850$ and $0.0854$ for $\varepsilon_{\mathrm{hc}}$. The non-certified value is $0.08584$.
+
+\begin{proposition}\label{prop:hc0}
+For every gauge field $u$ with $n$ vortices on every torus, $\avg_\theta E_{\kappa=0}(u;\theta)\ge\abs T\,e_0+0.018\,n$.
+\end{proposition}
+\begin{proof}
+Let $\pat$ be the lift of the flux pattern to the plane and $\nu=n/\abs T$. Each hexagon is the interior hexagon of a chamber for $2$ of the $9$ translates of $\mathcal W_3$, so on average there are $\frac29\cdot9\nu$ interior vortices per chamber, and $e(\pat)-e_0\ge\frac19\varepsilon_{\mathrm{hc}}\cdot2\nu\ge0.018\,\nu$. Now use \eqref{eq:avg}.
+\end{proof}
+
+Since the fermions are gapless at $\kappa=0$, Proposition~\ref{prop:twist} cannot be used here to remove the average.
+
+\subsection{The vortex-free operator}\label{ssec:hcvf}
+\begin{lemma}\label{lem:hcband}
+In the basis (up, down) and with $k_i=k\cdot\av_i$,
+\begin{equation}\label{eq:hcbloch}
+ h_{0,\kappa}(k)=\begin{pmatrix}\Delta&2if\\-2i\bar f&-\Delta\end{pmatrix},\quad\begin{aligned}f&=1+e^{-ik_1}+e^{-ik_2},\\ \Delta&=\pm4\kappa\bigl(\sin k_1-\sin k_2-\sin(k_1-k_2)\bigr),\end{aligned}
+\end{equation}
+so the eigenvalues are $\pm(4\abs f^2+\Delta^2)^{1/2}$. The zeros of $f$ are $(k_1,k_2)=\pm(\frac{2\pi}3,-\frac{2\pi}3)$. They are non-degenerate, and $\abs\Delta=6\sqrt3\,\abs\kappa$ there, with opposite signs of $\Delta$ at the two zeros. There is $c_1>0$ such that $\spec h_{0,\kappa}$ does not meet $(-c_1\abs\kappa,c_1\abs\kappa)$ for $0<\abs\kappa\le1$. For $\kappa\ne0$ the
+Chern number is $\pm1$.
+\end{lemma}
+\begin{proof}
+An up site has down neighbours in the cells $0$, $-\av_1$, $-\av_2$. This gives $f$. A rotation by $120^\circ$ about an up site permutes the colours cyclically and preserves $\epsilon_{\alpha\gamma\beta}$. The six second-neighbour vectors form two orbits under this rotation, $\{\av_1,\av_2-\av_1,-\av_2\}$ and its negative, on which $A$ has opposite signs by antisymmetry. So the diagonal entry of $iA(k)$ on the up
+sites is $\pm4\kappa(\sin k_1+\sin(k_2-k_1)-\sin k_2)$. The rotation by $180^\circ$ about the midpoint of a unit edge exchanges up and down sites and preserves colours. So the entry on the down sites is $\Delta(-k)=-\Delta(k)$. The square of the matrix \eqref{eq:hcbloch} is $4\abs f^2+\Delta^2$.
+
+$f=0$ requires $\{e^{ik_1},e^{ik_2}\}=\{e^{2\pi i/3},e^{-2\pi i/3}\}$. The derivative $-i(e^{-ik_1}dk_1+e^{-ik_2}dk_2)$ is then an isomorphism $\R^2\to\C$. The value of $\Delta$ is $\pm4\kappa\cdot3\cdot\frac{\sqrt3}2$, and $\Delta$ is odd in $k$. In a neighbourhood of the two zeros $\abs\Delta\ge5\abs\kappa$, and outside it $\abs f$ is bounded below. This gives $c_1$.
+
+For $\kappa\ne0$ the vector $(-2\operatorname{Im}f,\,-2\operatorname{Re}f,\,\Delta)$ of coefficients of the Pauli matrices in \eqref{eq:hcbloch} has no zero, and the Chern number of the lower band is, up to sign, the degree of the normalised map from the torus to the sphere. The north pole is attained where $f=0$ and $\Delta>0$. This is exactly one point, and the map is a local diffeomorphism there. So the degree is $\pm1$.
+\end{proof}
+
+\subsection{A reflection-positive matrix near \texorpdfstring{$h_\kappa$}{h(kappa)}}\label{ssec:hprime}
+For $\kappa\ne0$ a direct use of reflection positivity fails. The second-neighbour terms that cross a mirror line do not join mirror images, and the block $D$ in \eqref{eq:blocks} is not positive semidefinite. (On the star lattice every crossing term is a bond between mirror images, and the problem does not arise.) We replace $h_\kappa$ by a matrix $h'$ that differs from it by
+$O(\kappa^2)$ and satisfies a determinant inequality at each frequency.
+
+Changing the sign of all down sites maps $h_{\kappa,u,\theta}$ to $-h_{-\kappa,u,\theta}$. So
+\begin{equation}\label{eq:evenkappa}
+ E_\kappa(u;\theta)=E_{-\kappa}(u;\theta)\quad\text{for all }u,\theta,
+\end{equation}
+and we may assume $\kappa>0$. For neighbours $j,k$ let $a_{jk}=s_{jk}$ if $j$ is up and $a_{jk}=-s_{jk}$ if $j$ is down, and let $\epsilon(\alpha,\gamma)=\epsilon_{\alpha\gamma\beta}$ with $\beta$ the third colour, $\epsilon(\alpha,\alpha)=0$. Then \eqref{eq:Ahc} reads $A_{jk}=2a_{jk}$ and $A_{jl}=2\kappa\,\epsilon(\alpha,\gamma)\,a_{jk}a_{kl}$. For $0<\kappa<\frac12$ let $h'=iA'$ with
+\begin{equation}\label{eq:hprime}
+ A'_{jl}=\sum_{n\ge0}\ \sum_{j=j_0-j_1-\dots-j_{n+1}=l}2\kappa^n\ \prod_{i=0}^na_{j_ij_{i+1}}\ \prod_{i=1}^n\epsilon(\alpha_{i-1},\alpha_i),
+\end{equation}
+where $\alpha_i$ is the colour of the bond $j_ij_{i+1}$. Only walks that never use a bond twice in succession contribute; we call them \emph{non-backtracking}. $A'$ is real and antisymmetric. The terms $n=0,1$ are $h_\kappa$, and there are $3\cdot2^n$ non-backtracking walks of $n+1$ steps from a given site. So the row sums of $\abs{h'-h_\kappa}$ are at most
+\begin{equation}\label{eq:eta}
+ \eta_\kappa=\sum_{n\ge2}6(2\kappa)^n=\frac{24\kappa^2}{1-2\kappa} .
+\end{equation}
+
+\begin{lemma}\label{lem:aux}
+Let $0<\kappa<\frac12$. There is a real antisymmetric matrix $B=B(u)$, with two rows for each site and $\norm{B^{-1}}$ bounded in terms of $\kappa$, such that for every $w\ne0$ the density of $-\log\abs{\det B}-\log\abs{\det(h'-iw)}$ satisfies the chessboard estimate \eqref{eq:chess}.
+\end{lemma}
+\begin{proof}
+Give each site an additional plane $\R^2$. Let $\varrho$ be the rotation of the plane by $90^\circ$ counterclockwise, and let $e_1,e_2,e_3$ at the site $t$ be the unit vectors from the centre of $t$ to its three edges, labelled by the colours. They have angles of $120^\circ$ and are in the counterclockwise order $e_1,e_3,e_2$ at up and at down sites, so $\ip{e_\alpha}{\varrho e_\gamma}=\frac{\sqrt3}2\epsilon(\alpha,\gamma)$. Let $M>0$. On $\R\oplus\R^2$ for each site let
+\[ \mathsf A_M=\sum_jM\varrho_j+\sum_{b=jk}2a_{jk}\bigl(\ket{\phi^j_b}\bra{\phi^k_b}-\ket{\phi^k_b}\bra{\phi^j_b}\bigr),\qquad\phi^j_b=c_j\oplus\bigl(\tfrac{\kappa M}{\sqrt3}\bigr)^{1/2}e^j_b , \]
+where $c_j$ is the unit vector of the first summand and $e_b$ is $e_\alpha$ for the colour $\alpha$ of $b$. A reflection in a mirror line maps $\varrho$ to $-\varrho$ and the vectors $e_b$ to the vectors of the mirror images. So the reflected field is $-\mathsf A_M$ in the other half, as in \eqref{eq:RP}, and the crossing block is a sum of terms $2\ket{\phi_b}\bra{\phi_b}\ge0$ if the signs on the lines are chosen as in Lemma~\ref{lem:gaugeRP}(i). By Remark~\ref{rem:chessw}
+the density of $-\log\abs{\det(i\mathsf A_M-iw)}$ satisfies \eqref{eq:chess} for every $w\ne0$.
+
+Now let $M\to\infty$ at fixed $w$. The block of $\mathsf A_M-w$ on the planes is $M(B-w/M)$ with
+\[ B=\varrho+\tfrac{2\kappa}{\sqrt3}R,\qquad R=\sum_{b=jk}a_{jk}\bigl(\ket{e^j_b}\bra{e^k_b}-\ket{e^k_b}\bra{e^j_b}\bigr). \]
+Since $\sum_b\ket{e_b}\bra{e_b}=\frac32$ at each site, $\norm R\le\frac32$, and $B$ is invertible for $\sqrt3\,\kappa<1$. The Schur complement on the first summands converges to
+\[ 2a-\tfrac{4\kappa}{\sqrt3}\,a\bra e\,B^{-1}\,\ket e\,a-w=A'-w . \]
+Here $\bra e$ and $\ket e$ stand for the vectors $e_b$ at the ends of the bonds. The last equality follows from the expansion of $B^{-1}$ in powers of $\kappa$: each intermediate site contributes $\ip{e_\alpha}{\varrho e_\gamma}$, and the factors combine to \eqref{eq:hprime}. So $\log\abs{\det(i\mathsf A_M-iw)}$ minus $2\log M$ per site converges to $\log\abs{\det B}+\log\abs{\det(h'-iw)}$, uniformly in the Bloch momentum. The estimate \eqref{eq:chess} is preserved in the limit.
+\end{proof}
+
+\begin{proposition}\label{prop:hprime}
+Let $0<\kappa\le1/1000$, and let $e'(\pat)$ be the energy per site of $h'$. For every periodic pattern with $\nu$ vortices per site,
+\begin{equation}\label{eq:hprimecost}
+ e'(\pat)-e'(0)\ge0.01812\,\nu .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{lem:aux} with $\ell=3$ and average over the $9$ translates. A chamber has nine sites, and on average $\frac29\cdot9\nu$ interior vortices. So for each $w\ne0$ the density $\Phi_w=-\log\abs{\det B}-\log\abs{\det(h'-iw)}$ per site satisfies
+\begin{equation}\label{eq:Phiw}
+ \Phi_w(\pat)-\Phi_w(0)\ge2\nu\,\bigl(\Phi_w(\pat^{\mathrm{vortex}})-\Phi_w(0)\bigr).
+\end{equation}
+By \eqref{eq:TrLog} the energy difference of two patterns is $\frac1{4\pi}\int_\R dw$ of the difference of $-\log\abs{\det(h'-iw)}$. Integrate \eqref{eq:Phiw} over $\abs w<\Omega:=6/\kappa$. The factor $\det B$ in this range, and the frequencies $\abs w\ge\Omega$, contribute to energy differences only through closed walks that wind around a vortex, as one sees by expanding the logarithms. Such a walk has at least $2D+6$ steps if it starts at a site at graph distance $D$ from the nearest vortex hexagon, and there are $6(\lfloor D/2\rfloor+1)$ sites at distance $D$ from a hexagon. Every step
+costs a factor $2\kappa$ in the expansion of $\log\abs{\det B}$. For $\abs w\ge\Omega$ expand $\log\abs{\det(1-h'/iw)}$ in powers of $h'/iw$, and in every matrix element of $h'$ give each step of the walks in \eqref{eq:hprime} the weight $(4\kappa)^{-1}$. With these weights the row sums of $\abs{h'}$ are at most
+$\sum_{n\ge0}3\cdot2^n\cdot2\kappa^n(4\kappa)^{-n-1}=3/\kappa=\Omega/2$. The term of first order vanishes, because $h'$ has zero diagonal. So the closed walks of at least $2D+6$ steps from a given site contribute to the difference of two patterns at most
+\[ 2\,(4\kappa)^{2D+6}\sum_{m\ge2}\frac1m\Bigl(\frac{\Omega}{2\abs w}\Bigr)^m , \]
+which is integrable over $\abs w\ge\Omega$. The sum of these contributions, for $\pat$ and for the vortex pattern, is at most $2.4\,\kappa^{-1}(4\kappa)^6\,\nu\le10^{-11}\nu$. So
+\begin{equation}\label{eq:hpchess}
+ e'(\pat)-e'(0)\ge2\nu\bigl(e'(\pat^{\mathrm{vortex}})-e'(0)\bigr)-10^{-11}\nu .
+\end{equation}
+
+It remains to bound the energy of one pattern. First consider $h_\kappa=h^{(0)}+\kappa V$. By \eqref{eq:evenkappa} and concavity in $\kappa$, $e_\kappa(0)\le e_0$. Since the trace of the square root is concave, the average of $\Tr\abs{h^{(0)}\pm\kappa V}$ over the two signs is at most $\Tr\bigl((h^{(0)})^2+144\kappa^2\bigr)^{1/2}$, as $\norm V\le12$. In this way
+\begin{equation}\label{eq:epskappa}
+ 9\bigl(e_\kappa(\pat^{\mathrm{vortex}})-e_\kappa(0)\bigr)\ge0.08165\qquad(0\le\kappa\le1/1000)
+\end{equation}
+was certified by three programs, which give the lower bounds $0.08165$, $0.0848$ and $0.0853$ (Appendix~\ref{app:programs}). Replacing $h_\kappa$ by $h'$ changes each energy per site by at most $\eta_\kappa/4$. For the two patterns and nine sites this costs at most $\frac92\eta_\kappa\le0.0001083$. So \eqref{eq:hpchess} gives the constant $\frac29(0.08165-0.0001083)-10^{-11}>0.01812$.
+\end{proof}
+
+\subsection{Cost of a vortex for small \texorpdfstring{$\kappa$}{kappa}}
+\begin{lemma}\label{lem:deriv}
+Let $h_{s,\theta}=h^{(0)}_\theta+sV_\theta$ be twisted matrices on a torus, affine in the real parameter $s$, and $E_s(\theta)=-\frac14\Tr\abs{h_{s,\theta}}$. The functions $s\mapsto E_s(\theta)$ and $s\mapsto\avg_\theta E_s(\theta)$ are concave and Lipschitz, and for almost every $s$, with $\sgn0=0$,
+\begin{equation}\label{eq:Dprime}
+ \frac{d}{ds}\avg_\theta E_s(\theta)=-\frac14\avg_\theta\Tr\bigl(V_\theta\sgn(h_{s,\theta})\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+By first-order perturbation theory the one-sided derivatives of $\Tr\abs{h_{s,\theta}}$ in $s$ are $\Tr(V_\theta\sgn(h_{s,\theta}))$ plus or minus $\Tr\abs{P_0V_\theta P_0}$, with $P_0$ the projection on the kernel of $h_{s,\theta}$. A concave function is differentiable outside a countable set. At a point of differentiability the last term vanishes, so zero modes do not contribute. By Fubini's theorem, for almost every $s$ this holds for almost every $\theta$.
+\end{proof}
+
+\begin{proposition}\label{prop:compare}
+Let $0<\kappa\le1/1000$. For every periodic pattern with $\nu$ vortices per site,
+\[ \Bigl|\bigl(e_\kappa(\pat)-e_\kappa(0)\bigr)-\bigl(e'(\pat)-e'(0)\bigr)\Bigr|\le0.00781\,\nu . \]
+\end{proposition}
+The proof is in Appendix~\ref{app:compare}. By Lemma~\ref{lem:deriv} the left side is a sum over walks of at least three steps, with weights $O(\kappa^2)$, of the change of $\sgn(h_\kappa+s(h'-h_\kappa))$ between the ends of the walk that is caused by the vortices. At distance $D$ from the nearest vortex this change is $O(D^{-2}\log D)$. For $D\gg1/\kappa$ it is exponentially small, because of the gap that $\kappa$ opens.
+
+\begin{proposition}\label{prop:D}
+Let $0<\abs\kappa\le1/1000$. For every gauge field $u$ with $n$ vortices on every torus,
+\begin{equation}\label{eq:Ddef}
+ \mathcal D(\kappa):=\avg_\theta E_\kappa(u;\theta)-\abs T\,e_\kappa\ge0.0103\,n .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let $\pat$ be the lift of the flux pattern to the plane and $\nu=n/\abs T$. By \eqref{eq:avg}, $\mathcal D(\kappa)=\abs T(e_\kappa(\pat)-e_\kappa(0))$. By \eqref{eq:evenkappa} let $\kappa>0$. Propositions~\ref{prop:hprime} and~\ref{prop:compare} give $e_\kappa(\pat)-e_\kappa(0)\ge(0.01812-0.00781)\nu$.
+\end{proof}
+
+Only periodic patterns of the plane enter here. So neither $L$ nor the aspect ratio occurs in the bound.
+
+\subsection{Physical vacua}
+\begin{lemma}\label{lem:hcparity}
+Let $\kappa\ne0$. Of the four vortex-free sectors, exactly three have a physical vacuum if $L_1L_2$ is even or $J=-1$, and exactly one if $L_1L_2$ is odd and $J=1$.
+\end{lemma}
+\begin{proof}
+\emph{The parity rule.} Consider the bonds of colour $1$, which cross the horizontal unit edges. Each site lies on one of them, so $\prod_{b\text{ of colour }1}K_b=\prod_j\sigma^1_j$. The bonds of colours $2$ and $3$ form $L_2$ horizontal zigzag loops, each with $2L_1$ sites, which together contain every site once. Let $1,\dots,2m$, $m=L_1$, be the sites of such a loop $\mathcal Z$ in order, and let $\Pi=K_{12}K_{23}\cdots K_{2m,1}$. The
+colours alternate; say $K_{12}$ has colour $2$. In $\Pi$, each site carries a product of two Pauli matrices. It is $\sigma^2\sigma^3=i\sigma^1$ at the $m$ even sites and at site $1$, and $\sigma^3\sigma^2=-i\sigma^1$ at the other $m-1$ sites. So
+\[ \Pi=i^{m+1}(-i)^{m-1}\prod_{j\in\mathcal Z}\sigma^1_j=-\prod_{j\in\mathcal Z}\sigma^1_j . \]
+If $K_{12}$ has colour $3$, both signs of $i$ are reversed and the result is the same. On the other hand \eqref{eq:K} gives $\Pi=(-i)^{2m}\prod u_{j,j+1}=(-1)^m\prod u_{j,j+1}$. Since $u_{b^+b^-}=-Js_b$, and half of the $2m$ bonds are traversed from down to up, $\prod u_{j,j+1}=(-1)^m\prod_{b\in\mathcal Z}s_b$. Hence $\prod_{j\in\mathcal Z}\sigma_j^1=-\prod_{b\in\mathcal Z}s_b$. In a vortex-free sector the product of $s_b$ along each of the $L_2$ loops is
+the holonomy $h_1=\pm1$ in the direction $\av_1$. Also $JK_b=\frac i2A_{b^+b^-}c_{b^+}c_{b^-}=is_bc_{b^+}c_{b^-}$. So on physical states
+\begin{equation}\label{eq:hcparity}
+ \prod_{b\text{ of colour }1}\bigl(J\,i\,s_b\,c_{b^+}c_{b^-}\bigr)=(-1)^{L_2}h_1^{L_2}.
+\end{equation}
+As in Lemma~\ref{lem:parity}, this is the only condition on the state of the $c$-fermions.
+
+\emph{The dimer limit.} The left side of \eqref{eq:hcparity} is $\pm$ the fermion parity. We first compute it in the vacuum of a deformed matrix. Multiply the entries of $A$ on the bonds of colour $1$ by $y\in[1,\infty)$ and keep the others. As $y\to\infty$, $is_bc_{b^+}c_{b^-}=-1$ on each of the $L_1L_2$ bonds of colour $1$. So for large $y$ the vacuum satisfies \eqref{eq:hcparity} if and only if
+\begin{equation}\label{eq:etainf}
+ (-J)^{L_1L_2}=(-1)^{L_2}h_1^{L_2}.
+\end{equation}
+
+\emph{Crossings.} For the deformed matrix $f=1+e^{-ik_1}+ye^{-ik_2}$, with $\Delta$ unchanged. An eigenvalue vanishes only if $f=0$ and $\Delta=0$. If $f=0$ then $y=2\cos(k_1/2)$ and $k_2=\frac{k_1}2+\pi$, with $k_1\in(-\pi,\pi)$. Along this curve
+\[ \sin k_1-\sin k_2-\sin(k_1-k_2)=\sin k_1+2\sin\tfrac{k_1}2=2\sin\tfrac{k_1}2\bigl(1+\cos\tfrac{k_1}2\bigr), \]
+which vanishes only for $k_1=0$. So the only crossing is at $y=2$, $k=(0,\pi)$. At this real momentum $\Delta=0$ and $\Pf A(k)=\pm2f=\pm2(2-y)$ changes sign once. The momenta of a sector with holonomies $(h_1,h_2)$ satisfy $e^{ik_iL_i}=h_i$. So $(0,\pi)$ occurs exactly in the sector $h_1=1$, $h_2=(-1)^{L_2}$. As in Lemma~\ref{lem:count}, the vacuum at $y=1$ is physical if and only if \eqref{eq:etainf} holds, with the
+answer reversed in this one sector.
+
+\emph{Result.} Let $J=1$. If $L_2$ is even, \eqref{eq:etainf} holds in all four sectors, and the reversal leaves three. If $L_2$ is odd and $L_1$ is even, \eqref{eq:etainf} holds for the two sectors with $h_1=-1$, and the reversal adds the sector $(1,-1)$. If both are odd, it holds for the two sectors with $h_1=1$, and the reversal removes one of them. For $J=-1$ the left side of \eqref{eq:etainf} is $1$. This changes nothing if $L_1L_2$ is even. If $L_1L_2$ is odd,
+all answers are reversed, and three sectors have a physical vacuum.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:honey}}
+Part (c) is Lemma~\ref{lem:hcband}. Fix $\kappa$ with $0<\abs\kappa\le1/1000$. The operator $h_{0,\kappa}$ is gapped, so \ref{A1}--\ref{A3} hold with $g=g(\kappa)$, the largest number such that $\spec h_{0,\kappa}$ does not meet $(-g,g)$. Proposition~\ref{prop:twist} gives, with $C_\kappa$ and $\zeta$ depending on $\kappa$,
+\begin{equation}\label{eq:hcfinal0}
+ E_\kappa(u;0)\ge\abs Te_\kappa+\mathcal D(\kappa)-\frac{C_\kappa}L\bigl(n+\abs T\zeta_{L/2}\bigr)\ge\abs Te_\kappa+0.0103\,n-\frac{C_\kappa}L\bigl(n+\abs T\zeta_{L/2}\bigr)
+\end{equation}
+for $n\ge1$, and $\abs{E_\kappa(u;0)-\abs Te_\kappa}\le\delta:=\frac{C_\kappa}L\abs T\zeta_{L/2}$ for $n=0$. By Lemma~\ref{lem:hcparity} at least one vortex-free vacuum is physical, so $E_0\le\abs Te_\kappa+\delta$. Hence for all gauge fields with $n\ge1$ and all $L\ge L_0(\kappa,a)$
+\begin{equation}\label{eq:hcfinal}
+ E_\kappa(u;0)\ge E_0+0.009\,n .
+\end{equation}
+This is (a). Part (b) follows as in the proof of Theorem~\ref{thm:star}, with Lemma~\ref{lem:hcparity} in place of Lemma~\ref{lem:count}.
+
+\emph{Neighbouring couplings.} Fix $\kappa$ as above and let $\mathbf J=(J_1,J_2,J_3,\kappa')$ be close to $\mathbf J_*=(J,J,J,\kappa)$. The matrix $h$ depends linearly on the couplings, and the vortex-free operator on the plane stays gapped, with gap at least $g(\kappa)/2$, on the segment from $\mathbf J_*$ to $\mathbf J$ if $\mathbf J$ is close enough. Define $\mathcal D$ along the segment as in \eqref{eq:Ddef}. By Lemma~\ref{lem:deriv} its derivative
+is $-\frac14$ times a sum over sites $j$ of differences between $u$ and the vortex-free field. By the proof of Lemma~\ref{lem:local} the $j$th term is at most $C_\kappa\zeta_{r_j}\abs{\mathbf J-\mathbf J_*}$, with $r_j$ the smaller of $L/2$ and the distance from $j$ to the nearest vortex. So the sum over $j$ is at most $C_\kappa\abs{\mathbf J-\mathbf J_*}(n+\abs T\zeta_{L/2})\le C'_\kappa\abs{\mathbf J-\mathbf J_*}\,n$ for $n\ge1$, where $C'_\kappa$ depends also on $a$. Hence $\mathcal D\ge0.010\,n$ for $\mathbf J$ close to $\mathbf J_*$, with a neighbourhood that does not depend on $L$, and the
+argument above applies. The Chern number and the parities of the vacua cannot change while the gap is open. \qed
+
+\section{Zero modes at an isolated vortex}\label{sec:zero}
+
+De Nittis and Schulz-Baldes \cite{DNSB16} prove the following. Let $H$ be a two-dimensional tight-binding Hamiltonian with a gap at $0$ and an even particle-hole symmetry, $P$ its Fermi projection, and $F$ the multiplication by $(X_1+iX_2)/\abs{X_1+iX_2}$. Let $H_\alpha$, $\alpha\in\R$, be a real-analytic family of compact perturbations of $H=H_0$ that satisfies $FH_\alpha F^*=H_{\alpha+1}$ and is mapped to $-H_{-\alpha}$ by the
+particle-hole symmetry. Then \cite[Theorem~4]{DNSB16}
+\begin{equation}\label{eq:dnsb}
+ \dim\ker H_{1/2}\equiv\Ind(PFP)\pmod2 .
+\end{equation}
+
+\begin{proposition}\label{prop:zero}
+Let $h^{(1)}$ be the operator $iA$ on the infinite plane with exactly one vortex and no other defect, either for the star lattice with $0<x<\sqrt3$ or for the honeycomb lattice with $\kappa\ne0$. Then $\dim\ker h^{(1)}$ is finite and odd.
+\end{proposition}
+\begin{proof}
+Put the origin at the centre of the vortex plaquette. It is not on a bond. For $\bs=t_1\av_1+t_2\av_2\ne0$ let $\arg\bs$ be the polar angle of $(t_1,t_2)\in\R^2$. A linear map of positive determinant preserves winding numbers, and it maps angles in $(0,\pi)$ to angles in $(0,\pi)$. For a pair $j,k$ with $h_0(j,k)\ne0$ let $\phi_{jk}\in(-\pi,\pi)$ be the change of $\arg$ along the bond from $k$ to $j$; for a second-neighbour term of the honeycomb lattice, along the path $k-i-j$. Along two consecutive bonds of the vortex hexagon the angle in the plane changes by $\frac{2\pi}3<\pi$, so $\abs{\phi_{jk}}<\pi$ in this case too. Define
+\[ H_\alpha(j,k)=h_0(j,k)\,e^{i\alpha\phi_{jk}},\qquad\alpha\in\R . \]
+We check the hypotheses.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item $H_\alpha-h_0$ is compact, because $\phi_{jk}=O(1/\abs{\bs_j})$ and $h_0$ has finite range.
+\item Let $F$ be multiplication by $e^{i\arg\bs_j}$. Then $(FH_\alpha F^*)(j,k)=h_0(j,k)e^{i\alpha\phi_{jk}}e^{i\phi_{jk}}=H_{\alpha+1}(j,k)$.
+\item The particle-hole symmetry is complex conjugation. $\overline{h_0}=-h_0$ gives $\overline{H_\alpha}=-H_{-\alpha}$.
+\item $\alpha\mapsto H_\alpha$ is real-analytic in norm, because the matrix has finite range and bounded entries.
+\end{enumerate}
+In \cite{DNSB16} the particle-hole symmetry has the form $\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)$ on the fibre. It is reached by a constant unitary on the fibre, whose dimension, $6$ or $2$, is even. Moreover $F$ is there a function $F_{\mathrm{cell}}$ of the cell $(t_1,t_2)\in\Z^2$ only. Let $g_j\in(-\pi,\pi]$ with $e^{ig_j}=F(j)\overline{F_{\mathrm{cell}}(j)}$. Then $g_j=O(1/\abs{\bs_j})$ for large $\abs{\bs_j}$,
+and $H'_\alpha=e^{-i\alpha g}H_\alpha e^{i\alpha g}$ satisfies (i)--(iv) with $F_{\mathrm{cell}}$ in place of $F$. So \cite[Theorem~4]{DNSB16} applies to $H'_\alpha$, and $H'_{1/2}$ is unitarily equivalent to $H_{1/2}$.
+
+The operator $H_{1/2}$ is gauge equivalent to $h^{(1)}$. Indeed the product of the phases $e^{i\phi_{jk}/2}$ around a closed loop is $e^{i\pi w}=(-1)^w$, where $w$ is the winding number of the loop around the origin. The signs of $h^{(1)}$ relative to $h_0$ have the same products. So a diagonal unitary maps one operator to the other.
+
+For the periodic operator $h_0$, $\Ind(PFP)$ is the Chern number up to sign \cite{BES94,ASS94}. It is $\pm1$ by Lemmas~\ref{lem:chern} and~\ref{lem:hcband}. Finally $0$ is not in the essential spectrum of $h^{(1)}$ by (i), so the kernel is finite-dimensional.
+\end{proof}
+
+A self-adjoint zero mode at each vortex, together with a uniform gap, is the structure that underlies Ising anyons \cite{RG00,Kitaev06}. Proposition~\ref{prop:zero} concerns one vortex on the plane. We make no statement about the exchange of vortices.
+
+\section{Stability under weak perturbations}\label{sec:stab}
+
+This section proves Theorem~\ref{thm:stab}. Stability theorems for gapped spin systems usually assume that the unperturbed Hamiltonian is frustration free \cite{BHM10,MZ13,NSY22}. Neither model here is. What such proofs use, however, is a consequence of
+frustration freeness: the energy above the ground state controls the \emph{number of places} at which a state does not look like a ground state. We prove this property directly (Lemma~\ref{lem:relbound}). It holds for two reasons. A flux defect costs a fixed energy, by Theorems~\ref{thm:star} and~\ref{thm:honey}. And in a fixed flux
+sector the Hamiltonian is a sum of non-negative energies times number operators, in which all but $O(1)$ modes per defect cost at least $g/2$.
+
+The local projections that say ``no defect near $p$, and the matter near $p$ is in its vacuum'' must be constructed with some care. At growing scales they have to be nested. They must act as the identity on the exact ground states, since an error per site would be multiplied by the volume. And they have to be counted by the energy with a factor that is polynomial in the scale.
+For the honeycomb model \cite[Section~4]{Xu26} follows a similar plan: flux averages of $T^*T$, a bound on the number of local violations by the energy, and a telescoping sum over scales. The local vacua are obtained there by rotating to the vortex-free vacuum, here by Lemma~\ref{lem:nested}.
+
+\subsection{Setting}\label{ssec:stset}
+$H_0$ is the Hamiltonian of case (S) or (K) of Theorem~\ref{thm:stab}. The main case is (S); for (K) with equal couplings see also \cite{Xu26}. We use $p\in\Lambda$ (modulo $\Gamma$) as the label for positions. In this section the letter $n$ without argument denotes a length scale, and $n(u)$ a number of defects. For an integer $n\ge1$ let
+\[ \bar{\mathcal B}(p,n)=\{p+t_1\av_1+t_2\av_2:\abs{t_1},\abs{t_2}\le n\}, \]
+and let $\mathcal B(p,n)$ be the set of sites in the $8n^2$ unit triangles of this parallelogram. For $n\le L/4$ it is an embedded disc with connected complement. A defect lies \emph{in} $\bar{\mathcal B}(p,n)$ if its plaquette centre, or for a mismatched bond the unit edge that it crosses, lies there. A given defect lies in at most $(2n+1)^2$ of the
+$\bar{\mathcal B}(p,n)$.
+
+Let $u$ be a gauge field and $n(u)$ its number of defects. We use the letter $u$ also for its sector. In the sector, $H_0=\frac14\sum_{j,k}h(j,k)c_jc_k$ acts on one of the two parity subspaces of the Fock space of the $c_j$, with $h=h_u=iA$. The operator $h_u$ maps functions supported in $\mathcal B(p,m)$ to functions supported in $\mathcal B(p,m+2)$, and $\norm{h_u}\le R_0$. We write
+$c=\frac12c_0(x)$ in case (S) and $c$ for the constant of Theorem~\ref{thm:honey} in case (K), and $\delta_L$ for numbers that decay faster than any power of $L$. The following facts have been proved.
+\begin{enumerate}[label=(I\arabic*),leftmargin=2.6em]
+\item\label{I1} For the lowest energy $E(u)=E(u;0)$ of the sector \emph{before} the parity projection, whether or not the vacuum is physical, and for all holonomies: $E(u)\ge E_0+c\,n(u)$ if $n(u)\ge1$, and $\abs{E(u)-E_0}\le\delta_L$ if $n(u)=0$. This is \eqref{eq:sectorbound} and \eqref{eq:hcfinal}. The theorems themselves state it only for physical states.
+\item\label{I2} If $n(u)=0$, then $\abs E\ge g$ on the spectrum of $h_u$, for all four holonomies. The same holds for the vortex-free operator $h_0$ on the plane. In case (S) there is one such operator for each chirality, and time reversal exchanges them.
+\item\label{I3} For each chirality the ground-state multiplet consists of the physical vacua of the vortex-free sectors, and there is at least one of them.
+\item\label{I4} If no defect lies in $\bar{\mathcal B}(p,m)$, $m\le L/4$, then $u$ is gauge equivalent on $\mathcal B(p,m)$ to the vortex-free field; in case (S), to that of one chirality.
+\end{enumerate}
+
+For $v\in\ell^2(\text{sites})$ put $c(v)=2^{-1/2}\sum_jv_jc_j$. Then $c(v)^*=c(\bar v)$, $\{c(v)^*,c(w)\}=\ip vw$ and $[H_0,c(v)]=c(h_uv)$. Let $\Pi_+=\Pi_+^u$ be the projection on the positive spectral subspace of $h_u$ plus a subspace $\mathcal N$ of $\ker h_u$ with $\ker h_u=\mathcal N\oplus\overline{\mathcal N}$. Such an
+$\mathcal N$ exists because $\dim\ker h_u$ is even. Then $\Pi_++\overline{\Pi_+}=1$. For $f\in\ran\Pi_+$ let $a^*(f)=c(f)$ and $a(f)=c(\bar f)$ be the creation and annihilation operators (the letter $a$ without argument remains the aspect ratio). For all $v$
+\begin{equation}\label{eq:cv}
+ c(v)=a^*(\Pi_+v)+a(\Pi_+\bar v) .
+\end{equation}
+For an operator $B$ on $\ran\Pi_+$ let $d\Gamma(B)$ be its second quantisation. Then $H_0=E(u)+d\Gamma(h_u\Pi_+)$ in the sector $u$. Let $\mathcal N_u=d\Gamma(\Pi_+)$ be the number of fermions. The constants $C,\alpha>0$ depend only on $R_0$, $g$, $c$ and the aspect ratio $a$.
+
+\subsection{Low modes stay at the defects}
+\begin{lemma}\label{lem:poly}
+For $n\ge1$ there are real polynomials $\beta_n$, $G_n$ of degree at most $n/2$ such that on $[-R_0,R_0]$: $\beta_n\ge0$; $\beta_n\ge1$ for $\abs E\le g/2$; $\beta_n\le Ce^{-\alpha n}$ for $\abs E\ge g$; $0\le G_n\le1$; and $\abs{G_n-1_{E>0}}\le Ce^{-\alpha n}$ for $\abs E\ge g/2$.
+\end{lemma}
+\begin{proof}
+For small $n$ adjust the constants. Otherwise let $m=\lfloor n/4\rfloor-1$ and
+\[ \beta_n(E)=\Bigl[\frac{1-E^2/R_0^2}{1-g^2/4R_0^2}\Bigr]^m,\qquad G_n(E)=\frac{\int_{-R_0}^E(1-t^2/R_0^2)^m\,dt}{\int_{-R_0}^{R_0}(1-t^2/R_0^2)^m\,dt}. \]
+The degrees are $2m$ and $2m+1$. The denominator of $G_n$ is at least $c'R_0m^{-1/2}$, and the integral over $t\ge g/2$ is at most $R_0(1-g^2/4R_0^2)^m$.
+\end{proof}
+
+If $f$ is a polynomial of degree at most $n/2$ and $j\in\mathcal B(p,n)$, then $f(h_u)(i,j)$ vanishes for $i\notin\mathcal B(p,2n)$ and depends only on $h_u$ inside $\mathcal B(p,2n)$. For $1\le n\le L/8$ let
+\[ X_n(u)=\{p:\text{no defect lies in }\bar{\mathcal B}(p,2n)\},\qquad F_n=\bigcup_{p\in X_n(u)}\mathcal B(p,n),\qquad Z=1_{(-g/2,g/2)}(h_u). \]
+We use the same symbol for a set of sites and the projection on it.
+
+\begin{lemma}\label{lem:lowmodes}
+\textup{(a)} $\norm{F_nZ}\le Ce^{-\alpha n}$. \textup{(b)} $\Tr Z\le C\,n(u)$. \textup{(c)} $\norm{(\Pi_+-G_n(h_u))F_n}\le Ce^{-\alpha n}$.
+\end{lemma}
+\begin{proof}
+(a) $\norm{F_nZ}^2=\norm{F_nZF_n}\le\norm{F_n\beta_n(h_u)F_n}$. Let $j\in\mathcal B(p,n)$ with $p\in X_n(u)$. By \ref{I4} the $j$th column of $\beta_n(h_u)$ is, up to signs, that of $\beta_n(h_0)$. By \ref{I2} its entries are at most $\norm{\beta_n(h_0)}\le Ce^{-\alpha n}$, and at most $Cn^2$ of them are non-zero. So the norm is at most $Cn^2e^{-\alpha n}$. Decrease $\alpha$.
+
+(b) If $n(u)=0$ then $Z=0$. Otherwise $Z(j,j)\le\beta_n(h_u)(j,j)\le Ce^{-\alpha n}$ for the largest $n\le L/8$ with $j\in F_n$. A site outside $F_m$ is within distance $Cm$ of a defect, so there are at most $Cm^2n(u)$ such sites. Hence $\Tr Z\le Cn(u)\sum_m(m+1)^2e^{-\alpha m}+CL^2e^{-\alpha L/8}\le C'n(u)$, where the last step uses $n(u)\ge1$.
+
+(c) $\Pi_+-G_n(h_u)$ commutes with $Z$. On $\ran(1-Z)$ its norm is at most $Ce^{-\alpha n}$ by Lemma~\ref{lem:poly}. On $\ran Z$ it is at most $2$; use (a).
+\end{proof}
+
+\subsection{Nested local vacua}
+Fix $n_0$ and let $n_k=2^kn_0$ for $k=0,\dots,K$, where $L/16<n_K\le L/8$. For given $p$ let $B_k=\mathcal B(p,n_k)$. Let $\alpha$ be the constant of Lemma~\ref{lem:lowmodes}(c), fixed from now on, and $\vartheta_k=e^{-\alpha n_k/4}$.
+
+In words, $\mathcal H_k$ will contain the excitations above the vacuum that can be seen from the ball $B_k$ with an amplitude of at least about $\vartheta_k^{1/2}$, built up scale by scale so that the spaces are nested.
+
+\begin{lemma}\label{lem:nested}
+Let $p\in X_{n_k}(u)$. There are subspaces $\mathcal H_0\subset\mathcal H_1\subset\dots\subset\mathcal H_k$ of $\ran\Pi_+$, depending on $p$ and $u$, with orthogonal projections $Q_j=Q_{p,j}$, such that for $j\le k$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item $\norm{(1-Q_j)\Pi_+w}\le\vartheta_j^{1/2}\norm w$ for $w\in\ell^2(B_j)$;
+\item every $f\in\mathcal H_j$ is $f=\Pi_+v$ with $v\in\ell^2(B_j)$ and $\norm v\le Ce^{\alpha n_j/2}\norm f$;
+\item $\sum_{p\in X_{n_j}(u)}Q_{p,j}\le Cn_j^2$ on $\ran\Pi_+$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $Q_{-1}=0$ and $\mathcal H_{-1}=0$. Given $\mathcal H_{j-1}$, let $T_j$ be the restriction of $(1-Q_{j-1})\Pi_+$ to $\ell^2(B_j)$, and let $\mathcal H_j$ be the orthogonal sum of $\mathcal H_{j-1}$ and the span of the left singular vectors of $T_j$ with singular value at least $\vartheta_j^{1/2}$. This construction uses only $p$, $u$ and scales up to $j$.
+
+(i) $(1-Q_j)\Pi_+w$ is $T_jw$ without its components along these singular vectors.
+
+(ii) Let $K_j\ge1$ be the best constant in the bound $\norm v\le K_j\norm f$, and $K_{-1}=1$. A vector $f$ in the span of the new singular vectors is $f=T_jw$ with $w\in\ell^2(B_j)$ and $\norm w\le\vartheta_j^{-1/2}\norm f$. The vector $Q_{j-1}\Pi_+w$ lies in $\mathcal H_{j-1}$, so it is $\Pi_+v'$ with $v'\in\ell^2(B_{j-1})$ and
+$\norm{v'}\le K_{j-1}\norm w$. So $f=\Pi_+(w-v')$ and $\norm{w-v'}\le(1+K_{j-1})\vartheta_j^{-1/2}\norm f$. Adding the component in $\mathcal H_{j-1}$ we get $K_j\le4K_{j-1}\vartheta_j^{-1/2}$. Since $n_0+\dots+n_j\le2n_j$,
+\[ K_j\le4^{j+1}\exp\bigl(\tfrac\alpha8(n_0+\dots+n_j)\bigr)\le4^{j+1}e^{\alpha n_j/4}\le Ce^{\alpha n_j/2}, \]
+because $4^{j+1}=4(n_j/n_0)^2$. (For scales $1,2,3,\dots$ in place of powers of $2$ the product would grow like $e^{c'n^2}$.)
+
+(iii) Write $n=n_j$ and $G=G_n(h_u)$. Let $f=\Pi_+v\in\mathcal H_j$ be a unit vector, with $v$ as in (ii). Then $Gv$ is supported in $\mathcal B(p,2n)$, and by Lemma~\ref{lem:lowmodes}(c)
+\[ \norm{Gv}\le\norm{\Pi_+v}+\norm{(\Pi_+-G)F_n}\,\norm v\le1+Ce^{-\alpha n}e^{\alpha n/2}\le C . \]
+For $\psi\in\ran\Pi_+$ we have $\ip f\psi=\ip v\psi=\ip{Gv}\psi+\ip v{(\Pi_+-G)\psi}$. The supremum over $f$ gives
+\[ \norm{Q_{p,j}\psi}^2\le C\norm{\mathcal B(p,2n)\,\psi}^2+Ce^{\alpha n}\norm{\mathcal B(p,n)(\Pi_+-G)\psi}^2 . \]
+Sum over $p\in X_n(u)$. A site lies in at most $Cn^2$ of the sets, and all $\mathcal B(p,n)$ lie in $F_n$. So the sum is at most $Cn^2\norm\psi^2+Cn^2e^{\alpha n}\norm{F_n(\Pi_+-G)}^2\norm\psi^2\le C'n^2\norm\psi^2$.
+\end{proof}
+
+\begin{definition}
+$P_{p,k}$ is the projection on the states all of whose components $\psi_u$ in the sectors satisfy: if $\psi_u\ne0$, then no defect of $u$ lies in $\bar{\mathcal B}(p,2n_k)$, and $a(f)\psi_u=0$ for all $f\in\mathcal H_k(p,u)$.
+\end{definition}
+
+The operator $d\Gamma(Q_{p,k})$ is even, so $P_{p,k}$ acts in the physical space. $P_{p,k}$ decreases as $k$ grows, because the subspaces are nested. In case (S), $P_{p,k}=P^+_{p,k}+P^-_{p,k}$ according to the chirality in the parallelogram. By \ref{I3} every ground state of $H_0$ lies in $\ran P_{p,k}$ for all $p$ and $k$. This is exact.
+
+\begin{lemma}[Relative bound]\label{lem:relbound}
+$\sum_p(1-P_{p,k})\le C\,n_k^2\,(H_0-E_0+\delta_L)$.
+\end{lemma}
+\begin{proof}
+Both sides are block diagonal with respect to the sectors. In the sector $u$ the projection on the kernel of $d\Gamma(Q_{p,k})$, whose spectrum consists of integers, is at least $1-d\Gamma(Q_{p,k})$. So
+\[ 1-P_{p,k}\le1\bigl[\text{a defect lies in }\bar{\mathcal B}(p,2n_k)\bigr]+1\bigl[p\in X_{n_k}(u)\bigr]\,d\Gamma(Q_{p,k}). \]
+Sum over $p$ and use Lemma~\ref{lem:nested}(iii): the sum is at most $(4n_k+1)^2n(u)+Cn_k^2\,\mathcal N_u$. Modes with energy at least $g/2$ contribute at most $\frac2gd\Gamma(h_u\Pi_+)$ to $\mathcal N_u$. The others contribute at most $\Tr Z\le Cn(u)$ by the exclusion principle and Lemma~\ref{lem:lowmodes}(b). By \ref{I1}, $H_0-E_0+\delta_L\ge c\,n(u)+d\Gamma(h_u\Pi_+)$.
+\end{proof}
+
+\subsection{Local states}
+\begin{lemma}[Matter]\label{lem:matter}
+Let $p\in X_{n_k}(u)$. Let $\psi$ be a unit vector in the full Fock space of the sector $u$, of any parity, with $a(f)\psi=0$ for all $f\in\mathcal H_k(p,u)$. Let $A$ be an even element of the algebra generated by the $c_j$, $j\in B_k$. Then $\abs{\ip\psi{A\psi}-\omega_0(A)}\le Ce^{-\alpha'n_k}\norm A$ with some $\alpha'>0$, where $\omega_0$ is the vacuum state of the
+vortex-free operator $h_0$ on the plane, in the gauge of \ref{I4}.
+\end{lemma}
+\begin{proof}
+Write $\vartheta=\vartheta_k$ and $d=\abs{B_k}\le Cn_k^2$, an even number. If $d\,\vartheta^{1/2}$ is not small, the statement is trivial.
+
+\emph{Comparison of $\psi$ with the vacuum $\Omega_u$ of the sector.} Let $\mathsf M=B_k\Pi_+B_k$ on $\ell^2(B_k)$. Then $\overline{\mathsf M}=1-\mathsf M$. So $\ell^2(B_k)$ has an orthonormal basis $v_i,\bar v_i$, $1\le i\le d/2$, with $\mathsf Mv_i=l_iv_i$ and $0\le l_i\le\frac12$. The vectors $f_i=l_i^{-1/2}\Pi_+v_i$ (for $l_i>0$) and
+$g_i=(1-l_i)^{-1/2}\Pi_+\bar v_i$ are orthonormal, and \eqref{eq:cv} gives
+\[ c(v_i)=l_i^{1/2}a^*(f_i)+(1-l_i)^{1/2}a(g_i). \]
+By Lemma~\ref{lem:nested}(i), $\norm{a(\Pi_+w)\psi}\le\vartheta^{1/2}\norm w$ for $w\in\ell^2(B_k)$. So $\norm{a(g_i)\psi}^2\le2\vartheta$, and $\norm{a(f_i)\psi}^2\le\vartheta/l_i\le\vartheta^{1/2}$ for $i$ in the set $I=\{i:l_i\ge\vartheta^{1/2}\}$. Let $\phi$ be the normalised projection of $\psi$ on the joint kernel of all $a(g_i)$ and of the $a(f_i)$, $i\in I$. Then
+$\norm{\psi-\phi}^2\le Cd\,\vartheta^{1/2}$.
+
+For $i\notin I$ we have $\norm{c(v_i)\phi}\le l_i^{1/2}\le\vartheta^{1/4}$. Let $Y=\prod_{i\notin I}c(v_i)c(v_i)^*$, the projection on the states in which the modes $v_i$, $i\notin I$, are empty. Then $\norm{(1-Y)\phi}^2\le d\,\vartheta^{1/2}$. Since $A$ is even, $YAY=A_IY$, where $A_I$ is an even polynomial in $c(v_i),c(\bar v_i)$, $i\in I$, and $\norm{A_I}\le\norm A$. The same estimates hold with
+$\Omega_u$ in place of $\psi$ and of $\phi$. And $\ip\phi{A_I\phi}=\ip{\Omega_u}{A_I\Omega_u}$, because $A_I$ is a polynomial in the $a^{(*)}(f_i),a^{(*)}(g_i)$, $i\in I$, and both vectors are annihilated by the $a(f_i),a(g_i)$, $i\in I$. So
+\[ \abs{\ip\psi{A\psi}-\ip{\Omega_u}{A\Omega_u}}\le C(d\,\vartheta^{1/2})^{1/2}\norm A . \]
+
+\emph{Comparison of $\Omega_u$ with the plane.} On $B_k$ the two vacua are the quasi-free states with the matrices $\mathsf M$ and $\mathsf M_0=B_k\Pi_+(h_0)B_k$. In the gauge of \ref{I4}, $G_{n_k}(h_u)$ and $G_{n_k}(h_0)$ have the same block on $B_k$. So $\delta:=\norm{\mathsf M-\mathsf M_0}\le Ce^{-\alpha n_k}$ by Lemma~\ref{lem:lowmodes}(c), applied to both. Let
+\[ \mathcal E_{\mathsf M}=\begin{pmatrix}\mathsf M&i\mathsf R\\-i\mathsf R&1-\mathsf M\end{pmatrix},\qquad\mathsf R=(\mathsf M(1-\mathsf M))^{1/2}=\overline{\mathsf R}. \]
+This is a projection with $\mathcal E_{\mathsf M}+\overline{\mathcal E_{\mathsf M}}=1$. So it defines a Fock vacuum for twice as many Majorana operators, and the state of $\mathsf M$ is its restriction. From $\norm{X^{1/2}-Y^{1/2}}\le\norm{X-Y}^{1/2}$ for $X,Y\ge0$ we get $\norm{\mathcal E_{\mathsf M}-\mathcal E_{\mathsf M_0}}\le\delta+(3\delta)^{1/2}\le3\delta^{1/2}$. The expected number of quasiparticles of
+$\mathcal E_{\mathsf M_0}$ in the vacuum of $\mathcal E_{\mathsf M}$ is $\frac12\Tr(\mathcal E_{\mathsf M}-\mathcal E_{\mathsf M_0})^2\le9d\delta$. So the squared overlap of the two vacua is at least $1-9d\delta$, and the two expectation values of $A$ differ by at most $6(d\delta)^{1/2}\norm A$.
+\end{proof}
+
+\begin{lemma}[Spin observables]\label{lem:LTO}
+Let $A$ be a spin operator supported in $B_k$, and $P=P_{p,k}$. In case \textup{(K)} there is a number $\omega(A)$ with $\norm{PAP-\omega(A)P}\le Ce^{-\alpha'n_k}\norm A$. In case \textup{(S)} there are numbers $\omega_\pm(A)$ with
+\[ \norm{PAP-\omega_+(A)P^+-\omega_-(A)P^-}\le Ce^{-\alpha'n_k}\norm A,\qquad \omega_-(\Theta A\Theta^{-1})=\overline{\omega_+(A)}, \]
+where $\Theta$ is time reversal.
+\end{lemma}
+\begin{proof}
+In case (S), $P^+AP^-=0$, because some $\chi_t$ with $t$ in $\bar{\mathcal B}(p,2n_k)$ but outside $B_k$ commutes with $A$. Let $\mathcal G$ be the finite group generated by the plaquette operators, and in case (S) the $\chi_t$, that meet $B_k$. They are constant on $\ran P^\pm$. Let $\mathbb E(A)$ be the average of $GAG^{-1}$ over $G\in\mathcal G$. Then
+$P^\pm AP^\pm=P^\pm\,\mathbb E(A)\,P^\pm$. The operator $\mathbb E(A)$ commutes with all plaquette operators and all $\chi_t$. It also commutes with the holonomies, since the corresponding loops can be chosen away from $B_k$. So it preserves every sector.
+
+\emph{Claim.} In a sector, $\mathbb E(A)$ is an even element, of norm at most $\norm A$, of the algebra generated by the $c_j$, $j\in B_k$, with coefficients that depend only on $u$ inside $B_k$.
+
+It suffices to consider a product $A'$ of Pauli matrices at sites of $B_k$ that commutes with all plaquette operators and all $\chi_t$. Write it with the operators $b^\alpha_j,c_j$. It anticommutes with $u_{jk}$ exactly for the bonds $jk$ in some set $\mathcal F$; every bond in $\mathcal F$ has an end in $B_k$. The product of the $u_{jk}$ around each plaquette and each star triangle commutes with $A'$, so each of them contains an even number of
+bonds of $\mathcal F$. The same holds for loops that avoid $B_k$. So $\mathcal F$ is the set of bonds with exactly one end in some set $\mathcal Y$ of sites. Since the complement of $B_k$ is connected, we can take $\mathcal Y\subset B_k$. The operator $A'\prod_{j\in\mathcal Y}D_j$ equals $A'$ up to sign on physical states, and it commutes with all $u_{jk}$. As a monomial in the $b^\alpha_j,c_j$ with $j\in B_k$, it contains for each bond either both or none of the two
+$b$-operators of the bond. So it is, up to a phase, a product of $u_{jk}$ with both ends in $B_k$ and of an even number of $c_j$. This gives the claim. For the norm, note that an even polynomial in the $c_j$, $j\in B_k$, has the same norm on the states of one parity as on the whole Fock space, since there are sites outside $B_k$.
+
+Now let $\psi\in\ran P^\pm$. Apply Lemma~\ref{lem:matter} to each sector component of $\psi$ and to $\mathbb E(A)$. The gauge transformation in \ref{I4} changes $c_j$ to $\pm c_j$ and the $u_{jk}$ accordingly, so the number $\omega_0(\mathbb E(A))$ is the same for all sectors. There are no cross terms between sectors. For general $A$ treat the self-adjoint and anti-self-adjoint parts separately. The number $\omega_\pm(A)$ is the value of $\mathbb E(A)$ in the vacuum of the vortex-free operator of chirality $\pm$ on the plane. $\Theta$ is antiunitary, fixes all $b^\alpha_j,c_j$, and exchanges these two vacua. So the last relation holds exactly.
+\end{proof}
+
+In particular, states with different holonomies cannot be distinguished or connected by operators supported in $B_k$, up to an exponentially small error.
+
+\subsection{Spectral flow}\label{ssec:flow}
+This subsection quotes known results. Let $H_\lambda=H_0+\lambda V$ for $\lambda\ge0$, and write $H_0=\sum_ph_p$ with $h_p$ supported near $p$. Let $\lambda_*\le1$ and suppose that for all $\lambda\in[0,\lambda_*]$ the $q$ lowest eigenvalues of $H_\lambda$ have distance at least $\gamma_0/2$ from the rest of the spectrum. Let $P_\lambda$ be the corresponding spectral projection. We use the
+following.
+\begin{itemize}[leftmargin=1.5em]
+\item There is a unitary $U_\lambda$, generated by $\int W(t)\,e^{itH_\lambda}Ve^{-itH_\lambda}\,dt$ with a real odd function $W$ that decays faster than any power, such that $P_\lambda=U_\lambda P_0U_\lambda^*$ and $A\mapsto U_\lambda^*AU_\lambda$ is quasi-local \cite[Theorems~6.3 and~6.4]{NSY19}. These theorems allow any isolated part of the spectrum, so also a multiplet that is split. We apply them on the torus, with constants uniform in $L$.
+\item Let $\mathcal F_\lambda(A)=\int w(t)\,e^{itH_\lambda}Ae^{-itH_\lambda}\,dt$ with a real even $w$ whose Fourier transform is $1$ at $0$ and vanishes outside an interval $(-\gamma,\gamma)$ with $\gamma<\gamma_0/2$. Then $\mathcal F_\lambda(A)$ commutes with $P_\lambda$, and $\mathcal F_\lambda(H_\lambda)=H_\lambda$.
+\item Put
+\begin{equation}\label{eq:Wp}
+ W_p=U_\lambda^*\,\mathcal F_\lambda(h_p+\lambda V_p)\,U_\lambda-\mathcal F_0(h_p).
+\end{equation}
+Then $\sum_pW_p=U_\lambda^*H_\lambda U_\lambda-H_0$ and $[W_p,P_0]=0$. Moreover $\norm{W_p}\le C_1\lambda$, and there are operators $A_{p,n}$ supported in $\mathcal B(p,n)$ with $\norm{W_p-A_{p,n}}\le C_1\lambda\,\eta(n)$, where $\eta(n)$ decays faster than any power. The constant $C_1$ and the function $\eta$ depend only on $H_0$, $r_0$ and $\gamma_0$. This is
+\cite[Lemmas~1, 2 and Section~V]{MZ13}.
+\end{itemize}
+Two comments on the last reference. There the perturbation has strength $J$ and the path parameter runs over $[0,1]$. We apply it with $J=\lambda$, and all bounds are linear in $J$. Definition~2 of \cite{MZ13} includes frustration freeness among the standing assumptions, but the proofs of the statements quoted use only the gap, the finite range and Lieb--Robinson bounds.
+
+In case (S), $\Theta$ commutes with $H_\lambda$ and is antiunitary. Since $W$ is odd and $w$ is even, $\Theta$ commutes with $U_\lambda$ and with $W_p$, and $A_{p,n}$ can be chosen self-adjoint and even under $\Theta$. This is the only place where the symmetry of $V$ is used.
+
+\subsection{Proof of Theorem~\ref{thm:stab}}
+Let $\lambda\in[0,\lambda_*]$ as in Section~\ref{ssec:flow}. For $\lambda<0$ replace $V$ by $-V$.
+
+\emph{Step 1: one constant for each $p$.} Let $w_p=\omega_+(A_{p,n_K})$ in case (S) and $w_p=\omega(A_{p,n_K})$ in case (K). By Lemma~\ref{lem:LTO} and time reversal, $\omega_-(A_{p,n_K})=w_p$ as well. Put $\rho(n)=C(\eta(n)+e^{-\alpha'n/2})$. Since $P_0\le P_{p,K}$, Lemma~\ref{lem:LTO} gives $\norm{P_0(W_p-w_p)P_0}\le\lambda\rho(n_K)$. As $W_p$ commutes with $P_0$,
+\begin{equation}\label{eq:st1}
+ \norm{(W_p-w_p)P_0}\le\lambda\,\rho(n_K).
+\end{equation}
+
+\emph{Step 2: the same on local vacua.} We claim $\norm{(W_p-w_p)P_{p,k}}\le C\lambda\,\rho(n_k)$. Let $A=A_{p,n_k}-w_p$, so $\norm A\le C\lambda$, and $A^2$ is supported in $B_k$. By Lemma~\ref{lem:LTO},
+\[ \norm{AP_{p,k}}^2=\norm{P_{p,k}A^2P_{p,k}}\le\max_\pm\omega_\pm(A^2)+C\lambda^2e^{-\alpha'n_k}. \]
+Let $\Omega_\pm$ be a normalised ground state of $H_0$ of chirality $\pm$. It lies in $\ran P_{p,k}$, so $\omega_\pm(A^2)\le\norm{A\Omega_\pm}^2+C\lambda^2e^{-\alpha'n_k}$, and $\norm{A\Omega_\pm}\le\lambda\rho(n_K)+C_1\lambda\eta(n_k)$ by \eqref{eq:st1}. This proves the claim. The operator $A$ may change the fluxes. But between two projections $P_{p,k}$ the operator $A^2$ may be replaced by
+$\mathbb E(A^2)$, which conserves them.
+
+\emph{Step 3: telescoping.} Let $X=(W_p-w_p)/(C\lambda)$, $P_{p,-1}=1$, $e_k=P_{p,k-1}-P_{p,k}$ for $0\le k\le K$ and $e_{K+1}=P_{p,K}$. These are orthogonal projections with sum $1$. By Step 2, $\norm{e_kXe_l}\le\rho(n_{\max(k,l)-1})$, with $\rho(n_{-1}):=1$ after adjusting constants. So $\pm X\le\sum_k\Phi_ke_k$ with
+\[ \Phi_k=\sum_{l=0}^{K+1}\rho(n_{\max(k,l)-1})=(k+1)\rho(n_{k-1})+\sum_{l>k}\rho(n_{l-1}), \]
+and $e_k\le1-P_{p,k}$ for $k\le K$.
+
+\emph{Step 4: summation.} Let $w=\sum_pw_p$. Sum over $p$ and apply Lemma~\ref{lem:relbound}. The term $k=K+1$ is at most $L_1L_2\Phi_{K+1}$, which decays faster than any power of $L$ since $n_K>L/16$. So
+\begin{equation}\label{eq:st4}
+ \pm\bigl(U_\lambda^*H_\lambda U_\lambda-H_0-w\bigr)\le C_2\lambda\,(H_0-E_0)+\delta_L,\qquad C_2=C\sum_{k\ge0}n_k^2\Phi_k<\infty .
+\end{equation}
+
+\emph{Step 5: the gap.} $P_0$ commutes with $H'=U_\lambda^*H_\lambda U_\lambda$. On $\ran P_0$, $\norm{H'-E_0-w}\le\delta_L$. On its complement $H_0-E_0\ge\gamma_0$ and $H'-E_0-w\ge(1-C_2\lambda)\gamma_0-\delta_L$. So the gap of $H_\lambda$ above its $q$ lowest eigenvalues is at least $(1-C_2\lambda)\gamma_0-3\delta_L$, and these eigenvalues lie in an interval of length $2\delta_L$. The constant $C_2$ does not depend on $\lambda_*$. Let $\lambda_0=\min(1,1/(4C_2))$ and
+let $L$ be large. Consider the set of $\lambda_*\in[0,\lambda_0]$ for which the hypothesis of Section~\ref{ssec:flow} holds on $[0,\lambda_*]$. It contains $0$ and is closed. It is open, because the gap obtained is at least $\frac58\gamma_0>\frac12\gamma_0$ and eigenvalues are continuous. So it is $[0,\lambda_0]$.
+
+\emph{Step 6: observables.} For a local observable $A$, $\norm{U_\lambda^*AU_\lambda-A}\le C\lambda\norm A$ by \cite[Lemma~2]{MZ13}. Apply this to $\chi_t$ and $\chi_{t'}$ separately: $\norm{U_\lambda^*\chi_t\chi_{t'}U_\lambda-\chi_t\chi_{t'}}\le2C\lambda$, uniformly in $t,t'$. Since $\chi_t\chi_{t'}=1$ on $\ran P_0$, we get $\langle\chi_t\chi_{t'}\rangle\ge1-C\lambda$ in every state in $\ran P_\lambda$ in case (S). \qed
+
+\begin{remark}
+In case (K), and in case (S) for states of one chirality, the states in $\ran P_\lambda$ cannot be distinguished by local observables, up to errors that decay faster than any power of $L$. This follows from Lemma~\ref{lem:LTO} for $P_0\le P_{p,K}$, applied to $U_\lambda^*AU_\lambda$.
+\end{remark}
+
+\subsection{A chirality field on the star lattice}
+\begin{theorem}\label{thm:field}
+Consider case \textup{(S)}. For $0<\mathfrak b\le1$ let $H_0^{\mathfrak b}=H_0+\mathfrak b\sum_t\frac12(1-\chi_t)$. Let $V$ be as in Theorem~\ref{thm:stab}, but \emph{without} any symmetry condition. Let $q=3$ if $L_1L_2$ is even and $q=1$ if it is odd. There are $\lambda_0>0$ and $C$, independent of $\mathfrak b$, such that for $\abs\lambda\le\lambda_0\mathfrak b$ and $L\ge L_*(\mathfrak b)$ the operator
+$H_0^{\mathfrak b}+\lambda V$ has exactly $q$ eigenvalues in an interval of length $\delta_L$ at the bottom of its spectrum, and all others lie at least $(1-C\abs\lambda/\mathfrak b)\gamma_0-\delta_L$ above them.
+\end{theorem}
+\begin{proof}
+$H_0^{\mathfrak b}$ has the same sectors, vacua and matter as $H_0$. The energy of a sector increases by $\mathfrak b\,n_-(u)$, where $n_-(u)$ is the number of triangles with $\chi_t=-1$. The ground states are the physical vacua with $\chi\equiv1$; those with $\chi\equiv-1$ are higher by $2\mathfrak bL_1L_2$. In the proof above use only the projections $P^+_{p,k}$. Then $1-P^+_{p,k}$ is at most the earlier bound plus the
+indicator of a triangle with $\chi_t=-1$ in $\bar{\mathcal B}(p,2n_k)$. So Lemma~\ref{lem:relbound} holds with $C/\mathfrak b$ in place of $C$, and $C_2$ becomes $C_2/\mathfrak b$. The gap of $H_0^{\mathfrak b}$ and the constants of Section~\ref{ssec:flow} are uniform in $\mathfrak b\le1$. Only $\omega_+$ occurs, so Step 1 does not need time reversal. The rest is unchanged.
+\end{proof}
+
+\subsection{Scope}
+\emph{Size of $\lambda_0$.} The constant $\lambda_0$ is not computed. A rough estimate on the star lattice at $x=1$, with the polynomials of Lemma~\ref{lem:poly}, gives $\alpha$ of order $10^{-3}$. Lemma~\ref{lem:matter} is useful only if $d\,\vartheta_0^{1/2}<1$ with $d=24n_0^2$. This requires $n_0$ of order $10^5$. Since $C_2\ge n_0^2$, the proof as written would give a value of $\lambda_0$ of order $10^{-11}$ or less. On the honeycomb lattice the gap is at most $6\sqrt3\,\abs\kappa\approx0.01$ in the range $\abs\kappa\le1/1000$ of Theorem~\ref{thm:honey}, and $\lambda_0$ would be much smaller still. The theorem shows that the gap does not close
+immediately. It says nothing about perturbations of physical size.
+
+\emph{What the argument needs.} The proof uses \ref{I1}--\ref{I4}, the relation between spins and fermions, and that the vortex-free local vacuum is unique or, if there are several, that a symmetry of $V$ exchanges them. Hypothesis \ref{I3}, the existence of a physical vortex-free vacuum on the tori considered, cannot be dropped. On the star lattice with $x>\sqrt3$ and $L_1L_2$ odd the matter is gapped, but by the proof of
+Lemma~\ref{lem:count} all four vortex-free vacua of each chirality are unphysical. If the lowest physical states are free of vortices, as numerical tests at $x=2.5$ suggest, they contain one fermion. Their energies form a band, and there is no gap above a finite multiplet.
+
+\emph{Why a gap alone is not enough.} Li and Zou \cite{LZ26} show that in every dimension there are gapped local Hamiltonians with a unique ground state that become gapless under certain arbitrarily weak local perturbations. In dimension two and higher there are also translation invariant ones; these are fine-tuned. So a statement like
+Theorem~\ref{thm:stab} needs more information about $H_0$ than its gap. Here this is Lemma~\ref{lem:relbound}, the control of the number of local violations by the energy, together with Lemma~\ref{lem:LTO}.
+
+\emph{Related work.} Stability without frustration freeness is known if the unperturbed Hamiltonian is that of free lattice fermions with a gap. Hastings \cite{Has19} adds a second copy of the system, which removes a topological obstruction, and adapts the methods for frustration-free models; Koma \cite{Koma20} refines this argument.
+De Roeck and Salmhofer \cite{DRS19} use convergent fermionic perturbation theory, which also covers interactions that are not self-adjoint. Teufel \cite{Teu26} treats weak interactions of long range in infinite volume. He constructs pure ground states of the interacting system by a quasi-local spectral flow and bounds their gap from below. These works concern fermions without a gauge field.
+
+For the isotropic honeycomb model with $0<\abs\kappa\le\frac25\abs J$, \cite[Theorems~1.2 and~1.3]{Xu26} state stability of the three ground states, their local indistinguishability and a uniform gap for all small perturbations with exponentially decaying terms, which may change the fluxes. They also contain a gap in infinite volume. In case (K) their range of $\kappa$ and their class of perturbations are larger than in Theorem~\ref{thm:stab}. The size of the gap is not stated there; Theorem~\ref{thm:stab} adds the form $(1-C\abs\lambda)\gamma_0$.
+The star lattice, where time reversal is broken spontaneously and the perturbation has to respect it, is not treated there.
+
+The works \cite{BGP25,BGP26} treat lattice fermions with weak interactions, coupled to a $\Z_2$ gauge field, prove that flux defects are massive, and obtain a gap, four ground states and topological order. These models are not frustration free either. The $\pi$-flux phase of \cite{GP26} has gapless matter, so there the question of a gap does not arise.
+In all three the gauge field has no electric term, so the fluxes stay conserved. The perturbations $V$ considered here may change the fluxes.
+
+The frustrated case is among the open questions listed in \cite{MZ13}. We found no published stability theorem for a frustrated spin model with topological order besides \cite{Xu26}, but our search was not complete, and we claim no priority.
+
+\appendix
+\begingroup\small
+\section{An explicit torus size at \texorpdfstring{$J'=J$}{J'=J}}\label{app:size}
+This appendix proves Proposition~\ref{prop:size}. Throughout $x=1$, $u$ is a gauge field with $n$ defects on $T$, and all constants refer to the star lattice.
+
+\subsection*{Twists and currents}
+Place all sites of a triangle at its centre. This changes $h_\theta$ by a gauge transformation. A twist now multiplies $h(b^+,b^-)$ by $e^{iy_\alpha}$ for each outer bond $b$ of colour $\alpha$ and leaves the triangle bonds unchanged. Adding a constant to $y_1,y_2,y_3$ is a gauge transformation. A translation by $\av_1$ crosses edges of colours $2$ and $3$, one by $\av_2$ edges of colours $1$ and $3$. So if
+$\phi_1,\phi_2\in[-\pi,\pi]$ are the additional phases of the two holonomies, we may take, up to signs, $y=(\phi_2/L_2,\phi_1/L_1,0)$, and $\avg_\theta$ is the average over $(\phi_1,\phi_2)\in[-\pi,\pi]^2$. As in \eqref{eq:dE}, $E(u;\theta)-E(u;0)=\int_0^1\sum_by_{\alpha(b)}J_b\,dt$ with
+\[ J_b=-\tfrac12\operatorname{Re}\bigl[i\,h(b^+,b^-)\sgn(h)(b^-,b^+)\bigr],\qquad h=h_{t\theta}. \]
+
+\begin{lemma}\label{lem:oneside}
+Let $P$ be an even real polynomial of degree $d$ with $P(0)=1$ and only real, simple zeros. There is an odd polynomial $p$ of degree at most $2d-1$ with $\abs{\sgn E-p(E)}\le P(E)^2$ for all $E\in\R$.
+\end{lemma}
+\begin{proof}
+Let $p_+$ be the polynomial of degree at most $2d$ with $p_+(0)=1$, and $p_+=\sgn$, $p_+'=0$ at the $d$ zeros of $P$. Call $0$ and these zeros the nodes. By Rolle's theorem $p_+'$ has a further zero between any two consecutive nodes in $[0,\infty)$ and between any two consecutive negative nodes. These are $\frac d2+(\frac d2-1)$ zeros. With the $d$ zeros at the nodes we have $2d-1$, the maximal number. So all are simple and there are no others. Therefore $p_+$ increases
+between the largest negative node and $0$, and every zero of $P$ is a local minimum of $p_+$. It follows that $p_+\ge\sgn$ on $\R$. Put $p_-(E)=-p_+(-E)\le\sgn$ and $p=\frac12(p_++p_-)$. Then $\abs{\sgn-p}\le\frac12(p_+-p_-)$. The polynomial $p_+-p_-$ has degree at most $2d$, double zeros at the zeros of $P$, and the value $2$ at $0$. So it is $2P^2$.
+\end{proof}
+
+Let $\mu_0$ be the spectral measure of $h_0$ at a site. It is the same for all sites. Let $\lambda_d$ be the infimum of $\int P^2d\mu_0$ over the polynomials $P$ of Lemma~\ref{lem:oneside} of degree $d$. It decreases in $d$.
+
+\begin{lemma}\label{lem:current}
+Let $b=(j,k)$ be an outer bond and $d$ an even number. Suppose that every closed walk of length at most $2d$ on $T$ is contractible, and that $\ip{\delta_j}{h^{2m}\delta_j}$ and $\ip{\delta_k}{h^{2m}\delta_k}$ have their vortex-free values for $m\le d$. Then $\abs{J_b}\le\lambda_d$ for every twist.
+\end{lemma}
+\begin{proof}
+Take $P$ and $p$ as in Lemma~\ref{lem:oneside}. The number $h(j,k)\,p(h)(k,j)$ is a sum over closed walks of even length at most $2d$. Twist phases cancel on them and the entries of $h$ are imaginary, so the sum is real and does not contribute to $J_b$. A finite sum over walks carries no current, whether or not there are defects. For the rest, $\abs{h(j,k)}=2$ and
+\[ \abs{(\sgn-p)(h)(k,j)}\le\ip{\delta_k}{P(h)^2\delta_k}^{1/2}\ip{\delta_j}{P(h)^2\delta_j}^{1/2} . \]
+The degree of $P^2$ is $2d$, so by assumption both factors are $(\int P^2d\mu_0)^{1/2}$.
+\end{proof}
+
+\emph{The numbers $\lambda_d$.} The moments $4^{-m}\int E^{2m}d\mu_0$ count closed walks. They are the integers $1,3,15,85,511,3183,20301,\dots$ The infimum is attained by a kernel polynomial, and in the variable $E^2/4$ it is $1/(\mathsf H^{-1})_{00}$, where $\mathsf H$ is the Hankel matrix of the first $d+1$ moments. Two programs with exact rational arithmetic give
+\[ \lambda_2=0.4,\quad \lambda_4\le0.2637,\quad \lambda_6\le0.1908,\quad \lambda_8\le0.0949,\quad \lambda_{12}\le0.0148,\quad \lambda_{24}\le2.2\cdot10^{-4}. \]
+For $d>24$ multiply the optimal polynomial for $d=24$ by a Chebyshev polynomial in $E^2$, normalised at $E=0$. Since $\spec\abs{h_0}\subset[0.82,2\sqrt3+2]$,
+\begin{equation}\label{eq:lamtail}
+ \lambda_d\le4\lambda_{24}\,e^{-0.3024\,(d-24)}\qquad(d\ge24).
+\end{equation}
+(If zeros coincide, move them slightly.)
+
+\subsection*{Which defects a bond can see}
+Let $j$ be a site of the plane. A face $f$ is \emph{defective} for $j$ if it is a triangle with $\chi_f\ne\chi_j$, where $\chi_j$ is the chirality of the triangle of $j$, or a twelve-gon with $v_f=-1$. A closed walk at $j$ consists of outer steps and of runs of steps inside triangles. Put walks into one \emph{class} if they have the same sequence of outer steps and the same numbers of steps in the corresponding runs. Inside a triangle $h=2i\chi_tT_0$ with $T_0$ from \eqref{eq:Ak}. For even $m$ the matrix
+$(\chi_tT_0)^m$ does not depend on $\chi_t$. For odd $m$ it is $\chi_t$ times a multiple of $T_0$, which has zero diagonal. So a class in which a run with an odd number of steps has equal ends contributes $0$. All walks of one class have the same winding numbers modulo $2$ around every face, because runs of $m$ steps between the same two sites of a triangle differ by an even number of turns. So the contribution of a class to $\ip{\delta_j}{h^{2m}\delta_j}$ differs from the one in the vortex-free field of chirality $\chi_j$ by the product of $(-1)^{\text{winding}}$ over the defective faces.
+
+Let $\rho_f(j)$ be the smallest even length of a class at $j$ that does not vanish identically and has an odd winding number around $f$. Then $\ip{\delta_j}{h^{2m}\delta_j}$ has its vortex-free value for $2m<\min_f\rho_f(j)$, the minimum over the defective faces. For $f$ near $j$ the number $\rho_f(j)$ is found by a shortest-path search on the double cover of the lattice branched at $f$. The smallest values are $10$ (triangles) and $12$ (twelve-gons). For all $f$
+\begin{equation}\label{eq:rhofar}
+ \rho_f(j)\ge4\sqrt3\,\abs{\bs_j-f}-1 ,
+\end{equation}
+with $\bs_j$ and $f$ the centres of the two faces. To see this, remove from the walk all pairs of consecutive steps back and forth on an outer bond. This does not change windings. The remaining walk visits a closed polygon through $\bs_j$ that encloses or meets $f$. The polygon has length at least $2\abs{\bs_j-f}$, an outer step has length $1/\sqrt3$, and between two outer steps there is a step inside a triangle, except at the starting point. In the same way a non-contractible closed walk on $T$ has length at least $2\sqrt3L-1$.
+
+For an outer bond $b$ and a face $f$ let $d(b,f)$ be the largest even $d$ with $2d<\rho_f(j)$ for both ends $j$ of $b$. All $d(b,f)$ are at least $4$. If $b$ is mismatched let $d(b)=4$. Otherwise the same faces are defective for both ends of $b$; let $d(b)$ be the minimum of $d(b,f)$ over them, and $\lambda_{d(b)}=0$ if there are none. Let $d_w$ be the largest even $d$ with $2d<2\sqrt3L-1$. By Lemma~\ref{lem:current}
+\begin{equation}\label{eq:Jb}
+ \abs{J_b}\le\lambda_{\min(d(b),d_w)}\le\lambda_{d(b)}+\lambda_{d_w}.
+\end{equation}
+
+\subsection*{From bonds to chambers}
+We assign every outer bond $b$ of the plane that sees a defect to one defect $\mathsf d(b)$. For a triangle $t$ let $r(b,t)$ be the distance from its centre to the midpoint of $b$, and let $\tilde d(b,t)$ be the minimum of $d(b,t')$ over all triangles $t'$ with $r(b,t')\ge r(b,t)$.
+\begin{itemize}[leftmargin=1.5em]
+\item If $b$ is mismatched, let $\mathsf d(b)=b$ and $\lambda(b,b)=\lambda_4$.
+\item If $b$ is not mismatched and the minimum $d(b)$ is attained at a vortex $f$, let $\mathsf d(b)=f$ and $\lambda(b,f)=\lambda_{d(b,f)}$.
+\item Otherwise $d(b)=d(b,t)$ for a triangle $t$ whose chirality is opposite to that of $b$. Let $t_2$ be the nearest triangle to $b$ with this chirality. Then $\tilde d(b,t_2)\le d(b,t)$. The triangle $t_2$ does not contain an end of $b$, so it has a neighbour $t_1$ that is closer to $b$ and hence has the chirality of $b$. The bond between $t_1$ and $t_2$ is mismatched. Let $\mathsf d(b)$ be this bond and $\lambda(b,\mathsf d(b))=\lambda_{\tilde d(b,t_2)}$.
+\end{itemize}
+In each case $\lambda_{d(b)}\le\lambda(b,\mathsf d(b))$, and $\lambda(b,\mathsf d)$ depends only on the positions of $b$ and $\mathsf d$. (For a mismatched bond $\mathsf d\ne b$ take for $t_2$ the one of its two triangles that is farther from $b$.)
+
+Consider the nine translates of $\mathcal W_3$. A mismatched bond is an inner bond of a chamber for $6$ of them, a vortex is interior for $2$. For a content $P$, placed in a fixed chamber $\mathcal C$, let
+\[ S_\alpha(P)=\sum_b\max\Bigl(\tfrac32\max_{\mathsf d}\lambda(b,\mathsf d),\ \tfrac92\lambda(b,f)\Bigr). \]
+Here $b$ runs over all outer bonds of colour $\alpha$ of the plane, $\mathsf d$ over the mismatched inner bonds of $\mathcal C$, and the second term is present if there is a vortex $f$ inside $\mathcal C$; if $b$ itself is a mismatched inner bond of $\mathcal C$, the maximum over $\mathsf d$ is replaced by $\lambda_4$. Contents are moved from one chamber to another by translations and by rotations by $180^\circ$. These preserve the colours, so $S_\alpha(P)$ does not depend on the choice of $\mathcal C$. (Reflections, which define folded contents, exchange two colours and permute the three numbers $S_\alpha(P)$. The function $\mathcal J(P)$ below is symmetric in them.) For a function $G$ of the content let $\langle G\rangle$ be $\abs T/9$ times the average of $G$ over all chambers of all nine translates. The weights $\frac32$ and $\frac92$ are the inverses of $\frac69$ and $\frac29$. So
+\begin{equation}\label{eq:charge}
+ \sum_{b\subset T\text{ of colour }\alpha}\lambda_{d(b)}\le\langle S_\alpha\rangle,\qquad \bigl\langle\tfrac92n_v+\tfrac32n_d\bigr\rangle=n .
+\end{equation}
+
+\subsection*{Average over the twists}
+The constant in $y$ is free. We subtract the median of $y_1,y_2,y_3$. Let $\sigma\in[0,1]$ be the ratio of the smaller to the larger of $L_1,L_2$. The mean values of $\abs{y_\alpha-\text{median}}$ over $(\phi_1,\phi_2)$ are at most $\pi/L$ times
+\[ \tfrac12-\tfrac\sigma4+\tfrac{\sigma^2}{12},\qquad\tfrac\sigma4+\tfrac{\sigma^2}{12},\qquad\tfrac\sigma4-\tfrac{\sigma^2}{12}, \]
+in some order of the colours. For $S_1\ge S_2\ge S_3$ the sum of $S_i$ times the $i$th of these numbers is convex in $\sigma$, so it is at most its larger value at $\sigma=0,1$. With \eqref{eq:Jb} and \eqref{eq:charge} we obtain
+\begin{equation}\label{eq:avgcurrent}
+ \avg_\theta\abs{E(u;\theta)-E(u;0)}\le\frac1L\langle\mathcal J\rangle+\tau'_L,\qquad \mathcal J(P)=\pi\max\Bigl(\frac{S_1}2,\ \frac{S_1+S_2}3+\frac{S_3}6\Bigr),
+\end{equation}
+where $S_1\ge S_2\ge S_3$ are the numbers $S_\alpha(P)$ in decreasing order and $\tau'_L=\frac\pi{2L}\,3L_1L_2\,\lambda_{d_w}$. Since $d_w\ge\sqrt3L-\frac52$, \eqref{eq:lamtail} gives $\tau'_L\le\tau_L=15\,(L_1L_2/L)\,e^{-0.52L}$ for $L\ge450$.
+
+\subsection*{Conclusion}
+\begin{table}[t]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{3}{c}{lower bound for $\varepsilon_P$} & upper bound\\
+\cmidrule(lr){2-4}
+content $(n_v,n_d)$ & program A & program B & program C & for $\mathcal J(P)$\\
+\midrule
+$(1,2)$ & $0.0626$ & $0.0673$ & $0.0652$ & $26.10$\\
+$(1,6)$ & $0.1131$ & $0.1170$ & $0.1156$ & $27.20$\\
+$(1,0)$ & $0.1281$ & $0.1305$ & $0.1241$ & $24.60$\\
+$(0,1)$ & $0.0347$ & $0.0394$ & $0.0373$ & $10.55$\\
+\midrule
+$\max_P\mathcal J(P)/\varepsilon_P$ & $416.3$ & $387.4$ & $399.9$ & \\
+$\min_P\varepsilon_P/(\frac92n_v+\frac32n_d)$ & $0.0083$ & $0.0086$ & $0.0085$ & \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Contents of the chamber of side $3$ at $x=1$, energies in units of $J$. The first row, one flipped triangle at the vortex, has the largest ratio $\mathcal J/\varepsilon$. The second has the smallest ratio in the last line for programs B and C; for program A it is the first. The last two lines are the extreme values over all contents with a defect ($119$ classes). Lower bounds are rounded down, upper bounds up.}
+\label{tab:size}
+\end{table}
+
+By \eqref{eq:avg} and Proposition~\ref{prop:chess}, $\avg_\theta E(u;\theta)\ge\abs Te_0+\langle\varepsilon\rangle$. So
+\begin{equation}\label{eq:final850}
+ E(u;0)\ge\abs T\,e_0+\bigl\langle\varepsilon-\mathcal J/L\bigr\rangle-\tau_L .
+\end{equation}
+The bounds for $\varepsilon_P$ were certified for all $1024$ contents ($120$ classes) by three programs, and $\mathcal J(P)$ was bounded from above by two (Appendix~\ref{app:programs}). For every content $P$ with a defect
+\begin{equation}\label{eq:425}
+ \mathcal J(P)\le425\,\varepsilon_P,\qquad\varepsilon_P\ge0.0083\,\bigl(\tfrac92n_v+\tfrac32n_d\bigr).
+\end{equation}
+For the two vortex-free contents $\varepsilon_P=\mathcal J(P)=0$. With \eqref{eq:charge} this gives \eqref{eq:size}. If $n=0$, all terms with $\mathcal J$ and $\varepsilon$ vanish and $\avg_\theta E(u;\theta)=\abs Te_0$. This completes the proof of Proposition~\ref{prop:size}. \qed
+
+Most of $\mathcal J\approx26$ in the first row of the table comes from the weight $\frac92$ of a vortex. Larger chambers would give smaller weights, at the price of many more contents.
+
+\section{Comparison of the two honeycomb matrices}\label{app:compare}
+This appendix proves Proposition~\ref{prop:compare}. Let $0<\kappa\le1/1000$, $W=h'-h_\kappa$ and $h_s=h_\kappa+sW$ for $0\le s\le1$. We use the graph distance $\operatorname{dist}$ of the honeycomb lattice. By \eqref{eq:hprime}, $h_s$ is a sum over non-backtracking walks; a walk of $n+1$ steps has weight at most $2\kappa^n$. By Lemma~\ref{lem:deriv}
+\[ \bigl(e'(\pat)-e'(0)\bigr)-\bigl(e_\kappa(\pat)-e_\kappa(0)\bigr)=-\frac14\int_0^1\Bigl[\text{density of }\Tr\bigl(W\sgn h_s\bigr)\Bigr]^{\pat}_{0}\,ds , \]
+and $\Tr(W\sgn h_s)$ is a sum over walks of $n+1\ge3$ steps from a site $j$ to a site $l$. The contribution of such a walk to the difference between $\pat$ and the vortex-free pattern is at most $2\kappa^n\Delta$, where
+\[ \Delta=\abs{\sgn(h_s)(l,j)_\pat-\sgn(h_s)(l,j)_0} \]
+is taken in a gauge in which the two fields agree along the walk. Trivially $\Delta\le2$.
+
+\subsection*{Geometry}
+Let $D$ be the smaller of the distances of $j$ and $l$ from the nearest vortex hexagon, attained at $j$, say. Let $r=D+2$ and $B(j,r)=\{k:\operatorname{dist}(j,k)\le r\}$. The farthest vertex of a vortex hexagon has distance at least $D+3$ from $j$. We claim that \emph{no cycle in $B(j,r)$ encloses a vortex}. Every site $k\ne j$ has a neighbour that is farther from $j$. Indeed, a neighbour is closer to $j$ only if the straight cut
+through the bond to it separates $k$ from $j$. This cannot happen for all three bonds, because their directions add up to $0$. So from the farthest vertex of an enclosed vortex hexagon one could walk to infinity through sites at distance at least $D+3$, and would never meet the cycle. This is a contradiction. Hence there is a gauge in which $h_s$ and the vortex-free matrix have the same terms for all walks inside
+$B(j,r)$. We use it if $n+1\le r$, when the given walk itself lies in the ball, and $\Delta\le2$ otherwise.
+
+\subsection*{Smoothing}
+Let $\xi>0$, $F(E)=\operatorname{erf}(E/\xi)$ and $q(E)=e^{-E^2/\xi^2}$ (in this appendix $q$ is this function). Then $\abs{\sgn-F}\le q$. So for $h=h_s$ in either field $\abs{(\sgn-F)(h)(l,j)}\le\frac12\bigl(q(h)(j,j)+q(h)(l,l)\bigr)$, and
+\begin{equation}\label{eq:Delta}
+ \Delta\le e_F+2Q_0+e_q,
+\end{equation}
+where $e_F$ bounds the change of $F(h_s)(l,j)$, $e_q$ bounds the change of $q(h_s)(i,i)$ for $i=j,l$, and $Q_0$ is the diagonal element of $q(h_s)$ in the vortex-free field. This is the step that disposes of low-energy modes at vortices: their weight at $j$ and $l$ is bounded by a local quantity.
+
+\subsection*{Locality}
+$F$ and $q$ are Fourier integrals of $e^{ith}$ with the weights $\frac1{i\pi t}e^{-\xi^2t^2/4}$ and $\frac{\xi}{2\sqrt\pi}e^{-\xi^2t^2/4}$. Let $\beta>0$ with $2\kappa e^\beta<1$, and
+\[ N_\beta=\frac{6e^\beta}{1-2\kappa e^\beta},\qquad N'_\beta=\sum_{m\ge1}6(2\kappa)^{m-1}\sinh(\beta m) . \]
+We claim that for every site $i$ and every real $t$
+\begin{equation}\label{eq:duhamel}
+ \bigl|e^{ith_s}(i,j)_\pat-e^{ith_s}(i,j)_0\bigr|\le\min\Bigl(2,\ 2N_\beta\,\abs t\,\exp\bigl[\beta\operatorname{dist}(i,j)-\beta(2D+6)+N'_\beta\abs t\bigr]\Bigr).
+\end{equation}
+Let $h^{\mathrm{in}}$ be the sum of the terms of $h_s$ whose walks lie in $B(j,r)$; it is the same for both fields. Let $\Psi$ be multiplication by $\exp(\beta\min(\operatorname{dist}(j,\cdot),r+1))$. By Schur's test the anti-Hermitian parts of $\Psi^{\pm1}h_s\Psi^{\mp1}$ have norm at most $N'_\beta$, and similarly for $h^{\mathrm{in}}$. So $\norm{\Psi e^{ith^{\mathrm{in}}}\Psi^{-1}}$ and
+$\norm{\Psi^{-1}e^{ith_s}\Psi}$ are at most $e^{N'_\beta\abs t}$. A walk of $m$ steps from $k$ to $k'$ that leaves $B(j,r)$ has $m\ge2(r+1)-\min(\operatorname{dist}(j,k),r+1)-\min(\operatorname{dist}(j,k'),r+1)$. So $\norm{\Psi^{-1}(h_s-h^{\mathrm{in}})\Psi^{-1}}\le e^{-2\beta(r+1)}N_\beta$. Insert these bounds in Duhamel's formula
+\[ e^{ith_s}-e^{ith^{\mathrm{in}}}=i\int_0^te^{i(t-t')h_s}(h_s-h^{\mathrm{in}})e^{it'h^{\mathrm{in}}}\,dt' \]
+and use it for both fields. As $2(r+1)=2D+6$, this proves \eqref{eq:duhamel}.
+
+Denote the right side of \eqref{eq:duhamel} by $G_\beta(t;\operatorname{dist}(i,j))$. Since $\operatorname{dist}(j,l)\le n+1$,
+\begin{equation}\label{eq:eFeq}
+ e_F=\frac2\pi\int_0^\infty e^{-\xi^2t^2/4}\,\inf_\beta G_\beta(t;n+1)\,\frac{dt}t,\qquad e_q=\frac\xi{\sqrt\pi}\int_0^\infty e^{-\xi^2t^2/4}\,\inf_\beta G_\beta(t;0)\,dt .
+\end{equation}
+For $i=l$ the same bound $e_q$ holds, because the corresponding ball around $l$ is at least as large.
+
+\subsection*{The vortex-free term}
+By Lemma~\ref{lem:hcband} the energies of $h_\kappa$ satisfy $E^2=4\abs f^2+\Delta(k)^2$. Two facts were certified by computation, by two programs each: $\abs{\Delta(k)}\ge9\kappa$ where $2\abs{f(k)}\le1$, and
+\[ (2\pi)^{-2}\,\bigl|\{k:2\abs{f(k)}\le\epsilon\}\bigr|\le0.0499\,\epsilon^2\qquad(0<\epsilon\le1). \]
+Adding $sW$ changes the eigenvalues by at most $\eta_\kappa$, and $\abs E\ge9\kappa$ everywhere. With $X=\xi/(1-\eta_\kappa/9\kappa)$ we get
+\begin{equation}\label{eq:Q0}
+ Q_0\le0.0499\,X^2e^{-(9\kappa)^2/X^2}+e^{-1/X^2} .
+\end{equation}
+
+\subsection*{Summation}
+Let $\widehat\Delta_n(D)$ be the minimum of $2$ and of the infimum over $\xi$ of the bound \eqref{eq:Delta} with \eqref{eq:eFeq} and \eqref{eq:Q0}, and $\widehat\Delta_n(D)=2$ if $n+1>D+2$. Assign each walk to the nearest vortex. Then the left side in Proposition~\ref{prop:compare} is at most $\nu\,\delta(\kappa)$ with
+\begin{equation}\label{eq:deltakappa}
+ \delta(\kappa)=\frac14\sum_{n\ge2}2\kappa^n\sum_{\text{walks of }n+1\text{ steps}}\widehat\Delta_n(D),
+\end{equation}
+where the inner sum runs over all non-backtracking walks of the plane, with $D$ measured from one fixed hexagon. There are $6(\lfloor D/2\rfloor+1)$ sites at distance $D$ from a hexagon, and $12$ walks of three steps from each site. For $n=2$ the walks with a given $D$ were counted exactly for $D<60$ and estimated by $12$ per site beyond; there are $132,96,192,168$ for $D=0,1,2,3$. For $n\ge3$ we use that $D$ is at least the distance of the starting site minus $n+1$. These terms
+carry $(2\kappa)^n$ and add less than $10^{-4}$.
+
+The behaviour of $\widehat\Delta_n(D)$ can be read off with $\beta=\frac12$. Put $\varrho=2D+6$ and cut the integrals in \eqref{eq:eFeq} at $t_1=\varrho/(4N'_\beta)$, where $G_\beta$ is still exponentially small in $\varrho$. With $\xi=2(2\ln\varrho)^{1/2}/t_1$ we have $e^{-\xi^2t_1^2/4}=\varrho^{-2}$, and all terms are $O(\varrho^{-2}\ln\varrho)$, uniformly in $\kappa$. For $D\gg1/\kappa$ a value of $\xi$ of order $(\kappa/\varrho)^{1/2}$ gives exponential decay in $\kappa D$, because of the factor
+$e^{-(9\kappa)^2/X^2}$. So $\delta(\kappa)=O(\kappa^2\ln^2\kappa)$.
+
+The number $\delta(\kappa)$ was bounded by two programs that share no code. All integrals and sums are bounded by upper sums. At $\kappa=1/1000$ they give $\delta\le0.00771$ and $\delta\le0.00765$. (The second gives $0.00760$ in ball arithmetic, with one value of $\beta$ for each $D$.) A third program evaluates the time integrals in closed form and counts the distant walks by partial summation; it gives $0.00683$, and $0.00689$ on the whole range below. The range $[10^{-9},10^{-3}]$ was covered by $27$ and by $33$ intervals. On each of them norms are taken at the upper end and the gap at the lower end, and the bounds are $0.00781$ and $0.00771$. Sites beyond $D=50/\kappa$ add less than $10^{-11}$, by a closed formula. For $\kappa\le10^{-9}$ the estimate
+above, with explicit constants, gives $\widehat\Delta_2(D)\le130\,\varrho^{-2}\ln\varrho$ for $\varrho\ge2000$, and $\delta(\kappa)<10^{-10}$. So $\delta(\kappa)\le0.00781$ for $0<\kappa\le1/1000$, which proves Proposition~\ref{prop:compare}. \qed
+
+\section{The certificate programs}\label{app:programs}
+The bounds on $\varepsilon_P$ and $\varepsilon_{\mathrm{hc}}$ come from programs that share no code. In all of them, the energies as functions of $x$ are controlled between grid points by concavity: for a fixed pattern, $e(\pat)$ is $-\frac14$ times an average of trace norms of matrices that are affine in $x$, so it is concave in $x$. On an interval it lies above its chord, and lower bounds at the end points give a lower bound on the
+interval. The vortex-free energy $e_0$ needs an upper bound.
+
+\subsection*{Program A: quadrature with error bounds}
+\emph{Lower bound for $e(\pat^P)$.} An upper bound for the average of $\Tr\abs{h(k)}$ over the Brillouin zone is needed. Divide the zone into squares of side $d$. On a square, $h(k)$ is replaced by the bilinear interpolation of its values at the four corners. Since $\Tr\abs{\,\cdot\,}$ is convex, the average of the trace norm of the interpolation is at most the mean of the four corner values. The entry of a bond
+with amplitude $v$ and cell offset $(F_1,F_2)$ changes under the replacement by at most $\frac{d^2}8(F_1^2+F_2^2)\abs v$, which costs at most twice that in trace norm.
+
+\emph{Upper bound for $e_0$.} For every contraction $W$, $\Tr\abs{h}\ge\operatorname{Re}\Tr hW$. On each square $W$ is constant, equal to the computed sign of $h$ at the centre divided by a factor that makes it a contraction, and $h$ is averaged exactly over the square. The result is linear in $x$ and is valid for all $x$.
+
+\emph{Rounding.} Eigenvalues are computed in double precision. If $V$, $D$ are the computed eigenvectors and eigenvalues and $\mathcal R=h-VDV^*$, then $\Tr\abs h\le\norm V^2\Tr\abs D+\sqrt N\,\norm{\mathcal R}_{\mathrm{HS}}$, where $N$ is the size of the matrix. The errors of the matrix products are bounded with standard a priori bounds. The interval $[1/2,8/5]$ is divided into $22$ pieces of length $0.05$.
+
+\subsection*{Program B: closed walks in exact arithmetic}
+Program B uses neither eigenvalues nor momentum space. For rational $x$ the matrix $A$ can be scaled to have integer entries. The normalised traces $\mu_i$ of $(iA)^{2i}$, $i\le m$, are computed exactly by counting closed walks on a torus so large that walks of length $2m$ do not close around it. Let $M\ge\norm{iA}$. Two polynomials with rational coefficients, $P$ and $Q$ of degree $m$, satisfy
+$Q(y^2)\le\abs y\le P(y^2)$ on $[-M,M]$. The inequalities are proved by ball arithmetic. Then $\sum Q_i\mu_i\le\avg\abs y\le\sum P_i\mu_i$, where the average is over the spectral distribution. This gives bounds on energies in rational arithmetic. For the star lattice $m=40$, for the honeycomb lattice $m=45$. On $[1/2,8/5]$ the grid is $x=k/20$. Between grid points $e_0$ is bounded from above by the extrapolation of a chord, which is valid by concavity. The
+uniform pattern, tested against itself, gives a negative bound, as it must.
+
+\subsection*{Program C: a chord bound}
+Program C shares no code with the other two. It was written for $x=1$ and for the honeycomb pattern with $0\le\kappa\le1/1000$. For a Bloch angle $t$ let $h(t)=H_0+e^{it}V+e^{-it}V^*$. By convexity of the trace norm the average of $\Tr\abs{h(t)}$ over $t$ is at most its average over $N$ equidistant points plus $\frac{\tan(d/2)}{d/2}-1$ times a bound for the trace norm of $e^{it}V+e^{-it}V^*$, with $d=2\pi/N$. This needs neither a gap nor a derivative.
+
+\subsection*{The numbers at \texorpdfstring{$x=1$}{x=1} and for small \texorpdfstring{$\kappa$}{kappa}}
+At $x=1$ all three programs were run on all $120$ classes of contents of the chamber of side $3$. Tested on the uniform content, whose cost is $0$, they give the lower bounds $-0.0049$, $-0.0002$ and $-0.0090$, as they must. The functional $\mathcal J(P)$ was bounded by two programs. The first finds the numbers $\rho_f(j)$ with a shortest-path search on the double cover and orders the triangles by $(\tilde d,r)$, with a
+monotone $\tilde d$. The second enumerates walks with a finite automaton on the double cover and uses the rule exactly as in Appendix~\ref{app:size}; Table~\ref{tab:size} contains its numbers. With the first, the maximal ratios are $399.2$ for program A and $371.5$ for program B. (Closed-walk counts for single defects cannot replace the numbers $\rho_f$, because contributions may cancel for one defect and not for two.)
+
+For \eqref{eq:epskappa} programs A, B and C give $0.08165$, $0.0848$ and $0.0853$. Eigenvalues in programs A and C are computed in double precision; the margins exceed the rounding errors by many orders of magnitude.
+
+\subsection*{The fermion gap}
+The bounds on $\abs E$ in Lemma~\ref{lem:gap} were also computed twice. One program uses a uniform grid ($120\times120$ points in $k$, step $0.02$ in $x$) with the Lipschitz bounds stated there, and gives $0.1817$ on $[1/2,8/5]$ and $0.8263$ at $x=1$. A second, separately written one bisects boxes in $(x,k_1,k_2)$ adaptively and confirms $\abs E\ge0.20$ and $\abs E\ge0.85$, respectively. The non-certified minimum at $x=1$ is $0.9137$.
+
+\subsection*{Files}
+The programs and their output are deposited at \PaperDataLink. The file \texttt{programs/README.md} names, for each certified constant and each table, the programs that produce it, and gives the commands.
+
+\section{The formal proof of the reflection inequality}\label{app:lean}
+Lemma~\ref{lem:refl} has been formalised in Lean~4 (version 4.35.0) with the library Mathlib (commit \texttt{56a005855e}). The trace norm of a Hermitian matrix is written as the sum of the absolute values of its eigenvalues, and a separate theorem identifies this sum with the trace of $\abs M=(M^*M)^{1/2}$. The statement reads:
+{\small\begin{verbatim}
+theorem trace_norm_reflection (X Y K : Matrix n n C) (hX : X.IsHermitian)
+    (hY : Y.IsHermitian) (hK : K.PosSemidef) :
+    sum i, |ev (fromBlocks X K K Y) i|
+      <= (1/2) * sum i, |ev (fromBlocks X K K (-X)) i|
+         + (1/2) * sum i, |ev (fromBlocks (-Y) K K Y) i|
+\end{verbatim}}
+\noindent (The symbols for the complex numbers, the sum and the inequality sign are transcribed, and \texttt{ev M i} abbreviates the $i$th eigenvalue, \texttt{IsHermitian.eigenvalues}, of the block matrix.) The file contains no \texttt{sorry} and uses only the standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. It also contains the form for real antisymmetric matrices used in \eqref{eq:RP}, and the counterexample for indefinite $K$ of Section~\ref{sec:refl}. A separate type checker accepted
+the exported proof. Nothing else in this paper has been formalised, in particular not Lemma~\ref{lem:freq} and Theorem~\ref{thm:strict}.
+
+\section{Numerical checks}\label{app:numerics}
+The following computations are not part of the proofs. They test the dictionary between spins and fermions, the inequalities, and the size of the constants.
+
+\emph{Spins and fermions.} For the star lattice on tori with $12$ spins, all $4096$ eigenvalues of the spin Hamiltonian agree with those obtained from Lemmas~\ref{lem:free} and~\ref{lem:parity} up to $3\cdot10^{-13}$. With the opposite parity rule the disagreement is $0.39$ or more. Single sectors with up to $30$ spins, treated with a separate program, agree to $2\cdot10^{-12}$. For the honeycomb lattice with $\kappa=0.23$ the full
+spectra for $8$ and $12$ spins agree up to $2\cdot10^{-13}$. The parity rule for $J=1$ was compared with the sign of the Pfaffian on the $81$ tori $1\le L_1,L_2\le9$ at $\kappa=0.05$ and $\kappa=-0.1$, with $162$ agreements out of $162$. Exact diagonalisation of the $3\times3$ torus ($18$ spins, $\kappa=0.13$) gives one lowest state ($-14.7433$, next level $-14.3862$) for
+$J=1$ and three ($-14.7037$, next level $-14.3021$) for $J=-1$. The next levels contain vortices; within the vortex-free sectors they are $-12.7037$ and $-13.3923$.
+
+\emph{Small tori.} For the star lattice on the $2\times2$ torus the lowest energy is attained in a sector with defects. At $x=1$ it is $-18.582767$, with $n=12$, against $-18.352918$ for the best physical vortex-free state. At $x=0.5$ and $x=1.6$ the pairs are $(-15.625027,-15.520348)$ and $(-23.436467,-23.214913)$. A Lanczos computation on all $2^{24}$ spin states confirms the lowest energies at $x=1$ and $x=1.6$, and the value $-18.352918$ in the space with equal chiralities and all $v_p=1$. On larger tori the outcome depends on the parity of $L_1L_2$. If $L_1L_2$ is odd, the only physical vortex-free vacuum of each chirality is the one in the periodic sector (Lemma~\ref{lem:count}). This sector contains the momentum $k=0$, where the gap closes as $x\to\sqrt3$, and if $L_1$ and $L_2$ are divisible by $3$
+also the two momenta with $f=0$ in Lemma~\ref{lem:det}, where the gap is of order $x^2$ and not $x$ as $x\to0$. So near the ends of the interval its energy on a small torus is high, and states with defects can lie below it. Table~\ref{tab:small} shows that this happens. On the $3\times3$ torus we computed all $2^{28}$ combinations of a flux pattern and a boundary condition, up to symmetry, at the seven values of $x$ in the table. At each of them the lowest state with defects has opposite chirality on up and down triangles and vortices on one of the three sublattices $p_1-p_2\equiv c\pmod3$ ($n=30$). It lies below the vortex-free states, at $x=1$ by only $3.2\cdot10^{-4}$.
+In the bold entries of the other tori the lowest state found has one flipped triangle and one vortex ($n=4$). At $x=1.7$ defects win up to the $9\times9$ torus, and none was found from the $11\times11$ torus on. For $x\le1.6$ none was found on tori with $L\ge5$, and at $x=0.5$ and $x=1$ none on the tori of the table other than $3\times3$.
+The same search on the tori $4\times3$, $4\times4$, $6\times5$ and $6\times6$, where $L_1L_2$ is even, found none at the values of $x$ between $0.1$ and $1.7$ that we tried.
+This does not contradict Theorem~\ref{thm:star}(a), which asks for $L\ge L_0(x,a)$; it shows that $L_0(x,1)>3$ at the seven values of $x$, and $L_0(1.7,1)>9$.
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{lrrrrrrr}
+\toprule
+torus & $x=0.1$ & $0.2$ & $0.5$ & $1$ & $1.5$ & $1.6$ & $1.7$\\
+\midrule
+$3\times3$ & $\mathbf{-0.0196}$ & $\mathbf{-0.0235}$ & $\mathbf{-0.0041}$ & $\mathbf{-0.0003}$ & $\mathbf{-0.0988}$ & $\mathbf{-0.1718}$ & $\mathbf{-0.2696}$\\
+$9\times3$ & $\mathbf{-0.0118}$ & $\mathbf{-0.0057}$ & $0.0229$ & $0.1174$ & $\mathbf{-0.0540}$ & $\mathbf{-0.1586}$ & $\mathbf{-0.2811}$\\
+$5\times3$ & $0.0003$ & $0.0022$ & $0.0226$ & $0.1176$ & $\mathbf{-0.0091}$ & $\mathbf{-0.0955}$ & $\mathbf{-0.2062}$\\
+$5\times5$ & $0.0003$ & $0.0019$ & $0.0223$ & $0.1179$ & $0.0625$ & $0.0021$ & $\mathbf{-0.0940}$\\
+$7\times7$ & $0.0003$ & $0.0019$ &  &  & $0.0833$ & $0.0416$ & $\mathbf{-0.0411}$\\
+$9\times9$ & $0.0003$ & $0.0020$ &  &  &  & $0.0587$ & $\mathbf{-0.0131}$\\
+$11\times11$ &  &  &  &  &  &  & $0.0043$\\
+$13\times13$ &  &  &  &  &  &  & $0.0160$\\
+$15\times15$ &  &  &  &  &  &  & $0.0243$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Star lattice, $L_1L_2$ odd: lowest energy found among the physical states with defects, minus the lowest energy of a physical vortex-free state, in units of $J$. Bold: a state with defects lies lower. The row $3\times3$ is the minimum over all flux patterns and boundary conditions, in double precision. In the other rows a search covers one flipped triangle with one vortex in any position or with vortices at its three corners, pairs of vortices, two flipped triangles, regular patterns, annealing on tori with at most $27$ unit cells, and on the $5\times3$ torus all vortex sets with alternating chirality; on the two largest tori only one flipped triangle with a vortex near it.
+A positive entry is the result of this search and not a proof. Empty: not computed.}
+\label{tab:small}
+\end{table}
+
+\emph{Long tori.} A condition such as $L_1L_2\le e^{L/4}$ is needed for Theorem~\ref{thm:star}(b). At $x=1$ and $L_2=3,4,5,6$ the vortex-free vacua with periodic and with antiperiodic boundary conditions in the short direction differ in energy by $5.4\cdot10^{-5}$, $1.8\cdot10^{-6}$, $6.7\cdot10^{-8}$, $2.6\cdot10^{-9}$ per unit of $L_1$.
+
+\emph{Size of the constants.} On the $4\times4$ torus the smallest value of $(E-E_{\text{vortex-free}})/n$ found by structured families, random sampling and annealing was $0.0030$, $0.0111$ and $0.0093$ at $x=0.5$, $1$ and $1.5$. The first two are attained by the pattern with alternating chirality and a vortex on every twelve-gon, in which every possible defect is present. These numbers come from a search and are not proved minima. At $x=0.5$ and $1.5$ the proved constant $5\cdot10^{-4}$ is smaller by factors of about $6$ and $19$. At $x=1$ the smallest cost per defect after averaging over the twists, among $1250$ periodic patterns, was $0.0108$; Proposition~\ref{prop:cost} gives $0.0083$. Non-certified values of $c_0(x)$ from \eqref{eq:c0} are $9.5\cdot10^{-6}$, $1.9\cdot10^{-4}$, $2.3\cdot10^{-3}$, $8.1\cdot10^{-4}$ at $x=0.1$, $0.3$, $1$, $1.7$.
+
+For the honeycomb lattice the smallest value of $\mathcal D(\kappa)/n$ found among $13{,}118$ flux patterns on $11$ small tori, vortex pairs on the $12\times12$ torus, and annealing was $0.0669$, $0.0672$, $0.0701$, $0.0952$ at $\kappa=0$, $0.01$, $0.03$, $0.1$. It is attained by the pattern with a vortex on every hexagon. Proposition~\ref{prop:hc0} gives $0.018$ at $\kappa=0$, and Proposition~\ref{prop:D} gives $0.0103$ for $\abs\kappa\le1/1000$.
+
+\emph{Reflection inequality.} In $400$ random gauge fields on reflection-symmetric tori of the star lattice \eqref{eq:RP} was never violated. Without the sign $-1$ on one of the two lines it was violated $115$ times. The signs read off from \eqref{eq:moments} agreed with exact integer walk counts in all $400$ comparisons on $200$ random fields. The inequality of Lemma~\ref{lem:aux} was not violated in $400$ random fields with $\kappa=0.05$, $0.2$, $0.35$, $0.499$. It fails if the factor $\det B$ is omitted, for $\det(h_\kappa-iw)$, and for the ground-state energies of $h_\kappa$ and of $h'$.
+
+\emph{Decay.} At $\kappa=0$ the change of $\sgn(h)(k,j)$ for nearest neighbours $j,k$, caused by a pair of vortices at distance $L/2$ with $L=54$, is $4.1\cdot10^{-2}$, $8.2\cdot10^{-3}$, $1.7\cdot10^{-3}$, $7.4\cdot10^{-4}$ at distance $r=1,3,6,10$ from the nearest vortex. The exponent fitted over $3\le r\le L/5$ is $-1.92$, close to the $-2$ of Appendix~\ref{app:compare}. The bounds there are far from sharp near a vortex. At $\kappa=1/1000$ on the $20\times20$ torus the quantity $\Delta$ for walks of three steps is at most $0.19$ at $D=0$ and at most $0.03$ for $D\ge1$. The bound is $2$ for $D\le4$.
+
+\emph{Perturbations.} Exact diagonalisation of the honeycomb model on the $3\times3$ torus ($18$ spins, $\kappa=0.2$, $J=-1$, $q=3$) with random two-spin couplings of strength $\lambda$ on all $27$ bonds gives a splitting of the three lowest states of $0.0004$, $0.0009$, $0.0031$ and a gap above them of $0.350$, $0.332$, $0.294$ at $\lambda=0.04$, $0.08$, $0.16$. At $\lambda=0$ the gap is $0.368$. With random unit fields the splitting is $0.0014$,
+$0.0116$, $0.114$ and the gap is $0.262$, $0.147$, $0.033$. These numbers do not test uniformity in the volume. No perturbed system of case (S) was tested; it needs at least $24$ spins.
+
+\endgroup
+\section*{Use of AI tools}
+\PaperAIStatement
+
+\begin{thebibliography}{99}\footnotesize
+\bibitem{Comp} \PaperAuthor, \emph{A uniform gap for the Abelian phase of Kitaev's honeycomb model}, available at \url{https://github.com/arhancanli/physics-papers} (2026).
+\bibitem{ASS94} J. E. Avron, R. Seiler, B. Simon, \emph{Charge deficiency, charge transport and comparison of dimensions}, Comm. Math. Phys. \textbf{159} (1994), 399--422.
+\bibitem{BGP25} S. Bachmann, L. Goller, M. Porta, \emph{Anyons in the $\pi$-flux phase of fermionic matter coupled to a $\mathbb Z_2$-gauge field}, arXiv:2508.21502 (2025), to appear in Comm. Math. Phys.
+\bibitem{BGP26} S. Bachmann, L. Goller, M. Porta, \emph{Emergent anyons in a weakly interacting gauged Chern insulator}, arXiv:2611.14658 (2026).
+\bibitem{BES94} J. Bellissard, A. van Elst, H. Schulz-Baldes, \emph{The noncommutative geometry of the quantum Hall effect}, J. Math. Phys. \textbf{35} (1994), 5373--5451.
+
+\bibitem{BHM10} S. Bravyi, M. B. Hastings, S. Michalakis, \emph{Topological quantum order: stability under local perturbations}, J. Math. Phys. \textbf{51} (2010), 093512.
+
+\bibitem{CJLP13} S. Chesi, A. Jaffe, D. Loss, F. L. Pedrocchi, \emph{Vortex loops and Majoranas}, J. Math. Phys. \textbf{54} (2013), 112203.
+\bibitem{CT73} J. M. Combes, L. Thomas, \emph{Asymptotic behaviour of eigenfunctions for multiparticle Schr\"odinger operators}, Comm. Math. Phys. \textbf{34} (1973), 251--270.
+\bibitem{DNSB16} G. De Nittis, H. Schulz-Baldes, \emph{Spectral flows associated to flux tubes}, Ann. Henri Poincar\'e \textbf{17} (2016), 1--35.
+
+\bibitem{DRS19} W. De Roeck, M. Salmhofer, \emph{Persistence of exponential decay and spectral gaps for interacting fermions}, Comm. Math. Phys. \textbf{365} (2019), 773--796; arXiv:1712.00977.
+
+\bibitem{DL93} R. A. DeVore, G. G. Lorentz, \emph{Constructive Approximation}, Springer, Berlin, 1993.
+\bibitem{FILS78} J. Fr\"ohlich, R. Israel, E. H. Lieb, B. Simon, \emph{Phase transitions and reflection positivity. I. General theory and long range lattice models}, Comm. Math. Phys. \textbf{62} (1978), 1--34.
+\bibitem{GP26} L. Goller, M. Porta, \emph{Stability of the $\pi$-flux phase for $\mathbb Z_2$ lattice gauge theory coupled to fermionic matter}, J. Stat. Phys. \textbf{193} (2026), 60; arXiv:2501.10065.
+
+\bibitem{Has19} M. B. Hastings, \emph{The stability of free Fermi Hamiltonians}, J. Math. Phys. \textbf{60} (2019), 042201; arXiv:1706.02270.
+
+\bibitem{JP14} A. Jaffe, F. L. Pedrocchi, \emph{Topological order and reflection positivity}, EPL \textbf{105} (2014), 40002.
+\bibitem{JP15} A. Jaffe, F. L. Pedrocchi, \emph{Reflection positivity for Majoranas}, Ann. Henri Poincar\'e \textbf{16} (2015), 189--203.
+\bibitem{Kitaev06} A. Kitaev, \emph{Anyons in an exactly solved model and beyond}, Ann. Physics \textbf{321} (2006), 2--111.
+
+\bibitem{Koma20} T. Koma, \emph{Stability of the spectral gap for lattice fermions}, arXiv:2005.04548 (2020).
+
+\bibitem{LZ26} K. Li, L. Zou, \emph{Stability of energy gap of macroscopic quantum matter}, arXiv:2611.06528 (2026).
+
+\bibitem{Lieb94} E. H. Lieb, \emph{Flux phase of the half-filled band}, Phys. Rev. Lett. \textbf{73} (1994), 2158--2161.
+\bibitem{LL93} E. H. Lieb, M. Loss, \emph{Fluxes, Laplacians, and Kasteleyn's theorem}, Duke Math. J. \textbf{71} (1993), 337--363.
+\bibitem{MN96} N. Macris, B. Nachtergaele, \emph{On the flux phase conjecture at half-filling: an improved proof}, J. Stat. Phys. \textbf{85} (1996), 745--761.
+
+\bibitem{MZ13} S. Michalakis, J. P. Zwolak, \emph{Stability of frustration-free Hamiltonians}, Comm. Math. Phys. \textbf{322} (2013), 277--302; arXiv:1109.1588.
+\bibitem{NSY19} B. Nachtergaele, R. Sims, A. Young, \emph{Quasi-locality bounds for quantum lattice systems. I. Lieb--Robinson bounds, quasi-local maps, and spectral flow automorphisms}, J. Math. Phys. \textbf{60} (2019), 061101; arXiv:1810.02428.
+\bibitem{NSY22} B. Nachtergaele, R. Sims, A. Young, \emph{Stability of the bulk gap for frustration-free topologically ordered quantum lattice systems}, Lett. Math. Phys. \textbf{114} (2024), 24; arXiv:2102.07209.
+
+\bibitem{Pei26} Y. R. Pei, \emph{Low-frequency spin spectral weight in the bond-disordered Kitaev honeycomb model}, preprint, hexagonmath.org/2612.05758v1 (22 December 2026).
+\bibitem{RI26b} H. Raj, Y. Iqbal, \emph{Kitaev, semi-Dirac, and spinon quantum spin Hall liquids on the square-hexagon-dodecagon lattice: A parent projective symmetry group classification}, arXiv:2610.22965 (2026).
+\bibitem{RI26} H. Raj, Y. Iqbal, \emph{Chirality, Klein duality, and the stability of Kitaev spin liquids on the star lattice}, arXiv:2610.29278 (2026).
+\bibitem{RG00} N. Read, D. Green, \emph{Paired states of fermions in two dimensions with breaking of parity and time-reversal symmetries and the fractional quantum Hall effect}, Phys. Rev. B \textbf{61} (2000), 10267--10297.
+
+\bibitem{Teu26} S. Teufel, \emph{Bulk gap stability and spectral flow for fermions with weak long-range interactions}, arXiv:2610.40299 (2026).
+
+\bibitem{Wang26} S.-X. Wang, \emph{Ground-state energy of Kitaev-type models: coloring and flux-sector selection}, PhD dissertation, University of California, Riverside, March 2026, escholarship.org/uc/item/9p16947n.
+\bibitem{Wash26} J. Washburn, \emph{Exact solution of the finite-torus Kitaev honeycomb model and a spin-level reflection-positivity proof of Lieb's flux-free ground-state theorem}, preprint, doi:10.5281/zenodo.25406384 (18 December 2026).
+\bibitem{Xu26} Y. Xu, \emph{Vortex mass, chiral stability, and magnetic-field gaps in the Kitaev honeycomb model}, preprint, hexagonmath.org/2612.04361v1, doi:10.5281/zenodo.25420565 (19 December 2026).
+\bibitem{YK07} H. Yao, S. A. Kivelson, \emph{Exact chiral spin liquid with non-Abelian anyons}, Phys. Rev. Lett. \textbf{99} (2007), 247203.
+\bibitem{Zha26} Q. Zhang, \emph{Flux rigidity and finite-size ground states of square-lattice fermions}, preprint, hexagonmath.org/2612.00394v1 (4 December 2026).
+\end{thebibliography}
+\end{document}

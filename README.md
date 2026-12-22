@@ -10,6 +10,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Pair long-range order in a half-filled repulsive Hubbard model on a non-bipartite lattice | `pair-order-triangles/` | complete |
 | Topological order in spin-1/2 magnets with Heisenberg exchange only | `topological-order/` | complete |
 | Gapless transverse excitations in a three-dimensional quantum rotor model with dynamical charges | `light-like-waves/` | complete |
+| A uniform spectral gap in the Yao-Kivelson model throughout its phase with odd Chern number | `yao-kivelson/` | complete |
 
 More papers are added when their last checks are done.
 
