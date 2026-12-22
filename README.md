@@ -1,0 +1,14 @@
+# Physics papers
+
+Proofs about quantum many-body systems, with the programs that check their computer-assisted parts.
+
+| paper | folder | status |
+|---|---|---|
+| A uniform spectral gap for the bosonic Moore-Read parent Hamiltonian | [own repository](https://github.com/arhancanli/moore-read-gap) | published 22 December 2026 |
+| Quasi-long-range order in two-dimensional quantum rotors and oscillators at positive temperature and finite charge density | `quantum-rotors/` | complete |
+
+More papers are added when their last checks are done.
+
+The proofs, programs and internal checks were produced by AI systems under the author's direction. No human specialist has reviewed them yet. Corrections are welcome.
+
+Arhan Canli. Licence: CC BY 4.0, see `LICENSE`.
