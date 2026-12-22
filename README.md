@@ -23,6 +23,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | The exact dimer ground state of the Shastry-Sutherland model for J'/J up to 0.6335: a computer-assisted proof | `shastry-sutherland/` | complete |
 | Condensation of the weakly repulsive Bose-Hubbard gas close to the free critical temperature, with explicit constants | `bose-hubbard-thermal/` | complete |
 | Repulsive power-law tails and the gap of the V_1 model at filling 1/3: explicit bounds and a conditional theorem | `laughlin-power-law-tails/` | complete |
+| Long-range order of phonon-bound electron pairs in a lattice model of Jahn-Teller molecules | `phonon-pair-order/` | complete |
 
 More papers are added when their last checks are done.
 
