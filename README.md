@@ -18,6 +18,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A uniform gap for the Abelian phase of Kitaev's honeycomb model | `abelian-phase/` | complete |
 | Pair order in plaquette Hubbard models with an alternating block potential, and Néel order at flux π | `pair-order-plaquettes/` | complete |
 | Linear stability of Hagen-Poiseuille pipe flow for all modes in an explicit range of Reynolds numbers: a computer-assisted proof | `pipe-flow/` | complete |
+| Condensate and insulator in the Bose-Hubbard model at the same integer density | `bose-hubbard-transition/` | complete |
 
 More papers are added when their last checks are done.
 
