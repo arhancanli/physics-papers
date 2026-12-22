@@ -8,6 +8,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Quasi-long-range order in two-dimensional quantum rotors and oscillators at positive temperature and finite charge density | `quantum-rotors/` | complete |
 | Power-law correlations in a two-dimensional quantum XY model with large spin | `quantum-spins/` | complete |
 | Pair long-range order in a half-filled repulsive Hubbard model on a non-bipartite lattice | `pair-order-triangles/` | complete |
+| Topological order in spin-1/2 magnets with Heisenberg exchange only | `topological-order/` | complete |
 
 More papers are added when their last checks are done.
 
