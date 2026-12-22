@@ -7,6 +7,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A uniform spectral gap for the bosonic Moore-Read parent Hamiltonian | [own repository](https://github.com/arhancanli/moore-read-gap) | published 22 December 2026 |
 | Quasi-long-range order in two-dimensional quantum rotors and oscillators at positive temperature and finite charge density | `quantum-rotors/` | complete |
 | Power-law correlations in a two-dimensional quantum XY model with large spin | `quantum-spins/` | complete |
+| Pair long-range order in a half-filled repulsive Hubbard model on a non-bipartite lattice | `pair-order-triangles/` | complete |
 
 More papers are added when their last checks are done.
 
