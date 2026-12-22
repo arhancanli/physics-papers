@@ -24,6 +24,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Condensation of the weakly repulsive Bose-Hubbard gas close to the free critical temperature, with explicit constants | `bose-hubbard-thermal/` | complete |
 | Repulsive power-law tails and the gap of the V_1 model at filling 1/3: explicit bounds and a conditional theorem | `laughlin-power-law-tails/` | complete |
 | Long-range order of phonon-bound electron pairs in a lattice model of Jahn-Teller molecules | `phonon-pair-order/` | complete |
+| A spectral gap above all zero-energy states of lattice bosons with Kapit-Mueller hopping: three-body repulsion, and two-body repulsion conditional on planar gaps | `lattice-boson-gap/` | complete |
 
 More papers are added when their last checks are done.
 

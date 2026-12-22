@@ -1,0 +1,800 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\hh}{\mathfrak h}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\Lf}{\mathsf L}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\Pf}{\operatorname{Pf}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\kb}[2]{|#1\rangle\langle #2|}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ot}[1]{^{\otimes #1}}
+\newcommand{\ff}[2]{(#1)_{#2}}
+\newcommand{\Hp}{H^{\rm band}}
+
+\title[A gap above all zero-energy states of lattice bosons]{A spectral gap above all zero-energy states of lattice bosons with Kapit--Mueller hopping: three-body repulsion, and two-body repulsion conditional on planar gaps}
+\author{\PaperAuthor}
+\date{23 December 2026}
+\subjclass[2020]{Primary 81V70; Secondary 82B20, 81R30, 47A10}
+\keywords{Fractional quantum Hall effect, flat bands, Kapit--Mueller model, spectral gap, coherent states}
+\hypersetup{pdftitle={A spectral gap above all zero-energy states of lattice bosons with Kapit-Mueller hopping}}
+
+\begin{document}
+\begin{abstract}
+We study bosons on the infinite square lattice with Kapit--Mueller hopping, whose lowest band is flat, and on-site repulsion.
+For every particle number the zero-energy states form a space of infinite dimension.
+We prove lower bounds, independent of the particle number, for the gap above all of them, for the band-projected and the full model, up to infinite repulsion.
+For three-body repulsion (Moore--Read type) and flux at most $2/11$ the bound rests on our earlier planar theorem, whose proof is computer-assisted and not yet reviewed by a specialist.
+For two-body repulsion (Laughlin type) it is \emph{conditional} on planar gaps stated by others and also unreviewed: Shen's for flux at most $0.466$, Seidel and Tang's for all flux below $1/2$.
+The tool is a comparison theorem: a uniform gap of a pair Hamiltonian survives a change of the one-particle inner product, with an explicit loss. It also applies to ideal bands.
+The constants are small. Tori at fixed filling, electrons and Coulomb forces are not covered.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+Kapit and Mueller \cite{KM10} found a hopping model for particles on the square lattice in a uniform magnetic field whose lowest band is exactly flat. Its states are the wave functions of the lowest Landau level, restricted to the lattice sites.
+If the particles are bosons with on-site repulsion, the Laughlin wave function \cite{La83} at filling $1/2$ is an exact state of zero energy.
+Such a state can describe an incompressible fluid only if the states of positive energy keep a distance from zero that does not shrink when particles are added. This paper is about that distance.
+
+Lattice analogues of the fractional quantum Hall effect \cite{RB11} are studied in real materials.
+In 2023, four groups reported fractional quantum anomalous Hall states, or signatures of them, in twisted bilayer MoTe$_2$ \cite{Cai23,Zeng23,Park23,Xu23}.
+In 2024, such states were reported in pentalayer graphene \cite{Lu24}.
+Our models are far simpler than these materials, and nothing below applies to them directly.
+
+\subsection{What is shown, and what is not}\label{sec:scope}
+We show, for three-body repulsion and, conditionally, for two-body repulsion, in the ranges of the flux given below: on the infinite lattice, for every finite number $N$ of bosons, there is no spectrum strictly between $0$ and an explicit energy $E_*>0$ that does not depend on $N$.
+So the gap lies above \emph{all} zero-energy states. For each $N$ they form a space of infinite dimension: droplets of the fluid, their edge excitations and their quasiholes.
+
+\smallskip
+We do not show:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item a gap on a torus at filling exactly $1/2$ or $1$, above a finite number of ground states. This is open here, and so is any statement on infinitely many particles at positive density;
+\item stability. The hopping has infinite range, with Gaussian decay. Truncated hopping, band dispersion and other perturbations are not covered;
+\item anything on electrons in a lattice, on Coulomb forces, on twisted MoTe$_2$ or pentalayer graphene;
+\item the Hall conductance of the interacting model, or the charge and the braiding of quasiparticles.
+\end{itemize}
+The constants are small, and we have not tried to optimise them.
+The result for two-body repulsion is conditional on inputs that, in the words of their own authors, have not been completely reviewed (Section~\ref{sec:inputs}).
+No human specialist has reviewed the present paper.
+
+\subsection{The model}\label{sec:model}
+For $z=(x,y)$ and $z'=(x',y')$ in $\Z^2$ let $z\wedge z'=xy'-yx'$ and $s(z)=(-1)^{x+y+xy}$. Let $0<\varphi<1$ be the magnetic flux per unit cell, in units of the flux quantum. The Kapit--Mueller hopping matrix is
+\begin{equation}\label{eq:J}
+ J(z,z')=s(z-z')\,e^{-\frac\pi2(1-\varphi)\abs{z-z'}^2}\,e^{-i\pi\varphi\, z\wedge z'} .
+\end{equation}
+We keep the diagonal term $J(z,z)=1$; without it all energies shift by $-tN$.
+The amplitude for a nearest neighbour has the absolute value $t\,e^{-\frac\pi2(1-\varphi)}$. At $\varphi=1/3$ the absolute values at distance $1$, $\sqrt2$, $2$ are $0.35\,t$, $0.12\,t$, $0.015\,t$.
+Let $a_z^*$, $a_z$ be boson operators on the sites and $n_z=a_z^*a_z$. For $k\in\{2,3\}$, $t>0$ and $U>0$ let
+\begin{equation}\label{eq:H}
+ H_U=t\sum_{z,z'}J(z,z')\,a_z^*a_{z'}+U\sum_z\binom{n_z}k
+\end{equation}
+on $N$ bosons, that is, on $\Sym^N\ell^2(\Z^2)$. For $U=\infty$ the space is restricted to at most $k-1$ bosons per site and only the hopping remains; for $k=2$ these are hard-core bosons.
+Let $P$ be the projector of $\ell^2(\Z^2)$ onto the kernel of $J$, the \emph{flat band}. The \emph{band-projected} Hamiltonian $\Hp$ is the compression of $U\sum_z\binom{n_z}k$ to the states with all particles in the band.
+
+\begin{definition}\label{def:gap}
+For a number $g>0$ and an operator $H\ge0$ we say that $H$ \emph{has gap at least} $g$ if $H$ has no spectrum in the open interval $(0,g)$. For bounded $H$ this is the inequality $H^2\ge gH$ \cite{Kn88}. The kernel of $H$ may be large, or zero.
+\end{definition}
+
+\subsection{The inputs in the plane}\label{sec:inputs}
+Let $\LL_\varphi$ be the lowest Landau level of the plane with flux $\varphi$ per unit area, and let $\eta_r$, $r\in\R^2$, be its coherent states (Section~\ref{sec:frames}). Let $\Pi_k$ be the projector of $\Sym^k\LL_\varphi$ onto the closed span of the vectors $\eta_r\ot k$; these are the functions of $k$ particles with relative degree zero. The planar Hamiltonians are
+\begin{equation}\label{eq:H0}
+ H_0=\sum_{S}(\Pi_k)_S\quad\text{on }\Sym^N\LL_\varphi,\qquad S\text{ runs over the $k$-subsets of the particles.}
+\end{equation}
+By scaling, their spectrum does not depend on $\varphi$. We say that $(\mathrm D_k)$ \emph{holds with the constant} $\Delta$ if $H_0$ has gap at least $\Delta$ for every $N$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
+\item $k=3$ (Moore--Read \cite{MR91} at filling one): $(\mathrm D_3)$ holds with $\Delta_3=0.05205$ by Theorem 2.2(d) of the paper \cite{Ca26}, version 2, by the same author. That paper is public. Its proof is computer-assisted, and no human specialist has reviewed it either.
+\item $k=2$ (Laughlin at filling $1/2$): Shen \cite{Sh26} gives a candidate proof of the constant $1/3$ on the sphere, for every $N$ and every flux from $3088$ on. The plane follows: for fixed $N$ and fixed total degree the matrices on large spheres converge to the planar matrix, and the planar Hamiltonian is the direct sum over the degrees. Seidel and Tang \cite{ST26} state the constant $0.5347$ in the plane for every $N$. Both texts are public, and both say that an independent review is not complete. We have not checked them. Everything below for $k=2$ is therefore \emph{conditional} on $(\mathrm D_2)$.
+\end{itemize}
+
+\subsection{Results}\label{sec:results}
+The tool is a statement on abstract pair Hamiltonians. For an operator $x$ on two particles, $x_{ij}$ acts on the particles $i,j$.
+
+\begin{theorem}[Comparison]\label{thm:comp}
+Let $\hh$ be a Hilbert space and let $\Pi$ be an orthogonal projector on $\Sym^2\hh$, for bosons, or on $\Lambda^2\hh$, for fermions. Suppose that $H_0=\sum_{i<j}\Pi_{ij}$ has gap at least $\Delta$ for every particle number. Let $G$ be an operator on $\hh$ with $0<g_-\le G\le g_+$ and
+\[
+ K=\sum_{i<j}\bigl(G^{-1/2}\otimes G^{-1/2}\;\Pi\;G^{-1/2}\otimes G^{-1/2}\bigr)_{ij},\qquad \tau=\frac{g_+}{g_-}-1 .
+\]
+If $\tau<\Delta$, then for every particle number $K$ has gap at least
+\begin{equation}\label{eq:simple}
+ \Gamma=\frac{\Delta-\tau}{g_-\,g_+} .
+\end{equation}
+More precisely, if $a\le\ln G\le b$ and $p_s=\norm{\Pi(G^{-s}\otimes G^{-s})\Pi}$, then $K$ has gap at least
+\begin{equation}\label{eq:sharp}
+ e^{-(a+b)}\Delta-(b-a)\int_0^1e^{-(a+b)(1-s)}\,p_s\,ds ,
+\end{equation}
+if this number is positive. The kernel of $K$ is $(G^{1/2})\ot N\ker H_0$.
+\end{theorem}
+The coefficient one of $\tau$ in \eqref{eq:simple} cannot be lowered in this generality (Proposition~\ref{prop:opt}).
+
+Next, the lattice. For $0<x\le1$ let
+\begin{equation}\label{eq:theta}
+ \theta(x)=\Bigl(\sum_{n\in\Z}e^{-\pi n^2/(2x)}\Bigr)^2
+\end{equation}
+and let $\alpha(x)$ be the lower frame bound of the coherent states with flux $x$ per cell on the lattice $\Z^2$ (Lemma~\ref{lem:frame}). It satisfies $\alpha(x)\ge2-\theta(x)$, which is positive for $x\le0.992$, and $\alpha(x)>0$ for all $x<1$. Put
+\begin{equation}\label{eq:gpm}
+ g_-=2-\theta(\varphi),\qquad g_+=\theta(\varphi),\qquad \tau=\frac{g_+}{g_-}-1,\qquad \beta=t\,\frac{\alpha(1-\varphi)}{1-\varphi}.
+\end{equation}
+The number $\beta$ is a lower bound for the distance from the flat band to the next band (Proposition~\ref{prop:band}).
+
+\begin{theorem}[Moore--Read type]\label{thm:MR}
+Let $k=3$ and $0<\varphi\le2/11$. Put $\Delta_3=0.05205$ and
+\begin{equation}\label{eq:sigma}
+ \sigma=\bigl(36-12(1+\tau)^{-4}\bigr)(\tau+\tau^2)+2\tau+3\tau^2+\tau^3 ,\qquad
+ \gamma=\frac{\varphi^2}3\,\alpha(3\varphi)\,\frac{\Delta_3-\sigma}{(1+\tau)\,g_-^3}.
+\end{equation}
+Then $\sigma<\Delta_3$, and for every $N$ and every $U\in(0,\infty]$:
+\begin{enumerate}[label=\textup{(\alph*)},itemsep=1pt,topsep=2pt]
+\item $\Hp$ and $H_U$ have the same zero-energy states. They are the functions in $\Sym^N\LL_\varphi$ that vanish when three particles meet, sampled on $\Z^2$. For even $N$ the state $\Pf\bigl(\frac1{z_i-z_j}\bigr)\prod_{i<j}(z_i-z_j)$ is one of them.
+\item $\Hp$ has gap at least $U\gamma$ \textup(for $U<\infty$\textup).
+\item $H_U$ has gap at least $E_*$, where
+\[
+ \frac1{E_*}=\frac1{U\gamma}+\frac1\beta\Bigl(1+A_1+\frac{A_2}2+\frac{A_3}3\Bigr),
+\]
+\vspace{-8pt}
+\[
+ A_1=\frac{9}{5\varphi}+\frac{\frac{108}5\varphi+90\varphi^2}\gamma,\quad
+ A_2=(1-\varphi)\Bigl(\frac{18}{25\varphi^2}+\frac{\frac{216}{25}+\frac{72}5\varphi}\gamma\Bigr),\quad
+ A_3=\frac{(1-\varphi)^2}\gamma .
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Laughlin type; conditional on $(\mathrm D_2)$]\label{thm:La}
+Let $k=2$ and $0<\varphi<1/2$. Suppose that $(\mathrm D_2)$ holds with a constant $\Delta>\tau$, and put
+\[
+ \gamma=\frac\varphi2\,\alpha(2\varphi)\,\frac{\Delta-\tau}{g_-\,g_+} .
+\]
+Then for every $N$ and every $U\in(0,\infty]$:
+\begin{enumerate}[label=\textup{(\alph*)},itemsep=1pt,topsep=2pt]
+\item $\Hp$ and $H_U$ have the same zero-energy states: the functions in $\Sym^N\LL_\varphi$ with the factor $\prod_{i<j}(z_i-z_j)^2$, sampled on $\Z^2$.
+\item $\Hp$ has gap at least $U\gamma$ \textup(for $U<\infty$\textup).
+\item $H_U$ has gap at least $E_*$, where
+\[
+ \frac1{E_*}=\frac1{U\gamma}+\frac1\beta\Bigl(1+A_1+\frac{A_2}2\Bigr),\qquad A_1=\frac2\varphi+\frac{2+4\varphi}\gamma,\quad A_2=\frac{1-\varphi}\gamma .
+\]
+\end{enumerate}
+The condition $\Delta>\tau$ holds for $\varphi\le0.466$ if $\Delta=1/3$ \textup(Shen\textup), and for all $\varphi<1/2$ if $\Delta=0.5347$ \textup(Seidel and Tang\textup).
+\end{theorem}
+
+So the range $0.466<\varphi<1/2$ rests on the constant of Seidel and Tang alone. On the other hand, any planar constant above $\tau$ is enough: $\Delta=0.0151$ at $\varphi=1/4$, and $\Delta=0.0753$ at $\varphi=1/3$. At $\varphi=1/2$ there is no gap (Proposition~\ref{prop:half}).
+Table~\ref{tab:main} gives values.
+
+\begin{table}[t]
+\centering\small
+\caption{Lower bounds for the gaps above all zero-energy states, for every $N$, rounded down. The unit in the last two columns is $t$. All rows for two-body repulsion are conditional.}\label{tab:main}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+flux $\varphi$ & rests on & $\Hp$, in units of $U$ & $H_U$, $U=t$ & $H_\infty$\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Three-body repulsion, Moore--Read type (Theorem~\ref{thm:MR})}}\\
+$1/10$ & \cite{Ca26}: $\Delta_3=0.05205$ & $1.69\cdot10^{-4}$ & $4.0\cdot10^{-6}$ & $4.1\cdot10^{-6}$\\
+$1/8$ & & $2.50\cdot10^{-4}$ & $6.9\cdot10^{-6}$ & $7.0\cdot10^{-6}$\\
+$1/7$ & & $2.95\cdot10^{-4}$ & $8.7\cdot10^{-6}$ & $8.9\cdot10^{-6}$\\
+$1/6$ & & $2.67\cdot10^{-4}$ & $8.4\cdot10^{-6}$ & $8.7\cdot10^{-6}$\\
+$2/11$ & & $1.26\cdot10^{-4}$ & $4.1\cdot10^{-6}$ & $4.2\cdot10^{-6}$\\
+\addlinespace
+\multicolumn{5}{@{}l}{\emph{Two-body repulsion, Laughlin type, conditional on Shen \cite{Sh26} (Theorem~\ref{thm:La})}}\\
+$1/8$ & $\Delta=1/3$ & $0.0206$ & $0.0014$ & $0.0015$\\
+$1/4$ & & $0.0326$ & $0.0045$ & $0.0052$\\
+$1/3$ & & $0.0251$ & $0.0046$ & $0.0057$\\
+$2/5$ & & $0.0114$ & $0.0025$ & $0.0032$\\
+$9/20$ & & $0.0018$ & $0.00046$ & $0.00061$\\
+\addlinespace
+\multicolumn{5}{@{}l}{\emph{Two-body repulsion, Laughlin type, conditional on Seidel and Tang \cite{ST26} (Theorem~\ref{thm:La})}}\\
+$1/8$ & $\Delta=0.5347$ & $0.0331$ & $0.0022$ & $0.0023$\\
+$1/4$ & & $0.0532$ & $0.0071$ & $0.0082$\\
+$1/3$ & & $0.0448$ & $0.0080$ & $0.0098$\\
+$2/5$ & & $0.0259$ & $0.0057$ & $0.0073$\\
+$9/20$ & & $0.0098$ & $0.0024$ & $0.0032$\\
+$12/25$ & & $0.0024$ & $0.00065$ & $0.00088$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The same tool applies to \emph{ideal} (or vortexable) bands \cite{WCMLY21,LVP23}, whose wave functions are lowest-Landau-level functions times a fixed factor. For fermions with contact interaction such a bound is due to Liu and Zhu \cite{LZ26}. We improve the loss term and include bosons.
+
+\begin{theorem}[Ideal bands]\label{thm:ideal}
+Let $f:\R^2\to\C^m$ be measurable with $\abs f^2\le w_+<\infty$, let $V:\LL_\varphi\to L^2(\R^2;\C^m)$ be the map $(Vg)(r)=f(r)g(r)$, and let $G=V^*V$ satisfy $0<g_-\le G\le g_+$. Let $\Pi$ be a projector on $\Sym^2\LL_\varphi$ or on $\Lambda^2\LL_\varphi$ for which $\sum_{i<j}\Pi_{ij}$ has gap at least $\Delta$ for every $N$. Let $v\ge0$ be a pair interaction with
+\[
+ \kappa\,\Pi\le (V\otimes V)^*\,v\,(V\otimes V)\le\kappa'\,\Pi,\qquad 0<\kappa\le\kappa'<\infty .
+\]
+If $\tau=g_+/g_--1<\Delta$, then for every $N$ the interaction $\sum_{i<j}v_{ij}$, projected to the band $V\LL_\varphi$, has gap at least $\kappa\,(\Delta-\tau)/(g_-g_+)$.
+If also $\abs f^2\ge w_->0$, then for the contact interactions of Section~\ref{sec:ideal} one can take $\kappa=w_-^2$ and $\kappa'=w_+^2$.
+\end{theorem}
+The factor $f$ may have zeros; then $\kappa$ has to be found by averaging over the pair states, as is done in \cite{LZ26} for an example with nodal lines.
+As an implication the theorem is unconditional. In a concrete model it needs a planar gap $\Delta$ as input, and for bosons with two-body contact interaction this input is again $(\mathrm D_2)$.
+
+\subsection{Related work and what is new}\label{sec:related}
+\emph{Planar gaps.} A uniform gap for the fermionic Laughlin state at filling $1/3$ was proved in the preprint \cite{OA26} of OpenAI in 2026. Gao \cite{Gao26} raised the constant to $1/5$, and Scheer and Khalaf \cite{SK26} found an independent hierarchy of lower bounds. The bosonic inputs \cite{Sh26,ST26,Ca26} came later.
+For truncated pseudopotentials uniform gaps were proved before, by Nachtergaele, Warzel and Young \cite{NWY21} for fermions and by Warzel and Young \cite{WY23} for bosons. There the interaction is cut to the terms that dominate on a thin cylinder, and the model becomes a one-dimensional lattice model of another kind.
+
+\emph{Lattice models.} The flat band is due to Kapit and Mueller \cite{KM10}; further hoppings with the same band are in \cite{AO13,DM20}. The identity behind it is Perelomov's \cite{Pe71}. Proposition~\ref{prop:band} adds the exact kernel and an explicit distance to the next band; we have not searched the literature for these two points separately. Other lattice models with exact zero-energy states are constructed in \cite{BLB16,HLHF26}; numerical evidence for a gap is reported in \cite{HLHF26}.
+
+\emph{Ideal bands.} The idea to read a change of the one-particle inner product as a loss of particles is due to Liu and Zhu \cite{LZ26}. For fermions with contact interaction they prove, for a scalar factor $f$ and with an extension to factors with several components, the lower bound $(\kappa/g_-^2)\bigl(\Delta-8\sqrt3\,\delta-\delta^2\bigr)$ with $\delta=1-g_-/g_+$. In the same variables our bound is $(\kappa/g_-^2)\bigl(\Delta-(1+\Delta)\delta\bigr)$. It is always at least as large, since $1+\Delta\le2$. With $\Delta=1/5$ it is positive for $\delta<1/6$, theirs for $\delta<0.0145$ at most.
+
+This paper adds to \cite{LZ26}: the exact count of the loss (Lemma~\ref{lem:count}), which makes the method work for bosons; its infinitesimal form \eqref{eq:sharp} and the optimality of the first-order term; three-body interactions; the transfer to the lattice; and the treatment of the higher bands.
+We are not aware of an earlier proof of a gap, uniform in the particle number, for a lattice model of this kind; our search was short.
+
+\section{The flat band}\label{sec:bandstate}
+
+\begin{proposition}\label{prop:band}
+Let $0<\varphi<1$. Then $J\ge0$. Its kernel is the space of functions $z\mapsto\ip{\eta_z}f$, $f\in\LL_\varphi$, on $\Z^2$. The rest of its spectrum lies in $[\alpha(1-\varphi)/(1-\varphi),\infty)$. The projector $P$ onto the kernel satisfies $P(z,z)=\varphi$ for all $z$.
+\end{proposition}
+The proof is in Section~\ref{sec:kernel}.
+
+\emph{Chern number.} At $\varphi=1/5,\,1/4,\,1/3,\,2/5,\,3/7,\,4/9$ we computed the Chern number of the flat band in floating point, by the lattice method of \cite{FHS05} (Appendix~\ref{app:run}). Its absolute value is $1$ each time. This fits the density $\varphi$ per site of the filled band and St\v reda's formula \cite{St82}, which relates the Chern number to the derivative of the density with respect to the flux. The computed value is not used below. It concerns the empty band, not the interacting model.
+
+\section{The idea}\label{sec:idea}
+This section explains the proof. Nothing in it is used later.
+
+\emph{Sampling.} A lowest-Landau-level function varies on the scale of the magnetic length. If the lattice is finer than that length, the values on the lattice determine the function, and sums over the lattice are close to integrals. Two things change when we pass from the plane to the lattice. The norm of a particle changes from $\int\abs f^2$ to $\sum_z\abs{f(z)}^2$, and the contact energy changes from $\int\abs{F(r,r)}^2$ to $\sum_z\abs{F(z,z)}^2$. The first change is an operator $G$ on the lowest Landau level with $\norm{G-1}\le\theta(\varphi)-1\approx4e^{-\pi/(2\varphi)}$. This is $0.0075$ at $\varphi=1/4$ and $0.036$ at $\varphi=1/3$. The second change is harmless, because it only multiplies a nonnegative operator from below by a constant. A pair has charge two and sees the flux $2\varphi$ per cell. The constant is positive as long as $2\varphi<1$.
+
+\emph{The difficulty.} The change of norm acts on every particle. A direct comparison of $K$ with $H_0$ costs a factor $(g_+/g_-)^N$. This is useless.
+
+\emph{Loss.} Write the new pair operator as $m\otimes m\,\Pi\,m\otimes m$ with $0<m\le1$ and $m^{-2}\le1+\tau$. Now read $m$ as an amplitude: a particle that goes through $m$ stays in the system with amplitude $m$ and is lost to an environment with amplitude $e=(1-m^2)^{1/2}$ (Figure~\ref{fig:loss}). System and environment together carry an exact copy of $H_0$, and there $H_0^2\ge\Delta H_0$ holds for every particle number. Take the mean value of this inequality in a state with an empty environment. The right side becomes $\Delta H$. The left side becomes $H^2$, from the terms without loss, plus an error: the squared norm of the terms in which one or two particles of a pair were lost.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.95,every node/.style={font=\small}]
+\foreach \X/\la/\lb/\ya/\yb/\cap in {0/m/m/1/1/{$H^2$},5/m/e/1/-1/{$\le\tau\,(H^2+\norm x\,H)$},10/e/e/-1/-1/{$\le\tau^2\,\norm x\,H$}}{
+ \draw[fill=blue!6,draw=blue!40!black] (\X-0.3,0.45) rectangle (\X+3.9,1.75);
+ \draw[fill=gray!12,draw=gray!70] (\X-0.3,-1.75) rectangle (\X+3.9,-0.45);
+ \draw[-{Latex[length=2mm]},thick] (\X+0.6,1.1) .. controls (\X+1.5,1.45*\ya) .. (\X+3.6,1.45*\ya);
+ \draw[-{Latex[length=2mm]},thick] (\X+0.6,1.1) .. controls (\X+1.5,0.8*\yb) .. (\X+3.6,0.8*\yb);
+ \draw[fill=blue!25!white,draw=blue!50!black] (\X+0.6,1.1) circle (0.33);
+ \node at (\X+0.6,1.1) {$x_S$};
+ \node[fill=white,inner sep=1.5pt,rounded corners=1pt] at (\X+2.7,1.45*\ya) {$\la$};
+ \node[fill=white,inner sep=1.5pt,rounded corners=1pt] at (\X+2.7,0.8*\yb) {$\lb$};
+ \node at (\X+1.8,-2.15) {\cap};}
+\node[blue!40!black,anchor=south west] at (-0.35,1.75) {system};
+\node[gray!70!black,anchor=south west] at (-0.35,-0.45) {environment};
+\end{tikzpicture}
+\caption{The two particles of a pair after the pair operator has acted. Left: both stay. Middle: one is lost. Right: both are lost. States with different lost particles are orthogonal, so the three contributions add up without cross terms. The size of each is written below.}\label{fig:loss}
+\end{figure}
+
+\emph{Why the error is small.} Let $x_S$ be the operator of the pair $S$, so $H=\sum_Sx_S$. If particle $i$ was lost, the vector is at most $\sqrt\tau$ times $\sum_{S\ni i}x_S\psi$ in norm. We need the sum over $i$ of the squares. Expanding, a product $x_Sx_T$ is counted once for each particle that $S$ and $T$ have in common: once if they share one particle, twice if $S=T$. So the sum is
+\[
+ \sum_i\Bigl|\sum_{S\ni i}x_S\Bigr|^2=H^2-\sum_{S\cap T=\varnothing}x_Sx_T+\sum_Sx_S^2\ \le\ H^2+\norm x\,H .
+\]
+The disjoint pairs enter with a good sign. This is the main point: the error is controlled by $H^2$ and $H$, with constants that do not contain $N$. The result is $\Delta H\le(1+\tau)H^2+\tau(1+\tau)\norm x H$, which is a gap when $\tau$ is small. The change of norm can be made in many small steps, and the limit gives Theorem~\ref{thm:comp}.
+
+\emph{Higher bands.} In the full model a colliding pair can jump to the higher bands. Let $\psi$ be a state orthogonal to the zero-energy states, $\psi_0$ its part in the flat band, and $D$ the interaction. If $\psi$ had very little energy, it would be close to $\psi_0$ and almost annihilated by $D$. Test this against $\xi=H_P^{-1}\psi_0$, where $H_P$ is the band-projected interaction. The inner product of $D\xi$ and $\psi$ is then small, but its flat-band part is $\norm{\psi_0}^2$. The other parts are at most $\norm{(D\xi)_i}\,\norm{\psi_i}$, where $\psi_i$ is the part of $\psi$ with $i$ particles in the higher bands. The good sign of the disjoint pairs also bounds $\norm{(D\xi)_i}$ by a constant times $\norm{\psi_0}$. No small parameter $U/t$ is needed.
+
+\section{The comparison theorem}\label{sec:comp}
+
+Let $\hh$ be a Hilbert space and $k\ge2$. An operator $x$ on $\hh\ot k$ is called \emph{symmetric} if it commutes with the permutations of the $k$ factors. For a bounded symmetric $x$ and a $k$-subset $S$ of $\{1,\dots,N\}$ let $x_S$ be the operator on $\hh\ot N$ that acts on the factors in $S$, and
+\[
+ \Lf(x)=\Lf_N(x)=\sum_{\abs S=k}x_S .
+\]
+This operator commutes with all permutations, so it acts on $\Sym^N\hh$ and on $\Lambda^N\hh$. A projector on $\Sym^2\hh$ or $\Lambda^2\hh$ is extended by zero to $\hh\otimes\hh$. At fixed $N$ all operators in this section are bounded, so there is no question of domains.
+
+\begin{lemma}[Counting]\label{lem:count}
+Let $x\ge0$ be bounded and symmetric on $\hh\ot k$, let $H=\Lf(x)$, and for $0\le l\le k$ let $C_l$ be the sum of $x_Sx_T$ over the ordered pairs $(S,T)$ with $\abs{S\cap T}=l$. Then
+\[
+ H^2=\sum_{l=0}^kC_l,\qquad C_0\ge0,\qquad C_k\le\norm x\,H,
+\]
+and for $0\le j\le k$
+\[
+ S_j:=\sum_{l=j}^k\binom ljC_l=\sum_{\abs J=j}\Bigl|\sum_{S\supset J}x_S\Bigr|^2\ge0 .
+\]
+\end{lemma}
+\begin{proof}
+The first identity is clear. If $S\cap T=\varnothing$, then $x_S$ and $x_T$ are commuting nonnegative operators, so $x_Sx_T\ge0$. Further, $C_k=\sum_Sx_S^2\le\norm x\sum_Sx_S$. For the last identity expand the squares: a pair $(S,T)$ occurs once for every $j$-subset $J$ of $S\cap T$.
+\end{proof}
+
+\begin{lemma}[Loss]\label{lem:loss}
+Let $x_0\ge0$ be bounded and symmetric on $\hh\ot k$, and let $\Delta\in\R$ be such that $\Lf_M(x_0)^2\ge\Delta\,\Lf_M(x_0)$ on $\Sym^M\hh$ for every $M\le N$. Let $m$ be an operator on $\hh$ with $0<m\le1$ and $m^{-2}\le1+\tau$, and let $x=m\ot k\,x_0\,m\ot k$ and $H=\Lf_N(x)$. With $C_l$ and $S_j$ as in Lemma~\ref{lem:count}, for $x$,
+\[
+ \Delta\,H\le\sum_{j=0}^k\tau^jS_j=\sum_{l=0}^k(1+\tau)^l\,C_l\qquad\text{on }\Sym^N\hh .
+\]
+The same holds with $\Lambda$ in place of $\Sym$.
+\end{lemma}
+\begin{proof}
+Let $e=(1-m^2)^{1/2}$ and $V:\hh\to\hh\oplus\hh$, $Vf=(mf,ef)$. The first summand is the system, the second the environment. $V$ is an isometry, since $m^2+e^2=1$. Let $y=V\ot k\,x_0\,(V^*)\ot k$, an operator on $k$ particles in $\hh\oplus\hh$.
+
+\emph{Step 1: $\Lf_N(y)^2\ge\Delta\Lf_N(y)$ on $\Sym^N(\hh\oplus\hh)$.} Since $\hh\oplus\hh=V\hh\oplus(V\hh)^\perp$,
+\[
+ \Sym^N(\hh\oplus\hh)=\bigoplus_{M=0}^N\Sym^M(V\hh)\otimes\Sym^{N-M}\bigl((V\hh)^\perp\bigr).
+\]
+So the particles in $V\hh$ are again in a symmetric state. The operator $y_S$ vanishes unless all particles of $S$ are in $V\hh$. Hence $\Lf_N(y)$ acts on the $M$-th summand as $\Lf_M(x_0)\otimes1$, up to the unitary identification of $V\hh$ with $\hh$. The assumption for $M\le N$ gives the claim.
+
+\emph{Step 2: a state with empty environment.} Let $\psi\in\Sym^N\hh$ and let $\psi'$ be the same vector with every particle in the system. $V^*$ acts on the system as $m$. So $\ip{\psi'}{\Lf(y)\psi'}=\sum_S\ip\psi{m_S(x_0)_Sm_S\psi}=\ip\psi{H\psi}$, where $m_S$ is the product of $m$ over the particles in $S$.
+Next, $\Lf(y)\psi'=\sum_SV_S(x_0)_Sm_S\psi$, where the particles outside $S$ stay in the system. After $V_S$, each particle of $S$ is in the system, with the factor $m$, or in the environment, with the factor $e$. Sort by the set $J$ of the particles in the environment. Components with different $J$ are orthogonal, and $J\subset S$. Since $e$ and $m$ commute, the component with the set $J$ is
+\[
+ \sum_{S\supset J}e_J\,m_{S\setminus J}\,(x_0)_S\,m_S\,\psi=(em^{-1})_J\sum_{S\supset J}x_S\psi .
+\]
+Now $(em^{-1})^2=m^{-2}-1\le\tau$. So the square of the norm of this component is at most $\tau^{\abs J}\norm{\sum_{S\supset J}x_S\psi}^2$. Summing over $J$ and using Lemma~\ref{lem:count},
+\[
+ \Delta\ip\psi{H\psi}\le\norm{\Lf(y)\psi'}^2\le\sum_j\tau^j\ip\psi{S_j\psi}=\sum_l\sum_{j\le l}\tbinom lj\tau^j\ip\psi{C_l\psi}=\sum_l(1+\tau)^l\ip\psi{C_l\psi}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:comp}]
+\emph{One step.} Let $k=2$ in Lemma~\ref{lem:loss}. Since $C_0+C_1+C_2=H^2$,
+\begin{align}
+ \Delta H&\le C_0+(1+\tau)C_1+(1+\tau)^2C_2=(1+\tau)H^2-\tau C_0+\tau(1+\tau)C_2\notag\\
+ &\le(1+\tau)H^2+\tau(1+\tau)\norm x\,H .\label{eq:onestep}
+\end{align}
+\emph{Many steps.} For $0\le s\le1$ let $x_s=(G^{-s/2})\ot2\,\Pi\,(G^{-s/2})\ot2$ and $K_s=\Lf(x_s)$. So $K_0=H_0$ and $K_1=K$. Moreover $\norm{x_s}=\norm{\Pi(G^{-s})\ot2\Pi}=p_s$. Let $n\in\mathbb N$, $\varepsilon=1/n$ and $m=e^{-\varepsilon(\ln G-a)/2}$. Then $0<m\le1$ and $m^{-2}\le e^{\varepsilon(b-a)}=:1+\tau_\varepsilon$, and $m\ot2\,x_s\,m\ot2=e^{2a\varepsilon}x_{s+\varepsilon}$. Suppose that $K_s^2\ge\Gamma_sK_s$ for all particle numbers, with some real $\Gamma_s$. Then \eqref{eq:onestep} for $H=e^{2a\varepsilon}K_{s+\varepsilon}$ gives $K_{s+\varepsilon}^2\ge\Gamma_{s+\varepsilon}K_{s+\varepsilon}$ with
+\[
+ \Gamma_{s+\varepsilon}=e^{-\varepsilon(a+b)}\,\Gamma_s-\tau_\varepsilon\,p_{s+\varepsilon} .
+\]
+(The sign of $\Delta$ was never used, so a negative $\Gamma_s$ does no harm.) Start with $\Gamma_0=\Delta$. After $n$ steps
+\[
+ \Gamma_1=e^{-(a+b)}\Delta-\tau_\varepsilon\sum_{j=1}^ne^{-(a+b)(1-j\varepsilon)}\,p_{j\varepsilon} .
+\]
+Here $s\mapsto p_s$ is continuous, since $G^{-s}$ is norm continuous, and $\tau_\varepsilon=\varepsilon(b-a)+O(\varepsilon^2)$. For $n\to\infty$ the right side converges to \eqref{eq:sharp}. The inequality $K^2\ge\Gamma_1K$ survives the limit.
+
+\emph{The simple form.} Take $a=\ln g_-$ and $b=\ln g_+$. Then $p_s\le e^{-2as}$, and the integral in \eqref{eq:sharp}, with its factor $b-a$, is at most
+\[
+ (b-a)\,e^{-(a+b)}\int_0^1e^{(b-a)s}\,ds=e^{-(a+b)}\bigl(e^{b-a}-1\bigr)=\frac{\tau}{g_-g_+} .
+\]
+\emph{The kernel.} $K\psi=0$ means $\Pi_{ij}(G^{-1/2})\ot2_{ij}\psi=0$ for all pairs. The other factors $G^{-1/2}$ commute with $\Pi_{ij}$ and are invertible, so this is $\Pi_{ij}(G^{-1/2})\ot N\psi=0$ for all pairs.
+\end{proof}
+
+The next example shows two things. The loss term has the right size, and the more natural guess $\Delta/g_+^2$ is false in general.
+
+\begin{proposition}\label{prop:opt}
+Let $\hh=\C^2$ with orthonormal basis $e_1,e_2$, and let $\Pi$ be the projector onto the span of $e_1\otimes e_1$ and $e_2\otimes e_2$. Then $H_0$ has gap exactly $\Delta=1$. For small $\delta>0$ let $G^{-1}$ have diagonal entries $1$ and off-diagonal entries $-\delta$. Then $g_+=1/(1-\delta)$, $g_-=1/(1+\delta)$, and the gap $g$ of $K$, for the worst particle number, satisfies
+\[
+ 1-2\delta-3\delta^2\ \le\ g\ \le\ 1-2\delta+3\delta^3 .
+\]
+The left side is \eqref{eq:simple}. The right side is smaller than $\Delta/g_+^2=(1-\delta)^2$. If a bound of the form $(\Delta-c\,\tau)/(g_-g_+)$ holds in Theorem~\ref{thm:comp}, then $c\ge1$.
+\end{proposition}
+\begin{proof}
+$H_0=\binom{n_1}2+\binom{n_2}2$ has the smallest nonzero eigenvalue $1$. The eigenvalues of $G^{-1}$ are $1\pm\delta$, so $\tau=2\delta/(1-\delta)$, and \eqref{eq:simple} is $(1-\delta^2)-2\delta(1+\delta)$. This is the left side.
+
+For the right side take $N=3$. Let $v_i=G^{-1/2}e_i$, $s_{ij}=\ip{v_i}{v_j}=(G^{-1})_{ij}$ and $A_i=a(v_i)$. Then $K=\frac12\sum_iA_i^{*2}A_i^2=TT^*$, where $T$ maps $(\chi_1,\chi_2)\in\C^2\oplus\C^2$ to the three-boson state $\frac1{\sqrt2}\sum_iA_i^{*2}a^*(\chi_i)|0\rangle$. The nonzero spectra of $TT^*$ and $T^*T$ agree. Counting contractions, $T^*T$ is the block matrix with the entries
+\[
+ s_{ij}^2+2s_{ij}\,\kb{v_j}{v_i}\qquad(i,j=1,2)
+\]
+on $\C^2$. At $\delta=0$ it is at least $1$. So for small $\delta$ it is positive definite, and its lowest eigenvalue is the lowest nonzero eigenvalue of $K$ at $N=3$. Let $\chi_1$ be a unit vector orthogonal to $v_1$, and let $\chi_2$ be its image under the exchange of $e_1$ and $e_2$. This exchange commutes with $G$ and maps $v_1$ to $v_2$, so $\chi_2$ is orthogonal to $v_2$. In an orthonormal basis with $v_1=(1,0)$ and $v_2=(-\delta,\rho)$, $\rho=\sqrt{1-\delta^2}$, we have $\chi_1=(0,1)$ and $\chi_2=(\rho,\delta)$. The two diagonal blocks contribute $1$ each. Each off-diagonal block contributes $\delta^2\ip{\chi_1}{\chi_2}-2\delta\ip{\chi_1}{v_2}\ip{v_1}{\chi_2}=\delta^3-2\delta(1-\delta^2)$. Divided by the square of the norm, which is $2$, the mean value is $1-2\delta+3\delta^3$. For $\delta<1/3$ this is smaller than $(1-\delta)^2=1-2\delta+\delta^2$. Finally $(1-c\tau)(1-\delta^2)=1-2c\delta+O(\delta^2)$ can be at most $1-2\delta+3\delta^3$ for all small $\delta$ only if $c\ge1$.
+\end{proof}
+This $\Pi$ does not come from a Landau level. For ideal bands the question whether the gap is at least $\kappa\Delta/g_+^2$ stays open.
+
+\section{Coherent states on the lattice}\label{sec:frames}
+
+\subsection{Coherent states}
+Let $x>0$. The lowest Landau level $\LL_x$ with flux $x$ per unit area has a family of unit vectors $\eta_r$, $r\in\R^2$, its coherent states, with
+\begin{equation}\label{eq:overlap}
+ \ip{\eta_r}{\eta_{r'}}=e^{-\frac{\pi x}2\abs{r-r'}^2-i\pi x\,r\wedge r'},\qquad x\int_{\R^2}\kb{\eta_r}{\eta_r}\,d^2r=1 .
+\end{equation}
+The magnetic length $\ell$ is given by $2\pi\ell^2x=1$. A vector $f$ has the wave function $\sqrt x\,\ip{\eta_r}f$. If we write $r$ and $r'$ also for the complex numbers $r_1+ir_2$ and $r_1'+ir_2'$, then the overlap is $e^{-\frac{\pi x}2(\abs r^2+\abs{r'}^2)+\pi x\,r\bar r'}$. So the wave functions are entire functions of $r_1+ir_2$ times $e^{-\frac{\pi x}2\abs r^2}$. The span of the $\eta_r$ is dense.
+
+The overlap of $\eta_r\ot k$ and $\eta_{r'}\ot k$ is the $k$-th power of \eqref{eq:overlap}. This is \eqref{eq:overlap} with flux $kx$. Hence the closed span of the $\eta_r\ot k$, which is the range of $\Pi_k$, is a copy of $\LL_{kx}$ with these coherent states, and
+\begin{equation}\label{eq:Pik}
+ \Pi_k=kx\int_{\R^2}\kb{\eta_r\ot k}{\eta_r\ot k}\,d^2r .
+\end{equation}
+
+\begin{lemma}[Frame bounds]\label{lem:frame}
+Let $0<x\le1$. The sum $G_x=x\sum_{z\in\Z^2}\kb{\eta_z}{\eta_z}$ on $\LL_x$ converges strongly, and $2-\theta(x)\le G_x\le\theta(x)$. Let $\alpha(x)$ be the minimum of $\spec G_x$. Then $\alpha(x)>0$ for $0<x<1$. For $k\ge1$ with $kx\le1$,
+\[
+ \alpha(kx)\,\Pi_k\ \le\ kx\sum_{z\in\Z^2}\kb{\eta_z\ot k}{\eta_z\ot k}\ \le\ \theta(kx)\,\Pi_k .
+\]
+\end{lemma}
+\begin{proof}
+For $n\in\Z^2$ let $T_n=x\int e^{2\pi in\cdot r}\kb{\eta_r}{\eta_r}\,d^2r$. This is the compression of the function $e^{iq\cdot r}$, $q=2\pi n$, to the lowest Landau level. The position is the sum of the guiding centre $R$ and the cyclotron part $\rho$, which commute with each other. $e^{iq\cdot R}$ is unitary on $\LL_x$, and the mean value of $e^{iq\cdot\rho}$ in the lowest level is $e^{-q^2\ell^2/4}$. So
+\[
+ \norm{T_n}=e^{-q^2\ell^2/4}=e^{-\pi\abs n^2/(2x)} ,\qquad T_0=1 .
+\]
+For finite linear combinations $f$ of coherent states the function $r\mapsto\abs{\ip{\eta_r}f}^2$ is a Schwartz function, and Poisson's formula gives
+\[
+ x\sum_z\abs{\ip{\eta_z}f}^2=\sum_n\ip f{T_nf} .
+\]
+The terms with $n\ne0$ add up to at most $(\theta(x)-1)\norm f^2$. This proves the two bounds on a dense set. The upper bound extends to all $f$, first for finite sums over $z$ and then for the full sum. So $f\mapsto(\sqrt x\,\ip{\eta_z}f)_z$ is bounded, and the lower bound extends by continuity.
+That $\alpha(x)>0$ for all $x<1$ is the theorem of Lyubarskii \cite{Ly92} and of Seip and Wallst\'en \cite{Se92,SW92}: the lattice is a set of sampling for the Bargmann--Fock space if its density exceeds the critical one. The last statement is the first one for the flux $kx$, by the remark before \eqref{eq:Pik}.
+\end{proof}
+The theorem cited here is needed only for $\varphi<0.008$, where $2-\theta(1-\varphi)$ may be negative, in Proposition~\ref{prop:band} also for $\varphi>0.992$, and in Theorem~\ref{thm:La} for $0.496<\varphi<1/2$, where $2-\theta(2\varphi)$ may be. Otherwise $\alpha\ge2-\theta$ is enough, and Table~\ref{tab:main} uses only this.
+
+\subsection{Perelomov's identity}
+In this subsection points of $\Z^2$ are complex numbers $z=x+iy$.
+\begin{lemma}[Perelomov \cite{Pe71}]\label{lem:per}
+For every $w\in\C$, $\ \sum_{z\in\Z^2}s(z)\,e^{-\frac\pi2\abs z^2+\pi z\bar w}=0$.
+\end{lemma}
+\begin{proof}
+$s(z)=1$ if both coordinates of $z$ are even, and $s(z)=-1$ otherwise. So with $h(r)=e^{-\frac\pi2\abs r^2+\pi r\bar w}$ the claim is $\sum_{z\in\Z^2}h(z)=2\sum_{z\in2\Z^2}h(z)$. The Fourier transform of $h$ at $q\in\Z^2$ is a product of two Gaussian integrals:
+\begin{align*}
+ \int h(r)\,e^{-2\pi iq\cdot r}\,d^2r&=2\exp\Bigl(\tfrac\pi2\bigl[(\bar w-2iq_1)^2+(i\bar w-2iq_2)^2\bigr]\Bigr)\\
+ &=2\exp\bigl(-2\pi\abs q^2+2\pi\bar w\,(q_2-iq_1)\bigr)=2\,h\bigl(2(q_2-iq_1)\bigr).
+\end{align*}
+When $q$ runs over $\Z^2$, the point $2(q_2-iq_1)$ runs over $2\Z^2$. Poisson's formula gives the claim.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:band}}\label{sec:kernel}
+\emph{$J$ is a Gram matrix.} From the definition, $s(z-z')=s(z)s(z')(-1)^{xy'+x'y}$, and $(-1)^{xy'+x'y}=e^{i\pi z\wedge z'}$ on integer points. So
+\begin{equation}\label{eq:gram}
+ J(z,z')=s(z)\,s(z')\,e^{-\frac\pi2(1-\varphi)\abs{z-z'}^2+i\pi(1-\varphi)\,z\wedge z'} .
+\end{equation}
+Up to the signs $s(z)s(z')$ and complex conjugation, this is the Gram matrix of the coherent states of flux $1-\varphi$ on $\Z^2$. Hence $J\ge0$. The nonzero spectrum of a Gram matrix $BB^*$ is that of $B^*B$, here $\frac1{1-\varphi}G_{1-\varphi}\ge\alpha(1-\varphi)/(1-\varphi)$.
+
+\emph{Sampled functions are in the kernel.} Sampling is bounded, by Lemma~\ref{lem:frame}, so it is enough to take $f=\eta_v$. With $w=(1-\varphi)z+\varphi v$ we have $(1-\varphi)\abs{z'-z}^2+\varphi\abs{z'-v}^2=\abs{z'-w}^2+\varphi(1-\varphi)\abs{z-v}^2$, and the phases combine to $-\pi z'\wedge w$. Therefore
+\[
+ \sum_{z'}J(z,z')\ip{\eta_{z'}}{\eta_v}=c\sum_{z'}s(z')\,e^{-\frac\pi2\abs{z'-w}^2-i\pi z'\wedge w}=c\,e^{-\frac\pi2\abs w^2}\sum_{z'}s(z')\,e^{-\frac\pi2\abs{z'}^2+\pi z'\bar w}=0
+\]
+by Lemma~\ref{lem:per}. Here $c$ depends on $z$ and $v$ only, and in the last sum $z'$ and $w$ are read as complex numbers.
+
+\emph{There is nothing else, and $P(z,z)=\varphi$.} Let $B:\LL_\varphi\to\ell^2(\Z^2)$, $(Bf)(z)=\sqrt\varphi\,\ip{\eta_z}f$. Then $B^*B=G_\varphi=:G\ge\alpha(\varphi)>0$, the range of $B$ is closed, and the projector onto it is $P_1=BG^{-1}B^*$. Since $B^*\delta_z=\sqrt\varphi\,\eta_z$,
+\begin{equation}\label{eq:Pkernel}
+ P_1(z,z')=\varphi\,\ip{\eta_z}{G^{-1}\eta_{z'}} .
+\end{equation}
+Let $T_z$ be the magnetic translations; $T_z\eta_r=\eta_{r+z}$ up to a phase, and $G$ commutes with $T_z$ for $z\in\Z^2$. So $P_1(z,z)=P_1(0,0)$. For each $r$,
+\[
+ 1=\ip{\eta_r}{G^{-1/2}GG^{-1/2}\eta_r}=\varphi\sum_z\abs{\ip{\eta_r}{G^{-1/2}\eta_z}}^2=\varphi\sum_z\abs{\ip{\eta_{r-z}}{G^{-1/2}\eta_0}}^2 .
+\]
+Integrate over a unit cell. The sum over $z$ turns the cell into the plane, and by \eqref{eq:overlap} the result is $1=\norm{G^{-1/2}\eta_0}^2=\ip{\eta_0}{G^{-1}\eta_0}$. So $P_1(z,z)=\varphi$. The same argument for the flux $1-\varphi$ shows that the projector $P_2$ onto the range of $J$, which is closed, has $P_2(z,z)=1-\varphi$. The range of $J$ is orthogonal to its kernel, so $P_1P_2=0$. Hence $1-P_1-P_2$ is a projector with vanishing diagonal, that is, zero. So $P_1=P$ is the projector onto the kernel.\qed
+
+\subsection{From the lattice to the plane}
+\begin{lemma}\label{lem:reduce}
+Let $k\varphi<1$ and let $K$ be the operator $\sum_S\bigl((G^{-1/2})\ot k\,\Pi_k\,(G^{-1/2})\ot k\bigr)_S$ on $\Sym^N\LL_\varphi$, with $G=G_\varphi$. There is a unitary $W$ from $\Sym^N\LL_\varphi$ onto the $N$-boson states of the flat band with
+\[
+ U\frac{\varphi^{k-1}}k\,\alpha(k\varphi)\,K\ \le\ W^*\Hp W\ \le\ U\frac{\varphi^{k-1}}k\,\theta(k\varphi)\,K .
+\]
+In particular $W^*\Hp W$ and $K$ have the same kernel, and if $K$ has gap at least $\Gamma$, then $\Hp$ has gap at least $U\frac{\varphi^{k-1}}k\alpha(k\varphi)\Gamma$. The kernel of $\Hp$ consists of the sampled functions $B\ot NF$, $F\in\Sym^N\LL_\varphi$, for which $F$ vanishes whenever $k$ particles meet.
+\end{lemma}
+\begin{proof}
+With $B$ from the last subsection, $u=BG^{-1/2}$ is unitary from $\LL_\varphi$ onto the band; let $W=u\ot N$. On $N$-particle functions the interaction is $U\sum_Sd_S$, where $d=\sum_z\kb{\delta_z\ot k}{\delta_z\ot k}$ is the projector onto the states with all $k$ particles on one site. Since $u^*\delta_z=\sqrt\varphi\,G^{-1/2}\eta_z$, and $u^*u=1$ on the particles outside $S$,
+\[
+ W^*d_SW=\Bigl((G^{-1/2})\ot k\ \varphi^k\sum_z\kb{\eta_z\ot k}{\eta_z\ot k}\ (G^{-1/2})\ot k\Bigr)_S .
+\]
+Lemma~\ref{lem:frame} bounds the middle factor from both sides by $\frac{\varphi^{k-1}}k\,\alpha(k\varphi)\Pi_k$ and $\frac{\varphi^{k-1}}k\,\theta(k\varphi)\Pi_k$. If $cK\le Y\le c'K$ with $c,c'>0$, then $Y$ and $K$ have the same kernel, and on its orthogonal complement $Y\ge cK\ge c\,\Gamma$. As in the proof of Theorem~\ref{thm:comp}, $K\psi=0$ means that $F=(G^{-1/2})\ot N\psi$ satisfies $(\Pi_k)_SF=0$ for all $S$. By \eqref{eq:Pik} this says that $F$ vanishes when the particles of $S$ meet. Finally $W\psi=B\ot NF$.
+\end{proof}
+For $k=2$ a symmetric function of the lowest Landau level that vanishes at $z_i=z_j$ is divisible by $(z_i-z_j)^2$. So the zero-energy states are those of Theorem~\ref{thm:La}(a).
+
+\section{The band-projected models}\label{sec:proj}
+
+\begin{proof}[Proof of Theorem~\ref{thm:La}\textup{(b)}, and \textup{(a)} for $\Hp$]
+Apply Theorem~\ref{thm:comp} with $\hh=\LL_\varphi$, $\Pi=\Pi_2$ and $G=G_\varphi$, which satisfies $g_-\le G\le g_+$ with the numbers \eqref{eq:gpm} by Lemma~\ref{lem:frame}. The operator $K$ has gap at least $(\Delta-\tau)/(g_-g_+)$, and Lemma~\ref{lem:reduce} gives the rest. The function $\theta$ is increasing, hence so is $\tau$ as a function of $\varphi$. The certified values $\tau(0.466)<1/3$ and $\tau(1/2)<0.4401$ (Section~\ref{sec:cert}) give the two ranges of $\varphi$.
+\end{proof}
+
+For three-body interactions the count in Lemma~\ref{lem:count} contains one more term, $C_2$, which has no sign. It is bounded with coherent states.
+
+\begin{proposition}\label{prop:three}
+Let $\Pi_3$ be as in \eqref{eq:Pik}, with $x=\varphi$, and suppose that $\Lf(\Pi_3)$ has gap at least $\Delta$ for every $N$. Let $0<g_-\le G\le g_+$ on $\LL_\varphi$, $\tau=g_+/g_--1$, and suppose that $(1+\tau)^4\le2$ and $\sigma<\Delta$, with $\sigma$ from \eqref{eq:sigma}. Then $K=\Lf\bigl((G^{-1/2})\ot3\,\Pi_3\,(G^{-1/2})\ot3\bigr)$ has gap at least $(\Delta-\sigma)/((1+\tau)g_-^3)$ for every $N$.
+\end{proposition}
+\begin{proof}
+Let $m=g_-^{1/2}G^{-1/2}$, so $0<m\le1$ and $m^{-2}\le1+\tau$. Let $x=m\ot3\,\Pi_3\,m\ot3$ and $H=\Lf(x)=g_-^3K$. Then $\norm x\le1$. Write $dr$ for the measure $\varphi\,d^2r$, $v_r=m\eta_r$ and $A_r=a(v_r)$. By \eqref{eq:Pik}
+\[
+ H=\frac12\int A_r^{*3}A_r^3\,dr .
+\]
+In $H^2$ the term $C_2$ comes from two contractions between $A_r^3$ and $A_{r'}^{*3}$. There are $3\cdot3\cdot2=18$ of them, so for a state $\psi$
+\[
+ \ip\psi{C_2\psi}=\frac{18}4\iint\ip{v_r}{v_{r'}}^2\,\ip{A_{r'}A_r^3\psi}{A_rA_{r'}^3\psi}\,dr\,dr' .
+\]
+By $2\abs{\ip fg}\le\norm f^2+\norm g^2$ and the symmetry of the integral in $r$ and $r'$,
+\begin{equation}\label{eq:C2}
+ \abs{\ip\psi{C_2\psi}}\le\frac92\iint\abs{\ip{v_r}{v_{r'}}}^2\,\norm{A_{r'}A_r^3\psi}^2\,dr\,dr' .
+\end{equation}
+The operator $\nu=A_{r'}^*A_{r'}/\norm{v_{r'}}^2$ is the number operator of a normalised mode, so its values are integers $n\ge0$, and $\ff\nu3:=\nu(\nu-1)(\nu-2)=\norm{v_{r'}}^{-6}A_{r'}^{*3}A_{r'}^3$.
+Let $b=\frac1{18}(1+\tau)^{-4}$. This lies in $[\frac1{36},\frac1{18}]$. The function $n\mapsto n-b\,\ff n3$ grows from $n$ to $n+1$ by $1-3b\,n(n-1)$. This is $\ge0$ for $n\le3$ and $\le0$ for $n\ge4$. So its maximum is at $n=4$ and
+\[
+ n\le c+b\,\ff n3,\qquad c=4-24b=4-\tfrac43(1+\tau)^{-4}.
+\]
+Since $(1+\tau)^{-1}\le\norm{v_{r'}}^2=\ip{\eta_{r'}}{m^2\eta_{r'}}\le1$,
+\[
+ \norm{A_{r'}A_r^3\psi}^2\le c\,\norm{A_r^3\psi}^2+b\,(1+\tau)^2\,\norm{A_{r'}^3A_r^3\psi}^2 .
+\]
+Insert this into \eqref{eq:C2}. In the first term, $\int\abs{\ip{v_r}{v_{r'}}}^2dr'=\ip{\eta_r}{m^4\eta_r}\le1$. In the second, $\abs{\ip{v_r}{v_{r'}}}\le1$ and $\frac14\iint\norm{A_{r'}^3A_r^3\psi}^2dr\,dr'=\ip\psi{C_0\psi}$. So
+\begin{equation}\label{eq:C2b}
+ C_2\le9c\,H+18\,b\,(1+\tau)^2\,C_0=9c\,H+(1+\tau)^{-2}\,C_0 .
+\end{equation}
+Now use Lemma~\ref{lem:loss}. By Lemma~\ref{lem:count}, $S_1=C_1+2C_2+3C_3=H^2-C_0+C_2+2C_3$, $S_2=C_2+3C_3$ and $S_3=C_3\le H$. Hence
+\begin{align*}
+ \Delta H&\le H^2+\tau S_1+\tau^2S_2+\tau^3S_3\\
+ &=(1+\tau)H^2-\tau C_0+(\tau+\tau^2)C_2+(2\tau+3\tau^2+\tau^3)C_3 .
+\end{align*}
+By \eqref{eq:C2b} the terms with $C_0$ add up to at most $\bigl(-\tau+\tau(1+\tau)^{-1}\bigr)C_0\le0$. What is left is $\Delta H\le(1+\tau)H^2+\sigma H$ with $\sigma=9c(\tau+\tau^2)+2\tau+3\tau^2+\tau^3$. This is \eqref{eq:sigma}. So $H$ has gap at least $(\Delta-\sigma)/(1+\tau)$, and $K=g_-^{-3}H$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:MR}\textup{(b)}, and \textup{(a)} for $\Hp$]
+$\sigma$ increases with $\tau$, and $\tau$ increases with $\varphi$. The certified value is $\sigma<0.0370<\Delta_3$ at $\varphi=2/11$. Since $\sigma\ge24\tau$, there also $\tau<0.002$, so $(1+\tau)^4\le2$. Combine Proposition~\ref{prop:three}, with $\Delta=\Delta_3$, and Lemma~\ref{lem:reduce}. The Moore--Read function vanishes when three particles meet: a term of the Pfaffian pairs at most two of the three, so at least two of their three factors $z_i-z_j$ remain.
+\end{proof}
+
+\section{The full hopping model}\label{sec:full}
+
+\subsection{A general bound}
+Let $D=\sum_z\binom{n_z}k$, and let $H_P$ be its compression to the $N$-boson states with all particles in the band. So $\Hp=UH_P$. For an $N$-boson state $\psi$ let $\psi_i$ be the part with exactly $i$ particles outside the band.
+
+\begin{proposition}\label{prop:full}
+Suppose that $H_P$ has gap at least $\gamma>0$ and that there are numbers $A_1,\dots,A_k$ such that for every $\psi_0$ in the range of $H_P$ the vector $\xi=H_P^{-1}\psi_0$, orthogonal to $\ker H_P$, satisfies
+\begin{equation}\label{eq:Ai}
+ \norm{(D\xi)_i}^2\le A_i\,\norm{\psi_0}^2\qquad(1\le i\le k).
+\end{equation}
+Then $\ker H_U=\ker H_P$ for all $U\in(0,\infty]$, and $H_U$ has gap at least $E_*$, where
+\[
+ \frac1{E_*}=\frac1{U\gamma}+\frac1\beta\Bigl(1+\sum_{i=1}^k\frac{A_i}i\Bigr).
+\]
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{prop:band} the hopping energy of $\psi$ is at least $\beta\sum_ii\norm{\psi_i}^2$, and it vanishes if all particles are in the band. First let $U<\infty$. If $H_U\psi=0$, then all particles are in the band and $D\psi=0$, so $H_P\psi=0$. Conversely, if $\psi$ is in the band and $H_P\psi=0$, then $\ip\psi{D\psi}=0$, so $D\psi=0$ and $H_U\psi=0$.
+
+Let $\psi$ be orthogonal to the kernel. Then $\psi_0$ is orthogonal to $\ker H_P$, since the kernel consists of band states. By the gap, $\psi_0$ is in the range of $H_P$. With $\xi=H_P^{-1}\psi_0$ we have $(D\xi)_0=H_P\xi=\psi_0$ and
+\[
+ \ip\xi{D\xi}=\ip\xi{H_P\xi}=\ip{\psi_0}{H_P^{-1}\psi_0}\le\norm{\psi_0}^2/\gamma .
+\]
+The Cauchy--Schwarz inequality for the form of $D$ gives $\abs{\ip{D\xi}\psi}^2\le\ip\xi{D\xi}\ip\psi{D\psi}$. On the other hand $\ip{D\xi}\psi=\norm{\psi_0}^2+\sum_{i\ge1}\ip{(D\xi)_i}{\psi_i}$, where only $i\le k$ occurs, because $D$ moves $k$ particles. Together with \eqref{eq:Ai}, after division by $\norm{\psi_0}$,
+\[
+ \norm{\psi_0}\le\gamma^{-1/2}\ip\psi{D\psi}^{1/2}+\sum_{i=1}^kA_i^{1/2}\norm{\psi_i} .
+\]
+Let $E=\ip\psi{H_U\psi}$. Then $E\ge U\ip\psi{D\psi}+\beta\sum_ii\norm{\psi_i}^2$. By the Cauchy--Schwarz inequality for sums
+\[
+ \norm{\psi_0}^2\le E\,\Bigl(\frac1{U\gamma}+\sum_{i=1}^k\frac{A_i}{i\beta}\Bigr),\qquad\text{and}\qquad\sum_{i\ge1}\norm{\psi_i}^2\le\frac E\beta .
+\]
+The sum of the two is $\norm\psi^2\le E/E_*$.
+
+For $U=\infty$ let $\psi$ be in the restricted space, so $D\psi=0$. The kernel is the same by the argument above. For $\psi$ orthogonal to it the estimate holds without the term $\ip\psi{D\psi}$, that is, with $1/(U\gamma)$ replaced by $0$.
+\end{proof}
+
+It remains to find the $A_i$. Let $b_z$ and $c_z$ be the parts of $a_z$ in the band and outside. With $Q=1-P$ we have $[b_z,b_{z'}^*]=P(z,z')$ and $[c_z,c_{z'}^*]=Q(z,z')$, and the $b$'s commute with the $c$'s and their adjoints. By Proposition~\ref{prop:band}, $P(z,z)=\varphi$ and $Q(z,z)=1-\varphi$. The operator $\nu_z=b_z^*b_z/\varphi$ is the number operator of a normalised mode, and with $\ff\nu j=\nu(\nu-1)\cdots(\nu-j+1)$ we have $b_z^{*j}b_z^j=\varphi^j\ff{\nu_z}j$. On band states
+\begin{equation}\label{eq:HPnu}
+ H_P=\frac1{k!}\sum_zb_z^{*k}b_z^k=\frac{\varphi^k}{k!}\sum_z\ff{\nu_z}k .
+\end{equation}
+
+\begin{lemma}\label{lem:hadamard}
+As operators on $\ell^2(\Z^2)$, the matrices $(P(z,z')^j)$ and $(Q(z,z')^j)$ are nonnegative, with norms at most $\varphi^{j-1}$ and $(1-\varphi)^{j-1}$.
+\end{lemma}
+\begin{proof}
+$(P(z,z')^j)$ is the compression of $P\ot j$ to the span of the vectors $\delta_z\ot j$. Since $P\ot j\le P\ot{(j-1)}\otimes1$, it is at most the compression of the latter, which is the diagonal matrix with entries $P(z,z)^{j-1}$. The same holds for $Q$.
+\end{proof}
+
+\begin{lemma}\label{lem:int}
+For all integers $n\ge0$:
+\begin{align*}
+&\textup{(i)}\ \ff n3\le\tfrac12\ff n4+\ff n2,&&\textup{(ii)}\ n\le\tfrac{10}3+\tfrac1{36}\ff n3,\\
+&\textup{(iii)}\ \ff n3(n-1)(n-2)\le\tfrac1{10}\ff n6+60\,\ff n3,&&\textup{(iv)}\ \ff n3(n-2)\le\tfrac1{50}\ff n6+\tfrac{24}5\ff n3 .
+\end{align*}
+\end{lemma}
+\begin{proof}
+(i) The difference of the two sides is $\frac12\ff n2(n-3)(n-4)$.
+(ii) It is $\frac1{36}(n-4)(n-5)(n+6)$.
+(iii) It is $\frac1{10}\ff n3(n-13)(n^2-9n-40)$. For $3\le n\le12$ both of the last factors are negative, for $n\ge13$ both are $\ge0$.
+(iv) It is $\frac1{50}\ff n3(n-8)(n^2-4n-35)$. For $3\le n\le7$ both of the last factors are negative, for $n=8$ the product is $0$, and for $n\ge9$ both are positive. For $n\le2$ both sides of (iii) and (iv) vanish.
+\end{proof}
+
+\subsection{Two-body repulsion}
+\begin{lemma}\label{lem:A2}
+Let $k=2$. Then \eqref{eq:Ai} holds with $A_1=\frac2\varphi+\frac{2+4\varphi}\gamma$ and $A_2=\frac{1-\varphi}\gamma$.
+\end{lemma}
+\begin{proof}
+All mean values $\langle\cdot\rangle$ are taken in $\xi$. By assumption $\langle H_P^2\rangle=\norm{\psi_0}^2$ and $\langle H_P\rangle\le\norm{\psi_0}^2/\gamma$. Since $c_z\xi=0$, $D\xi=\frac12\sum_z(b_z^*+c_z^*)^2b_z^2\xi$.
+
+\emph{The disjoint pairs.} We use Lemma~\ref{lem:count} for the pair operator $x=\sum_z\kb{p_z\ot2}{p_z\ot2}$ with $p_z=P\delta_z$, for which $H_P=\Lf(x)$. The part $C_0$ is normally ordered:
+\begin{equation}\label{eq:C0two}
+ C_0=\frac14\sum_{z,z'}b_z^{*2}b_{z'}^{*2}b_{z'}^2b_z^2\ \ge\ \frac14\sum_zb_z^{*4}b_z^4=\frac{\varphi^4}4\sum_z\ff{\nu_z}4 .
+\end{equation}
+The nonzero spectrum of $x$ is that of the matrix $(P(z,z')^2)$, so $\norm x\le\varphi$ by Lemma~\ref{lem:hadamard}, and $C_2\le\varphi H_P$. From $S_1=C_1+2C_2\ge0$ we get $C_0=H_P^2-C_1-C_2\le H_P^2+C_2\le H_P^2+\varphi H_P$.
+
+\emph{One particle outside.} $(D\xi)_1=\sum_zc_z^*b_z^*b_z^2\xi$. Since $\norm Q\le1$, and since $b_zb_z^*=b_z^*b_z+\varphi$,
+\begin{align*}
+ \norm{(D\xi)_1}^2&\le\sum_z\norm{b_z^*b_z^2\xi}^2=\sum_z\bigl\langle b_z^{*3}b_z^3+\varphi\,b_z^{*2}b_z^2\bigr\rangle=\varphi^3\sum_z\langle\ff{\nu_z}3\rangle+2\varphi\langle H_P\rangle .
+\end{align*}
+By Lemma~\ref{lem:int}(i), \eqref{eq:HPnu} and \eqref{eq:C0two}, the first term is at most $\frac2\varphi\langle C_0\rangle+2\varphi\langle H_P\rangle$. In total
+\[
+ \norm{(D\xi)_1}^2\le\frac2\varphi\langle H_P^2\rangle+(2+4\varphi)\langle H_P\rangle .
+\]
+\emph{Two particles outside.} $(D\xi)_2=\frac12\sum_zc_z^{*2}b_z^2\xi$, and the inner product of $c_z^{*2}|0\rangle$ and $c_{z'}^{*2}|0\rangle$ is $2Q(z,z')^2$. By Lemma~\ref{lem:hadamard}
+\[
+ \norm{(D\xi)_2}^2=\frac12\sum_{z,z'}Q(z,z')^2\ip{b_z^2\xi}{b_{z'}^2\xi}\le\frac{1-\varphi}2\sum_z\norm{b_z^2\xi}^2=(1-\varphi)\langle H_P\rangle .\qedhere
+\]
+\end{proof}
+
+\subsection{Three-body repulsion}
+\begin{lemma}\label{lem:A3}
+Let $k=3$. Then \eqref{eq:Ai} holds with $A_1,A_2,A_3$ from Theorem~\ref{thm:MR}.
+\end{lemma}
+\begin{proof}
+Now $H_P=\Lf(x)$ with $x=\sum_z\kb{p_z\ot3}{p_z\ot3}$, $p_z=P\delta_z$. As before
+\[
+ C_0=\frac1{36}\sum_{z,z'}b_z^{*3}b_{z'}^{*3}b_{z'}^3b_z^3\ge\frac{\varphi^6}{36}\sum_z\ff{\nu_z}6,\qquad C_3\le\norm x\,H_P\le\varphi^2H_P .
+\]
+\emph{Two shared particles.} There are $18$ contractions, so, as in \eqref{eq:C2},
+\[
+ \abs{\langle C_2\rangle}\le\frac{18}{36}\sum_{z,z'}\abs{P(z,z')}^2\,\norm{b_{z'}b_z^3\xi}^2 .
+\]
+By Lemma~\ref{lem:int}(ii), applied to $\nu_{z'}$ in the state $b_z^3\xi$,
+\[
+ \norm{b_{z'}b_z^3\xi}^2=\varphi\,\ip{b_z^3\xi}{\nu_{z'}\,b_z^3\xi}\le\tfrac{10}3\,\varphi\,\norm{b_z^3\xi}^2+\tfrac1{36}\,\varphi^{-2}\,\norm{b_{z'}^3b_z^3\xi}^2 .
+\]
+We use $\sum_{z'}\abs{P(z,z')}^2=P(z,z)=\varphi$ in the first term and $\abs{P(z,z')}\le\varphi$ in the second:
+\[
+ \abs{\langle C_2\rangle}\le\tfrac53\varphi^2\sum_z\norm{b_z^3\xi}^2+\tfrac1{72}\sum_{z,z'}\norm{b_{z'}^3b_z^3\xi}^2=10\varphi^2\langle H_P\rangle+\tfrac12\langle C_0\rangle .
+\]
+From $S_1=C_1+2C_2+3C_3\ge0$ we get $C_0=H_P^2-C_1-C_2-C_3\le H_P^2+C_2+2C_3$. Hence $\langle C_0\rangle\le\langle H_P^2\rangle+12\varphi^2\langle H_P\rangle+\frac12\langle C_0\rangle$, that is,
+\begin{equation}\label{eq:C0three}
+ \langle C_0\rangle\le2\langle H_P^2\rangle+24\varphi^2\langle H_P\rangle .
+\end{equation}
+\emph{One particle outside.} $D\xi=\frac16\sum_z(b_z^*+c_z^*)^3b_z^3\xi$, so $(D\xi)_1=\frac12\sum_zc_z^*b_z^{*2}b_z^3\xi$. Since $b_z^2b_z^{*2}=\varphi^2(\nu_z+1)(\nu_z+2)$ and $b_z^3$ lowers $\nu_z$ by three,
+\[
+ \norm{(D\xi)_1}^2\le\frac14\sum_z\norm{b_z^{*2}b_z^3\xi}^2=\frac{\varphi^5}4\sum_z\bigl\langle\ff{\nu_z}3(\nu_z-1)(\nu_z-2)\bigr\rangle .
+\]
+By Lemma~\ref{lem:int}(iii) and \eqref{eq:HPnu} this is at most
+\[
+ \frac{\varphi^5}{40}\sum_z\langle\ff{\nu_z}6\rangle+90\varphi^2\langle H_P\rangle\ \le\ \frac{9}{10\varphi}\langle C_0\rangle+90\varphi^2\langle H_P\rangle .
+\]
+With \eqref{eq:C0three} we obtain $A_1$.
+
+\emph{Two particles outside.} $(D\xi)_2=\frac12\sum_zc_z^{*2}b_z^*b_z^3\xi$. As in Lemma~\ref{lem:A2}, and with Lemma~\ref{lem:int}(iv),
+\begin{align*}
+ \norm{(D\xi)_2}^2&\le\frac{1-\varphi}2\sum_z\norm{b_z^*b_z^3\xi}^2=\frac{1-\varphi}2\,\varphi^4\sum_z\bigl\langle\ff{\nu_z}3(\nu_z-2)\bigr\rangle\\
+ &\le(1-\varphi)\Bigl(\frac{\varphi^4}{100}\sum_z\langle\ff{\nu_z}6\rangle+\frac{12}5\varphi^4\sum_z\langle\ff{\nu_z}3\rangle\Bigr)
+ \le(1-\varphi)\Bigl(\frac9{25\varphi^2}\langle C_0\rangle+\frac{72}5\varphi\langle H_P\rangle\Bigr).
+\end{align*}
+With \eqref{eq:C0three} we obtain $A_2$.
+
+\emph{Three particles outside.} $(D\xi)_3=\frac16\sum_zc_z^{*3}b_z^3\xi$, and the inner product of $c_z^{*3}|0\rangle$ and $c_{z'}^{*3}|0\rangle$ is $6Q(z,z')^3$. By Lemma~\ref{lem:hadamard}, $\norm{(D\xi)_3}^2\le\frac16(1-\varphi)^2\sum_z\norm{b_z^3\xi}^2=(1-\varphi)^2\langle H_P\rangle$. This is $A_3$.
+\end{proof}
+
+\begin{proof}[End of the proof of Theorems~\ref{thm:MR} and~\ref{thm:La}]
+By Section~\ref{sec:proj}, $H_P$ has gap at least $\gamma$. Insert Lemma~\ref{lem:A2} or Lemma~\ref{lem:A3} into Proposition~\ref{prop:full}. This gives (c), and (a) for $H_U$. The $A_i$ decrease and $E_*$ increases when $\gamma$ or $\beta$ increases, so lower bounds for $\alpha$ may be used in all formulas.
+\end{proof}
+
+\section{Why the flux is below one half}\label{sec:half}
+\begin{proposition}\label{prop:half}
+Let $k=2$, $\varphi=1/2$ and $N=2$. For every $U\in(0,\infty)$ the spectra of $\Hp$ and of $H_U$ contain points of $(0,\varepsilon)$ for every $\varepsilon>0$.
+\end{proposition}
+\begin{proof}
+Let $R$ map a two-boson state $\psi$ of the band to the function $z\mapsto\psi(z,z)$. Then $H_P=R^*R$, and $E=RR^*$ is the matrix $(P(z,z')^2)$. Outside $0$ the two operators have the same spectrum. By \eqref{eq:Pkernel}, $E(z,z')=\varphi^2\ip{\eta_z\ot2}{(G^{-1})\ot2\eta_{z'}\ot2}$. Hence $\varphi^2g_+^{-2}M\le E\le\varphi^2g_-^{-2}M$ with $M(z,z')=\ip{\eta_z}{\eta_{z'}}^2$; here $g_->0$, since $\tau(1/2)$ is finite. By \eqref{eq:overlap}, for $\varphi=1/2$,
+\[
+ M(z,z')=e^{-\frac\pi2\abs{z-z'}^2-i\pi z\wedge z'}=s(z)\,s(z')\,s(z-z')\,e^{-\frac\pi2\abs{z-z'}^2} .
+\]
+Up to the signs $s(z)s(z')$ this is the convolution with $h(u)=s(u)e^{-\frac\pi2\abs u^2}$. In Fourier space it is the multiplication by the real-analytic function $\hat h(q)=\sum_uh(u)e^{iq\cdot u}\ge0$. By Lemma~\ref{lem:per} with $w=0$, $\hat h(0)=0$. Since $\hat h$ is not identically zero, its zeros have measure zero. So $M$ has a trivial kernel, but $0\in\spec M$. The bounds above carry both properties over to $E$. Hence $E$, and so $H_P$, has spectrum in $(0,\varepsilon)$ for every $\varepsilon>0$.
+
+For $H_U$: there are normalised band states $\psi$ orthogonal to $\ker H_P=\ker H_U$ with $\ip\psi{H_U\psi}=U\ip\psi{H_P\psi}$ as small as we like. So on the orthogonal complement of its kernel $H_U$ has spectrum arbitrarily close to $0$, and $0$ is not an eigenvalue there.
+\end{proof}
+For $\varphi>1/2$ the pair coherent states on the lattice, with flux $2\varphi>1$ per cell, do not even span the pair space $\ran\Pi_2$ \cite{Pe71,BBGK71}. Then on-site repulsion has further zero-energy states, which are not of Laughlin type. So Theorem~\ref{thm:La} covers the natural range of the model.
+
+\section{Ideal bands}\label{sec:ideal}
+\begin{proof}[Proof of Theorem~\ref{thm:ideal}]
+$u=VG^{-1/2}$ is unitary from $\LL_\varphi$ onto the band. As in Lemma~\ref{lem:reduce}, $u\ot N$ carries the projected interaction into $\sum_{i<j}\bigl((G^{-1/2})\ot2\,Q_v\,(G^{-1/2})\ot2\bigr)_{ij}$ with $Q_v=(V\otimes V)^*v(V\otimes V)$. This lies between $\kappa K$ and $\kappa'K$, with $K$ from Theorem~\ref{thm:comp}.
+\end{proof}
+
+\emph{Contact interactions.} Let $f$ be continuous, and continuously differentiable in the case of fermions. The contact interactions are quadratic forms. For bosons let $v=\frac2\varphi\,\delta(r_1-r_2)$. A band state is $\Psi(r_1,r_2)=f(r_1)\otimes f(r_2)\,g(r_1,r_2)$, and $g(r,r)=\varphi\ip{\eta_r\ot2}g$. So $Q_v=2\varphi\int\abs{f(r)}^4\kb{\eta_r\ot2}{\eta_r\ot2}\,d^2r$, and \eqref{eq:Pik} gives $w_-^2\Pi_2\le Q_v\le w_+^2\Pi_2$.
+For fermions $g(r,r)=0$, and the simplest contact interaction measures the relative derivative of $\Psi$ at coinciding points, which is $f(r)\otimes f(r)$ times the relative derivative of $g$. So again only $\abs f^4$ enters. If $\chi_r$ is the state of relative degree one with its centre in the coherent state at $r$, and $\Pi_1^-=2\varphi\int\kb{\chi_r}{\chi_r}d^2r$ is the projector onto relative degree one, then $Q_v=2\varphi\int\abs f^4\kb{\chi_r}{\chi_r}d^2r$, up to the normalisation of $v$, and $w_-^2\Pi_1^-\le Q_v\le w_+^2\Pi_1^-$. The operator $\sum_{i<j}(\Pi_1^-)_{ij}$ is the Hamiltonian of the Laughlin state at filling $1/3$ \cite{Ha83}.
+
+\emph{Example.} The following modulation is the case $n=1$ of \cite[Eq.~(20)]{LZ26}. Let $\abs f^2=1+\frac\epsilon2(\cos qx+\cos qy)$ with one flux quantum per period cell, so $q^2\ell^2=2\pi$. As in Lemma~\ref{lem:frame}, $\norm{G-1}\le\epsilon e^{-q^2\ell^2/4}=\epsilon e^{-\pi/2}=:\delta_0$, and $\tau\le2\delta_0/(1-\delta_0)$. For electrons with the planar constant $\Delta=1/5$ of Gao \cite{Gao26}, which is also used in \cite{LZ26}, the condition $\tau<\Delta$ is $\delta_0<1/11$. It holds for $\epsilon\le0.437$. The gap is then at least $(1-\epsilon)^2(\frac15-\tau)/(1-\delta_0^2)$ with $\tau=2\delta_0/(1-\delta_0)$, conditional on that planar constant.
+
+\emph{Graphene.} The chiral model of twisted bilayer graphene has an exactly flat ideal band at its first magic angle \cite{TKV19,LTKV20}. A floating-point computation, which is not certified, gives $0.762\le G\le1.118$, so $\tau\approx0.47$. The largest constant stated so far for the fermionic planar model, $0.2416$ in \cite{ST26}, is below that. So electrons with contact interaction in this band are \emph{not} covered by our bound.
+
+\section{Certificates of the constants}\label{sec:cert}
+The proofs use the computer only to evaluate explicit formulas.
+The file \path{table.txt} lists every such number: the entries of Table~\ref{tab:main}, the values
+\begin{gather*}
+ \tau(\tfrac12)<0.4401,\quad \tau(0.466)<\tfrac13,\quad \tau(\tfrac14)<0.0151,\quad \tau(\tfrac13)<0.0753,\\
+ \sigma(\tfrac2{11})<0.0370,\quad 2-\theta(0.992)>0,
+\end{gather*}
+the example of Section~\ref{sec:ideal}, and the four inequalities of Lemma~\ref{lem:int}.
+Two programs check all lines with rigorous error bounds.
+Program A uses the interval arithmetic of the library \texttt{mpmath} and the series \eqref{eq:theta}.
+Program B uses only integers: a fixed-point interval arithmetic of its own with $240$ binary digits, its own $\pi$ and exponential function, and the dual series
+\[
+ \theta(x)=2x\,\Bigl(\sum_{n\in\Z}e^{-2\pi xn^2}\Bigr)^2 ,
+\]
+which follows from Poisson's formula. The two programs share no code. Both replace $\alpha$ by $2-\theta$.
+As a control, every lower bound in the table is raised by one unit in its last digit, ranges are enlarged, and integer inequalities are sharpened. Both programs must refuse each of these altered lines, and they do. In particular the entries of Table~\ref{tab:main} are correctly rounded down.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=6.9cm,height=5.7cm,xlabel={flux $\varphi$},title={\small $\tau$ and the two inputs},title style={yshift=-4pt},xmin=0.1,xmax=0.5,ymin=0,ymax=0.6,
+ xtick={0.1,0.2,0.3,0.4,0.5},ytick={0,0.2,0.4,0.6},tick label style={font=\footnotesize},label style={font=\small},clip=true]
+\addplot[thick,black,smooth] coordinates {(0.100,0.0000)(0.150,0.0002)(0.200,0.0031)(0.220,0.0064)(0.240,0.0116)(0.260,0.0193)(0.280,0.0298)(0.300,0.0437)(0.320,0.0613)(0.340,0.0829)(0.360,0.1088)(0.380,0.1393)(0.400,0.1748)(0.420,0.2155)(0.440,0.2619)(0.460,0.3145)(0.480,0.3736)(0.500,0.4400)};
+\addplot[thick,dashed,blue!60!black] coordinates {(0.1,0.3333)(0.5,0.3333)};
+\addplot[thick,dotted,red!70!black] coordinates {(0.1,0.5347)(0.5,0.5347)};
+\node[font=\footnotesize,blue!60!black,anchor=south west] at (axis cs:0.11,0.335) {Shen, $1/3$};
+\node[font=\footnotesize,red!70!black,anchor=north west] at (axis cs:0.11,0.53) {Seidel--Tang, $0.5347$};
+\node[font=\footnotesize] at (axis cs:0.355,0.165) {$\tau(\varphi)$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=6.9cm,height=5.7cm,xlabel={flux $\varphi$},title={\small gap of $\Hp$ in units of $U$, $k=2$},title style={yshift=-4pt},xmin=0,xmax=0.5,ymin=0,ymax=0.12,
+ xtick={0,0.1,0.2,0.3,0.4,0.5},ytick={0,0.04,0.08,0.12},yticklabels={$0$,$0.04$,$0.08$,$0.12$},scaled y ticks=false,tick label style={font=\footnotesize},label style={font=\small}]
+\addplot[thick,dashed,blue!60!black,smooth] coordinates {(0,0)(0.040,0.0067)(0.080,0.0133)(0.120,0.0199)(0.160,0.0258)(0.200,0.0304)(0.240,0.0325)(0.260,0.0325)(0.280,0.0316)(0.320,0.0273)(0.360,0.0201)(0.400,0.0114)(0.440,0.0034)(0.460,0.0006)(0.466,0)};
+\addplot[thick,dotted,red!70!black,smooth] coordinates {(0,0)(0.040,0.0107)(0.080,0.0214)(0.120,0.0319)(0.160,0.0415)(0.200,0.0489)(0.240,0.0529)(0.260,0.0533)(0.280,0.0525)(0.320,0.0475)(0.360,0.0382)(0.400,0.0259)(0.440,0.0129)(0.480,0.0024)(0.496,0)};
+\addplot[only marks,mark=*,mark size=1.4pt,black] coordinates {(0.25,0.0858)(0.25,0.0848)(0.25,0.0767)(0.25,0.0736)(0.3333,0.0984)(0.3333,0.0925)(0.3333,0.0888)(0.3333,0.0943)(0.3333,0.0923)(0.4,0.0953)(0.4,0.1087)};
+\node[font=\footnotesize,anchor=east] at (axis cs:0.235,0.09) {small tori};
+\end{axis}
+\end{tikzpicture}
+\caption{Left: the loss $\tau$ as a function of the flux; the comparison works where it is below the planar constant. Right: the conditional lower bounds $\gamma$ of Theorem~\ref{thm:La} for the two inputs, with $\alpha$ replaced by $2-\theta$ (dashed: Shen; dotted: Seidel and Tang), and, as dots, numerical gaps on the small tori of Table~\ref{tab:num}. The dots are floating-point numbers for a different geometry and prove nothing.}\label{fig:bounds}
+\end{figure}
+
+\section{Numerical illustration}\label{sec:num}
+This section is not part of the proof. All numbers are floating-point results on small tori. Our theorems do not cover tori, so these numbers illustrate the size of the constants and test the algebra. They do not test the planar inputs.
+
+Table~\ref{tab:num} shows the gap of $\Hp$ for two-body repulsion at filling $1/2$. Each time there are two zero-energy states, as expected for a fluid of Laughlin type on a torus. On these tori the computed gaps are about $1.4$ to $4.2$ times the bound with $\Delta=0.5347$ (Figure~\ref{fig:bounds}). The gap depends on the shape of the torus, and on thin tori it can lie below the bounds for the infinite lattice: at $\varphi=1/4$ and $N=2$ it is $0.0214$ on the $8\times2$ torus. This is no contradiction, since our theorems do not cover tori. In the first line of Table~\ref{tab:num} the gaps decrease slowly with $N$, and the sizes are too small to say more.
+
+\begin{table}[t]
+\centering\small
+\caption{Floating-point gaps of $\Hp$ in units of $U$, $k=2$, on tori at filling $1/2$. The tori are, from left to right, $4\times4$, $6\times4$, $8\times4$, $5\times8$ for $\varphi=1/4$; $4\times3$, $6\times3$, $6\times4$, $6\times5$, $6\times6$ for $\varphi=1/3$; $5\times4$, $5\times5$ for $\varphi=2/5$. The last column repeats the bounds of Table~\ref{tab:main} for the infinite lattice.}\label{tab:num}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$\varphi$ & $N=2$ & $N=3$ & $N=4$ & $N=5$ & $N=6$ & bound with $1/3$, with $0.5347$\\
+\midrule
+$1/4$ & $0.0858$ & $0.0848$ & $0.0767$ & $0.0736$ & & $0.0326$, $0.0532$\\
+$1/3$ & $0.0984$ & $0.0925$ & $0.0888$ & $0.0943$ & $0.0923$ & $0.0251$, $0.0448$\\
+$2/5$ & & & $0.0953$ & $0.1087$ & & $0.0114$, $0.0259$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the full model we took $\varphi=1/3$ and $N=4$ on the $6\times4$ torus. There are again two zero-energy states. The gap is $0.0591\,t$ at $U=t$ and $0.1675\,t$ for hard-core bosons. The bounds with $\Delta=0.5347$ are $0.0080\,t$ and $0.0098\,t$.
+
+The programs also test Theorem~\ref{thm:comp} on $21$ random finite-dimensional examples with bosons and fermions, Lemmas~\ref{lem:count} and~\ref{lem:loss} on $15$ examples with $k=2,3$, Proposition~\ref{prop:band} on eleven tori, and the inequalities \eqref{eq:Ai}, with $\gamma$ taken from the same torus, on eight tori. No violation was found.
+
+\appendix
+\section{How to repeat the verification}\label{app:run}
+The programs are in the folder \path{programs}, see \PaperDataLink. The script \path{verify_all.sh} runs all parts and compares the output with the reference logs. The parts can be run one by one:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item \path{constants_a.py}, \path{constants_b.py}: the two programs of Section~\ref{sec:cert} (a few seconds);
+\item \path{controls.py}: the altered tables that both programs must refuse;
+\item \path{illustrate_fock.py}, \path{illustrate_tensor.py}: the floating-point tests of Section~\ref{sec:num}, the Chern numbers of Section~\ref{sec:bandstate} and the graphene numbers of Section~\ref{sec:ideal}. The two files were written separately, one with operators on Fock space, one with tensor products (two or three minutes).
+\end{itemize}
+The proof itself can be read without the programs.
+
+\section*{Use of AI tools}
+\PaperAIStatement
+
+\smallskip\noindent
+No human specialist has reviewed this paper. The programs check numbers and small examples only. That the lemmas imply the theorems is proved in the text, and this part has to be read.
+
+\begin{thebibliography}{99}\footnotesize
+\bibitem{AO13} H. Ataki\c si and M.~\"O. Oktel, Landau levels in lattices with long-range hopping, \emph{Phys. Rev. A} \textbf{88}, 033612 (2013).
+\bibitem{BBGK71} V. Bargmann, P. Butera, L. Girardello and J.~R. Klauder, On the completeness of the coherent states, \emph{Rep. Math. Phys.} \textbf{2}, 221--228 (1971).
+\bibitem{BLB16} J. Behrmann, Z. Liu and E.~J. Bergholtz, Model fractional Chern insulators, \emph{Phys. Rev. Lett.} \textbf{116}, 216802 (2016).
+\bibitem{Cai23} J. Cai et al., Signatures of fractional quantum anomalous Hall states in twisted MoTe$_2$, \emph{Nature} \textbf{622}, 63--68 (2023).
+\bibitem{Ca26} A. Canli, A uniform spectral gap for the bosonic Moore--Read parent Hamiltonian, version 2, 23 December 2026, \url{https://github.com/arhancanli/moore-read-gap}.
+\bibitem{DM20} J. Dong and E.~J. Mueller, Exact topological flat bands from continuum Landau levels, \emph{Phys. Rev. A} \textbf{101}, 013629 (2020).
+\bibitem{FHS05} T. Fukui, Y. Hatsugai and H. Suzuki, Chern numbers in discretized Brillouin zone: efficient method of computing (spin) Hall conductances, \emph{J. Phys. Soc. Jpn.} \textbf{74}, 1674--1677 (2005).
+\bibitem{Gao26} Q. Gao, Improving the lower bound on the Laughlin gap: an SDP search, arXiv:2610.12700v1 (2026).
+\bibitem{Ha83} F.~D.~M. Haldane, Fractional quantization of the Hall effect: a hierarchy of incompressible quantum fluid states, \emph{Phys. Rev. Lett.} \textbf{51}, 605--608 (1983).
+\bibitem{HLHF26} J. Herzog-Arbeitman, R.-H. Liu, J. Hu and C. Fang, Exact fractional Chern insulators from Hubbard interactions, arXiv:2611.25010v2 (2026).
+\bibitem{KM10} E. Kapit and E. Mueller, Exact parent Hamiltonian for the quantum Hall states in a lattice, \emph{Phys. Rev. Lett.} \textbf{105}, 215303 (2010).
+\bibitem{Kn88} S. Knabe, Energy gaps and elementary excitations for certain VBS-quantum antiferromagnets, \emph{J. Stat. Phys.} \textbf{52}, 627--638 (1988).
+\bibitem{La83} R.~B. Laughlin, Anomalous quantum Hall effect: an incompressible quantum fluid with fractionally charged excitations, \emph{Phys. Rev. Lett.} \textbf{50}, 1395--1398 (1983).
+\bibitem{LTKV20} P.~J. Ledwith, G. Tarnopolsky, E. Khalaf and A. Vishwanath, Fractional Chern insulator states in twisted bilayer graphene: an analytical approach, \emph{Phys. Rev. Res.} \textbf{2}, 023237 (2020).
+\bibitem{LVP23} P.~J. Ledwith, A. Vishwanath and D.~E. Parker, Vortexability: a unifying criterion for ideal fractional Chern insulators, \emph{Phys. Rev. B} \textbf{108}, 205144 (2023).
+\bibitem{LZ26} Y. Liu and Z. Zhu, Evaluate Laughlin spectral gap lower bound in vortexable bands, arXiv:2611.17871v1 (2026).
+\bibitem{Lu24} Z. Lu et al., Fractional quantum anomalous Hall effect in multilayer graphene, \emph{Nature} \textbf{626}, 759--764 (2024).
+\bibitem{Ly92} Yu.~I. Lyubarskii, Frames in the Bargmann space of entire functions, in: \emph{Entire and Subharmonic Functions}, Adv. Soviet Math. \textbf{11}, 167--180 (1992).
+\bibitem{MR91} G. Moore and N. Read, Nonabelions in the fractional quantum Hall effect, \emph{Nucl. Phys. B} \textbf{360}, 362--396 (1991).
+\bibitem{NWY21} B. Nachtergaele, S. Warzel and A. Young, Spectral gaps and incompressibility in a $\nu=1/3$ fractional quantum Hall system, \emph{Commun. Math. Phys.} \textbf{383}, 1093--1149 (2021).
+\bibitem{OA26} OpenAI, A Fock-space inequality and the Laughlin spectral gap, preprint, dated 24 September 2026, released 6 October 2026, \url{https://github.com/openai/math}, folder \path{preprints/A-Fock-space-inequality-and-the-Laughlin-spectral-gap-September-24-2026}.
+\bibitem{Park23} H. Park et al., Observation of fractionally quantized anomalous Hall effect, \emph{Nature} \textbf{622}, 74--79 (2023).
+\bibitem{Pe71} A.~M. Perelomov, On the completeness of a system of coherent states, \emph{Theor. Math. Phys.} \textbf{6}, 156--164 (1971).
+\bibitem{RB11} N. Regnault and B.~A. Bernevig, Fractional Chern insulator, \emph{Phys. Rev. X} \textbf{1}, 021014 (2011).
+\bibitem{ST26} A. Seidel and X. Tang, Spectator methods for Laughlin spectral gaps: research materials, version 0.7-draft, 17 December 2026, \url{https://doi.org/10.5281/zenodo.25360643}, also at \url{https://github.com/aseidelusa/laughlin-spectator-formalism}. The constant $0.5347$ is in the folder \path{bosonic_v0/physical_half_gap}, the constant $0.2416$ in \path{fermionic_v1/computational}.
+\bibitem{SK26} M.~G. Scheer and E. Khalaf, A hierarchy of exact lower bounds on the Laughlin spectral gap, arXiv:2610.18854v2 (2026).
+\bibitem{Se92} K. Seip, Density theorems for sampling and interpolation in the Bargmann--Fock space I, \emph{J. Reine Angew. Math.} \textbf{429}, 91--106 (1992).
+\bibitem{SW92} K. Seip and R. Wallst\'en, Density theorems for sampling and interpolation in the Bargmann--Fock space II, \emph{J. Reine Angew. Math.} \textbf{429}, 107--114 (1992).
+\bibitem{Sh26} X. Shen (curator), The bosonic Laughlin spectral gap: a candidate proof, version 0.1, 7 October 2026, \url{https://github.com/Shencongli/bosonic-laughlin-spectral-gap}.
+\bibitem{St82} P. St\v reda, Theory of quantised Hall conductivity in two dimensions, \emph{J. Phys. C} \textbf{15}, L717--L721 (1982).
+\bibitem{TKV19} G. Tarnopolsky, A.~J. Kruchkov and A. Vishwanath, Origin of magic angles in twisted bilayer graphene, \emph{Phys. Rev. Lett.} \textbf{122}, 106405 (2019).
+\bibitem{WY23} S. Warzel and A. Young, A bulk spectral gap in the presence of edge states for a truncated pseudopotential, \emph{Ann. Henri Poincar\'e} \textbf{24}, 133--178 (2023).
+\bibitem{WCMLY21} J. Wang, J. Cano, A.~J. Millis, Z. Liu and B. Yang, Exact Landau level description of geometry and interaction in a flatband, \emph{Phys. Rev. Lett.} \textbf{127}, 246403 (2021).
+\bibitem{Xu23} F. Xu et al., Observation of integer and fractional quantum anomalous Hall effects in twisted bilayer MoTe$_2$, \emph{Phys. Rev. X} \textbf{13}, 031037 (2023).
+\bibitem{Zeng23} Y. Zeng et al., Thermodynamic evidence of fractional Chern insulator in moir\'e MoTe$_2$, \emph{Nature} \textbf{622}, 69--73 (2023).
+\end{thebibliography}
+\end{document}
