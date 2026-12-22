@@ -1,0 +1,492 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+% ---- numbers of the verified range; this block is written by a script from the log of assemble.py ----
+%BEGIN-NUMBERS
+\newcommand{\ReMax}{3000}
+\newcommand{\NBox}{5665}
+\newcommand{\NCert}{5774}
+\newcommand{\NStrips}{11}
+\newcommand{\NMaxBox}{53}
+\newcommand{\NEnergy}{54}
+\newcommand{\AlMax}{70.6}
+\newcommand{\PMax}{37}
+\newcommand{\StripRows}{$0$ to $60$&$6$&$9.4$&$10$&$66$\\$60$ to $120$&$9$&$16.1$&$10$&$119$\\$120$ to $180$&$12$&$16.2$&$10$&$174$\\$180$ to $260$&$15$&$16.8$&$10$&$231$\\$260$ to $370$&$18$&$26.6$&$10$&$303$\\$370$ to $530$&$22$&$27.9$&$14$&$394$\\$530$ to $750$&$26$&$32.2$&$20$&$502$\\$750$ to $1050$&$31$&$47.5$&$23$&$655$\\$1050$ to $1500$&$37$&$55.6$&$27$&$831$\\$1500$ to $2100$&$44$&$53.4$&$32$&$1077$\\$2100$ to $3000$&$53$&$70.6$&$37$&$1422$\\}
+%END-NUMBERS
+\newcommand{\Rey}{\mathrm{Re}}
+\newcommand{\re}{\operatorname{Real}}
+\newcommand{\im}{\operatorname{Imag}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\K}{\mathcal K}
+\newcommand{\B}{\mathcal B}
+\newcommand{\dd}{\,r\,dr}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Dm}{\mathrm D}
+\DeclareMathOperator{\Herm}{Herm}
+\begin{document}
+\title[Linear stability of pipe flow for $\Rey\le\ReMax$]{Linear stability of Hagen--Poiseuille pipe flow for all modes in an explicit range of Reynolds numbers: a computer-assisted proof}
+\author{\PaperAuthor}
+\subjclass[2020]{76E05, 35Q30, 65G20, 47A75}
+\keywords{pipe flow, Hagen--Poiseuille flow, linear stability, computer-assisted proof, Lyapunov certificate}
+\begin{abstract}
+We give a computer-assisted proof that all eigenvalues of linearised pipe flow have negative real part for $\Rey$ up to $\ReMax$, for every
+azimuthal wavenumber and every real axial wavenumber. Here $\Rey$ is the mean speed times the diameter over the kinematic viscosity, which is
+the same number as the centreline speed times the radius over the viscosity. This is a statement on linear stability only. It says nothing about
+disturbances of finite size, about transition or about turbulence, which in experiments is sustained from about $\Rey=2040$ (Avila et al.\ 2011).
+Known before were: the range of the energy method, up to about $\Rey=81.5$ (Joseph and Carmi 1969); the axisymmetric case, treated by Herron
+(1991, 1992); all disturbances of a given axial period $L$ if $\Rey$ is larger than a constant, which is not explicit, times $L+1$ (Chen, Wei and Zhang 2019); and strong numerical
+evidence at all Reynolds numbers computed (Salwen, Cotton and Grosch 1980; Meseguer and Trefethen 2003). The proof solves the divergence equation
+exactly in a polynomial basis, which turns the problem into a banded infinite matrix pencil. A finite Hermitian matrix then certifies stability
+on a whole box of wavenumbers and Reynolds numbers, with a one-line bound for the tail. The range is covered by $\NCert$ certificates. Each is
+accepted by two separately written programs, one in ball arithmetic and one in floating point with proved error bounds. No human specialist has
+reviewed the proof.
+\end{abstract}
+\maketitle
+
+\section{Question and history}
+Water flows through a long straight pipe of circular cross-section. At every speed the equations of motion have the steady solution with
+the parabolic velocity profile of Hagen and Poiseuille. Reynolds~\cite{Rey} observed in 1883 that the flow in a real pipe becomes turbulent when the
+number now named after him is large enough. Is the parabolic flow itself unstable to very small disturbances at some Reynolds number? For
+the flow between two parallel plates the answer is yes, from $\Rey=5772.22$ on in the usual convention~\cite{Ors}. For the pipe every computation says no.
+Salwen, Cotton and Grosch~\cite{SCG} and Meseguer and Trefethen~\cite{MT}, the latter up to $\Rey=10^7$, found only decaying modes. A
+computation at finitely many parameters is not a proof, and a proof for all Reynolds numbers is not known to us.
+
+What has been proved, as far as we know, is the following. Throughout, $\Rey$ is the number defined in the abstract.
+\begin{itemize}
+\item \emph{Small $\Rey$.} By the energy method the kinetic energy of every disturbance, even of finite size, decreases as long as $\Rey$ is below
+ an energy limit, computed by Joseph and Carmi~\cite{JC}. In the present convention it is about $81.5$ ($81.49$ at $n=1$, $\alpha=1.07$, as quoted in~\cite{KE}; of~\cite{JC} we could read the abstract only,
+ which gives no figure). Nothing below uses it.
+\item \emph{Axisymmetric disturbances.} Work of Herron~\cite{Her,Her2} and, for large $\Rey$ and without swirl, of Gong and Guo~\cite{GG} treats this case. We have seen
+ bibliographic records and a part of the abstract of~\cite{Her}, not the papers. We do not use them: the axisymmetric modes are included below.
+\item \emph{Large $\Rey$.} Chen, Wei and Zhang~\cite{CWZ} prove linear stability to all disturbances of axial period $L$ if
+ $(L+1)/\Rey\le c_0$. The constant $c_0$ is not explicit. For real $\alpha$ this means $\alpha=0$ or $|\alpha|\ge2\pi/(c_0\Rey-1)$; longer waves are not covered, at any $\Rey$.
+\item \emph{An earlier claim for all $\Rey$}~\cite{Lam}. We discuss it in Section~\ref{sec:lam}; an argument seems to us to be missing.
+\end{itemize}
+Above the energy limit we found no earlier proof for all modes with an explicit range; our search was limited (a few web and
+arXiv searches; the review databases were not searched). For plane Poiseuille flow there are computer-assisted proofs: of instability by Watanabe,
+Plum and Nakao~\cite{WPN}, and recently of the critical Reynolds number by Walters and Bassom~\cite{WB}, who also use Lyapunov functions on cells of parameters.
+
+\section{Result, and what is not shown}
+Lengths are measured in pipe radii and velocities in units of the centreline speed. The basic flow is $W(r)e_z$, $W=1-r^2$, $0\le r\le1$. A pipe of radius
+$a$ with centreline speed $U_c$ has mean speed $\bar U=U_c/2$, so that
+\[ \Rey=\frac{\bar U\,(2a)}{\nu}=\frac{U_c\,a}{\nu}. \]
+A \emph{mode} is a disturbance $u(r)\,e^{i(n\theta+\alpha z)+\sigma t}$ with $n\in\mathbb Z$ and $\alpha\in\mathbb R$, divergence free,
+zero at the wall and of finite dissipation, that solves the linearised equations
+\begin{equation}\label{lin}
+\sigma u+i\alpha W u+u_rW'e_z=-\nabla p+\Rey^{-1}\Delta u,\qquad \nabla\cdot u=0,\qquad u|_{r=1}=0.
+\end{equation}
+The number $\sigma$ is the eigenvalue. For $n=\alpha=0$ either the pressure gradient or the flux is held fixed; the result holds for both.
+
+\begin{theorem}\label{thm:main}
+For every integer $n$, every real $\alpha$ and every $\Rey$ with $0<\Rey\le\ReMax$, all eigenvalues $\sigma$ of \eqref{lin} have negative real part.
+\end{theorem}
+
+\begin{proposition}\label{prop:rate}
+For every such $\Rey$ there is a number $\delta>0$ with $\re\sigma\le-\delta$ for all $n$, all $\alpha$ and all eigenvalues. Moreover there are $C$
+and $\delta'>0$, depending on $\Rey$ only, such that every solution of the linearised equations in the infinite pipe, or in a pipe with periodic ends of
+any length, satisfies $\|u(t)\|_{L^2}\le Ce^{-\delta't}\|u(0)\|_{L^2}$.
+\end{proposition}
+
+The proof of Proposition~\ref{prop:rate} is by compactness and gives no numerical value for $\delta$, $\delta'$ and $C$.
+
+\subsection{What is not shown}
+\begin{itemize}
+\item Nothing is said about disturbances of finite size, about transition or about turbulence. \ifnum\ReMax>2040 The range includes Reynolds numbers at which turbulence is
+ sustained in experiments, from about $\Rey=2040$ on~\cite{Avi}. There is no contradiction: that turbulence starts from disturbances that are not small.\fi
+\item Small disturbances may grow by a large factor for some time before they decay. Theorem~\ref{thm:main} does not exclude this, and the constant $C$
+ of Proposition~\ref{prop:rate} is not computed.
+\item Nothing new is shown for $\Rey>\ReMax$.
+\item The basic flow is the exact parabola in a circular pipe. Inlet flow, roughness, bends and other cross-sections are not treated.
+\end{itemize}
+
+\section{The idea in one page}\label{sec:idea}
+Fix $n$, $\alpha$ and $\Rey$. The linearised equation has the form $\dot u=Lu$, and we want to show that $L$ has no eigenvalue in the closed right half plane.
+The energy $\|u\|^2$ does not show this once $\Rey$ exceeds the energy limit, because it can grow for some time. Lyapunov's remedy is another quadratic form
+$V(u)>0$ that decreases along all solutions. In finite dimensions such a form exists if and only if the flow is stable. Three things have to be done.
+
+\emph{From infinitely many dimensions to a finite matrix.} We use $V=\|u\|^2+{}$a correction that involves only finitely many coefficients of $u$. For a
+disturbance with only high coefficients viscosity wins: the production term in the energy balance is at most $\Rey\,\|u\|^2$, and the dissipation is at least $\|u\|^2/b_q^2$ with
+$b_q\approx1/(2q)$ if the first $q$ coefficients are absent. So for $q$ larger than about $\tfrac12\sqrt{\Rey}$ the tail is stable by the energy alone. For
+the tail to be separated exactly, the matrices have to be banded.
+
+\emph{A basis that makes everything banded and exact.} The difficulty in cylindrical coordinates is the constraint $\nabla\cdot u=0$ together with the
+axis $r=0$. We expand the components $u_r\pm iu_\theta$ and $w$ in differences of neighbouring Zernike polynomials. These functions vanish at the wall and are orthonormal
+for the dissipation, and their derivatives are single Zernike polynomials. The divergence equation then becomes a recursion that is solved
+explicitly. The unknowns that remain are free, no pressure is left, and all matrices have bandwidth at most three, with entries that are polynomials in $\alpha$ and affine in
+$\Rey$. Nothing degenerates at $\alpha=0$ if $n\ge1$.
+
+\emph{From points to boxes.} For a fixed correction the condition ``$V$ decreases'' says that a Hermitian matrix $E(\alpha,\Rey)$ is positive
+definite. In $\Rey$ it is affine, so two ends suffice. In $\alpha$ it is a polynomial of degree six, which is controlled on an interval by its
+Bernstein coefficients or by a Taylor expansion. One matrix $F$ thus serves a whole box. For large $|\alpha|$ or $|n|$ the energy alone suffices, so that finitely many boxes cover everything.
+
+The correction $F$ is found by an ordinary floating-point computation. It need not be trusted: whatever $F$ is, if the two matrix inequalities hold, stability follows.
+For an unstable flow no $F$ can pass, and Section~\ref{sec:controls} tests this.
+
+\section{Formulation}
+From now on we write $R$ for $\Rey$, and $\re$, $\im$ for real and imaginary parts. Put $s=\sigma R$; then $\re s$ and $\re\sigma$ have the same sign.
+All integrals are over $0\le r\le1$ and $(f,g)=\int f\bar g\dd$, $\|f\|^2=(f,f)$; for vector fields the products of the components are added.
+
+\subsection{Components} Put $u_\pm=u_r\pm iu_\theta$. The Cartesian components of the field $u\,e^{in\theta}$ are given by
+$u_x\pm iu_y=u_\pm e^{i(n\pm1)\theta}$, and $|u|^2=\frac12|u_+|^2+\frac12|u_-|^2+|w|^2$ with $w=u_z$. The Laplacian acts on Cartesian components one by one. With
+\begin{gather*} \Dm_m(f,g)=\int\Bigl(f'\bar g'+\frac{m^2}{r^2}f\bar g\Bigr)\dd,\\
+ \Dm(u,v)=\tfrac12\Dm_{n+1}(u_+,v_+)+\tfrac12\Dm_{n-1}(u_-,v_-)+\Dm_n(w,w_v), \end{gather*}
+the dissipation of $u$ is $\Dm(u,u)+\alpha^2\|u\|^2$. A field $f(r)e^{im\theta}$ lies in $H^1_0$ of the unit disk if and only if $\Dm_m(f,f)<\infty$ and $f(1)=0$; for $m\ne0$
+this forces $f(r)\to0$ at the axis. Let $V_{n,\alpha}$ be the space of all $u$ with $\Dm(u,u)<\infty$, $u(1)=0$ and
+\begin{equation}\label{div}
+2\nabla\cdot u=u_+'+\frac{n+1}ru_++u_-'-\frac{n-1}ru_-+2i\alpha w=0 .
+\end{equation}
+
+\subsection{Weak form} If \eqref{lin} is multiplied by $R\,\bar v$, $v\in V_{n,\alpha}$, and integrated, the pressure drops out, because $v$ is divergence free and zero at the wall. An
+eigenfunction is therefore a $u\in V_{n,\alpha}$, $u\neq0$, with
+\begin{equation}\label{weak}
+a(u,v):=\Dm(u,v)+\alpha^2(u,v)+i\alpha R\,\bigl((1-r^2)u,v\bigr)-2R\int r\,u_r\bar w_v\dd=-s\,(u,v)
+\end{equation}
+for all $v\in V_{n,\alpha}$. (For $n=\alpha=0$ see Lemma~\ref{lem:special}.) Smooth solutions of \eqref{lin} satisfy \eqref{weak}, and we exclude $\re s\ge0$ for \eqref{weak}.
+
+\subsection{Symmetries} The reflection $\theta\mapsto-\theta$ maps modes $(n,\alpha,\sigma)$ to modes $(-n,\alpha,\sigma)$. Complex conjugation maps $(n,\alpha,\sigma)$ to
+$(-n,-\alpha,\bar\sigma)$. Hence it is enough to treat $n\ge0$ and $\alpha\ge0$.
+
+\subsection{Modes treated by hand} For $n=0$ the azimuthal component $u_\theta$ (the swirl) decouples: the basic flow has no swirl, and by symmetry the
+pressure does not enter the $\theta$-equation. The remaining pair $(u_r,w)$ is called the meridional part. If an eigenfunction has a nonzero meridional part, $s$ is an
+eigenvalue of the meridional problem, otherwise of the swirl problem.
+
+\begin{lemma}\label{lem:special}
+\textup{(a)} For $n=0$ every eigenvalue of the swirl problem has $\re s\le-1-\alpha^2$. \textup{(b)} For $n=\alpha=0$ the radial component is zero, and every eigenvalue belonging to the
+axial component is real and at most $-4$, both for fixed pressure gradient and for fixed flux.
+\end{lemma}
+\begin{proof}
+(a) The swirl $v=u_\theta$ solves $sv+i\alpha RWv=v''+v'/r-v/r^2-\alpha^2v$, $v(1)=0$. Multiply by $\bar v$, integrate, take real parts:
+$\re s\,\|v\|^2=-\Dm_1(v,v)-\alpha^2\|v\|^2$, and $\Dm_1(v,v)\ge\int|v|^2r^{-2}\dd\ge\|v\|^2$. (The best constant is $j_{1,1}^2=14.68$ in place of $1$.)
+
+(b) $\nabla\cdot u=0$ gives $(ru_r)'=0$, so $u_r=0$. The axial component solves $sw=w''+w'/r+c$, $w(1)=0$, where $c=0$ if the pressure gradient is fixed, and $c$ is an unknown constant with the
+side condition $\int w\dd=0$ if the flux is fixed. In both cases $s\|w\|^2=-\|w'\|^2+c\int\bar w\dd=-\|w'\|^2$. From $w(r)=-\int_r^1w'$ and Cauchy--Schwarz,
+$|w(r)|^2\le\ln(1/r)\,\|w'\|^2$, and $\int_0^1r\ln(1/r)\,dr=\frac14$. So $\|w'\|^2\ge4\|w\|^2$.
+\end{proof}
+
+\begin{lemma}\label{lem:energy}
+Every eigenvalue satisfies $\re s\le R-\alpha^2$ and $|\im s|\le(1+|\alpha|)R$. More precisely, for every field,
+$\re a(u,u)\ge\Dm(u,u)+(\alpha^2-R)\|u\|^2$ and $|\im a(u,u)|\le(1+|\alpha|)R\,\|u\|^2$.
+\end{lemma}
+\begin{proof}
+$|2\int ru_r\bar w\dd|\le\|u_r\|^2+\|w\|^2\le\|u\|^2$ and $0\le1-r^2\le1$. Put $v=u$ in \eqref{weak}.
+\end{proof}
+
+\section{A basis that solves the divergence equation}\label{sec:basis}
+For $m\ge0$ and $j\ge0$ let $R^m_j(r)=r^mP^{(0,m)}_j(2r^2-1)$ with the Jacobi polynomials $P_j^{(0,m)}$. These are the radial Zernike polynomials of degree $m+2j$, with
+$R^m_j(1)=1$. The functions
+\[ z^m_j=\sqrt{2(2j+m+1)}\;R^m_j \]
+are an orthonormal basis of $L^2(r\,dr)$, and $z^m_j$ is orthogonal to $r^mh(r^2)$ for all polynomials $h$ of degree less than $j$. Define
+\[ e^m_j=\frac{R^m_j-R^m_{j+1}}{\sqrt{2(2j+m+2)}} . \]
+
+\begin{lemma}\label{lem:basis}
+\textup{(a)} $\displaystyle\Bigl(\frac d{dr}-\frac mr\Bigr)e^m_j=-z^{m+1}_j$ for $m\ge0$, and $\displaystyle\Bigl(\frac d{dr}+\frac mr\Bigr)e^m_j=-z^{m-1}_{j+1}$ for $m\ge1$.
+
+\textup{(b)} The $e^m_j$, $j\ge0$, are orthonormal and complete for the scalar product $\Dm_m$ on the functions with $\Dm_m(f,f)<\infty$, $f(1)=0$.
+
+\textup{(c)} $e^m_j=\beta_jz^m_j-\gamma_jz^m_{j+1}$ with
+\[ \beta_j=\beta^m_j=\frac1{2\sqrt{(2j+m+1)(2j+m+2)}},\qquad \gamma_j=\gamma^m_j=\frac1{2\sqrt{(2j+m+2)(2j+m+3)}} . \]
+\end{lemma}
+\begin{proof}
+(c) is the definition. (a) Let $f=e^m_j=r^mg(r^2)$, $\deg g=j+1$, $f(1)=0$; $f$ is orthogonal to $r^mh(r^2)$ if $\deg h<j$. The function $f'-mf/r=2r^{m+1}g'(r^2)$ is $r^{m+1}$ times a
+polynomial of degree $j$ in $r^2$. For $G=r^{m+1}h(r^2)$ with $\deg h<j$, integration by parts gives
+\[ \int\Bigl(f'-\frac mrf\Bigr)G\dd=-\int f\Bigl(G'+\frac{m+1}rG\Bigr)\dd=0, \]
+because $G'+(m+1)G/r=r^m\bigl(2(m+1)h+2r^2h'\bigr)$. So $f'-mf/r$ is a multiple of $z^{m+1}_j$. In the same way $f'+mf/r$ is $r^{m-1}$ times a polynomial of
+degree $j+1$ in $r^2$, and for $G=r^{m-1}h(r^2)$ with $\deg h\le j$ the integral of $(f'+mf/r)G\,r$ is $-\int f\cdot2r^mh'(r^2)\dd=0$, since $\deg h'<j$. So it is a multiple of $z^{m-1}_{j+1}$. The
+factors follow from the values at $r=1$, where $f=0$: from $\frac d{dx}P^{(0,m)}_j(1)=\frac12j(j+m+1)$ one gets $(R^m_j)'(1)=m+2j(j+m+1)$, hence
+$f'(1)=-2(2j+m+2)/\sqrt{2(2j+m+2)}=-\sqrt{2(2j+m+2)}$, and this is $-z^{m+1}_j(1)$ and also $-z^{m-1}_{j+1}(1)$.
+
+(b) For $f,g$ as in (b), $\Dm_m(f,g)=\int(f'-\frac mrf)(\bar g'-\frac mr\bar g)\dd+m\int(f\bar g)'dr$, and the last integral is zero because $f\bar g$ vanishes at $r=1$ and, if $m\ge1$, at $r=0$. By (a) the
+$e^m_j$ are orthonormal. If $\Dm_m(g,e^m_j)=0$ for all $j$, then $g'-mg/r$ is orthogonal to all $z^{m+1}_j$, so it is zero, $g=\mathrm{const}\cdot r^m$, and $g(1)=0$ gives $g=0$.
+\end{proof}
+
+We write $B_m$ for the matrix of the map $x\mapsto$ coefficients of $\sum x_je^m_j$ in the basis $z^m_j$, that is, $(B_mx)_i=\beta^m_ix_i-\gamma^m_{i-1}x_{i-1}$. Let
+$S$ be the shift, $(Sx)_i=x_{i-1}$, $(Sx)_0=0$.
+
+\begin{lemma}\label{lem:div}
+Let $n\ge1$ and let $\alpha$ be real. For $c=(y^+,y^w)\in\ell^2\times\ell^2$ put
+\begin{equation}\label{par}
+\begin{gathered}
+y^-=\sqrt2\,i\alpha\,B_ny^w-Sy^+,\\ u_+=\sqrt2\sum_jy^+_je^{n+1}_j,\quad u_-=\sqrt2\sum_jy^-_je^{n-1}_j,\quad w=\sum_jy^w_je^n_j .
+\end{gathered}
+\end{equation}
+This is a bijection of $\ell^2\times\ell^2$ onto $V_{n,\alpha}$, and $\Dm(u,u)=|y|^2:=|y^+|^2+|y^-|^2+|y^w|^2\ge|c|^2$.
+
+For $n=0$ and $\alpha\ne0$ the meridional fields in $V_{0,\alpha}$ are exactly
+\begin{equation}\label{par0}
+\begin{gathered}
+w=\sum_{j\ge0}c_je^0_{j+1},\qquad u_r=\sum_{j\ge0}y^r_je^1_j,\\ y^r_j=i\alpha\,(B_0y^w)_{j+1},\qquad y^w=(0,c_0,c_1,\dots),\qquad c\in\ell^2,
+\end{gathered}
+\end{equation}
+and $\Dm(u,u)=|y|^2:=|y^r|^2+|c|^2$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:basis}(b) every field with finite $\Dm(u,u)$ and $u(1)=0$ has an expansion as in \eqref{par} with square summable coefficients, and
+$\Dm(u,u)=|y|^2$. The operators $d/dr\pm m/r$ are bounded from the norm of $\Dm_m$ to $L^2(r\,dr)$, so \eqref{div} may be computed term by term. By
+Lemma~\ref{lem:basis}(a), with $m=n+1$ for $u_+$ and $m=n-1$ for $u_-$,
+\[ 2\nabla\cdot u=-\sqrt2\sum_jy^+_jz^n_{j+1}-\sqrt2\sum_jy^-_jz^n_j+2i\alpha\sum_i(B_ny^w)_iz^n_i . \]
+This is zero if and only if $y^-_i=\sqrt2\,i\alpha(B_ny^w)_i-y^+_{i-1}$ for all $i$. For $n=0$ the divergence of the meridional part is
+$-\sum_jy^r_jz^0_{j+1}+i\alpha\sum_i(B_0y^w)_iz^0_i$. The coefficient of $z^0_0$ gives $\beta^0_0y^w_0=0$, the others give $y^r_j$.
+\end{proof}
+
+At $\alpha=0$ formula \eqref{par0} gives $u_r=0$ and the axial fields with $(w,z^0_0)=0$, that is, with zero flux. By Lemma~\ref{lem:special}(b) their eigenvalues are negative. So the
+matrices below make sense and are continuous for all $\alpha\ge0$, also for $n=0$.
+
+\subsection{The matrices} In terms of the free coordinates $c$, equation \eqref{weak} reads
+\begin{equation}\label{pencil}
+\K c=-s\,\M c,
+\end{equation}
+where $\M$ and $\K$ are the infinite matrices of the forms $(u,v)$ and $a(u,v)$. Explicitly, for $n\ge1$, write $\tilde y^+=B_{n+1}y^+$, $\tilde y^-=B_{n-1}y^-$, $\tilde y^w=B_ny^w$ for
+the coefficients in the $L^2$-bases, and let $X_m$ be the matrix of multiplication by $r$ from the basis $z^m$ to the basis $z^{m+1}$,
+\[ r\,z^m_j=\frac{j+m+1}{\sqrt{(2j+m+1)(2j+m+2)}}\,z^{m+1}_j+\frac{j}{\sqrt{(2j+m)(2j+m+1)}}\,z^{m+1}_{j-1}. \]
+(This is a contiguity relation of the Jacobi polynomials; program 1 uses it, program 2 does not.) Then, with $c'$ the coordinates of $v$ and $\langle x,x'\rangle=\sum x_j\bar x'_j$,
+\begin{align*}
+c'^*\M c&=\langle\tilde y^+,\tilde y'^+\rangle+\langle\tilde y^-,\tilde y'^-\rangle+\langle\tilde y^w,\tilde y'^w\rangle,\\
+c'^*\K c&=\langle y,y'\rangle+\alpha^2c'^*\M c+i\alpha R\sum_{\bullet}\bigl\langle(1-X_{m}^{T}X_{m})\tilde y^\bullet,\tilde y'^\bullet\bigr\rangle
+ -\sqrt2\,R\,\bigl\langle X_n^T\tilde y^++X_{n-1}\tilde y^-,\tilde y'^w\bigr\rangle,
+\end{align*}
+where in the sum $\bullet$ runs over $+,-,w$ with $m=n+1,n-1,n$. For $n=0$ the last term is $-2R\langle X_0^T\tilde y^r,\tilde y'^w\rangle$, $\tilde y^r=B_1y^r$. The number of entries different from zero in
+each row is bounded, the entries are bounded, and $\M$ is Hermitian and positive definite. As polynomials in $\alpha$, $\M$ has degree $2$ and $\K$ degree $4$; $\K$ is affine in $R$.
+
+An index $j$ of either family $y^+$, $y^w$ is called \emph{the index}. A matrix has bandwidth $k$ if its entries vanish whenever the two indices differ by more than $k$, whatever the families.
+
+\begin{lemma}\label{lem:band}
+$\M$ has bandwidth $2$ and $\K$ has bandwidth $3$.
+\end{lemma}
+\begin{proof}
+Say that a matrix $X$ has band $[k,l]$ if $X_{ij}\ne0$ only for $k\le i-j\le l$. Bands add in products, and the adjoint of a matrix with band $[k,l]$ has band $[-l,-k]$. $B_m$ has band $[0,1]$, $S$ has $[1,1]$, $X_m$ has $[-1,0]$. By
+\eqref{par}, $\tilde y^+$ and $\tilde y^w$ depend on $c$ with band $[0,1]$, $\tilde y^-$ with band $[0,2]$. So $\M$ has band $[-2,2]$. $X_m^TX_m$ has band $[-1,1]$, which gives $[-3,3]$ for the
+third term of $\K$. The first term has band $[-1,1]$. $X_n^T\tilde y^+$ and $X_{n-1}\tilde y^-$ have band $[-1,2]$, which with the band $[-1,0]$ of the adjoint for $\tilde y'^w$ gives $[-2,2]$. For $n=0$, $\tilde y^w$ has band $[1,2]$
+and $\tilde y^r=B_1y^r$ has band $[0,2]$ in $c$, and the count is the same.
+\end{proof}
+
+\section{Certificates and the reduction to finite matrices}\label{sec:cert}
+Let $p\ge1$, and let $F$ be a Hermitian matrix on the first $p$ indices of each family, extended by zero. For $n\ge1$ it has size $2p$, for $n=0$ size $p$. Consider the forms
+\[ V(c)=c^*(\M+\M F\M)c,\qquad T(c)=\re\,c^*(1+\M F)\K c . \]
+Both are finite for $c\in\ell^2$. $V$ is real, since $\M+\M F\M$ is Hermitian. Let $\M_p$ be the block of $\M$ on the first $p$ indices of each family, and
+\[ V_p=\M_p+\M_pF\M_p . \]
+
+\subsection{The tail} Let $q\ge p+4$. We need the largest value of $\|u\|^2/\Dm(u,u)$ for fields whose coefficients $y$ all have index at least $q$.
+
+\begin{lemma}\label{lem:tail}
+Let $f=\sum_{j\ge q}x_je^m_j$ with $x\in\ell^2$. Then $\|f\|\le b\,|x|$ for each of the two values
+\[ b=\beta^m_q+\gamma^m_q\qquad\text{and}\qquad b=\bigl((2q+m)(2q+m+2)-m^2\bigr)^{-1/2}\quad(q+m\ge1). \]
+Both decrease when $m$ or $q$ increases.
+\end{lemma}
+\begin{proof}
+First value: $\|f\|=|B_mx|$. The part of $B_m$ with column index $\ge q$ has column sums $\beta_j+\gamma_j$ and row sums $\beta_i+\gamma_{i-1}$ (only $\beta_q$ for $i=q$) in absolute value; as $\beta_j,\gamma_j$ decrease in $j$, all
+are at most $\beta_q+\gamma_q$. By Schur's test the norm is at most $\beta_q+\gamma_q$. Second value: the Zernike functions satisfy
+\[ -\frac1r\bigl(r(1-r^2)(z^m_j)'\bigr)'+\frac{m^2(1-r^2)}{r^2}z^m_j=\lambda_jz^m_j,\qquad\lambda_j=(2j+m)(2j+m+2)-m^2 . \]
+Let $\Dm^\circ(f,g)=\int(1-r^2)(f'\bar g'+m^2f\bar g/r^2)\dd$. Integration by parts gives $\Dm^\circ(f,z^m_j)=\lambda_j(f,z^m_j)$; there is no boundary term because of the factor $1-r^2$. So the $z^m_j/\sqrt{\lambda_j}$ with $\lambda_j>0$ are orthonormal for $\Dm^\circ$, and
+Bessel's inequality gives $\sum_j\lambda_j|(f,z^m_j)|^2\le\Dm^\circ(f,f)\le\Dm_m(f,f)=|x|^2$. By Lemma~\ref{lem:basis}(c) $f$ is orthogonal to $z^m_j$ for $j<q$, and $\lambda_j\ge\lambda_q$ for $j\ge q$. The monotonicity is
+clear; $\lambda_q=4q(q+m+1)+2m$.
+\end{proof}
+
+Let $b_q$ be one of the two values of Lemma~\ref{lem:tail} at $m=\max(n-1,0)$, the smallest angular index that occurs among the components, and
+\[ \tau=\tau(R)=1-Rb_q^2 . \]
+
+\begin{lemma}\label{lem:cert}
+Let $q\ge p+4$ and $\tau>0$. Let $E=E(\alpha,R)$ be the following Hermitian matrix on the indices less than $q+4$ of each family: it is the
+corresponding block of $\Herm[(1+\M F)\K]$, where $\Herm X=\frac12(X+X^*)$, except that the block in which both indices are in $\{q,\dots,q+3\}$ is replaced by $\tau$ times the identity.
+
+\textup{(i)} If $V_p>0$, then $V(c)>0$ for all $c\ne0$.
+
+\textup{(ii)} If $E>0$, then $T(c)>0$ for all $c\ne0$.
+
+\textup{(iii)} If $V_p>0$ and $E>0$, then all eigenvalues of \eqref{pencil} have $\re s<0$.
+\end{lemma}
+\begin{proof}
+(i) $\M_p$ is positive definite. Given $c$, let $d$ be supported on the first $p$ indices with $\M_pd=(\M c)_p$, where the index $p$ means restriction to the first $p$ indices, and let $c'=c-d$. Then $(\M c')_p=0$. Hence
+$d^*\M c'=0$, $c^*\M c=d^*\M_pd+c'^*\M c'$ and $c^*\M F\M c=(\M_pd)^*F(\M_pd)$. So $V(c)=d^*V_pd+c'^*\M c'$, and this is positive unless $d=0$ and $c'=0$.
+
+(ii) By Lemma~\ref{lem:band} the entries of $\M F\K$ are zero unless the row index is at most $p+1$ and the column index at most $p+2$; both are less than $q$. Split $c=c_1+c_2+c_3$ into the indices less than $q$, the indices
+$q,\dots,q+3$, and the indices from $q+4$ on. Then
+\[ T(c)=T(c_1)+2\re\,c_1^*\Herm[\K]c_2+T(c_2+c_3), \]
+because $\Herm[\K]$ has bandwidth $3$ and does not couple $c_1$ with $c_3$, and $\M F\K$ couples $c_1$ with neither. On $c_2+c_3$ the form $T$ is $\re a(u,u)$ for the corresponding field $u$. By \eqref{par} or \eqref{par0} all coefficients
+$y$ of $u$ have index at least $q$: $y^-_i$ involves only $y^w_i$, $y^w_{i-1}$ and $y^+_{i-1}$, and $y^r_j$ only $c_j$ and $c_{j-1}$. By Lemma~\ref{lem:energy} and Lemma~\ref{lem:tail},
+\begin{equation}\label{tailbound}
+\re a(u,u)\ge|y|^2-R\|u\|^2\ge(1-Rb_q^2)\,|y|^2\ge\tau\,\bigl(|c_2|^2+|c_3|^2\bigr).
+\end{equation}
+Hence $T(c)\ge(c_1,c_2)^*E\,(c_1,c_2)+\tau|c_3|^2$.
+
+(iii) Let $c\ne0$ satisfy \eqref{pencil}. Multiply from the left by $c^*(1+\M F)$: $c^*(1+\M F)\K c=-s\,V(c)$. The real part is $T(c)=-\re s\cdot V(c)$. By (i) and (ii) $\re s<0$.
+\end{proof}
+
+\subsection{Boxes} Let $Q=[\alpha_1,\alpha_2]\times[R_1,R_2]$ and keep $F$ fixed. At fixed $\alpha$ the matrix $E(\alpha,R)$ is affine in $R$, including the entry $\tau$. A convex combination of positive definite matrices is
+positive definite. So $E>0$ on $Q$ follows from $E(\alpha,R_1)>0$ and $E(\alpha,R_2)>0$ for all $\alpha\in[\alpha_1,\alpha_2]$. $V_p$ does not depend on $R$. In $\alpha$, $V_p$ is a polynomial of degree $4$ and $E$ of degree $6$.
+Two ways to treat the interval in $\alpha$ are used.
+
+\emph{Bernstein form} (program 1). Write $P(\alpha_1+t(\alpha_2-\alpha_1))=\sum_{k=0}^d\binom dkt^k(1-t)^{d-k}P_k$. If all matrices $P_k$ are positive definite, $P$ is positive definite on the interval.
+
+\emph{Taylor form} (program 2). On a cell with centre $\alpha_c$ and half-width $h$ write $E(\alpha_c+x)=\sum_{k=0}^6x^kD_k$. If $D_0\pm hD_1-\rho>0$ with $\rho\ge\sum_{k=2}^6h^k\|D_k\|$, then $E>0$ on the cell. A
+cell on which this fails is halved. For $V_p$ the following lemma allows a single value of $\alpha$.
+
+\begin{lemma}\label{lem:cont}
+Suppose that $E(\alpha,R)>0$ for all $(\alpha,R)\in Q$ and that $V_p>0$ for at least one $\alpha_0\in[\alpha_1,\alpha_2]$. Then all eigenvalues of \eqref{pencil} have $\re s<0$ for all $(\alpha,R)\in Q$.
+\end{lemma}
+\begin{proof}
+Let $Z\subset Q$ be the set of parameters for which there is an eigenvalue with $\re s>0$. By (iii) of Lemma~\ref{lem:cert}, $Z$ contains no point with $\alpha=\alpha_0$. By (ii) and $T(c)=-\re s\,V(c)$ there is no eigenvalue with $\re s=0$ at any point of $Q$. It
+remains to show that $Z$ is open and closed in the connected set $Q$, for then it is empty.
+
+Let $G(s)=\K+s\M$. The entries of $B_m$ tend to zero, so $B_m$ and $\M$ are compact, and so are all terms of $\K$ except the part of $\langle y,y'\rangle$ that is free of $\alpha$. That part is $2|y^+|^2+|y^w|^2$ for $n\ge1$, since $S$ is an isometry, and
+$|c|^2$ for $n=0$. So $G(s)$ is an invertible operator plus a compact one. It is a polynomial in $s$, continuous in norm in $(\alpha,R,s)$. Its non-invertible points are the eigenvalues; for $\re s>R$ it is
+invertible by Lemma~\ref{lem:energy}, so the eigenvalues are isolated. Under a small change of the parameters the number of eigenvalues in a small disk around an eigenvalue, counted with multiplicity, does not change~\cite{GS}. So $Z$
+is open. Let $(\alpha_k,R_k)\in Z$ converge to a point of $Q$, with eigenvalues $s_k$, $\re s_k>0$. By Lemma~\ref{lem:energy} the $s_k$ are bounded; a subsequence converges to some $s$ with $\re s\ge0$. The invertible operators form an open set, so $s$ is an
+eigenvalue at the limit point, and $\re s\ne0$. So $Z$ is closed.
+\end{proof}
+
+\section{Large \texorpdfstring{$n$}{n}, small and large \texorpdfstring{$\alpha$}{alpha}, and uniform decay}
+\begin{lemma}\label{lem:outside}
+Let $b_0=\beta^m_0+\gamma^m_0$ at $m=\max(n-1,0)$. Every eigenvalue of \eqref{pencil} satisfies $\re s\le R-\alpha^2-b_0^{-2}$. In particular $\re s<0$ if $(R-\alpha^2)\,b_0^2<1$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:energy} and Lemma~\ref{lem:tail} with $q=0$: $\re a(u,u)\ge\Dm(u,u)+(\alpha^2-R)\|u\|^2\ge(b_0^{-2}+\alpha^2-R)\|u\|^2$.
+\end{proof}
+Here $b_0^2=\frac14\bigl(((m+1)(m+2))^{-1/2}+((m+2)(m+3))^{-1/2}\bigr)^2$, so $b_0^{-2}$ is about $(m+2)^2$ and grows with $n$. For $R\le\ReMax$ the condition holds for every $\alpha$ as soon as $n\ge\NEnergy$. For each smaller $n$ it holds for all
+$\alpha$ beyond a value below $\sqrt{\ReMax}$. So the region that is left to the boxes is bounded: $0\le n\le\NMaxBox$, $0\le\alpha\le\alpha_n$, $0\le R\le\ReMax$.
+
+\emph{Small $\alpha$ needs no separate argument.} For $n\ge1$ the matrices are polynomials in $\alpha$ and the space is parametrised for every $\alpha$ including $0$, so $\alpha=0$ is an end of the lowest boxes. For $n=0$ the value $\alpha=0$ is treated in
+Lemma~\ref{lem:special}, and $\alpha>0$ lies in the boxes.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}] By symmetry let $n,\alpha\ge0$. The swirl and the case $n=\alpha=0$ are Lemma~\ref{lem:special}. For all other modes \eqref{weak} is equivalent to \eqref{pencil} by Lemma~\ref{lem:div}. Outside
+the boxes use Lemma~\ref{lem:outside}. Inside, the matrices $V_p$ and $E$ of the certificate of each box are positive definite, by the computation of Section~\ref{sec:comp}, and Lemma~\ref{lem:cert} or Lemma~\ref{lem:cont} applies. That the boxes
+leave no hole is checked in exact rational arithmetic.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:rate}]
+\emph{Eigenvalues.} Fix $R\le\ReMax$. By Lemma~\ref{lem:outside} there are $n_1$ and $\alpha_1$ such that $\re s\le-1$ if $n\ge n_1$ or $\alpha\ge\alpha_1$; for the swirl and for $n=\alpha=0$ Lemma~\ref{lem:special} gives $\re s\le-1$ as well. If the supremum of $\re s$ over the
+remaining modes, $0\le n<n_1$ and $0\le\alpha\le\alpha_1$ (for $n=0$ the meridional part), were not negative, there would be eigenvalues $s_k$ at $(n,\alpha_k)$ with $\alpha_k\to\alpha$ and $\lim\re s_k\ge0$. They are bounded by Lemma~\ref{lem:energy}, and as in the proof of Lemma~\ref{lem:cont} a limit point is an eigenvalue
+of \eqref{pencil} at $(n,\alpha)$ with $\re s\ge0$, against Theorem~\ref{thm:main} (for $n=\alpha=0$ against Lemma~\ref{lem:special}).
+
+\emph{Solutions.} Let $A=A_{n,\alpha}$ be the operator on the closure $H$ of $V_{n,\alpha}$ in $L^2$ defined by the form $-a$, so that in the time $t/R$ the mode evolves by $\dot u=Au$. By Lemma~\ref{lem:energy} its numerical range lies in the half strip
+$\re s\le R$, $|\im s|\le(1+\alpha)R$, so $A$ generates an analytic semigroup with norm at most $e^{Rt}$. For $n\ge n_1$ or $\alpha\ge\alpha_1$, and for the swirl and $n=\alpha=0$, the energy inequality gives the norm bound $e^{-t}$. For the remaining modes put
+$C_1=(1+\alpha_1)R+1$. For $|\im s|\ge C_1$ the resolvent has norm at most $1$. Choose $\delta_1\in(0,1)$ smaller than the distance of the eigenvalues of these modes from the imaginary axis, which is positive by the first part. The solution $u$ of $(s-A)u=f$ has the coordinates $c=G(s)^{-1}\ell$ with $\ell$ the coordinates of the functional
+$v\mapsto(f,v)$, and $|\ell|\le C\|f\|$, $\|u\|\le C|c|$ uniformly. $G(s)^{-1}$ is continuous in norm in $(\alpha,s)$ on the compact set $0\le\alpha\le\alpha_1$, $\re s=-\delta_1$, $|\im s|\le C_1$, so it is bounded there. Write $e^{tA}$ as the integral of $\frac1{2\pi i}e^{ts}(s-A)^{-1}$ along
+this segment and the two half lines $\im s=\pm C_1$, $\re s\le-\delta_1$. For $t\ge1$ this gives $\|e^{tA}\|\le C_2e^{-\delta_1t}$ with $C_2$ independent of $n$ and $\alpha$; for $t\le1$ use $e^{Rt}$. The modes are orthogonal, so the Fourier transform in $z$ (or the Fourier series) and the Fourier series in
+$\theta$ give the bound for the full solution.
+\end{proof}
+
+\section{The computation}\label{sec:comp}
+\subsection{How the certificates are found} This part is not trusted and not needed for the proof. At the centre of a box the finite section of the problem is $\dot c=-Ac$ with $A=\M_p^{-1}\K_p$. We solve the Lyapunov equation
+$XA+A^*X=2Q$ for a positive definite $Q$ and put $F=\M_p^{-1}(X-\M_p)\M_p^{-1}$, so that $V_p=X$ and $T$ has the matrix $Q$ there. With $Q$ equal to the dissipation form the certificate is valid only in a very small box. We therefore repeat the step up to ten times and add to $Q$ the positive parts of the
+losses found at the four corners of the box. At $R=3000$, $n=1$, $\alpha=1$ this widens the box in $\alpha$ by a factor of about sixty. The entries of $F$ are rounded to single precision and stored; the stored numbers are the certificate. The box in $\alpha$ is made as wide as possible, starting from $\alpha=0$.
+
+\subsection{The certificates} The range $0<R\le\ReMax$ is cut into $\NStrips$ strips (Table~\ref{tab:strips}). The search gave $\NBox$ boxes. Some of them were refused by program 2, whose tail and Taylor bounds are different; these were halved in $\alpha$ and given new matrices. The final list has $\NCert$
+certificates. The largest value of $p$ is $\PMax$, so the matrices $F$ have size at most $2p$ and the matrices $E$ size at most $2(q+4)$ with $q=p+4$. The part up to $R=1050$ alone comes from $2434$ boxes.
+
+\begin{table}[ht]
+\caption{Strips in $\Rey$. In each strip all $n$ up to the number in the second column are covered by boxes, all larger $n$ by Lemma~\ref{lem:outside}. The third column is the largest $\alpha$ reached by a box; beyond the boxes Lemma~\ref{lem:outside} applies.}\label{tab:strips}
+\begin{tabular}{rrrrr}
+\toprule
+$\Rey$ & $n$ up to & $\alpha$ up to & largest $p$ & certificates\\
+\midrule
+\StripRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Program 1} The entries of the matrices are computed from the formulas of Section~\ref{sec:basis} in ball arithmetic with $80$ bits, with the library Arb~\cite{Arb}. Products of banded matrices are formed with four additional indices, so that every entry that is used is an entry of the infinite
+matrix; the bandwidth is checked. The tail constant is $b_q=\beta_q+\gamma_q$. All five Bernstein coefficient matrices of $V_p$ and all seven of $E$, at $R_1$ and at $R_2$, are proved positive definite as follows. Let $P$ be a Hermitian ball matrix and $W$ any matrix. If
+$\|WPW^*-1\|_F<1$ in ball arithmetic, then $W$ is invertible and $P$ is positive definite. For $W$ we take an approximate inverse of the Cholesky factor. In all cases the norm was below $10^{-10}$.
+
+\subsection{Program 2} This program was written separately and has no code in common with program 1, apart from the libraries NumPy and python-flint. Its matrices come from the definition of the forms: the velocity components are written as polynomials in $r^2$ with rational coefficients, $u_-$ is found by integrating the divergence equation, and all integrals are rational numbers.
+Lemma~\ref{lem:basis}(a) is not used. Then the entries are scaled and rounded to double precision, with a bound for the rounding error. The matrices $V_p$ and $E$ are formed in floating point together with matrices of error radii, using the standard bound $|\mathrm{fl}(XY)-XY|\le\gamma\,|X||Y|$
+with an enlarged constant $\gamma$. It holds for every order of summation in the classical matrix product in IEEE double precision, and this is the assumption on the linear algebra library. Positivity is proved by Rump's criterion~\cite{Rum}: if the floating-point Cholesky factorisation of $P-\eta$ runs to completion and
+$\eta$ exceeds an explicit bound for all rounding errors, then $P$ is positive definite. With the unit roundoff $\eps=2^{-53}$ and $N$ the size of $P$ we take $\eta$ as the sum of the Taylor remainder $\rho$, the largest row sum of the error radii,
+$4\eps\max|P_{ij}|$ for the subtraction, and $16(N+4)\eps\sum|P_{ii}|$ for the factorisation; the last term is more than twice the bound needed for complex matrices, which leaves room for underflow. Similarly $\gamma=8(k+4)\eps$ for products with $k$ terms. The tail constant is the second one of Lemma~\ref{lem:tail}, the interval in $\alpha$ is treated in Taylor form, and $V_p$ is checked at one $\alpha$ (Lemma~\ref{lem:cont}).
+
+The matrices of the two programs agree to the last bit of double precision where we compared them ($n=0,1,2,5,20$, $14$ indices).
+
+\subsection{Assembly} A third short program reads the results. A certificate counts only if both programs accepted it for the same box and the same matrix $F$, identified by a hash. For each strip and each $n$ it checks in exact rational arithmetic that the boxes cover $[0,\alpha_n]$ without
+a hole and that Lemma~\ref{lem:outside} applies beyond, with a rational upper bound for $b_0^2$. A fourth program, written separately, repeats this with another energy bound, namely with lower bounds for the zeros of Bessel functions~\cite{QW} in place of $b_0^{-2}$. Both find that
+$0<\Rey\le\ReMax$ is covered.
+
+\subsection{What the two programs do not check} Both programs rely on Lemmas~\ref{lem:div}--\ref{lem:outside}. An error there would not be found by comparing them. This part has to be read as an ordinary proof, and we have tried to write it so that it can be. The comparison with independent eigenvalue computations in Section~\ref{sec:eig} tests the
+equations and the parametrisation, not the tail argument.
+
+\section{Controls}\label{sec:controls}
+A method that proves stability must fail for unstable flows. We ran both programs on such cases, with several candidates $F$ in each: the matrix of the search, the solution of the unshifted Lyapunov equation (which is indefinite if the flow is unstable), the solution of the Lyapunov equation shifted by the growth rate (for
+which $V>0$, so that only the growing direction can cause the refusal), and matrices accepted for a stable neighbour.
+\begin{itemize}
+\item \emph{Plane Poiseuille flow}, two-dimensional modes, $\alpha=1.02$. The critical value of the Reynolds number is $5772.22$~\cite{Ors}. Both programs accept at $5700$ and $5772$. Both refuse every candidate at $5773$, where the growth rate is only $1.3\cdot10^{-6}$, and at $6000$.
+\item \emph{A pipe in solid-body rotation}, $\Rey=200$, $n=1$, $\alpha=1/4$. With one sense of rotation the flow is unstable (growth rate $0.0107$), and both programs refuse. With the other sense it is stable, and both accept.
+\item \emph{Pipe flow with the term $u_rW'$ multiplied by a factor $g$}, $n=1$, $\alpha=1$, $\Rey=1000$. Unstable at $g=\pm3$ and at $g=-1.8566$ (growth rate $9\cdot10^{-5}$): refused. Stable at $g=1$ and $g=-1.851$: accepted. The flow with the wrong sign, $g=-1$, is also stable and is accepted. So these controls would
+ not detect a sign error in this term; the comparison of eigenvalues does.
+\item \emph{Damaged certificates}: one diagonal entry of $F$ with the wrong sign, $F=0$, an entry that is not a number, a box extended to $\Rey=6000$. All refused.
+\end{itemize}
+
+\section{Comparison with published eigenvalues}\label{sec:eig}
+Table~\ref{tab:eig} compares the leading eigenvalue of finite sections of \eqref{pencil} with the values published by Meseguer and Trefethen~\cite[Table 1]{MT}. Two further programs that use neither the basis nor the parametrisation of Section~\ref{sec:basis} give the same values: a spectral method in primitive variables
+with the pressure as a constraint, and power series at the axis with a $3\times3$ determinant at the wall, evaluated with $60$ digits. For $\alpha=0$, $n=1$ the exact value is $-j_{1,1}^2/\Rey$. All digits printed in~\cite{MT} for these modes agree. (Their sign convention for the imaginary part is the opposite one.) For plane Poiseuille flow at
+$\alpha=1$, $\Rey=10^4$ our matrices give the phase speed $c=0.23752649+0.00373967\,i$ of Orszag~\cite{Ors}.
+
+\begin{table}[ht]
+\caption{Leading eigenvalues $\sigma$. These numbers illustrate the result and are not part of the proof.}\label{tab:eig}
+\begin{tabular}{rrrll}
+\toprule
+$n$ & $\alpha$ & $\Rey$ & this paper & Meseguer--Trefethen\\
+\midrule
+$1$&$1$&$10^3$&$-0.0708640053465-0.8467498287572\,i$&$-0.0708640053$, $0.8467498288$\\
+$1$&$1$&$10^4$&$-0.0227049145535-0.9514811947348\,i$&$-0.0227049146$, $0.9514811947$\\
+$1$&$0$&$10^3$&$-0.0146819706$&$-0.0146819706$\\
+$1$&$1$&$3000$&$-0.0412756446937-0.9114655676227\,i$&\\
+$1$&$1/2$&$10^3$&$-0.0508755509236-0.3915423325384\,i$&\\
+$2$&$1$&$3000$&$-0.0602856895581-0.8882976587542\,i$&\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{On an earlier claim}\label{sec:lam}
+The paper~\cite{Lam} states that all infinitesimal disturbances of pipe flow decay at all wavenumbers and Reynolds numbers. If its argument were complete, Theorem~\ref{thm:main} would be contained in it. We have read the passages in which this conclusion is drawn (pages 7--8 and 14--15 of version 1), not every page. We believe that an essential step is missing
+there, and we say precisely which, so that readers can judge.
+
+The eigenvalue relation is written in~\cite{Lam} as the vanishing of a determinant: (3.12) for axisymmetric disturbances, $\Delta=a_{11}a_{22}-a_{12}a_{21}=0$, and a $3\times3$ determinant (4.9) for $n\ge1$. The rows are the conditions at the wall, applied to the solutions of the differential equations that are bounded at the axis. It is then argued that
+for $c_i>-\alpha/\Rey$ the determinant cannot vanish, for two reasons.
+\begin{enumerate}
+\item The conditions at the wall are linearly independent, so the rows cannot be proportional. The conditions are indeed independent as functionals on all functions. But the determinant concerns their restrictions to the two- or three-dimensional space of solutions bounded at the axis for one given $c$. These restrictions are linearly dependent exactly when the
+ determinant is zero, that is, exactly when $c$ is an eigenvalue. Their independence for $c_i>-\alpha/\Rey$ is the statement that is to be proved.
+\item Certain entries of the determinant do not vanish. A determinant can be zero although none of its entries is zero: $a_{11}a_{22}=a_{12}a_{21}$ is an equation between products. Moreover, in the proof that $a_{11}\ne0$, an equation of the form $\psi(1)+\int_0^1h(1,t)\psi(t)\,dt=0$ is replaced by the equality of the integrands,
+ $h(1,t)\psi(t)=-\psi'(t)$ for all $t$, which does not follow.
+\end{enumerate}
+What would be needed is a lower bound for the modulus of the determinant in the half plane $c_i>-\alpha/\Rey$, or another argument that uses the parabolic profile quantitatively. We have found none in the passages named. We do not claim that the statement of~\cite{Lam} is false; the computations support it.
+
+\section{Programs and data}\label{sec:data}
+The programs, the list of boxes, all $\NCert$ matrices $F$, the logs and a script that repeats the whole verification are available at \PaperDataLink. The verification does not recompute any $F$: it reads the stored matrices. It needs Python with NumPy, SciPy, mpmath and python-flint. Both programs together take about an hour on one core of a laptop computer,
+and the parts can run in parallel.
+
+What remains open is $\Rey>\ReMax$, except for the wavenumbers covered by~\cite{CWZ}; in particular the long waves with $|\alpha|\,\Rey$ bounded remain open at all large $\Rey$. The number and the size of the matrices grow with $\Rey$, so the present method reaches somewhat larger values with more computation. It does not reach all $\Rey$: for that one would need certificates that are uniform as $\alpha\to0$ with $\alpha\Rey$ bounded and as $\alpha\Rey\to\infty$.
+
+\section{Use of AI tools and state of review}
+\PaperAIStatement
+
+No human specialist has reviewed this proof. We would be grateful for corrections and for references that we have missed.
+
+\begin{thebibliography}{99}
+\bibitem{Avi} K. Avila, D. Moxey, A. de Lozar, M. Avila, D. Barkley and B. Hof, The onset of turbulence in pipe flow, \emph{Science} \textbf{333} (2011), 192--196.
+\bibitem{CWZ} Q. Chen, D. Wei and Z. Zhang, Linear stability of pipe Poiseuille flow at high Reynolds number regime, \emph{Comm. Pure Appl. Math.} \textbf{76} (2023), 1868--1964; arXiv:1910.14245 (2019), which is the version we read.
+\bibitem{GG} S. Gong and Y. Guo, Stability of Poiseuille flow in a pipe for large Reynolds number, \emph{Sci. Sinica Math.} \textbf{46} (2016), 1095--1104, doi:10.1360/N012015-00386.
+\bibitem{GS} I. C. Gohberg and E. I. Sigal, An operator generalization of the logarithmic residue theorem and the theorem of Rouch\'e, \emph{Math. USSR Sbornik} \textbf{13} (1971), 603--625.
+\bibitem{Her} I. H. Herron, Observations on the role of vorticity in the stability theory of wall bounded flows, \emph{Stud. Appl. Math.} \textbf{85} (1991), 269--286.
+\bibitem{Her2} I. Herron, The linear stability of circular pipe flow to axisymmetric disturbances, \emph{Stab. Appl. Anal. Continuous Media} \textbf{2} (1992), 293--303 (as listed in \cite{CWZ}).
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66} (2017), 1281--1292.
+\bibitem{JC} D. D. Joseph and S. Carmi, Stability of Poiseuille flow in pipes, annuli, and channels, \emph{Quart. Appl. Math.} \textbf{26} (1969), 575--599.
+\bibitem{KE} C. Giraudo, I. G. Gjerde, M. Kuchta and L. R. Scott, Kinetic energy instability of pipe flow in finite domains, arXiv:2509.24602 (2025).
+\bibitem{Lam} F. Lam, Short-time evolution of pipe Poiseuille flow, arXiv:1411.6956 (2014).
+\bibitem{MT} \'A. Meseguer and L. N. Trefethen, Linearized pipe flow to Reynolds number $10^7$, \emph{J. Comput. Phys.} \textbf{186} (2003), 178--197.
+\bibitem{Ors} S. A. Orszag, Accurate solution of the Orr--Sommerfeld stability equation, \emph{J. Fluid Mech.} \textbf{50} (1971), 689--703.
+\bibitem{QW} C. K. Qu and R. Wong, ``Best possible'' upper and lower bounds for the zeros of the Bessel function $J_\nu(x)$, \emph{Trans. Amer. Math. Soc.} \textbf{351} (1999), 2833--2859.
+\bibitem{Rey} O. Reynolds, An experimental investigation of the circumstances which determine whether the motion of water shall be direct or sinuous, and of the law of resistance in parallel channels, \emph{Phil. Trans. R. Soc. Lond.} \textbf{174} (1883), 935--982.
+\bibitem{Rum} S. M. Rump, Verification of positive definiteness, \emph{BIT} \textbf{46} (2006), 433--452.
+\bibitem{SCG} H. Salwen, F. W. Cotton and C. E. Grosch, Linear stability of Poiseuille flow in a circular pipe, \emph{J. Fluid Mech.} \textbf{98} (1980), 273--284.
+\bibitem{WB} S. J. Walters and A. P. Bassom, The critical Reynolds number of plane Poiseuille flow: existence, rigorous enclosure, and spectral stability below it, arXiv:2612.03003 (2026).
+\bibitem{WPN} Y. Watanabe, M. Plum and M. T. Nakao, A computer-assisted instability proof for the Orr--Sommerfeld problem with Poiseuille flow, \emph{Z. Angew. Math. Mech.} \textbf{89} (2009), 5--18.
+\end{thebibliography}
+\end{document}
