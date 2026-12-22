@@ -1,0 +1,404 @@
+\documentclass[11pt]{amsart}
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,xcolor,tikz,microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Sp}{\mathbf S}
+\newcommand{\rs}{r_*}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\sbo}{SrCu$_2$(BO$_3$)$_2$}
+\emergencystretch=1.5em
+
+\title[Dimer ground state of the Shastry--Sutherland model]{The dimer ground state\\ of the Shastry--Sutherland model:\\ a computer-assisted proof up to $J'/J=0.6335$}
+\author{\PaperAuthor}
+\date{23 December 2026}
+
+\begin{document}
+\begin{abstract}
+The Shastry--Sutherland model is the spin-$\frac12$ Heisenberg antiferromagnet with coupling $J$ on orthogonal dimers and $J'$ on the edges of the square lattice. The product of dimer singlets is an eigenstate for every $J'/J$. We prove that it is the unique ground state for $0\le J'/J\le0.6335$ on every torus with even sides of length at least~$4$, with a gap of at least $J\bigl(1-\frac{J'/J}{0.6335}\bigr)$, uniformly in the volume. The best earlier rigorous value we found is $0.5914$ (L\"ow and M\"uller-Hartmann, 2001); numerically the dimer phase ends near $0.675$. The proof is computer-assisted. The Hamiltonian is a sum over overlapping patches of $16$ sites, to which we add products of two spin exchanges that cancel in the sum. Positivity on the patch is checked in integer arithmetic.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+Shastry and Sutherland~\cite{SS} introduced in 1981 a two-dimensional quantum antiferromagnet with an exactly known eigenstate. The spins sit on the sites of $\Z^2$. Every second square carries one diagonal bond, a \emph{dimer}, so that neighbouring dimers are orthogonal and every site belongs to exactly one dimer (Figure~\ref{fig:lattice}(a)). With $\Sp_i$ the spin-$\frac12$ operators at site~$i$,
+\begin{equation}\label{eq:H}
+ H=J\sum_{\text{dimers }\{i,j\}}\Sp_i\cdot\Sp_j+J'\sum_{\text{edges }\{i,j\}}\Sp_i\cdot\Sp_j ,\qquad J>0,\quad J'\ge0 .
+\end{equation}
+Let $D$ be the product of the singlets on all dimers. Every edge lies on the boundary of exactly one square that carries a dimer $\{a,c\}$, and the four edges of this square act on the spins at $a$ and $c$ only through $\Sp_a+\Sp_c$, which annihilates the singlet. So $D$ is an eigenvector of $H$ for every $J'/J$. The question is for which ratios it is the \emph{ground} state.
+
+The model became central to the physics of frustrated magnets when \sbo{} was found to have this lattice of spins, a singlet ground state with a gap, and plateaus in its magnetisation~\cite{Kageyama,MU99}; see the review~\cite{MU03}. Numerically the dimer state is the ground state up to a first-order transition at $J'/J=0.677(2)$ by series expansions~\cite{KK} and at $0.675(2)$ by tensor networks~\cite{CM}. Proofs have stayed well below these values, because energy bounds from finite clusters improve slowly with the size of the cluster.
+
+\subsection{The result}
+We put $J=1$ and write $r=J'/J$. Let $L_1,L_2\ge4$ be even, let $H(r)$ be the Hamiltonian~\eqref{eq:H} on the torus $\Z^2/(L_1\Z\times L_2\Z)$, and let $E_D=-\frac34\cdot\frac{L_1L_2}2$ be the energy of $D$. For a dimer $e=\{a,c\}$ put $n_e=\Sp_a\cdot\Sp_c+\frac34$, which is $0$ on the singlet and $1$ on the triplet, and let $N=\sum_e n_e$ be the number of dimers in a triplet state. The eigenvalues of $N$ are integers, and its kernel is spanned by $D$.
+
+\begin{theorem}\label{thm:main}
+Let $\rs=\frac{1267}{2000}=0.6335$. For all even $L_1,L_2\ge4$ and all $0\le r\le\rs$,
+\begin{equation}\label{eq:main}
+ H(r)-E_D\ \ge\ \Bigl(1-\frac r{\rs}\Bigr)N ,
+\end{equation}
+and $H(\rs)-E_D\ge2\cdot10^{-5}\,N$. Consequently $D$ is the unique ground state for $0\le J'/J\le0.6335$, and for $0\le J'/J<0.6335$ the spectral gap above it is at least $J\bigl(1-\frac{J'/J}{0.6335}\bigr)$, for every such torus.
+\end{theorem}
+
+\begin{corollary}\label{cor:inf}
+Let $\omega$ be the state of the infinite lattice given by the product of dimer singlets, and $0\le r\le\rs$. Then for every local observable $A$
+\[ \omega(A^*[H,A])\ \ge\ \Bigl(1-\frac r{\rs}\Bigr)\bigl(\omega(A^*A)-\abs{\omega(A)}^2\bigr) . \]
+So $\omega$ is a ground state of the infinite system, and for $r<\rs$ the Hamiltonian in its GNS representation has the simple eigenvalue $0$ and no other spectrum below $1-r/\rs$.
+\end{corollary}
+
+The proof is computer-assisted. A finite list of rational numbers, the certificate, is checked by three programs that share no code, one of them in integer arithmetic only (Section~\ref{sec:cert}). Everything that leads from the certificate to the theorem is proved in Section~\ref{sec:proof}.
+
+\subsection{Earlier work}\label{sec:earlier}
+Table~\ref{tab:bounds} lists the rigorous lower bounds on the end of the dimer phase known to us. The value $\frac12$ goes back to 1981; a short proof is in Section~\ref{sec:idea}. L\"ow and M\"uller-Hartmann~\cite{LMH} covered the lattice by open clusters without common bonds, in the way of Anderson~\cite{Anderson}, and computed the ratio at which the dimer state stops being the ground state of the cluster; the largest cluster, with $31$ spins, gives $0.5914$. (They write $J_1,J_2$ for our $J,J'$ and $x=J_2/J_1$ for our $r$.) A later paper from the same group repeats this as the best lower bound~\cite{SLZ}. In our search of the literature in December 2026, which included the works that two citation databases list as citing~\cite{LMH}, we found no larger rigorous value; such a search can miss things. From above, a variational state shows that the dimer state is not the ground state for $r>0.7050$~\cite{LMH}.
+
+\begin{table}[htb]
+\caption{Rigorous lower bounds on the ratio $J'/J$ up to which the dimer state is the ground state.}\label{tab:bounds}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ratio & spins in the cluster & source\\
+\midrule
+$0.5$ & $4$ & Shastry and Sutherland 1981 \cite{SS}, as quoted in \cite{Zayed}; \cite[eq.~(3)]{LMH}\\
+$0.5658$ & $12$ & L\"ow and M\"uller-Hartmann \cite[Fig.~3]{LMH}\\
+$0.5840$ & $17$ & same\\
+$0.5910$ & $24$ & same\\
+$0.5914$ & $31$ & same\\
+\midrule
+$0.605$ & $12$ & this paper, Section~\ref{sec:small}\\
+$0.6335$ & $16$ & this paper, Theorem~\ref{thm:main}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Semidefinite methods have been applied to this model before. Takahashi, Rayudu, Zhou, King, Thompson and Parekh~\cite{Takahashi} study a hierarchy of semidefinite relaxations for Heisenberg-type models that is built on the algebra of spin exchanges, the same operators that we use. They show that the lowest level gives the exact ground-state energy of the Shastry--Sutherland model for $J'/J\le\frac12$, by a sum of squares on triangles, and find numerically for $16$ sites with periodic boundary conditions that it does not do so beyond, although on that torus the dimer state is the ground state up to about $\frac23$. They ask how the exactly solvable region changes with the level of the hierarchy. Our result can be read as an answer to a version of this question, for all system sizes at once. Semidefinite lower bounds on the energy of spin systems, in particular translation-invariant ones, are the subject of~\cite{BP,Kull}, and~\cite{Rai} treats the gaps of frustration-free models. The device of adding local terms that cancel in the sum over the lattice is not new; new, as far as we know, are the value $0.6335$ and the certificate behind it.
+
+\subsection{What is not shown}\label{sec:limits}
+\begin{itemize}[leftmargin=1.5em]
+\item Nothing is proved for $J'/J>0.6335$. The interval between $0.6335$ and the numerical end of the phase near $0.675$ remains open. The number $0.6335$ is what our certificate gives; it has no physical meaning.
+\item Nothing is said about the plaquette phase, the antiferromagnetic phase, or the nature of any transition.
+\item The bound on the gap proves that there is a gap. It is not an estimate of the gap. At $r=0.3$ it gives $0.526$, while the lowest state orthogonal to $D$ on the $4\times4$ torus lies at $0.896$ (Section~\ref{sec:torus}).
+\item The theorem is about the model~\eqref{eq:H} and not about a material. The interval contains the ratio $0.603(3)$ of one published fit for \sbo~\cite{Knetter}, where the proved gap is at least $0.048\,J$. The value $0.63$, given with two digits and called a compromise in the thermodynamic study~\cite{Wietek}, lies inside by a narrow margin, with a proved gap of only $0.005\,J$. The often quoted $0.635\pm0.01$~\cite{MU00} is \emph{not} covered. Couplings between the layers, estimated at about $10$ to $20$ per cent of $J$ in~\cite{MU00,Knetter}, and Dzyaloshinskii--Moriya couplings are not included.
+\item Corollary~\ref{cor:inf} concerns the Hilbert space built on the dimer state. We do not exclude other ground states of the infinite system, except those of minimal energy density that are invariant under all translations in $(2\Z)^2$ or in a subgroup of finite index (Remark~\ref{rem:periodic}). Finite pieces with open boundary are not treated.
+\item No human specialist has reviewed this work.
+\end{itemize}
+
+One comparison with series expansions is possible. Knetter, B\"uhler, M\"uller-Hartmann and Uhrig~\cite{Knetter} found, by extrapolating the series, that a bound state of two triplets with total spin $1$ becomes soft at $J'/J=0.630(5)$. By Theorem~\ref{thm:main} and Corollary~\ref{cor:inf} no excitation above the dimer state reaches zero energy up to $0.6335$. Of their interval from $0.625$ to $0.635$ only the part above $0.6335$ is compatible with this.
+
+\section{The idea}\label{sec:idea}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.9]
+ \begin{scope}
+  \fill[blue!10] (-1.32,-1.32) rectangle (2.32,2.32);
+  \draw[gray!70] (-2.4,-2.4) grid (3.4,3.4);
+  \draw[blue!60!black,densely dashed] (-1.32,-1.32) rectangle (2.32,2.32);
+  \begin{scope}
+  \clip (-2.4,-2.4) rectangle (3.4,3.4);
+  \foreach \x in {-2,0,2} \foreach \y in {-2,0,2} \draw[line width=1.6pt] (\x,\y)--(\x+1,\y+1);
+  \foreach \x in {-3,-1,1,3} \foreach \y in {-3,-1,1,3} \draw[line width=1.6pt] (\x+1,\y)--(\x,\y+1);
+  \end{scope}
+  \foreach \x in {-2,...,3} \foreach \y in {-2,...,3} \fill (\x,\y) circle (1.8pt);
+  \node at (0.5,-3.0) {(a)};
+ \end{scope}
+ \begin{scope}[xshift=6.6cm]
+  \foreach \a/\b/\c/\d in {0/0/1/0,0/0/0/1,1/0/1/1,0/1/1/1} \draw[gray!70,line width=4.58pt] (\a,\b)--(\c,\d);
+  \foreach \a/\b/\c/\d in {1/1/2/1,1/1/1/2,0/-1/0/0,-1/0/0/0} \draw[gray!70,line width=1.83pt] (\a,\b)--(\c,\d);
+  \foreach \a/\b/\c/\d in {1/0/2/0,1/-1/1/0,0/1/0/2,-1/1/0/1} \draw[gray!70,line width=1.52pt] (\a,\b)--(\c,\d);
+  \foreach \a/\b/\c/\d in {2/0/2/1,0/2/1/2,0/-1/1/-1,-1/0/-1/1} \draw[gray!70,line width=0.97pt] (\a,\b)--(\c,\d);
+  \foreach \a/\b/\c/\d in {2/-1/2/0,1/-1/2/-1,-1/2/0/2,-1/1/-1/2} \draw[gray!70,line width=0.61pt] (\a,\b)--(\c,\d);
+  \foreach \a/\b/\c/\d in {2/1/2/2,1/2/2/2,-1/-1/0/-1,-1/-1/-1/0} \draw[gray!70,line width=0.49pt] (\a,\b)--(\c,\d);
+  \draw[line width=4.20pt] (0,0)--(1,1);
+  \draw[line width=2.10pt] (1,0)--(2,-1) (-1,2)--(0,1);
+  \draw[line width=0.80pt] (1,2)--(2,1) (-1,0)--(0,-1);
+  \foreach \x in {-1,...,2} \foreach \y in {-1,...,2} \fill (\x,\y) circle (2.2pt);
+  \node[font=\scriptsize,fill=white,inner sep=1pt] at (0.5,0.5) {$0.42$};
+  \node[font=\scriptsize,fill=white,inner sep=1pt] at (1.5,-0.5) {$0.21$};
+  \node[font=\scriptsize,fill=white,inner sep=1pt] at (-0.5,1.5) {$0.21$};
+  \node[font=\scriptsize,fill=white,inner sep=1pt] at (1.5,1.5) {$0.08$};
+  \node[font=\scriptsize,fill=white,inner sep=1pt] at (-0.5,-0.5) {$0.08$};
+  \node at (0.5,-3.0) {(b)};
+ \end{scope}
+ \begin{scope}[xshift=11.6cm]
+  \draw[gray!70] (-1,-1) grid (2,2);
+  \draw[line width=1.6pt] (0,0)--(1,1) (1,0)--(2,-1) (-1,2)--(0,1) (1,2)--(2,1) (-1,0)--(0,-1);
+  \draw[red!75!black,line width=1.3pt,densely dashed] (-1,1)--(0,0);
+  \draw[blue!70!black,line width=1.6pt,densely dotted] (-1,0)--(0,1);
+  \foreach \x in {-1,...,2} \foreach \y in {-1,...,2} \fill (\x,\y) circle (2.2pt);
+  \node[red!75!black,font=\small] at (-0.86,0.62) {$+$};
+  \node[blue!70!black,font=\small] at (-0.14,0.62) {$-$};
+  \node at (0.5,-3.0) {(c)};
+ \end{scope}
+\end{tikzpicture}
+\caption{(a) The lattice. Thick lines are the dimers (coupling $J$), thin lines the edges (coupling $J'$). The shaded block is the patch of $16$ sites: five dimer squares, five complete dimers, and six sites whose partner lies outside. (b) The weights of the dimers and edges in the certificate, as fractions of the Hamiltonian; the width of a line is proportional to its weight. The weights of the dimers add up to $1$ and those of the edges to $4$, one dimer square in all. (c) The simplest telescoping term: the exchange along one diagonal of an empty square minus the exchange along the other. A symmetry of the lattice maps one to the other, so the difference disappears in the sum over all images of the patch.}\label{fig:lattice}
+\end{figure}
+
+\subsection*{One dimer square}
+Every edge of the lattice lies in exactly one of the squares that carry a dimer. For such a square $p$, with the dimer $\{a,c\}$ and the other two corners $b,d$, put
+\begin{equation}\label{eq:hp}
+ h_p(r)=\Sp_a\cdot\Sp_c+\tfrac34+r\,(\Sp_a+\Sp_c)\cdot(\Sp_b+\Sp_d) ,\qquad\text{so that}\qquad H(r)-E_D=\sum_ph_p(r) .
+\end{equation}
+Each $h_p(r)$ annihilates the singlet on $\{a,c\}$, which shows that $H(r)D=E_DD$. If $h_p(r)\ge0$, then $D$ is a ground state. For $r=\frac12$ this holds, because
+\[ h_p(\tfrac12)=\tfrac14\Bigl[(\Sp_a+\Sp_c+\Sp_b)^2-\tfrac34\Bigr]+\tfrac14\Bigl[(\Sp_a+\Sp_c+\Sp_d)^2-\tfrac34\Bigr] , \]
+and three spins $\frac12$ have total spin at least $\frac12$. This is the bound $\frac12$. For $r>\frac12$ a single square is no longer positive: if $\{a,c\}$ and $\{b,d\}$ are both in triplets, coupled to total spin $0$, the energy of $h_p$ is $1-2r$.
+
+A larger cluster does better, because a triplet on one dimer has to pay for the edges it shares with several neighbours. But a cluster that must have nonnegative energy by itself loses at its boundary, where a dimer sees only a part of its surroundings. An example is the block of $16$ sites in Figure~\ref{fig:lattice} with the operator $\frac15\sum h_p$ over its five squares. In the upper left and in the lower right square the two corners without dimer belong to no other dimer of the block. If these two squares are in the state just described and the other three dimers are singlets, the energy is $\frac25(1-2r)$. So this operator proves $\frac12$ and nothing more, in spite of its $16$ sites.
+
+\subsection*{Overlapping patches that borrow from each other}
+We use one operator $X$ on the block of $16$ sites and all its images under the symmetries of the lattice. The images overlap, and only their \emph{sum} has to be the Hamiltonian. This leaves two kinds of freedom. The dimers and edges of the patch may enter $X$ with weights that are large in the middle and small at the rim (Figure~\ref{fig:lattice}(b)). And $X$ may contain operators that have nothing to do with the Hamiltonian, as long as they cancel in the sum: if $A$ and its image $gA$ under a lattice symmetry $g$ both act inside the patch, then a multiple of $A-gA$ can be added to $X$ for free, since the sum over all images of $A$ equals the sum over all images of $gA$. These are \emph{telescoping} terms. One patch gives up what its neighbour receives, so the loss at the boundary is partly repaid.
+
+As $A$ we take the exchange $P_{ij}$ of two spins and products $P_{ij}P_{kl}$ of two exchanges on disjoint pairs. The products matter. A single exchange can only shift a bond term from one place to another, whatever the state is. A product of two lets the shift depend on the state: a term on one bond acts only where another dimer is broken. In our numerical search (Section~\ref{sec:trend}) a patch of $12$ sites reaches $0.579$ with single exchanges and $0.606$ with products of two, while products of three add only $0.001$ to that.
+
+\subsection*{Uniqueness and the gap for free}
+Suppose that $\sum_ph_p(\rs)\ge0$ for \emph{one} ratio $\rs>0$. Since $h_p$ is an affine function of $r$ with $h_p(0)=n_e$ for the dimer $e$ of $p$,
+\begin{equation}\label{eq:convex}
+ h_p(r)=\Bigl(1-\frac r{\rs}\Bigr)h_p(0)+\frac r{\rs}\,h_p(\rs) .
+\end{equation}
+For $0\le r\le\rs$ both coefficients are nonnegative, and summing over $p$ gives~\eqref{eq:main}. So a single positivity statement at $\rs$ gives the ground state, its uniqueness and a gap that does not depend on the volume, for all smaller ratios.
+
+\section{From the certificate to the theorem}\label{sec:proof}
+
+\subsection{Notation}
+The dimers are the pairs $\{(x,y),(x+1,y+1)\}$ with $x,y$ both even and $\{(x+1,y),(x,y+1)\}$ with $x,y$ both odd. Let $T=(2\Z)^2$, acting by translations, and let $G$ be the group of all isometries of $\Z^2$ that map dimers to dimers.
+
+\begin{lemma}\label{lem:group}
+$T$ is the group of translations in $G$, the quotient $G/T$ has order $8$, and for any two dimers $e,e'$ there are exactly four $g\in G$ with $ge=e'$.
+\end{lemma}
+\begin{proof}
+The translations by $T$ map dimers to dimers. A translation by $(1,0)$, $(0,1)$ or $(1,1)$ maps the dimer $\{(0,0),(1,1)\}$ to a pair of sites that is not a dimer. Hence $T$ is the translation subgroup, and $G/T$ embeds into the point group of the square, which has order $8$. The maps $(x,y)\mapsto(y,x)$ and $(x,y)\mapsto(1-x,1-y)$ belong to $G$ and generate a group of order $4$ that fixes the dimer $e_0=\{(0,0),(1,1)\}$. The rotation $(x,y)\mapsto(2-y,x-1)$ belongs to $G$ and maps $e_0$ to $\{(2,-1),(1,0)\}$, a dimer of the other orientation. So $G/T$ has order $8$. Modulo $T$ there are two classes of dimers, and $G/T$ acts on them transitively, so for each pair of classes there are $8/2=4$ elements of $G/T$ that map the first to the second. If $ge$ and $e'$ belong to the same class, exactly one translation in $T$ maps $ge$ to $e'$. This gives four elements of $G$.
+\end{proof}
+
+For a finite set $M$ of disjoint pairs of sites let $P_M=\prod_{\{i,j\}\in M}P_{ij}$, where $P_{ij}$ exchanges the spins at $i$ and $j$. These operators are selfadjoint and commute with all rotations of the spins, and $\Sp_i\cdot\Sp_j=\frac12P_{ij}-\frac14$. Hence, with the notation of~\eqref{eq:hp},
+\begin{equation}\label{eq:hpP}
+ h_p(r)=\bigl(\tfrac12-r\bigr)+\tfrac12P_{ac}+\tfrac r2\bigl(P_{ab}+P_{ad}+P_{cb}+P_{cd}\bigr) .
+\end{equation}
+
+\begin{definition}\label{def:cert}
+A \emph{certificate} for the ratio $\rs$ consists of a finite patch $P\subset\Z^2$, rational numbers $c_0$ and $c_M$ for finitely many nonempty sets $M$ of disjoint pairs of sites of $P$, and $\delta>0$, such that $X=c_0+\sum_Mc_MP_M$ has the following properties. Let $I$ be the set of dimers with both sites in $P$, and let $\Pi$ be the projector on the states of the spins in $P$ that are singlets on every dimer of $I$ and arbitrary on the other sites.
+\begin{enumerate}[label=(\alph*)]
+\item As formal sums over sets of disjoint pairs of sites of $\Z^2$,
+\[ \sum_{g\in G}\sum_Mc_M\,[gM]=4\sum_p\Bigl(\tfrac12[ac]+\tfrac{\rs}2\bigl([ab]+[ad]+[cb]+[cd]\bigr)\Bigr) ,\]
+and $c_0=\frac12-\rs$.
+\item $X\Pi=0$.
+\item $X+\Pi\ge\delta$.
+\end{enumerate}
+\end{definition}
+
+Condition (a) says that the images of $X$ add up to $4\sum_ph_p(\rs)$: the terms of $H$ come out right, and every other term cancels. For the constants, a cell of $T$ contains two dimer squares, and there are eight elements of $G/T$, so $8c_0=4\cdot2(\frac12-\rs)$. Since $X$ is selfadjoint, (b) gives $X=(1-\Pi)X(1-\Pi)$, and on the range of $1-\Pi$ condition (c) says $X\ge\delta$. Hence
+\begin{equation}\label{eq:Xlower}
+ X\ \ge\ \delta\,(1-\Pi) .
+\end{equation}
+
+\subsection{The torus}
+
+\begin{proposition}\label{prop:torus}
+Suppose that there is a certificate for $\rs$ whose patch is contained in a block of $4\times4$ sites. Then $H(\rs)-E_D\ge\delta N$ on every torus with even sides $L_1,L_2\ge4$.
+\end{proposition}
+\begin{proof}
+Let $\Gamma=L_1\Z\times L_2\Z\subset T$ and let $\pi:\Z^2\to\Z^2/\Gamma$ be the projection. For $g\in G$ the set $gP$ lies in a block of $4\times4$ sites, and since the sides are at least $4$, $\pi$ is injective on $gP$. So for each $M$ in the certificate $\pi(gM)$ is a set of disjoint pairs of sites of the torus, and
+\[ X_g:=c_0+\sum_Mc_MP_{\pi(gM)} \]
+is a copy of $X$, acting on the $\abs P$ spins in $\pi(gP)$ and as the identity on the others. It depends only on the coset $\Gamma g$. There are $8\cdot\frac{L_1L_2}4=2L_1L_2$ cosets.
+
+\emph{The sum of the $X_g$.} Let $M'$ be a finite nonempty set of disjoint pairs in $\Z^2$. No translation other than the identity maps $M'$ to itself. So the pairs $(\Gamma g,M)$ for which $gM$ is a translate of $M'$ by an element of $\Gamma$ correspond one to one to the pairs $(g,M)$ with $gM=M'$. Take condition (a) for one representative $M'$ of every class modulo $\Gamma$, replace $[M']$ by $P_{\pi(M')}$ and add up. Together with the condition on the constants this gives
+\begin{equation}\label{eq:sumX}
+ \sum_{\Gamma g\in\Gamma\backslash G}X_g=4\sum_ph_p(\rs)=4\,\bigl(H(\rs)-E_D\bigr) .
+\end{equation}
+The torus has $\frac{L_1L_2}2$ dimer squares, and $2L_1L_2\,c_0=4\cdot\frac{L_1L_2}2(\frac12-\rs)$, as it should be. It has $2L_1L_2$ distinct edges, because the sides are larger than~$2$. If long pairs in the certificate become neighbours on a small torus, this does no harm, since their coefficients already add up to zero.
+
+\emph{Lower bound.} Let $\Pi_g$ be the copy of $\Pi$ for $X_g$. By~\eqref{eq:Xlower}, $X_g\ge\delta(1-\Pi_g)$. The projector $\Pi_g$ is the product of the commuting projectors $1-n_{\pi(ge)}$, $e\in I$. So $1-\Pi_g\ge n_{\pi(ge)}$ for each $e\in I$, and hence $1-\Pi_g\ge\abs I^{-1}\sum_{e\in I}n_{\pi(ge)}$. By Lemma~\ref{lem:group}, for fixed $e$ every dimer of the torus equals $\pi(ge)$ for exactly four cosets $\Gamma g$. Therefore
+\[ \sum_{\Gamma g}X_g\ \ge\ \frac\delta{\abs I}\sum_{e\in I}\sum_{\Gamma g}n_{\pi(ge)}=4\delta N , \]
+and the claim follows from~\eqref{eq:sumX}.
+\end{proof}
+
+\begin{proposition}\label{prop:cert}
+The file \texttt{patch16.json} is a certificate for $\rs=\frac{1267}{2000}$ with the patch $P=\{-1,0,1,2\}^2$ and $\delta=2\cdot10^{-5}$.
+\end{proposition}
+The verification by computer is the subject of Section~\ref{sec:cert}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Propositions~\ref{prop:torus} and~\ref{prop:cert} give $H(\rs)-E_D\ge2\cdot10^{-5}N\ge0$. For $0\le r\le\rs$ we sum~\eqref{eq:convex} over all dimer squares:
+\[ H(r)-E_D=\Bigl(1-\frac r{\rs}\Bigr)N+\frac r{\rs}\bigl(H(\rs)-E_D\bigr)\ \ge\ \Bigl(1-\frac r{\rs}\Bigr)N . \]
+$N$ is a sum of commuting projectors, one for each dimer, and its kernel is spanned by $D$. So $N\ge1$ on the orthogonal complement of $D$. As $H(r)D=E_DD$, this complement is invariant under $H(r)$, and there $H(r)-E_D\ge1-\frac r{\rs}$, which is the statement on the gap. For $r=\rs$ the same argument with the factor $2\cdot10^{-5}$ gives uniqueness.
+\end{proof}
+
+\begin{remark}[The sides of the torus]\label{rem:sides}
+The condition on the sides cannot be dropped. On the $2\times4$ torus, with doubled edges counted twice, the dimer state is no longer the ground state at $r=0.51$ (Section~\ref{sec:torus}). On the other hand, the proof of Proposition~\ref{prop:torus} applies to every torus $\Z^2/\Gamma$ with $\Gamma\subset T$ of finite index such that each nonzero vector of $\Gamma$ has a coordinate of absolute value at least $4$. An example is the torus of $20$ sites with periods $(4,2)$ and $(-2,4)$.
+\end{remark}
+
+\begin{remark}[Negative $J'$]\label{rem:neg}
+The bound in Theorem~\ref{thm:main} is for $r\ge0$ only; for $r<0$ the first coefficient in~\eqref{eq:convex} exceeds $1$ and the second is negative. For $-1<r\le0$ the dimer state is also the unique ground state, with a gap of at least $J(1+r)$, by an elementary argument. Write $\mathbf T=\Sp_a+\Sp_c$, so that $h_p(r)$ is the sum of $\frac12n_e+r\,\mathbf T\cdot\Sp_b$ and the same expression with $d$ in place of $b$. Both vanish on the singlet. On the triplet $\mathbf T\cdot\Sp_b$ has the eigenvalues $\frac12$ and $-1$, so for $r\le0$ each expression is at least $\frac12(1+r)$. Hence $h_p(r)\ge(1+r)n_e$. The end point is exact: at $r=-1$ the fully polarised state has the energy $\frac14+r=-\frac34$ per dimer, the same as $D$. This side of the phase diagram was known, see~\cite{LMH}.
+\end{remark}
+
+\begin{proof}[Proof of Corollary~\ref{cor:inf}]
+Let $A$ be a local observable. Only finitely many terms of $H$ fail to commute with $A$, so $[H,A]$ is a local observable. Choose a torus with even sides so large that a neighbourhood of the supports of $A$ and $[H,A]$ embeds. There $\omega(B)=\ip D{BD}$ for the local observables $B$ in question, and $(H-E_D)D=0$ gives
+\[ \omega(A^*[H,A])=\ip{AD}{(H(r)-E_D)AD}\ \ge\ \Bigl(1-\frac r{\rs}\Bigr)\ip{AD}{N\,AD} . \]
+Since $N\ge1-\lvert D\rangle\langle D\rvert$, the last factor is at least $\norm{AD}^2-\abs{\ip D{AD}}^2=\omega(A^*A)-\abs{\omega(A)}^2$. This is the inequality. For the last statement note that $\omega([H,A])=\ip D{[H,A]D}=0$ for local $A$, so $\omega$ is invariant under the dynamics. Let $H_\omega$ be the generator of the dynamics in the GNS representation, normalised by $H_\omega\Omega=0$. The interaction has finite range, so the vectors $A\Omega$ with $A$ local are analytic for $H_\omega$~\cite[Section~6.2]{BR}, and $H_\omega$ maps their span into itself. By Nelson's theorem $H_\omega$ is essentially selfadjoint on this span. The inequality says that $\ip\psi{H_\omega\psi}\ge(1-r/\rs)(\norm\psi^2-\abs{\ip\Omega\psi}^2)$ for $\psi=A\Omega$, and it extends to the form domain of $H_\omega$.
+\end{proof}
+
+\begin{remark}[Periodic states]\label{rem:periodic}
+Let $\omega'$ be a state of the infinite lattice that is invariant under $T$, let $0\le r\le\rs$, and let $\varepsilon(\omega')$ be its energy in one cell of $T$. Evaluating $\omega'$ on the images of $X$ for the eight elements of $G/T$ and using~\eqref{eq:convex} gives $\varepsilon(\omega')\ge\varepsilon(\omega)+\kappa\,(\omega'(n_e)+\omega'(n_{e'}))$, where $e,e'$ are the two dimers of the cell and $\kappa=\max(1-r/\rs,\,2\cdot10^{-5}\,r/\rs)>0$. So a periodic state of minimal energy density has $\omega'(n_e)=0$ for every dimer, and therefore $\omega'=\omega$. The same argument, with a cell of $\Lambda$ in place of a cell of $T$ and the images of $X$ for the cosets $\Lambda g$, covers the states that are invariant only under a subgroup $\Lambda\subset T$ of finite index.
+\end{remark}
+
+\section{The certificate and its verification}\label{sec:cert}
+
+\subsection{The data}
+The patch $P=\{-1,0,1,2\}^2$ contains five dimers, on the central square and on the four corner squares of the block; the other six sites are $(-1,-1)$, $(-1,1)$, $(0,2)$, $(1,-1)$, $(2,0)$ and $(2,2)$. The file contains the ratio $\frac{1267}{2000}$, a common denominator $2\cdot10^7$, the integer numerator of $c_0$, and $1801$ integer numerators of coefficients $c_M$: $98$ for single pairs and $1703$ for sets of two disjoint pairs. The coefficients are invariant under the four symmetries in $G$ that map the block to itself. The Hamiltonian part is shown in Figure~\ref{fig:lattice}(b). The largest coefficient of a term that cancels in the sum is $0.037$; it belongs to the exchange of the two sites of the central square that are not on its dimer. For comparison, the central dimer has the coefficient $0.210$.
+
+\subsection{What the programs check}
+Program A is written in Python with NumPy, program B in C++ without libraries, and program C again in Python with NumPy, but separately and with integers only. They share no code.
+
+\emph{Condition (a), exact.} Programs A and C find the eight elements of $G/T$ in different ways and reduce the images of all terms modulo $T$. Both find $1590$ classes of terms, of which $10$ belong to the $2$ dimers and $8$ edges of a cell and have the right coefficients, and $1580$ cancel exactly. Program B finds all $512$ isometries of a $16\times16$ torus that preserve the dimers and adds up all images as integers. As the pairs in the patch have extension at most $3$, this is equivalent to (a).
+
+\emph{Condition (b), exact.} All programs apply $X$, with integer coefficients, to the product of the five singlets with each of the $2^6$ configurations of the other six spins, and check that every component of the result is zero.
+
+\emph{Condition (c).} $X+\Pi$ commutes with the rotations of the spins, and for $16$ spins every multiplet has a member with $S_z=0$. So the lowest eigenvalue occurs in the sector $S_z=0$, which has dimension $\binom{16}8=12870$. Programs A and C split this sector by the four symmetries of the patch and the reversal of all spins into eight sectors with real characters. For an orbit $O$ of configurations let $w_O=\sum_{t\in O}\chi_t\,t$ with signs $\chi_t$ given by the character. Since $\Pi=2^{-5}\prod_{\{a,c\}\in I}(1-P_{ac})$, the quadratic form of $2^5\cdot2\cdot10^7\,(X+\Pi)$ has integer coefficients in the vectors $w_O$.
+
+Program C proves positivity with these integers. Let $Q$ be the integer matrix of the form of $2^5\cdot2\cdot10^7\,(X+\Pi-\frac1{50000})$ in a sector. An approximate Cholesky factor of $Q$, computed in floating-point arithmetic, multiplied by $K=2^{17}$ and rounded, is an integer matrix $R$. The program computes $E=K^2Q-RR^{\mathsf T}$ exactly and finds that $E$ is diagonally dominant with nonnegative diagonal. So $E\ge0$ and $Q\ge0$, and
+\[ X+\Pi\ \ge\ \tfrac1{50000}=2\cdot10^{-5}\qquad\text{on all of } S_z=0 . \]
+Nothing has to be known about the origin of $R$. The matrix products are done on integers in pieces that stay below $2^{53}$, where double-precision numbers are exact. Together with (a) and (b) this proves Proposition~\ref{prop:cert}. \qed
+
+\subsection{Two further checks in floating-point arithmetic}
+Programs A and B obtain slightly larger margins with floating-point numbers and bounds on the error (Table~\ref{tab:margins}).
+
+Program A works in the same eight sectors, in the basis $w_O/\abs O^{1/2}$. It subtracts a shift $s$ from the diagonal, computes a Cholesky factor $L$ of the result $B$, and then the residual $B-LL^{\mathsf T}$. With the unit roundoff $u=2^{-53}$ and the dimension $m$ of the sector, the computed residual differs from the true one by at most $(m+8)\,u\,(\norm L_F^2+\norm B_F)$ in the Frobenius norm. This, the computed residual and a bound for the rounding of the matrix elements add up to a number $\varepsilon$ with $X+\Pi\ge s-\varepsilon$ in the sector.
+
+Program B decomposes the space by the total spin $S=0,\dots,8$. The exchanges act on the multiplicity space of spin $S$ in the representation of the symmetric group $S_{16}$ that belongs to the partition $(8+S,8-S)$. In the basis of paths (Young's orthogonal form) the exchange of two sites that are neighbours in the chosen order consists of blocks of size $1$ and $2$ with explicit entries, and every $P_{ij}$ is a product of at most $29$ of these exchanges. The program assembles $X+\Pi$ in each representation, subtracts $s$ and runs its own Cholesky factorisation. If the factorisation of a symmetric floating-point matrix $B$ of dimension $m$ runs to the end, its smallest eigenvalue is at least $-\frac\gamma{1-\gamma}\operatorname{tr}B$ with $\gamma=(m+1)u/(1-(m+1)u)$; see~\cite[Chapter 10]{Higham} and~\cite{Rump}. The rounding errors of the assembly are bounded in the Frobenius norm by a multiple of $u\,m^{1/2}(1+\abs{c_0}+\sum\abs{c_M})$. Counting the applications of blocks and the additions gives a factor below $1000$; the program uses $3840$.
+
+\begin{table}[htb]
+\caption{Lower bounds on $X+\Pi$ from programs A and B. The programs try the shifts $10^{-3},3\cdot10^{-4},10^{-4},3\cdot10^{-5},\dots$ and stop at the first that works; the errors to be subtracted are below $10^{-8}$. In the names of the sectors the first sign is that of the identity, the next three are the characters of the other symmetries of the patch, and the last belongs to the reversal of the spins. The dimensions add up to $12870$ on both sides.}\label{tab:margins}
+\begin{tabular}{@{}lrl@{\qquad\qquad}rrl@{}}
+\toprule
+\multicolumn{3}{c}{program A}&\multicolumn{3}{c}{program B}\\
+\cmidrule(r){1-3}\cmidrule(l){4-6}
+sector&dimension&$X+\Pi\ge$&spin&dimension&$X+\Pi\ge$\\
+\midrule
+$+{+}{+}{+}{+}$&$1687$&$1\cdot10^{-4}$&$0$&$1430$&$3\cdot10^{-5}$\\
+$+{+}{+}{+}{-}$&$1623$&$1\cdot10^{-4}$&$1$&$3432$&$3\cdot10^{-5}$\\
+$+{+}{-}{-}{+}$&$1612$&$3\cdot10^{-5}$&$2$&$3640$&$3\cdot10^{-5}$\\
+$+{+}{-}{-}{-}$&$1548$&$3\cdot10^{-5}$&$3$&$2548$&$1\cdot10^{-3}$\\
+$+{-}{+}{-}{+}$&$1568$&$1\cdot10^{-3}$&$4$&$1260$&$1\cdot10^{-3}$\\
+$+{-}{+}{-}{-}$&$1632$&$3\cdot10^{-4}$&$5$&$440$&$1\cdot10^{-3}$\\
+$+{-}{-}{+}{+}$&$1568$&$3\cdot10^{-4}$&$6$&$104$&$1\cdot10^{-3}$\\
+$+{-}{-}{+}{-}$&$1632$&$3\cdot10^{-5}$&$7,\,8$&$15,\,1$&$1\cdot10^{-3}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What has to be trusted}
+The argument of Section~\ref{sec:proof} is an ordinary proof. For Proposition~\ref{prop:cert} one trusts a program of about $200$ lines (program C), the Python interpreter, and NumPy, whose double-precision matrix product is used only on integers for which every partial sum is below $2^{53}$ and therefore exact; or else program A or B with the standard model of rounding in double precision. Program A uses the matrix product of the numerical library but does not rely on its Cholesky routine, and program B uses no numerical library. The search that produced the coefficients is not part of the proof. Each program runs in at most two minutes on a laptop and needs less than $1$~GB of memory.
+
+\subsection{A smaller certificate}\label{sec:small}
+The file \texttt{patch12.json} has $418$ terms on the $12$ sites of the four dimer squares around an empty square, that is $\{0,1,2,3\}\times\{-1,0,1,2\}$ without its corners, and the ratio $0.605$. Programs A and B accept it with $X+\Pi\ge2.9\cdot10^{-4}$, in about a second. So $12$ sites with telescoping terms go beyond the $31$ sites in Table~\ref{tab:bounds}.
+
+\subsection{Controls}
+Wrong certificates have to be refused, and at the right step. All programs refuse the following (program C is made for $16$ sites and is not run on the last one).
+\begin{itemize}[leftmargin=1.5em]
+\item One numerator changed by one unit, or the ratio replaced by $0.64$: condition (a) fails.
+\item The coefficient $5\cdot10^{-5}$ moved from an edge to a translate of it inside the patch. This is a telescoping term, so (a) still holds, but (b) fails.
+\item The same construction pushed to the ratio $0.65$ on $16$ sites and to $0.609$ on $12$ sites, with exact identities (a) and (b): condition (c) fails.
+\end{itemize}
+
+\subsection{A check on small tori}\label{sec:torus}
+As a test of the statement itself, a fourth program diagonalises $H(r)$ on the $4\times4$ torus in the sector $S_z=0$, in floating-point arithmetic (Table~\ref{tab:torus}). It is not part of the proof. The bound holds up to $\rs$, and the dimer state loses its place as the ground state between $r=0.66$ and $r=0.67$. In~\cite{SLZ} this happens at $0.6665$ for a periodic cluster of $16$ spins and at $0.6744$ for one of $36$ spins, both above $\rs$, as it must be. On the $2\times4$ torus, with doubled edges counted twice, the change occurs between $0.49$ and $0.51$; the theorem does not apply there.
+
+\begin{table}[htb]
+\caption{The $4\times4$ torus: lowest energy of a state orthogonal to $D$, measured from $E_D$, and the lower bound of Theorem~\ref{thm:main}, both in units of $J$; the bound is rounded down.}\label{tab:torus}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$r$&$0$&$0.3$&$0.5$&$0.6$&$0.6335$&$0.66$&$0.67$\\
+\midrule
+lowest energy&$1.0000$&$0.8958$&$0.6797$&$0.3854$&$0.2212$&$0.0669$&$-0.0360$\\
+$1-r/\rs$&$1.0000$&$0.5264$&$0.2107$&$0.0528$&$0$&none&none\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{How the certificate was found, and the trend with the patch}\label{sec:trend}
+The conditions (a) and (b) of Definition~\ref{def:cert} are linear in the unknowns $c_0$, $c_M$ and $\rs$. So the largest $\rs$ for a given patch and a given list of sets $M$ is the value of a semidefinite programme. For $16$ sites we allow all sets of one or two pairs. If $M$ is neither a dimer nor an edge and every image of $M$ inside the patch comes from a symmetry of the patch, then (a) forces $c_M=0$. For the remaining sets the symmetry of the patch leaves $490$ unknowns for a given ratio, $c_0$ included; conditions (a) and (b) are $300$ independent linear equations, and $190$ unknowns are free. We solved the programme in floating-point arithmetic by a barrier method on a growing subspace, to which we added eigenvectors with negative eigenvalues until none was left. The solution at $0.63357$ was moved slightly towards the trivial solution at $r=0$ to gain a margin. The free unknowns were then rounded to multiples of $10^{-7}$ and the others computed from the linear equations in rational arithmetic. This makes (a) and (b) exact.
+
+Table~\ref{tab:trend} shows what the search gave for smaller patches and smaller sets of operators. These numbers are floating-point results and prove nothing. They show two things. Products of two exchanges are essential, while products of three hardly matter on $12$ sites. And the ratio still grows with the patch, so $0.6335$ is the limit of this computation and not of the method. We do not know whether the values tend to the true end of the dimer phase.
+
+\begin{table}[htb]
+\caption{Largest ratio found in floating-point arithmetic, by patch and by the number of exchanges in a term. The last column is the value for an open cluster of the same number of spins, without telescoping terms, from~\cite{LMH}. The values for $16$ sites are the last points of the search, not proven optima.}\label{tab:trend}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+sites&patch&exchanges&ratio&open cluster\\
+\midrule
+$4$&one dimer square&one&$0.5$&$0.5$\\
+$7$&two dimer squares&up to two&$0.5557$&\\
+$10$&three dimer squares&up to two&$0.5997$&\\
+$12$&four around an empty square&one&$0.5789$&$0.5658$\\
+$12$&same&up to two&$0.6059$&\\
+$12$&same&up to three&$0.6069$&\\
+$16$&block of $4\times4$&up to two, close pairs&$0.6253$&\\
+$16$&same&up to two&$0.6336$&\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproduction, review and use of AI}\label{sec:repro}
+The certificates, the programs, the wrong certificates, reference outputs and a script that repeats everything in Section~\ref{sec:cert} are available at \PaperDataLink. The script runs the independent parts in parallel, compares every output with the reference, and requires that the wrong certificates are refused.
+
+An earlier version with the ratio $0.631$ went through an internal review by a separate AI system, which confirmed the statement; program C goes back to that review. The certificate for $0.6335$ was made later in the same way. It has been checked by the three programs, and a second internal review by a separate AI system confirmed the proof and checked the certificate again with its own program, in integer arithmetic. No human specialist has reviewed the proof or the programs.
+
+\subsection*{Use of AI} \PaperAIStatement
+
+\begin{thebibliography}{99}\raggedright
+
+\bibitem{Anderson} P.~W. Anderson, \emph{Limits on the energy of the antiferromagnetic ground state}, Phys. Rev. \textbf{83} (1951), 1260. \href{https://doi.org/10.1103/PhysRev.83.1260}{doi:10.1103/PhysRev.83.1260}
+
+\bibitem{BP} T. Baumgratz and M.~B. Plenio, \emph{Lower bounds for ground states of condensed matter systems}, New J. Phys. \textbf{14} (2012), 023027. \href{https://doi.org/10.1088/1367-2630/14/2/023027}{doi:10.1088/1367-2630/14/2/023027}
+
+\bibitem{BR} O. Bratteli and D.~W. Robinson, \emph{Operator algebras and quantum statistical mechanics 2}, 2nd ed., Springer, Berlin, 1997. \href{https://doi.org/10.1007/978-3-662-03444-6}{doi:10.1007/978-3-662-03444-6}
+
+\bibitem{CM} P. Corboz and F. Mila, \emph{Tensor network study of the Shastry--Sutherland model in zero magnetic field}, Phys. Rev. B \textbf{87} (2013), 115144. \href{https://arxiv.org/abs/1212.2983}{arXiv:1212.2983}
+
+\bibitem{Higham} N.~J. Higham, \emph{Accuracy and stability of numerical algorithms}, 2nd ed., SIAM, Philadelphia, 2002. \href{https://doi.org/10.1137/1.9780898718027}{doi:10.1137/1.9780898718027}
+
+\bibitem{Kageyama} H. Kageyama, K. Yoshimura, R. Stern, N.~V. Mushnikov, K. Onizuka, M. Kato, K. Kosuge, C.~P. Slichter, T. Goto and Y. Ueda, \emph{Exact dimer ground state and quantized magnetization plateaus in the two-dimensional spin system \sbo}, Phys. Rev. Lett. \textbf{82} (1999), 3168--3171. \href{https://doi.org/10.1103/PhysRevLett.82.3168}{doi:10.1103/PhysRevLett.82.3168}
+
+\bibitem{Knetter} C. Knetter, A. B\"uhler, E. M\"uller-Hartmann and G.~S. Uhrig, \emph{Dispersion and symmetry of bound states in the Shastry--Sutherland model}, Phys. Rev. Lett. \textbf{85} (2000), 3958--3961. \href{https://arxiv.org/abs/cond-mat/0005322}{arXiv:cond-mat/0005322}
+
+\bibitem{KK} A. Koga and N. Kawakami, \emph{Quantum phase transitions in the Shastry--Sutherland model for \sbo}, Phys. Rev. Lett. \textbf{84} (2000), 4461--4464. \href{https://arxiv.org/abs/cond-mat/0003435}{arXiv:cond-mat/0003435}
+
+\bibitem{Kull} I. Kull, N. Schuch, B. Dive and M. Navascu\'es, \emph{Lower bounds on ground-state energies of local Hamiltonians through the renormalization group}, Phys. Rev. X \textbf{14} (2024), 021008. \href{https://arxiv.org/abs/2212.03014}{arXiv:2212.03014}
+
+\bibitem{LMH} U. L\"ow and E. M\"uller-Hartmann, \emph{Exact bounds on the critical frustration in the Shastry--Sutherland model}, J. Low Temp. Phys. \textbf{126} (2002), 1135--1145. \href{https://arxiv.org/abs/cond-mat/0104385}{arXiv:cond-mat/0104385}
+
+\bibitem{MU99} S. Miyahara and K. Ueda, \emph{Exact dimer ground state of the two dimensional Heisenberg spin system \sbo}, Phys. Rev. Lett. \textbf{82} (1999), 3701--3704. \href{https://arxiv.org/abs/cond-mat/9807075}{arXiv:cond-mat/9807075}
+
+\bibitem{MU00} S. Miyahara and K. Ueda, \emph{Thermodynamic properties of three-dimensional orthogonal dimer model for \sbo}, preprint (2000). \href{https://arxiv.org/abs/cond-mat/0004260}{arXiv:cond-mat/0004260}
+
+\bibitem{MU03} S. Miyahara and K. Ueda, \emph{Theory of the orthogonal dimer Heisenberg spin model for \sbo}, J. Phys.: Condens. Matter \textbf{15} (2003), R327--R366. \href{https://doi.org/10.1088/0953-8984/15/9/201}{doi:10.1088/0953-8984/15/9/201}
+
+\bibitem{Rai} K.~S. Rai, I. Kull, P. Emonts, J. Tura, N. Schuch and F. Baccari, \emph{A hierarchy of spectral gap certificates for frustration-free spin systems}, Quantum \textbf{10} (2026), 2065. \href{https://arxiv.org/abs/2411.03680}{arXiv:2411.03680}
+
+\bibitem{Rump} S.~M. Rump, \emph{Verification of positive definiteness}, BIT Numer. Math. \textbf{46} (2006), 433--452. \href{https://doi.org/10.1007/s10543-006-0056-1}{doi:10.1007/s10543-006-0056-1}
+
+\bibitem{SS} B.~S. Shastry and B. Sutherland, \emph{Exact ground state of a quantum mechanical antiferromagnet}, Physica B+C \textbf{108} (1981), 1069--1070. \href{https://doi.org/10.1016/0378-4363(81)90838-X}{doi:10.1016/0378-4363(81)90838-X}
+
+\bibitem{SLZ} A. Sindermann, U. L\"ow and J. Zittartz, \emph{Ground state properties of two spin models with exactly known ground states on the square lattice}, Internat. J. Modern Phys. C \textbf{17} (2006), 1085--1094. \href{https://arxiv.org/abs/cond-mat/0605464}{arXiv:cond-mat/0605464}
+
+\bibitem{Takahashi} J. Takahashi, C. Rayudu, C. Zhou, R. King, K. Thompson and O. Parekh, \emph{An SU(2)-symmetric semidefinite programming hierarchy for Quantum Max Cut}, preprint (2023, version 3 of 2026). \href{https://arxiv.org/abs/2307.15688}{arXiv:2307.15688}
+
+\bibitem{Wietek} A. Wietek, P. Corboz, S. Wessel, B. Normand, F. Mila and A. Honecker, \emph{Thermodynamic properties of the Shastry--Sutherland model throughout the dimer-product phase}, Phys. Rev. Research \textbf{1} (2019), 033038. \href{https://arxiv.org/abs/1907.00008}{arXiv:1907.00008}
+
+\bibitem{Zayed} M.~E. Zayed et al., \emph{4-spin plaquette singlet state in the Shastry--Sutherland compound \sbo}, Nature Phys. \textbf{13} (2017), 962--966. \href{https://arxiv.org/abs/1603.02039}{arXiv:1603.02039}
+
+\end{thebibliography}
+\end{document}

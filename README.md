@@ -20,6 +20,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Linear stability of Hagen-Poiseuille pipe flow for all modes in an explicit range of Reynolds numbers: a computer-assisted proof | `pipe-flow/` | complete |
 | Condensate and insulator in the Bose-Hubbard model at the same integer density | `bose-hubbard-transition/` | complete |
 | Strictly positive superfluid stiffness in the ground state of the Bose-Hubbard model at weak repulsion | `bose-hubbard-stiffness/` | complete |
+| The exact dimer ground state of the Shastry-Sutherland model for J'/J up to 0.6335: a computer-assisted proof | `shastry-sutherland/` | complete |
 
 More papers are added when their last checks are done.
 
