@@ -12,5 +12,6 @@ done
 for c in "5 1" "2 1 wrong-edge" "2 1 double-alpha"; do s=$(echo $c | tr ' ' '_'); ctl ball_$s plaquette_ball.py $c; ctl integer_$s plaquette_integer.py $c; done
 run infrared_float infrared_float.py; run infrared_integer infrared_integer.py; ctl infrared_float infrared_float.py control; ctl infrared_integer infrared_integer.py control
 run bosons_float bosons_float.py check boxes.txt; run bosons_integer bosons_integer.py boxes.txt; ctl bosons_float bosons_float.py check boxes.txt control; ctl bosons_integer bosons_integer.py boxes.txt control
+run graphs_float graphs_float.py out; run graphs_integer graphs_integer.py out; ctl graphs_float graphs_float.py out control; ctl graphs_integer graphs_integer.py out control
 [ $st -eq 0 ] && echo "ALL VERIFIED" || echo "FAILED"
 exit $st

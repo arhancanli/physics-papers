@@ -1,6 +1,6 @@
 # Programs for "Pair order from repulsion away from half filling"
 
-Three steps of the proof depend on a computer. Each has two programs that share no code. The rest of the proof is on paper.
+Three steps of the proof depend on a computer. Each has two programs that share no code. Two more programs check the numbers quoted in Section 7. The rest of the proof is on paper.
 
 ## Part of the proof
 
@@ -12,12 +12,14 @@ Three steps of the proof depend on a computer. Each has two programs that share 
 | `infrared_integer.py` | the same | integers with directed rounding, upper sums | 20 s |
 | `bosons_float.py check boxes.txt` | Proposition 4.6 | double precision with a margin, upper sums | 2 s |
 | `bosons_integer.py boxes.txt` | the same | integers with directed rounding, upper sums | 10 s |
+| `graphs_float.py [directory]` | the numbers of Section 7 (v, the condition f < 1 for the graphs named there, the room for T and zeta) | double precision with a margin; reads the output of `plaquette_ball.py` in the directory, default `logs` | 1 s |
+| `graphs_integer.py [directory]` | the same | fractions; reads the output of `plaquette_integer.py` | 1 s |
 
 `boxes.txt` holds 66 boxes in the variables rho and y with the multipliers `lambda` (called nu in the paper) and `kappa`. It was found by
 `bosons_float.py find boxes.txt`; how it was found does not matter for the proof, since both programs check the boxes and that they cover the rectangle.
 
 Controls with wrong data must be refused: U = 5; the argument `wrong-edge` (a contact that joins edges of opposite d-wave sign);
-`double-alpha` (twice the tuned ratio); `control` for the other programs (integrals enlarged by 10 per cent, multipliers divided by 4).
+`double-alpha` (twice the tuned ratio); `control` for the other programs (integrals enlarged by 10 per cent, multipliers divided by 4, a bipartite graph).
 
 ## Not part of the proof
 
