@@ -9,6 +9,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Power-law correlations in a two-dimensional quantum XY model with large spin | `quantum-spins/` | complete |
 | Pair long-range order in a half-filled repulsive Hubbard model on a non-bipartite lattice | `pair-order-triangles/` | complete |
 | Topological order in spin-1/2 magnets with Heisenberg exchange only | `topological-order/` | complete |
+| Gapless transverse excitations in a three-dimensional quantum rotor model with dynamical charges | `light-like-waves/` | complete |
 
 More papers are added when their last checks are done.
 
