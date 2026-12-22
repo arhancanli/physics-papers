@@ -12,6 +12,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Gapless transverse excitations in a three-dimensional quantum rotor model with dynamical charges | `light-like-waves/` | complete |
 | A uniform spectral gap in the Yao-Kivelson model throughout its phase with odd Chern number | `yao-kivelson/` | complete |
 | A uniform gap for SU(2)-symmetric chiral spin liquids of Yao-Lee type | `su2-spin-liquid/` | complete |
+| Pair order from repulsion away from half filling: a scaling-limit theorem for coupled plaquettes | `pair-order-doped/` | complete |
 
 More papers are added when their last checks are done.
 
