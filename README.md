@@ -15,6 +15,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Pair order from repulsion away from half filling: a scaling-limit theorem for coupled plaquettes | `pair-order-doped/` | complete |
 | Gapless light-like excitations in a three-dimensional quantum lattice model with finite local dimension | `light-like-waves-finite/` | complete |
 | Coexistence of crystalline and off-diagonal long-range order in a quantum lattice model | `lattice-supersolid/` | complete |
+| A uniform gap for the Abelian phase of Kitaev's honeycomb model | `abelian-phase/` | complete |
 
 More papers are added when their last checks are done.
 

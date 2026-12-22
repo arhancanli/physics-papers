@@ -5,7 +5,7 @@
 | `main.tex`, `main.pdf` | the paper |
 | `certificate/` | the two programs of the computer-assisted statement about one block (Proposition 3.2, Section 10.2, Table 1), with reference logs |
 | `numbers/` | floating-point numbers quoted in the paper; not used in any proof |
-| `lean/` | formal proof in Lean 4 of the theorem on Gaussian domination |
+| `lean/` | formal proof in Lean 4 of Gaussian domination in discrete time (Theorem 4.1) and in continuous time at positive temperature (inequality (5.4)), both without the projection |
 | `SHA256SUMS` | checksums of all files |
 
 Check the copy: `shasum -a 256 -c SHA256SUMS` (or `sha256sum -c SHA256SUMS`).
