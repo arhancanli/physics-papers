@@ -29,6 +29,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Two-sided bounds for the residual entropy of hexagonal and cubic ice: a computer-assisted proof | `ice-residual-entropy/` | complete |
 | Existence of the self-similar core collapse in the conducting-gas model of a star cluster | `star-cluster-collapse/` | complete |
 | Complete photonic band gaps in explicit three-dimensional crystals: a computer-assisted proof | `photonic-band-gap/` | complete |
+| The first dynamo window of the 1:1:1 ABC flow: a computer-assisted enclosure | `abc-dynamo-window/` | complete |
 
 More papers are added when their last checks are done.
 
