@@ -65,6 +65,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Saturated ferromagnetism with mobile carriers in Hubbard models at finite repulsion, uniformly in the volume | `ferromagnet-mobile-carriers/` | complete |
 | Superfluid stiffness and the flux period h/2e in a lattice model of electrons with repulsion only | `pair-stiffness/` | complete |
 | The free energy cost of a finite twist for hard-core bosons at half filling | `finite-twist/` | complete |
+| A positive lower critical field for quantum rotors coupled to a classical magnetic field | `rotor-critical-field/` | complete |
 
 More papers are added when their last checks are done.
 
