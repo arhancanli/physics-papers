@@ -77,6 +77,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Counterflow rigidity and a gap for net charge in one ground state: two coupled quantum rotor lattices | `counterflow-rigidity/` | complete |
 | No magnetic flux in the ground state below a positive applied field, for designed lattices of electrons with on-site repulsion or attraction | `no-flux-electrons/` | complete |
 | Quantum rotors coupled to a non-compact lattice electromagnetic field: a volume-uniform spectral gap at large plasma frequency and its absence at small Josephson coupling | `rotor-field-gap/` | complete |
+| Superfluid stiffness of two-dimensional quantum rotors at positive temperature | `film-stiffness/` | complete |
 
 More papers are added when their last checks are done.
 
