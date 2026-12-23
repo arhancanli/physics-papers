@@ -43,6 +43,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A comparison theorem for static relativistic stars and the largest mass allowed by causality | `neutron-star-mass/` | complete |
 | Jumps of the magnetisation and the energy in the three-dimensional Potts model with at least seven states | `potts3d-jump/` | complete |
 | Bose-Einstein condensation of hard-core lattice bosons in three dimensions at every density, and order of XY magnets in a uniform field | `condensation-every-density/` | complete |
+| Two-sided rigorous bounds for the critical field of the quantum Ising model on the square and cubic lattices | `quantum-ising-critical-field/` | complete |
 
 More papers are added when their last checks are done.
 

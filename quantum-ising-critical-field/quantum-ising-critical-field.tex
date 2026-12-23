@@ -1,0 +1,413 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,microtype,geometry}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=27mm}
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\newcommand{\PaperDate}{23 December 2026}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\la}{\langle}
+\newcommand{\ra}{\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\vf}{\varphi}
+\newcommand{\cut}{\mathrm{cut}}
+\newcommand{\Eodd}{E_{\mathrm{odd}}}
+\DeclareMathOperator{\arcoth}{arcoth}
+\title[Critical field of the quantum Ising model]{Two-sided rigorous bounds for the critical field\\ of the quantum Ising model\\ on the square and cubic lattices}
+\author{\PaperAuthor}
+\date{\PaperDate}
+\emergencystretch=1.5em
+\begin{document}
+\begin{abstract}
+The quantum Ising model $H=-\sum_{\la ij\ra}Z_iZ_j-g\sum_iX_i$ is ordered at zero temperature for a weak field $g$ and disordered for a strong one. We prove that the critical field satisfies $2.79<g_c<3.249$ on the square lattice and $5.01<g_c<5.39$ on the cubic lattice. Simulations give $3.0443$ and $5.158$. The upper bounds come from an exit inequality in continuous imaginary time, in which the site just left is cut at the moment of exit. The lower bounds come from the infrared bound of Dyson, Lieb and Simon, with the transverse magnetisation and the short-range correlations estimated on a finite cluster by Griffiths' inequalities. Both sides end in a computation for $25$ spins. It is checked by two programs with different certificates in exact integer and rational arithmetic.
+\end{abstract}
+\maketitle
+
+\section{Question and result}
+
+\subsection*{In simple words}
+Put a small magnet on every point of a square grid. Each magnet can point up or down, and neighbours want to point the same way. If nothing disturbs them, all of them agree: the system is \emph{ordered}. Now switch on a field of strength $g$ that acts sideways. In quantum mechanics such a field makes a magnet flip between up and down, and a magnet that is left alone with the field ends in an equal mixture of the two. So there is a competition. For a weak field the neighbours win and the grid stays ordered. For a strong field the field wins and the order is gone. All this happens at temperature zero; no heat is involved. The value of $g$ at which the order disappears is the \emph{critical field} $g_c$. This is one of the simplest examples of a quantum phase transition.
+
+For magnets on a line the exact answer is known, $g_c=1$ (Pfeuty~\cite{Pf}). For the square grid and the cubic grid no formula is known. Computer simulations give very precise values, but a simulation treats a finite system and carries a statistical error; it is not a proof. We ask what can be \emph{proved}.
+
+\subsection*{The result}
+Let $Z_i,X_i$ be the Pauli matrices at the site $i$ of $\Z^d$ and
+\begin{equation}\label{eq:H}
+H=-\sum_{\la ij\ra}Z_iZ_j-g\sum_iX_i,\qquad g>0,
+\end{equation}
+where the first sum runs over pairs of nearest neighbours. The critical field $g_c=g_c(d)$ is defined in Section~\ref{sec:model}: below it a spontaneous magnetisation $\la Z_0\ra>0$ survives at zero temperature, above it there is none.
+
+\begin{theorem}\label{thm:main}
+For the quantum Ising model \eqref{eq:H} at zero temperature
+\[2.79<g_c<3.249\quad\text{on the square lattice }\Z^2,\qquad\quad 5.01<g_c<5.39\quad\text{on the cubic lattice }\Z^3.\]
+The proof is computer-assisted: it uses four statements about systems of $25$ spins, checked by two programs in exact integer and rational arithmetic, and upper bounds for two explicit integrals, checked in interval arithmetic by two programs.
+\end{theorem}
+
+\begin{center}\small
+\begin{tabular}{lcc}
+\toprule
+ & square lattice & cubic lattice\\
+\midrule
+infrared bound alone, with $\la X\ra\le1$ & $g_c\ge2.419$ & $g_c\ge4.823$\\
+\textbf{lower bound, Theorem~\ref{thm:main}} & $\mathbf{2.79}$ & $\mathbf{5.01}$\\
+simulations~\cite{BD,Hu,TL} & $3.04438(2)$, $3.044330(6)$ & $5.15813(6)$\\
+\textbf{upper bound, Theorem~\ref{thm:main}} & $\mathbf{3.249}$ & $\mathbf{5.39}$\\
+one site alone (mean field) & $g_c\le4$ & $g_c\le6$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\smallskip
+
+The first and the last line follow from classical arguments and are not new. The numerical values are not used in the proof. Our bounds lie $8.4$ per cent below and $6.7$ per cent above the numerical value in two dimensions, and $2.9$ per cent below and $4.5$ per cent above it in three.
+
+We prove $2.79<g_c<3.249$ on the square lattice and $5.01<g_c<5.39$ on the cubic lattice, with computer assistance; in the limited literature we could read we found no other valid explicit bounds of this quality. Section~\ref{sec:lit} says what we read and what we could not read.
+
+\subsection*{Idea of the proof}
+\emph{Upper bound.} The model at zero temperature is a classical Ising model on (lattice)$\times$(continuous time line). A correlation between the origin and far away must leave a finite cluster $C$ through one of its boundary bonds. If the total flow through these bonds is less than one, correlations decay and there is no order. We improve this known criterion a little: at the moment at which the path leaves a site $x$, everything at $x$ at that instant has been used up. So the time line of $x$ may be cut there in the rest of the argument, and this lowers the flow at the next step.
+
+\emph{Lower bound.} The infrared bound limits the fluctuations at every wave number $k\ne0$. If these cannot add up to $\la Z_0^2\ra=1$, the rest must sit at $k=0$, and this is order. The bound contains $\la X_0\ra$, for which one could simply insert $1$. A cluster with free boundary gives a better upper bound, and at the same time lower bounds for $\la Z_iZ_j\ra$ at short distance.
+
+\section{The model and the critical field}\label{sec:model}
+For $R\ge0$ let $B_R=\{x\in\Z^d:|x|_\infty\le R\}$, and let $H_R^+$ be the Hamiltonian \eqref{eq:H} on $B_R$ with all spins outside $B_R$ fixed to $Z=+1$. In the basis of configurations its off-diagonal elements are $-g$ or $0$, and any two configurations are connected by flips. By the Perron--Frobenius theorem the ground vector is unique and can be chosen positive. Let $M_R(g)$ be the expectation of $Z_0$ in it. By Lemma~\ref{lem:mon} below $M_R(g)$ is nonincreasing in $R$ and in $g$. Define
+\[M_+(g)=\lim_{R\to\infty}M_R(g),\qquad g_c=\sup\{g>0:M_+(g)>0\}.\]
+Since $M_+$ is nonincreasing in $g$, we have $M_+(g)>0$ for $g<g_c$ and $M_+(g)=0$ for $g>g_c$. In particular one field is enough for each bound: $M_+(2.79)>0$ gives $g_c\ge2.79$, and $M_+(3.249)=0$ gives $g_c\le3.249$.
+
+\emph{What the bounds mean.} Below $g_c$ the state obtained with $+$ outside and the one obtained with $-$ outside are different ground states of the infinite system. Above $g_c$ the boundary spins are forgotten. At the upper fields $3.249$ and $5.39$ our proof gives more, namely exponential decay of $M_R$ in $R$. That the change happens at one sharp value, with exponential decay of correlations on the whole side above it, is a theorem of Bj\"ornberg and Grimmett~\cite{BG}; we do not need it. In other notation, for $H=-J\sum\sigma^z_i\sigma^z_j-\Gamma\sum\sigma^x_i$ with Pauli matrices, $g=\Gamma/J$; if spin operators $S=\sigma/2$ are used in both terms, then $g=2\Gamma/J$.
+
+\section{Space-time picture and monotonicity}\label{sec:st}
+Let $G=(V,E)$ be a finite graph with couplings $J_e>0$, fields $h_i\ge0$ and $g_i>0$, and
+\[H=-\sum_{ij\in E}J_{ij}Z_iZ_j-\sum_ih_iZ_i-\sum_ig_iX_i.\]
+A fixed $+$ spin outside is a field $h_i$ on its neighbours. Let $\beta>0$, $\delta=\beta/m$. By Trotter's formula $e^{-\beta H}$ is the limit $m\to\infty$ of $\bigl(e^{\delta\sum JZZ+\delta\sum hZ}\prod_ie^{\delta g_iX_i}\bigr)^m$. The matrix $e^{aX}$ has the element $\cosh a$ for equal and $\sinh a$ for different spins, so it is proportional to $e^{Kss'}$ with $\tanh K=e^{-2a}$. Hence $\operatorname{tr}e^{-\beta H}$ and all time-ordered correlations of the $Z_i$ are limits of those of a ferromagnetic Ising model on $V\times\{1,\dots,m\}$ (periodic in time). Its horizontal bonds have strength $\delta J_e$ and its vertical bonds have strength $K_i$ with $\tanh K_i=e^{-2\delta g_i}$. We shall use two more facts.
+
+(i) \emph{Cut.} Let $P_w=\frac12(1+X_w)$, the projection on $X_w=1$. All four elements of the $2\times2$ matrix $\frac12(1+X)$ are $\frac12$. So the insertion of $P_w$ at a time $t$ removes the vertical bond of $w$ at that time: the time line of $w$ is cut at $t$.
+
+(ii) \emph{Splitting.} The factors $e^{\delta J_{ij}Z_iZ_j}$ commute. So the horizontal bonds that meet a space-time vertex can be attached to different copies of this vertex, joined by infinitely strong vertical bonds.
+
+\begin{lemma}[Monotonicity]\label{lem:mon}
+The following holds at every $\beta<\infty$ and for ground states.
+\begin{itemize}
+\item[(a)] $\la\prod_{i\in A}Z_i\ra$ and all time-ordered correlations of the $Z_i$ are nonnegative, nondecreasing in every $J_e$ and $h_i$, and nonincreasing in every $g_i$. They do not increase when a cut is inserted.
+\item[(b)] $\la X_i\ra$ is nonincreasing in every $J_e$ and $h_j$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+(a) These are the inequalities of Griffiths, Kelly and Sherman~\cite{Gr,KS} for the classical model; $K_i$ decreases in $g_i$, and a cut removes a bond. (b) With $a=\delta g_i$ the elements of $Xe^{aX}$ are $\tanh a$ and $\coth a$ times those of $e^{aX}$, for equal and different spins. So inserting $X_i$ is the same as inserting $\frac12(\coth a+\tanh a)-\frac12(\coth a-\tanh a)ss'$, where $s,s'$ are the spins at the ends of one vertical bond. By (a) the expectation of $ss'$ does not decrease when a coupling grows. The limit $\beta\to\infty$ gives the ground state, which is unique on a finite graph.
+\end{proof}
+
+In particular $M_R\ge M_{R+1}$, since $H_R^+$ arises from $H_{R+1}^+$ by letting $h_i\to\infty$ on $B_{R+1}\setminus B_R$; and a free cluster $C$ that is part of a larger system $\Lambda$ satisfies
+\begin{equation}\label{eq:compare}
+\la X_0\ra_\Lambda\le\la X_0\ra_C,\qquad \la Z_iZ_j\ra_\Lambda\ge\la Z_iZ_j\ra_C .
+\end{equation}
+
+\section{The exit criterion}\label{sec:exit}
+
+\subsection{The inequality on a graph}
+Let $G=(V,E)$ be a finite graph with an Ising model of couplings $K_e\ge0$ and $t_e=\tanh K_e\in[0,1]$, where $t_e=1$ means equal spins. For $A\subset V$ let $N_A(G)=\sum_F\prod_{e\in F}t_e$, where $F$ runs over the edge sets in which exactly the vertices in $A$ have odd degree. Then $\la\prod_{i\in A}\sigma_i\ra_G=N_A(G)/N_\emptyset(G)$.
+
+\begin{lemma}[Exit inequality with cut]\label{lem:exit}
+Let $S\subset V$, $0\in S$, $y\notin S$, and let every vertex of $S$ have at most one edge that leaves $S$. Then
+\[\la\sigma_0\sigma_y\ra_G\le\sum_{x\in S,\;z\notin S,\;xz\in E}\la\sigma_0\sigma_x\ra_S\;t_{xz}\;\la\sigma_z\sigma_y\ra_{G\setminus x}.\]
+Here $S$ carries only the edges inside $S$, and $G\setminus x$ is $G$ without all the edges at $x$.
+\end{lemma}
+\begin{proof}
+At every vertex of $S$ fix an order of its edges, with the leaving edge last. Let $F$ be an edge set with odd set $\{0,y\}$. We walk from $0$. At the current vertex examine, in the fixed order, the edges that have not been examined before, up to the first one that belongs to $F$, and cross it. An examined edge that is not crossed is not in $F$. At the current vertex $v\ne y$ an odd number of edges of $F$ has not been crossed (at $0$ the degree in $F$ is odd; at another vertex it is even and every earlier visit used two of them). Hence the walk can go on. It ends when it crosses an edge that leaves $S$, and this must happen because $y\notin S$.
+
+Let $\omega$ be the record of the walk, $W=W(\omega)$ the set of examined edges, $t(\omega)$ the product of $t_e$ over the crossed edges, and $xz$ the last edge crossed, $x\in S$. The edge sets $F$ with the record $\omega$ are the crossed edges together with an arbitrary set of edges outside $W$ with odd set $\{z,y\}$ (empty if $z=y$). So
+\begin{equation}\label{eq:walk}
+\la\sigma_0\sigma_y\ra_G=\sum_\omega p_G(\omega)\,\la\sigma_z\sigma_y\ra_{G-W(\omega)},\qquad p_G(\omega)=\frac{t(\omega)\,N_\emptyset(G-W)}{N_\emptyset(G)} .
+\end{equation}
+Since the leaving edge is the last at $x$, all the edges at $x$ are in $W$. By the Griffiths inequalities the correlation in \eqref{eq:walk} is at most $\la\sigma_z\sigma_y\ra_{G\setminus x}$.
+
+It remains to bound the sum of $p_G(\omega)$ over the walks that leave through $xz$. We have
+\[\frac{N_\emptyset(G)}{N_\emptyset(G-W)}=\Bigl\la\prod_{ab\in W}(1+t_{ab}\sigma_a\sigma_b)\Bigr\ra_{G-W},\]
+and by the Griffiths inequalities this does not decrease when edges are added to $G-W$. So $p_G(\omega)$ does not decrease when edges are removed from $G-W$. Let $G'$ be the graph that consists of $S$, the edges inside $S$, and for every leaving edge $xz$ a separate pendant edge $xz'$ with the same $t$. The graph $G$ arises from $G'$ if we identify those end points $z'$ that belong to the same $z$ (an infinitely strong bond) and add edges. Hence $p_G(\omega)\le p_{G'}(\omega)$. Apply \eqref{eq:walk} to $G'$ with the target $z'$. The other pendant edges are in no set $F$, so the walk ends with $xz'$, and
+\[\sum_{\omega\text{ through }xz}p_{G'}(\omega)=\la\sigma_0\sigma_{z'}\ra_{G'}=t_{xz}\la\sigma_0\sigma_x\ra_S .\qedhere\]
+\end{proof}
+
+The vertex $y$ may also stand for a set of fixed $+$ spins outside $S$: join them to one vertex.
+
+\subsection{Continuous time}
+Let $C\subset\Z^d$ be finite and connected, $z_0\in C$, and $w_0\in C$ a neighbour of $z_0$. For $x\in C$ let $n_x$ be the number of neighbours of $x$ outside $C$. Let $H_C$ be the Hamiltonian on $C$ with free boundary, $\psi$ its positive normalised ground vector and $E_0$ its ground energy. With $B=\sum_{x\in C}n_xZ_x$ define the \emph{flow} and the \emph{flow with cut}
+\begin{equation}\label{eq:phi}
+\vf(C)=2\,\bigl\la\psi,Z_{z_0}(H_C-E_0)^{-1}B\,\psi\bigr\ra,\qquad
+\vf_\cut(C)=\frac{2\,\bigl\la\psi,P_{w_0}Z_{z_0}(H_C-E_0)^{-1}B\,\psi\bigr\ra}{\la\psi,P_{w_0}\psi\ra}.
+\end{equation}
+The inverse makes sense because $Z_x\psi$ is odd under the global flip and $\psi$ is even.
+
+\begin{proposition}\label{prop:exit}
+If $\vf_\cut(C)<1$ at the field $g$, then $M_+(g)=0$, and $M_R(g)$ decays exponentially in $R$.
+\end{proposition}
+\begin{proof}
+Take $B_R$ with $+$ outside at inverse temperature $\beta$, with periodic time. Let $D=1+\max_{x\in C}|x-z_0|_\infty$. Put $\mu_0=1$. For $n\ge1$ let $\mu_n$ be the largest value of $\la Z_z(0)\ra$ in the system in which the time line of $w$ is cut at time $0$, over all pairs of neighbours $z,w$ with $z$ at $|\cdot|_\infty$-distance at least $nD$ from the outside.
+
+Let $n\ge1$. A symmetry of $\Z^d$ maps the pair $(z_0,w_0)$ to $(z,w)$; it maps $C$ to a cluster $C'\subset B_R$. We apply Lemma~\ref{lem:exit} to the discrete space-time model, with $S=C'\times$(time circle) and with the cut at $(w,0)$ as a part of the graph $G$. By the splitting (ii) every vertex carries at most one leaving bond. A leaving bond has $t=\tanh\delta$, and $\tanh(\delta)/\delta\to1$. In the limit $\delta\to0$ the sum over the time slices becomes an integral, and removing the edges at $(x,t)$ becomes the cut of the line of $x$ at time $t$. So
+\[\la Z_z(0)\ra_{\cut(w,0)}\le\sum_{x\in C'}\ \sum_{x'\notin C',\,x'\sim x}\int_0^\beta\la Z_z(0)Z_x(t)\ra_{C',\,\cut(w,0)}\,\la Z_{x'}(t)\ra_{\cut(w,0),\,\cut(x,t)}\,dt .\]
+In the last factor the older cut may be dropped by Lemma~\ref{lem:mon}. What remains is the magnetisation at $x'$ with \emph{one} neighbour cut at the same instant, and $x'$ has distance at least $(n-1)D$ from the outside; if $x'$ itself is outside, then $n=1$ and $Z_{x'}=1=\mu_0$. So $\mu_n\le\vf_\beta\,\mu_{n-1}$ with
+\[\vf_\beta=\sum_{x\in C}n_x\int_0^\beta\la Z_{z_0}(0)Z_x(t)\ra_{C,\,\cut(w_0,0)}\,dt .\]
+In the same way, without a cut in the first step, $\la Z_0\ra\le\vf^0_\beta\,\mu_{n-1}$ for $n=\lfloor R/D\rfloor\geq 1$, where $\vf_\beta^0$ is the integral without cut. Now let $\beta\to\infty$ with $R$ fixed. Since $C$ is finite, the times close to $0$ and the times close to $\beta$ give the same contribution $\la\psi,P_{w_0}Z_{z_0}(H_C-E_0)^{-1}Z_x\psi\ra/\la\psi,P_{w_0}\psi\ra$ each. So $\vf_\beta\to\vf_\cut(C)$ and $\vf^0_\beta\to\vf(C)$, and
+\[M_R(g)\le\vf(C)\,\vf_\cut(C)^{\lfloor R/D\rfloor-1}.\]
+The right side tends to $0$ as $R\to\infty$.
+\end{proof}
+
+For one site there is no cut, $\la Z(H-E_0)^{-1}Z\ra=1/(2g)$, and $\vf=2d/g$. This is the mean-field bound $g_c\le2d$. The cluster $C$ need not be symmetric, since only the pair $(z_0,w_0)$ is moved.
+
+\begin{remark}
+The criterion $\vf(C)<1$ belongs to a line of thought that starts with Simon~\cite{Si} and Lieb~\cite{Li}; the exploration of a random path is from Aizenman~\cite{Ai}; the use of an arbitrary finite set, with flow below one, is from Duminil-Copin and Tassion~\cite{DT}. To exclude the step back is an old device for bounds of this kind, see Fisher~\cite{Fi}. The cut is a feature of the exploration and not a new principle. It lowers the upper bounds by $0.05$ to $0.18$, see Table~\ref{tab:size}.
+\end{remark}
+
+\section{The infrared bound and order}\label{sec:ir}
+Let $\Lambda_L$ be the torus $(\Z/L)^d$ with even $L$, $N=L^d$, and let $\la\cdot\ra_L$ be the expectation in the ground state of \eqref{eq:H} on it. Put $x_L=\la X_0\ra_L$, $G_L(x)=\la Z_0Z_x\ra_L$, and
+\[S_L(k)=\sum_xG_L(x)\cos k\cdot x,\qquad\lambda(k)=2\sum_{j=1}^d(1-\cos k_j),\qquad k\in\tfrac{2\pi}{L}\Lambda_L.\]
+
+\begin{lemma}\label{lem:ir}
+For $k\ne0$ we have $S_L(k)\le\sqrt{g\,x_L/\lambda(k)}$.
+\end{lemma}
+\begin{proof}
+For real $h=(h_i)$ let $H(h)=-g\sum_iX_i+\frac12\sum_{\la ij\ra}(Z_i-Z_j-h_i+h_j)^2$; $H(0)$ is \eqref{eq:H} plus a constant. All matrices are real and the bonds that cross a plane have the form $-Z_iZ_j$, so the model is reflection positive for the planes that bisect bonds, and Dyson, Lieb and Simon~\cite{DLS} (see also~\cite{FILS}) give Gaussian domination: the ground energy of $H(h)$ is not smaller than that of $H(0)$. In terms of the time-integrated correlation this is the bound $\hat b(k)\le1/\lambda(k)$ of~\cite[Theorem 4.1]{DLS}; it is stated for the present model in~\cite[(6) and (11)]{Bj}. For $Z_h=\sum_ih_iZ_i$ with $h_i=\cos k\cdot i$ or $h_i=\sin k\cdot i$ and the ground vector $\psi$, energy $E_0$, it says
+\[\la Z_h\psi,(H-E_0)^{-1}Z_h\psi\ra\le\frac{|h|^2}{2\lambda(k)} .\]
+Moreover $\la Z_h\psi,(H-E_0)Z_h\psi\ra=\frac12\la[Z_h,[H,Z_h]]\ra_L=2g\,x_L|h|^2$, because $[Z,[X,Z]]=-4X$. By the Cauchy--Schwarz inequality
+\[|Z_h\psi|^4\le\la Z_h\psi,(H-E_0)^{-1}Z_h\psi\ra\,\la Z_h\psi,(H-E_0)Z_h\psi\ra\le\frac{g\,x_L}{\lambda(k)}\,|h|^4 .\]
+Take the square root and add the results for the cosine and the sine, whose squares $|h|^2$ add up to $N$.
+\end{proof}
+
+\begin{proposition}\label{prop:order}
+Let $C\ni0$ be a finite cluster with free boundary and $x_C=\la X_0\ra_C$.
+\begin{itemize}
+\item[(a)] Let $d=2$, let $(1,0),(1,1)\in C$ and $p_C=\la Z_0Z_{(1,0)}\ra_C$, $q_C=\la Z_0Z_{(1,1)}\ra_C$. Then
+\[4M_+(g)^2\ge1+2p_C+q_C-\sqrt{g\,x_C}\;I_f,\qquad I_f=\int\frac{d^2k}{(2\pi)^2}\,\frac{(1+\cos k_1)(1+\cos k_2)}{\sqrt{\lambda(k)}} .\]
+\item[(b)] Let $d\ge2$. Then
+\[M_+(g)^2\ge1-\sqrt{g\,x_C}\;I_d,\qquad I_d=\int\frac{d^dk}{(2\pi)^d}\,\frac1{\sqrt{\lambda(k)}} .\]
+\end{itemize}
+\end{proposition}
+\begin{proof}
+(a) The function $f(k)=(1+\cos k_1)(1+\cos k_2)$ is nonnegative and $f(0)=4$. By the symmetry of the torus
+\[1+2G_L(1,0)+G_L(1,1)=\frac1N\sum_kf(k)S_L(k)\le\frac{4S_L(0)}N+\sqrt{g\,x_L}\;\frac1N\sum_{k\ne0}\frac{f(k)}{\sqrt{\lambda(k)}} .\]
+For large $L$ the cluster $C$ is a part of the torus, so by \eqref{eq:compare} the left side is at least $1+2p_C+q_C$, and $x_L\le x_C$. The last sum converges to $I_f$, since $\lambda^{-1/2}$ is bounded by a constant times $1/|k|$ and this is integrable for $d\ge2$. Finally $S_L(0)/N$ is the average of $G_L(x)$ over $x$. Fix $R$. If $x$ is so far from $0$ that $B_R$ and $x+B_R$ are disjoint and not adjacent, let the fields on all spins outside these two boxes tend to infinity. By Lemma~\ref{lem:mon} this does not decrease $G_L(x)$, and the limit factorises: $G_L(x)\le M_R(g)^2$. The other $x$ are bounded in number. So $\limsup_LS_L(0)/N\le M_R(g)^2$ for every $R$, hence $\le M_+(g)^2$. (b) is the same with $f=1$.
+\end{proof}
+
+With $x_C\le1$, part (b) gives order for $g<1/I_d^2$, that is $g_c\ge2.419$ for $d=2$ and $g_c\ge4.823$ for $d=3$. For $d=1$ the integral diverges, as it must. In (a), $f$ belongs to the spin of a $2\times2$ plaquette instead of a single spin. For $d=2$ we searched, with a linear program in floating-point arithmetic, among the nonnegative functions $f$ that are combinations of $1$ and the cosines of the seven shortest distances with nonnegative coefficients; this $f$ came out as the best one. For $d=3$ the analogous product does not improve on $f=1$.
+
+\begin{lemma}\label{lem:int}
+$I_f<1.0757$, \ $I_3<0.45536$, \ $I_2<0.64293$.
+\end{lemma}
+\begin{proof}
+Let $b_j(s)=e^{-s}I_j(s)$ with the modified Bessel functions $I_j$, so that $b_0(s)$ is the average of $e^{-s(1-\cos\theta)}$ over $\theta$, and $b_0(s)+b_1(s)$ is that of $(1+\cos\theta)e^{-s(1-\cos\theta)}$. From $\lambda^{-1/2}=\frac2{\sqrt\pi}\int_0^\infty e^{-u^2\lambda}du$ we get
+\begin{equation}\label{eq:bessel}
+I_f=\frac2{\sqrt\pi}\int_0^\infty\bigl(b_0+b_1\bigr)(2u^2)^2\,du,\qquad I_d=\frac2{\sqrt\pi}\int_0^\infty b_0(2u^2)^d\,du .
+\end{equation}
+With $1-\cos\theta\ge2\theta^2/\pi^2$ on $[0,\pi]$ we have $b_0(s)\le\sqrt{\pi/(8s)}$. With $v=\sin(\theta/2)$ we have $(b_0+b_1)(s)=\frac4\pi\int_0^1\sqrt{1-v^2}\,e^{-2sv^2}dv\le\sqrt{2/(\pi s)}$. So the parts $u>U$ of the integrals \eqref{eq:bessel} are at most $2/(\pi^{3/2}U)$ for $I_f$, $\pi/(64\,U^2)$ for $I_3$ and $\sqrt\pi/(8U)$ for $I_2$. The parts $u\le U$ are enclosed in two ways.
+
+\emph{Route 1:} integration of the analytic functions in \eqref{eq:bessel} in ball arithmetic~\cite{Jo}. \emph{Route 2} (for $I_f$ and $I_3$) needs only $\exp$ and $\cos$. The average over $\theta$ is replaced by the average over $\theta=2\pi j/m$, $j=0,\dots,m-1$. The Fourier coefficients of the integrands are nonnegative, so the new average is larger. In the variable $\tau=u^2$ the integrand is $\tau^{-1/2}F(\tau)$ with $F$ a positive combination of functions $e^{-c\tau}$. So $F$ is convex, and chords on a grid give an upper bound that can be integrated exactly. This is evaluated in interval arithmetic. Route~1 gives the upper bounds $1.075626$, $0.455345$ and $0.642915$ for $I_f$, $I_3$ and $I_2$. Route~2 gives $1.075630$ for $I_f$ and $0.455350$ for $I_3$.
+\end{proof}
+
+\section{The finite part}\label{sec:finite}
+\subsection{What has to be checked}
+All clusters contain $0$ (the centre) and $w_0=(-1,0)$ or $(-1,0,0)$. Let
+\[Q=\{-2,\dots,2\}^2,\qquad O=\{x\in\Z^3:|x|_1\le2\},\qquad K=\{-1,0,1\}^3\setminus\{(-1,-1,-1),(-1,1,1)\}.\]
+Each of them has $25$ sites.
+
+\begin{proposition}\label{prop:finite}
+\begin{align*}
+&\text{\rm(F1)}& C&=Q,\ g=2.79: & x_C&\le0.887908,\quad p_C\ge0.264353,\quad q_C\ge0.166403;\\
+&\text{\rm(F2)}& C&=O,\ g=5.01: & x_C&\le0.962364;\\
+&\text{\rm(F3)}& C&=Q,\ g=3.249: & \vf_\cut(C)&\le0.998137\quad(z_0=0);\\
+&\text{\rm(F4)}& C&=K,\ g=5.39: & \vf_\cut(C)&\le0.990628\quad(z_0=0).
+\end{align*}
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} from Proposition~\ref{prop:finite}]
+By (F1) and Lemma~\ref{lem:int}, at $g=2.79$
+\[1+2p_C+q_C\ge1.695109,\qquad\sqrt{g\,x_C}\,I_f\le\sqrt{2.79\cdot0.887908}\cdot1.0757<1.693080,\]
+so $M_+(2.79)^2>0.0005$ by Proposition~\ref{prop:order}(a). By (F2), at $g=5.01$ we have $\sqrt{g\,x_C}\,I_3\le\sqrt{5.01\cdot0.962364}\cdot0.45536<0.99988$, so $M_+(5.01)^2>0.0001$ by (b). By (F3), (F4) and Proposition~\ref{prop:exit}, $M_+(3.249)=0$ for $d=2$ and $M_+(5.39)=0$ for $d=3$. All these inequalities are strict, and for a fixed finite cluster $x_C,p_C,q_C,\vf_\cut$ are continuous in $g$. So they still hold at slightly larger fields (order) and slightly smaller fields (disorder), and the bounds for $g_c$ are strict.
+\end{proof}
+
+Proposition~\ref{prop:finite} is proved twice, with two different certificates. In both, trial vectors are computed in floating-point arithmetic by any method, rounded to multiples of a power of $1/2$, and from then on regarded as exact. Everything that the proof uses about them is a finite number of comparisons and sums of integers. The global flip $\Pi=\prod_iX_i$ commutes with $H_C$. We call vectors with $\Pi=1$ even and with $\Pi=-1$ odd; each of these spaces has dimension $N=2^{24}$.
+
+\subsection{Certificate 1: componentwise bounds}\label{sec:c1}
+We use the basis $|s\ra$, $s\subset C$, where $s$ is the set of sites with $X=-1$. Here $H_C$ has the diagonal elements $-g(n-2|s|)$, $n=|C|$, and the element $-1$ between $s$ and $s\triangle\{i,j\}$ for every bond $ij$; the even space belongs to even $|s|$. All off-diagonal elements are $\le0$. Normalise the ground vector by $\psi(\emptyset)=1$; it is positive. Let $A$ be the part of $H_C$ on the even $s\ne\emptyset$ and let $h_s=1$ if $s$ is a bond, $h_s=0$ otherwise. Then on these $s$
+\begin{equation}\label{eq:A}
+(A-E_0)\psi=h,\qquad E_0=-gn-\sum_{\text{bonds }e}\psi(e).
+\end{equation}
+Let $E\in\R$, let $\phi\ge0$ and $\omega>0$ be vectors on the even $s\ne\emptyset$, $\phi(\emptyset)=1$, and suppose
+\[\bigl|(A-E)\phi-h\bigr|\le r,\qquad(A-E)\omega\ge q>0,\qquad\omega\le W\qquad\text{(componentwise)}.\]
+Put $F=-gn-\sum_e\phi(e)$, $\ell=\sum_s\phi(s)$, $\sigma=\sum_s\phi(s)^2$ (with $s=\emptyset$ included), and let $n_b$ be the number of bonds.
+
+\begin{proposition}\label{prop:c1}
+Let $\Delta=\max\bigl\{(|F-E|+\ell r)/\sigma,\ |F-E|+n_bWr/q\bigr\}$. Then $|E_0-E|\le\Delta$. If $q>\Delta W$, then
+\[|\psi-\phi|\le\eta:=\frac{r+\Delta\max\phi}{q-\Delta W}\,W\qquad\text{componentwise}.\]
+\end{proposition}
+\begin{proof}
+The Rayleigh quotient of $\phi$ is at most $E+(|F-E|+\ell r)/\sigma$; this is the upper bound for $E_0$. For the lower bound let $\eps>r/q$ and $y=\phi+\eps\omega$ off $\emptyset$, $y(\emptyset)=1$. Then $y>0$, $((H_C-E)y)(s)\ge-r+\eps q\geq 0$ for $s\ne\emptyset$ and $((H_C-E)y)(\emptyset)\ge F-E-\eps n_bW$. For a symmetric matrix with nonpositive off-diagonal elements and a positive vector $y$, the lowest eigenvalue is at least $\min_s(H_Cy)(s)/y(s)$ (take the inner product with the nonnegative ground vector). So $E_0\ge E-|F-E|-\eps n_bW$; let $\eps\to r/q$.
+
+Now $(A-E_0)(\psi-\phi)=h-(A-E)\phi-(E-E_0)\phi$ is at most $r+\Delta\max\phi$ in absolute value, and $(A-E_0)\omega\ge q-\Delta W>0$. A matrix with nonpositive off-diagonal elements that maps some positive vector to a positive vector has a nonnegative inverse. So $|\psi-\phi|\le(A-E_0)^{-1}(r+\Delta\max\phi)\le(r+\Delta\max\phi)\,\omega/(q-\Delta W)$.
+\end{proof}
+
+Hence sums of products over a set $T$ of indices satisfy, for every $m\subset C$ with an even number of elements,
+\[\Bigl|\sum_{s\in T}\psi(s)\psi(s\triangle m)-\sum_{s\in T}\phi(s)\phi(s\triangle m)\Bigr|\le2\eta\ell+N\eta^2,\]
+and $\la X_0\ra=1-2\sum_{s\ni0}\psi(s)^2/\sum_s\psi(s)^2$, $\la Z_iZ_j\ra=\sum_s\psi(s)\psi(s\triangle\{i,j\})/\sum_s\psi(s)^2$ are enclosed. For the flow we need the odd vector $\xi=(H_C-E_0)^{-1}b$ with $b(s)=\sum_xn_x\psi(s\triangle\{x\})$. Let $\tilde\xi\ge0$ satisfy $|(H_C-E)\tilde\xi-\tilde b|\le r'$ with $\tilde b$ formed from $\phi$, and let $\omega'>0$ be an odd vector with $(H_C-E)\omega'\ge q'$, $\omega'\le W'$. As before
+\[|\xi-\tilde\xi|\le\eta':=\frac{r'+\eta\sum_xn_x+\Delta\max\tilde\xi}{q'-\Delta W'}\,W'\qquad\text{if }q'>\Delta W',\]
+and $\vf_\cut=2\sum_{s\not\ni w_0}\psi(s\triangle\{z_0\})\xi(s)\big/\sum_{s\not\ni w_0}\psi(s)^2$, because $P_{w_0}$ is the projection on the $s$ that do not contain $w_0$. The error of the numerator without the factor $2$ is at most $\eta\sum\tilde\xi+\eta'\ell+N\eta\eta'$. This certificate needs no information on the spectrum above $E_0$.
+
+\subsection{Certificate 2: gap and residuals}\label{sec:c2}
+The second certificate uses norms. It needs a lower bound for all even levels above $E_0$. In the $X$ basis one can bound the lowest \emph{odd} level $\Eodd$ from below, by a positive vector. The next lemma transfers this to the even levels.
+
+\begin{lemma}\label{lem:gap}
+On a finite connected graph with all $J_e,g_i>0$ and $h=0$, every even eigenvalue other than the ground energy $E_0$ is at least $\Eodd$, the lowest odd eigenvalue.
+\end{lemma}
+\begin{proof}
+In the $Z$ basis $K_t(a,b)=\la a|e^{-tH}|b\ra>0$ for $t>0$. For configurations $a,a',b,b'$ let
+\[\rho_t=\log\frac{K_t(a,b)\,K_t(a',b')}{K_t(a,b')\,K_t(a',b)} .\]
+
+\emph{Upper bound.} Let $t>1$. Then
+\[\frac{K_t(a,b)}{K_t(a,b')}=\sum_c\pi_a(c)\,\kappa(c),\qquad\kappa(c)=\frac{K_1(c,b)}{K_1(c,b')},\qquad\pi_a(c)=\frac{K_{t-1}(a,c)\,K_1(c,b')}{K_t(a,b')},\]
+and $\pi_a$ is a probability distribution. The function $\kappa$ lies between two positive constants, so $|\rho_t|\le\mathrm{const}\cdot\|\pi_a-\pi_{a'}\|$ with the total variation distance. Now $\pi_a$ is the law of the configuration at time $t-1$ in the space-time Ising model with end configurations $a$ and $b'$. It is monotone in $a$ in the sense of stochastic order~\cite{FKG}. If $\pi_\pm$ are the laws for $a$ all plus and all minus, then for every $a$ a monotone coupling gives $\|\pi_a-\pi_-\|\le\frac12\sum_i(\pi_+[c_i]-\pi_-[c_i])$. So
+\[\|\pi_a-\pi_{a'}\|\le\sum_i\bigl(\pi_+[c_i]-\pi_-[c_i]\bigr),\qquad\pi_\pm[c_i]=\frac{\la\pm|e^{-(t-1)H}Z_ie^{-H}|b'\ra}{\la\pm|e^{-tH}|b'\ra}.\]
+The vectors $|+\ra$ and $|-\ra$ (all plus, all minus) have the same even part and opposite odd parts. In the denominator the even part is of order $e^{-tE_0}$, in the numerator it is $O(e^{-tE_0})$, and both odd parts are $O(e^{-t\Eodd})$. Hence $\rho_t=O(e^{-t(\Eodd-E_0)})$ for all $a,a',b,b'$.
+
+\emph{Lower bound.} Let $E_2$ be the lowest even level above $E_0$ and suppose $E_2<\Eodd$. Let $\psi$ be the ground vector, $f_1,\dots,f_r$ an orthonormal basis of the level $E_2$ and $u_k=f_k/\psi$. For $b=a$, $b'=a'$ the expansion of $K_t$ in eigenvectors gives
+\[\rho_t=e^{-t(E_2-E_0)}\Bigl(\sum_k(u_k(a)-u_k(a'))^2+o(1)\Bigr).\]
+Since $f_1$ is not a multiple of $\psi$, there are $a,a'$ with $u_1(a)\ne u_1(a')$. This contradicts the upper bound.
+\end{proof}
+
+\begin{proposition}\label{prop:c2}
+Let $\phi$ be an even vector with $|\phi|=1$, $\rho=\la\phi,H_C\phi\ra$, $r=|(H_C-\rho)\phi|$. Let $\omega>0$ be an odd vector in the $X$ basis with $(H_C-c)\omega>0$ componentwise, and let $\gamma=c-\rho>0$, $\theta=r/\gamma<1$. Then, with a suitable sign of $\psi$,
+\begin{itemize}
+\item[(i)] $\Eodd\ge c$, \ $\rho-r^2/\gamma\le E_0\le\rho$;
+\item[(ii)] $|\la\psi,A\psi\ra-\la\phi,A\phi\ra|\le2\theta\|A\|$ for symmetric $A$, and $\le\theta$ if $0\le A\le1$; \ $|\psi-\phi|\le\sqrt2\,\theta$;
+\item[(iii)] for an odd vector $v$, with $B=\sum_xn_xZ_x$ as in \eqref{eq:phi}, $\nu=\sum_xn_x$ and $\xi=(H_C-E_0)^{-1}B\psi$,
+\[|\xi-v|\le\frac1\gamma\Bigl(\sqrt2\,\theta\,\nu+|(H_C-\rho)v-B\phi|+\frac{r^2}\gamma|v|\Bigr).\]
+\end{itemize}
+\end{proposition}
+\begin{proof}
+(i) Take the inner product of $(H_C-c)\omega>0$ with the nonnegative lowest odd vector. By Lemma~\ref{lem:gap} the even levels are $E_0$ and numbers $\ge c$, so $\la\phi,(H_C-E_0)(H_C-c)\phi\ra\ge0$. This is $r^2-(\rho-E_0)(c-\rho)\ge0$. (ii) The part of $\phi$ orthogonal to $\psi$ has norm $\sin\alpha$ with $r\ge(c-\rho)\sin\alpha$. The difference of the projections on $\phi$ and $\psi$ has the eigenvalues $\pm\sin\alpha$, and $|\psi-\phi|=2\sin(\alpha/2)\le\sqrt2\sin\alpha$. (iii) $(H_C-E_0)(\xi-v)=B(\psi-\phi)+\bigl(B\phi-(H_C-\rho)v\bigr)-(\rho-E_0)v$, and $H_C-E_0\ge\gamma$ on odd vectors.
+\end{proof}
+
+The flow then follows from $|\la\psi,P_{w_0}Z_{z_0}\xi\ra-\la\phi,P_{w_0}Z_{z_0}v\ra|\le\sqrt2\,\theta\,|\xi|+|\xi-v|$ and $|\xi|\le|v|+|\xi-v|$. Here all vectors except $\omega$ are kept in the $Z$ basis, where $H_C$ looks quite different: the diagonal is $-\sum Z_iZ_j$ and the off-diagonal elements $-g$ flip one spin.
+
+\subsection{What is assumed about the arithmetic}
+\emph{Program 1} (C++) works with $64$-bit and $128$-bit integers. The entries of $\phi$ and $\tilde\xi$ are multiples of $2^{-48}$, those of $\omega,\omega'$ of $2^{-24}$, and $E$ is a multiple of $2^{-36}$ divided by the denominator of $g$. Then $r,q,\max,\ell,\sigma$ and all sums are integers up to a known factor; they are computed without rounding, and the compiler is told to insert a trap at every signed addition, subtraction and multiplication that could overflow. The program prints these integers. A short script evaluates the formulas of Section~\ref{sec:c1} in rational arithmetic and rounds the printed bounds outwards.
+
+\emph{Program 2} (Python) uses $64$-bit integer arrays, with sizes that are checked to stay below $2^{62}$. The sums $\la\phi,\phi\ra$, $\la\phi,H_C\phi\ra$, $|H_C\phi|^2$ and those for $v$ are computed exactly by splitting the entries into pieces of $21$ bits. After that everything is rational; square roots are replaced by rational upper bounds.
+
+So the finite part does not depend on any property of floating-point numbers. It depends on the correctness of integer arithmetic in the compiler, the interpreter and the processor, and of two libraries for interval arithmetic in Lemma~\ref{lem:int}. The two programs use different bases, different certificates and separate descriptions of the clusters. They share only the one-line function that rounds a rational number outwards to a decimal. Certificate 1 was devised in a separate check of a first version, in which only certificate 2 was used and the rounding errors of floating-point sums were estimated. Both were then rewritten with exact integers for this paper. The results are in Table~\ref{tab:fin}.
+
+\begin{table}[ht]\small
+\begin{tabular}{llll}
+\toprule
+ & quantity & program 1 & program 2\\
+\midrule
+(F1) & $x_C\le$ & $0.887907697$ & $0.887907666$\\
+ & $p_C\ge$ & $0.264353208$ & $0.264353227$\\
+ & $q_C\ge$ & $0.166403083$ & $0.166403099$\\
+(F2) & $x_C\le$ & $0.962363940$ & $0.962363940$\\
+(F3) & $\vf_\cut\le$ & $0.998136266$ & $0.998136108$\\
+ & $\vf\le$ & $1.077639850$ & $1.077639697$\\
+(F4) & $\vf_\cut\le$ & $0.990627625$ & $0.990627630$\\
+ & $\vf\le$ & $1.040209114$ & $1.040209119$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The proved bounds. All digits are rounded in the safe direction.}\label{tab:fin}
+\end{table}
+
+\section{All cluster sizes, a test, and the limits of the method}\label{sec:table}
+Table~\ref{tab:size} lists the bounds for smaller clusters. For the upper bounds it gives the smallest field on the grid $0.001\,\Z$ at which $\vf<1$ or $\vf_\cut<1$ is proved; for the lower bounds the largest field on this grid at which Proposition~\ref{prop:order} proves order. Both programs accept the listed fields and neither accepts the next one towards $g_c$. The entries for one site are the classical ones, and the bold entries for $25$ sites repeat Theorem~\ref{thm:main}; the latter were not optimised on the grid.
+
+\begin{table}[ht]\small
+\begin{tabular}{lrccc}
+\toprule
+cluster & sites & upper bound, no cut & upper bound, with cut & lower bound\\
+\midrule
+$d=2$: one site & $1$ & $4.000$ & -- & $2.419$\\
+\quad$2\times1$ & $2$ & $3.854$ & $3.670$ & --\\
+\quad cross & $5$ & $3.616$ & $3.504$ & --\\
+\quad$3\times3$ & $9$ & $3.445$ & $3.367$ & $2.609$\\
+\quad$4\times4$ & $16$ & $3.362$ & $3.302$ & $2.731$\\
+\quad$4\times5$ & $20$ & $3.326$ & $3.275$ & --\\
+\quad$5\times5$ without corners & $21$ & $3.316$ & $3.270$ & $2.765$\\
+\quad$Q$: $5\times5$ & $25$ & -- & $\mathbf{3.249}$ & $\mathbf{2.79}$\\
+\midrule
+$d=3$: one site & $1$ & $6.000$ & -- & $4.823$\\
+\quad star & $7$ & $5.642$ & $5.525$ & $4.974$\\
+\quad$3\times3\times2$ & $18$ & $5.511$ & $5.423$ & --\\
+\quad$3\times3\times3$ without corners & $19$ & $5.489$ & $5.410$ & $5.008$\\
+\quad$O$: octahedron $|x|_1\le2$ & $25$ & -- & -- & $\mathbf{5.01}$\\
+\quad$K$: cube without two corners & $25$ & -- & $\mathbf{5.39}$ & --\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Bounds for $g_c$ by cluster size. The lower bounds for one site use $\la X\ra\le1$ in part (b) of Proposition~\ref{prop:order}; the others use part (a) for $d=2$ and part (b) for $d=3$. A dash means: not computed, or no neighbour to cut.}\label{tab:size}
+\end{table}
+
+\subsection*{Test on the chain}
+For $d=1$ the exact value is $g_c=1$. The criterion gives
+\begin{center}\small
+\begin{tabular}{lccccc}
+\toprule
+sites & $1$ & $3$ & $5$ & $9$ & $13$\\
+\midrule
+no cut & $2.000$ & $1.523$ & $1.365$ & $1.236$ & $1.178$\\
+with cut & -- & $1.431$ & $1.314$ & $1.210$ & $1.161$\\
+\bottomrule
+\end{tabular}
+\end{center}
+as upper bounds. They approach $1$ slowly and from the correct side. At $g=1$ itself $\vf_\cut(C)$ must be at least $1$ for every cluster. We find $2.35$, $2.82$, $3.19$, $3.50$, $3.78$, $4.02$ for $3,5,\dots,13$ sites with the start in the middle: the flow at the critical point does not come close to $1$ from above but grows with the cluster. This is no contradiction, since only a value below $1$ would be one.
+
+\subsection*{What limits each side}
+\emph{Upper bounds.} Only the size of the cluster. The gain from $20$ to $25$ sites is $0.026$ in two dimensions. At $g=3.247$ the flow of $Q$ is already $1.00196$, so $3.249$ is within $0.002$ of what this cluster can give. For $K$ an extrapolation suggests that a value near $5.38$ is possible. The octahedron $O$, also with $25$ sites, is worse: $\vf_\cut(O)=1.0074$ at $g=5.39$. A start away from the centre and other shapes of $21$ and $25$ sites in the plane that we tried are worse than the squares.
+
+\emph{Lower bounds.} The infrared bound itself is good; on the $4\times4$ torus at $g=2.79$ the largest value of $S(k)/\sqrt{gx/\lambda}$ is $0.89$. The loss comes from $\la X\ra$. The free cluster $Q$ gives $0.888$ at $g=2.79$, while the $4\times4$ torus has $0.811$. In three dimensions the step from $19$ to $25$ sites gains very little. A sharper rigorous upper bound for $\la X\ra$ in the infinite system, for instance from two-sided bounds of the ground energy, is the best way to improve the lower bounds. The margins in the proof are $0.002$ (relative $0.12$ per cent) for $d=2$ and $1.3\cdot10^{-4}$ for $d=3$, far more than any error in Table~\ref{tab:fin}.
+
+\subsection*{Tests}
+The lemmas were also tested on small systems by full diagonalisation. The inequality of Lemma~\ref{lem:exit}, integrated over time, holds in all 7203 cases on $3\times3$ and $2\times4$ graphs (smallest quotient of the two sides 1.0472), and a version with the right side multiplied by $0.8$ fails in 2329 of them. Lemma~\ref{lem:gap} holds for $300$ random ferromagnets. Lemma~\ref{lem:ir} holds on rings and on the $4\times4$ torus. Both programs agree with full diagonalisation for the $3\times3$ cluster. The programs refuse a trial vector with one changed entry (program~1) and a weight vector with one changed sign (both). On $Q$, program~1 refuses the field $2.80$ for order and $3.247$ for disorder. These tests are not part of the proof.
+
+\section{Relation to earlier work}\label{sec:lit}
+That the model has a phase transition for $d\ge2$ goes back to Ginibre~\cite{Gi}; the infrared bound for quantum spins is due to Dyson, Lieb and Simon~\cite{DLS}. Bj\"ornberg and Grimmett~\cite{BG} proved that the transition is sharp, with a random-parity representation, and recall $g_c=1$ for $d=1$. Crawford and Ioffe~\cite{CI} developed the closely related random-current representation. Bj\"ornberg~\cite{Bj} proved a stronger, space-time form of the infrared bound and used it to show that the susceptibility exponent is $1$ for $d\ge3$ in the ground state, with a logarithmic correction for $d=3$. We read~\cite{Bj} and a part of~\cite{BG}, and found no numerical bound for $g_c$ for $d\ge2$ there; \cite{CI} we know only through citations.
+
+Driessler, Landau and Perez~\cite{DLP} estimate critical temperatures of classical and quantum lattice systems by Ward identities and Griffiths inequalities. We could read only the abstract. It does not tell whether the paper contains numbers for the present model, so we make no statement on priority.
+
+S\'a Barreto and Mota~\cite{SM} give upper bounds for the critical field from correlation equalities. In our units their values are $2.751$ (text) and $2.57$ (table) for the square lattice, $4.89$ (text) and $4.88$ (table) for the cubic lattice. All of them are below our lower bounds and below the numerical values. Their derivation passes from an exact identity to an inequality by replacing an operator by its mean, which the authors call an approximation. At zero temperature the resulting inequality,
+\[\la Z_lZ_i\ra\le\Bigl\la Z_l\,\frac{E_i}{\sqrt{g^2+E_i^2}}\Bigr\ra,\qquad E_i=\sum_{j\sim i}Z_j,\]
+does not hold in general: on the $4\times4$ torus, which can be diagonalised exactly, the right side divided by the left side is $0.9465$ at $g=2.75$ for one choice of $l$. So those values are not upper bounds in the strict sense, and there is no conflict with Theorem~\ref{thm:main}.
+
+The numerical values in Section~1 are from the Monte Carlo work of Bl\"ote and Deng~\cite{BD} and of Huang, Liu, Jiang and Deng~\cite{Hu}. For the cubic lattice we took the number from its quotation in~\cite{TL}.
+
+\section{Programs}\label{sec:prog}
+The programs, the reference logs and a script that repeats every step of the proof, Table~\ref{tab:size} and the tests are at \PaperDataLink. The searches for $f$ and for other shapes are not in it and not used in the proof. The script is divided into short parts; the largest needs about $1.5$~GB of memory. The four cases of Proposition~\ref{prop:finite} take together about 10 minutes on two processor cores of a laptop computer.
+
+\subsection*{Use of AI tools}
+\PaperAIStatement
+
+\begin{thebibliography}{99}\small
+\bibitem{Ai} M.~Aizenman, \emph{Geometric analysis of $\varphi^4$ fields and Ising models}, Comm. Math. Phys. \textbf{86} (1982), 1--48.
+\bibitem{Bj} J.~E. Bj\"ornberg, \emph{Infrared bound and mean-field behaviour in the quantum Ising model}, Comm. Math. Phys. \textbf{323} (2013), 329--366; arXiv:1205.3385.
+\bibitem{BG} J.~E. Bj\"ornberg and G.~R. Grimmett, \emph{The phase transition of the quantum Ising model is sharp}, J. Stat. Phys. \textbf{136} (2009), 231--273; arXiv:0901.0328.
+\bibitem{BD} H.~W.~J. Bl\"ote and Y.~Deng, \emph{Cluster Monte Carlo simulation of the transverse Ising model}, Phys. Rev. E \textbf{66} (2002), 066110.
+\bibitem{CI} N.~Crawford and D.~Ioffe, \emph{Random current representation for transverse field Ising model}, Comm. Math. Phys. \textbf{296} (2010), 447--474.
+\bibitem{DLP} W.~Driessler, L.~Landau and J.~F. Perez, \emph{Estimates of critical lengths and critical temperatures for classical and quantum lattice systems}, J. Stat. Phys. \textbf{20} (1979), 123--162.
+\bibitem{DT} H.~Duminil-Copin and V.~Tassion, \emph{A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model}, Comm. Math. Phys. \textbf{343} (2016), 725--745.
+\bibitem{DLS} F.~J. Dyson, E.~H. Lieb and B.~Simon, \emph{Phase transitions in quantum spin systems with isotropic and nonisotropic interactions}, J. Stat. Phys. \textbf{18} (1978), 335--383.
+\bibitem{Fi} M.~E. Fisher, \emph{Critical temperatures of anisotropic Ising lattices. II. General upper bounds}, Phys. Rev. \textbf{162} (1967), 480--485.
+\bibitem{FKG} C.~M. Fortuin, P.~W. Kasteleyn and J.~Ginibre, \emph{Correlation inequalities on some partially ordered sets}, Comm. Math. Phys. \textbf{22} (1971), 89--103.
+\bibitem{FILS} J.~Fr\"ohlich, R.~Israel, E.~H. Lieb and B.~Simon, \emph{Phase transitions and reflection positivity. I. General theory and long range lattice models}, Comm. Math. Phys. \textbf{62} (1978), 1--34.
+\bibitem{Gi} J.~Ginibre, \emph{Existence of phase transitions for quantum lattice systems}, Comm. Math. Phys. \textbf{14} (1969), 205--234.
+\bibitem{Gr} R.~B. Griffiths, \emph{Correlations in Ising ferromagnets. I}, J. Math. Phys. \textbf{8} (1967), 478--483.
+\bibitem{Hu} C.-J. Huang, L.~Liu, Y.~Jiang and Y.~Deng, \emph{Worm-algorithm-type simulation of the quantum transverse-field Ising model}, Phys. Rev. B \textbf{102} (2020), 094101; arXiv:2005.10066.
+\bibitem{Jo} F.~Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66} (2017), 1281--1292.
+\bibitem{KS} D.~G. Kelly and S.~Sherman, \emph{General Griffiths' inequalities on correlations in Ising ferromagnets}, J. Math. Phys. \textbf{9} (1968), 466--484.
+\bibitem{Li} E.~H. Lieb, \emph{A refinement of Simon's correlation inequality}, Comm. Math. Phys. \textbf{77} (1980), 127--135.
+\bibitem{Pf} P.~Pfeuty, \emph{The one-dimensional Ising model with a transverse field}, Ann. Physics \textbf{57} (1970), 79--90.
+\bibitem{SM} F.~C. S\'a Barreto and A.~L. Mota, \emph{Correlation equalities and upper bounds for the transverse Ising model}, preprint, arXiv:1202.2237.
+\bibitem{Si} B.~Simon, \emph{Correlation inequalities and the decay of correlations in ferromagnets}, Comm. Math. Phys. \textbf{77} (1980), 111--126.
+\bibitem{TL} M.~S.~J. Tepaske and D.~J. Luitz, \emph{Three-dimensional isometric tensor networks}, Phys. Rev. Research \textbf{3} (2021), 023236; arXiv:2005.13592.
+\end{thebibliography}
+\end{document}
