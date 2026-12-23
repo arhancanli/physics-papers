@@ -1,0 +1,404 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\kap}{\kappa}
+\newcommand{\dd}{\,d}
+\newcommand{\Msun}{M_\odot}
+\newcommand{\XM}{\mathcal X_M}
+\newcommand{\gcc}{\,\mathrm{g/cm^3}}
+\newcommand{\pmin}{p_{\min}}
+\newcommand{\nuc}{2.7\times10^{14}\gcc}
+
+\title[Comparison of static stars and the causal mass limit]{A comparison theorem for static relativistic stars and the largest mass allowed by causality}
+\author{\PaperAuthor}
+\subjclass[2020]{Primary 83C05; Secondary 85A15, 34A40, 65G20}
+\keywords{Tolman--Oppenheimer--Volkoff equation, maximum mass of neutron stars, causal equation of state, comparison theorem, validated numerics}
+\begin{document}
+\begin{abstract}
+How heavy can a static star be if its equation of state is known only up to an energy density $\rho_0$, and above it pressure rises no faster than energy density? Rhoades and Ruffini argued in 1974 that the heaviest star has a core with $dp/d\eps=1$. We prove a comparison theorem for static perfect-fluid stars in general relativity: matter that at each pressure is not denser than the matter of a given star forms, under a mild surface condition, a star of the same mass whose mass shells are all at least as large. Neither stability nor a monotone mass curve is assumed. The causal bound follows for every star, stable or not. For a published model of the matter below $\rho_0$, two programs with rigorous error bounds give the largest masses $4.1017$, $3.3806$ and $2.9667$ solar masses for $\rho_0=1$, $1.5$ and $2$ times $\nuc$. The theorem also bounds the radius at given mass.
+\end{abstract}
+\maketitle
+
+\section{The question}
+
+\subsection{Why there is a largest mass}
+A star that no longer burns is held up by the pressure of its matter alone. In Newton's theory a stiff enough material can carry any weight. In general relativity there is a limit: pressure is itself a source of gravity, so the pressure that is needed to hold the star up also pulls it together. Once the density at which a stiff core may begin is fixed, there is a mass beyond which no static star exists, however stiff the core is. For neutron stars the relevant matter is several times denser than an atomic nucleus. Its equation of state, the relation between the pressure $p$ and the energy density $\eps$, is reasonably well known up to about the density of nuclei, and uncertain above.
+
+One can still ask what is certain. Suppose that the equation of state is trusted up to an energy density $\rho_0$, and that above $\rho_0$ we assume only
+\[ 0\le \frac{dp}{d\eps}\le 1 \qquad(c=1). \]
+The upper bound is usually called causality, because $\sqrt{dp/d\eps}$ is the speed of sound; we use it as an assumption about the equation of state. Rhoades and Ruffini~\cite{RR} argued in 1974 that under these conditions the heaviest star is the one whose core is as stiff as allowed, $dp/d\eps=1$, and computed a bound of $3.2$ solar masses for $\rho_0=4.6\times10^{14}\gcc$. The bound is quoted in much of the later literature.
+
+\subsection{What is proved here}
+The main result is a comparison of two stars. It is stated for balls of fluid that need not have an equation of state at all: the fluid may be hot, layered or not in chemical equilibrium.
+
+\begin{quote}\itshape
+Let $A$ be a static ball of mass $M$, and let $B$ be an equation of state which, at each pressure occurring in $A$, is not denser than the matter of $A$ there. Then $B$ has a static star of exactly the same mass $M$. In it the sphere that encloses the mass $m$ is at least as large as in $A$, and the pressure on it is at most that in $A$, for every $m$.
+\end{quote}
+
+\noindent So matter that is less dense at each pressure (stiffer matter) reaches every mass that denser matter reaches. The precise statement, with a mild condition on $B$ near the surface, is Theorem~\ref{thm:main}. Three points are not needed: stability of either star, a monotone relation between mass and central pressure, and causality. Stars on unstable branches are included.
+
+Causality enters in one line. If $\eps-p$ does not decrease above the pressure $p_0$ at which $\eps=\rho_0$, then $\eps(p)\ge\rho_0+p-p_0$, so every admissible equation of state is at least as dense as the one with $dp/d\eps=1$. Theorem~\ref{thm:main} then gives the optimality of the causal core for all central pressures (Theorem~\ref{thm:causal}), and a refinement gives the largest radius and the smallest central density at given mass (Theorem~\ref{thm:radius}). Section~\ref{sec:numbers} contains the numbers, computed by two programs with rigorous error bounds.
+
+\subsection{What was known}\label{sec:known}
+The equations go back to Tolman, Oppenheimer and Volkoff~\cite{Tolman,OV}. Rhoades and Ruffini~\cite{RR} used extremum conditions with the density as variable and then integrated numerically. Nauenberg and Chapline~\cite{NC}, Sabbadini and Hartle~\cite{SH}, Chitre and Hartle~\cite{CH}, and Hartle and Sabbadini~\cite{HS} studied the same bound and related ones; the paper of Chitre and Hartle examines the stationarity conditions of~\cite{RR}. Without the assumption $dp/d\eps\le1$, Sabbadini and Hartle derived the optimal bound, for a known envelope and an arbitrary core, by maximising over the mass and radius of the core~\cite{SH,HS}. In 1977 they wrote that bounds of this type had been derived ``with varying degrees of logical completeness''~\cite[p.~831]{HS}. Hartle's 1978 review~\cite[pp.~206, 221]{Hartle} is reported to call the derivation in~\cite{RR} incomplete and to say that a rigorous derivation was not yet available. We have not seen the original of this review; we know it through the first of the two internal reviews described in Section~\ref{sec:ai}. Later authors differ: Kalogera and Baym~\cite{KB} describe the argument of~\cite{RR} as rigorous. Related limits were studied for the redshift~\cite{Lindblom}, for rotating stars~\cite{KSF} and for the tidal deformability~\cite{VF}.
+
+We give a complete comparison proof for all static stars; we found no earlier one in a limited search. The search covered the citations of~\cite{RR} and~\cite{Hartle} by title, and database queries for comparison theorems for the Tolman--Oppenheimer--Volkoff equation. We could not open~\cite{NC,SH,Hartle} and saw only the abstract of~\cite{CH}. The bound itself is classical and is not claimed as new.
+
+Several recent works are close in subject. Fujisawa, Saida, Yoo and Nambu~\cite{FSYN} bound the ratio $M/R$ for causal matter by a variational argument with numerical integration. Rezzolla and Ecker~\cite{RE} conjecture that, for a fixed equation of state, the heaviest star is also the most compact; they prove this when the curve $M(R)$ is a broken power law. Closest in method is a preprint of Maeda~\cite{Maeda} (30 November 2026): by a monotone iteration for the pressure at a \emph{fixed radius} it compares a causal star with a star of the linear equation of state that has the same pressure at that radius, and finds that the latter encloses at most the same mass. It is used there for the sharp bound on $M/R$ of causal stars; no bound for the largest mass is stated. Our comparison is made at \emph{fixed mass}. The two statements do not imply one another in any way we can see; in particular a comparison star of smaller mass gives no upper bound for the mass. A preprint of Cabrera Iglesias~\cite{CI} uses a version of that comparison for light rings. We have not checked~\cite{Maeda,CI} and do not use them.
+
+\section{Setting}\label{sec:setting}
+Units are such that $G=c=1$. ``Density'' always means total \emph{energy} density (divided by $c^2$), never rest-mass density.
+
+\begin{definition}\label{def:ball}
+A \emph{static ball} of mass $M>0$ and radius $R$ consists of a continuous function $p$ on $[0,R]$, positive on $[0,R)$, with $p(R)=0$, and a bounded measurable function $\eps>0$ on $(0,R)$, such that $m(r)=\int_0^r4\pi s^2\eps(s)\dd s$ satisfies $m(R)=M$ and $2m(r)<r$ for $0<r\le R$, $p$ is absolutely continuous on $[\delta,R]$ for each $\delta>0$, and
+\begin{equation}\label{eq:tov}
+ \frac{dp}{dr}=-\frac{(\eps+p)(m+4\pi r^3p)}{r(r-2m)}\qquad\text{almost everywhere.}
+\end{equation}
+\end{definition}
+
+An \emph{equation of state} $B$ is a nondecreasing function $\eps_B(p)>0$ of $p>0$, which we take to be continuous from the right. Jumps are density jumps at constant pressure; since $p$ is strictly monotone in a ball, the value at a jump is irrelevant. A \emph{$B$-star} is a static ball with $\eps(r)=\eps_B(p(r))$. A static ball is \emph{at least as dense as $B$} if $\eps(r)\ge\eps_B(p(r))$ for almost every $r$. If the ball has itself an equation of state $\eps_A$, this holds as soon as $\eps_A(p)\ge\eps_B(p)$ for all $p>0$.
+
+We need that $B$ is not too thin near the surface of the star:
+\begin{equation}\tag{S}\label{eq:S}
+ \eps_B(p)\ge c\,p^{g}\quad(0<p\le p_1)\qquad\text{for some } c>0,\ p_1>0,\ 0\le g<\tfrac34 .
+\end{equation}
+This holds with $g=0$ if the density at zero pressure is positive, and with $g=1/\Gamma$ for a polytropic surface layer $p\propto\varrho^{\,\Gamma}$ with $\Gamma>4/3$. By monotonicity, \eqref{eq:S} implies
+\begin{equation}\label{eq:S2}
+ \frac1{\eps_B(p)}\le\frac1{c\,p_1^{g}}+\frac1{c\,p^{g}}\qquad(p>0).
+\end{equation}
+
+\section{The comparison theorem}\label{sec:main}
+
+\begin{theorem}\label{thm:main}
+Let $B$ satisfy \eqref{eq:S}. Let $A$ be a static ball of mass $M$ which is at least as dense as $B$. Then there is a $B$-star of the same mass $M$ such that
+\[ r_B(m)\ge r_A(m),\qquad p_B(m)\le p_A(m)\qquad\text{for all } 0<m\le M, \]
+where $r(m)$ is the radius of the sphere that encloses the mass $m$ and $p(m)$ is the pressure on it. In particular $R_B\ge R_A$, and the central pressure of the $B$-star is at most that of $A$.
+\end{theorem}
+
+\begin{corollary}\label{cor:sup}
+If $\eps_A(p)\ge\eps_B(p)$ for all $p>0$ and $B$ satisfies \eqref{eq:S}, then every mass of an $A$-star is a mass of a $B$-star. Hence the supremum of the masses of all $A$-stars, over all central pressures, is at most that of all $B$-stars.
+\end{corollary}
+
+\subsection*{Idea}
+Label the shells by the mass $m$ they enclose. If all shells are moved outwards, gravity on each of them weakens, so less pressure is needed at each $m$; and matter that is less compressed, or of a stiffer kind, wants still more room. So ``find the pressure that supports the shells, then give each shell the volume that $B$ occupies at this pressure'' is an order-preserving operation on the function $r(m)$. Starting from $A$ the shells can only move outwards. Condition~\eqref{eq:S} keeps them from escaping, and the limit is a $B$-star of the same mass. In Newtonian gravity the first step is obvious. In general relativity pressure also gravitates, and part of the effect has the wrong sign; the substance of the proof is the sign of the expression $J$ in Lemma~\ref{lem:J}, where $r>2m$ is used.
+
+\subsection{Mass as the independent variable}
+In a static ball $m(r)$ is absolutely continuous with $m'>0$ almost everywhere. Hence its inverse $r(m)$ is absolutely continuous on $[\mu,M]$ for every $\mu\in(0,M)$, with $4\pi r^2\eps\,r'=1$; here and below a prime is $d/dm$. Since $p/\eps=4\pi r^2p\,r'$, equation~\eqref{eq:tov} becomes
+\begin{equation}\label{eq:pm}
+ p'=-K-\kap\,r',\qquad K(m,r,p)=\frac{m+4\pi r^3p}{4\pi r^3(r-2m)},\quad \kap(m,r,p)=4\pi r^2p\,K,\qquad p(M)=0 .
+\end{equation}
+The density has disappeared from the equation; it enters only through $r'$.
+
+Let $\XM$ be the set of nondecreasing functions $r$ on $(0,M]$ that are absolutely continuous on each $[\mu,M]$ and satisfy $r(m)>2m$. This set is convex, and the maximum of two of its elements belongs to it. For $r\in\XM$ the right-hand side of \eqref{eq:pm} is a quadratic polynomial in $p$ whose coefficients are integrable on $[\mu,M]$. So \eqref{eq:pm} has a unique solution $p[r]$, going down from $m=M$, on a maximal interval; if it stays bounded on every $[\mu,M]$, it is defined on $(0,M]$.
+
+\begin{lemma}\label{lem:pos}
+$p[r](m)>0$ for $m<M$, as long as the solution exists. In particular $p[r]$ is strictly decreasing in $m$.
+\end{lemma}
+\begin{proof}
+Write \eqref{eq:pm} as $p'+4\pi r^2r'K\,p=-K$, with $K$ evaluated along the solution, and let $E(m)=\exp\bigl(-\int_m^M4\pi r^2r'K\bigr)$. Then $p(m)E(m)=\int_m^MKE\dd m'$. At $m=M$ we have $K>0$. Let $(m_1,M]$ be the largest interval on which $K>0$. There $p\ge0$. If the solution exists at $m_1>0$, then $p(m_1)\ge0$ by continuity, so $K(m_1)>0$, and $K>0$ holds a little below $m_1$ as well, a contradiction. So $K>0$ throughout, and $p>0$ for $m<M$. Then $p'\le-K<0$.
+\end{proof}
+
+\subsection{Larger shells need less pressure}
+
+\begin{lemma}\label{lem:J}
+Let $K,\kap$ be as in \eqref{eq:pm}, with subscripts for partial derivatives, and put $J=\kap_m-K_r+\kap K_p-K\kap_p$ and $Q=4\pi r^3p$. Then
+\begin{equation}\label{eq:J}
+ 4\pi r^4(r-2m)^2J=(m+Q)^2+(r-2m)(4m+2Q),
+\end{equation}
+which is positive for $m>0$, $p\ge0$, $r>2m$.
+\end{lemma}
+\begin{proof}
+Put $D=r-2m$ and $S=m+Q$. Then $K=S/(4\pi r^3D)$, $\kap=QS/(4\pi r^4D)$ and $K_p=1/D$. Differentiation gives
+\[ \kap_m=\frac{Q(D+2S)}{4\pi r^4D^2}=\frac{Q(r+2Q)}{4\pi r^4D^2},\qquad
+ K_r=-\frac{m(3D+r)+Qr}{4\pi r^4D^2} . \]
+For $K_r$ one writes $K=m/(4\pi r^3D)+p/D$ and $p=Qr/(4\pi r^4)$. Since $\kap=4\pi r^2pK$, we have $\kap_p=4\pi r^2K+\kap K_p/K$, hence
+\[ \kap K_p-K\kap_p=-4\pi r^2K^2=-\frac{S^2}{4\pi r^4D^2}. \]
+Adding up,
+\[ 4\pi r^4D^2J=Q(r+2Q)+m(4r-6m)+Qr-(m+Q)^2=2Qr+Q^2+4mr-7m^2-2mQ, \]
+and this equals $(m+Q)^2+2Q(r-2m)+4m(r-2m)$.
+\end{proof}
+
+\begin{lemma}\label{lem:mono}
+Let $r_1\le r_2$ be in $\XM$, and let $p[r_1]$ be defined on all of $(0,M]$. Then $p[r_2]$ is defined on $(0,M]$ and $0\le p[r_2]\le p[r_1]$.
+\end{lemma}
+\begin{proof}
+Let $q=r_2-r_1\ge0$ and $r_t=r_1+tq\in\XM$ for $0\le t\le1$. Fix $\mu\in(0,M)$ and consider $p_t=p[r_t]$ on $[\mu,M]$. There $r_t-2m$ is bounded below by a positive constant, uniformly in $t$, and $r_t'=r_1'+tq'$ is affine in $t$ with integrable coefficients. So the right-hand side of \eqref{eq:pm} is smooth in $(p,t)$ with derivatives dominated by integrable functions of $m$ on bounded sets of $p$. By the standard theory of such equations, the set of $t$ for which $p_t$ exists on $[\mu,M]$ is relatively open, $p_t(m)$ is continuously differentiable in $t$, and $P=\partial p_t/\partial t$ satisfies the linearised equation
+\[ P'=-K_rq-K_pP-(\kap_rq+\kap_pP)\,r_t'-\kap\,q',\qquad P(M)=0. \]
+Put $y=P+\kap q$. Along the solution $\kap'=\kap_m+\kap_rr_t'+\kap_pp_t'$ with $p_t'=-K-\kap r_t'$. In $y'=P'+\kap'q+\kap q'$ the terms with $q'$ cancel, and so do those with $\kap_rr_t'q$. Substituting $P=y-\kap q$ in the rest, the terms with $\kap\kap_pr_t'q$ cancel too, and
+\begin{equation}\label{eq:y}
+ y'=J\,q-(K_p+\kap_p\,r_t')\,y .
+\end{equation}
+At $m=M$ we have $p_t=0$, so $\kap=0$ and $y(M)=0$. Let $A'=K_p+\kap_pr_t'$, which is integrable on $[\mu,M]$. Then $(ye^{A})'=Jqe^{A}\ge0$ by Lemma~\ref{lem:J}, so $y\le0$ on $[\mu,M]$, and
+\[ \frac{\partial p_t}{\partial t}=y-\kap q\le0 . \]
+Thus $0\le p_t\le p_0$ on $[\mu,M]$ for all $t$ up to which the solutions exist. By this bound the solution at a limiting value of $t$ also exists on $[\mu,M]$: as long as it exists it is the limit of the earlier ones, so it stays bounded by $\max p_0$. Hence the set of good $t$ is open and closed in $[0,1]$, and $t=1$ is reached. Since $\mu$ is arbitrary, the lemma follows.
+\end{proof}
+
+\subsection{The iteration}
+For $r\in\XM$ with $p[r]$ defined on $(0,M]$ let
+\begin{equation}\label{eq:T}
+ (Tr)(m)=\Bigl(\int_0^m\frac{3\dd m'}{4\pi\,\eps_B(p[r](m'))}\Bigr)^{1/3}.
+\end{equation}
+This is the radius of the shell $m$ if the matter inside has the density that $B$ has at the pressure $p[r]$. Since $p[r]$ is decreasing, the integral is finite for $m<M$. By Lemma~\ref{lem:mono} and the monotonicity of $\eps_B$, $T$ preserves the order: $r_1\le r_2$ implies $Tr_1\le Tr_2$. If $Tr=r$ and $p[r]$ is bounded, then $r$ and $p[r]$ describe a $B$-star of mass $M$: \eqref{eq:T} gives $4\pi r^2r'\eps_B(p)=1$ and $r(0+)=0$, and with this \eqref{eq:pm} is \eqref{eq:tov}.
+
+\begin{lemma}\label{lem:bound}
+Let $r\in\XM$ with $p[r]$ defined on $(0,M]$. Then
+\[ p[r](m)\ge\frac{M^2-m^2}{8\pi\,r(M)^4},\qquad (Tr)(M)^3\le a+b\,r(M)^{4g}, \]
+with finite constants $a,b$ that depend only on $M,c,g,p_1$.
+\end{lemma}
+\begin{proof}
+From \eqref{eq:pm}, $-p'\ge K\ge m/(4\pi r^4)\ge m/(4\pi r(M)^4)$. Integrate from $m$ to $M$. Insert this in \eqref{eq:S2}; since $g<1$, $\int_0^M(M^2-m^2)^{-g}\dd m$ is finite.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\emph{Start.} The function $r_0=r_A$ lies in $\XM$, and $p[r_0]=p_A$ by uniqueness. Because $\eps_A(m)\ge\eps_B(p_A(m))$ almost everywhere,
+\[ r_0(m)^3=\int_0^m\frac{3\dd m'}{4\pi\eps_A(m')}\le(Tr_0)(m)^3 . \]
+
+\emph{Iteration.} Put $r_{n+1}=Tr_n$. We claim that all $r_n$ are defined and in $\XM$, that $r_n\le r_{n+1}$, and that $p_n=p[r_n]$ is defined on $(0,M]$ and nonincreasing in $n$. Suppose this is known up to $n$. By Lemma~\ref{lem:bound} $r_{n+1}(M)$ is finite, so $r_{n+1}$ is absolutely continuous on $[\mu,M]$; it is nondecreasing, and $r_{n+1}\ge r_n\ge r_A>2m$. So $r_{n+1}\in\XM$, by Lemma~\ref{lem:mono} $p_{n+1}\le p_n$ is defined on $(0,M]$, and $r_{n+2}=Tr_{n+1}\ge Tr_n=r_{n+1}$.
+
+\emph{Bound.} Since $4g<3$, there is $X\ge r_0(M)$ with $a+bX^{4g}\le X^3$. By Lemma~\ref{lem:bound} and induction $r_n(M)\le X$ for all $n$.
+
+\emph{Limit.} So $r_n$ increases to a function $r_*\le X$, and $p_n$ decreases to a function $p_*$ with $p_*(m)\ge(M^2-m^2)/(8\pi X^4)>0$ for $m<M$. As $\eps_B$ is nondecreasing and continuous from the right, $\eps_B(p_n)\to\eps_B(p_*)$, and $1/\eps_B(p_n)\le1/\eps_B(p_*)$, which is integrable by \eqref{eq:S2} and the lower bound on $p_*$. By dominated convergence
+\[ r_*(m)^3=\int_0^m\frac{3\dd m'}{4\pi\,\eps_B(p_*(m'))} . \]
+Hence $r_*$ is absolutely continuous on $[\mu,M]$ and nondecreasing, and $r_*\ge r_A>2m$, so $r_*\in\XM$. For $n\ge1$,
+\[ p_n(m)=\int_m^M\bigl(K+\kap\,r_n'\bigr)(m',r_n,p_n)\dd m',\qquad r_n'=\frac1{4\pi r_n^2\,\eps_B(p_{n-1})} . \]
+On $[\mu,M]$ the integrand converges almost everywhere and is dominated by a constant times $1+1/\eps_B(p_*)$, because $r_n-2m\ge r_A-2m$ is bounded below. So $p_*=p[r_*]$ and $Tr_*=r_*$. Finally $p_*\le p_A\le p_A(0)<\infty$. Therefore $(r_*,p_*)$ is a $B$-star of mass $M$, with $r_*\ge r_A$ and $p_*\le p_A$.
+\end{proof}
+
+\begin{remark}
+The star $B$ of equal mass is found by iteration at fixed $M$, not by an intermediate-value argument in the central pressure. This is why nothing has to be known about the curve $p_c\mapsto M_B(p_c)$, which oscillates at large $p_c$ in general.
+\end{remark}
+
+\begin{remark}\label{rem:S}
+Some condition like \eqref{eq:S} is needed. For $\eps_B=p^{g}+np$ with $g=n/(n+1)$, $n=3.2$, so that $g=0.762>\frac34$, and $\eps_A=2p^{g}+np$, floating-point integration gives stars of $A$ with mass $0.345$, while the lightest $B$-star found has mass $1.476$ (in units fixed by the equation of state): there is no $B$-star of equal mass. The hypothesis on the densities is needed at all pressures as well. The equation of state $\eps_B=0.8+3p$ is less dense than $\eps_A=1+p$ only for $p<0.1$, and its largest mass, $0.0578$, is smaller than that of $A$, $0.0851$.
+\end{remark}
+
+\section{A Newtonian companion and stars of low central pressure}\label{sec:newton}
+Call a \emph{Newtonian $B$-star} a ball in Newtonian equilibrium, $p'=-m/(4\pi r^4)$ in the mass variable, with density $\eps_B(p)$.
+
+\begin{proposition}\label{prop:newton}
+Let $B$ satisfy \eqref{eq:S} and let $A$ be a static ball of mass $M$, in general relativity, at least as dense as $B$. Then there is a Newtonian $B$-star of mass $M$ with $r(m)\ge r_A(m)$ and $p(m)\le p_A(m)$ for all $m$.
+\end{proposition}
+\begin{proof}
+For a positive nondecreasing function $r$ put $p_N[r](m)=\int_m^M\frac{m'\dd m'}{4\pi r(m')^4}$. If $r_1\le r_2$, then $p_N[r_1]\ge p_N[r_2]$, so the map $T_N$ defined by \eqref{eq:T} with $p_N$ in place of $p$ preserves the order. By \eqref{eq:pm}, $-p_A'\ge K\ge m/(4\pi r_A^4)$, so $p_A\ge p_N[r_A]$ and
+\[ r_A^3\le\int_0^m\frac{3\dd m'}{4\pi\eps_B(p_A)}\le\int_0^m\frac{3\dd m'}{4\pi\eps_B(p_N[r_A])}=(T_Nr_A)^3 . \]
+The bound of Lemma~\ref{lem:bound} holds for $p_N$, and the iteration and the limit go through as before, with $p_N[r_A]\le p_A$ as the bound at the centre.
+\end{proof}
+
+So for the same cold matter general relativity never supports a mass that Newtonian gravity does not support. We use this for stars with low central pressure, where no careful integration is then needed.
+
+\begin{proposition}\label{prop:low}
+Let $B$ satisfy \eqref{eq:S}, let $P>0$ and $c_*=\inf_{0<p\le P}\eps_B(p)\,p^{-3/4}$. Every static ball that is at least as dense as $B$ and has central pressure at most $P$ satisfies $M\le\mu_3/c_*^2$, where $\mu_3=4\pi^{-1/2}\cdot2.01823\ldots=4.55467\ldots$ is the constant of the Lane--Emden function of index $3$.
+\end{proposition}
+\begin{proof}
+Let $g_0$ be the exponent in \eqref{eq:S}, let $g_0<g<\frac34$ and $c_g=\inf_{0<p\le P}\eps_B(p)\,p^{-g}P^{\,g-3/4}$. The ball is at least as dense as the equation of state $\eps=c_gP^{3/4-g}p^{g}$. By Proposition~\ref{prop:newton} there is a Newtonian star of this equation of state with the same mass and with central pressure $q\le P$. By scaling its mass is $\mu(g)\,(c_gP^{3/4-g})^{-2}q^{(3-4g)/2}\le\mu(g)/c_g^2$, where $\mu(g)$ is the mass for unit constants and depends continuously on $g$ up to $g=\frac34$, as the Lane--Emden functions do on their index. Now let $g\uparrow\frac34$. Clearly $c_g\le c_*$. By \eqref{eq:S} the function $\eps_B(p)p^{-g}P^{g-3/4}$ exceeds $2c_*$ for $p\le\delta$, with $\delta>0$ independent of $g$ near $\frac34$, and on $[\delta,P]$ it is at least $(\delta/P)^{3/4-g}c_*$. So $c_g\to c_*$, and $M\le\mu_3/c_*^2$. For $p=\eps^{4/3}$, which is $\eps=p^{3/4}$, the mass is $\mu_3=4\pi\,\pi^{-3/2}\cdot2.01823\ldots$; see~\cite[Ch.~IV]{Chandra}.
+\end{proof}
+
+\section{Causal cores}\label{sec:causal}
+Let the equation of state be given below a pressure $p_0$ by a function $\eps_K(p)$, $0<p<p_0$, which satisfies \eqref{eq:S}, and let $\rho_0\ge\eps_K(p_0-)$. The class $\mathcal C$ consists of all equations of state which agree with $\eps_K$ below $p_0$ and for which
+\begin{equation}\label{eq:causal}
+ \eps(p_0)\ge\rho_0,\qquad \eps(p)-p\ \text{ is nondecreasing for } p\ge p_0 .
+\end{equation}
+This expresses $0\le dp/d\eps\le1$; density jumps are allowed. Let $B$ be the member of $\mathcal C$ with
+\[ \eps_B(p)=\rho_0+(p-p_0)\qquad(p\ge p_0). \]
+
+\begin{theorem}\label{thm:causal}
+The supremum of the masses of all static stars with equations of state in $\mathcal C$, over all central pressures and whether stable or not, is $\sup_{p_c}M_B(p_c)$. The same bound holds for every static ball that is at least as dense as $B$.
+\end{theorem}
+\begin{proof}
+By \eqref{eq:causal}, $\eps(p)\ge\rho_0+p-p_0=\eps_B(p)$ for $p\ge p_0$ and every member of $\mathcal C$. Apply Theorem~\ref{thm:main}; $B$ belongs to $\mathcal C$.
+\end{proof}
+
+If the matter has density at least $\rho_0$ down to zero pressure ($p_0=0$, a star held together without a crust), scaling gives
+\begin{equation}\label{eq:C}
+ M\le C\rho_0^{-1/2},\qquad C=\max_{p_c}M_B(p_c)\big|_{\rho_0=1}=0.085128011\ldots
+\end{equation}
+
+\begin{remark}\label{rem:crust}
+The constant $C$ does not bound stars that have a crust. In a crust $\eps_K(p)<\rho_0+p$, so by Theorem~\ref{thm:main} a crust can only raise the largest mass at the same energy density $\rho_0$. Table~\ref{tab:main} shows by how much.
+\end{remark}
+
+\begin{remark}
+Without the assumption $dp/d\eps\le1$ the theorem can be used with $\eps_B=\rho_0$. A ball of constant density has $2M/R<8/9$ (see~\cite{Buchdahl}), so every static ball with $\eps\ge\rho_0$ satisfies $M<\frac49(3\pi\rho_0)^{-1/2}$. This is the bound without causality of Sabbadini and Hartle~\cite{SH}, in the form of~\cite[eq.~(3.2)]{HS}; for $\rho_0=\nuc$ it is $6.92$ solar masses.
+\end{remark}
+
+\section{Radius and central density at given mass}\label{sec:radius}
+In this section $B$ satisfies \eqref{eq:S} and $\eps_B$ is locally Lipschitz on $(0,\infty)$.
+
+\begin{lemma}\label{lem:cont}
+For each $p_c>0$ there is exactly one $B$-star with central pressure $p_c$. Its mass $M_B(p_c)$ and radius are continuous functions of $p_c$, and $M_B(p_c)\to0$ as $p_c\to0$.
+\end{lemma}
+\begin{proof}
+Near the centre the integral form of the equations for $p$ and $m/r^3$ is a contraction for small $r$, uniformly for $p_c$ in compact sets. This gives a unique local solution that depends continuously on $p_c$. It continues as long as $p>0$ and $r>2m$.
+
+\emph{$r-2m$ does not vanish.} Put $h(p)=\int_0^p\frac{dq}{\eps_B(q)+q}$, which is finite since $g<1$. Then
+\begin{equation}\label{eq:h}
+ \frac{dh}{dr}=-\frac{m+4\pi r^3p}{r(r-2m)} ,
+\end{equation}
+so the integral of the right-hand side over the star is at most $h(p_c)$ in absolute value. As $r-2m$ is Lipschitz in $r$, a zero of it, inside or at the end, would make this integral diverge.
+
+\emph{The radius is finite.} The pressure falls below every $\delta>0$ at a finite radius: as long as $p\ge\delta$, we have $m\ge\frac{4\pi}3\eps_B(\delta)r^3$, and $2m<r$ bounds $r$. Cut the solution where the pressure is $\delta\le p_c/2$; let $m_\delta$ and $r_\delta$ be mass and radius there. As in Lemma~\ref{lem:bound}, $p(m)\ge(m_\delta^2-m^2)/(8\pi r_\delta^4)$, and with \eqref{eq:S2}
+\[ r_\delta^3\le a'm_\delta+b'\,r_\delta^{4g}\,m_\delta^{1-2g}, \]
+where $a',b'$ depend only on $c,g,p_1$. We have $m_\delta<r_\delta/2$. If $g\le\frac12$, the right-hand side is at most a constant times $r_\delta+r_\delta^{1+2g}$. If $g>\frac12$, we use $m_\delta\ge m_*$, where $m_*>0$ is the mass inside the shell $p=p_c/2$, locally uniform in $p_c$, and $4g<3$. In both cases $r_\delta\le X$ with $X$ independent of $\delta$ and locally uniform in $p_c$. So the pressure reaches zero at a finite radius.
+
+\emph{Continuity.} Use $h$ as independent variable, from $h(p_c)$ down to $0$. Then $p$ and $\eps_B$ are continuous functions of $h$ on $[0,h(p_c)]$, and the equations for $(r,m)$ have a right-hand side that is continuous, and locally Lipschitz in $(r,m)$ for $r>2m>0$, up to and including $h=0$. So radius and mass at $h=0$ depend continuously on $p_c$.
+
+\emph{Small $p_c$.} For $p_c\le p_1$ the term with $a'$ is absent, so $R^{3-4g}\le b'M^{1-2g}$, while $p_c\ge M^2/(8\pi R^4)$. Eliminating $R$ gives $M\le b'^2(8\pi p_c)^{(3-4g)/2}$, which tends to $0$.
+\end{proof}
+
+\begin{theorem}\label{thm:radius}
+Suppose that some static ball of mass $M$ is at least as dense as $B$. Let $\pmin(M)$ be the smallest central pressure for which $M_B(p_c)=M$, and let $S$ be that $B$-star. Then every static ball of mass $M$ at least as dense as $B$ satisfies
+\[ r(m)\le r_S(m),\qquad p(m)\ge p_S(m)\qquad(0<m\le M). \]
+So its radius is at most $R_S$, its central pressure is at least $\pmin(M)$, and if it has an equation of state, its central density is at least $\eps_B(\pmin(M))$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:main} the set $\{p_c:M_B(p_c)=M\}$ is not empty, and by Lemma~\ref{lem:cont} it has a smallest element $\pmin>0$. Let $A$ be a ball as in the statement and let $S'$ be the $B$-star of mass $M$ given by Theorem~\ref{thm:main}, so $r_A\le r_{S'}$. Put $r_0=\max(r_S,r_{S'})\in\XM$. By Lemma~\ref{lem:mono}, $p[r_0]$ is defined and $p[r_0]\le p_S$. As $T$ preserves the order, $Tr_0\ge\max(Tr_S,Tr_{S'})=r_0$. Therefore the iteration in the proof of Theorem~\ref{thm:main} can be started at $r_0$. It gives a $B$-star $S''$ of mass $M$ with $r_{S''}\ge r_0$ and central pressure at most $\pmin$. By the choice of $\pmin$ it is equal to $\pmin$, and by uniqueness $S''=S$. Hence $r_A\le r_{S'}\le r_0\le r_S$, and $p_A\ge p_S$ by Lemma~\ref{lem:mono}. The statement on the density follows since $\eps_B$ is nondecreasing.
+\end{proof}
+
+\section{Numbers}\label{sec:numbers}
+
+\subsection{The known part}
+For the known part we take the fit of Read, Lackey, Owen and Friedman~\cite{Read} to the SLy equation of state of Douchin and Haensel~\cite{DH}. With $\varrho$ the \emph{rest-mass} density (used only here) it consists of pieces
+\[ p=K_i\varrho^{\Gamma_i},\qquad \eps=(1+a_i)\varrho+\frac{K_i\varrho^{\Gamma_i}}{\Gamma_i-1} . \]
+The four crust pieces have $\Gamma=1.58425$, $1.28733$, $0.62223$, $1.35692$, separated at $\varrho=2.44034\times10^{7}$, $3.78358\times10^{11}$ and $2.62780\times10^{12}\gcc$, with $K_1=6.80110\times10^{-9}$ in cgs units ($p$ divided by $c^2$). The core pieces have $\Gamma=3.005$ below and $2.988$ above $\varrho=10^{14.7}\gcc$, where $\log_{10}p=34.384$ (cgs). In the first piece $a_1=0$, so that $\eps/\varrho\to1$ at low density. All other constants follow from continuity of $p$ and $\eps$, so this is an exactly defined equation of state; it satisfies \eqref{eq:S} with $g=1/1.58425$. It is used up to the pressure $p_0$ at which the \emph{energy} density equals $\rho_0$, and continued by $\eps=\rho_0+p-p_0$.
+
+\subsection{Covering all central pressures}
+The largest mass is a maximum over $0<p_c<\infty$. The range is split into three parts.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item \emph{Low.} Without a crust ($\rho_0=1$, $p_0=0$), \eqref{eq:h} gives $h(p_c)\ge\frac{2\pi}3R^2$ with $h=\frac12\ln(1+2p_c)$, and $M\le\frac{4\pi}3(1+p_c)R^3$; for $p_c\le0.13$ this is below $0.0614$. With the crust, Proposition~\ref{prop:low} gives $M\le1.2105\,\Msun$ for all $p_c\le p_0$ if $\rho_0$ is $1$ or $1.5$ times $\nuc$. If $\rho_0$ is twice this value, it gives $1.2105\,\Msun$ for $p_c\le0.05$ (in units of $\nuc$) and $1.9553\,\Msun$ for $p_c\le p_0=0.10883$. For the masses in Table~\ref{tab:main} nothing more is needed; the one case where the last bound is too weak, stars of $1.4\,\Msun$, is closed by also integrating over $0.05\le p_c\le p_0$.
+\item \emph{Middle,} up to $P=5\rho_0$. The interval is divided into small boxes, and for each box the equations are integrated with rigorous enclosures of all errors. A box is accepted if the mass is below the mass already found or, in program 2, if $dM/dp_c$ has a fixed sign on it. On a tiny interval around the maximum the mass is bounded by its value at the centre and a bound for the derivative.
+\item \emph{High.} Let $\hat B$ be the equation of state that agrees with $B$ below $P$ and has the constant density $\eps_B(P)$ above. It is nowhere denser than $B$, so by Theorem~\ref{thm:main} every $B$-star has a $\hat B$-star of the same mass. If its central pressure is at most $P$, it is covered already. Otherwise it has a core of constant density $\eps_P=\eps_B(P)$, and by the known solution for constant density the squared radius of the core lies between $0$ and $3(1-q^2)/(8\pi\eps_P)$ with $q=(P+\eps_P/3)/(P+\eps_P)$. This bounded range is again covered by boxes. No analysis of the limit $p_c\to\infty$ is needed.
+\end{enumerate}
+The outermost layer, below a small cut-off pressure, is not integrated. By $-dp/dm\ge m/(4\pi r^4)$ it has a mass of at most $4\pi R^4p_{\rm cut}/m_{\rm cut}$, and by \eqref{eq:h} $1/r-1/R\le h_{\rm cut}/m_{\rm cut}$, where $m_{\rm cut}$ is the mass inside the cut. The sign and mean-value arguments are applied to the mass inside the cut; the mass of the layer is added to the final bound. For the heaviest stars it is below $10^{-12}$ in the units used.
+
+\subsection{The largest mass}
+\begin{table}[t]
+\caption{Largest mass of a static star, in solar masses, for an equation of state that is known up to the energy density $\rho_0$ and causal above. Without crust: $C\rho_0^{-1/2}$. With crust: SLy fit up to $\rho_0$; ``with crust'' means the whole fit below $\rho_0$, crust and outer core. The intervals are rigorous for the equation of state and the constants stated in the text. $R$ is the radius of the heaviest star.}\label{tab:main}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}\toprule
+$\rho_0/(\nuc)$ & no crust & with crust & program 1 & program 2 & $R$ (km)\\\midrule
+1 & 4.0713 & \textbf{4.1017} & $[4.10169,4.10170]$ & $[4.101697,4.101698]$ & 17.48\\
+1.5 & 3.3242 & \textbf{3.3806} & $[3.38060,3.38061]$ & $[3.380602,3.380603]$ & 14.51\\
+2 & 2.8789 & \textbf{2.9667} & $[2.96671,2.96672]$ & $[2.966711,2.966712]$ & 12.85\\
+\bottomrule\end{tabular}
+\end{table}
+
+For $p_0=0$ both programs enclose the constant in \eqref{eq:C}:
+\begin{align*} \text{program 1: }& C\in[0.0851280110,0.0851280112],\\ \text{program 2: }& C\in[0.085128011020,0.085128011021]. \end{align*}
+The maximum is at $p_c=2.02910\,\rho_0$, with $M/R=0.35404$. So
+\[ M_{\max}=4.0713\,\Bigl(\frac{\rho_0}{\nuc}\Bigr)^{-1/2}\Msun \]
+is the largest mass for matter with $\eps\ge\rho_0+p$ at all pressures. Kalogera and Baym~\cite{KB} give the same law, with $6.7\,\Msun$ at $10^{14}\gcc$; here it is $6.690\,\Msun$. As said in Remark~\ref{rem:crust}, this does not bound a star with a crust. Table~\ref{tab:main} gives the values with the crust: $4.1017$, $3.3806$ and $2.9667\,\Msun$. They are attained, since $B$ itself belongs to the class. Conversions use $G\Msun=1.32712440018\times10^{26}\,\mathrm{cm^3/s^2}$, $G=6.67430\times10^{-8}$ and $c=2.99792458\times10^{10}$ in cgs units as exact numbers; the relative uncertainty $2.2\times10^{-5}$ of $G$ changes the masses by half of that. At the density $4.6\times10^{14}\gcc$ of~\cite{RR} the same model gives $3.19\,\Msun$ (floating point), to be compared with their $3.2$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}\begin{axis}[width=0.72\textwidth,height=7.2cm,xlabel={radius $R$ (km)},ylabel={mass $M/\Msun$},xmin=8.5,xmax=18.2,ymin=1.25,ymax=4.4,grid=major,grid style={gray!20},tick label style={font=\small},label style={font=\small}]
+\addplot[thick,blue!70!black,smooth] coordinates {(13.34,0.560) (13.47,0.644) (13.66,0.740) (13.89,0.847) (14.15,0.966) (14.44,1.096) (14.75,1.238) (15.07,1.390) (15.39,1.552) (15.72,1.723) (16.04,1.900) (16.34,2.083) (16.63,2.268) (16.91,2.454) (17.16,2.638) (17.38,2.817) (17.57,2.990) (17.74,3.154) (17.87,3.307) (17.98,3.448) (18.05,3.576) (18.09,3.690) (18.10,3.790) (18.09,3.875) (18.05,3.945) (17.98,4.002) (17.89,4.045) (17.78,4.075) (17.66,4.094) (17.52,4.101) (17.36,4.099) (17.20,4.088) (17.02,4.069) (16.84,4.043)};
+\addplot[thick,blue!70!black,smooth] coordinates {(12.30,0.622) (12.35,0.697) (12.45,0.782) (12.57,0.876) (12.73,0.979) (12.90,1.090) (13.09,1.210) (13.29,1.337) (13.49,1.471) (13.70,1.610) (13.90,1.752) (14.09,1.897) (14.27,2.042) (14.44,2.185) (14.59,2.325) (14.72,2.461) (14.84,2.589) (14.93,2.711) (15.00,2.823) (15.04,2.926) (15.07,3.018) (15.08,3.099) (15.06,3.170) (15.03,3.230) (14.98,3.279) (14.91,3.318) (14.82,3.347) (14.73,3.366) (14.62,3.377) (14.50,3.381) (14.37,3.377) (14.24,3.366) (14.10,3.350) (13.95,3.329)};
+\addplot[thick,blue!70!black,smooth] coordinates {(11.99,0.772) (12.01,0.841) (12.05,0.918) (12.11,1.002) (12.20,1.094) (12.29,1.192) (12.40,1.297) (12.51,1.406) (12.63,1.518) (12.74,1.634) (12.86,1.750) (12.97,1.867) (13.07,1.982) (13.16,2.094) (13.24,2.203) (13.30,2.306) (13.35,2.404) (13.39,2.494) (13.41,2.578) (13.42,2.653) (13.41,2.720) (13.39,2.778) (13.35,2.828) (13.30,2.870) (13.24,2.904) (13.17,2.930) (13.09,2.949) (13.00,2.961) (12.90,2.966) (12.79,2.966) (12.68,2.960) (12.56,2.950) (12.44,2.935) (12.32,2.916)};
+\addplot[thick,dashed,orange!80!black,smooth] coordinates {(12.09,0.588) (12.03,0.642) (11.98,0.699) (11.95,0.760) (11.92,0.823) (11.90,0.889) (11.88,0.958) (11.86,1.029) (11.84,1.101) (11.81,1.175) (11.78,1.249) (11.75,1.323) (11.71,1.396) (11.66,1.469) (11.60,1.539) (11.54,1.607) (11.47,1.671) (11.38,1.731) (11.29,1.786) (11.19,1.836) (11.09,1.881) (10.97,1.921) (10.85,1.955) (10.72,1.984) (10.58,2.007) (10.44,2.025) (10.30,2.037) (10.16,2.045) (10.01,2.048) (9.86,2.047)};
+\end{axis}\end{tikzpicture}
+\caption{Mass and radius of the $B$-stars for the three values of $\rho_0$ (solid; from right to left $1$, $1.5$ and $2$ times $\nuc$), and of the stars with the full SLy fit (dashed; above $\varrho=10^{15}\gcc$ with the third core piece $\Gamma=2.851$ of~\cite{Read}), in floating point. By Theorems~\ref{thm:causal} and~\ref{thm:radius}, every static star whose matter agrees with SLy up to $\rho_0$ and is causal above lies on or to the left of the solid curve below its highest point, and never above that point. The plot starts at $1.25\,\Msun$, because lighter stars can consist of crust matter alone and be much larger.}\label{fig:mr}
+\end{figure}
+
+\subsection{How much the known part matters}
+The numbers depend on what one accepts below $\rho_0$. We repeated the computation with program~2 for the cores fitted in~\cite{Read} to six other published equations of state, with the same crust and at equal energy density (Table~\ref{tab:cores}). At $\rho_0=5.4\times10^{14}\gcc$ the largest mass lies between $2.92$ and $3.15\,\Msun$, a spread of $8\%$; at $2.7\times10^{14}\gcc$ the spread is $1.5\%$. This is a comparison of models, not an error bar.
+
+\begin{table}[t]
+\caption{Largest mass (solar masses) for seven published fits of the matter below $\rho_0$, and largest radius of a star of $2.0\,\Msun$; $\rho_0$ in units of $\nuc$. Program 2; every rigorous interval is shorter than the last digit shown. The floating-point program 3 gives the same digits. Masses are rounded to the nearest digit, radii are rounded up.}\label{tab:cores}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccc@{}}\toprule
+ & SLy & FPS & WFF1 & AP4 & MPA1 & MS1 & ENG\\\midrule
+largest mass, $\rho_0=1$ & 4.102 & 4.096 & 4.090 & 4.097 & 4.101 & 4.151 & 4.096\\
+largest mass, $\rho_0=2$ & 2.967 & 2.948 & 2.918 & 2.947 & 2.995 & 3.149 & 2.979\\
+$R(2.0\,\Msun)$ (km), $\rho_0=2$ & 13.09 & 12.89 & 12.61 & 12.90 & 13.25 & 14.95 & 13.09\\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Radius at given mass}
+Theorem~\ref{thm:radius} turns the same integrations into bounds for a star of known mass (Table~\ref{tab:radius}). For example, if matter follows the SLy fit up to the energy density $5.4\times10^{14}\gcc$ and is causal above, a static star of $2.0\,\Msun$ has a radius of at most $13.09$~km and a central energy density of at least $2.489$ times $\nuc$. For the radius of the extremal star, in km, the programs give
+\[ \text{program 1: } [13.0830,13.0832],\qquad \text{program 2: } [13.0829,13.0833]. \]
+The value depends on the known part: over the seven fits the bound ranges from $12.61$ to $14.95$~km. It should not be quoted without this condition.
+
+\begin{table}[t]
+\caption{Largest radius and smallest central energy density of a star of given mass, for the SLy fit up to $\rho_0$. Certified by programs 1 and 2. Radii are rounded up, densities down.}\label{tab:radius}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & \multicolumn{2}{c}{$M=1.4\,\Msun$} & \multicolumn{2}{c}{$M=2.0\,\Msun$}\\
+$\rho_0/(\nuc)$ & $R\le$ (km) & $\eps_c/(\nuc)\ge$ & $R\le$ (km) & $\eps_c/(\nuc)\ge$\\\midrule
+1 & 15.09 & 1.107 & 16.21 & 1.174\\
+1.5 & 13.39 & 1.673 & 14.23 & 1.821\\
+2 & 12.51 & 2.221 & 13.09 & 2.489\\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Observed masses}
+The largest measured pulsar masses lie well below these bounds: for PSR J0740+6620 the mass is $2.08\pm0.07\,\Msun$~\cite{Fonseca}, and for PSR J0952$-$0607 a value of $2.35\pm0.17\,\Msun$ has been reported~\cite{Romani}.
+
+\section{Programs and checks}\label{sec:programs}
+The programs are at \PaperDataLink. The proofs in Sections~\ref{sec:main} to~\ref{sec:radius} do not depend on them; only the numbers in Section~\ref{sec:numbers} do.
+\begin{itemize}[leftmargin=*]
+\item \emph{Program 1} (Python, ball arithmetic with 128 bits) uses the variable $h$ of \eqref{eq:h}. On each step it finds a polynomial and a remainder interval that is mapped into itself by the integral equation.
+\item \emph{Program 2} (C++, intervals of double precision numbers with outward rounding) uses the pressure as variable and bounds the Taylor remainder over a box that is known to contain the solution. It assumes that the exponential and logarithm of the system library are accurate to a relative error of $2\times10^{-15}$.
+\item \emph{Program 3} (floating point with 24 digits, no error bounds) was written separately in the first internal review (Section~\ref{sec:ai}). The points of Figure~\ref{fig:mr} come from it; a separate floating-point integration in other variables gives the same points to within $10^{-7}$~km and $10^{-8}\,\Msun$.
+\end{itemize}
+Programs 1 and 2 share no code. They have in common the unknowns $r^2$ and $m/r^3$, the integral formula for the first step at the centre, the splitting into three ranges and their authorship, so they are not independent in every respect. The largest masses for the SLy fit and the constant $C$ are certified by both; Table~\ref{tab:cores} rests on program~2, with program~3 as a check without error bounds.
+
+Identity \eqref{eq:J} was checked in exact arithmetic at $2000$ random rational points. Theorem~\ref{thm:main} was tested in floating point on random balls, half of them with an equation of state and half layered without one, for three equations of state $B$: in all cases there was a $B$-star of equal mass with larger shells and lower pressures. The following controls must fail, and do. With $dp/d\eps\le\frac13$ in place of $1$ the programs give $C=0.05168$ and not \eqref{eq:C}. In the examples of Remark~\ref{rem:S}, where $B$ is denser than $A$ at some pressures or \eqref{eq:S} is violated, the conclusion of the theorem fails.
+
+\section{Limits}\label{sec:limits}
+\begin{itemize}[leftmargin=*]
+\item The theorems concern static, spherically symmetric balls of perfect fluid in general relativity. Anisotropic stress, elastic crusts, magnetic fields and two-fluid models are not covered.
+\item Rotation is not covered. Rotating stars can be heavier; see~\cite{KSF} for numerical work.
+\item The numbers assume cold matter with one equation of state, trusted up to $\rho_0$, and $dp/d\eps\le1$ above. That this inequality is a consequence of causality for matter in its ground state is an assumption.
+\item Table~\ref{tab:main} holds for the fit of~\cite{Read} as defined here. By Theorem~\ref{thm:main} its values also bound the masses if the known part is denser at each pressure, but not if it is less dense.
+\item We do not show that the heaviest star is unique or that it is stable; neither is needed for the bound. Nothing is shown about the ratio $M/R$ or the tidal deformability.
+\end{itemize}
+
+\section{Use of AI tools and status}\label{sec:ai}
+\PaperAIStatement
+
+An internal review by an AI system that had not taken part in the work checked Theorems~\ref{thm:main}, \ref{thm:causal} and~\ref{thm:radius} and the first version of the programs. It derived the steps again, wrote program 3 and asked for corrections. Among them were one meaning of $\rho_0$ in all tables, Lemma~\ref{lem:cont}, and Propositions~\ref{prop:newton} and~\ref{prop:low}, which it proposed in outline. A second internal review, again by an AI system, checked the corrected text and the revised programs, repeated the numbers with a program of its own and asked for changes of wording, for two corrected digits and for the credit to~\cite{SH,HS} in Section~\ref{sec:causal}. The changes made after it, among them the check of Figure~\ref{fig:mr}, have not been reviewed again. No human specialist has reviewed this paper.
+
+\begin{thebibliography}{99}\small
+\bibitem{Buchdahl} H. A. Buchdahl, General relativistic fluid spheres, \emph{Phys. Rev.} \textbf{116} (1959), 1027--1034. \href{https://doi.org/10.1103/PhysRev.116.1027}{doi:10.1103/PhysRev.116.1027}
+\bibitem{CI} E. Cabrera Iglesias, The sharp universal sound-speed threshold for light rings in relativistic perfect-fluid stars, preprint, Zenodo, 10 December 2026. \href{https://doi.org/10.5281/zenodo.25060331}{doi:10.5281/zenodo.25060331}
+\bibitem{Chandra} S. Chandrasekhar, \emph{An Introduction to the Study of Stellar Structure}, University of Chicago Press, 1939.
+\bibitem{CH} D. M. Chitre and J. B. Hartle, Stationary configurations and the upper bound on the mass of nonrotating, causal neutron stars, \emph{Astrophys. J.} \textbf{207} (1976), 592. \href{https://doi.org/10.1086/154526}{doi:10.1086/154526}
+\bibitem{DH} F. Douchin and P. Haensel, A unified equation of state of dense matter and neutron star structure, \emph{Astron. Astrophys.} \textbf{380} (2001), 151--167. \href{https://doi.org/10.1051/0004-6361:20011402}{doi:10.1051/0004-6361:20011402}
+\bibitem{Fonseca} E. Fonseca et al., Refined mass and geometric measurements of the high-mass PSR J0740+6620, \emph{Astrophys. J. Lett.} \textbf{915} (2021), L12. \href{https://doi.org/10.3847/2041-8213/ac03b8}{doi:10.3847/2041-8213/ac03b8}
+\bibitem{FSYN} A. Fujisawa, H. Saida, C.-M. Yoo and Y. Nambu, Maximum mass of a barotropic spherical star, \emph{Class. Quantum Grav.} \textbf{32} (2015), 215028. \href{https://doi.org/10.1088/0264-9381/32/21/215028}{doi:10.1088/0264-9381/32/21/215028}
+\bibitem{Hartle} J. B. Hartle, Bounds on the mass and moment of inertia of non-rotating neutron stars, \emph{Phys. Rep.} \textbf{46} (1978), 201--247. \href{https://doi.org/10.1016/0370-1573(78)90140-0}{doi:10.1016/0370-1573(78)90140-0}
+\bibitem{HS} J. B. Hartle and A. G. Sabbadini, The equation of state and bounds on the mass of nonrotating neutron stars, \emph{Astrophys. J.} \textbf{213} (1977), 831. \href{https://doi.org/10.1086/155214}{doi:10.1086/155214}
+\bibitem{KB} V. Kalogera and G. Baym, The maximum mass of a neutron star, \emph{Astrophys. J.} \textbf{470} (1996), L61--L64. \href{https://doi.org/10.1086/310296}{doi:10.1086/310296}
+\bibitem{KSF} S. Koranda, N. Stergioulas and J. L. Friedman, Upper limits set by causality on the rotation and mass of uniformly rotating relativistic stars, \emph{Astrophys. J.} \textbf{488} (1997), 799--806. \href{https://doi.org/10.1086/304714}{doi:10.1086/304714}
+\bibitem{Lindblom} L. Lindblom, Limits on the gravitational redshift from neutron stars, \emph{Astrophys. J.} \textbf{278} (1984), 364. \href{https://doi.org/10.1086/161800}{doi:10.1086/161800}
+\bibitem{Maeda} Y. Maeda, Relativistic stars with sound speed at most the speed of light: the sharp compactness bound, preprint, version 2.0, Zenodo, 30 November 2026. \href{https://doi.org/10.5281/zenodo.24654818}{doi:10.5281/zenodo.24654818}
+\bibitem{NC} M. Nauenberg and G. Chapline, Determination of properties of cold stars in general relativity by a variational method, \emph{Astrophys. J.} \textbf{179} (1973), 277. \href{https://doi.org/10.1086/151868}{doi:10.1086/151868}
+\bibitem{OV} J. R. Oppenheimer and G. M. Volkoff, On massive neutron cores, \emph{Phys. Rev.} \textbf{55} (1939), 374--381. \href{https://doi.org/10.1103/PhysRev.55.374}{doi:10.1103/PhysRev.55.374}
+\bibitem{Read} J. S. Read, B. D. Lackey, B. J. Owen and J. L. Friedman, Constraints on a phenomenologically parametrized neutron-star equation of state, \emph{Phys. Rev. D} \textbf{79} (2009), 124032. \href{https://doi.org/10.1103/PhysRevD.79.124032}{doi:10.1103/PhysRevD.79.124032}
+\bibitem{RE} L. Rezzolla and C. Ecker, On the maximum compactness of neutron stars, \emph{SciPost Phys.} \textbf{20} (2026), 014. \href{https://doi.org/10.21468/SciPostPhys.20.1.014}{doi:10.21468/SciPostPhys.20.1.014}
+\bibitem{RR} C. E. Rhoades and R. Ruffini, Maximum mass of a neutron star, \emph{Phys. Rev. Lett.} \textbf{32} (1974), 324--327. \href{https://doi.org/10.1103/PhysRevLett.32.324}{doi:10.1103/PhysRevLett.32.324}
+\bibitem{Romani} R. W. Romani, D. Kandel, A. V. Filippenko, T. G. Brink and W. Zheng, PSR J0952$-$0607: the fastest and heaviest known galactic neutron star, \emph{Astrophys. J. Lett.} \textbf{934} (2022), L17. \href{https://doi.org/10.3847/2041-8213/ac8007}{doi:10.3847/2041-8213/ac8007}
+\bibitem{SH} A. G. Sabbadini and J. B. Hartle, Upper bound on the mass of non-rotating neutron stars, \emph{Astrophys. Space Sci.} \textbf{25} (1973), 117--131. \href{https://doi.org/10.1007/BF00648231}{doi:10.1007/BF00648231}
+\bibitem{Tolman} R. C. Tolman, Static solutions of Einstein's field equations for spheres of fluid, \emph{Phys. Rev.} \textbf{55} (1939), 364--373. \href{https://doi.org/10.1103/PhysRev.55.364}{doi:10.1103/PhysRev.55.364}
+\bibitem{VF} E. D. Van Oeveren and J. L. Friedman, Upper limit set by causality on the tidal deformability of a neutron star, \emph{Phys. Rev. D} \textbf{95} (2017), 083014. \href{https://doi.org/10.1103/PhysRevD.95.083014}{doi:10.1103/PhysRevD.95.083014}
+\end{thebibliography}
+\end{document}
