@@ -46,6 +46,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Two-sided rigorous bounds for the critical field of the quantum Ising model on the square and cubic lattices | `quantum-ising-critical-field/` | complete |
 | Bose-Einstein condensation in the Bose-Hubbard model at every repulsion: ground states in three dimensions up to density 0.915 | `bose-hubbard-every-repulsion/` | complete |
 | Explicit stability bounds for the interacting Kitaev chain at equal hopping and pairing | `interacting-kitaev-chain/` | complete |
+| One-dimensional states are not ground states of the chiral Landau-de Gennes energy near the cholesteric clearing line | `blue-phases/` | complete |
 
 More papers are added when their last checks are done.
 

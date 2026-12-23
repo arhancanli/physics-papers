@@ -1,0 +1,489 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,graphicx,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\curl}{\operatorname{curl}}
+\newcommand{\dv}{\operatorname{div}}
+\newcommand{\tch}{t_{\mathrm{ch}}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,d}
+\newcommand{\ee}{\mathbf e}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+
+\title[One-dimensional states are not ground states]{One-dimensional states are not ground states of the chiral Landau--de Gennes energy near the cholesteric clearing line}
+\author{\PaperAuthor}
+\subjclass[2020]{Primary 49S05; Secondary 35Q56, 65G30, 82D30}
+\keywords{blue phases, cholesteric liquid crystals, Landau--de Gennes energy, ground states, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+Blue phases are crystals that some chiral liquid crystals form between the helical (cholesteric) and the isotropic phase. We study their Landau--de Gennes energy with one elastic constant. We prove that the classical helix has the lowest energy among all states that vary in one direction only, periodic or not. Then we prove that a cubic state has strictly lower energy than all of these: near the cholesteric clearing line for every chirality $\kappa\ge0.3$, and in an explicit region of the phase diagram, which for $\kappa=1$ contains all reduced temperatures $-1.4\le t\le1.929$. This part uses exact arithmetic in two separately written programs. We do not prove that the ground state is three-dimensional: near $\kappa=1$ a planar state also lies below all one-dimensional ones (floating point). We exclude planar states only for $\kappa\ge30000$, far outside the physical range, where $\kappa$ is at most about $1.2$.
+\end{abstract}
+\maketitle
+\enlargethispage{2pt}
+
+\section{The question}
+
+\subsection{Blue phases}
+The rod-like molecules of a \emph{nematic} liquid crystal tend to point in a common direction. If the molecules are chiral, like a screw, neighbours prefer to be slightly turned against each other. The simplest result is the \emph{cholesteric} phase, a helix: in each layer all molecules are parallel, and the direction turns steadily from one layer to the next. Such a state depends on one coordinate only.
+
+In some materials something else is seen when the disordered (\emph{isotropic}) liquid is cooled. In a range of about one degree, before the helix appears, the liquid forms crystals with cubic symmetry and a period comparable to the wavelength of light, the \emph{blue phases}. The usual explanation is that twisting about one axis is not enough: the molecules would like to twist about all axes at once. They can do so in thin tubes, and blue phases are regular packings of such tubes with defects between them (Figure~\ref{fig:cubic}).
+
+The standard model for this is the Landau--de Gennes energy. In reduced units it has two parameters, a temperature $t$ and a chirality $\kappa$, which measures how strongly the material twists. For four decades the blue phases of this model have been computed with truncated Fourier series and on computers~\cite{GHS83,GHS84,WM,DMY,AY}. We ask what can be proved.
+
+\subsection{The results in words}\label{sec:words}
+\begin{enumerate}[leftmargin=*,label=\textup{(\arabic*)}]
+\item Among \emph{all} states that vary in one direction only, the classical helix has the lowest energy (Theorem~\ref{thm:one}). This gives the exact temperature $\tch(\kappa)$ above which no such state is better than the isotropic liquid.
+\item Near this temperature, for every chirality $\kappa\ge0.3$, there is a cubic state whose energy is strictly lower than that of every state in (1), the isotropic, nematic and cholesteric states included (Theorem~\ref{thm:cubic}). For $0.4\le\kappa\le1.5$ we give an explicit region; at $\kappa=1$ it is $-1.4\le t\le1.929$, while $\tch(1)=1.7698$.
+\end{enumerate}
+So in this region no state that depends on one coordinate only is a ground state. \emph{We do not prove that the ground state is three-dimensional, or cubic.} Near $\kappa=1$ a \emph{planar} state, one that depends on two coordinates, also lies below all one-dimensional states; at $t=1.84$ we find the energy $-0.0019$ for a planar state (floating point) and $-0.0047$ for one of our cubic states (exact arithmetic), against $0$ for the best one-dimensional state. That no planar state is as good as the cubic one is not proved. The third result excludes planar states, but only in a regime without physical meaning:
+\begin{enumerate}[leftmargin=*,label=\textup{(\arabic*)},resume]
+\item If $\kappa\ge30000$ and $0.78\le t-\kappa^2<0.795$, every state of negative energy depends on all three coordinates, and such states exist (Theorem~\ref{thm:planar}); this is far outside the physical range, since $\kappa$ is at most about $1.2$ in cholesterics~\cite{DMY}, and our proof cannot be pushed below about $\kappa=20000$. This theorem is of mathematical interest only.
+\end{enumerate}
+
+\subsection{Comparison with published diagrams}\label{sec:conflict}
+We compare with three computed phase diagrams for the same energy, as far as one can read them off the figures.
+\begin{itemize}[leftmargin=*]
+\item The truncated calculation of Grebel, Hornreich and Shtrikman~\cite{GHS84}, as it is drawn in~\cite{DMY}, has blue phases only for $\kappa$ above about $0.6$, and at $\kappa=1$ only for $t$ above about $1.1$. Below that it shows the helix; there Theorem~\ref{thm:cubic}(c) contradicts it. The truncation explains this: with few harmonics the energy of a cubic state comes out too high, while the helix needs only one.
+\item In the diagram that Dupuis, Marenduzzo and Yeomans~\cite{DMY} computed without this truncation, blue phases exist for $\kappa$ above about $0.45$, and at $\kappa=1$ from $t\approx1.9$ to below $t=-3$. For $\kappa\ge0.5$ our region lies inside theirs.
+\item In the later diagram of Alexander and Yeomans~\cite[Figure 4(b)]{AY} blue phases exist for $\kappa$ above about $0.33$. Our whole region lies inside theirs.
+\end{itemize}
+So our region agrees with the full numerical minimisation. A difference remains at $\kappa=0.3$, where none of the diagrams has a blue phase and our cubic state still beats the helix. We do not know the reason. One possibility is numerical resolution. At $\kappa=0.3$ our cubic state has the energy $-3\cdot10^{-5}$ on the line $t=\tch$, and the interval of temperatures above $\tch$ in which it is better than the liquid has length $0.0006$; even the best state that we know gives only $-1.5\cdot10^{-4}$ and $0.0026$. At $\kappa=0.4$, $t=1.08$ the cubic state has the energy $-0.0030$ and the helix $-0.0026$. The computation in~\cite{DMY} uses a lattice of $32^3$ points and periods taken from~\cite{GHS84}, which were tested at some points. Such small differences may be lost there; our proof does not depend on them, because it uses exact rational numbers. Another point is that the published diagrams compare a fixed list of structures, while we need only one cubic state that is better than the helix, which may itself not be the best state.
+
+\subsection{What is known and what is new}
+The helical line $\tch(\kappa)$, the constants of the cubic state in Theorem~\ref{thm:cubic}(a), and the picture that at high chirality three-dimensional states win, all belong to the classical theory~\cite{GHS83,WM}. We have not read~\cite{GHS83,GHS84,WM} directly; what we say about them follows~\cite{DMY,AY}, which quote their units and results. We computed the constants again. The numerical works~\cite{DMY,AY} minimise the full energy. Rigorous work on one-dimensional cholesteric problems, or with director fields instead of tensors, is in~\cite{Bedford,GNS}; the recent preprint~\cite{MSWXZ} treats transitions to smectic phases. For another energy, van den Berg and Williams~\cite{BW} prove that cubic stationary states exist near computed ones and compare their energies; there is no lower bound over all one-dimensional states.
+
+The cholesteric line and the blue-phase diagram are known from truncated Fourier series and numerics; we did not find in the literature a proof that a cubic state has strictly lower Landau--de Gennes energy than every one-dimensional state, which we give here for $\kappa\ge0.3$ near the cholesteric clearing line. The search covered titles and abstracts in arXiv and in the DataCite index on 23 December 2026; we have not gone through all works that cite the ones above.
+
+\subsection{Limits}
+The energy is a mean-field energy: thermal fluctuations are not included, nor is the amorphous blue phase~III. Splay and bend have equal elastic constants; in Theorems~\ref{thm:one} and~\ref{thm:planar} a second constant $c\ge0$ is allowed, and Theorem~\ref{thm:cubic}(b),(c) is for $c=0$. We do not determine the best state, nor the best cubic lattice.
+
+\section{The model and the theorems}\label{sec:model}
+
+\subsection{Energy}
+Let $V$ be the space of real symmetric traceless $3\times3$ matrices with $\abs Q^2=\tr Q^2$. A state is a map $Q:\R^3\to V$; $Q=0$ is the isotropic liquid, and the eigenvector of the largest eigenvalue is the local direction of the molecules. With $(\curl Q)_{ij}=\eps_{ikl}\partial_kQ_{lj}$, $(\dv Q)_j=\partial_iQ_{ij}$ and $Q:\curl Q=Q_{ij}(\curl Q)_{ij}$, the energy density is $F(Q)=\av{e(Q)}$ with
+\begin{equation}\label{eq:F}
+ e(Q)=\tfrac14\Bigl(t\abs Q^2+\kappa^2\bigl(\abs{\nabla Q}^2+2\,Q:\curl Q+c\abs{\dv Q}^2\bigr)\Bigr)-\sqrt6\,\tr Q^3+\abs Q^4 .
+\end{equation}
+Here $t\in\R$ is the reduced temperature, $\kappa>0$ the chirality, and
+$c\ge0$. The condition $c\ge0$ is a restriction: the quadratic part is stable for $c>-\frac32$, and the general energy with two elastic constants would allow all these values. With $c\ge0$ the twist constant is not larger than the common constant of splay and bend, which is the usual case; $c=0$ is the \emph{one-constant} energy. The bracket $\av\cdot$ is the mean over a period cell. For states that are not periodic, $F(Q)$ is the lower limit of the means of $e(Q)$ over the cubes $(-R/2,R/2)^3$ as $R\to\infty$. We always assume $Q\in H^1_{\mathrm{loc}}$; then $e(Q)$ is locally integrable, and since
+\begin{equation}\label{eq:coercive}
+ \delta(\abs{\nabla Q}^2+\abs Q^4)-K\le e(Q)\le K(1+\abs{\nabla Q}^2+\abs Q^4)
+\end{equation}
+with $\delta,K>0$ depending on $t,\kappa,c$, $F(Q)$ is well defined in $[-K,\infty]$.
+
+\emph{Relation to the usual form.} In the notation of~\cite{DMY} the density is
+\[
+ \tfrac{A_0}2\bigl(1-\tfrac\gamma3\bigr)\abs Q^2-\tfrac{A_0\gamma}3\tr Q^3+\tfrac{A_0\gamma}4\abs Q^4+\tfrac K2\bigl(\abs{\dv Q}^2+\abs{\curl Q+2q_0Q}^2\bigr).
+\]
+Write $Q=sQ'$ with $s=4/(3\sqrt6)$, measure lengths in units of $1/(2q_0)$ and energies in units of $A_0\gamma s^4/4$. This gives \eqref{eq:F} with $c=0$ and
+\begin{equation}\label{eq:units}
+ \kappa^2=\frac{108Kq_0^2}{A_0\gamma},\qquad t=\frac{27(1-\gamma/3)}\gamma+\kappa^2 .
+\end{equation}
+Here $\abs{\curl Q}^2+\abs{\dv Q}^2$ has been replaced by $\abs{\nabla Q}^2$. The difference is a divergence; its mean is zero for periodic states and, in the limit of large cubes, for states of finite mean energy. In a finite sample it is a surface term, which we do not consider.
+
+\emph{Two conventions for the temperature.} Our $t$ is the reduced temperature called $\tau$ in~\cite{DMY}, where it is attributed to~\cite{GHS84}. Other papers, for instance~\cite{AY}, use $9(3-\gamma)/\gamma$, which is
+\[\tau=t-\kappa^2 .\]
+We use the letter $\tau$ only in this second sense. The two must not be mixed up: at $\kappa=1$ they differ by $1$.
+
+\subsection{States}
+A state is \emph{one-dimensional} if $Q(x)=q(n\cdot x)$ for a unit vector $n$ and any profile $q$, periodic or not. This includes the constant states (isotropic, nematic), helices, cones and all layered states. It is \emph{planar} if it does not change along one direction. It is \emph{cubic} if it is periodic and invariant under a cubic space group, acting by $Q(Rx+s)=RQ(x)R^T$. The sign of $Q:\curl Q$ in \eqref{eq:F} fixes the handedness; with the other sign all states are replaced by their mirror images.
+
+\subsection{Theorems}
+Let
+\begin{equation}\label{eq:f}
+ f(a,b)=\tfrac t4a^2+\tfrac{t-\kappa^2}4b^2-3ab^2+a^3+(a^2+b^2)^2,\qquad m_1(t,\kappa)=\min_{a,b\in\R}f(a,b)\le0 ,
+\end{equation}
+\begin{equation}\label{eq:tch}
+ \tch(\kappa)=\tfrac12\bigl(1+\kappa^2+(1+\tfrac13\kappa^2)^{3/2}\bigr)\ \text{ for }\kappa\le3,\qquad \tch(\kappa)=\kappa^2\ \text{ for }\kappa\ge3 .
+\end{equation}
+
+\begin{theorem}[One-dimensional states]\label{thm:one}
+Let $t\in\R$, $\kappa>0$, $c\ge0$. Every one-dimensional state has $F(Q)\ge m_1(t,\kappa)$. Equality holds for a helix $Q(z)=R_z(z/2)Q_0R_z(z/2)^T$, where $R_z(\theta)$ is the rotation by $\theta$ about the $z$ axis and $Q_0$ is a constant matrix with eigenvector $e_z$. Moreover $m_1(t,\kappa)=0$ if $t\ge\tch(\kappa)$ and $m_1(t,\kappa)<0$ if $t<\tch(\kappa)$.
+\end{theorem}
+So the isotropic liquid is the best one-dimensional state exactly for $t\ge\tch(\kappa)$. We call $t=\tch(\kappa)$ the \emph{cholesteric clearing line}. The formula for helices is classical. What the theorem adds is that no other profile does better.
+
+\begin{theorem}[Cubic states below all one-dimensional states]\label{thm:cubic}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item Let $c\ge0$ and $t<\kappa^2+\frac{1587}{1996}$, where $\frac{1587}{1996}=0.79509\ldots$ There is a state with space group $I432$, given in closed form in \eqref{eq:bcc}, with negative energy. For every $\kappa\ge0.94$ this covers a non-empty interval $\tch(\kappa)\le t<\kappa^2+\frac{1587}{1996}$, where all one-dimensional states have energy $\ge0$.
+\item Let $c=0$. For every $\kappa\ge0.3$ there is an open interval of temperatures $t$ around $\tch(\kappa)$ in which a cubic state has strictly lower energy than every one-dimensional state.
+\item Let $c=0$. At every point $(\kappa,t)$ of the closed region that is described in Table~\ref{tab:region} and shaded in Figure~\ref{fig:both}, a cubic state has strictly lower energy than every one-dimensional state. At $\kappa=1$ it contains the interval $-1.4\le t\le1.929$.
+\end{enumerate}
+\end{theorem}
+The states in (b) and (c) have space group $P4_232$, the one that is usually assigned to blue phase~II. They are finite Fourier sums with rational coefficients, listed in the file \texttt{fields.json}. The inequalities in (c), and in (b) for $\kappa\le3$, hold for finitely many fields with a positive margin, so they also hold for all sufficiently small $c>0$; for $\kappa\ge3$ see (a).
+
+\begin{corollary}
+Let $(\kappa,t)$ be a point for which Theorem~\ref{thm:cubic} gives a cubic state with strictly lower energy than every one-dimensional state. Then no state that depends on one coordinate only --- isotropic, nematic, cholesteric, conical or layered --- minimises the energy density. In the period cell of the cubic state a periodic minimiser exists, and it depends on at least two coordinates.
+\end{corollary}
+\begin{proof}
+The first sentence is the theorem. In a fixed cell, \eqref{eq:coercive} bounds a minimising sequence in $H^1$. The gradient term is weakly lower semicontinuous, and all other terms converge, because $H^1$ of the cell embeds compactly into $L^4$. So a minimiser exists; its energy is at most that of the cubic state, hence below $m_1$, and by Theorem~\ref{thm:one} it is not one-dimensional.
+\end{proof}
+
+\begin{theorem}[Very high chirality; far outside the physical range]\label{thm:planar}
+Let $c\ge0$, $\kappa\ge30000$ and $t-\kappa^2\ge0.78$. Then $F(Q)\ge0$ for every one-dimensional and every planar state, periodic or not. For $0.78\le t-\kappa^2<\frac{1587}{1996}$ there are cubic states with $F<0$; so in this strip every state with negative energy depends on all three coordinates.
+\end{theorem}
+We repeat that $\kappa$ is at most about $1.2$ in cholesterics, and that the method of proof does not reach values below about $20000$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[name=left,width=0.49\textwidth,height=6.4cm,xmin=-1.6,xmax=2.1,ymin=-11.5,ymax=11,xlabel={temperature $t$ at $\kappa=1$},ylabel={$1000\,(F-m_1)$},legend style={at={(0.97,0.97)},anchor=north east,font=\scriptsize,draw=none,fill=none},legend cell align=left,tick label style={font=\scriptsize},label style={font=\small}]
+\addplot[black,very thick] coordinates {(-1.6,0) (2.1,0)};\addlegendentry{best one-dimensional state (proved)}
+\addplot[red!70!black,dashed,thick] coordinates {(-1.5,4.849) (-1.35,4.224) (-1.2,3.606) (-1.05,2.998) (-0.9,2.397) (-0.75,1.805) (-0.6,1.222) (-0.45,0.648) (-0.3,0.082) (-0.15,-0.471) (-0,-1.016) (0.15,-1.548) (0.3,-2.068) (0.45,-2.574) (0.6,-3.066) (0.75,-3.541) (0.9,-3.998) (1.05,-4.431) (1.2,-4.837) (1.35,-5.207) (1.5,-5.527) (1.65,-5.768) (1.7,-5.822) (1.77,-5.846) (1.8,-4.061) (1.82,-2.931) (1.84,-1.851) (1.86,-0.827) (1.877,0)};\addlegendentry{planar hexagonal state}
+\addplot[blue!60!black,thick] coordinates {(-1.5,0.016) (-1.35,-0.824) (-1.2,-1.62) (-1.05,-2.453) (-0.9,-3.249) (-0.75,-4.001) (-0.6,-4.814) (-0.45,-5.563) (-0.3,-6.247) (-0.15,-6.901) (-0,-7.539) (0.15,-8.097) (0.3,-8.572) (0.45,-8.96) (0.6,-9.257) (0.75,-9.692) (0.9,-10.09) (1.05,-10.33) (1.2,-10.41) (1.35,-10.34) (1.5,-10.21) (1.65,-10.03) (1.7,-9.858) (1.77,-9.543) (1.8,-7.576) (1.82,-6.305) (1.84,-5.069) (1.86,-3.868) (1.88,-2.715) (1.9,-1.609) (1.92,-0.541) (1.931,0)};\addlegendentry{cubic state}
+\addplot[black!60,dotted,forget plot] coordinates {(1.7698,-11.5) (1.7698,2.5)};
+\end{axis}
+\begin{axis}[at={(left.outer north east)},anchor=outer north west,xshift=4mm,width=0.49\textwidth,height=6.4cm,xmin=0.2,xmax=1.6,ymin=-1.8,ymax=3.6,xlabel={chirality $\kappa$},ylabel={temperature $t$},tick label style={font=\scriptsize},label style={font=\small}]
+\addplot[fill=blue!18,draw=blue!18] coordinates {(0.4,1.13) (0.4143,1.141) (0.4286,1.152) (0.4429,1.164) (0.4571,1.176) (0.4714,1.188) (0.4857,1.201) (0.5,1.214) (0.5,0.98) (0.4857,0.98) (0.4714,0.98) (0.4571,0.98) (0.4429,0.98) (0.4286,0.98) (0.4143,0.98) (0.4,0.98)} -- cycle;
+\addplot[fill=blue!18,draw=blue!18] coordinates {(0.5,1.214) (0.5143,1.228) (0.5286,1.242) (0.5429,1.256) (0.5571,1.271) (0.5714,1.286) (0.5857,1.301) (0.6,1.317) (0.6,0.785) (0.5857,0.7881) (0.5714,0.7911) (0.5571,0.794) (0.5429,0.7969) (0.5286,0.7997) (0.5143,0.8024) (0.5,0.805)} -- cycle;
+\addplot[fill=blue!18,draw=blue!18] coordinates {(0.6,1.316) (0.6286,1.35) (0.6571,1.385) (0.6857,1.421) (0.7143,1.46) (0.7429,1.5) (0.7714,1.541) (0.8,1.584) (0.8,0.75) (0.7714,0.7452) (0.7429,0.7406) (0.7143,0.7361) (0.6857,0.7318) (0.6571,0.7277) (0.6286,0.7238) (0.6,0.72)} -- cycle;
+\addplot[fill=blue!18,draw=blue!18] coordinates {(0.8,1.583) (0.8286,1.628) (0.8571,1.674) (0.8857,1.722) (0.9143,1.771) (0.9429,1.822) (0.9714,1.875) (1,1.929) (1,-0.17) (0.9714,-0.1653) (0.9429,-0.1607) (0.9143,-0.1563) (0.8857,-0.152) (0.8571,-0.1479) (0.8286,-0.1439) (0.8,-0.14)} -- cycle;
+\addplot[fill=blue!18,draw=blue!18] coordinates {(1,1.929) (1.036,1.999) (1.071,2.071) (1.107,2.146) (1.143,2.223) (1.179,2.303) (1.214,2.385) (1.25,2.47) (1.25,-1.5) (1.214,-1.484) (1.179,-1.469) (1.143,-1.454) (1.107,-1.44) (1.071,-1.426) (1.036,-1.413) (1,-1.4)} -- cycle;
+\addplot[fill=blue!18,draw=blue!18] coordinates {(1.25,2.471) (1.286,2.559) (1.321,2.649) (1.357,2.741) (1.393,2.836) (1.429,2.934) (1.464,3.034) (1.5,3.136) (1.5,-1.5) (1.464,-1.5) (1.429,-1.5) (1.393,-1.5) (1.357,-1.5) (1.321,-1.5) (1.286,-1.5) (1.25,-1.5)} -- cycle;
+\addplot[black,thick] coordinates {(0.2,1.03) (0.24,1.043) (0.28,1.059) (0.32,1.077) (0.36,1.098) (0.4,1.121) (0.44,1.146) (0.48,1.174) (0.52,1.204) (0.56,1.237) (0.6,1.273) (0.64,1.311) (0.68,1.351) (0.72,1.394) (0.76,1.44) (0.8,1.488) (0.84,1.539) (0.88,1.593) (0.92,1.649) (0.96,1.708) (1,1.77) (1.04,1.834) (1.08,1.902) (1.12,1.972) (1.16,2.044) (1.2,2.12) (1.24,2.199) (1.28,2.28) (1.32,2.365) (1.36,2.452) (1.4,2.543) (1.44,2.636) (1.48,2.733) (1.52,2.833) (1.56,2.936) (1.6,3.042)};
+\addplot[blue!60!black,line width=2.2pt,opacity=.45] coordinates {(0.3,1.068) (0.3394,1.087) (0.3788,1.108) (0.4182,1.132) (0.4576,1.158) (0.497,1.186) (0.5364,1.217) (0.5758,1.251) (0.6152,1.287) (0.6545,1.325) (0.6939,1.366) (0.7333,1.409) (0.7727,1.455) (0.8121,1.503) (0.8515,1.554) (0.8909,1.608) (0.9303,1.664) (0.9697,1.723) (1.009,1.784) (1.048,1.848) (1.088,1.915) (1.127,1.985) (1.167,2.057) (1.206,2.132) (1.245,2.21) (1.285,2.291) (1.324,2.374) (1.364,2.461) (1.403,2.55) (1.442,2.642) (1.482,2.738) (1.521,2.836) (1.561,2.937) (1.6,3.042)};
+\node[font=\scriptsize] at (axis cs:0.55,2.4) {isotropic};
+\node[font=\scriptsize,align=center] at (axis cs:0.5,-0.9) {best 1D state:\\helix};
+\node[font=\scriptsize,align=center] at (axis cs:1.22,0.4) {a cubic state\\beats all 1D states};
+\node[font=\scriptsize] at (axis cs:0.36,1.42) {$\tch(\kappa)$};
+\end{axis}
+\end{tikzpicture}
+\caption{Left: energies at $\kappa=1$, relative to the lowest energy $m_1$ of all one-dimensional states. The dotted line marks $\tch(1)=1.7698$. The curves for the planar and the cubic state are floating-point results: the best values we found among hexagonal states, and the best of our trial fields with adjusted amplitude and period. Theorem~\ref{thm:cubic}(c) proves that the cubic curve is negative for $-1.4\le t\le1.929$. Right: the region of Theorem~\ref{thm:cubic}(c) (shaded), and the clearing line $\tch(\kappa)$ with the part $\kappa\ge0.3$ of Theorem~\ref{thm:cubic}(b) (broad line). White areas are not covered by our theorem; cubic states may win there as well.}\label{fig:both}
+\end{figure}
+
+\section{One-dimensional states: proof of Theorem \ref{thm:one}}\label{sec:one}
+\subsection{Completing the square}
+We may take $n=e_z$; write $Q=Q(z)$ and $Q'=dQ/dz$. Let $J$ be the generator of rotations about $z$: $J_{12}=-1$, $J_{21}=1$, all other entries $0$. Then $\curl Q=JQ'$, so $Q:\curl Q=\tr(QJQ')$. The matrix $[J,Q]=JQ-QJ$ is symmetric, and by transposition $\tr(Q'JQ)=-\tr(QJQ')$, hence $\tr(Q'[J,Q])=-2\tr(QJQ')$. Therefore
+\begin{equation}\label{eq:square}
+ \abs{Q'}^2+2\,Q:\curl Q=\bigl|Q'-\tfrac12[J,Q]\bigr|^2-\tfrac14\bigl|[J,Q]\bigr|^2 .
+\end{equation}
+We drop the square and the term with $c\ge0$. At every point $z$,
+\begin{equation}\label{eq:p}
+ e(Q)\ \ge\ p(Q(z)),\qquad p(Q)=\tfrac t4\abs Q^2-\tfrac{\kappa^2}{16}\bigl|[J,Q]\bigr|^2-\sqrt6\,\tr Q^3+\abs Q^4 .
+\end{equation}
+Equality holds along the solutions of $Q'=\frac12[J,Q]$, the helices $Q(z)=R_z(z/2)Q_0R_z(z/2)^T$, if $\dv Q=Q_0'e_z=0$. This is so when $e_z$ is an eigenvector of $Q_0$: then $Q(z)e_z$ is constant.
+
+\subsection{Reduction to two numbers}
+Fix the eigenvalues $l_1,l_2,l_3$ of $Q$ and let $n_i$ be the components of $e_z$ in the eigenframe. Then
+\[
+ \bigl|[J,Q]\bigr|^2=2\sum_{i}n_i^2(l_j-l_k)^2,\qquad\{i,j,k\}=\{1,2,3\}.
+\]
+This is linear in $(n_1^2,n_2^2,n_3^2)$, so it is largest when $e_z$ is an eigenvector; the other terms of $p$ do not depend on the frame. Hence $\min p$ is attained at a matrix
+\[
+ Q_0=\tfrac a{\sqrt6}\operatorname{diag}(1,1,-2)+b\,M,
+\]
+where $M$ is a unit traceless symmetric matrix in the $xy$ block. For it $\abs{Q_0}^2=a^2+b^2$, $|[J,Q_0]|^2=4b^2$ and $\sqrt6\tr Q_0^3=3ab^2-a^3$, so $p(Q_0)=f(a,b)$. This proves $F(Q)\ge m_1$ for every one-dimensional state and equality for the helix of a minimiser $(a,b)$ of $f$. Because \eqref{eq:p} holds at every point, nothing is assumed about the profile.
+
+\subsection{The sign of the minimum}\label{sec:sign}
+Let $d=\frac14(t-\kappa^2)$. For fixed $a$, $f$ is a quadratic polynomial in $b^2\ge0$ with the minimum
+\begin{equation}\label{eq:hg}
+\min_bf(a,b)=\begin{cases}
+ h(a)=a^2\bigl(\frac t4+a+a^2\bigr)&\text{if }3a-2a^2\le d,\\[2pt]
+ g(a)=4a^3+\frac{\kappa^2-9}4a^2+\frac32d\,a-\frac{d^2}4&\text{if }3a-2a^2\ge d,
+\end{cases}
+\end{equation}
+attained at $b=0$ and at $2b^2=3a-2a^2-d$, respectively.
+
+\emph{Case $\kappa\ge3$.} For $t<\kappa^2$ we have $d<0$, and $f(0,b)=db^2+b^4<0$ for small $b$. Let $t\ge\kappa^2$. As $f$ is non-decreasing in $t$, it is enough to take $t=\kappa^2$, $d=0$. If $3a-2a^2\ge0$, then $a\ge0$ and $g(a)=a^2(4a+\frac{\kappa^2-9}4)\ge0$. Otherwise $h(a)\ge0$, because $t\ge1$ and $a^2+a+\frac14\ge0$.
+
+\emph{Case $\kappa<3$.} Put $y=\sqrt{1+\kappa^2/3}\in(1,2)$. At $t=\tch(\kappa)$ one finds
+\begin{equation}\label{eq:y}
+ \kappa^2=3(y^2-1),\qquad t=\tfrac12(y^3+3y^2-2),\qquad d=\tfrac18(2-y)^2(1+y).
+\end{equation}
+With $p_0=2-y$, $a_*=\frac18p_0(1+y)$ and $a_0=\frac1{16}p_0^2$,
+\[
+ g(a)=4(a-a_*)^2(a-a_0) ;
+\]
+indeed $-4(2a_*+a_0)=-\frac34p_0(2+y)=\frac14(\kappa^2-9)$, $4a_*(a_*+2a_0)=\frac3{16}p_0^2(1+y)=\frac32d$ and $4a_*^2a_0=\frac14d^2$. The point $a_0$ lies to the left of the interval $\{3a-2a^2\ge d\}$, since $a_0<\frac34$ and
+\[
+ 3a_0-2a_0^2-d=p_0^2\Bigl(\tfrac3{16}-\tfrac{1+y}8-\tfrac{p_0^2}{128}\Bigr)<0\qquad(y\ge1).
+\]
+So $g\ge0$ on this interval. Outside it $h\ge0$, because $\tch\ge1$. Hence $m_1=0$ at $t=\tch$, and for larger $t$ by monotonicity. The value $0$ is also attained at $a=a_*$ with $b^2>0$: $3a_*-2a_*^2-d=p_0(1+y)\bigl(\frac38-\frac{p_0(1+y)}{32}-\frac{p_0}8\bigr)>0$, as $p_0\le1$ and $p_0(1+y)\le\frac94$. There $f$ is strictly increasing in $t$, so $m_1<0$ for $t<\tch$. \qed
+
+\section{Cubic states: proof of Theorem \ref{thm:cubic}}\label{sec:cubic}
+
+\subsection{A closed-form state}
+For a unit vector $n$ let $e$ be a complex unit vector with $i\,n\times e=-e$; it is unique up to a phase. For $n=(1,1,0)/\sqrt2$ take $e=(e_z-i\beta)/\sqrt2$ with $\beta=n\times e_z=(1,-1,0)/\sqrt2$, and $E_n=e\otimes e$. Let $E_{Rn}=RE_nR^T$ for the $24$ rotations $R$ of the cube, and
+\begin{equation}\label{eq:bcc}
+ Q_5(x)=\sum_nE_n\,e^{in\cdot x},\qquad n\in\bigl\{\tfrac1{\sqrt2}(\pm1,\pm1,0)\text{ and permutations}\bigr\}.
+\end{equation}
+The definition is consistent (different $R$ with the same $Rn$ give the same matrix), $Q_5$ is real, and it has the space group $I432$. By the choice of $e$ we have $\curl Q_5=-Q_5$ and $\dv Q_5=0$, and $\av{\abs{\nabla Q_5}^2}=\av{\abs{Q_5}^2}$. So for $Q=\lambda Q_5/\av{\abs{Q_5}^2}^{1/2}$
+\begin{equation}\label{eq:BG}
+ F(Q)=\lambda^2\Bigl(\frac{t-\kappa^2}4-B\lambda+G\lambda^2\Bigr),\quad B=\frac{\sqrt6\av{\tr Q_5^3}}{\av{\abs{Q_5}^2}^{3/2}}=\frac{23\sqrt2}{32},\quad G=\frac{\av{\abs{Q_5}^4}}{\av{\abs{Q_5}^2}^2}=\frac{499}{384} .
+\end{equation}
+The two constants are finite sums over the $12$ vectors; both programs evaluate them exactly. The energy is negative for some $\lambda>0$ if and only if $t-\kappa^2<B^2/G=\frac{1587}{1996}$. By \eqref{eq:y}, $\tch(\kappa)-\kappa^2=\frac12(2-y)^2(1+y)$ for $\kappa\le3$; this decreases in $y$, equals $0.79464\ldots$ at $\kappa=0.94$, and it is $0$ for $\kappa\ge3$. This proves (a).
+
+The number $B$ shows where the advantage comes from. The cubic term sees only triples of wave vectors with sum zero. Vectors on a line that have equal length contain no such triple. Vectors of length one in a plane contain an equilateral triangle, but each vector lies in only one; for the hexagonal star $B=\frac{27}{32}$, $G=\frac{233}{192}$, and $B^2/G=\frac{2187}{3728}=0.5866\ldots$ In the star \eqref{eq:bcc} every vector lies in two triangles.
+
+\subsection{Trial fields}
+Let $c=0$. A \emph{trial field} is a finite sum
+\[
+ Q(x)=\sum_nA_n\,e^{ir\,n\cdot x},\qquad n\in\{-3,\dots,3\}^3,
+\]
+with rational $r>0$ and matrices $A_n$ whose entries have rational real and imaginary parts, $A_n^T=A_n$, $\tr A_n=0$, $A_{-n}=\overline{A_n}$ and the symmetry of $P4_232$. Its energy depends on five numbers: with $M_2=\av{\abs Q^2}$, $D=\av{\abs{\nabla Q}^2+2\,Q:\curl Q}$, $M_3=\av{\tr Q^3}$, $M_4=\av{\abs Q^4}$,
+\begin{equation}\label{eq:E}
+ F(Q)=\tfrac14\bigl(tM_2+\kappa^2D\bigr)-\sqrt6\,M_3+M_4 .
+\end{equation}
+All of them are rational, and are computed exactly. In the proofs $\sqrt6$ is replaced by a smaller rational number, which is allowed since $M_3>0$. The fields were found by minimising the energy in floating-point arithmetic and rounding the coefficients to multiples of $10^{-6}$ (field $0$: another common denominator). How they were found does not matter for the proof.
+
+\subsection{The clearing line: proof of (b)}
+For $\kappa\ge3$ use (a). For $\kappa\le3$, insert \eqref{eq:y} in \eqref{eq:E}: on the line $t=\tch(\kappa)$ the energy of a fixed trial field is the cubic polynomial
+\begin{equation}\label{eq:line}
+ E(y)=-\tfrac14M_2-\tfrac34D-\sqrt6M_3+M_4+\bigl(\tfrac38M_2+\tfrac34D\bigr)y^2+\tfrac18M_2\,y^3 .
+\end{equation}
+Field $0$ has $r=0.826$ and $218$ wave vectors. For it, $E(y)<0$ on the whole interval $\frac{2029}{2000}\le y\le2$; this is $0.2960\ldots\le\kappa\le3$. So one single field has negative energy on the whole line from $\kappa=0.3$ to $\kappa=3$. By Theorem~\ref{thm:one}, $m_1=0$ there. Both $F(Q)$ for a fixed field and $m_1$ are continuous in $(t,\kappa)$, so $F(Q)<m_1$ in a neighbourhood of the line. This proves (b). The largest value of $E$ is $-1.2\cdot10^{-5}$, at the lower end; at $\kappa=1$ the energy of this field is $-0.0076$.
+
+\subsection{A region: proof of (c)}
+\begin{lemma}\label{lem:convex}
+For a fixed trial field $Q$, the set of all $(\kappa^2,t)$ for which $F(Q)<m_1(t,\kappa)$ is convex.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:E}, $F(Q)$ is an affine function of $(\kappa^2,t)$. For fixed $(a,b)$ so is $f(a,b)$ in \eqref{eq:f}. A minimum of affine functions is concave. So $m_1-F(Q)$ is concave, and the set where it is positive is convex.
+\end{proof}
+So it suffices to check the corners of a polygon. We divide $0.4\le\kappa\le1.5$ into six strips. In a strip $[\kappa_1,\kappa_2]$ we use several fields. The $j$-th of them is responsible for the quadrilateral in the $(\kappa^2,t)$ plane with the corners
+\[
+ (\kappa_1^2,t_{j-1}),\ (\kappa_1^2,t_j),\ (\kappa_2^2,t'_{j-1}),\ (\kappa_2^2,t'_j),
+\]
+where $t_0\ge t_1\ge\dots$ and $t_0'\ge t_1'\ge\dots$ are the numbers in Table~\ref{tab:region}. Together the quadrilaterals fill the strip between its lowest and its highest line. There are $22$ quadrilaterals and $88$ checks. In each one $E=F(Q)$ is a rational number (rounded up by the use of a rational number below $\sqrt6$), and one has to show $E<0$ and $f(a,b)>E$ for all $a,b$. By \eqref{eq:hg} this means
+\[
+ h(a)>E\ \text{ for all }a\in\R,\qquad g(a)>E\ \text{ whenever }3a-2a^2\ge d .
+\]
+These are statements about polynomials in one variable with rational coefficients. Program A proves them with Sturm chains, program B by dividing the interval of $a$ until Taylor bounds suffice. All of them are true; the difference $m_1-E$ is at least $1.5\cdot10^{-5}$ at every corner. This proves (c). \qed
+
+\begin{table}[ht]
+\centering\small
+\caption{The region of Theorem~\ref{thm:cubic}(c). In the strip $\kappa_1\le\kappa\le\kappa_2$ it consists of all $(\kappa,t)$ for which $(\kappa^2,t)$ lies between the straight line through the two last corners and the one through the two first corners. The corners are listed from high to low temperature; the numbers of the fields refer to \texttt{fields.json}.}\label{tab:region}
+\begin{tabular}{@{}lllp{8.6cm}@{}}\toprule
+strip & fields & & corners $t_0,t_1,\dots$ at $\kappa_1$ and $t_0',t_1',\dots$ at $\kappa_2$\\\midrule
+$[0.4,0.5]$ & 1, 2 & $0.4$: & $1.13,\ 1.06,\ 0.98$ \\
+ & & $0.5$: & $1.214,\ 1.08,\ 0.98$ \\[3pt]
+$[0.5,0.6]$ & 1, 3, 4 & $0.5$: & $1.214,\ 1.08,\ 0.91,\ 0.805$ \\
+ & & $0.6$: & $1.317,\ 1.11,\ 0.91,\ 0.785$ \\[3pt]
+$[0.6,0.8]$ & 5, 4, 6 & $0.6$: & $1.316,\ 1.13,\ 0.79,\ 0.72$ \\
+ & & $0.8$: & $1.584,\ 1.25,\ 0.86,\ 0.75$ \\[3pt]
+$[0.8,1]$ & 7, 8, 9, 10 & $0.8$: & $1.583,\ 1.27,\ 0.76,\ 0.15,\ -0.14$ \\
+ & & $1$: & $1.929,\ 1.46,\ 0.8,\ 0.19,\ -0.17$ \\[3pt]
+$[1,1.25]$ & 11, 12, 13, 14, 15, 16 & $1$: & $1.929,\ 1.44,\ 0.47,\ -0.45,\ -0.78,\ -1.3,\ -1.4$ \\
+ & & $1.25$: & $2.47,\ 1.77,\ 0.66,\ -0.34,\ -0.72,\ -1.36,\ -1.5$ \\[3pt]
+$[1.25,1.5]$ & 17, 18, 15, 19 & $1.25$: & $2.471,\ 1.8,\ 0.22,\ -1.36,\ -1.5$ \\
+ & & $1.5$: & $3.136,\ 2.24,\ 0.51,\ -1.14,\ -1.5$ \\[3pt]
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Floating-point results around the theorem}\label{sec:floating}
+The left part of Figure~\ref{fig:both} shows energies at $\kappa=1$. The gain of the cubic state is about $0.01$ for $0.5\le t\le1.7$, and it ends near $t=-1.5$ for our fields, which have only frequencies up to $3$. The lower end is therefore not a phase boundary; in~\cite{DMY} the blue phases at $\kappa=1$ reach to below $t=-3$. At the upper end the best cubic state that we know has zero energy near $t=1.936$.
+
+The planar state in the figure has hexagonal symmetry. It lies below all one-dimensional states for $t$ between about $-0.28$ and $1.88$, and it is above the cubic one at all temperatures that we computed. A search over planar states with free lattices at $\kappa=1$, $t=1.90$ found no negative energy. These are numerical observations. If one could prove $F\ge0$ for all planar states at $\kappa=1$, $t=1.90$, then by the theorem every ground state there would be three-dimensional. This is open.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/cubic-state.pdf}
+\caption{A cubic state used in Theorem~\ref{thm:cubic}(c), found at $\kappa=1$, $t=1.93$: two parallel sections through $2\times2$ periods. Colour: largest eigenvalue of $Q$, the degree of local order. Lines: projection of the local direction of the molecules on the plane of the section. In the dark tubes the molecules are aligned along the axis of the tube and twist away from it in all directions; in the bright spots, on defect lines, the order is lost.}\label{fig:cubic}
+\end{figure}
+
+\section{Very high chirality: proof of Theorem \ref{thm:planar}}\label{sec:planar}
+One-dimensional states are covered by Theorem~\ref{thm:one}, as $t\ge\kappa^2$ and $\kappa\ge3$. The cubic states are those of Theorem~\ref{thm:cubic}(a). It remains to show $F\ge0$ for planar states.
+
+\subsection{Reduction to periodic states}
+\begin{lemma}\label{lem:cut}
+If a planar state has $F(Q)<0$, then there is a periodic planar state with $F<0$.
+\end{lemma}
+\begin{proof}
+Let $Q$ depend on $(x_1,x_2)$ and let $S_R$ be the square of side $R$ around $0$. There are arbitrarily large $R$ with $\int_{S_R}e(Q)\le-\eta R^2$, where $\eta>0$ is fixed. By \eqref{eq:coercive}, $\int_{S_R}(\abs{\nabla Q}^2+\abs Q^4)\le CR^2$. Consider the $\lfloor\sqrt R/2\rfloor$ disjoint square frames of width $1$ next to the boundary of $S_R$. In one of them, $A$, the integral of $\abs{\nabla Q}^2+\abs Q^4$ is at most $C'R^{3/2}$. Let $\chi$ be a Lipschitz function that is $1$ inside $A$, $0$ outside, with $\abs{\nabla\chi}\le1$. Then $\int_Ae(\chi Q)\le C''R^{3/2}$ by \eqref{eq:coercive}. The part of $S_R$ outside the inner edge of $A$ has area at most $2R^{3/2}$ for large $R$, so $Q$ has there at least the energy $-2KR^{3/2}$. Hence
+\[
+ \int_{S_R}e(\chi Q)\le\int_{S_R}e(Q)+C'''R^{3/2}\le-\eta R^2+C'''R^{3/2}<0
+\]
+for large $R$. The periodic continuation of $\chi Q$ from $S_R$ has negative energy.
+\end{proof}
+The same argument in $\R^3$ shows that periodic and general states have the same infimum of the energy.
+
+Let now $Q$ be planar and periodic with respect to some lattice of the plane. By density we may take $Q$ to be a finite sum $\sum_p\hat Q(p)e^{ip\cdot x}$, $p\in\R^2$.
+
+\subsection{Notation and the main inequality}
+Let $\tau=t-\kappa^2$ and
+\[
+ m^2=\av{\abs Q^2},\qquad q=\av{\abs Q^4}^{1/2},\qquad \ell^2=\kappa^2\av{\abs Q^2+\abs{\nabla Q}^2+2\,Q:\curl Q}\ge0 ,
+\]
+and let $T$ be the symmetric trilinear form on $V$ with $T(Q,Q,Q)=\sqrt6\tr Q^3$. Then $F(Q)\ge\frac14(\tau m^2+\ell^2)-\av{T(Q,Q,Q)}+q^2$. We shall prove
+\begin{equation}\label{eq:main}
+ \av{T(Q,Q,Q)}\le b\,m\,q+\frac C\kappa\,\ell\,q,\qquad b=0.87364,\quad C=4219 .
+\end{equation}
+If $b^2/\tau+C^2/\kappa^2\le1$, then the right side is at most $Xq$ with $X^2=\tau m^2+\ell^2$, and $F\ge\frac14X^2-Xq+q^2\ge0$. For $\tau\ge0.78$ and $\kappa\ge30000$ the condition holds: $0.97853+0.01978<1$.
+
+\subsection{Four facts}\label{sec:facts}
+\emph{(F1) Helicity.} For $p\ne0$ the quadratic form $\ell^2$ is diagonal in the five helicity states of $\hat Q(p)$: a state of helicity $2\mu$, $\mu\in\{\pm1,\pm\frac12,0\}$, contributes $\kappa^2(1+\abs p^2-2\mu\abs p)\abs{\hat Q(p)}^2$. The state with $\mu=1$ is $\ee_p=e\otimes e$ with $i\,p\times e=-\abs pe$; we call it \emph{favourable}. So the factor is at least $\kappa^2(\abs p-1)^2$, and at least $\frac34\kappa^2$ if $\mu\ne1$; for $p=0$ it is $\kappa^2$. In particular
+\begin{equation}\label{eq:F1}
+ \sum_p(\abs p-1)^2\abs{\hat Q(p)}^2\le\frac{\ell^2}{\kappa^2},
+\end{equation}
+and the components with $\abs p<\frac12$ or $\mu\ne1$ together have an $L^2$ norm of at most $2\ell/\kappa$.
+
+\emph{(F2) Trilinear form.} $\abs{T(A,B,C)}\le\abs A\abs B\abs C$ for real and $\le\sqrt2\abs A\abs B\abs C$ for complex arguments. By a theorem of Banach~\cite{Banach} the norm of a symmetric multilinear form on a Hilbert space is attained on the diagonal, and $\abs{\sqrt6\tr z^3}=3\sqrt6\abs{\det z}\le3\sqrt6(\abs z^2/3)^{3/2}=\sqrt2\abs z^3$; for real $z$ the bound is $\abs z^3$.
+
+\emph{(F3) Multipliers.} Let $\omega(p_1,p_2,p_3)$ be a function on the triads $p_1+p_2+p_3=0$ that is the Fourier transform of a complex measure on triples of translations, with total mass $\nrm\omega$. Then for real fields
+\[
+ \Bigl|\sum_{p_1+p_2+p_3=0}\omega\,T\bigl(\hat A(p_1),\hat B(p_2),\hat C(p_3)\bigr)\Bigr|\le\nrm\omega\,\nrm A_2\nrm B_4\nrm C_4 ,
+\]
+because the left side is the integral of $\av{T(A(\cdot+x_1),B(\cdot+x_2),C(\cdot+x_3))}$ against this measure. With $B=C=Q$ the bound is $\nrm\omega\nrm A_2\,q$. Also $\nrm{\omega\omega'}\le\nrm\omega\nrm{\omega'}$.
+
+\emph{(F4) Triads.} Identify the plane with $\C$ and let $w=e^{2\pi i/3}$. Every triad can be written in exactly one way as
+\[
+ p_j=Aw^{j-1}+Bw^{-(j-1)},\qquad j=1,2,3 .
+\]
+Let $u=\abs A^2$, $v=\abs B^2$, $U=u+v$. Then $U=\frac13\sum_j\abs{p_j}^2$, $\abs{p_j}^2=U+2\operatorname{Re}(A\bar Bw^{2(j-1)})$ and
+\begin{equation}\label{eq:AB}
+ A\bar B=\tfrac13\sum_jw^{-2(j-1)}\bigl(\abs{p_j}^2-1\bigr) .
+\end{equation}
+Equilateral triads have $B=0$ or $A=0$, according to their orientation.
+
+\subsection{Step 1: only nearly equilateral triads matter}
+Let $s>1$, $a(x)=xe^{1-x}$ and $\varphi(x)=\int_1^se^{-\lambda x}\dd\lambda=(e^{-x}-e^{-sx})/x$. Then
+\begin{align}\label{eq:split}
+ 1&=e^{-sv}+e^{-su}+eA\bar B\bigl\{\bar Ae^{-u}\cdot B\varphi(v)+Be^{-v}\cdot\bar A\varphi(u)\bigr\}+R',\\
+ R'&=[1-a(U)]-(1-a(u))e^{-sv}-(1-a(v))e^{-su},\notag
+\end{align}
+as one sees by expanding the braces: $eA\bar B\{\dots\}=a(U)-a(u)e^{-sv}-a(v)e^{-su}$. We need the norms of some functions of the vector $B$, or of $(A,B)\in\R^4$. All kernels are Gaussians times polynomials, and one finds
+\begin{gather*}
+ \nrm{e^{-\lambda v}}=1,\quad \nrm{Be^{-\lambda v}}=\tfrac12\sqrt{\pi/\lambda},\quad\nrm{B^2e^{-\lambda v}}=\tfrac1\lambda,\quad\nrm{ve^{-\lambda v}}=\tfrac2{e\lambda},\quad\nrm{Ue^{-\lambda U}}=\tfrac8{e^2\lambda},\\
+ \nrm{\bar A(1+u)e^{-u}}=\int_0^\infty\sqrt z\,\abs{3-z}\,e^{-z}\dd z=1.55000\ldots<1.5501 .
+\end{gather*}
+
+\emph{The middle term.} By \eqref{eq:AB} it is $\frac e3\sum_jw^{-2(j-1)}X(p_j)(1+\abs{p_j}^2)\{\dots\}$ with $X(p)=(\abs p^2-1)/(\abs p^2+1)$, and $\abs{X(p)}\le\frac{1+\sqrt2}2\bigl|\abs p-1\bigr|<1.2072\bigl|\abs p-1\bigr|$. We put $X(p_j)$ on the $j$-th field; by \eqref{eq:F1} its $L^2$ norm becomes at most $1.2072\,\ell/\kappa$. The factor $1+\abs{p_j}^2=1+u+v+A\bar Bw^{2(j-1)}+\bar ABw^{-2(j-1)}$ goes to the braces. The first product in the braces becomes
+\[
+ \bar A(1+u)e^{-u}\cdot B\varphi(v)+\bar Ae^{-u}\cdot Bv\varphi(v)+w^{2(j-1)}ue^{-u}\cdot v\varphi(v)+w^{-2(j-1)}\bar A^2e^{-u}\cdot B^2\varphi(v),
+\]
+and since $v\varphi(v)=e^{-v}-e^{-sv}$, its norm is at most $1.5501\sqrt\pi(\sqrt s-1)+\frac\pi4(1+\frac1{\sqrt s})+\frac4e+\ln s$. The second product is similar. So the middle term contributes at most $C_a\ell q/\kappa$ with
+\begin{equation}\label{eq:Ca}
+ C_a=1.2072\cdot2e\Bigl(1.5501\sqrt\pi(\sqrt s-1)+\tfrac\pi4\bigl(1+\tfrac1{\sqrt s}\bigr)+\tfrac4e+\ln s\Bigr).
+\end{equation}
+
+\emph{The rest $R'$.} From the list of norms, $\nrm{R'}\le1+\frac8e+6$. Let $\chi(p)=\abs p^2e^{1-\abs p^2}$ and $N=\chi(D)Q$, the field with Fourier coefficients $\chi(p)\hat Q(p)$. As $0\le\chi\le1$ and the kernel of $\chi(D)$ has mass $2$, interpolation gives $\nrm N_4\le\sqrt2\nrm Q_4$. For all $p$,
+\begin{equation}\label{eq:chi}
+ \abs{1-\chi(p)}\le1.122\bigl|\abs p-1\bigr|,\qquad\bigl|(\abs p^2-1)\chi(p)\bigr|\le2.063\bigl|\abs p-1\bigr| .
+\end{equation}
+Replacing $Q$ by $N$ in one place after the other costs at most $(7+\frac8e)\cdot1.122\,(1+\sqrt2+2)\,\ell q/\kappa$. In what remains, all three fields are $N$. We write $1-a(x)=(x-1)c(x)$ with $c(x)=\int_0^1h(x-1)e^{-h(x-1)}\dd h$. Then $\nrm{c(U)}\le k_1:=1+8e^{-2}(e-1)$ and $\nrm{c(u)}\le k_2:=1+\frac2e(e-1)$. By (F4), $U-1=\frac13\sum_j(\abs{p_j}^2-1)$, and $u-1=(U-1)-v$. We put $\abs{p_j}^2-1$ on the $j$-th field, use \eqref{eq:chi} and $\nrm N_4^2\le2q$, and use $\nrm{ve^{-sv}}=\frac2{es}$ for the last part. Altogether $R'$ contributes at most $C_b\ell q/\kappa+b_3mq$ with
+\begin{equation}\label{eq:Cb}
+ C_b=\bigl(7+\tfrac8e\bigr)\cdot1.122\,(3+\sqrt2)+2\cdot2.063\,(k_1+2k_2),\qquad b_3=\frac{8k_2}{es}.
+\end{equation}
+
+\subsection{Step 2: windows}
+It remains to bound the sum over all triads with the factor $e^{-sv}+e^{-su}$. Let $0<\sigma<\Sigma$,
+\[
+ g(x)=(\pi\sigma^2)^{-1/2}e^{-\abs x^2/2\sigma^2},\qquad G(x)=e^{-\abs x^2/2\Sigma^2}\qquad(x\in\R^2),
+\]
+$f_z=g(D-z)Q$, $F_z=G(D-z)Q$. A Gaussian integral over $z\in\C$ gives
+\begin{equation}\label{eq:window}
+ e^{-sv}=\frac1{C_0}\int g(p_1-z)\,g(p_2-wz)\,G(p_3-w^2z)\dd^2z,
+\end{equation}
+\[ C_0=\Bigl(1+\frac{\sigma^2}{2\Sigma^2}\Bigr)^{-1},\qquad s=\frac{3(w_1^2+2w_1w_3)}{2w_1+w_3},\qquad w_1=\frac1{2\sigma^2},\quad w_3=\frac1{2\Sigma^2} : \]
+after the shift $z=A+\zeta$ the three exponents are $w_1$, $w_1$, $w_3$ times the squared distances of $\zeta$ from the corners of an equilateral triangle with squared side $3v$. Exchanging the second and third field exchanges $A$ and $B$; so $e^{-su}$ gives the same sum, and the two terms together are
+\begin{equation}\label{eq:twoC}
+ \frac2{C_0}\int\dd^2z\,\bigl\langle T(f_z,f_{wz},F_{w^2z})\bigr\rangle .
+\end{equation}
+
+\emph{Local averages.} Let $\check g,\check G$ be the kernels of $g(D),G(D)$. By Parseval in $z$, $\varrho(x):=\int\abs{f_z(x)}^2\dd^2z$ is an average of $\abs Q^2$ around $x$ with a probability density, which is proportional to $\check g^2$. By Cauchy and Schwarz $\sup_z\abs{F_z(x)}^2\le\tilde\varrho(x)$ and $\sup_z\abs{f_z(x)}\le(\pi\sigma^2)^{-1/2}\varrho_2(x)^{1/2}$, where $\tilde\varrho$ and $\varrho_2$ are averages of $\abs Q^2$ with probability densities proportional to $\check G$ and $\check g$. So $\av\varrho=\av{\tilde\varrho}=m^2$, and by Jensen's inequality $\av{\varrho^2},\av{\tilde\varrho^2},\av{\varrho_2^2}\le q^2$.
+
+\subsection{Step 3: polarisation}
+For $z\ne0$ let $\ee_z$ be the favourable unit matrix for the direction of $z$, chosen to rotate with $z$, and let $\ee'_z$ be its derivative with respect to the angle. This is a unit matrix of helicity $1$. For directions with angles $\theta_1,\theta_2,\theta_3$
+\[
+ T(\ee_{\theta_1},\ee_{\theta_2},\ee_{\theta_3})=\sqrt6\prod_{i<j}\sin^2\tfrac{\theta_i-\theta_j}2 .
+\]
+At angles that differ by $120^\circ$ this is $c_0=\frac{27\sqrt6}{64}$. Its first derivatives and the mixed derivative $\partial_1\partial_2\partial_3$ vanish there, and the second derivatives $\partial_i\partial_j$, $i\ne j$, are $\frac23c_0$. So $T$ vanishes on the three directions $z,wz,w^2z$ if one or three of the arguments are $\ee'$, and is $\frac23c_0$ if two are. For unit vectors $a_j\ee+b_j\ee'$ with complex coefficients in the first two places, and any unit vector of this form in the third, maximisation over the third gives, with $S=\abs{b_1}^2+\abs{b_2}^2$,
+\[
+ \abs T\le c_0\bigl(1+\tfrac59S-\tfrac5{12}S^2\bigr)^{1/2}\le c_0+\tfrac16\sqrt S\le c_0+\tfrac16(\abs{b_1}+\abs{b_2}).
+\]
+(Put $x=\sqrt S$. After squaring and dividing by $x$ the second inequality is $(\frac59c_0^2-\frac1{36})x-\frac5{12}c_0^2x^3\le\frac13c_0$; the left side is at most $0.246$, the right side is $0.344\ldots$)
+
+We decompose $f_z=\alpha\ee_z+\beta\ee'_z+h_z$ and similarly $F_z$, where $h$ is orthogonal to both. Let $\theta$ be the angle between $p$ and $z$, and $\delta=\sin^2(\theta/2)$. The component of $\ee_p$ along $\ee'_z$ has modulus $\frac12(1+\cos\theta)\abs{\sin\theta}\le\abs{p-z}/\abs p$, and the squared norm of the part orthogonal to $\ee_z$ and $\ee'_z$ is $6\delta^2-8\delta^3+3\delta^4\le\frac32\abs{p-z}^4/\abs p^4$. (If $\theta\le\frac\pi2$, use $\abs{p-z}\ge\abs p\sin\theta$ and $6-8\delta+3\delta^2\le24(1-\delta)^2$ for $\delta\le\frac12$; if $\theta\ge\frac\pi2$, then $\abs{p-z}\ge\abs p$.) For $\abs p\ge\frac12$ we have $\frac1{\abs p}\le1+2\bigl|\abs p-1\bigr|$ and $\frac1{\abs p^2}\le1+6\bigl|\abs p-1\bigr|$. The modes with $\abs p<\frac12$ or $\mu\ne1$ are estimated as after \eqref{eq:F1}. With $\int g^2\abs x^2=\sigma^2$, $\int g^2\abs x^4=2\sigma^4$, $\int G^2\abs x^4=2\pi\Sigma^6$ we obtain for the norms in $L^2(dz\,dx)$, with $dx$ the mean over $x$,
+\begin{gather*}
+ \nrm\beta\le\sigma\Bigl(m+\frac{2\ell}\kappa\Bigr)+\frac{2\ell}\kappa,\qquad\nrm h\le\sqrt3\,\sigma^2\Bigl(m+\frac{6\ell}\kappa\Bigr)+\frac{2\ell}\kappa,\\
+ \nrm{h^F}\le\sqrt\pi\,\Sigma\Bigl(\sqrt3\,\Sigma^2\Bigl(m+\frac{6\ell}\kappa\Bigr)+\frac{2\ell}\kappa\Bigr).
+\end{gather*}
+Now consider the integral in \eqref{eq:twoC}.
+\begin{itemize}[leftmargin=*]
+\item The part $\abs z<\frac12$ is at most $\sqrt2\bigl(\frac{4\ell}\kappa+e^{-1/(32\sigma^2)}m\bigr)q$, by (F2), the local averages, and \eqref{eq:F1} for the modes with $\abs p<\frac34$.
+\item Terms with $h$ in the first or second place: at most $2\sqrt2\,\nrm h\,q$. Terms with $h^F$ in the third place: at most $\sqrt2(\pi\sigma^2)^{-1/2}\nrm{h^F}\,q$.
+\item The terms with $\frac16(\abs{b_1}+\abs{b_2})$: at most $\frac13\nrm\beta\,q$.
+\item What remains is at most $c_0\bigl\langle\int_{\abs z\ge1/2}\abs{f_z}\abs{f_{wz}}\abs{F_{w^2z}}\dd^2z\bigr\rangle$.
+\end{itemize}
+
+\subsection{Step 4: each vector lies in one triangle}
+Let $\abs z\ge\frac12$. The exponentials $e^{iz'\cdot x}$ with $z'\in\{\pm z,\pm wz,\pm w^2z\}$ are almost orthogonal with respect to the probability density $\check G$: their scalar products are values of $G$ at distances at least $\frac12$. So
+\[
+ \sum_{z'}\abs{F_{z'}(x)}^2\le(1+\eps)\tilde\varrho(x),\qquad\eps=5e^{-1/(8\Sigma^2)},
+\]
+and since $Q$ is real, $\abs{F_{-z}}=\abs{F_z}$, so the three vectors $z,wz,w^2z$ give at most half of this. For real numbers $x_j$, $y_j$, $j\in\{1,2,3\}$ cyclic,
+\[
+ \sum_jx_jx_{j+1}y_{j+2}\le\sum_jx_j^2\Bigl(\tfrac13\sum_jy_j^2\Bigr)^{1/2},
+\]
+since a symmetric $3\times3$ matrix $Y$ with trace zero has no eigenvalue above $(\frac23\tr Y^2)^{1/2}$. We average the last item of Step 3 over the rotations $z\to wz$ and use both inequalities. It is at most
+\[
+ c_0\Bigl\langle\varrho\,\Bigl(\frac{(1+\eps)\tilde\varrho}6\Bigr)^{1/2}\Bigr\rangle\le c_0\Bigl(\frac{1+\eps}6\Bigr)^{1/2}m\,q=\frac{27}{64}\sqrt{1+\eps}\;m\,q .
+\]
+
+\subsection{The constants}
+Collecting all terms, \eqref{eq:main} holds with
+\begin{align*}
+ b&=\frac{27}{32}\frac{\sqrt{1+\eps}}{C_0}+\frac2{C_0}\Bigl(\frac\sigma3+2\sqrt6\,\sigma^2+\sqrt6\,\frac{\Sigma^3}\sigma+\sqrt2\,e^{-1/(32\sigma^2)}\Bigr)+b_3,\\
+ C&=C_a+C_b+\frac2{C_0}\Bigl(\frac{2\sigma+2}3+2\sqrt2\,(6\sqrt3\,\sigma^2+2)+\sqrt2\,\frac\Sigma\sigma(6\sqrt3\,\Sigma^2+2)+4\sqrt2\Bigr).
+\end{align*}
+For $\sigma=0.004$ and $\Sigma=0.02$ one gets $s=49632.4$, $b\le0.873633$ and $C\le4218.03$. The numbers $1.5501$, $1.122$, $2.063$ and these bounds are proved by both programs, A with interval arithmetic, B with rational bounds for the power series. This proves \eqref{eq:main} and Theorem~\ref{thm:planar}. \qed
+
+\begin{remark}
+The main part of $b$ is $\frac{27}{32}$, the constant of the hexagonal star. So the method works for every $\tau>(\frac{27}{32})^2=0.7119\ldots$ if $\kappa$ is large enough. Hexagonal states have negative energy for $\tau<0.5866$ (Section~\ref{sec:cubic}); the true limit for planar states as $\kappa\to\infty$ is between these numbers, and below the value $0.795$ of the cubic state. The large bound for $\kappa$ comes from \eqref{eq:Ca}: $C_a$ is $97$ percent of $C$ and grows like $\sqrt s$, and narrow windows need a large $s$. The best choice of $\sigma$ and $\Sigma$ gives about $28200$ at $\tau=0.78$ and $20700$ at $\tau=0.795$ (floating point). A proof for $\kappa$ of order one needs another idea.
+\end{remark}
+
+\section{Programs and checks}\label{sec:programs}
+\subsection{What the programs prove}
+There are two programs. They have no common code and use different methods, but both were written by the AI system that also wrote this text.
+\begin{itemize}[leftmargin=*]
+\item \emph{Moments of the trial fields.} Program A multiplies the Fourier series over the Gaussian integers. Program B evaluates the fields on a grid of $16^3$ points over five prime fields and recovers the integers with the Chinese remainder theorem; the grid is fine enough, since products of four fields have frequencies up to $12$. Both check that the fields are real, traceless and have the symmetry of $P4_232$. All five moments of all $20$ fields agree as rational numbers.
+\item \emph{Constants $B$ and $G$.} Program A computes in the field $\mathbb Q(\sqrt2,\sqrt3,i)$ in Fourier space, program B in $\mathbb Q(\sqrt2,\sqrt3)$ on a grid in real space.
+\item \emph{Inequalities.} Clearing line: Bernstein coefficients (A), calculus (B). Region: Sturm chains (A), subdivision (B). Theorem~\ref{thm:planar}: interval arithmetic (A), rational series bounds (B).
+\end{itemize}
+The rest of the proofs is in the text and has to be read. All parts together take about three minutes on one processor.
+
+\subsection{Controls}
+Each program must refuse seven false claims, and does so for the right reason: the mirror image of a trial field, which has the wrong handedness; the achiral case $\kappa=0$, $t=1$, where the claim is false because then $F\ge0$ for all states; doubled amplitudes; one altered coefficient, which makes the field complex; one altered pair of coefficients, which breaks the cubic symmetry; a corner of the region moved up by $0.01$; and Theorem~\ref{thm:planar} with $\kappa=3000$.
+
+\enlargethispage{2\baselineskip}
+\subsection{What has been checked, and by whom}\label{sec:checked}
+An AI system that had not taken part in the work derived every step of Theorems~\ref{thm:one}, \ref{thm:cubic}(a),(b) and~\ref{thm:planar} again and tested them with programs of its own: a direct minimisation over one-dimensional profiles at twelve pairs $(\kappa,t)$, an evaluation of field $0$ and of an earlier trial field with $60$ digits, and cubic states with three space groups found with its own optimiser, among them one that is below all one-dimensional states at $\kappa=0.3$. It also computed the planar states at $\kappa=1$. It found no false step. It supplied Lemma~\ref{lem:cut} and asked for the remarks on units, on $c\ge0$, on planar states and on the published diagrams. At that time the statement at $\kappa=1$ was the smaller interval $1.7699\le t\le1.915$. Theorem~\ref{thm:cubic}(c), Lemma~\ref{lem:convex}, the two programs in their present form and this text are later. A second AI system, also without part in the work, checked them and the proof of Theorem~\ref{thm:planar}. It minimised the one-dimensional energy at thirteen points from random starts with $20$ to $40$ harmonics and never came below $m_1$; it evaluated our trial fields in the units of~\cite{DMY} at $264$ points of the region; and with its own optimiser, without our data or an imposed symmetry, it found states with a cubic cell below the helix at $\kappa=0.3$, $0.4$ and $1$, there down to $t=-1.4$. It found no false step and corrected Section~\ref{sec:conflict}. No human specialist has examined the paper.
+
+The programs, the trial fields and all logs are available: \PaperDataLink.
+
+\subsection*{Use of AI tools}
+\PaperAIStatement
+
+\begin{thebibliography}{99}
+\bibitem{AY} G. P. Alexander and J. M. Yeomans, Numerical results for the blue phases, preprint (2009), arXiv:0906.1005.
+\bibitem{Banach} S. Banach, \"Uber homogene Polynome in ($L^2$), \emph{Studia Math.} \textbf{7} (1938), 36--44. Not read directly.
+\bibitem{Bedford} S. J. Bedford, Global minimisers of cholesteric liquid crystal systems, preprint (2014), arXiv:1411.3599.
+\bibitem{BW} J. B. van den Berg and J. F. Williams, Optimal periodic structures with general space group symmetries in the Ohta--Kawasaki problem, preprint (2019), arXiv:1912.00059.
+\bibitem{DMY} A. Dupuis, D. Marenduzzo and J. M. Yeomans, Numerical calculations of the phase diagram of cubic blue phases in cholesteric liquid crystals, \emph{Phys. Rev. E} \textbf{71} (2005), 011703, arXiv:cond-mat/0503621.
+\bibitem{GNS} D. Golovaty, M. Novack and P. Sternberg, A one-dimensional variational problem for cholesteric liquid crystals with disparate elastic constants, preprint (2020), arXiv:2008.04492.
+\bibitem{GHS83} H. Grebel, R. M. Hornreich and S. Shtrikman, Landau theory of cholesteric blue phases, \emph{Phys. Rev. A} \textbf{28} (1983), 1114--1138. Not read directly.
+\bibitem{GHS84} H. Grebel, R. M. Hornreich and S. Shtrikman, Landau theory of cholesteric blue phases: the role of higher harmonics, \emph{Phys. Rev. A} \textbf{30} (1984), 3264--3278. Not read directly.
+\bibitem{MSWXZ} A. Majumdar, B. Shi, D. Wu, J. Xia and L. Zhang, A Landau--de Gennes type theory for cholesteric--helical smectic--smectic C$^*$ liquid crystal phase transitions, preprint (2026), arXiv:2601.12653.
+\bibitem{WM} D. C. Wright and N. D. Mermin, Crystalline liquids: the blue phases, \emph{Rev. Mod. Phys.} \textbf{61} (1989), 385--432. Not read directly.
+\end{thebibliography}
+\end{document}
