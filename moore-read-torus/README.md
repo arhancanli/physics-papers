@@ -40,7 +40,7 @@ The last line must begin with `RESULT verify_all PASS`. The programs check numbe
 
 ## Author, licence, use of AI
 
-Arhan Canli, 23 December 2026. Paper, certificate and programs: CC BY 4.0, see `LICENSE`. Programs: https://github.com/arhancanli/physics-papers
+Arhan Canli. Version 2, 23 December 2026; version 1: 23 December 2026. Version 2 adds one sentence and one reference on a Lean formalisation by spqlife. Paper, certificate and programs: CC BY 4.0, see `LICENSE`. Programs: https://github.com/arhancanli/physics-papers
 
 The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.
 
