@@ -5,7 +5,8 @@
 | `main.pdf`, `main.tex` | the paper and its source |
 | `programs/` | the programs, see below |
 | `logs/` | reference output |
-| `verify_all.sh` | runs everything, with the refused cases |
+| `verify_all.sh` | runs all programs, with the refused cases |
+| `lean/` | formal proof in Lean 4 of Gaussian domination for models A and B, for the plaquette model of the paper in the folder `explicit-dwave-order` and for the model of `pair-order-triangles`; its README says exactly what is covered |
 | `SHA256SUMS` | checksums of all other files |
 
 ## What the paper proves
@@ -23,8 +24,12 @@ Lattice: blocks of five sites at the points of Z^3, every site joined to 34 othe
 - The volume from which on the bounds hold is not computed. No stiffness, no Meissner effect.
 - Nothing is proved for Z^3 with one site per point. There pair order and charge order are related by a symmetry at half filling; the lattice used here does not have this symmetry.
 - The bounds for the size of the order at the largest couplings are tiny; they show that there is order, not how large it is.
-- The proof quotes one theorem (Gaussian domination for finite products of matrices) from earlier papers. For the trace over all particle numbers it is checked in Lean; the version with a fixed number of electrons, used for the ground states, is proved on paper only. The susceptibility bound that follows from it is proved in Appendix A of the paper.
+- The proof quotes one theorem (Gaussian domination for finite products of matrices) from earlier papers. The consequence that is used, inequality (A.4) for the Hamiltonians (1.3) and (1.4) themselves, with all numbers and with exactly 5 L^3 mobile electrons, and E(N) >= E(5 L^3) are proved in Lean 4 (folder `lean/`), in model B with one localised electron on every site. The susceptibility bound (5.4), which is proved in Appendix A, and everything after it, in particular Theorems A and B, are not part of the formal proof.
 - No human specialist has examined the proof.
+
+## Changes
+
+Version 2, 23 December 2026: the folder `lean/` is new, and the statements in the paper on what is checked formally are updated (last paragraph before Lemma 5.2, sentences after Theorem A.1). The theorems, the proofs, the constants and the programs are those of version 1 (23 December 2026).
 
 ## Programs
 
