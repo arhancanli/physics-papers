@@ -27,6 +27,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A spectral gap above all zero-energy states of lattice bosons with Kapit-Mueller hopping: three-body repulsion, and two-body repulsion conditional on planar gaps | `lattice-boson-gap/` | complete |
 | Phase order at arbitrary offset charges and Coulomb blockade in Josephson junction arrays | `josephson-arrays/` | complete |
 | Two-sided bounds for the residual entropy of hexagonal and cubic ice: a computer-assisted proof | `ice-residual-entropy/` | complete |
+| Existence of the self-similar core collapse in the conducting-gas model of a star cluster | `star-cluster-collapse/` | complete |
 
 More papers are added when their last checks are done.
 

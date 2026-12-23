@@ -1,0 +1,410 @@
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,graphicx,microtype}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={Existence of the self-similar core collapse in the conducting-gas model of a star cluster}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\bnd}[1]{\lvert #1\rvert_{\cN}}
+\emergencystretch=1.5em
+\setlength{\abovecaptionskip}{8pt}
+\title[Self-similar core collapse of a conducting gas]{Existence of the self-similar core collapse\\ in the conducting-gas model of a star cluster}
+\author{\PaperAuthor}
+\date{23 December 2026}
+\begin{document}
+\begin{abstract}
+In the conducting-gas model of a star cluster, the gravothermal catastrophe is described by a self-similar solution: the density of the core becomes infinite in finite time, and a halo with density $r^{-\alpha}$ is left behind. The exponent is an eigenvalue of a boundary value problem for ordinary differential equations and was known from numerical work. We give a computer-assisted proof that this solution exists, with $2.20637649038\le\alpha\le2.20637649081$. For the equations used for self-interacting dark matter with long mean free path we prove the same with $2.18892641668\le\alpha\le2.18892642947$; there the heat law ceases to hold in the core before the collapse is complete. Two programs that share no code each give a complete proof. The question was posed publicly by Yue Ma on 20 December 2026, with numerical values that we confirm. We know of no earlier proof. Stability, convergence of other initial data to this solution, and clusters of finitely many stars are not treated.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+\subsection{The question}
+A self-gravitating gas has negative heat capacity: when the core of a star cluster loses heat to its surroundings it contracts and becomes hotter, so the loss goes on. Lynden-Bell and Eggleton~\cite{LBE} modelled the cluster as a gas sphere in hydrostatic equilibrium that conducts heat, and looked for a solution whose whole profile shrinks self-similarly. In such a solution the density $\rho$, the one-dimensional velocity dispersion $v$ and the radius $r$ are related by
+\[
+ \rho(r,t)=\rho_c(t)\,R\bigl(r/r_c(t)\bigr),\qquad \rho_c\propto r_c^{-\alpha},
+\]
+and the exponent $\alpha$ is not given by dimensional analysis. It is an eigenvalue of a boundary value problem between the centre and infinity. Values from the literature are $2.208\pm0.001$~\cite{LBE} and $2.206$~\cite{LS}, both as quoted in~\cite{Ma}. Balberg, Shapiro and Inagaki~\cite{BSI} treated self-interacting dark matter with long mean free path by the same method and found $\alpha=2.190$. All these values are numerical. We know of no earlier proof that the boundary value problem has a solution at all.
+
+\subsection{Credit for the question}\label{credit}
+The existence question was posted by Yue Ma on 20 December 2026 as issue 4163 of the public collection Physics Commons, and was accepted there on 22 December 2026 as problem PC-90589~\cite{Ma}. The posting states the boundary value problem for the star cluster and asks for (1)~existence with rigorous enclosures of $\alpha$, of a constant $c_1$ and of the halo constant $A$; (2)~local uniqueness in the parameters $(\alpha,c_1)$, with an explicit radius and an invertible derivative of the matching map; (3)~uniqueness among the solutions with $\alpha\in(2,\frac52)$ and decreasing $\rho$ and $V=v^2$. It gives the non-rigorous values $\alpha=2.20637649$, $1/c_1=428.87745$, $A\approx2.95335$, and it outlines a proof: a validated power series at the centre, validated integration, a validated description of the behaviour at infinity, and an interval Newton or Krawczyk test. It links pilot programs, one of them with ball arithmetic for the centre side. It says that no proof was found in the literature, and that its own computations are not a proof. Our first program was written before we read the posting.
+
+The question, these digits and this outline are Ma's. What is added here is the proof. Theorem~\ref{main} answers part~(1). Theorem~\ref{uni} is a local uniqueness statement of another kind than~(2), see Remark~\ref{milestones}, and part~(3) remains open. We also treat the dark matter case, which the posting mentions as a variant.
+
+\subsection{The result in plain words}
+In this model the core of a star cluster can reach infinite density in finite time. The mass of the core tends to zero while this happens, so no point mass is formed, and the cluster is left with a halo of density proportional to $r^{-2.206}$ (Figure~\ref{fig}). This is a property of the equations and not an artefact of a finite mesh. The solution is an exact one, but nothing is said here about which other initial states approach it. For dark matter there is a further reservation. The conductivity law assumes a long mean free path, and in the solution this assumption fails in the core before the density becomes infinite. In that case the theorem is about the equations, and the last phase of a real collapse is outside their range. Section~\ref{limits} lists what is not shown.
+
+\subsection{Method}
+In logarithmic variables the profile is an orbit of an autonomous system in four dimensions, from the regular centre to a fixed point at infinity. That point has two unstable directions, one of them very fast because heat conduction is a singular perturbation far out. There are two unknown parameters, $\alpha$ and a constant $c$ that measures the rate of collapse, and two conditions, so an isolated solution is expected. We show that a small block around the fixed point can be left only through the faces of the two unstable directions. A two-parameter family of orbits that covers these faces must then contain an orbit that never leaves. The covering is verified by computer with rigorous error bounds. The closest rigorous work that we know, on another equation, is the proof by Guo, Had\v zi\'c and Jang~\cite{GHJ} that the Larson--Penston solution for the collapse of an isothermal gas exists.
+
+\section{The model and its reduction}\label{model}
+Let $\rho(r,t)$ be the density, $v(r,t)$ the one-dimensional velocity dispersion, $M(r,t)$ the mass inside radius $r$ and $L(r,t)$ the heat flux through the sphere of radius $r$. The model is
+\begin{equation}\label{pde}
+\begin{gathered}
+ M_r=4\pi r^2\rho,\qquad (\rho v^2)_r=-\frac{GM\rho}{r^2},\qquad L=-\kappa\,r^2\rho\,v^n\,v_r,\\
+ L_r=-4\pi r^2\rho v^2\,D_t\ln\frac{v^3}{\rho},
+\end{gathered}
+\end{equation}
+where $D_t$ is the time derivative at fixed enclosed mass, $G$ is the constant of gravity and $\kappa>0$ is a constant of the material. The second equation is hydrostatic equilibrium with pressure $\rho v^2$, the last one is the first law of thermodynamics for a monatomic gas.
+
+The conductivity law is obtained by dimensional reasoning. The heat flux is proportional to $\rho\,(H^2/\tau)\,\partial_r v^2$ with the scale height $H$, $H^2=v^2/(4\pi G\rho)$, and the relaxation time $\tau$. For encounters under gravity $\tau\propto v^3/\rho$ and the flux is proportional to $(\rho/v)\,\partial_rv^2$, so $n=0$. This is the star cluster. For dark matter particles that scatter with a constant cross section and have a mean free path longer than $H$, $\tau\propto1/(\rho v)$ and the flux is proportional to $\rho v^3\partial_rv^2$, so $n=4$.
+
+Let $\alpha\in(2,3)$ and $c>0$ and put $b=1-n$. The scaling functions $m,R,u,l$ of $x>0$ are to satisfy
+\begin{equation}\label{ode}
+\begin{gathered}
+ m'=x^2R,\qquad (Ru^2)'=-\frac{mR}{x^2},\qquad l=-x^2Ru^nu',\\
+ l'=c\,x^2Ru^2\Bigl[\frac{6-\alpha}2-(3-\alpha)\frac{m}{m'}\Bigl(\ln\frac{u^3}{R}\Bigr)'\,\Bigr].
+\end{gathered}
+\end{equation}
+
+\begin{lemma}\label{reduction}
+Let $m,R,u,l$ be a positive solution of \eqref{ode} on $(0,\infty)$, let $\rho_0,r_0>0$, and put $M_0=4\pi\rho_0r_0^3$, $v_0^2=4\pi G\rho_0r_0^2$, $L_0=\kappa r_0\rho_0v_0^{n+1}$,
+\begin{equation}\label{lam}
+ g=2+\frac{b(2-\alpha)}2>0,\qquad t_c=\frac{4\pi r_0^2v_0^{b}}{g\,c\,\kappa},\qquad \lambda(t)=\Bigl(1-\frac t{t_c}\Bigr)^{1/g}.
+\end{equation}
+Then for $t<t_c$ and with $x=r/(r_0\lambda(t))$ the functions
+\begin{equation}\label{ansatz}
+\begin{gathered}
+ \rho=\rho_0\lambda^{-\alpha}R(x),\qquad v=v_0\lambda^{(2-\alpha)/2}u(x),\\ M=M_0\lambda^{3-\alpha}m(x),\qquad L=L_0\lambda^{1-\alpha+(n+1)(2-\alpha)/2}\,l(x)
+\end{gathered}
+\end{equation}
+solve \eqref{pde}.
+\end{lemma}
+\begin{proof}
+In the first three equations all powers of $\lambda$ cancel, and the constants cancel because $GM_0/r_0=v_0^2$. For the fourth, $\ln(v^3/\rho)=\frac{6-\alpha}2\ln\lambda+\ln(u^3/R)(x)+\mathrm{const}$. At fixed enclosed mass $\lambda^{3-\alpha}m(x)$ is constant, so $\dot x=-(3-\alpha)(\dot\lambda/\lambda)\,m/m'$ and
+\[
+ D_t\ln\frac{v^3}\rho=\frac{\dot\lambda}\lambda\Bigl[\frac{6-\alpha}2-(3-\alpha)\frac m{m'}\Bigl(\ln\frac{u^3}R\Bigr)'\Bigr].
+\]
+Inserting this and \eqref{ode}, the energy equation becomes $-\dot\lambda/\lambda=\frac{c\kappa v_0^{-b}}{4\pi r_0^2}\lambda^{-g}$, because the exponent of $\lambda$ is $-(4-\alpha)+(n+1)(2-\alpha)/2=-g$. Hence $\lambda^g$ is linear in $t$, which is \eqref{lam}.
+\end{proof}
+
+The centre of the cluster is regular and the units are fixed by
+\begin{equation}\label{bc}
+ R(0)=u(0)=1,\qquad m(0)=l(0)=0 .
+\end{equation}
+At infinity the halo is to be a power law: $x^\alpha R(x)\to A$ with $0<A<\infty$. In the posting~\cite{Ma} the case $n=0$ is written with $V=u^2$, $L=2l$ and $c_1=c(6-\alpha)$.
+
+\section{Results}\label{results}
+\begin{theorem}\label{main}
+Let $n=0$ (star cluster) or $n=4$ (self-interacting dark matter with long mean free path). There are numbers $\alpha$ and $c>0$ and positive smooth functions $R,u$ on $[0,\infty)$, $m,l$ on $(0,\infty)$ that satisfy \eqref{ode} and \eqref{bc}. The functions $R$ and $u$ are strictly decreasing, and $x^\alpha R(x)\to A\in(0,\infty)$. This holds with $\alpha$ and $c$ in the intervals of program~1 in Table~\ref{tab1}, and it holds with $\alpha$, $c$ and $A$ in the intervals of program~2.
+\end{theorem}
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{lll}
+\toprule
+ & $n=0$, star cluster & $n=4$, dark matter\\
+\midrule
+$\alpha$, program 1 & $[2.206376490593460, 2.206376490593893]$ & $[2.188926423077885, 2.188926423078863]$\\
+$\alpha$, program 2 & $[2.20637649038, 2.20637649081]$ & $[2.18892641668, 2.18892642947]$\\
+\addlinespace
+$10^4\,c$, program 1 & $[6.146283116539, 6.146283116583]$ & $[5.017614154319, 5.017614154384]$\\
+$10^4\,c$, program 2 & $[6.1462830742, 6.1462831590]$ & $[5.0176136593, 5.0176146494]$\\
+\addlinespace
+$A$, program 2 & $[2.95335038, 2.95335118]$ & $[2.88548799, 2.88549492]$\\
+\bottomrule
+\end{tabular}\par\medskip
+\caption{Enclosures. Each program gives a complete existence proof for both cases. The two programs share no code. The enclosure of $A$ rests on program 2 alone.}\label{tab1}
+\end{table}
+
+\begin{corollary}\label{collapse}
+For all $\rho_0,r_0>0$ the fields \eqref{ansatz} are an exact solution of \eqref{pde} for $t<t_c$, smooth in space. The central density is $\rho_0(1-t/t_c)^{-\alpha/g}$. The central value of $v^2$ is $v_0^2(1-t/t_c)^{-(\alpha-2)/g}$. The mass inside the radius $r_0\lambda(t)$, a fixed multiple of the core radius, is $m(1)M_0(1-t/t_c)^{(3-\alpha)/g}$. For every $r>0$, as $t\to t_c$,
+\[
+ \rho(r,t)\to A\rho_0\,(r/r_0)^{-\alpha},\qquad M(r,t)\to\frac{A}{3-\alpha}M_0\,(r/r_0)^{3-\alpha}.
+\]
+In particular no point mass is present at the centre at time $t_c$.
+\end{corollary}
+\begin{proof}
+The first three formulas are \eqref{ansatz} at $x=0$ and at $x=1$. For fixed $r>0$ we have $x\to\infty$ as $t\to t_c$, and $\lambda^{-\alpha}R(x)=(r/r_0)^{-\alpha}x^\alpha R(x)$. Since $\alpha<3$, $x^\alpha R\to A$ gives $m(x)=\int_0^xy^2R\,dy\sim\frac A{3-\alpha}x^{3-\alpha}$, and the limit of $M$ follows. It tends to $0$ as $r\to0$.
+\end{proof}
+
+The rounded exponents are
+\[
+\begin{array}{llll}
+ n=0: & \alpha/g=1.1632027, & (\alpha-2)/g=0.1088018, & (3-\alpha)/g=0.4183987;\\[2pt]
+ n=4: & \alpha/g=0.9586303, & (\alpha-2)/g=0.0827395, & (3-\alpha)/g=0.3552059 .
+\end{array}
+\]
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{profile.pdf}
+\caption{The solution for the star cluster ($n=0$), drawn from a numerical integration. (a)~Density and temperature of the scaling profile with the limiting power law. (b)~Density in space at times where $\lambda=1,\ 0.1,\ 0.01,\ 0.001$. The centre becomes denser without bound and the halo stays where it is. The slope $d\ln\rho/d\ln r$ is steepest, about $-2.55$, near $x=10$ (also given in~\cite{Ma}).}\label{fig}
+\end{figure}
+
+Uniqueness is meant in the following sense. Program~1 represents a solution by the vector $X=(\alpha,c,(m,R,u,l)(x_0),\dots,(m,R,u,l)(x_K))$ of its values at nodes $x_0<\dots<x_K$. Here $K=117$, $x_K=307.2$ for $n=0$ and $K=97$, $x_K=183.6$ for $n=4$, and $x_0=0.2725$ in both cases. In Section~\ref{infinity} we define a block $\cN$ around the fixed point at infinity that belongs to the power-law halo. For Theorem~\ref{uni} it is the set
+\begin{equation}\label{big}
+ \abs\eta\le3\cdot10^{-3},\quad \abs\psi\le1.5\cdot10^{-3},\quad\abs\sigma\le\sigma_0,\quad0<\eps\le\eps_0
+\end{equation}
+in the coordinates \eqref{coord}, with $\eps_0=0.02501$ for both $n$, $\sigma_0=0.0092$ for $n=0$ and $\sigma_0=0.0132$ for $n=4$. The numbers $\hat\alpha,\mu_+,\mu_-$ and all coefficients of the polynomials $Y$ and $F$ in \eqref{coord} are printed in the files \texttt{block\_n0\_wide.txt} and \texttt{block\_n4\_wide.txt} of the release.
+
+\begin{theorem}\label{uni}
+Let $n=0$ or $n=4$. Let \eqref{big} be the block given by the numbers in \texttt{block\_n0\_wide.txt} or \texttt{block\_n4\_wide.txt}, and let $\cW$ be the box of vectors $X$ printed in \texttt{box\_n0\_wide.txt} or \texttt{box\_n4\_wide.txt}. Then $\cW$ contains exactly one vector whose orbit is regular at the centre and stays in the block \eqref{big} for all $x\ge x_K$. This is the solution found by program~1 in Theorem~\ref{main}.
+\end{theorem}
+The half-widths of $\cW$ are $0.0037$ in $\alpha$ and, relative to the value, about $5\cdot10^{-4}$ in $c$, $10^{-8}$ in $m(x_0)$ and less than $10^{-3}$ in every other component. The side in $\alpha$ is long only because the other sides are short. By the same computation a vector in $\cW$ whose orbit is regular at the centre and lies in the block at $x_K$ has $2.20633<\alpha<2.20642$ for $n=0$ and $2.18886<\alpha<2.18898$ for $n=4$. Numerically, an orbit that is regular at the centre and enters the block \eqref{big} near this profile has $\alpha$ within $10^{-6}$ ($n=0$) or $4\cdot10^{-6}$ ($n=4$) of the solution. The theorem is therefore a statement about the neighbourhood of one profile and not about an interval of exponents. It rests on program~1 alone. Program~2 proves a similar statement in a much smaller set of parameters $(\alpha,c)$, see Section~\ref{second}.
+
+\begin{remark}\label{milestones}
+Theorem~\ref{uni} does not say that the solution is the only one with an exponent near this value. An orbit with other node values is not covered, nor is an orbit that leaves the block $\cN$ after $x_K$ and does something else at infinity. Part~(2) of the question in~\cite{Ma} asks for a neighbourhood in the two parameters $(\alpha,c_1)$ alone and for an invertible derivative of the matching map. We claim neither.
+\end{remark}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{llll}
+\toprule
+ & $\alpha$ & $c_1=c(6-\alpha)$ & $c_2=2c(3-\alpha)$\\
+\midrule
+star cluster, \cite{LBE} as quoted in~\cite{Ma} & $2.208\pm0.001$ & $1/430$ & \\
+star cluster, \cite{LS} as quoted in~\cite{Ma} & $2.206$ & & \\
+star cluster, Table 1 of~\cite{BSI} & $2.208$ & $2.322\cdot10^{-3}$ & $9.704\cdot10^{-4}$\\
+star cluster, numerical,~\cite{Ma} & $2.20637649$ & $1/428.87745$ & \\
+star cluster, Theorem~\ref{main} & $2.206376490594$ & $2.33166841\cdot10^{-3}$ & $9.75566955\cdot10^{-4}$\\
+\addlinespace
+dark matter, Table 1 of~\cite{BSI} & $2.190$ & $1.903\cdot10^{-3}$ & $8.092\cdot10^{-4}$\\
+dark matter, Theorem~\ref{main} & $2.18892642308$ & $1.91224967\cdot10^{-3}$ & $8.13930852\cdot10^{-4}$\\
+\bottomrule
+\end{tabular}\par\medskip
+\caption{Comparison with numerical values. The lines of Theorem~\ref{main} are rounded.}\label{tab3}
+\end{table}
+
+Table~\ref{tab3} compares with earlier numbers. The proved enclosures give $428.877445<1/c_1<428.877452$ for $n=0$ with either program, and the results agree with the three values of~\cite{Ma} in all printed digits. The value $2.208$ is about $0.0016$ too large, which is consistent with the effect of a finite mesh and a finite outer radius discussed in~\cite{Ma}. The values near $2.23$ (Cohn~\cite{Cohn}, Heggie and Stevenson~\cite{HS}, Ito~\cite{Ito}) quoted in~\cite{Ma,BHHM} belong to the Fokker--Planck equation, which is another model.
+
+\section{Behaviour at the centre and at infinity}
+\subsection{Logarithmic variables}
+Put $s=\ln x$ and let a prime denote $d/ds$ from now on. With
+\begin{equation}\label{logvar}
+ w=\frac{x^3R}m,\qquad V=\frac m{xu^2},\qquad z=\frac{l}{xRu^{n+1}}=-\frac{d\ln u}{ds},\qquad Q=c\,x^2u^{b}
+\end{equation}
+the system \eqref{ode} becomes
+\begin{equation}\label{auto}
+\begin{aligned}
+ w'&=w(3-V+2z-w), & V'&=V(w-1+2z),\\
+ Q'&=Q(2-bz), & z'&=-z(1-V+bz)+Q\Bigl[\frac{6-\alpha}2-(3-\alpha)\frac{V-5z}w\Bigr].
+\end{aligned}
+\end{equation}
+Since $(\ln R)'=-V+2z$ and $(\ln u)'=-z$, density and temperature decrease where $V>2z$ and $z>0$, and $l>0$ is the same as $z>0$.
+
+\subsection{The centre}
+\begin{lemma}\label{centre}
+For all $\alpha\in(2,3)$, $c>0$ there is exactly one solution of \eqref{ode} near $x=0$ with $R,u$ continuous and \eqref{bc}. It is given by convergent power series in $x^2$ for $R$, $u$, $m/x^3$, $l/x^3$, and it depends analytically on $(\alpha,c)$.
+\end{lemma}
+\begin{proof}
+Put $\tau=x^2$, $\bar m=m/x^3$, $\bar l=l/x^3$, $k=\bar l/(Ru^n)$. Then \eqref{ode}, \eqref{bc} are equivalent to
+\begin{equation}\label{volterra}
+\begin{gathered}
+ u=1-\tfrac12\int_0^\tau k\,d\tau',\quad Ru^2=1-\tfrac12\int_0^\tau\bar mR\,d\tau',\quad \bar m=\frac1{x^3}\int_0^xy^2R\,dy,\\
+ \bar l=\frac c{x^3}\int_0^xy^2\Bigl[\tfrac{6-\alpha}2Ru^2-(3-\alpha)y^2(\bar m^2-5\bar m\,u\,k)\Bigr]dy .
+\end{gathered}
+\end{equation}
+Insert the second equation in the last one. In the four equations every integral that contains the unknown functions then carries a factor that is small for small $\tau$, except the one for $\bar m$, and $\bar m$ enters the others only through such small integrals. So, in a suitable weighted norm, \eqref{volterra} is a contraction on a small interval, for continuous functions of $\tau$ and for functions analytic in a small disc, with analytic dependence on the parameters.
+\end{proof}
+
+\subsection{Infinity}\label{infinity}
+When $Q=\infty$ the square bracket in \eqref{auto} must vanish. The equations $w=3-V+2z$, $w=1-2z$ and the vanishing of the bracket have exactly one solution,
+\begin{equation}\label{P}
+ w_0=3-\alpha,\qquad V_0=2\alpha-2,\qquad z_0=\frac{\alpha-2}2,
+\end{equation}
+and there $(\ln R)'=-V_0+2z_0=-\alpha$: this point is the power-law halo. Near it the distance of $z$ from the surface where the bracket is zero grows at the fast rate $5Q$. On this slow surface the linear part in $(w,V)$ has trace $2\alpha-5$ and determinant $-\frac65(\alpha-1)$, so its eigenvalues solve
+\begin{equation}\label{eig}
+ 5\Lambda^2+(25-10\alpha)\Lambda-6(\alpha-1)=0,\qquad \Lambda_+=0.94487,\quad\Lambda_-=-1.53212\quad(n=0),
+\end{equation}
+and $1/Q$ decays at the rate $2-bz_0$. The exponent $\Lambda_-$ of the halo is in Appendix~1 of~\cite{LBE}, as quoted in~\cite{Ma}. There are two unstable and two stable directions.
+
+Fix a number $\hat\alpha$ close to the solution, the same for the small and for the wide computation of Section~\ref{first}, and let $(1,\mu_\pm)$ be the left eigenvectors of the slow $2\times2$ matrix at $\hat\alpha$. Program 1 uses the coordinates
+\begin{equation}\label{coord}
+\begin{gathered}
+ \eps=\frac1Q,\qquad \sigma=(w-w_0)+\mu_-(V-V_0),\qquad \eta=(w-w_0)+\mu_+(V-V_0)-Y(\eps,\sigma),\\
+ \psi=Q\Bigl[\frac{6-\alpha}2w-(3-\alpha)(V-5z)\Bigr]-\psi_0-F(\eps,\sigma),\qquad\psi_0=w_0z_0(1-V_0+bz_0).
+\end{gathered}
+\end{equation}
+Here $Y$ and $F$ are polynomials of degree $8$ without constant term and with fixed floating-point coefficients, found by solving the equations of an invariant surface $\eta=\psi=0$ order by order. No property of them is used other than the inequalities below. In these coordinates
+\begin{equation}\label{blockfield}
+ \eta'=P,\qquad \eps w\,\psi'=T,\qquad\sigma'=S,\qquad\eps'=-\mu\,\eps,
+\end{equation}
+where $P,T,S,w,z,V$ and $\mu=2-bz$ are polynomials in $(\eps,\sigma,\eta,\psi)$ whose coefficients depend on $\alpha$, and $P,T,S$ vanish at the origin for every $\alpha$. For $r,r',\sigma_0,\eps_0>0$ let
+\[
+ \cN=\{\abs\eta\le r,\ \abs\psi\le r',\ \abs\sigma\le\sigma_0,\ 0<\eps\le\eps_0\}.
+\]
+For a polynomial $f$ let $\bnd f$ be the sum of the absolute values of its monomials at $(\eps_0,\sigma_0,r,r')$, with the largest absolute value of each coefficient over the interval for $\alpha$. Write $P=a_\eta\eta+\tilde P$, $T=a_\psi\psi+\tilde T$, $S=-a_\sigma\sigma+\tilde S$, where $a_\eta$, $a_\psi$, $-a_\sigma$ are the coefficients of the monomials $\eta$, $\psi$, $\sigma$. Condition (I) is, for all $\alpha$ in the interval,
+\begin{equation}\label{I}
+ a_\eta r>\bnd{\tilde P},\qquad a_\psi r'>\bnd{\tilde T},\qquad a_\sigma\sigma_0>\bnd{\tilde S},\qquad \mu,\ w,\ z,\ V-2z>0\ \text{on }\cN .\tag{I}
+\end{equation}
+
+\begin{lemma}\label{exit}
+Assume \eqref{I}. An orbit that is in $\cN$ at $s_*$ either stays in $\cN$ for all $s\ge s_*$, or there is a first time after which it is outside. It then leaves through $\abs\eta=r$ or $\abs\psi=r'$, where it crosses the boundary transversally, and the exit point is a continuous function of the initial point and of $\alpha$, $c$.
+\end{lemma}
+\begin{proof}
+By \eqref{I}, $\eta\eta'>0$ on $\abs\eta=r$, $\psi\psi'>0$ on $\abs\psi=r'$, $\sigma\sigma'<0$ on $\abs\sigma=\sigma_0$ and $\eps'<0$. So the orbit cannot leave through the faces of $\sigma$ and $\eps$. Since $\eps$ does not reach $0$ in finite time, an orbit in $\cN$ can be continued. Transversality gives continuity of the exit time.
+\end{proof}
+
+For the convergence write each of $\tilde P,\tilde T,\tilde S$ as a sum of monomials and assign every monomial to one of the variables that it contains. This gives bounds of the form $\abs{\tilde P}\le P_\eps\eps+P_\sigma\abs\sigma+P_\eta\abs\eta+P_\psi\abs\psi$ on $\cN$, with nonnegative numbers. Let $\underline\mu$ be the lower bound of $\mu$ on $\cN$. Condition (II) is that there are $k,q_1,q_2>0$ with
+\begin{equation}\label{II}
+\begin{gathered}
+ a_\eta q_1>\tfrac{P_\eps}k+P_\sigma+P_\eta q_1+P_\psi q_2,\qquad a_\psi q_2>\tfrac{T_\eps}k+T_\sigma+T_\eta q_1+T_\psi q_2,\\
+ \gamma:=\min\Bigl\{a_\sigma-S_\sigma,\ \underline\mu-\tfrac{S_\eps}k\Bigr\}-(S_\eta q_1+S_\psi q_2)>0 .
+\end{gathered}\tag{II}
+\end{equation}
+
+\begin{lemma}\label{conv}
+Assume \eqref{I} and \eqref{II}. If an orbit stays in $\cN$ for all $s\ge s_*$, then $\abs\sigma+k\eps$, $\abs\eta$ and $\abs\psi$ are $O(e^{-\gamma s})$, $(w,V,z)\to(w_0,V_0,z_0)$ at this rate, and $x^\alpha R(x)=A\,(1+O(x^{-\gamma}))$ with $0<A<\infty$.
+\end{lemma}
+\begin{proof}
+Let $\nu=\max\{\abs\eta/q_1,\abs\psi/q_2\}$ and $\Sigma=\abs\sigma+k\eps$. Where $\nu\ge\Sigma$, the first line of \eqref{II} gives $\nu'\ge\delta\nu$ with some $\delta>0$. Where $\nu\le\Sigma$, the second line gives $\Sigma'\le-\gamma\Sigma$. If $\nu\ge\Sigma$ at some time, then this remains so, because at $\nu=\Sigma$ the first grows and the second decreases. So $\nu$ grows exponentially and the orbit leaves $\cN$. Hence $\nu<\Sigma$ always and $\Sigma=O(e^{-\gamma s})$. The differences $w-w_0$, $V-V_0$, $z-z_0$ are polynomials in $(\eps,\sigma,\eta,\psi)$ without constant term. Finally $(\ln x^\alpha R)'=\alpha-V+2z=-(V-V_0)+2(z-z_0)$ is $O(e^{-\gamma s})$, hence integrable.
+\end{proof}
+
+The last lemma compares two orbits in $\cN$ at the same $x$. For their coordinates and parameters write $\delta\eta$, $\delta\alpha$, and so on for the differences, and put $D(s)=\max\{\abs{\delta\eta}/r,\abs{\delta\psi}/r'\}$. Condition (III) is that there are $k_\sigma,k_\alpha,k_Q>0$ such that, whenever two points of $\cN$ satisfy
+\begin{equation}\label{cone}
+ \abs{\delta\sigma}\le k_\sigma D,\qquad\abs{\delta\alpha}\le k_\alpha D,\qquad\abs{\delta\ln Q}\le k_QD,
+\end{equation}
+one has, with some $\varrho>0$,
+\begin{equation}\label{III}
+\begin{aligned}
+ \abs{\delta\eta}'&\ge\varrho\abs{\delta\eta}&&\text{if }D=\abs{\delta\eta}/r,&\qquad \abs{\delta\sigma}'&<0&&\text{if }\abs{\delta\sigma}=k_\sigma D>0,\\
+ \abs{\delta\psi}'&\ge\varrho\abs{\delta\psi}&&\text{if }D=\abs{\delta\psi}/r',&\qquad \abs{b\,\delta z}&<\varrho k_QD&&\text{if }D>0 .
+\end{aligned}\tag{III}
+\end{equation}
+By the mean value theorem these four statements follow from inequalities between sums of monomials of the first derivatives of $P,T,S,w,z$ in the four coordinates and in $\alpha$, as in \eqref{I}. The programs check those.
+
+\begin{lemma}\label{unilemma}
+Assume \eqref{I} and \eqref{III}. If two orbits stay in $\cN$ for all $s\ge s_*$ and satisfy \eqref{cone} at $s_*$, then $D(s_*)=0$.
+\end{lemma}
+\begin{proof}
+Suppose $D(s_*)>0$. The conditions \eqref{cone} are preserved: $D$ grows at least like $e^{\varrho(s-s_*)}$ as long as they hold, $\delta\alpha$ is constant, $\abs{\delta\sigma}$ cannot cross $k_\sigma D$, and $(\delta\ln Q)'=-b\,\delta z$ is smaller in absolute value than $(k_QD)'$. So $D$ grows without bound, but it is at most $2$ in $\cN$.
+\end{proof}
+
+\section{First proof}\label{first}
+Program 1 works in double precision with intervals. Every interval operation is rounded outwards. The final comparisons in \eqref{I}--\eqref{III} are done in ordinary double arithmetic; the margins exceed the rounding errors by a factor of more than $10^{10}$. The unknown is the vector $X$ of Section~\ref{results}, with $2+4(K+1)$ components, that is $474$ for $n=0$ and $394$ for $n=4$.
+
+\emph{Centre.} On $0\le\tau\le x_0^2$ the functions $R,u,\bar l$ of Lemma~\ref{centre} are sought in a set of the form (polynomial of degree $14$ in $\tau$ with interval coefficients) $+\,\tau^{15}\cdot$(interval). The program finds such a set that \eqref{volterra} maps into itself. The set is convex and closed and the map is compact, so by Schauder's theorem there is a solution in it, and by Lemma~\ref{centre} it is the solution. The first derivatives in $(\alpha,c)$ satisfy the differentiated equations and are enclosed in the same way.
+
+The program also checks that $\bar l>0$ on $[0,x_0]$. Then $u$ is decreasing, so $u\le1$, and $Ru^2$ is decreasing by \eqref{ode}. Hence $R\ge Ru^2\ge q_0:=R(x_0)u(x_0)^2$ on $(0,x_0]$ and $m/x^3\ge q_0/3$. The density decreases where $m/x^3>2\bar l\,u^{b}/R$, by $(\ln R)'=-V+2z$. The program checks $q_0^2/3>2\max\bar l\,\max u^{b}$. The left side exceeds the right side by a factor of more than $400$.
+
+\emph{Between the nodes.} The flow of \eqref{ode} from $x_i$ to $x_{i+1}$ and its derivatives in the initial values, $\alpha$ and $c$ are enclosed by Taylor steps of order $20$. Each step first finds a set that contains the solution over the whole step and then bounds the Lagrange remainder on it. On every step $l>0$ and $(\ln R)'<0$ are checked.
+
+\emph{Krawczyk's test.} Let $e=(e_1,e_2)\in E=[-r,r]\times[-r',r']$ with $r'=r/2$. The equations $\Phi(X)=(0,\dots,0,e)$ say that the values at $x_0$ are those of the solution from the centre, that the flow connects the nodes, and that $(\eta,\psi)=e$ at $x_K$. Let $\bar X$ be a numerical solution for $e=0$, $C$ a numerical inverse of $D\Phi(\bar X)$, and $\cW$ a box around $\bar X$. The program verifies, with $E$ inserted as an interval,
+\begin{equation}\label{kraw}
+ \bar X-C\bigl(\Phi(\bar X)-(0,E)\bigr)+\bigl(1-C\,D\Phi(\cW)\bigr)(\cW-\bar X)\subset\operatorname{int}\cW .
+\end{equation}
+By Krawczyk's theorem~\cite{Kra,MKC} there is, for every $e\in E$, exactly one solution $X(e)\in\cW$, it lies in the left side of \eqref{kraw}, and it depends continuously on $e$. The derivatives of $X(e)$ in $e$ are enclosed from the linear equation that they satisfy.
+
+\emph{Existence.} The block $\cN$ is taken with this $r,r'$ and with $\eps_0,\sigma_0$ slightly larger than the values of $\eps,\abs\sigma$ at $x_K$ in \eqref{kraw}. Condition \eqref{I} is checked for all $\alpha$ in the enclosure. Suppose that for every $e\in E$ the orbit of $X(e)$ leaves $\cN$. By Lemma~\ref{exit} its exit point, projected to the coordinates $(\eta,\psi)$, is a continuous map from the rectangle $E$ to its boundary. On the boundary of $E$ the orbit leaves at once, so the map is the identity there. Such a map does not exist. So there is $e_*\in E$ whose orbit stays in $\cN$. By \eqref{I} density and temperature decrease in $\cN$, and by Lemma~\ref{conv} the halo is a power law. This proves Theorem~\ref{main} with the intervals of program~1 in Table~\ref{tab1}, for which $r=3\cdot10^{-10}$.
+
+\emph{Uniqueness.} The computation is repeated with $r=3\cdot10^{-3}$ and with the box $\cW$ centred at an $\alpha$ that is larger than the solution by $0.0028235$. This is the box of Theorem~\ref{uni}. The program checks \eqref{I} and \eqref{III} on a slightly larger block than \eqref{big}, with the values of $\eps_0$ and $\sigma_0$ in Table~\ref{tab2}. The block \eqref{big} is contained in the block of the program and contains the small block of the first computation, so both halves of the statement carry over, as follows. Let two vectors in $\cW$ belong to orbits that are regular at the centre and stay in \eqref{big} from $x_K$ on. Their end coordinates lie in $E$, so the vectors are $X(e)$ and $X(e')$ with $e,e'\in E$. The enclosure of the derivatives of $X(e)$ gives \eqref{cone} at $x_K$, with constants for which the program checks \eqref{III}. By Lemma~\ref{unilemma}, applied in the block of the program, $e=e'$, hence $X(e)=X(e')$. The solution of Theorem~\ref{main} has its node values in $\cW$ and stays in the small block, hence in \eqref{big}, so it is the one vector. This proves Theorem~\ref{uni}. That the coordinates of the two computations are the same and that the inclusions hold is checked in exact rational arithmetic by \texttt{uniqueness\_check.py}.
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{lllllllllll}
+\toprule
+ & $r$ & $r'$ & $\eps_0$ & $\sigma_0$ & \multicolumn{3}{c}{margins in \eqref{I}} & $\gamma$ & $\varrho$ & $x$ at the block\\
+ & & & & & $\eta$ & second & $\sigma$ & & & \\
+\midrule
+1, $n=0$, small & $3\cdot10^{-10}$ & $r/2$ & $0.025004$ & $0.00835$ & $0.52$ & $3.79$ & $1.30$ & $1.52$ & & $307.2$\\
+1, $n=0$, wide & $3\cdot10^{-3}$ & $r/2$ & $0.025019$ & $0.00924$ & $0.56$ & $3.86$ & $1.31$ & $1.51$ & $0.55$ & $307.2$\\
+2, $n=0$ & $5\cdot10^{-9}$ & $r/4$ & $0.0459$ & $0.0114$ & $0.65$ & $0.61$ & $1.21$ & $1.46$ & $0.77$ & $195.4$\\
+\addlinespace
+1, $n=4$, small & $3\cdot10^{-10}$ & $r/2$ & $0.025003$ & $0.01252$ & $0.39$ & $3.39$ & $1.34$ & $1.52$ & & $183.6$\\
+1, $n=4$, wide & $3\cdot10^{-3}$ & $r/2$ & $0.025024$ & $0.01324$ & $0.63$ & $3.81$ & $1.34$ & $1.52$ & $0.63$ & $183.6$\\
+2, $n=4$ & $5\cdot10^{-8}$ & $r/4$ & $0.0460$ & $0.0156$ & $0.33$ & $0.59$ & $1.23$ & $1.46$ & $0.70$ & $127.3$\\
+\bottomrule
+\end{tabular}\par\medskip
+\caption{The blocks. The first entry is the number of the program. A margin is the difference of the two sides of the inequality in \eqref{I}, divided by $r$, $r'$ or $\sigma_0$. All entries from $\eps_0$ on are rounded; the logs have more digits. The two wide blocks are slightly larger than the block \eqref{big} of Theorem~\ref{uni}. The numbers $r,r'$ of the two programs cannot be compared, because the forms $\eta$ differ by a factor. ``Second'' is $\psi$ for program 1 and $\beta$ for program 2. For program 2 the variable $\eps$ is $w/Q$.}\label{tab2}
+\end{table}
+
+\section{Second proof}\label{second}
+Program 2 was written after program~1 as an independent check. It shares with it no code, and no step of the argument other than the end block (Lemmas~\ref{exit}--\ref{unilemma}). Its starting values are the digits printed in~\cite{Ma} for $n=0$ and digits found by program~1 for $n=4$, and nothing in the proof depends on them. It uses the ball arithmetic of Arb~\cite{Arb} with $320$ bits.
+
+\emph{Variables.} With $U=V/w$, $Z=z/w$, $\hat S=Q/w$ the system \eqref{auto} becomes polynomial:
+\begin{equation}\label{poly}
+\begin{gathered}
+ w'=w(3-w-wU+2wZ),\qquad U'=U(2w+wU-4),\\
+ \hat S'=\hat S\bigl(w+wU-(b+2)wZ-1\bigr),\qquad Z'=Z\bigl(w+2wU-(b+2)wZ-4\bigr)+\hat S\beta,\\
+ \beta=\tfrac{6-\alpha}2-(3-\alpha)(U-5Z).
+\end{gathered}
+\end{equation}
+After the centre, $\beta$ is used in place of $Z$.
+
+\emph{One shot.} There are no intermediate nodes. The orbit is followed once from $x=0.5$ to $x=195.4$ ($n=0$, $44$ steps) or $127.3$ ($n=4$, $42$ steps), for a whole square of parameters at the same time. The parameters are $(p_1,p_2)\in[-1,1]^2$. Here $\alpha$ is affine in $p_1$ and $c$ is a polynomial of degree $4$ in $p_1$ plus a multiple of $p_2$, chosen so that $\beta$ at the end stays small along $p_2=0$. Every quantity is a polynomial of degree $4$ in $(p_1,p_2)$ plus an error term. The accumulated errors of the four variables are carried as a parallelepiped with an orthogonal frame.
+
+\emph{Truncation.} In each step of length $h$ in $s$ the solution is a power series, whose coefficients up to order $N=38$ are computed. The remaining tail satisfies an integral equation. In the norm of absolutely summable coefficients integration of the orders above $N$ gains a factor $h/(N+1)$. The program finds four radii for which the ball around $0$ is mapped into itself, and these bound the tail. At the centre the same is done with series in $x^2$ and the factor $1/(2N+2)$, $N=32$. On the centre piece and on every step it is checked that $w,\hat S,Z,U-2Z>0$, so $l>0$ and temperature and density decrease.
+
+\emph{End block.} The coordinates are $\eps=1/\hat S$, linear forms $\sigma$, $\eta$ in $(w-w_0,U-U_0)$, $U_0=V_0/w_0$, built in the same way from the left eigenvectors, with another polynomial $Y$, and $\beta-\tilde F(\eps,\sigma)$ in place of $\psi$. The field has the form \eqref{blockfield}, now with $\eps\,\beta'=\tilde T$ polynomial and with $\eps'=-\mu\eps$ for $\mu=w+wU-(b+2)wZ-1$. Lemmas~\ref{exit}--\ref{unilemma} hold with the same proofs, with $\hat S$ in place of $Q$. The fourth inequality in \eqref{III} is then $\abs{\delta\mu}<\varrho k_QD$, and this is what the program checks.
+
+\emph{Covering.} Let $\phi:[-1,1]^2\to\R^2$ map the parameters to the end values $(\eta/r,\hat\beta/r')$, where $\hat\beta=\beta-\tilde F$. The program shows
+\begin{equation}\label{cover}
+ \pm\phi_1>1\ \text{ for }p_1=\pm1,\qquad\pm\phi_2>1\ \text{ for }p_2=\pm1 .
+\end{equation}
+All four values are close to $\pm1.6$. It also shows that $\eps<\eps_0$ and $\abs\sigma<\sigma_0$ on the whole square.
+
+\begin{lemma}
+Under \eqref{I} and \eqref{cover} there is $p\in[-1,1]^2$ whose orbit stays in $\cN$ for all later $x$.
+\end{lemma}
+\begin{proof}
+Suppose not. If $\abs{\phi(p)}_\infty\le1$, let $\Psi(p)$ be the exit point of the orbit in the coordinates $(\eta/r,\hat\beta/r')$. Otherwise let $\Psi(p)=\phi(p)/\abs{\phi(p)}_\infty$. By Lemma~\ref{exit}, $\Psi$ is a continuous map from $[-1,1]^2$ to its boundary. On the edge $p_1=1$ the first coordinate of $\Psi$ is positive, on $p_1=-1$ it is negative, and similarly for $p_2$. So on the boundary $(1-\theta)p+\theta\Psi(p)\ne0$ for $0\le\theta\le1$, and $\Psi$ restricted to the boundary is homotopic to the identity there. This contradicts its extension to the square.
+\end{proof}
+
+With Lemma~\ref{conv} this proves Theorem~\ref{main} a second time. The enclosures of $\alpha$ and $c$ in the lines of program~2 in Table~\ref{tab1} are the ranges over the square.
+
+\emph{The halo constant.} By \eqref{logvar}, $x^\alpha R=w^2U\,x^{\alpha-2}u^2$ with $u^{b}=\hat Sw/(cx^2)$, which is enclosed at the end of the shot. A polynomial $\Lambda(\eps,\sigma)$ of degree $8$ with $\Lambda(0,0)=0$ is chosen such that $\Lambda'-(\alpha-V+2z)$ is small on $\cN$. Then $\ln A=\ln(x^\alpha R)-\Lambda$ at the end of the shot, up to the integral of this difference over $[s_*,\infty)$, which is bounded by Lemma~\ref{conv}.
+
+\emph{Uniqueness.} The program verifies \eqref{III}, and \eqref{cone} for pairs of points in $\{\abs{p_1},\abs{p_2}\le\frac12\}$. Since all norms hold for complex $p$ with $\abs{p_i}\le1$, the derivatives of the error terms on the smaller square follow from Cauchy's estimate. So there is at most one $p$ in the smaller square whose orbit stays in $\cN$. In $\alpha$ this square has a width of about $2\cdot10^{-10}$ ($n=0$) and $6\cdot10^{-9}$ ($n=4$), and across the curve $p_2=0$ it is far thinner still.
+
+\begin{remark}
+Each program proves that a solution exists with $\alpha$ in its interval. The intervals of program~1 lie inside those of program~2. We expect that both find the same solution, but we have not proved this: it would need the narrow strip of program~2 to be compared with the enclosure of program~1.
+\end{remark}
+
+\section{Checks and controls}\label{controls}
+What the computer proves is the list of inequalities \eqref{I}, \eqref{II}, \eqref{III}, \eqref{kraw}, \eqref{cover}, the inclusions for the centre and the steps, and the signs that give monotonicity. That these imply the theorems is proved above. Program~1 needs a few seconds for each case. Program~2 needs two to three minutes and about 100~MB. The release contains reference logs and a script \texttt{verify\_all.sh} that repeats everything in small independent parts.
+
+Programs of this kind should reject what is false. A control counts as refused only if the program ran on its input and failed at the test at which the control aims. A missing file or a crash counts as an error; the part \texttt{selftest} of the script tests this rule. The following controls were run and were refused in this sense.
+\begin{enumerate}[leftmargin=2em]
+\item Program 1 with the coefficient $5$ in the entropy equation replaced by $4$ in the integrator, with gravity one percent too strong in the integrator only, and with the fixed point \eqref{P} two percent wrong. All three fail a test, in ordinary floating-point arithmetic, that the field \eqref{blockfield} is the image of the field \eqref{ode}; the first two also fail \eqref{I}. The test of the field guards against misprints and is not part of the proof.
+\item Program 2 with the heat flux reversed ($c<0$, both cases). The code that proves $Z>0$ near the centre for $c>0$ then proves $Z<0$ there, and the orbit does not arrive at the block.
+\item Program 2 with $\alpha$ moved by $10^{-10}$ ($n=0$) or $10^{-9}$ ($n=4$) away from the solution and $c$ corrected to first order only. The error bounds break down before the block is reached.
+\item Program 2 with the square moved by three half-widths along the curve $p_2=0$. All other tests pass there and only the covering \eqref{cover} fails, because every orbit of this square is outside the block, on one side of it.
+\item Program 2, $n=4$, with a block ten times smaller. The covering holds, but \eqref{I} fails for $\beta$.
+\end{enumerate}
+Lemma~\ref{reduction} was also tested numerically: fields built from \eqref{ansatz} with arbitrary constants satisfy \eqref{pde} with relative residuals below $10^{-5}$ when the time derivative at fixed mass is taken by finite differences, and wrong versions (heat flux reversed, $g$ five percent off) do not.
+
+\section{Meaning and limits}\label{limits}
+The model is a strong simplification of a star cluster. It keeps two effects, self-gravity and slow transport of heat. In it the contraction of the core does not stop at a finite density. Since $(3-\alpha)/g>0$, less and less mass takes part, and since $\alpha>2$ the central temperature grows, but slowly. The halo is what the shrinking core leaves behind, and its slope is the eigenvalue $\alpha$.
+
+The following is not shown.
+\begin{enumerate}[leftmargin=2em]
+\item \emph{Dynamics.} We do not prove that other initial states approach this solution, nor that it is stable.
+\item \emph{Real clusters.} Clusters of finitely many stars, the Fokker--Planck equation, binaries, rotation, anisotropy and a spectrum of masses are outside the model. Binaries are expected to stop the contraction in real clusters.
+\item \emph{Dark matter.} The law $n=4$ holds while the mean free path is longer than $H$. Their ratio is proportional to $(\rho v^2)^{-1/2}$ and tends to zero in the core as $t\to t_c$, so the model leaves its range before the collapse is complete~\cite{BSI}.
+\item \emph{Black holes.} The model is Newtonian, and nothing follows about the formation of black holes in clusters or in dark matter halos.
+\item \emph{Total mass.} The mass of the exact solution is infinite, since $\alpha<3$. The solution can describe the inner part of a cluster only.
+\item \emph{Uniqueness.} It is proved near the profile and among solutions that keep the power-law halo in the sense of Theorem~\ref{uni}. For the wide box it rests on one program. Whether there are other solutions with $\alpha\in(2,\frac52)$ is open.
+\item \emph{Other values of $n$.} Only $n=0$ and $n=4$ are treated.
+\end{enumerate}
+No human specialist has reviewed the text or the programs. The papers~\cite{LBE,LS,HS,Cohn} are cited here through what~\cite{Ma,BSI,BHHM} report of them.
+
+\subsection*{Programs} The two programs, the reference logs and the script are available at \PaperDataLink.
+
+\subsection*{Use of AI} \PaperAIStatement
+
+\begin{thebibliography}{99}
+\bibitem{BSI} S. Balberg, S. L. Shapiro, S. Inagaki, \emph{Self-interacting dark matter halos and the gravothermal catastrophe}, Astrophys. J. \textbf{568} (2002), 475--487. doi:10.1086/339038, arXiv:astro-ph/0110561.
+\bibitem{BHHM} H. Baumgardt, D. C. Heggie, P. Hut, J. Makino, \emph{Parameters of core collapse}, Mon. Not. R. Astron. Soc. \textbf{341} (2003), 247--250. doi:10.1046/j.1365-8711.2003.06407.x, arXiv:astro-ph/0301166.
+\bibitem{Cohn} H. Cohn, \emph{Late core collapse in star clusters and the gravothermal instability}, Astrophys. J. \textbf{242} (1980), 765. doi:10.1086/158511.
+\bibitem{GHJ} Y. Guo, M. Had\v zi\'c, J. Jang, \emph{Larson--Penston self-similar gravitational collapse}, Commun. Math. Phys. \textbf{386} (2021), 1551--1601. doi:10.1007/s00220-021-04175-y.
+\bibitem{HS} D. C. Heggie, D. Stevenson, \emph{Two homological models for the evolution of star clusters}, Mon. Not. R. Astron. Soc. \textbf{230} (1988), 223--241. doi:10.1093/mnras/230.2.223.
+\bibitem{Ito} Y. Ito, \emph{Self-similar orbit-averaged Fokker--Planck equation for isotropic spherical dense star clusters (i) accurate pre-collapse solution}, New Astron. \textbf{83} (2021), 101474. doi:10.1016/j.newast.2020.101474, arXiv:2003.12196.
+\bibitem{Arb} F. Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66} (2017), 1281--1292. doi:10.1109/TC.2017.2690633.
+\bibitem{Kra} R. Krawczyk, \emph{Newton-Algorithmen zur Bestimmung von Nullstellen mit Fehlerschranken}, Computing \textbf{4} (1969), 187--201. doi:10.1007/BF02234767.
+\bibitem{LS} P. D. Louis, R. Spurzem, \emph{Anisotropic gaseous models for the evolution of star clusters}, Mon. Not. R. Astron. Soc. \textbf{251} (1991), 408--426. doi:10.1093/mnras/251.3.408.
+\bibitem{LBE} D. Lynden-Bell, P. P. Eggleton, \emph{On the consequences of the gravothermal catastrophe}, Mon. Not. R. Astron. Soc. \textbf{191} (1980), 483--498. doi:10.1093/mnras/191.3.483.
+\bibitem{Ma} Y. Ma, \emph{Prove that the Lynden-Bell--Eggleton self-similar gravothermal core-collapse solution exists, and enclose its exponent $\alpha\approx2.2064$}, Physics Commons, problem PC-90589, posted on 20 December 2026 as issue 4163, accepted on 22 December 2026. \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/4163} (read on 23 December 2026).
+\bibitem{MKC} R. E. Moore, R. B. Kearfott, M. J. Cloud, \emph{Introduction to interval analysis}, SIAM, 2009. doi:10.1137/1.9780898717716.
+\end{thebibliography}
+\end{document}
