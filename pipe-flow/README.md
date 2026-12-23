@@ -15,11 +15,14 @@ radius over viscosity); alpha is the axial wavenumber, measured per pipe radius.
 experiments is sustained from about Re = 2040. The second result is about waves of a certain length, not about a pipe: a periodic pipe of any fixed length also has
 shorter waves, and at Re > 3000 some of them are not covered.
 
-**What remains open** for all Reynolds numbers: Re > 3000 with min(1, 10^4/Re) < |alpha| < 2 pi/(c_0 Re - 1), where c_0 is the constant of Chen, Wei and Zhang
+**A stronger claim by others.** J. Chandler (preprint, 20 December 2026, doi 10.5281/zenodo.25445398) states linear stability at every Reynolds number. We learned of it after version 2 and have not checked it.
+If it is right, it contains the statements above; this paper is then a separate proof, by another method, for explicit ranges.
+
+**What our theorems do not cover:** Re > 3000 with min(1, 10^4/Re) < |alpha| < 2 pi/(c_0 Re - 1), where c_0 is the constant of Chen, Wei and Zhang
 (arXiv:1910.14245), which is not explicit; there is no upper limit for |alpha| while c_0 Re <= 1. No human specialist has reviewed the proofs.
 
 ## Contents
-- `pipe-flow-linear-stability.pdf`, `.tex`: the paper. The last sections list the changes in version 2.
+- `pipe-flow-linear-stability.pdf`, `.tex`: the paper. The last sections list the changes in versions 2 and 3.
 - `programs/`: programs, certificates and reference logs; see `programs/README.md`.
 - `SHA256SUMS`: checksums of all files.
 - `LICENSE`: CC BY 4.0.
