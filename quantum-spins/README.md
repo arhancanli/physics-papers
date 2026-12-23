@@ -1,8 +1,8 @@
-# Power-law correlations in a two-dimensional quantum XY model with large spin (version 2)
+# Power-law correlations in a two-dimensional quantum XY model with large spin (version 3)
 
 The paper proves, for the quantum XY model with spin S on the square lattice (also with an easy-plane term D), that for every sufficiently large S there is a temperature at which the two-point function is at least a positive constant divided by the distance, at all distances, while at high temperature it decays exponentially.
 
-Version 2 has explicit constants. On the classical scale, on which the energy of a bond is of order J, the lower bound holds at these temperatures, for every spin S from the given value on:
+Since version 2 the constants are explicit. On the classical scale, on which the energy of a bond is of order J, the lower bound holds at these temperatures, for every spin S from the given value on:
 
 | D/J | temperature | S at least | two-point function at distance r (sum of the two coordinate distances) at least |
 |---|---|---|---|
