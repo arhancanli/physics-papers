@@ -11,6 +11,9 @@ Both statements allow in addition a sign for each mode in the particle-hole map.
 Not covered: the projected cases of Theorems 4.1 and 5.1, Lemma 4.2, the statement E(N) >= E(V) of Theorem 5.1, the change of modes at the beginning of
 Section 5, the limit of temperature zero, and Sections 6 to 10. So the theorems on pair order (Section 3) are not verified in Lean, and neither are the certified numbers.
 
+Theorem 5.1 for the Hamiltonian (2.5) itself, in both cases of P_*, with E(N) >= E(V) and with the inequality for the ground states at half filling, is proved in the Lean files in the folder
+`explicit-pair-order/lean` (`Paper.tri_GD`, `Paper.tri_ground`). They use the files of this folder unchanged.
+
 Versions: Lean 4.35.0, Mathlib v4.35.0 (commit 56a005855ea17e0b0958f73ec801ae140b0a1679). They are fixed in `lean-toolchain` and `lake-manifest.json`.
 
 Build (needs the Lean version manager elan):
