@@ -27,7 +27,7 @@ dB/dt = curl(u x B) + (1/Rm) Laplace B, div B = 0. For all such fields, in all f
 - The velocity is prescribed. The action of the field on the flow (saturation) is not in the model.
 - The ABC flow is a model flow. Nothing follows for the Earth, the Sun or an experiment.
 - The window itself has been known from numerical work since the 1980s. This is not the first proof that some smooth steady flow is a dynamo.
-  We know of no earlier rigorous enclosure of these two numbers, after a small number of literature searches. Several of the original papers were not accessible to us; the paper says which.
+  A preprint of 14 December 2026 (doi 10.5281/zenodo.24900400), which we did not know when version 1 was written, states a computer-assisted proof of one growing mode on nearly the same window; it says nothing about other modes or about the absence of growth. We have read its abstract only. Several of the original papers were not accessible to us; the paper says which.
 - The proof rests on IEEE 754 arithmetic, two short compiled loops (program 1) and the Arb library (program 2). No statement rests on the accuracy of a BLAS or LAPACK library.
 - No human specialist has reviewed the paper or the programs.
 
