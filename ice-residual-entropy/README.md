@@ -2,7 +2,7 @@
 
 | file | content |
 |---|---|
-| `ice-residual-entropy.pdf`, `ice-residual-entropy.tex` | the paper (version 1) and its source |
+| `ice-residual-entropy.pdf`, `ice-residual-entropy.tex` | the paper (version 2) and its source |
 | `programs/` | all programs, reference logs, controls and a README of its own |
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
@@ -23,7 +23,7 @@ In the ice model every oxygen has two arrows in and two arrows out. The number o
   second program in single precision, which is not a proof. They are stated apart, as Proposition 1.2.
 - The lower bounds use that the ice model is a ferromagnetic spin system (Griffiths' inequalities).
 - The upper bounds use infinite cylinders and the inequality of Csikvari and Imolay for two-fold covers. This method was used for Ic before
-  in an unreviewed web post, which is cited in the paper. New here are the lattice Ih and larger cylinders.
+  in an unreviewed web post, which is cited in the paper, and in a preprint of J. Hernandez for the ice-type models on Z^3 and Z^4. New here are the lattice Ih and larger cylinders.
 - A stronger inequality for four-fold covers is shown to be false.
 
 ## Limits
