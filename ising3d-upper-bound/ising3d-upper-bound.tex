@@ -1,0 +1,311 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,microtype,geometry}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=27mm}
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\newcommand{\KBound}{0.2289339}
+\newcommand{\KDigits}{0.228933893}
+\newcommand{\RNum}{15807}
+\newcommand{\RDen}{10000}
+\newcommand{\TempBound}{4.3680}
+\newcommand{\GapPct}{3.3}
+\newcommand{\GCeil}{0.357}
+\newcommand{\NBlocks}{443}
+\newcommand{\NVec}{14\,824}
+\newcommand{\NSets}{182}
+\newcommand{\NClasses}{91}
+\newcommand{\MaxSet}{10}
+\newcommand{\FamRows}{plane $x_1=0$ & Lemma~\ref{lem:site} & $13$ & $6$ & $380$ & $9795$\\
+plane $x_1=x_2$ & Lemma~\ref{lem:site} & $7$ & $9$ & $30$ & $4743$\\
+plane $x_1=\frac12$ & Lemma~\ref{lem:bond} & $0$ & $6$ & $1$ & $32$\\
+plane $x_1=x_2+1$ & Lemma~\ref{lem:site} & $6$ & $3$ & $32$ & $254$\\}
+\newcommand{\CoefRows}{$(0,0,0)$ & $0.7130$ & $(1,0,0)$ & $0.7816$ & $(1,1,0)$ & $1.4428$ & $(2,0,0)$ & $-0.1767$\\
+$(1,1,1)$ & $-0.2442$ & $(2,1,0)$ & $-1.7287$ & $(3,0,0)$ & $-0.2087$ & $(2,1,1)$ & $-0.0841$\\
+$(2,2,0)$ & $0.1285$ & $(3,1,0)$ & $0.3258$ & $(4,0,0)$ & $0.0507$ &  & \\}
+\newcommand{\FZero}{1.000000}
+\newcommand{\ResRows}{$15807/10000$ & $0.2289339$ & $-0.0004997$ & $-0.0004997$ & $-0.0004988$ & accepted\\
+$15770/10000$ & $0.2277622$ & $+0.0125280$ & $+0.0125280$ & $+0.0125288$ & refused\\
+$15558/10000$ & $0.2209949$ & $+0.0892827$ & $+0.0892827$ & $+0.0892836$ & refused\\}
+\newcommand{\RUp}{-0.00049}
+\newcommand{\UTol}{7\cdot10^{-5}}
+\newcommand{\BoxesA}{8792}
+\newcommand{\JLo}{0.2527310097}
+\newcommand{\JHi}{0.2527310100}
+\newcommand{\NAltered}{12}
+\newcommand{\CertMB}{2.7}
+\newcommand{\CertSha}{42f6cad7d69ef5cb}
+\newcommand{\RunTime}{5}
+\newcommand{\PaperDate}{23 December 2026}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\la}{\langle}
+\newcommand{\ra}{\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\GL}{\widehat G_L}
+\DeclareMathOperator{\arcoth}{arcoth}
+\title[Critical coupling of the 3D Ising model]{A rigorous upper bound for the critical coupling\\ of the three-dimensional Ising model}
+\author{\PaperAuthor}
+\date{\PaperDate}
+\begin{document}
+\begin{abstract}
+We prove that the critical inverse temperature $K_c$ of the nearest-neighbour Ising model on the cubic lattice $\Z^3$ satisfies $K_c<\KBound$. The best earlier bounds we found are $0.2293894$ (Wang, preprint, December 2026) and $0.2293911$ (Qiu, preprint, November 2026). The numerical value is $0.2216546$. The method is known: an infrared bound limits the correlations of a state without magnetisation from above, reflection positivity and exact local relations force them up, and semidefinite duality turns the contradiction into a finite certificate. We use more constraints than before, namely reflection positivity as a full matrix condition for three types of planes on the ball of $25$ sites, and an infrared inequality with $11$ free coefficients. The proof is computer-assisted. Two separately written programs verify the certificate with rigorous error control. The paper has not been peer reviewed.
+\end{abstract}
+\maketitle
+
+\section{Question and result}
+
+\subsection*{The model}
+Put a spin $\sigma_x\in\{-1,1\}$ on every point $x$ of the cubic lattice $\Z^3$. Neighbouring spins like to be equal: a configuration has a weight proportional to $\exp(K\sum\sigma_x\sigma_y)$, where the sum runs over pairs of nearest neighbours. The number $K=J/(k_BT)\ge0$ is the coupling; large $K$ means low temperature. Now hold all spins far away at $+1$. Does the spin at the origin notice? Let $m_+(K)\ge0$ be its mean value in the limit where the fixed spins move to infinity. For small $K$ it is $0$. For large $K$ it is positive: the system is magnetised. By Griffiths' inequalities~\cite{Griffiths,KS} $m_+$ is nondecreasing in $K$, so there is one critical coupling
+\[K_c=\sup\{K:m_+(K)=0\}.\]
+In two dimensions $K_c$ is known exactly. In three dimensions it is known only numerically, $K_c=0.221654626(5)$~\cite{FXL}. How much can be proved?
+
+\begin{theorem}\label{thm:main}
+Let $K_1=\frac12\log\frac{\RNum}{\RDen}=\KDigits\ldots$ For the nearest-neighbour Ising model on $\Z^3$ we have $m_+(K_1)>0$. Hence $K_c\le K_1<\KBound$, and the critical temperature satisfies $k_BT_c/J>\TempBound$.
+\end{theorem}
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+bound for $K_c$ & source & excess over $0.2216546$\\
+\midrule
+$0.25274$ & Fr\"ohlich, Simon, Spencer 1976~\cite{FSS} & $14$ per cent\\
+$0.23071$ & Qiu 2026, infrared bound alone~\cite[Corollary 6.3]{Qiu} & $4.1$ per cent\\
+$0.2293911$ & Qiu 2026, preprint~\cite{Qiu} & $3.5$ per cent\\
+$0.2293910$ & Patel 2026, preprint~\cite{Patel} & $3.5$ per cent\\
+$0.2293894$ & Wang 2026, preprint~\cite{Wang} & $3.5$ per cent\\
+$\KBound$ & this paper & $\GapPct$ per cent\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+\noindent This is a modest step. The theorem does not determine $K_c$, and it says nothing about the behaviour at $K_c$. In the other direction the best lower bound we found is $K_c>0.2164875$~\cite{Wang}. We have a slightly larger one in a separate note, which is not published and is not used here.
+
+\subsection*{Why it is true}
+Suppose there were no magnetisation at $K_1$. Then two demands are made on the correlation $g=\la\sigma_0\sigma_{e_1}\ra$ of two neighbouring spins and on the correlations at distance two to four. The \emph{infrared bound} limits the weight of long waves. Without magnetisation this puts a ceiling on the correlations; for example, $g<\GCeil$ at $K_1$. The \emph{local rules} (a spin feels only its six neighbours, the lattice is symmetric, mirror images are positively correlated) push the correlations up. At $K_1$ the two demands exclude each other. We prove this with one explicit function $T$ of $25$ spins: the constraints give it mean $\ge0$, and a finite computation gives it mean $<0$.
+
+\subsection*{What is known and what we add}
+Infrared bounds and reflection positivity go back to~\cite{FSS,FILS}. The infrared bound with the constant $2\coth2K-2g$, the use of the $18$ spins at distance two, and translation relations are taken from Qiu~\cite{Qiu}. That preprint uses $120$ relations: $104$ translations, four positivity relations from one type of plane, seven comparisons with a graph from which a small region is deleted, and five infrared inequalities. Reflection positivity as a semidefinite condition for all three types of planes, together with exact local relations, was used by Cho, Gabai, Lin, Rodriguez, Sandor and Yin~\cite{Cho} to bound correlations of the Ising model. In three dimensions they work on domains of $12$ and $17$ sites and do not bound $K_c$. We combine the two. Compared with~\cite{Qiu} we add:
+\begin{itemize}
+\item reflection positivity for the planes $x_1=0$, $x_1=x_2$ and $x_1=x_2+1$, for every pattern of the spins on the plane, and for $x_1=\frac12$ as a condition on a full $64\times64$ matrix (\NBlocks{} blocks, \NVec{} squares);
+\item translation relations between \NSets{} products of up to \MaxSet{} spins;
+\item an infrared inequality whose test function has $11$ free coefficients, chosen together with the other multipliers.
+\end{itemize}
+The records~\cite{Patel,Wang} lower Qiu's upper bound slightly; Wang starts from Qiu's computations. We have not checked these two records and do not use them. The deletion relations of~\cite{Qiu} are not used. The local law of the spins is used by taking a maximum over all patterns of the $18$ shell spins; no estimate of their distribution is needed.
+
+A recent preprint~\cite{LLQS} writes $K_c$ as a limit of numbers that finite computations give. The inequalities stated there for a finite step (its Theorems 8.1 and 8.2) bound $T_c$ from above, that is, $K_c$ from below. It states no upper bound for $K_c$. We have not checked that paper and do not use it.
+
+\section{A state without magnetisation}\label{sec:state}
+
+Fix $K>0$ and put $r=e^{2K}$. We write $|x|_1=|x_1|+|x_2|+|x_3|$, $B=\{|x|_1\le2\}$ ($25$ sites), $I=\{|x|_1\le1\}$ ($7$ inner sites) and $S=B\setminus I$ ($18$ shell sites). For a finite set $A$ let $\sigma_A=\prod_{x\in A}\sigma_x$. Suppose that $m_+(K)=0$. Then there is exactly one infinite-volume Gibbs state~\cite{LML} (see also~\cite[Chapter 3]{FV}). We call it $\mu$ and write $\la\cdot\ra$ for its mean values. Three facts follow.
+
+(a) Every limit of finite-volume states with free or periodic boundary condition, along any sequence of volumes that grows to $\Z^3$, is a Gibbs state. So it equals $\mu$. Each constraint below may therefore use its own finite volumes.
+
+(b) $\mu$ is invariant under translations, under the $48$ symmetries of $\Z^3$ that fix $0$, and under $\sigma\mapsto-\sigma$.
+
+(c) Given all spins outside $I$, the $7$ inner spins have a law that depends only on the pattern $b$ on $S$. It is $e^{KH}/Z(b)$, where $H=\sum\sigma_x\sigma_y$ runs over the $36$ bonds that touch $I$.
+
+\section{The constraints}\label{sec:rows}
+
+\subsection{Translations}
+If $A,A'\subset B$ are \emph{congruent}, that is, $A'$ is the image of $A$ under a symmetry of the lattice, then $\la\sigma_A\ra=\la\sigma_{A'}\ra$ by (b). Hence $\la\sum_Ay_A\sigma_A\ra=0$ if the real numbers $y_A$ add up to $0$ on every class of congruent sets.
+
+\subsection{Planes through sites}\label{sec:site}
+Let $\theta$ be the reflection in one of the planes $x_1=0$, $x_1=x_2$, $x_1=x_2+1$; that is, $\theta x$ is $(-x_1,x_2,x_3)$, $(x_2,x_1,x_3)$, $(x_2+1,x_1-1,x_3)$. Put $d(x)=x_1$, $x_1-x_2$, $x_1-x_2-1$. Then $\theta$ is a symmetry of the lattice, $d(\theta x)=-d(x)$, and $\theta x=x$ exactly if $d(x)=0$.
+
+\begin{lemma}\label{lem:site}
+Let $A\subset\{d=0\}$ and $D\subset\{d>0\}$ be finite, let $s$ be a pattern on $A$ and $F$ a real function of the spins on $D$. Let $\theta F$ be the same function of the spins on $\theta D$. Then $\la\mathbf 1[\sigma_A=s]\,F\,\theta F\ra\ge0$.
+\end{lemma}
+\begin{proof}
+Take finite sets $\Lambda=\theta\Lambda$ that grow to $\Z^3$, for example $\Lambda=C\cup\theta C$ with cubes $C$, and free boundary condition. Along a bond the integer $d$ changes by at most $1$, so no bond joins $\{d>0\}$ to $\{d<0\}$. Given all spins of $\Lambda$ on $\{d=0\}$, the two sides are therefore independent, and they are mirror images of each other. So the mean in $\Lambda$ is $\la\mathbf 1[\sigma_A=s]\,E(F\,|\,\sigma_{\{d=0\}})^2\ra_\Lambda\ge0$. Let $\Lambda$ grow and use (a).
+\end{proof}
+
+\subsection{The plane between sites}\label{sec:bond}
+Let $\theta x=(1-x_1,x_2,x_3)$. The bonds that cross the plane $x_1=\frac12$ are the pairs $\{x,\theta x\}$ with $x_1=1$. Let $E$ be a finite set of such bonds.
+
+\begin{lemma}\label{lem:bond}
+Let $D\subset\{x_1\ge1\}$ be finite and $F$ a real function of the spins on $D$. Then $\bigl\la F\,\theta F\prod_{\{x,\theta x\}\in E}e^{-K\sigma_x\sigma_{\theta x}}\bigr\ra\ge0$.
+\end{lemma}
+\begin{proof}
+Take $\Lambda=\theta\Lambda$ finite with free boundary condition. The factor removes the bonds of $E$. Every other crossing bond has the weight $e^{K\sigma_x\sigma_{\theta x}}=\cosh K\,(1+u\,\sigma_x\sigma_{\theta x})$ with $u=\tanh K>0$. Multiply out. The mean becomes a sum over sets $A$ of sites with $x_1=1$, with positive coefficients, of $\sum F\,\theta F\,\sigma_A\sigma_{\theta A}\,w\,\theta w$, where $w$ is the weight of the bonds inside $\{x_1\ge1\}$. Each term is the square $(\sum F\sigma_Aw)^2$. Let $\Lambda$ grow.
+\end{proof}
+
+\subsection{The infrared inequality}\label{sec:ir}
+Let $L\ge4$ be even, $\T_L=(\Z/L)^3$, $V=L^3$. Let $G_L(x)=\la\sigma_0\sigma_x\ra_L$ be the two-point function on the torus, $g_L=G_L(e_1)$, $\GL(k)=\sum_xe^{ik\cdot x}G_L(x)\ge0$ for $k\in(2\pi/L)\T_L$, and
+\[\lambda(k)=2\sum_{j=1}^3(1-\cos k_j),\qquad c_0=2\coth2K=\frac{2(r^2+1)}{r^2-1}.\]
+
+\begin{proposition}[Qiu~{\cite[Proposition 6.1]{Qiu}}]\label{prop:ir}
+$\lambda(k)\,\GL(k)\le c_0-2g_L$ for $k\ne0$.
+\end{proposition}
+\begin{proof}
+We repeat the argument, since everything rests on it. Let $0<\alpha<\pi/4$ with $\cos2\alpha=e^{-2K}$. For a real field $a$ on $\T_L$ put
+\[Z(a)=\sum_\sigma\prod_{\{x,y\}}\cos\bigl(\alpha(\sigma_x-\sigma_y)+a_x-a_y\bigr).\]
+For $a=0$ a factor is $1$ if $\sigma_x=\sigma_y$ and $e^{-2K}$ otherwise, so $Z(0)>0$ is the Ising partition function up to a constant.
+
+\emph{Step 1: $|Z(a)|\le Z(0)$.} Each factor is the inner product of the unit vectors in the plane with angles $\alpha\sigma_x+a_x$ and $\alpha\sigma_y+a_y$. Cut $\T_L$ into two halves by a pair of planes that bisect bonds, and write the inner products on the crossing bonds in coordinates. This gives $Z(a)=\sum_iX_i(a)Y_i(a)$, where $X_i$ depends on the field on one half and $Y_i$ is the same function of the reflected field on the other half. By Cauchy and Schwarz $Z(a)^2\le Z(a')Z(a'')$, where $a'$ and $a''$ arise when the field on one half is replaced by the mirror image of the other. Now $Z$ is continuous and $2\pi$-periodic in each $a_x$, so $|Z|$ has a maximum. Among the maximisers choose $a$ with the smallest number $N(a)$ of bonds on which $a_x\ne a_y$ modulo $2\pi$. If $N(a)>0$, take a pair of planes that cuts such a bond. Then $a'$ and $a''$ are maximisers too, and both are constant on every crossing bond. Hence $N(a')+N(a'')\le2(N(a)-1)$, which contradicts the choice of $a$. So $a$ is constant modulo $2\pi$, and the maximum is $Z(0)$.
+
+\emph{Step 2: second order.} Put $a=\eps h$, $\delta=h_x-h_y$, $v=\alpha(\sigma_x-\sigma_y)$. Expand $\cos(v+\eps\delta)=\cos v\,(1-\eps\delta\tan v-\frac12\eps^2\delta^2)+O(\eps^3)$. By Step 1 the coefficient of $\eps^2$ in $Z(\eps h)/Z(0)$ is at most $0$, that is,
+\[\Bigl\la\Bigl(\sum\delta\tan v\Bigr)^2\Bigr\ra_L\le\sum\delta^2\,\la1+\tan^2v\ra_L .\]
+Here $\tan v=\frac12(\sigma_x-\sigma_y)\tan2\alpha$, $\tan^22\alpha=e^{4K}-1$ and $\la\tan^2v\ra_L=\frac12(e^{4K}-1)(1-g_L)$. Also $\sum\delta(\sigma_x-\sigma_y)=\sum_x\sigma_x(-\Delta h)_x$ with $(-\Delta h)_x=\sum_{y\sim x}(h_x-h_y)$. So
+\[\Bigl\la\Bigl(\sum_x\sigma_x(-\Delta h)_x\Bigr)^2\Bigr\ra_L\le\Bigl(\frac4{e^{4K}-1}+2-2g_L\Bigr)\sum\delta^2=(c_0-2g_L)\sum\delta^2 .\]
+For $h=\cos k\cdot x$ and $h=\sin k\cdot x$ we have $-\Delta h=\lambda(k)h$ and $\sum\delta^2=\lambda(k)\sum_xh_x^2$. Add the two inequalities: $\lambda(k)^2V\GL(k)\le(c_0-2g_L)\lambda(k)V$.
+\end{proof}
+
+Up to symmetry there are $11$ displacements between two sites of $B$, namely the \emph{classes} $X$ in Table~\ref{tab:c}. Take one real coefficient $c_X$ for each. It is the total coefficient of the class: put
+\begin{equation}\label{eq:f}
+f(k)=\sum_Xc_X\,\varphi_X(k),\qquad \varphi_X(k)=\frac16\sum_\pi\prod_{j=1}^3\cos(k_jX_{\pi(j)}),
+\end{equation}
+where $\pi$ runs over the permutations of $\{1,2,3\}$. Let $p_n(s)=e^{-2s}I_n(2s)$ with the modified Bessel function $I_n$, and
+\begin{equation}\label{eq:J}
+J(X)=\int_0^\infty p_{X_1}(s)\,p_{X_2}(s)\,p_{X_3}(s)\,ds=\int_{[-\pi,\pi]^3}\frac{\varphi_X(k)}{\lambda(k)}\,\frac{dk}{(2\pi)^3}.
+\end{equation}
+The two forms agree because $1/\lambda=\int_0^\infty e^{-s\lambda}ds$ and $p_n(s)=\frac1{2\pi}\int_{-\pi}^{\pi}e^{-2s(1-\cos t)}\cos nt\,dt$.
+
+\begin{lemma}\label{lem:ir}
+Suppose $m_+(K)=0$ and $f\ge0$. Let $U\ge\sum_Xc_XJ(X)$ and $g=\la\sigma_0\sigma_{e_1}\ra$. Then $\sum_Xc_X\la\sigma_0\sigma_X\ra\le(c_0-2g)\,U$.
+\end{lemma}
+\begin{proof}
+By Fourier inversion and symmetry, for $L>8$, and by Proposition~\ref{prop:ir},
+\[\sum_Xc_XG_L(X)=\frac1V\sum_kf(k)\GL(k)\le f(0)\,q_L+(c_0-2g_L)\,\frac1V\sum_{k\ne0}\frac{f(k)}{\lambda(k)},\qquad q_L=\frac1V\sum_xG_L(x).\]
+\emph{The term $q_L$.} Let $\Lambda_R=\{|x|_\infty\le R\}$. If $x$ has distance at least $2R+2$ from $0$ in the maximum norm of the torus, fix all spins outside $\Lambda_R\cup(x+\Lambda_R)$ to $+1$. By Griffiths' inequalities this does not lower $G_L(x)$, and the two boxes become independent. So $G_L(x)\le(\la\sigma_0\ra^+_{\Lambda_R})^2$. The number of the other $x$ is bounded for fixed $R$, and $G_L\le1$. Hence $\limsup_Lq_L\le(\la\sigma_0\ra^+_{\Lambda_R})^2$ for every $R$. For $R\to\infty$ the right side tends to $m_+(K)^2=0$.
+
+\emph{The sum.} On the shell $|k|_\infty=2\pi m/L$ there are at most $24m^2+2$ points and $\lambda(k)\ge16m^2/L^2$. So the points with $|k|_\infty<\eta$ contribute $O(\eta+1/L)$, and $1/\lambda$ is integrable near $0$. Elsewhere $f/\lambda$ is continuous. Hence the sums converge to $\int f/\lambda\,dk/(2\pi)^3=\sum_Xc_XJ(X)\le U$. By (a), $G_L\to\la\sigma_0\sigma_\cdot\ra$. Finally $c_0-2g>0$ because $c_0>2$.
+\end{proof}
+
+\section{The certificate}\label{sec:cert}
+
+A certificate for a rational number $r>1$ consists of three lists.
+\begin{enumerate}
+\item Numbers $y_A$ for some sets $A\subset B$ with an even number of sites, adding up to $0$ on every class of congruent sets.
+\item Coefficients $c_X$ for the $11$ classes with $f\ge0$, and for each $X\neq0$ a pair $a_X,b_X\in B$ with displacement $X$ up to symmetry.
+\item Blocks. A block $\beta$ names one of the four planes, a set $A_\beta\subset B$ of sites on the plane, a set $D_\beta\subset B$ of sites on one side with $\theta D_\beta\subset B$, a pattern $s_\beta$ on $A_\beta$, and a real matrix $V_\beta$ with one column for each pattern on $D_\beta$. Patterns on $\theta D_\beta$ are read through $\theta$, that is, as patterns on $D_\beta$.
+\end{enumerate}
+Let $U\ge\sum c_XJ(X)$. Define a function of the $25$ spins in $B$ by
+\begin{equation}\label{eq:T}
+T=\sum_Ay_A\sigma_A+\sum_\beta w_\beta\,\mathbf 1[\sigma_{A_\beta}=s_\beta]\,(V_\beta^{\mathsf T}V_\beta)(\sigma_{D_\beta},\sigma_{\theta D_\beta})+c_0U-2U\sigma_0\sigma_{e_1}-c_0'-\sum_{X\ne0}c_X\,\sigma_{a_X}\sigma_{b_X},
+\end{equation}
+where $c_0'$ is the coefficient of the class $X=0$. Here $w_\beta=1$ for the planes through sites. For $x_1=\frac12$ we take $w_\beta=r^{1/2}\prod e^{-K\sigma_x\sigma_{\theta x}}$ over the five bonds $\{x,\theta x\}$ in $B$. For a pattern $b$ on $S$ let $R(b)$ be the mean of $T$ over the $7$ inner spins with the weight $e^{KH}/Z(b)$, and let $\overline R(b)$ be the average of $R$ over the images of $b$ under the $48$ symmetries and the flip.
+
+\begin{theorem}\label{thm:cert}
+Let $r=e^{2K}$. If there is a certificate with $\max_b\overline R(b)<0$, then $m_+(K)>0$, and $K_c\le K$.
+\end{theorem}
+\begin{proof}
+Suppose $m_+(K)=0$ and let $\mu$ be the state of Section~\ref{sec:state}. The first sum in \eqref{eq:T} has mean $0$. A block has mean $\sum_i\la w_\beta\mathbf 1[\sigma_{A_\beta}=s_\beta]F_i\,\theta F_i\ra$, where $F_i$ is given by row $i$ of $V_\beta$. This is $\ge0$ by Lemmas~\ref{lem:site} and~\ref{lem:bond}. The other terms have mean $(c_0-2g)U-\sum_Xc_X\la\sigma_0\sigma_X\ra\ge0$ by Lemma~\ref{lem:ir}. So $\la T\ra\ge0$. But by (c) and (b), $\la T\ra=\la R\ra=\la\overline R\ra\le\max_b\overline R(b)<0$. This is a contradiction. Since $m_+$ is nondecreasing, $m_+(K)>0$ gives $K_c\le K$.
+\end{proof}
+
+The $2^{18}$ patterns $b$ form $3236$ orbits, so $\max_b\overline R(b)<0$ is a list of $3236$ inequalities. On each orbit $Z$ and the sum of $Te^{KH}$ are, up to a common power of $r$, polynomials in $r$ with integer coefficients (after scaling), apart from the term $c_0U$. This is why $r$ and not $K$ is rational, and why the factor $r^{1/2}$ was put into $w_\beta$. No matrix has to be tested for positivity, since the matrices are given as $V^{\mathsf T}V$.
+
+\begin{table}[t]\small
+\begin{tabular}{lcccrr}
+\toprule
+constraint & proof & sites on the plane & sites on one side & blocks & rows of $V$\\
+\midrule
+\FamRows
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{tabular}{cr@{\qquad}cr@{\qquad}cr@{\qquad}cr}
+\toprule
+\CoefRows
+\bottomrule
+\end{tabular}
+
+\smallskip
+\caption{The certificate for $r=\RNum/\RDen$. Above: the reflection blocks. Below: the coefficients $c_X$, rounded. They add up to $f(0)=\FZero$. In addition there are \NSets{} coefficients $y_A$ in \NClasses{} classes.}\label{tab:c}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Theorem~\ref{thm:cert} to the certificate in the file \texttt{cert.txt}, summarised in Table~\ref{tab:c}. The programs of Section~\ref{sec:prog} show $\max_b\overline R(b)<\RUp$, and $K_1<\KBound$.
+\end{proof}
+
+\subsection*{File format}
+The file is plain text with integers. Line 1 is \texttt{ISING3D-UPPER-CERTIFICATE 1}. Line 2 holds $P$, $Q$ (with $r=P/Q$), the scale $34$, the number of sets and the number of blocks. Then follow $11$ lines ``$X$, $c_X$, $a_X$, $b_X$'' in the order of Table~\ref{tab:c}, one line ``number of sites, $y_A$, sites'' for each set, and the blocks. A block has a line ``plane, $|A_\beta|$, $|D_\beta|$, pattern, number of rows'' (plane $0$: $x_1=0$; $1$: $x_1=x_2$; $2$: $x_1=\frac12$; $3$: $x_1=x_2+1$), a line with the sites of $A_\beta$ and $D_\beta$, and one line for each row of $V_\beta$. A pattern is a number whose bit $i$ is $1$ if the $i$-th listed site has spin $+1$. The last line is \texttt{END}. The numbers $y_A,c_X$ are in units of $2^{-34}$, the entries of $V$ in units of $2^{-17}$.
+
+\section{The programs}\label{sec:prog}
+
+A program has to do four things: (1) check the format and the class sums; (2) prove $f\ge0$; (3) find $U$; (4) bound $\overline R$ on all orbits. The value of $r$ is also given on the command line and must agree with the file.
+
+\emph{Program 1} (Python) works with integers, rational numbers and the ball arithmetic of Arb~\cite{Arb}. It computes the $3236$ polynomials exactly and evaluates them as fractions. For speed the integers are stored in double precision; the program checks that the absolute values in every sum add up to less than $2^{52}$, so no rounding occurs. It integrates formula~\eqref{eq:J} by Arb's validated integration up to $s=2^{68}$, with $0\le p_n(s)\le2(4\pi s)^{-1/2}$ for the rest. For step (2) it uses a second-order Taylor bound on \BoxesA{} boxes.
+
+\emph{Program 2} (C++) shares no code with Program 1. It has its own geometry, evaluates $T$ on all $2^{25}$ patterns in $64$-bit integers and forms the averages in floating point. The rounding error of an average is at most $2^{-42}$ times the average of the absolute values: each sum has at most $256$ terms, and fewer than $700$ units of rounding occur. For steps (2) and (3) it uses its own interval arithmetic and the next lemma.
+
+\begin{lemma}\label{lem:J}
+{\rm(i)} For $M\ge1$ and $q_m=4\sin^2(\pi m/M)$,
+\[\frac1M\sum_{m=0}^{M-1}e^{-sq_m}\cos\frac{2\pi nm}M=\sum_{j\in\Z}p_{n+jM}(s).\]
+For $M=2048$, $0\le n\le4$, $0\le s\le4096$ the terms with $j\ne0$ add up to a number between $0$ and $10^{-100}$.
+
+{\rm(ii)} Let $F=p_{X_1}p_{X_2}p_{X_3}$, let $[c-h,c+h]$ be an interval, and suppose $|F|\le M_0$ on the ellipse with foci $c\pm h$ and semi-axes $\frac h2(5\pm\frac15)$. For any nodes $x_i\in[-1,1]$ and weights $w_i>0$,
+\[\Bigl|\int_{c-h}^{c+h}F\,ds-h\sum_iw_iF(c+hx_i)\Bigr|\le2M_0h\Bigl(\sum_{k=0}^{31}\frac{\delta_k}{5^k}+\frac{2+\sum w_i}{5^{32}(1-\frac15)}\Bigr),\quad\delta_k=\Bigl|\int_{-1}^1T_k-\sum_iw_iT_k(x_i)\Bigr|,\]
+with the Chebyshev polynomials $T_k$. One may take $M_0=1$ if $c\ge3h$, and $M_0=e^{9.6}$ for the interval $[0,1]$.
+
+{\rm(iii)} For $s\ge4096$ and $0\le n\le4$, $p_n(s)=(4\pi s)^{-1/2}\bigl(1-\frac{4n^2-1}{16s}+\frac e{s^2}\bigr)$ with $|e|\le\frac{\sqrt3}2T_n(\frac32)+10^{-9}$.
+\end{lemma}
+\begin{proof}
+(i) The numbers $p_n(s)$ are the Fourier coefficients of $e^{-2s(1-\cos t)}$, and they are positive. Shifting the contour by $i/4$ gives $p_n(s)\le e^{-n/4+2s(\cosh(1/4)-1)}\le e^{-n/4+258}$, and $n\ge2044$ in the terms with $j\neq0$.
+
+(ii) $F$ is entire. Its Chebyshev coefficients on the interval satisfy $|a_k|\le2M_05^{-k}$~\cite[Theorem 8.1]{Tref}. Apply the rule to each term and use $|T_k|\le1$ on $[-1,1]$ for $k\ge32$. For complex $s$ the integral formula gives $|p_n(s)|\le1$ if $\operatorname{Re}s\ge0$ and $|p_n(s)|\le e^{4|\operatorname{Re}s|}$ otherwise. The ellipse reaches $2.6h$ to the left of $c$.
+
+(iii) Put $v=2\sin(t/2)$. Then $p_n(s)=\frac1\pi\int_0^2e^{-sv^2}\phi(v^2)\,dv$ with $\phi(w)=T_n(1-\frac w2)(1-\frac w4)^{-1/2}=1-\frac{4n^2-1}8w+\dots$ The polynomial $T_n(1-\frac w2)$ has alternating coefficients with absolute sum $T_n(\frac32)$, and the coefficients of the second factor are positive with sum $\frac2{\sqrt3}$. So for $0\le w\le1$ the terms from $w^2$ on are at most $\frac2{\sqrt3}T_n(\frac32)w^2$. Now $\frac1\pi\int_0^\infty e^{-sv^2}v^4dv=(4\pi s)^{-1/2}\frac3{4s^2}$. The part $v\ge1$ is smaller than $10e^{-s}$, which the term $10^{-9}$ covers.
+\end{proof}
+
+Program 2 uses $13$ intervals $[0,1],[1,2],[2,4],\dots,[2048,4096]$ and the $16$ Gauss nodes; the defects $\delta_k$ are computed with intervals, so nothing has to be known about the nodes. It finds $J(0)\in[\JLo,\JHi]$, which contains the closed form of Watson~\cite{Watson}, $J(0)=0.2527310098\ldots$ The inequality $\max_b\overline R(b)<0$ would survive an error of $\UTol$ in $U$, because $\overline R$ changes by at most $c_0+2<6.7$ per unit of $U$.
+
+\emph{Program 3} (C++ and Python) comes from an internal check of the proof. Its starting point was only an earlier text of the proof in Sections~\ref{sec:state} to~\ref{sec:cert}, and it shares no code with the others. Later its reading routine was adapted to the final file format, and a part that is not needed here was removed. It uses $128$-bit integers for the polynomials, a midpoint rule with a bound for the second derivative for $J$, and Bernstein coefficients for $f$. Its two analytic parts use ordinary double precision with stated allowances, so we count it as an extra test and not as one of the two rigorous programs. All three programs read the same file and rely on Sections~\ref{sec:rows} and~\ref{sec:cert}; an error there would not be found by them.
+
+\begin{table}[h]\small
+\begin{tabular}{lccccl}
+\toprule
+$r$ & $K$ & Program 1 & Program 2 & Program 3 & verdict\\
+\midrule
+\ResRows
+\bottomrule
+\end{tabular}
+
+\smallskip
+\caption{The maximum of $\overline R(b)$ with the $U$ of each program, rounded to seven decimals (Program 1: exact before rounding; Programs 2 and 3: upper bounds before rounding). First line: the certificate, accepted by all three programs. Other lines: control runs with the same multipliers and a smaller $r$, refused by all three. At $K=0.2210$, below the numerical value of $K_c$, no certificate should exist.}\label{tab:res}
+\end{table}
+
+\section{Controls and limits}\label{sec:limits}
+
+\subsection*{Controls}
+\begin{itemize}
+\item \emph{No order where there is none.} At $K=0.2210$ the multipliers of Table~\ref{tab:c} fail clearly (Table~\ref{tab:res}). Our search program, started there from all its constraints, also finds no certificate. This second run is in floating point and proves nothing; it only shows that the constraints do not give nonsense.
+\item \emph{Altered certificates.} Programs 1 and 2 refuse \NAltered{} altered files: another $r$, scale, version or block number in the header, a wrong class or pair, one $y_A$ changed by one unit, two $y_A$ exchanged, all signs of the $y_A$ reversed, a negative $f$, a site on the wrong side of its plane, a missing last line. A changed entry of $V$ need not be refused: $V^{\mathsf T}V$ stays positive, and the new file may be another valid certificate.
+\item \emph{Constraints in small volumes.} By exact enumeration in small boxes the matrices of Lemmas~\ref{lem:site} and~\ref{lem:bond} have no negative eigenvalue beyond rounding at six couplings; if the crossing bonds are removed twice, negative eigenvalues appear, as they should. On the torus with $L=4$ the largest ratio of the two sides in Proposition~\ref{prop:ir} is $0.953$ (at $K=0.20$).
+\end{itemize}
+
+\subsection*{Limits}
+The bound is \GapPct{} per cent above the numerical value. The set of constraints on this ball has its own limit, which we do not know. The uniqueness theorem of Lebowitz and Martin-L\"of, Griffiths' inequalities and the bound for Chebyshev coefficients are quoted. The proof depends on the programs, on the compilers and libraries (for Program 1 also on Arb) and on the processor. It is not formally verified. Our literature search was short: the earlier bounds in Section~1 are the best we found. The paper has not been peer reviewed, and no human specialist has read it.
+
+\subsection*{Programs and data}
+The certificate (\CertMB{} MB, compressed), the programs, a script that repeats all runs of this paper in short parts (about \RunTime{} minutes in total) and reference logs: \PaperDataLink. The SHA-256 sum of \texttt{cert.txt} begins with \texttt{\CertSha}.
+
+\subsection*{Use of AI tools}
+\PaperAIStatement
+
+\begin{thebibliography}{99}\small
+\bibitem{Arb} F. Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66} (2017), 1281--1292.
+\bibitem{Cho} M. Cho, B. Gabai, Y.-H. Lin, V. A. Rodriguez, J. Sandor, X. Yin, \emph{Bootstrapping the Ising model on the lattice}, arXiv:2206.12538 (2022).
+\bibitem{FXL} A. M. Ferrenberg, J. Xu, D. P. Landau, \emph{Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model}, Phys. Rev. E \textbf{97} (2018), 043301.
+\bibitem{FV} S. Friedli, Y. Velenik, \emph{Statistical mechanics of lattice systems}, Cambridge University Press, 2017.
+\bibitem{FILS} J. Fr\"ohlich, R. Israel, E. H. Lieb, B. Simon, \emph{Phase transitions and reflection positivity. I}, Comm. Math. Phys. \textbf{62} (1978), 1--34.
+\bibitem{FSS} J. Fr\"ohlich, B. Simon, T. Spencer, \emph{Infrared bounds, phase transitions and continuous symmetry breaking}, Comm. Math. Phys. \textbf{50} (1976), 79--95.
+\bibitem{Griffiths} R. B. Griffiths, \emph{Correlations in Ising ferromagnets. I, II}, J. Math. Phys. \textbf{8} (1967), 478--483, 484--489.
+\bibitem{KS} D. G. Kelly, S. Sherman, \emph{General Griffiths' inequalities on correlations in Ising ferromagnets}, J. Math. Phys. \textbf{9} (1968), 466--484.
+\bibitem{LML} J. L. Lebowitz, A. Martin-L\"of, \emph{On the uniqueness of the equilibrium state for Ising spin systems}, Comm. Math. Phys. \textbf{25} (1972), 276--282.
+\bibitem{LLQS} J. Li, Y. Li, Y. Qi, H.-Y. Sun, \emph{An exact solution to the three-dimensional Ising model: the arithmetic construction}, arXiv:2612.31314 (2026).
+\bibitem{Patel} R. Patel, \emph{A narrower interval for the critical coupling of the simple cubic Ising ferromagnet}, Zenodo, doi:10.5281/zenodo.25026906 (9 December 2026).
+\bibitem{Qiu} Z. Qiu, \emph{Upper and lower bounds for the critical point of the three-dimensional Ising model}, arXiv:2611.31872 (2026).
+\bibitem{Tref} L. N. Trefethen, \emph{Approximation theory and approximation practice}, SIAM, 2013.
+\bibitem{Wang} H. Wang, \emph{Two-sided bounds for the simple cubic Ising critical coupling and estimates at criticality}, in: Zenodo, doi:10.5281/zenodo.25156816 (13 December 2026).
+\bibitem{Watson} G. N. Watson, \emph{Three triple integrals}, Quart. J. Math. \textbf{10} (1939), 266--276.
+\end{thebibliography}
+\end{document}

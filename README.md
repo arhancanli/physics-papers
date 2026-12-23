@@ -39,6 +39,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A uniform spectral gap for the bosonic Moore-Read state on large tori, and for a lattice model with exact degeneracy | `moore-read-torus/` | complete |
 | Certified critical charges of an extended nucleus and the resonance beyond them | `supercritical-charge/` | complete |
 | Fractional Hall conductance, charge 1/2 and abelian braiding for lattice bosons with Kapit-Mueller hopping | `fractional-charge/` | complete |
+| A rigorous upper bound for the critical coupling of the three-dimensional Ising model | `ising3d-upper-bound/` | complete |
 
 More papers are added when their last checks are done.
 
