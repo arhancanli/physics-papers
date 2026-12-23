@@ -1,4 +1,4 @@
-"""Controls: altered input must be refused.   python controls.py plaquette | cube | certificate-A | certificate-B"""
+"""Controls: altered input must be refused.   python controls.py plaquette | cube | certificate-A | certificate-B | constants"""
 import json, os, shutil, subprocess, sys, tempfile
 here = os.path.dirname(os.path.abspath(__file__)); py = [sys.executable, "-I", "-B"]; bad = 0
 def refused(name, cmd, word, cwd=here):
@@ -13,6 +13,10 @@ elif part == "cube":
     refused("cube_search.py, chain of four sites", py + ["cube_search.py", "chain"], "REFUSED")
     with tempfile.TemporaryDirectory() as t:
         exe = os.path.join(t, "cube_union"); subprocess.run([os.environ.get("CC", "cc"), "-O2", "-o", exe, "cube_union.c"], cwd=here, check=True); refused("cube_union.c, chain of four sites", [exe, "4", "1", "1"], "REFUSED")
+elif part == "constants":
+    for arg, what in ((["N=69"], "lambda = 10^-69"), (["tau=0.0045"], "time slot 0.0045"), (["no-box"], "one box missing")): refused("constants_ball.py, %s" % what, py + ["constants_ball.py"] + arg, "REFUSED")
+    for arg, what in ((["remove"], "one box removed"), (["quarter"], "multiplier kappa of one box divided by 4")): refused("cert_b_list_a.py, %s" % what, py + ["cert_b_list_a.py"] + arg, "REFUSED")
+    refused("lambda0_a.py, lambda = 10^-69", py + ["lambda0_a.py", "69"], "FAIL")
 else:
     X = part[-1].lower(); fn = "boxes_%s_all.json" % X; prog = "cert_%s_all.py" % X; D = json.load(open(os.path.join(here, fn))); S = D["d3-half"]; boxes = S if X == "a" else S["boxes"]
     def variant(new):
