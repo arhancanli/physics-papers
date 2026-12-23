@@ -49,6 +49,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | One-dimensional states are not ground states of the chiral Landau-de Gennes energy near the cholesteric clearing line | `blue-phases/` | complete |
 | The toric code in a uniform field: fourfold degeneracy and gap up to the critical field of the dual Ising model | `toric-code-field/` | complete |
 | Skyrmion lattices below all one-dimensional states in the two-dimensional chiral magnet: a proof in a field window and energy bounds for all states | `skyrmion-lattice/` | complete |
+| Condensation of hard-core bosons with dipolar hopping in two dimensions at positive temperature and every density | `dipolar-xy-order/` | complete |
 
 More papers are added when their last checks are done.
 
