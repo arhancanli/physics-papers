@@ -74,6 +74,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Hard-core bosons on the cubic lattice at zero temperature: at every density a fixed phase twist costs energy of order L | `twist-every-density/` | complete |
 | The logarithm in the lower critical field of quantum rotors coupled to a classical magnetic field | `log-critical-field/` | complete |
 | A positive lower critical field for hard-core lattice bosons at half filling | `hard-core-critical-field/` | complete |
+| Counterflow rigidity and a gap for net charge in one ground state: two coupled quantum rotor lattices | `counterflow-rigidity/` | complete |
 
 More papers are added when their last checks are done.
 
