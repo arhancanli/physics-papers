@@ -35,6 +35,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A uniform spectral gap for lowest-Landau-level bosons with contact interaction, on tori and in the plane | `laughlin-contact-gap/` | complete |
 | Kapit-Mueller bosons on the torus: a uniform gap at filling 1/2, and the exact degeneracy of the ground states at fillings 1/2 and 1 | `torus-degeneracy/` | complete |
 | Energy at finite twist and many-body gaps in exactly flat bands with attraction | `flat-band-twist/` | complete |
+| Charge order of strongly repelling electrons on the triangular lattice near filling 1/3, with explicit constants | `charge-order-triangular/` | complete |
 
 More papers are added when their last checks are done.
 
