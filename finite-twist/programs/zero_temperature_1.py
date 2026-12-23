@@ -1,4 +1,4 @@
-# zero_temperature_1.py: the numbers at T=0 of Sections 2 and 10 and the two factors of Theorem 2.6. Ball arithmetic (Arb) for the formulas, rigorous bounds N-<=N<=N+ of the distribution function of E.
+# zero_temperature_1.py: the numbers at T=0 of Sections 2 and 12 and the two factors of Theorem 2.8. Ball arithmetic (Arb) for the formulas, rigorous bounds N-<=N<=N+ of the distribution function of E.
 # rigorous lower/upper bounds N-(l) <= N(l) <= N+(l), N(l)=|{q in [-pi,pi]^d: E(q)<=l}|/(2pi)^d, E=sum(2-2cos q_i)
 import numpy as np, math
 MARG=1e-10     # relative and absolute allowance for float64 rounding (sums of <=2e4 nonnegative terms: error < 1e-11)

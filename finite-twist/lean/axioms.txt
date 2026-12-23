@@ -184,3 +184,187 @@ Potts.LS.wgo_le : Potts.LS.wgo 400 0 1 1 0 ≤ 149304972000000000000
 'XYT.Modes.master' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Potts.LS.green_le_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Potts.LS.wgo_le' does not depend on any axioms
+def Textbook.D.HX : (d L : ℕ) →
+  [NeZero L] → ((Fin d → ZMod L) → Fin d → ℝ) → Matrix ((Fin d → ZMod L) → Bool) ((Fin d → ZMod L) → Bool) ℂ :=
+fun d L [NeZero L] θ => -2 • ∑ x, ∑ j, Textbook.bond (θ x j) x (x + Pi.single j 1)
+def Textbook.D.plane : (d L : ℕ) → [NeZero d] → ℝ → (Fin d → ZMod L) → Fin d → ℝ :=
+fun d L [NeZero d] φ x j => if j = 0 ∧ x 0 = -1 then φ else 0
+def Textbook.D.uniform : (d L : ℕ) → [NeZero d] → ℝ → (Fin d → ZMod L) → Fin d → ℝ :=
+fun d L [NeZero d] φ x j => if j = 0 then φ / ↑L else 0
+def Textbook.D.lattice : (d L : ℕ) → SimpleGraph (Fin d → ZMod L) :=
+fun d L => SimpleGraph.fromRel fun x y => ∃ j, y = x + Pi.single j 1
+@Textbook.D.two_plane : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    10 ^ 8 ≤ L →
+      ∀ (φ : ℝ),
+        |φ| ≤ Real.pi →
+          Textbook.low (Textbook.D.HX 2 L 0) + φ ^ 2 / 5000 - 1 / (40 * ↑L) ≤
+            Textbook.low (Textbook.D.HX 2 L (Textbook.D.plane 2 L φ))
+@Textbook.D.two_uniform : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    10 ^ 8 ≤ L →
+      ∀ (φ : ℝ),
+        |φ| ≤ Real.pi →
+          Textbook.low (Textbook.D.HX 2 L 0) + φ ^ 2 / 5000 - 1 / (40 * ↑L) ≤
+            Textbook.low (Textbook.D.HX 2 L (Textbook.D.uniform 2 L φ))
+@Textbook.D.two_upper : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    ∀ (φ : ℝ),
+      Textbook.low (Textbook.D.HX 2 L (Textbook.D.plane 2 L φ)) ≤ Textbook.low (Textbook.D.HX 2 L 0) + φ ^ 2 / 2
+Textbook.D.two_limit : ∀ (ε : ℝ),
+  0 < ε →
+    ∃ L₁,
+      ∀ (L : ℕ) [inst : NeZero L],
+        Even L →
+          L₁ ≤ L →
+            ∀ (φ : ℝ),
+              |φ| ≤ Real.pi →
+                φ ^ 2 / 5000 - ε ≤
+                    Textbook.low (Textbook.D.HX 2 L (Textbook.D.plane 2 L φ)) - Textbook.low (Textbook.D.HX 2 L 0) ∧
+                  Textbook.low (Textbook.D.HX 2 L (Textbook.D.plane 2 L φ)) - Textbook.low (Textbook.D.HX 2 L 0) ≤
+                    φ ^ 2 / 2
+Textbook.D.two_not_empty : 17 / 10000 ≤ Real.pi ^ 2 / 5000 - 1 / (40 * ↑(10 ^ 8))
+Textbook.D.two_too_large : ∀ (c C : ℝ),
+  1 / 2 < c →
+    ∀ (L₀ : ℕ),
+      ¬∀ (L : ℕ) [inst : NeZero L],
+          Even L →
+            L₀ ≤ L →
+              ∀ (φ : ℝ),
+                |φ| ≤ Real.pi →
+                  Textbook.low (Textbook.D.HX 2 L 0) + c * φ ^ 2 - C / ↑L ≤
+                    Textbook.low (Textbook.D.HX 2 L (Textbook.D.plane 2 L φ))
+Textbook.D.two_wrong_sign : ∀ (c C : ℝ),
+  0 < c →
+    ∀ (L₀ : ℕ),
+      ¬∀ (L : ℕ) [inst : NeZero L],
+          Even L →
+            L₀ ≤ L →
+              ∀ (φ : ℝ),
+                |φ| ≤ Real.pi →
+                  Textbook.low (Textbook.D.HX 2 L (Textbook.D.plane 2 L φ)) + c * φ ^ 2 - C / ↑L ≤
+                    Textbook.low (Textbook.D.HX 2 L 0)
+Textbook.D.two_no_hopping : ∀ (C : ℝ) (L₀ : ℕ),
+  ¬∀ (L : ℕ) [inst : NeZero L],
+      Even L →
+        L₀ ≤ L →
+          ∀ (φ : ℝ), |φ| ≤ Real.pi → ∀ (E₀ E : ℝ), XYT.IsLowest 0 E₀ → XYT.IsLowest 0 E → E₀ + φ ^ 2 / 5000 - C / ↑L ≤ E
+@Textbook.D.three_plane : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    10 ^ 6 ≤ L →
+      ∀ (φ : ℝ),
+        |φ| ≤ Real.pi →
+          Textbook.low (Textbook.D.HX 3 L 0) + φ ^ 2 * ↑L / 400 - 7 / 20 ≤
+            Textbook.low (Textbook.D.HX 3 L (Textbook.D.plane 3 L φ))
+@Textbook.D.three_uniform : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    10 ^ 6 ≤ L →
+      ∀ (φ : ℝ),
+        |φ| ≤ Real.pi →
+          Textbook.low (Textbook.D.HX 3 L 0) + φ ^ 2 * ↑L / 400 - 7 / 20 ≤
+            Textbook.low (Textbook.D.HX 3 L (Textbook.D.uniform 3 L φ))
+@Textbook.D.plane_eq_uniform : ∀ {d L : ℕ} [inst : NeZero L] [inst_1 : NeZero d],
+  Even L →
+    ∀ (φ : ℝ),
+      Textbook.low (Textbook.D.HX d L (Textbook.D.plane d L φ)) =
+        Textbook.low (Textbook.D.HX d L (Textbook.D.uniform d L φ))
+@Textbook.D.graph : ∀ {d L : ℕ} [inst : NeZero L],
+  3 ≤ L →
+    ∀ [inst_1 : Fintype ↑(SimpleGraph.edgeSet (Textbook.D.lattice d L))],
+      Textbook.D.HX d L 0 = -2 • ∑ e ∈ SimpleGraph.edgeFinset (Textbook.D.lattice d L), Textbook.pair e
+@Textbook.D.low_eigen : ∀ {d L : ℕ} [inst : NeZero L],
+  Even L →
+    ∀ (θ : Textbook.D.Sd d L → Fin d → ℝ),
+      (∃ v, v ≠ 0 ∧ Matrix.mulVec (Textbook.D.HX d L θ) v = ↑(Textbook.low (Textbook.D.HX d L θ)) • v) ∧
+        ∀ (v : (Textbook.D.Sd d L → Bool) → ℂ),
+          star v ⬝ᵥ v = 1 →
+            Textbook.low (Textbook.D.HX d L θ) ≤ Complex.re (star v ⬝ᵥ Matrix.mulVec (Textbook.D.HX d L θ) v)
+@Textbook.D.H_eq : ∀ {d L : ℕ} [inst : NeZero L],
+  Even L → ∀ (θ : Textbook.D.Sd d L → Fin d → ℝ), Textbook.D.HX d L θ = XYT.H fun b => θ (Prod.fst b) (Prod.snd b)
+@Textbook.D.uniform_upper : ∀ {d L : ℕ} [inst : NeZero L] [inst_1 : NeZero d],
+  Even L →
+    ∀ (φ : ℝ),
+      Textbook.low (Textbook.D.HX d L (Textbook.D.uniform d L φ)) ≤
+        Textbook.low (Textbook.D.HX d L 0) + φ ^ 2 / 2 * (↑L ^ d / ↑L ^ 2)
+XYT.twist_cost_two : ∀ (L : ℕ) [inst : NeZero L],
+  Even L →
+    100000000 ≤ L →
+      ∀ (φ : ℝ),
+        |φ| ≤ Real.pi →
+          ∀ (E₀ E : ℝ),
+            XYT.IsLowest (XYT.H 0) E₀ → XYT.IsLowest (XYT.H (XYT.twist 2 L φ)) E → E₀ + φ ^ 2 / 5000 - 1 / (40 * ↑L) ≤ E
+XYT.twist_cost_million : XYT.TwistCost (1 / 400) (7 / 20) 1000000
+@XYT.Meas.corr_master : ∀ {d L : ℕ} [inst : NeZero L] {A : XYT.Bond d L → ℝ} {J : Type} [inst_1 : Fintype J]
+  [inst_2 : DecidableEq J] {m : XYT.Modes A J} {N : Type} [inst_3 : Fintype N] [inst_4 : DecidableEq N]
+  (M : XYT.Meas m N) (ψ : XYT.Cfg (XYT.Site d L) → ℂ),
+  Even L →
+    ∀ {E₀ : ℝ},
+      XYT.IsLowest (XYT.H 0) E₀ →
+        XYT.nrm ψ = 1 →
+          ∀ (τ : J → ℝ),
+            E₀ +
+                ∑ j,
+                  XYT.Modes.l m j *
+                    (τ j * (XYT.Meas.o M * XYT.Modes.occ m ψ j + (1 - XYT.Meas.o M) * XYT.Meas.ss ψ m j) -
+                        τ j ^ 2 * XYT.Meas.ss ψ m j / 2 -
+                      τ j ^ 2 * XYT.Meas.nu M j) ≤
+              XYT.Meas.o M * Complex.re (XYT.ev ψ (XYT.H A)) +
+                (1 - XYT.Meas.o M) ^ 2 / 2 * ↑(Fintype.card (XYT.Bond d L))
+@XYT.corr_bound : ∀ {d L : ℕ} [inst : NeZero L] {A : XYT.Bond d L → ℝ} {J N : Type} [inst_1 : Fintype J]
+  [inst_2 : DecidableEq J] [inst_3 : Fintype N] [inst_4 : DecidableEq N] (m : XYT.FullModes A J)
+  (M : XYT.Meas (XYT.FullModes.toModes m) N),
+  Even L →
+    ∀ {E₀ E : ℝ},
+      XYT.IsLowest (XYT.H 0) E₀ →
+        XYT.IsLowest (XYT.H A) E →
+          ∀ {l₁ X β : ℝ},
+            0 < l₁ →
+              (∀ (j : J), l₁ ≤ XYT.Modes.l (XYT.FullModes.toModes m) j) →
+                (∀ (j : J), XYT.Modes.l (XYT.FullModes.toModes m) j ≤ 8) →
+                  0 < X →
+                    0 < β →
+                      β ≤ 5 / 32 →
+                        d ≤ 2 →
+                          XYT.Meas.D₀ M = 16 * β * X →
+                            β * X ≤ 1 →
+                              E₀ + X * ↑(Fintype.card (XYT.Site d L)) * (1 - X / l₁ - 2 * X - 2 * β * ↑d) -
+                                  ∑ j,
+                                    4 * X ^ 2 *
+                                      ((1 - β * XYT.Modes.l (XYT.FullModes.toModes m) j) ^ 2 /
+                                          XYT.Modes.l (XYT.FullModes.toModes m) j *
+                                        XYT.Meas.nu M j) ≤
+                                E
+@XYT.noise_sum : ∀ {h : ℕ} [inst : NeZero h],
+  50000000 ≤ h →
+    ∀ {φ : ℝ},
+      φ ≠ 0 →
+        |φ| ≤ Real.pi →
+          ∑ i, ∑ j, XYT.ab (XYT.lph (φ / ↑(2 * h)) i j) / XYT.rho i j ≤
+            2365 / 10000 * ↑(2 * h) ^ 2 + 1 / (↑(2 * h) * (2 - 2 * Real.cos (φ / ↑(2 * h))))
+@XYT.rho_sum : ∀ {h : ℕ} [inst : NeZero h], 50000000 ≤ h → ∑ i, ∑ j, XYT.rho i j ≤ 9123 / 10000 * ↑(2 * h) ^ 2
+XYT.vgo_le : XYT.vgo 400 0 1 1 0 ≤ 137523960740000000000
+@Potts.LS.green_le_million : ∀ {h : ℕ} [inst : NeZero h],
+  500000 ≤ h → ∑ q ∈ Finset.erase Finset.univ 0, 1 / Potts.LS.eps q ≤ 27 / 100 * ↑(2 * h) ^ 3
+'Textbook.D.two_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.D.two_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.D.two_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.D.two_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.D.two_not_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.D.two_too_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.D.two_wrong_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.D.two_no_hopping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.D.three_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.D.three_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.D.plane_eq_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.D.graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.D.low_eigen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.D.H_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.D.uniform_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.twist_cost_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.twist_cost_million' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.Meas.corr_master' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.corr_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.noise_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.rho_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.vgo_le' does not depend on any axioms
+'Potts.LS.green_le_million' depends on axioms: [propext, Classical.choice, Quot.sound]

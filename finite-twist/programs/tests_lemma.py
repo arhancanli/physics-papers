@@ -1,4 +1,4 @@
-# tests_lemma.py: numerical tests of Lemma 8.3 and its proof (floating point), with controls that must fail.
+# tests_lemma.py: numerical tests of Lemmas 9.1 and 10.1 and the proof of Lemma 10.1 (floating point), with controls that must fail.
 # Conventions: H_A=-sum_b hop_b, d_j=sum_x conj(u_j(x)) S^-_x, H(z)=H_A-sum l_j(conj(z_j)d_j+h.c.)+sum l_j|z_j|^2.
 # Filter chi(w)=e^2/(e^2+w^2) (time kernel (e/2)exp(-e|s|)), Y: multiplier i(1-chi)/w=i w/(e^2+w^2).
 import numpy as np, itertools, resource, sys

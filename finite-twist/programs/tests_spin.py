@@ -1,4 +1,4 @@
-# tests_spin.py: tests for spin 1 and 3/2 (Section 10), and a control without reflection positivity (delta=-1). Floating point.
+# tests_spin.py: tests for spin 1 and 3/2 (Section 12.1), and a control without reflection positivity (delta=-1). Floating point.
 import numpy as np, itertools
 from scipy.optimize import minimize
 rng=np.random.default_rng(3)

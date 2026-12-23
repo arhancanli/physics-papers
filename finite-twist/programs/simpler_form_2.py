@@ -1,6 +1,6 @@
-# simpler_form_2.py: the simpler form of Section 9.7 for ALL T in (0,1.45], written separately from simpler_form_1.py. It also computes the numbers at T=0 once more.
+# simpler_form_2.py: the simpler form of Section 10.7 for ALL T in (0,1.45], written separately from simpler_form_1.py. It also computes the numbers at T=0 once more.
 # LOGIC (differs from simpler_form_1.py): for fixed beta the bracket of (2.9) does not increase with T and its eps-interval grows with T. So ONE evaluation at T=1.45
-# with ONE beta bounds c(T) from below for all T<=1.45, provided the sign condition of Lemma 9.2 holds with this beta for all T<=1.45. For eps>=4/9 it holds by (6.4);
+# with ONE beta bounds c(T) from below for all T<=1.45, provided the sign condition of Lemma 10.2 holds with this beta for all T<=1.45. For eps>=4/9 it holds by (6.4);
 # the set {(T,eps): .24<=T<=1.45, 1/2-(T/3)ln2<=eps<=4/9} is covered by adaptive rectangles.
 # MEASURE: distribution function of cal E by nested one-dimensional monotone sums (N1 exact -> N2 -> N3) with steps inside the support, upper and lower.
 # ARITHMETIC: intervals [lo,hi] in numpy, every operation widened outward (nextafter; 4 ulp for libm functions); sums widened by n*2^-52*sum|terms|.
@@ -94,7 +94,7 @@ if __name__=='__main__':
             if n>6000 or Tb-Ta<1e-4: print('NOT COVERED',Ta,Tb,x,y,s); ok=False; break
             if (Tb-Ta)>2*(y-x): M=(Ta+Tb)/2; todo+=[(Ta,M,x,y),(M,Tb,x,y)]
             else: M=(x+y)/2; todo+=[(Ta,Tb,x,M),(Ta,Tb,M,y)]
-    print('sign condition of Lemma 9.2, beta=.05: covered=%s, %d rectangles, smallest lower bound %.5f at'%(ok,n,worst),['%.4f'%z for z in wh],'%.0fs'%(time.time()-t0),flush=True)
+    print('sign condition of Lemma 10.2, beta=.05: covered=%s, %d rectangles, smallest lower bound %.5f at'%(ok,n,worst),['%.4f'%z for z in wh],'%.0fs'%(time.time()-t0),flush=True)
     print('below T=.24: eps>=1/2-(.24/3)ln2 = %.6f > 4/9 = %.6f -> (6.4)'%((I(.5)-I(.24)*LN2/3.).lo,4/9))
     pr={.1:.135,.2:.126,.3:.118,.5:.109,.7:.098,1.:.069,1.2:.041,1.3:.024,1.4:.015,1.45:.006}
     for T in pr:

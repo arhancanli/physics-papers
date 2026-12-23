@@ -1,4 +1,4 @@
-# simpler_form_1.py: the simpler form of Section 9.7 of the paper, with eps>=1/2-(T/3)ln2 and D=max(3 eps+(4-6 eps)C, 3/100): other measure (exact integration over q3, monotone sums over
+# simpler_form_1.py: the simpler form of Section 10.7 of the paper, with eps>=1/2-(T/3)ln2 and D=max(3 eps+(4-6 eps)C, 3/100): other measure (exact integration over q3, monotone sums over
 # a (q1,q2) mesh), other formulas, double precision with an outward allowance of 1e-9. Part 2 covers ALL T in (0,1.45] by small intervals.
 import numpy as np
 n=900; th=np.pi*np.arange(n+1)/n; s=2-2*np.cos(th); i,j=np.triu_indices(n); mult=np.where(i==j,1.,2.)/n**2

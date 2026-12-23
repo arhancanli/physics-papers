@@ -1,4 +1,4 @@
-# constant_d2_better.py: better constant for d=2, S=1/2 (Section 10). Eigenvectors are found in floating point, rounded to INTEGERS; the two bounds are then evaluated in integer arithmetic.
+# constant_d2_better.py: better constant for d=2, S=1/2 (Section 12.2). Eigenvectors are found in floating point, rounded to INTEGERS; the two bounds are then evaluated in integer arithmetic.
 # (a) e_0 >= energy of a product of 4x4 clusters (Rayleigh quotient). (b) e_H <= Collatz-Wielandt bound for weighted 4x4 clusters. (c) m_2^+ from monotone upper sums.
 import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sla
 from fractions import Fraction as Fr

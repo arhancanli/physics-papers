@@ -1,7 +1,7 @@
-# section10_second.py: second and separate program for the constants of Section 10 (and once more for Proposition 2.1). Written without the other programs of this folder.
+# section10_second.py: second and separate program for the constants of Sections 12.1 and 12.2 (Section 10 in version 1, hence the name; and once more for Proposition 2.1). Written without the other programs of this folder.
 # Part A: interval arithmetic. Every operation on doubles is rounded outwards (nextafter); the node values of 4 sin^2(q/2) are Arb balls. Graded mesh; on each cell the
 #         better of (i) monotonicity in E and (ii) midpoint value +- h^2/24 times the range of the second derivatives. Bounds from both sides.
-# Part B: the two energies of Proposition 10.2 with exact fractions: Rayleigh quotient of a product of 4x4 clusters, and max (Bv)_i/v_i for the weighted 4x4 cluster.
+# Part B: the two energies of Proposition 12.2 with exact fractions: Rayleigh quotient of a product of 4x4 clusters, and max (Bv)_i/v_i for the weighted 4x4 cluster.
 import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sla, itertools, math, sys, resource
 from fractions import Fraction as Fr
 from flint import arb, ctx
@@ -109,11 +109,11 @@ if __name__=='__main__':
     m2=.5-.17-A2[1]/r2; m3=.5-.195-A3[1]/r2; e3=12**.5/6; m3p=.5-.24*(1-e3)-(1.5*e3*g2[1]*g3[1])**.5; der=.24-.5*(1.5*g2[0]*g3[0]/e3)**.5
     print("m_2 >= %.6f m_3 >= %.6f m_3' >= %.6f (derivative in e at e*: %.4f < 0)"%(m2,m3,m3p,der)); good+=[m2>=.036,m3>=.136,m3p>=.088,der<0]
     e,eH=energies(); print('product of 4x4 clusters: e_0 >= %.8f; weighted clusters: e_H <= %.8f'%(e-Fr(1,10**9),eH+Fr(1,10**9))); good+=[e>=Fr(5342,10000),eH<=Fr(7128,10000)]
-    # Proposition 10.2 with the printed decimals 0.5342 and 0.7128, beta=0.2, c(e)=2(e_H-e); the integral I(e) is concave in e, so chords of neighbouring intervals bound it from above
+    # Proposition 12.2 with the printed decimals 0.5342 and 0.7128, beta=0.2, c(e)=2(e_H-e); the integral I(e) is concave in e, so chords of neighbouring intervals bound it from above
     eH=.7128; es=np.linspace(.5342,6**.5/4+1e-12,41); q=integral([Kink('0.2',I(dn(2*eH-x),up(2*eH-x)),I(dn((eH-x)/2),up((eH-x)/2))) for x in es],2,240); val=[]
     for i in range(40):
         c=([q[i][1]+max(0,q[i][1]-q[i-1][0])] if i else [])+([q[i+1][1]+max(0,q[i+1][1]-q[i+2][0])] if i<39 else []); val.append(.5-.4*(1-es[i])-min(c))
-    print('Proposition 10.2: order constant >= %.6f (worst interval %d of 40)'%(min(val)-1e-9,int(np.argmin(val))+1)); good.append(min(val)-1e-9>=.0565)
+    print('Proposition 12.2: order constant >= %.6f (worst interval %d of 40)'%(min(val)-1e-9,int(np.argmin(val))+1)); good.append(min(val)-1e-9>=.0565)
     # s=(1-beta E)^+ [E(P-QE)]^(-1/2), P=2e_H-e, Q=(e_H-e)/2, decreases on [0,1/beta]: P/(2Q)=1+e_H/(e_H-e)>=4.99, and (1-beta E)' dominates on [4.99,5]
     E=np.linspace(1e-3,5-1e-6,20001); good.append(all((np.diff((1-.2*E)/np.sqrt(E*(2*eH-x-(eH-x)/2*E)))<0).all() for x in es)); print('s decreasing for all 41 values of e (grid test):',bool(good[-1]))
     print('RESULT section10_second',all(map(bool,good)),'rss MB',resource.getrusage(resource.RUSAGE_SELF).ru_maxrss//(2**20 if sys.platform=='darwin' else 2**10)); sys.exit(0 if all(good) else 1)

@@ -1,4 +1,4 @@
-# zero_temperature_2.py: the numbers at T=0 of Sections 2 and 10, written separately from zero_temperature_1.py.
+# zero_temperature_2.py: the numbers at T=0 of Sections 2 and 12, written separately from zero_temperature_1.py.
 # Order constant max_b min_e [1/2-b d(1-h(e))-int (1-bE)^+ (d(c1+c2 C)/(2E))^(1/2)], C=1-E/(2d). The integrand decreases in E, and E increases in q_i on [0,pi]:
 # the value at the lower corner of a mesh cell gives an upper bound. Uniform mesh; double precision with a relative allowance of 1e-9.
 import numpy as np

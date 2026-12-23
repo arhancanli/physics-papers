@@ -1,4 +1,4 @@
-# tests_winding.py: tests of Section 8 by exact diagonalisation (floating point): trace inequality with a literal pointer, second moments, the inequality of Falk and Bruch, winding numbers, controls.
+# tests_winding.py: tests of Section 10 by exact diagonalisation (floating point): trace inequality with a literal pointer, second moments, the inequality of Falk and Bruch, winding numbers, controls.
 import numpy as np, itertools, resource, sys
 rng=np.random.default_rng(5); Sm=np.array([[0,0],[1,0]],float); Sp=Sm.T; S3=np.diag([.5,-.5])
 def op(o,x,V): return np.kron(np.kron(np.eye(2**x),o),np.eye(2**(V-1-x)))
@@ -14,7 +14,7 @@ class Tor:
         return D
     def tw(s,ph): return np.array([ph/s.L[0]*(m==0) for *_,m in s.b])
 def Z(H,T): e=np.linalg.eigvalsh(H); return np.exp(-(e-e[0])/T).sum(),e[0]
-# 1. trace inequality of Prop. X3 with one real pointer: Tr exp(-Htot/T) <= Z(0)/(2 sinh(Om/T)); the oscillator is truncated (that lowers the trace)
+# 1. trace inequality of the proof of Lemma 9.2 with one real pointer: Tr exp(-Htot/T) <= Z(0)/(2 sinh(Om/T)); the oscillator is truncated (that lowers the trace)
 def t1(de,lam,th=1.,n=26,trials=60):
     R=Tor((4,)); a=np.diag(np.sqrt(np.arange(1,n)),1); worst=0
     for _ in range(trials):

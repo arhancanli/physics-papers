@@ -1,5 +1,5 @@
 # tests_pointer.py: written separately from tests_energy.py. (a) A literal pointer on a momentum grid (z acts by FFT, nothing averaged by hand).
-# (b) Proposition 5.1 and its parts as operator inequalities, with the local noise nu. (c) Proposition 8.1 for Gibbs and other states.
+# (b) Proposition 5.1 and its parts as operator inequalities, with the local noise nu. (c) Proposition 9.3 for Gibbs and other states.
 import numpy as np, itertools, resource, sys
 rng=np.random.default_rng(77)
 s1=np.array([[0,.5],[.5,0]],complex); s2=np.array([[0,-.5j],[.5j,0]]); s3=np.diag([.5,-.5]).astype(complex); sig=(s1,s2,s3)
