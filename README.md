@@ -54,6 +54,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Stable polynomials and convexity of the energy in the particle number for lattice bosons with on-site repulsion | `stable-bosons/` | complete |
 | d-wave pair correlations up to polynomial distances in a designed lattice of weakly coupled Hubbard plaquettes with repulsion only | `dwave-pair-correlations/` | complete |
 | Density correlations and excitation gaps of lattice bosons with on-site repulsion | `lattice-boson-laws/` | complete |
+| Order in three-colourings of the cubic lattice with a weak next-nearest-neighbour coupling | `three-colourings-order/` | complete |
 
 More papers are added when their last checks are done.
 

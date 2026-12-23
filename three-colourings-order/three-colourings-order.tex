@@ -1,0 +1,442 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,microtype,geometry,tikz}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=27mm}
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\newcommand{\PaperDate}{23 December 2026}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\la}{\langle}
+\newcommand{\ra}{\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}[1]{\mathbf 1[#1]}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\LL}{\mathrm L}
+\newcommand{\RR}{\mathrm R}
+\title[Order in three-colourings of the cubic lattice]{Order in three-colourings of the cubic lattice\\ with a weak next-nearest-neighbour coupling}
+\author{\PaperAuthor}
+\date{\PaperDate}
+\begin{document}
+\begin{abstract}
+Colour the points of the cubic lattice with three colours so that neighbours differ, and choose such a colouring at random. Do the two sublattices use the three colours with different frequencies? In high dimensions this is proved; in three dimensions we know of no proof. We prove it when each pair of points at distance $\sqrt2$ with equal colours gets an additional weight $e^K$, for every $K\ge0.115$. This coupling is weak: without the colouring rule it has only one Gibbs state for $K<\frac16$. So for $0.115\le K<\frac16$ there is order with the rule and none without it. The proof combines an infrared bound from reflections in diagonal planes of lattice points, where the rule costs nothing, with the exact neighbour correlation and an entropy bound. Two separately written programs with rigorous rounding check the final inequality. We do not determine which ordered phase occurs, and $K=0$ remains open.
+\end{abstract}
+\maketitle
+
+\section{Question and result}
+
+\subsection*{The question}
+Give every point of the cubic lattice $\Z^3$ one of three colours such that neighbouring points never have the same colour. There are very many such colourings. Take one at random, all with equal weight (in a large finite box, and then in the limit). Does it look disordered everywhere, or does it have a pattern that survives over any distance?
+
+The lattice splits into two sublattices, the points with $x_1+x_2+x_3$ even and those with $x_1+x_2+x_3$ odd, like the black and white fields of a chessboard. A pattern is conceivable because of a simple count. If all even points have colour $1$, every odd point can choose freely between $2$ and $3$. This freedom gives $2^{V/2}$ colourings of $V$ points. A colouring with a less regular even sublattice leaves less choice to the odd points. So order on one sublattice can \emph{increase} the number of colourings. Physicists call this order by disorder, or order by entropy. The model is the three-state Potts antiferromagnet at temperature zero.
+
+Computer simulations (ours are in Table~\ref{tab:mc}) indicate this order in three dimensions. Proofs exist in high dimensions (Section~\ref{sec:earlier}), but we know of none for $\Z^3$. In this paper we help the order a little and then prove it.
+
+\subsection*{The model}
+Two points are \emph{neighbours} if they differ by a unit vector, and \emph{diagonal neighbours} if they differ by one of the $12$ vectors $(\pm1,\pm1,0)$, $(\pm1,0,\pm1)$, $(0,\pm1,\pm1)$. Diagonal neighbours lie in the same sublattice. On the torus $\T_N=(\Z/2N\Z)^3$, $N\ge2$, give each colouring $s$ in which all neighbours differ (we call this \emph{the rule}) a probability proportional to
+\begin{equation}\label{eq:weight}
+\exp\Big(K\sum_{xy}\ind{s_x=s_y}\Big),\qquad K\ge0,
+\end{equation}
+where the sum runs over the pairs of diagonal neighbours. For $K=0$ all colourings have the same weight. For $K>0$ diagonal neighbours like to agree. Let $w$ be any limit of these measures as $N\to\infty$ (along a subsequence).
+
+To measure order, represent the colours by the three unit vectors $V_1,V_2,V_3$ in the plane with angles of $120^\circ$ between them, and put $S_x=V_{s_x}$. Then $S_x\cdot S_y=1$ for equal colours and $-\frac12$ for different ones. Let
+\begin{equation}\label{eq:a}
+a(w)=\lim_{R\to\infty}w\Big(\Big|\frac1{R^3}\sum_{x\in[0,R)^3}(-1)^{x_1+x_2+x_3}S_x\Big|^2\Big).
+\end{equation}
+The limit exists (Section~\ref{sec:ir}). If $a(w)>0$, the difference between the mean colour vectors of the two sublattices does not average out over large distances: there is long-range staggered order. If all even points have colour $1$ and the odd points choose independently between $2$ and $3$, then $a=\frac9{16}$. If all even points have colour $1$ and all odd points colour $2$, then $a=\frac34$.
+
+\begin{theorem}\label{thm:main}
+Let $K\ge0.115$, and let $w$ be any limit of the measures \eqref{eq:weight}. Then
+\[a(w)\ge0.005;\qquad a(w)\ge0.02\ \text{ if }K\ge0.118;\qquad a(w)\ge0.05\ \text{ if }K\ge\tfrac18.\]
+Consequently the model has at least six different Gibbs states in which the two sublattices have different mean colour vectors. These states are invariant under all translations that preserve the sublattices.
+\end{theorem}
+
+\begin{theorem}\label{thm:alone}
+Remove the rule and keep only the weight \eqref{eq:weight} for all colourings $s:\Z^3\to\{1,2,3\}$. For $0\le K<\frac16$ this model has exactly one Gibbs state, and $a=0$ in it.
+\end{theorem}
+
+Together: for $0.115\le K<\frac16$ the coupling alone creates no order, and with the rule there is order. The rule acts only by entropy: it forbids colourings and prefers none of the others. That it is enough alone ($K=0$) is not proved. At $K=\frac18$ the factor per pair is $e^{1/8}=1.133\ldots$
+
+\begin{corollary}\label{cor:T}
+Replace the rule by a weight $e^{-\beta}$ for each pair of neighbours with equal colours. For every $K\ge0.115$ there is $\beta_0(K)<\infty$ such that $a(w)>0$ for all $\beta\ge\beta_0(K)$. We give no value for $\beta_0(K)$.
+\end{corollary}
+
+\begin{figure}[ht]
+\newcommand{\ev}[3]{\filldraw[fill=#3,line width=.3pt] (#1,#2) circle (.34);}\newcommand{\od}[3]{\filldraw[fill=#3,line width=.3pt] (#1-.3,#2-.3) rectangle (#1+.3,#2+.3);}
+\begin{tikzpicture}[x=4.6mm,y=4.6mm]
+\ev{0.0}{11}{white} \od{1.0}{11}{black} \ev{2.0}{11}{white} \od{3.0}{11}{black} \ev{4.0}{11}{white} \od{5.0}{11}{black!35}
+\ev{6.0}{11}{white} \od{7.0}{11}{black} \ev{8.0}{11}{white} \od{9.0}{11}{black!35} \ev{10.0}{11}{white} \od{11.0}{11}{black!35}
+\od{0.0}{10}{black!35} \ev{1.0}{10}{white} \od{2.0}{10}{black!35} \ev{3.0}{10}{white} \od{4.0}{10}{black} \ev{5.0}{10}{white}
+\od{6.0}{10}{black} \ev{7.0}{10}{white} \od{8.0}{10}{black!35} \ev{9.0}{10}{white} \od{10.0}{10}{black} \ev{11.0}{10}{white}
+\ev{0.0}{9}{white} \od{1.0}{9}{black!35} \ev{2.0}{9}{white} \od{3.0}{9}{black!35} \ev{4.0}{9}{white} \od{5.0}{9}{black!35}
+\ev{6.0}{9}{white} \od{7.0}{9}{black!35} \ev{8.0}{9}{white} \od{9.0}{9}{black} \ev{10.0}{9}{white} \od{11.0}{9}{black}
+\od{0.0}{8}{black!35} \ev{1.0}{8}{white} \od{2.0}{8}{black} \ev{3.0}{8}{white} \od{4.0}{8}{black!35} \ev{5.0}{8}{white}
+\od{6.0}{8}{black!35} \ev{7.0}{8}{white} \od{8.0}{8}{black!35} \ev{9.0}{8}{white} \od{10.0}{8}{black} \ev{11.0}{8}{white}
+\ev{0.0}{7}{white} \od{1.0}{7}{black!35} \ev{2.0}{7}{white} \od{3.0}{7}{black!35} \ev{4.0}{7}{white} \od{5.0}{7}{black!35}
+\ev{6.0}{7}{white} \od{7.0}{7}{black!35} \ev{8.0}{7}{white} \od{9.0}{7}{black!35} \ev{10.0}{7}{white} \od{11.0}{7}{black!35}
+\od{0.0}{6}{black!35} \ev{1.0}{6}{white} \od{2.0}{6}{black!35} \ev{3.0}{6}{white} \od{4.0}{6}{black} \ev{5.0}{6}{white}
+\od{6.0}{6}{black} \ev{7.0}{6}{white} \od{8.0}{6}{black!35} \ev{9.0}{6}{white} \od{10.0}{6}{black!35} \ev{11.0}{6}{white}
+\ev{0.0}{5}{white} \od{1.0}{5}{black!35} \ev{2.0}{5}{white} \od{3.0}{5}{black!35} \ev{4.0}{5}{white} \od{5.0}{5}{black}
+\ev{6.0}{5}{white} \od{7.0}{5}{black} \ev{8.0}{5}{white} \od{9.0}{5}{black!35} \ev{10.0}{5}{white} \od{11.0}{5}{black}
+\od{0.0}{4}{black} \ev{1.0}{4}{white} \od{2.0}{4}{black!35} \ev{3.0}{4}{white} \od{4.0}{4}{black!35} \ev{5.0}{4}{white}
+\od{6.0}{4}{black} \ev{7.0}{4}{white} \od{8.0}{4}{black!35} \ev{9.0}{4}{white} \od{10.0}{4}{black} \ev{11.0}{4}{white}
+\ev{0.0}{3}{white} \od{1.0}{3}{black} \ev{2.0}{3}{white} \od{3.0}{3}{black!35} \ev{4.0}{3}{white} \od{5.0}{3}{black}
+\ev{6.0}{3}{white} \od{7.0}{3}{black!35} \ev{8.0}{3}{white} \od{9.0}{3}{black} \ev{10.0}{3}{white} \od{11.0}{3}{black}
+\od{0.0}{2}{black} \ev{1.0}{2}{white} \od{2.0}{2}{black} \ev{3.0}{2}{white} \od{4.0}{2}{black} \ev{5.0}{2}{white}
+\od{6.0}{2}{black!35} \ev{7.0}{2}{white} \od{8.0}{2}{black} \ev{9.0}{2}{white} \od{10.0}{2}{black} \ev{11.0}{2}{white}
+\ev{0.0}{1}{white} \od{1.0}{1}{black!35} \ev{2.0}{1}{white} \od{3.0}{1}{black!35} \ev{4.0}{1}{white} \od{5.0}{1}{black}
+\ev{6.0}{1}{white} \od{7.0}{1}{black!35} \ev{8.0}{1}{white} \od{9.0}{1}{black} \ev{10.0}{1}{white} \od{11.0}{1}{black}
+\od{0.0}{0}{black!35} \ev{1.0}{0}{white} \od{2.0}{0}{black} \ev{3.0}{0}{white} \od{4.0}{0}{black} \ev{5.0}{0}{white}
+\od{6.0}{0}{black} \ev{7.0}{0}{white} \od{8.0}{0}{black!35} \ev{9.0}{0}{white} \od{10.0}{0}{black} \ev{11.0}{0}{white}
+\ev{15.0}{11}{white} \od{16.0}{11}{black!35} \ev{17.0}{11}{white} \od{18.0}{11}{black} \ev{19.0}{11}{white} \od{20.0}{11}{black}
+\ev{21.0}{11}{white} \od{22.0}{11}{black} \ev{23.0}{11}{white} \od{24.0}{11}{black!35} \ev{25.0}{11}{white} \od{26.0}{11}{black!35}
+\od{15.0}{10}{black} \ev{16.0}{10}{white} \od{17.0}{10}{black!35} \ev{18.0}{10}{white} \od{19.0}{10}{black} \ev{20.0}{10}{black!35}
+\od{21.0}{10}{black} \ev{22.0}{10}{white} \od{23.0}{10}{black} \ev{24.0}{10}{white} \od{25.0}{10}{black} \ev{26.0}{10}{white}
+\ev{15.0}{9}{white} \od{16.0}{9}{black} \ev{17.0}{9}{white} \od{18.0}{9}{black} \ev{19.0}{9}{white} \od{20.0}{9}{black}
+\ev{21.0}{9}{white} \od{22.0}{9}{black} \ev{23.0}{9}{white} \od{24.0}{9}{black} \ev{25.0}{9}{white} \od{26.0}{9}{black}
+\od{15.0}{8}{black} \ev{16.0}{8}{white} \od{17.0}{8}{black} \ev{18.0}{8}{white} \od{19.0}{8}{black!35} \ev{20.0}{8}{white}
+\od{21.0}{8}{black} \ev{22.0}{8}{white} \od{23.0}{8}{black!35} \ev{24.0}{8}{white} \od{25.0}{8}{black} \ev{26.0}{8}{white}
+\ev{15.0}{7}{white} \od{16.0}{7}{black} \ev{17.0}{7}{white} \od{18.0}{7}{black!35} \ev{19.0}{7}{white} \od{20.0}{7}{black!35}
+\ev{21.0}{7}{white} \od{22.0}{7}{black} \ev{23.0}{7}{white} \od{24.0}{7}{black!35} \ev{25.0}{7}{white} \od{26.0}{7}{black!35}
+\od{15.0}{6}{black} \ev{16.0}{6}{white} \od{17.0}{6}{black} \ev{18.0}{6}{white} \od{19.0}{6}{black!35} \ev{20.0}{6}{white}
+\od{21.0}{6}{black!35} \ev{22.0}{6}{white} \od{23.0}{6}{black} \ev{24.0}{6}{white} \od{25.0}{6}{black} \ev{26.0}{6}{white}
+\ev{15.0}{5}{white} \od{16.0}{5}{black} \ev{17.0}{5}{white} \od{18.0}{5}{black!35} \ev{19.0}{5}{white} \od{20.0}{5}{black}
+\ev{21.0}{5}{white} \od{22.0}{5}{black} \ev{23.0}{5}{black!35} \od{24.0}{5}{black} \ev{25.0}{5}{white} \od{26.0}{5}{black}
+\od{15.0}{4}{black!35} \ev{16.0}{4}{white} \od{17.0}{4}{black} \ev{18.0}{4}{white} \od{19.0}{4}{black} \ev{20.0}{4}{white}
+\od{21.0}{4}{black!35} \ev{22.0}{4}{white} \od{23.0}{4}{black} \ev{24.0}{4}{white} \od{25.0}{4}{black} \ev{26.0}{4}{white}
+\ev{15.0}{3}{white} \od{16.0}{3}{black!35} \ev{17.0}{3}{white} \od{18.0}{3}{black} \ev{19.0}{3}{white} \od{20.0}{3}{black!35}
+\ev{21.0}{3}{white} \od{22.0}{3}{black} \ev{23.0}{3}{white} \od{24.0}{3}{black} \ev{25.0}{3}{white} \od{26.0}{3}{black!35}
+\od{15.0}{2}{black!35} \ev{16.0}{2}{white} \od{17.0}{2}{black} \ev{18.0}{2}{white} \od{19.0}{2}{black!35} \ev{20.0}{2}{white}
+\od{21.0}{2}{black!35} \ev{22.0}{2}{white} \od{23.0}{2}{black!35} \ev{24.0}{2}{white} \od{25.0}{2}{black!35} \ev{26.0}{2}{white}
+\ev{15.0}{1}{white} \od{16.0}{1}{black!35} \ev{17.0}{1}{white} \od{18.0}{1}{black!35} \ev{19.0}{1}{white} \od{20.0}{1}{black!35}
+\ev{21.0}{1}{white} \od{22.0}{1}{black!35} \ev{23.0}{1}{white} \od{24.0}{1}{black} \ev{25.0}{1}{white} \od{26.0}{1}{black!35}
+\od{15.0}{0}{black!35} \ev{16.0}{0}{white} \od{17.0}{0}{black} \ev{18.0}{0}{white} \od{19.0}{0}{black!35} \ev{20.0}{0}{white}
+\od{21.0}{0}{black!35} \ev{22.0}{0}{white} \od{23.0}{0}{black} \ev{24.0}{0}{white} \od{25.0}{0}{black!35} \ev{26.0}{0}{white}
+\end{tikzpicture}
+\caption{One layer of the lattice; circles: even points, squares: odd points; white, grey and black: colours $1$, $2$, $3$. Left: an ideal ordered state, in which all even points have colour $1$ and the odd points choose freely between $2$ and $3$. Right: a layer from our simulation on $12^3$ points at $K=\frac18$. We call the sublattice and the colour with the largest majority ``even'' and ``$1$''. The order is visible, with defects.}\label{fig}
+\end{figure}
+
+\subsection*{What is not proved}
+\begin{itemize}
+\item \emph{The case $K=0$ is open.} Our method needs a coupling; Section~\ref{sec:far} says how far it is from $K=0$.
+\item \emph{We do not say which ordered phase occurs.} The number $a$ is positive for both states described above: one sublattice ordered in one colour and the other free, or both sublattices ordered in different colours. Mean-field theory finds two ordered phases~\cite{Itakura}. For large $K$ the second kind is ordinary low-temperature order; the content of Theorem~\ref{thm:main} is the range of small $K$.
+\item ``At least six'' is what symmetry gives. We do not count the Gibbs states.
+\end{itemize}
+
+\subsection*{Why it is true}
+Let $\mu$ be the distribution of the wave vectors of the pattern $S$ (the spectral measure, defined below). Staggered order is an atom of $\mu$ at the corner $P=(\pi,\pi,\pi)$ of the zone. Three facts contradict each other if there is no atom.
+\begin{enumerate}
+\item The rule fixes the correlation of neighbours: $S_x\cdot S_y=-\frac12$. So $\mu$ must have much mass where $\cos p_1+\cos p_2+\cos p_3$ is negative, that is, around $P$.
+\item The coupling $K$ limits the density of $\mu$ near $P$. This is an \emph{infrared bound}~\cite{FSS}. Usually one proves it with reflections in planes between the lattice points, and the rule would destroy the argument. But there are planes, $x_1-x_2=k$, that contain lattice points and that no pair of neighbours crosses. For reflections in these planes the rule is invisible.
+\item The number of colourings, that is, the entropy, forces diagonal neighbours to agree often. So $\mu$ cannot sit far from $P$ and from $0$ either.
+\end{enumerate}
+
+\section{The infrared bound}\label{sec:ir}
+
+We write $w(f)$ for the mean of $f$ under $w$. For $p\in(-\pi,\pi]^3$ let
+\begin{equation}\label{eq:E}
+\gamma(p)=\tfrac13(\cos p_1+\cos p_2+\cos p_3),\qquad E(p)=\sum_v(1-\cos p\cdot v)=12-4\sum_{i<j}\cos p_i\cos p_j,
+\end{equation}
+where $v$ runs over the $12$ diagonal vectors. $E(p)=0$ only at $p=0$ and $p=P=(\pi,\pi,\pi)$. Let $dp$ be the normalised Lebesgue measure. The measure $w$ is invariant under translations, under the symmetries of the lattice and under permutations of the colours, because the measures on $\T_N$ are. So there is a measure $\mu$ of mass $1$ on $(-\pi,\pi]^3$ with
+\begin{equation}\label{eq:mu}
+w(S_0\cdot S_x)=\int\cos(p\cdot x)\,d\mu(p),\qquad a(w)=\mu(\{P\}).
+\end{equation}
+The second formula holds because $|R^{-3}\sum_{x\in[0,R)^3}e^{i(p-P)\cdot x}|^2$ is bounded and tends to $\ind{p=P}$.
+
+Let $\eta$ be the probability under $w$ that two diagonal neighbours agree, and $e$ a fixed unit vector in the plane of the vectors $V_i$. The goal of this section is:
+
+\begin{proposition}\label{prop:ir}
+Let $K>0$. On $\{E>0\}$ we have $d\mu\le\dfrac{2D}{E(p)}\,dp$, where $D$ may be either of the numbers
+\[D_{\mathrm G}=\frac3{2K},\qquad D_{\mathrm S}=\frac32(1-\eta)+\frac3{2v}\Big(1-\eta+\frac\eta{1+v}\Big)+\frac3{3+v}\Big(\frac\eta{2(1+v)}-\frac{1-\eta}4\Big),\qquad v=e^K-1.\]
+\end{proposition}
+
+$D_{\mathrm G}$ is the usual constant and comes from a Gaussian kernel. $D_{\mathrm S}$ comes from a kernel that fits three colours better; at $K=\frac18$ it is at least $8\%$ smaller. With $D_{\mathrm G}$ alone one gets $a\ge0.01$ for $K\ge\frac18$.
+
+\subsection{Shifted kernels}
+Put $\alpha(s,s')=(V_s-V_{s'})\cdot e$ and $k(s,s')=e^{K\ind{s=s'}}$. We use families of $3\times3$ matrices $k_h$, $|h|\le h_0$, with positive entries, $k_0=k$ and
+\begin{enumerate}
+\item[(i)] $k_h(s,s')=k_{-h}(s',s)$;
+\item[(ii)] for all $h_1,\dots,h_m$ and all real functions $A,B$ on $\{1,2,3\}^m$
+\[\Big(\sum_{\sigma,\tau}A(\sigma)B(\tau)\prod_ik_{h_i}(\sigma_i,\tau_i)\Big)^2\le\sum_{\sigma,\sigma'}A(\sigma)A(\sigma')\prod_ik(\sigma_i,\sigma_i')\ \sum_{\tau,\tau'}B(\tau)B(\tau')\prod_ik(\tau_i,\tau_i');\]
+\item[(iii)] $k_h/k=1+\kappa h\,\alpha+\frac12h^2\varrho+O(h^3)$ entry by entry, with a number $\kappa>0$ and a symmetric matrix $\varrho$.
+\end{enumerate}
+
+\begin{lemma}\label{lem:kernels}
+The following two families have these properties:
+\begin{itemize}
+\item $k_h(s,s')=e^K\exp(-\frac K3|V_s-V_{s'}-he|^2)$, with $\kappa=\frac{2K}3$ and $\varrho=\kappa^2\alpha^2-\kappa$;
+\item $k_h=k^{1/2}e^{hX}k^{1/2}$ with $X=k^{-1/2}(f\one^T-\one f^T)k^{-1/2}$, $f_s=V_s\cdot e$, $\one=(1,1,1)^T$; here $\kappa=1$ and $\varrho=-\big(\frac3{3+v}f_sf_{s'}+\frac3{2v}\big)/k(s,s')$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+First family. Since $|V_s-V_{s'}|^2=3\,\ind{s\ne s'}$, we have $k_0=k$. (i) and (iii) are immediate. The Fourier transform of a Gaussian is positive, so $k_h(s,s')=\int g(t)e^{it\cdot(V_s-V_{s'}-he)}dt$ with $g>0$. Hence the sum on the left of (ii) is $\int\prod_ig(t_i)e^{-ih_it_i\cdot e}\,\hat A(t)\overline{\hat B(t)}\,dt$ with $\hat A(t)=\sum_\sigma A(\sigma)e^{i\sum t_i\cdot V_{\sigma_i}}$, and the Cauchy--Schwarz inequality gives (ii).
+
+Second family. As a matrix, $k=\one\one^T+vI$ with $v=e^K-1>0$. It is positive definite, so $k^{\pm1/2}$ exist. $X$ is real and antisymmetric, so $e^{hX}$ is orthogonal, and $(e^{hX})^T=e^{-hX}$ gives (i). The matrix $\bigotimes_ik_{h_i}$ is $k^{1/2}\otimes\dots\otimes k^{1/2}$ times an orthogonal matrix times $k^{1/2}\otimes\dots\otimes k^{1/2}$; Cauchy--Schwarz gives (ii). For small $h$ the entries are positive because those of $k$ are. With $Y=f\one^T-\one f^T$ we have $k_h=k+hY+\frac12h^2Yk^{-1}Y+O(h^3)$. Now $Y(s,s')=\alpha(s,s')$ vanishes for $s=s'$, and $k=1$ for $s\ne s'$; so $Y/k=\alpha$ and $\kappa=1$. From $k^{-1}\one=\one/(3+v)$, $k^{-1}f=f/v$ (as $\sum_sf_s=0$), $\one^T\one=3$ and $f^Tf=\frac32$ we get $Yk^{-1}Y=-\frac3{3+v}ff^T-\frac3{2v}\one\one^T$.
+\end{proof}
+
+\subsection{Reflections in diagonal planes of lattice points}
+A \emph{field} is a real function $h$ on ordered pairs of diagonal neighbours with $h(y,x)=-h(x,y)$ and $|h|\le h_0$. For a torus $\T=\Z^3/\Lambda$ and a field $h$ on it, let $Z_\T(h)$ be the sum over all colourings that obey the rule of $\prod_{xy}k_{h(x,y)}(s_x,s_y)$, the product over all pairs of diagonal neighbours, counted as pairs in $\Z^3$ modulo $\Lambda$. By (i) the order of $x,y$ does not matter. $Z_\T(0)$ is the partition function of \eqref{eq:weight}.
+
+Fix $n=(1,-1,0)$, $M\ge2$ and the torus $\T^{(M)}=\Z^3/\Lambda_M$, where $\Lambda_M$ is spanned by $M(1,-1,0)$, $M(1,1,0)$, $(0,0,2M)$. It has $4M^3$ points. The number $d(x)=x_1-x_2$ is defined modulo $2M$ and divides $\T^{(M)}$ into $2M$ \emph{layers}. For $k\in\Z/2M$ let
+\[\theta_k(x_1,x_2,x_3)=(x_2+k,x_1-k,x_3)=x+(k-d(x))\,n,\qquad d(\theta_kx)=2k-d(x).\]
+This is a reflection and a symmetry of $\T^{(M)}$. It fixes $x$ if and only if $(k-d(x))n\in\Lambda_M$, that is, $d(x)\equiv k$ modulo $M$. So $\theta_k=\theta_{k+M}$ fixes the two layers $k$ and $k+M$ point by point. (On the cubic torus $\T_N$ the opposite layer would not be fixed. This is why we use other tori and return to $\T_N$ later.)
+
+A step to a neighbour changes $d$ by $0$ or $\pm1$. A step to a diagonal neighbour changes $d$ by $0$ for $\pm(1,1,0)$, by $\pm2$ for $\pm n$, and by $\pm1$ for the other eight. So if we remove the layers $k$ and $k+M$, no pair of neighbours joins the two halves; \emph{the rule does not see the cut}. The only diagonal pairs that join the halves are $\{x,x+n\}$ with $d(x)=k-1$ or $d(x)=k+M-1$, and $\theta_k$ exchanges the two points of such a pair. We say that this pair \emph{crosses} the layer $k$ or $k+M$.
+
+It is convenient to cut $Z$ into slabs. The \emph{slab} $j$ consists of the layers $j$ and $j+1$. A slab field $u_j$ is a field on the diagonal pairs within these two layers and between them. The weight of the slab is the product of $k_{u_j(x,y)}(s_x,s_y)$ over the pairs between the layers, of the \emph{square roots} of these numbers over the pairs within the layers, and of the indicator of the rule in the slab. Let $b_k$ be a field on the pairs that cross the layer $k$. For arrays $u=(u_j)$, $b=(b_k)$ let $Z(u,b)$ be the sum over all colourings of the product of all slab weights and all crossing weights. If $u$ and $b$ are the parts of a field $h$, then $Z(u,b)=Z_{\T^{(M)}}(h)$, since each layer lies in two slabs.
+
+\begin{lemma}\label{lem:refl}
+$Z(u,b)^2\le Z(u^\LL,b^\LL)\,Z(u^\RR,b^\RR)$. Here $u^\LL$ has the slab fields of $u$ in the slabs $k-M,\dots,k-1$ and their mirror images under $\theta_k$ in the others; $b^\LL$ is formed in the same way from the $b_i$ with $k-M<i<k$, and $b^\LL_k=b^\LL_{k+M}=0$. For $u^\RR,b^\RR$ start from the other half.
+\end{lemma}
+\begin{proof}
+Fix the colours $\xi$ on the layers $k$ and $k+M$. Then \[Z(u,b)=\sum_\xi\sum_{\sigma,\tau}A_\xi(\sigma)\,B_\xi(\tau)\prod_ik_{h_i}(\sigma_i,\tau_i).\] Here $i$ numbers the pairs that cross these two layers, and $\sigma_i$, $\tau_i$ are the colours at their left and right ends. $A_\xi(\sigma)$ is the sum of the products of all other weights of the left half over its colourings with the given $\xi$ and $\sigma$, and $B_\xi(\tau)$ is the same for the right half. Property (ii) for each $\xi$ and the Cauchy--Schwarz inequality for $\sum_\xi$ bound $Z(u,b)^2$ by the product of \[\sum_\xi\sum_{\sigma,\sigma'}A_\xi(\sigma)A_\xi(\sigma')\prod_ik(\sigma_i,\sigma'_i)\] and the same expression with $B$. The first factor is $Z(u^\LL,b^\LL)$, because $\theta_k$ fixes $\xi$ and exchanges the ends of the crossing pairs.
+\end{proof}
+
+\begin{lemma}\label{lem:chess}
+For a field $h$ on $\T^{(M)}$ let $h^{(j)}$ be the field that agrees with $h$ in the slab $j$, is continued to all other slabs by the reflections $\theta_k$, and is zero on all pairs that cross layers. Then $Z_{\T^{(M)}}(h)\le\prod_{j\in\Z/2M}Z_{\T^{(M)}}(h^{(j)})^{1/2M}$.
+\end{lemma}
+\begin{proof}
+$\theta_{k+1}\theta_k$ is the translation by $n$. So the $\theta_k$ generate a group of $M$ translations and $M$ reflections. It permutes the $2M$ slabs, and exactly one element maps a given slab to another given slab: $\theta_k$ maps the slab $j$ to $2k-j-1$, the translation by $n$ maps $j$ to $j+2$. We use the group to compare slab fields in different slabs; ``equal'' means equal after this transport. For a slab field $\chi$ let $z(\chi)=Z(u,0)^{1/2M}$, where all $u_j$ are equal to $\chi$; it is positive. Consider all arrays $(u,b)$ with $u_j$ in the finite set of slab fields of $h$, and with $b_k$ zero or an image of a crossing field of $h$. Let $\rho$ be the maximum of $Z(u,b)/\prod_jz(u_j)$ over them. By Lemma~\ref{lem:refl}, if $(u,b)$ is a maximiser, so are $(u^\LL,b^\LL)$ and $(u^\RR,b^\RR)$, for every $k$.
+
+Take a maximiser with the longest possible run of consecutive equal slab fields, of length $l$. If $l<2M$, reflect at the right end of the run and keep the left half. The run then has length $2l$ if $l<M$, and $2M$ if $l\ge M$, a contradiction. So there are maximisers with all $u_j$ equal, and reflections preserve this. Among them take one with the largest number of layers with $b_k=0$. If $b_k\ne0$ for some $k$, let $m_\LL,m_\RR$ be the numbers of zeros in the two halves without the layers $k,k+M$. The number of zeros is at most $m_\LL+m_\RR+1$. After the reflection at $k$ it is $2m_\LL+2$ in the left version and $2m_\RR+2$ in the right one, and the larger of the two is at least $m_\LL+m_\RR+2$, a contradiction. So there is a maximiser with all $u_j$ equal and $b=0$, and $\rho=1$. This is the claim, because $Z(u,0)=Z_{\T^{(M)}}(h^{(j)})$ if all $u_j$ are equal to the slab field of $h$ in the slab $j$.
+\end{proof}
+
+\subsection{From one torus to another}
+No single torus has fixed layers for all six directions $(1,\pm1,0)$, $(1,0,\pm1)$, $(0,1,\pm1)$. We therefore compare the free energies per site in the infinite system.
+
+Let $h$ be a periodic field on $\Z^3$, and $\Lambda$ a lattice of periods of finite index whose vectors have even coordinate sums and which contains no diagonal vector. Let $\Omega\subset\Z^3$ contain exactly one point of each class modulo $\Lambda$, and let $\partial \Omega$ be the set of points of $\Omega$ with a neighbour or diagonal neighbour outside $\Omega$. Put $\eps(\Lambda)=\min_\Omega|\partial \Omega|\,\log3/|\Omega|$.
+
+\begin{lemma}\label{lem:cover}
+Let $\T=\Z^3/\Lambda$, and $\T'=\Z^3/\Lambda'$ with $\Lambda'\subset\Lambda$. Then $\dfrac{\log Z_{\T'}(h)}{|\T'|}\ge\dfrac{\log Z_\T(h)}{|\T|}-\eps(\Lambda)$.
+\end{lemma}
+\begin{proof}
+Let $m=|\T'|/|\T|$. Then $\T'$ consists of $m$ copies of $\Omega$. Let $Z_\T(\xi)$ be the part of $Z_\T(h)$ with the colours $\xi$ on $\partial \Omega$. Count in $\T'$ only the colourings that have the same colours $\xi$ on all $m$ copies of $\partial \Omega$. Pairs between different copies have both ends in copies of $\partial\Omega$; each such pair of $\T$ occurs $m$ times in $\T'$, with the same weight. The insides of the copies are independent. So $Z_{\T'}(h)\ge\sum_\xi Z_\T(\xi)^m\ge\max_\xi Z_\T(\xi)^m\ge(3^{-|\partial \Omega|}Z_\T(h))^m$.
+\end{proof}
+
+Call a sequence $\Lambda_1,\Lambda_2,\dots$ \emph{exhausting} if $\eps(\Lambda_i)\to0$ and every lattice of finite index contains all but finitely many $\Lambda_i$. Examples are $(2N\Z)^3$ and $\Lambda_M$ with $N,M=i!$, and their images under the symmetries of $\Z^3$. By Lemma~\ref{lem:cover}, $\log Z_\T(h)/|\T|$ converges along every exhausting sequence to the same limit
+\[p(h)=\sup_\Lambda\Big(\frac{\log Z_{\Z^3/\Lambda}(h)}{|\Z^3/\Lambda|}-\eps(\Lambda)\Big).\]
+Indeed, the $\limsup$ is at most the supremum by definition, and the $\liminf$ is at least each member of the supremum by the lemma. In particular
+\begin{equation}\label{eq:p}
+\log Z_\T(h)\le|\T|\,\big(p(h)+\eps(\Lambda)\big)\qquad\text{for every }\T=\Z^3/\Lambda.
+\end{equation}
+Clearly $p$ does not change under translations and symmetries of $\Z^3$.
+
+\begin{proposition}\label{prop:dom}
+$p(h)\le p(0)$ for every periodic field $h$ with $|h|\le h_0$.
+\end{proposition}
+\begin{proof}
+Let $\nu(h)\in[0,6]$ be the number of diagonal pairs with $h\ne0$ per point of $\Z^3$, and $\nu_n(h)$ the part from the pairs $\{x,x+n\}$. Let $q$ be such that $q\Z^3$ consists of periods of $h$. Apply Lemma~\ref{lem:chess} on $\T^{(M)}$ for $M=i!$, take logarithms, divide by $|\T^{(M)}|$ and let $i\to\infty$. The field $h^{(j)}$ on $\Z^3$ does not depend on $M$; it has the periods $n$, $q(1,1,0)$, $(0,0,q)$; and $h^{(j+q)}$ is a translate of $h^{(j)}$. So we get
+\begin{equation}\label{eq:avg}
+p(h)\le\frac1q\sum_{j=1}^qp(h^{(j)}).
+\end{equation}
+In $h^{(j)}$ every slab is a copy of the slab $j$, and the layers are copies of the layers $j$ and $j+1$ in turn. So a layer counts with the weight $\frac12$ in $h^{(j)}$ for each of the two slabs that contain it, and averaging over $j$ gives $\frac1q\sum_j\nu(h^{(j)})=\nu(h)-\nu_n(h)$. By symmetry the same holds for each of the six directions. Choose the direction with the largest $\nu_n(h)\ge\frac16\nu(h)$. Then the average of $\nu(h^{(j)})$ is at most $\frac56\nu(h)$.
+
+Let $g(r)=\sup\{p(h):\nu(h)\le r,\ |h|\le h_0\}$ for $0\le r\le6$, and let $G$ be the smallest concave function with $G\ge g$. Both are nondecreasing. By \eqref{eq:avg} and concavity
+\[p(h)\le\frac1q\sum_jG(\nu(h^{(j)}))\le G\big(\tfrac56\nu(h)\big),\qquad\text{hence}\quad g(r)\le G(\tfrac56r).\]
+The right-hand side is concave in $r$, so $G(r)\le G(\frac56r)$, and by iteration $G(r)\le G((\frac56)^ir)$ for all $i$. On the other hand $\log k_h-\log k$ is bounded by a constant $C$, so $g(r)\le p(0)+Cr$, and then also $G(r)\le p(0)+Cr$. With $i\to\infty$ we get $G(r)\le p(0)$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:ir}}
+
+\begin{lemma}\label{lem:transfer}
+Let $Z(L_1,L_2,L_3)$ be the partition function (field zero) of the torus with even sides $L_i\ge4$. Then $Z(L_1,L_2,L_3)^{1/(L_1L_2L_3)}$ does not increase if a side is increased. In particular $\log Z_{\T_N}(0)\ge|\T_N|\,p(0)$, and $p(0)\le\frac1{16}\log\lambda$, where $\lambda$ is the largest eigenvalue of the transfer matrix between $4\times4$ layers.
+\end{lemma}
+\begin{proof}
+Neighbours and diagonal neighbours lie in the same or in adjacent layers $x_3=\mathrm{const}$, and the set of diagonal vectors is symmetric. So $Z(L_1,L_2,L_3)=\operatorname{tr}T^{L_3}$ with a real symmetric matrix $T$ that depends on $L_1,L_2$. For even $L_3$ this is $\sum_i|\lambda_i|^{L_3}$, and $(\sum_i|\lambda_i|^L)^{1/L}$ does not increase in $L$. The same holds for the other directions. As the sides tend to infinity, the limit is $e^{p(0)}$. For $L_1=L_2=4$ and $L_3\to\infty$ the limit is $\lambda^{1/16}$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:ir}]
+Let $\varphi:\Z^3\to\R$ have finite support, and let $h(x,y)=\varphi_x-\varphi_y$. For a pair $b=\{x,y\}$ write $h_b=h(x,y)$, $\alpha_b=\alpha(s_x,s_y)$, $\varrho_b=\varrho(s_x,s_y)$. Put
+\[Q=\sum_bh_b\alpha_b,\qquad U=Q^2-\sum_bh_b^2\Big(\alpha_b^2-\frac{\varrho_b}{\kappa^2}\Big).\]
+By (iii), the ratio $\Pi_r=\prod_bk_{rh_b}/k$ satisfies $\frac12(\Pi_r+\Pi_{-r})=1+\frac12\kappa^2r^2U+O(r^4)$, uniformly in the colours.
+
+Let $w$ be the limit along $N=N_1,N_2,\dots$ Choose $\ell$ such that translates of the support of $h$ by different vectors of $\ell\Z^3$ are disjoint. In $\T_N$ there is room for $m_N\ge c_\ell N^3$ such translates, $c_\ell>0$. Give them independent signs $\pm1$, and let $h'$ be $r$ times the sum of the signed translates, continued with the period $2N$. For each choice of the signs, \eqref{eq:p}, Proposition~\ref{prop:dom} and Lemma~\ref{lem:transfer} give
+\[Z_{\T_N}(h')\le e^{|\T_N|(p(0)+\eps_N)}\le Z_{\T_N}(0)\,e^{CN^2},\]
+since $|\T_N|\eps_N\le\log3\cdot|\partial\Omega|\le CN^2$ for a cube $\Omega$. The left-hand side divided by $Z_{\T_N}(0)$ is the mean of the product of the $\Pi_{\pm r}$ of all translates. We average over the signs and use Jensen's inequality for the logarithm and translation invariance:
+\[m_N\,\big\la\log\big(1+\tfrac12\kappa^2r^2U+O(r^4)\big)\big\ra_{\T_N}\le CN^2.\]
+Divide by $m_N$ and let $N\to\infty$ with $r,\ell$ fixed: $w(\log(1+\frac12\kappa^2r^2U+O(r^4)))\le0$. Divide by $r^2$ and let $r\to0$: $w(U)\le0$. By symmetry $w(\alpha_b^2-\varrho_b/\kappa^2)$ is the same number $D$ for all $b$, so
+\begin{equation}\label{eq:Q}
+w(Q^2)\le D\sum_bh_b^2.
+\end{equation}
+
+\emph{The value of $D$.} For the Gaussian family $\alpha^2-\varrho/\kappa^2=1/\kappa=\frac3{2K}$. For the second family we need $w(\alpha_b^2)$, $w(1/k)$ and $w(f_{s_x}f_{s_y}/k)$. By colour symmetry we may average over the direction of $e$: $\alpha_b^2$ becomes $\frac12|S_x-S_y|^2$ and $f_{s_x}f_{s_y}$ becomes $\frac12S_x\cdot S_y$. With $k=1+v$ for equal colours and $k=1$ otherwise this gives $D_{\mathrm S}$.
+
+\emph{Fourier form.} We have $Q=\sum_x(L\varphi)_xS_x\cdot e$ with $(L\varphi)_x=\sum_v(\varphi_x-\varphi_{x+v})$, and by colour symmetry $w((S_0\cdot e)(S_x\cdot e))=\frac12w(S_0\cdot S_x)$. So \eqref{eq:Q} reads $\frac12\int E^2|\hat\varphi|^2d\mu\le D\int E|\hat\varphi|^2dp$. It holds for real $\varphi$, hence for complex $\varphi$ (add the inequalities for real and imaginary part; the mixed terms are odd in $p$). The functions $|\hat\varphi|^2$ approximate every continuous function $\ge0$ on the torus uniformly. Therefore $E^2d\mu\le2DE\,dp$ as measures.
+\end{proof}
+
+\section{What the rule gives exactly}
+
+If $x,y$ are neighbours, $S_x\cdot S_y=-\frac12$ in every colouring. If they are diagonal neighbours, the mean of $S_x\cdot S_y$ is $\eta-\frac12(1-\eta)$. With \eqref{eq:E} and \eqref{eq:mu}:
+\begin{equation}\label{eq:sum}
+\int d\mu=1,\qquad\int\gamma\,d\mu=-\frac12,\qquad\int E\,d\mu=12\cdot\frac32(1-\eta)=18(1-\eta).
+\end{equation}
+
+\section{The entropy bound}\label{sec:entropy}
+
+Let $\psi(K)=p(0)$ be the free energy per site for the coupling $K$.
+
+\begin{lemma}\label{lem:entropy}
+For $0<K_0\le K$ every limit $w$ satisfies
+\[\eta\ \ge\ \frac{\psi(K_0)-\psi(0)}{6K_0}\ \ge\ \eta_0(K_0):=\frac1{6K_0}\Big(\tfrac12\log2+\tfrac92K_0+3\log\cosh\tfrac{K_0}2-\tfrac1{16}\log\lambda_0\Big),\]
+where $\lambda_0<420.4771$ is the largest eigenvalue of the matrix that tells which two proper three-colourings of the $4\times4$ torus fit on top of each other.
+\end{lemma}
+\begin{proof}
+$\psi_N=\log Z_{\T_N}/|\T_N|$ is convex in $K$, and its derivative is $6$ times the probability of agreement on $\T_N$. So $\psi_N(K')\ge\psi_N(K)+6\eta_N(K'-K)$ for all $K'\ge0$, and this inequality survives the limit. With $K'=0$ we get $6\eta\ge(\psi(K)-\psi(0))/K$, and by convexity this quotient does not decrease in $K$.
+
+Upper bound for $\psi(0)$: Lemma~\ref{lem:transfer} at $K=0$. The bound for $\lambda_0$ is checked by both programs: they exhibit a vector $x>0$ of integers with $(Tx)_i\le420.4771\,x_i$ for all $2970$ colourings $i$, which implies $\lambda_0\le420.4771$ (Collatz--Wielandt).
+
+Lower bound for $\psi(K)$: count only the colourings with colour $1$ on all even points and colours $2,3$ on the odd points. All these obey the rule. The $6$ diagonal pairs per even point give $e^{6K}$. The odd points are free Ising spins $t_x=\pm1$ with the pair weight $e^{K\ind{t_x=t_y}}=e^{K/2}\cosh\frac K2\,(1+t_xt_y\tanh\frac K2)$. If we expand the product over the pairs and sum over the spins, all terms are $\ge0$, and the first one gives $2^{V/2}(e^{K/2}\cosh\frac K2)^{6V/2}$. So $\psi(K)\ge\frac12\log2+3K+\frac32K+3\log\cosh\frac K2$.
+\end{proof}
+
+\section{The final inequality}\label{sec:final}
+
+Let $c>0$ and $J(c)=\displaystyle\int\frac{(1-\gamma-cE)_+}E\,dp$. The function $1-\gamma-cE$ is $0$ at $p=0$ and $2$ at $p=P$. By \eqref{eq:sum} and Proposition~\ref{prop:ir}
+\[\frac32-18c(1-\eta)=\int(1-\gamma-cE)\,d\mu\le2\mu(\{P\})+2D\,J(c),\]
+that is,
+\begin{equation}\label{eq:final}
+a(w)\ \ge\ \tfrac34-9c(1-\eta)-D\,J(c).
+\end{equation}
+
+\subsection*{One value of $K$ is enough}
+Suppose that we replace $\eta$ by $\eta_0(K_0)>0$ in \eqref{eq:final} and in $D$, and $K$ by $K_0$. Then the right-hand side is a lower bound for $a(w)$ for \emph{all} $K\ge K_0$. Indeed, $\eta\ge\eta_0(K_0)$ by Lemma~\ref{lem:entropy}, $J(c)$ does not depend on $K$, and $D$ decreases in $\eta$ and in $K$. This is clear for $D_{\mathrm G}$. For $D_{\mathrm S}$,
+\[\frac{\partial D_{\mathrm S}}{\partial\eta}=-\frac32-\frac3{2(1+v)}+\frac3{3+v}\Big(\frac1{2(1+v)}+\frac14\Big)<-\frac32+\frac34<0.\]
+For fixed $\eta$ all terms of $D_{\mathrm S}$ decrease in $v$ except $-\frac{3(1-\eta)}{4(3+v)}$, whose derivative $\frac{3(1-\eta)}{4(3+v)^2}$ is smaller than $\frac{3(1-\eta)}{2v^2}$, and the term $\frac{3(1-\eta)}{2v}$ decreases at this rate.
+
+\subsection*{The integral}
+We take $c=\frac1{10}$. The integrand is even in each $p_i$. With $p_i=\pi-q_i$ we get $J(c)=\pi^{-3}\int_{[0,\pi]^3}F_+dq$,
+\[F(q)=\frac{3+\sum_i\cos q_i}{3E(q)}-c=\frac{6-\sum_i\tau_i}{12\,H(\tau)}-c,\quad \tau_i=1-\cos q_i,\quad H(\tau)=2\sum_i\tau_i-\sum_{i<j}\tau_i\tau_j=\tfrac14E.\]
+
+\begin{lemma}\label{lem:mono}
+(1) $F$ does not increase in any of the variables $q_i\in[0,\pi]$. (2) Let $0<d\le1$ and $\delta=1-\cos d<1$. Then $\pi^{-3}\int_{[0,\pi]\times[0,d]^2}F_+\,dq\le\dfrac d{9(1-\delta)}$.
+\end{lemma}
+\begin{proof}
+(1) Let $u=\tau_2+\tau_3\in[0,4]$. The derivative of $(6-\sum\tau_i)/H$ with respect to $\tau_1$ has the sign of
+\[-H-(6-\tau_1-u)(2-u)=-(12-6u+u^2-\tau_2\tau_3)\le-(12-6u+\tfrac34u^2)=-\tfrac34(4-u)^2\le0.\]
+(2) If $\tau_2,\tau_3\le\delta$, then $\sum_{i<j}\tau_i\tau_j\le2\delta\tau_1+\frac\delta2(\tau_2+\tau_3)$, so $H\ge2(1-\delta)\sum\tau_i\ge4(1-\delta)|q|^2/\pi^2$, because $1-\cos q\ge2q^2/\pi^2$ on $[0,\pi]$. Hence $F_+\le\frac1{2H}\le\frac{\pi^2}{8(1-\delta)|q|^2}$. The integral of $|q|^{-2}$ over $q_1\in[0,\infty)$ is $\frac\pi2(q_2^2+q_3^2)^{-1/2}$, and the integral of this over $[0,d]^2$ is $\pi d\log(1+\sqrt2)$. Together this is $\frac{\log(1+\sqrt2)}8\cdot\frac d{1-\delta}$, and $\log(1+\sqrt2)<\frac89$.
+\end{proof}
+
+By (1), values of $F_+$ at the corners of a cell bound it in the whole cell from both sides. We use the grid $q=\pi(i/n)^2$, which is fine near the singular point $q=0$, and part (2) next to it.
+
+\emph{Program 1} (Python with the ball arithmetic of Arb~\cite{Arb}) does the integral over $q_1$ in closed form. For fixed $q_2,q_3$ put $s=\cos q_2+\cos q_3$, $A=12-4\cos q_2\cos q_3$, $B=4s$; then $E=A-B\cos q_1$. We have $A>|B|$ except at $q_2=q_3=0$, where part (2) is used, and at $q_2=q_3=\pi$, where $F=\frac1{24}-c<0$. $F$ is positive exactly for $q_1<\tau$, where $\tan^2\frac\tau2=-\ell(1)/\ell(-1)$ with $\ell(y)=3+s+y-3c(A-By)$ ($\tau=0$ if $\ell(1)\le0$, $\tau=\pi$ if $\ell(-1)\ge0$), and
+\[\int_0^\tau F\,dq_1=\frac13\Big[\Big(3+s+\frac AB\Big)\frac2{\sqrt{A^2-B^2}}\arctan\Big(\sqrt{\tfrac{A+B}{A-B}}\,\tan\frac\tau2\Big)-\frac\tau B\Big]-c\tau.\]
+For $|B|<10^{-6}$ we use $A-|B|\le E\le A+|B|$ instead. The result is again monotone in $q_2,q_3$, and a two-dimensional corner sum remains.
+
+\emph{Program 2} (C++) uses no floating-point numbers in the proof. All numbers are intervals of 128-bit integers in units of $2^{-60}$; every operation rounds outwards and stops on overflow. Cosines, logarithms and exponentials come from their power series with bounds for the remainders. It takes a three-dimensional corner sum with the product form $H(\tau)=\tau_1(2-\tau_2)+\tau_2(2-\tau_3)+\tau_3(2-\tau_1)$. The two programs have no common code, and they enumerate the $4\times4$ colourings in different ways.
+
+\begin{table}[ht]\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+kernel & $K_0$ & $\eta_0\ge$ & $D\le$ & $a\ge$ & claim for all $K\ge K_0$\\\midrule
+$D_{\mathrm S}$ & $0.115$ & $0.712236$ & $12.02311$ & $0.00648$ & $0.005$\\
+$D_{\mathrm S}$ & $0.118$ & $0.713566$ & $11.69068$ & $0.02107$ & $0.02$\\
+$D_{\mathrm S}$ & $1/8$ & $0.716456$ & $10.97736$ & $0.05242$ & $0.05$\\
+$D_{\mathrm S}$ & $1/6$ & $0.729391$ & $7.97793$ & $0.18494$ & $0.18$\\
+$D_{\mathrm S}$ & $1$ & $0.804888$ & $0.78460$ & $0.54278$ & $0.54$\\
+$D_{\mathrm G}$ & $1/8$ & $0.716456$ & $12.00000$ & $0.01121$ & $0.01$\\
+\bottomrule\end{tabular}\par\medskip
+\caption{Rigorous bounds, rounded in the safe direction; $\eta_0$, $D$ and $a$ are computed from the common bounds $\lambda_0\le420.4771$ and $J(\frac1{10})\le0.0403$ and agree in both programs to the digits shown.}\label{tab:cert}
+\end{table}
+
+The results are $0.039846\le J(\frac1{10})\le0.040068$ from Program 1 with $n=2000$, and $0.039629\le J(\frac1{10})\le0.040293$ from Program 2 with $n=1000$. Both programs verify $J(\frac1{10})\le0.0403$ and the rows of Table~\ref{tab:cert}. This proves the bounds for $a(w)$ in Theorem~\ref{thm:main}. The last row uses only the Gaussian kernel. A reader who wants to check the case $K\ge\frac18$ with less effort needs only this row.
+
+\subsection*{From $a>0$ to Gibbs states}
+The mean ergodic theorem gives a limit $\mathbf m$, in $L^2(w)$ and along a subsequence almost surely, of the averages $R^{-3}\sum_{x\in[0,R)^3}(-1)^{x_1+x_2+x_3}S_x$, and $w(|\mathbf m|^2)=a(w)>0$. The random vector $\mathbf m$ does not depend on the colours in any finite region. It does not change under translations that preserve the sublattices (\emph{even} translations). It changes its sign under a translation by a unit vector, and it turns with the vectors $V_i$ under a permutation of the colours. Let $v_0\ne0$ be a point of the support of the law of $\mathbf m$, and $B$ a small disc around $v_0$. Consider $w_B=w(\,\cdot\mid\mathbf m\in B)$. The measure $w$ satisfies the equations of Dobrushin, Lanford and Ruelle for the weights \eqref{eq:weight} and the rule, because the measures on $\T_N$ do. Conditioning on an event that does not depend on any finite region preserves these equations. So $w_B$ is a Gibbs state, invariant under even translations, and
+\[\tfrac12\big(w_B(S_0)-w_B(S_{(1,0,0)})\big)=w_B(\mathbf m)\ne0.\]
+The colour permutations and the change of sign generate the symmetry group of the regular hexagon. The orbit of $v_0$ under this group has at least six points. If $B$ is small, the images of $B$ around these points are disjoint. They have the same probability under $w$, because $w$ is invariant under colour permutations and translations. This gives six Gibbs states, and they are different because the values of $\mathbf m$ are. Theorem~\ref{thm:main} is proved. \qed
+
+\subsection*{Proof of Corollary~\ref{cor:T}}
+Let neighbours with equal colours have the weight $e^{-\beta}$. No pair of neighbours crosses a layer in Section~\ref{sec:ir}, so all of Section~\ref{sec:ir} holds for each $\beta$, with the same constants. The only change: neighbours within a layer lie in two slabs and get $e^{-\beta/2}$ in each. Let $\psi(K,\beta)$ be the free energy, $\eta_\beta$ the probability of agreement of diagonal neighbours, and $\zeta_\beta$ that of neighbours. $\psi$ is convex in $\beta$ with slope $-3\zeta_\beta$, and $\psi(K,\beta)\ge\psi(K,\infty)$, the value with the rule. So $\zeta_\beta\le(\psi(K,0)-\psi(K,\infty))/(3\beta)\to0$. In \eqref{eq:sum} the second integral becomes $-\frac12+\frac32\zeta_\beta$. In Lemma~\ref{lem:entropy} the lower bound for $\psi(K,\beta)$ remains, and $\lambda_0$ becomes the largest eigenvalue $\lambda_0(\beta)$ of a matrix of fixed size $3^{16}$, which tends to $\lambda_0$ as $\beta\to\infty$. Hence \eqref{eq:final} holds up to an error that tends to $0$, and its right-hand side is at least $0.005$ at $\beta=\infty$.\qed
+
+\section{The coupling alone}\label{sec:alone}
+
+\begin{proof}[Proof of Theorem~\ref{thm:alone}]
+Without the rule the two sublattices are independent, and each point $x$ interacts with its $12$ diagonal neighbours. Given their colours, $x$ has the colour $s$ with probability $\pi(s)$ proportional to $e^{Kn_s}$, where $n_s$ is the number of diagonal neighbours of colour $s$. Dobrushin's theorem~\cite{Dobrushin},~\cite[Chapter~8]{Georgii} says: if the sum over $y$ of the \emph{influences}
+\[C_{xy}=\sup\tfrac12\sum_s|\pi(s)-\pi'(s)|,\]
+where the supremum is over two surroundings that differ only at $y$, is less than $1$, then there is exactly one Gibbs state.
+
+Let the colour of $y$ change from $i$ to $j$. Then $\pi'$ is proportional to $\pi e^U$ with $U(s)=K(\ind{s=j}-\ind{s=i})$. Put $\pi_t\propto\pi e^{tU}$ for $0\le t\le1$. Then $\frac d{dt}\pi_t(s)=\pi_t(s)\,(U(s)-\pi_t(U))$, and
+\[\tfrac12\sum_s|\pi'(s)-\pi(s)|\le\int_0^1\tfrac12\,\pi_t\big(|U-\pi_t(U)|\big)dt\le\tfrac12\sup_t\big(\pi_t(U^2)-\pi_t(U)^2\big)^{1/2}\le\frac K2,\]
+because $|U|\le K$. So $\sum_yC_{xy}\le12\cdot\frac K2=6K<1$ for $K<\frac16$. The unique Gibbs state is invariant under translations and colour permutations, and trivial on events that do not depend on finite regions~\cite[Chapter~7]{Georgii}. So the limit $\mathbf m$ of the staggered averages is constant, and it is invariant under the colour permutations. Hence $\mathbf m=0$ and $a=0$.
+\end{proof}
+
+The value $\frac16$ is not optimal, but it is larger than $0.115$, and this is all we need: for $0.115\le K<\frac16$ there is order with the rule and none without it.
+
+\section{How far is the method from $K=0$?}\label{sec:far}
+
+As $K\to0$ the constant $D$ grows like $\frac3{2K}$, while $J(c)>0$ for every $c$. So \eqref{eq:final} says nothing for small $K$. The following numbers are floating-point estimates, not proofs. With the best $c$ and our entropy bound, \eqref{eq:final} is positive down to $K\approx0.113$. With the better upper bound $\psi(0)\le\log1.44706813$ of Hernandez~\cite{Hernandez} this becomes $K\approx0.110$. If we insert $\eta=0.76$, about the true value there according to our simulations, it becomes $K\approx0.102$. So better entropy bounds alone will not reach $K=0$.
+
+The reason is structural. The infrared bound measures the stiffness of the pattern against slow twists, and the proof can use only the stiffness that comes from pairs across a reflecting plane. For the planes $x_1-x_2=k$ these are diagonal pairs, and they carry no weight at $K=0$. For the usual planes $x_1=k+\frac12$ between the layers, pairs of neighbours cross. Their weight $1-\ind{s=s'}$ is a matrix with the eigenvalues $2,-1,-1$, but property (ii) needs a positive matrix. If the reflection also exchanges two colours, the eigenvalues are $2,1,-1$, still not positive. So a proof for $K=0$ needs a different source of stiffness.
+
+\section{Earlier work}\label{sec:earlier}
+
+\emph{High dimensions.} Peled~\cite{Peled} proved that random height functions on tori in high dimensions are very flat. The same paper deduces that a uniform three-colouring is nearly constant on one of the two sublattices, for certain boundary conditions. Galvin, Kahn, Randall and Sorkin~\cite{GKRS} proved that the three-colourings of $\Z^d$ have several Gibbs measures of maximal entropy if $d$ is large enough. Feldheim and Spinka~\cite{FS} proved long-range order at low temperature for large $d$, with six extremal ergodic Gibbs measures; they call the statement the Koteck\'y conjecture. Peled and Spinka~\cite{PS} proved order for a wide class of discrete models in dimensions above an explicit threshold. Their results also hold for products $\Z^{d_1}\times\T^{d_2}$ with a cycle $\T$ of even length and $d_1\ge2$ if $d_1+d_2$ is high enough. None of these abstracts states a result for $\Z^3$ itself.
+
+\emph{Two dimensions.} Koteck\'y, Sokal and Swart~\cite{KSS} proved order by entropy at zero and low temperature for the three-state antiferromagnet on a class of planar quadrangulations, among them the diced lattice. In the states that they find, the vertices of one sublattice prefer one colour.
+
+\emph{This model.} Itakura~\cite{Itakura} studied the present model in mean-field theory and found two ordered phases, called BSS and PSS, separated by a line of discontinuous transitions.
+
+\emph{Three dimensions, entropy.} Hernandez~\cite{Hernandez} proved $1.43743711\le W\le1.44706813$ for the growth constant $W=e^{\psi(0)}$ of the three-colourings of $\Z^3$. Our bound $\psi(0)\le0.37759$ is the weaker statement $W\le1.4588$.
+
+\emph{Method.} Infrared bounds are due to Fr\"ohlich, Simon and Spencer~\cite{FSS}, and the systematic use of reflections to Fr\"ohlich, Israel, Lieb and Simon~\cite{FILS}. We did not find the following elsewhere, but our search was short: the use of planes of lattice points for the rule, the passage through the free energy in Proposition~\ref{prop:dom}, and the kernel behind $D_{\mathrm S}$. The search on arXiv and in DataCite (up to 23 December 2026) found no proof of order for the three-colourings of $\Z^3$, with or without coupling.
+
+\section{Checks and limits}
+
+\begin{table}[ht]\small
+\begin{tabular}{@{}lccll@{}}\toprule
+model & $K$ & $L$ & agreement $\eta$ & staggered $|\cdot|^2$\\\midrule
+rule & $0$ & $8$ & $0.7283\pm0.0007$ & $0.5003\pm0.0038$\\
+rule & $0$ & $12$ & $0.7277\pm0.0006$ & $0.4912\pm0.0037$\\
+rule & $0$ & $16$ & $0.7287\pm0.0003$ & $0.4975\pm0.0023$\\
+rule & $1/8$ & $8$ & $0.7744\pm0.0014$ & $0.5443\pm0.0013$\\
+rule & $1/8$ & $12$ & $0.7672\pm0.0008$ & $0.5329\pm0.0009$\\
+rule & $1/8$ & $16$ & $0.7661\pm0.0005$ & $0.5292\pm0.0007$\\
+free & $1/8$ & $8$ & $0.3687\pm0.0008$ & $0.0041\pm0.0002$\\
+free & $1/8$ & $12$ & $0.3685\pm0.0004$ & $0.0011\pm0.0001$\\
+free & $1/8$ & $16$ & $0.3685\pm0.0002$ & $0.0005\pm0.0001$\\
+\bottomrule\end{tabular}\par\medskip
+\caption{Simulation with cluster moves (illustration, not part of the proof): share of agreeing diagonal neighbours and squared staggered mean on $L^3$ points, with statistical errors. ``Rule'': neighbours differ. ``Free'': the coupling alone.}\label{tab:mc}
+\end{table}
+
+\subsection*{Checks}
+\begin{itemize}
+\item \emph{Altered input.} Both programs refuse $18$ altered input files, each for the expected reason. Among them are a value of $J$ just below the true one, $K=0.112$, $K=0.12$ with the Gaussian kernel, other values of $c$, and unreadable or incomplete files.
+\item \emph{Small systems.} On a torus of $16$ points with $2130$ colourings, Lemma~\ref{lem:refl} and the domination $Z(h)\le Z(0)$ (for fields on two orthogonal directions) hold for random fields and both kernels in exact summations. For a negative coupling, where property (ii) fails, the same test finds violations.
+\item \emph{Formulas.} The two values of $D$, Lemma~\ref{lem:mono} and the bound $\frac K2$ in Section~\ref{sec:alone} were compared with direct numerical values.
+\item \emph{Simulation.} In Table~\ref{tab:mc} the values of $\eta$ and $a$ lie above our lower bounds, as they must. The rigorous bound for $a$ is far from the simulated value.
+\item \emph{Two dimensions.} There $J(c)$ is infinite, and the method says nothing.
+\end{itemize}
+
+\subsection*{Limits}
+The proof quotes Dobrushin's theorem, standard facts on Gibbs states, and the ergodic theorem. The final inequality depends on programs, compilers, libraries (Program 1 on Arb) and the processor. Nothing is formally verified. No specialist has checked the paper yet.
+
+\subsection*{Sources}
+Of \cite{FS,GKRS,Hernandez,Itakura,KSS,Peled,PS} we read the abstracts, and we describe only what they say. We did not open \cite{Dobrushin,FILS,FSS,Georgii,Arb}; we cite them from memory, for well-known methods and theorems.
+
+\subsection*{Programs and data}
+The programs, the input file, a script that repeats all runs, and reference logs: \PaperDataLink.
+
+\subsection*{Use of AI tools}
+\PaperAIStatement
+
+\begin{thebibliography}{99}\small
+\bibitem{Dobrushin} R. L. Dobrushin, \emph{The description of a random field by means of conditional probabilities and conditions of its regularity}, Theory Probab. Appl. \textbf{13} (1968), 197--224.
+\bibitem{FS} O. Feldheim, Y. Spinka, \emph{Long-range order in the 3-state antiferromagnetic Potts model in high dimensions}, arXiv:1511.07877.
+\bibitem{FILS} J. Fr\"ohlich, R. Israel, E. H. Lieb, B. Simon, \emph{Phase transitions and reflection positivity. I. General theory and long range lattice models}, Comm. Math. Phys. \textbf{62} (1978), 1--34.
+\bibitem{FSS} J. Fr\"ohlich, B. Simon, T. Spencer, \emph{Infrared bounds, phase transitions and continuous symmetry breaking}, Comm. Math. Phys. \textbf{50} (1976), 79--95.
+\bibitem{GKRS} D. Galvin, J. Kahn, D. Randall, G. Sorkin, \emph{Phase coexistence and torpid mixing in the 3-coloring model on $\Z^d$}, arXiv:1210.4232.
+\bibitem{Georgii} H.-O. Georgii, \emph{Gibbs measures and phase transitions}, de Gruyter, 1988.
+\bibitem{Hernandez} J. Hernandez, \emph{3- and 4-colourings of the cubic lattice: growth constants in $[1.4374,1.4471]$ and $[2.0424,2.0522]$}, preprint, Zenodo, doi:10.5281/zenodo.25427041 (version 2, 19 December 2026).
+\bibitem{Itakura} M. Itakura, \emph{Mean-field analysis of antiferromagnetic three-state Potts model with next nearest neighbor interaction}, arXiv:cond-mat/9605148.
+\bibitem{Arb} F. Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66} (2017), 1281--1292.
+\bibitem{KSS} R. Koteck\'y, A. D. Sokal, J. M. Swart, \emph{Entropy-driven phase transition in low-temperature antiferromagnetic Potts models}, arXiv:1205.4472.
+\bibitem{Peled} R. Peled, \emph{High-dimensional Lipschitz functions are typically flat}, arXiv:1005.4636.
+\bibitem{PS} R. Peled, Y. Spinka, \emph{Long-range order in discrete spin systems}, arXiv:2010.03177.
+\end{thebibliography}
+\end{document}
