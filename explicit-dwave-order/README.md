@@ -26,8 +26,12 @@ All for sufficiently large volumes, uniformly in the volume.
 - The hopping between plaquettes acts only in two of the four orbitals of a plaquette, with 16 equal amplitudes between neighbouring blocks and flux pi.
 - Half filling only. Coupling and temperature are tiny in units of the hopping.
 - The volume from which on the bounds hold is not computed. No stiffness, no magnetic response, no uniqueness of the ground state. The theorem does not say that the model is a superconductor.
-- The proof quotes one theorem (Gaussian domination) from earlier papers. For the trace over all states it is checked in Lean; the projection onto half filling and the condition of one localised electron per plaquette are proved on paper only, and so is everything else.
+- The proof rests on one theorem (Gaussian domination) from earlier papers. The form that is used, Proposition 3.4, is proved in Lean 4 for the Hamiltonian (1.2) itself, with exactly half filling and one localised electron on each plaquette; the Lean files are in the folder `explicit-pair-order/lean/` of the companion paper. All later steps, from the infrared bound to Theorem 1.1, and the computer-assisted bounds are not part of the formal proof.
 - No human specialist has examined the proof.
+
+## Changes
+
+Version 2, 23 December 2026: the statements on what is checked formally are updated (abstract, Section 1.6, Section 3, one reference). The theorem, the proofs, the constants and the programs are those of version 1 (23 December 2026).
 
 ## Programs
 
