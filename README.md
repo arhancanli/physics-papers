@@ -37,6 +37,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Energy at finite twist and many-body gaps in exactly flat bands with attraction | `flat-band-twist/` | complete |
 | Charge order of strongly repelling electrons on the triangular lattice near filling 1/3, with explicit constants | `charge-order-triangular/` | complete |
 | A uniform spectral gap for the bosonic Moore-Read state on large tori, and for a lattice model with exact degeneracy | `moore-read-torus/` | complete |
+| Certified critical charges of an extended nucleus and the resonance beyond them | `supercritical-charge/` | complete |
 
 More papers are added when their last checks are done.
 

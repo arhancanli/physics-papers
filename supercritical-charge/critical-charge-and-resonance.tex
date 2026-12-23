@@ -1,0 +1,341 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,xcolor,microtype,graphicx,url}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2.5em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Zc}{Z_{\mathrm{cr}}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\thin}{\theta_{\mathrm{in}}}
+\newcommand{\thout}{\theta_{\mathrm{out}}}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\ran}{ran}
+
+\title[Critical charges and the resonance beyond them]{Certified critical charges of an extended nucleus\\ and the resonance beyond them}
+\author{\PaperAuthor}
+\date{23 December 2026}
+\subjclass[2020]{81Q10, 81V45, 34L40, 65G30}
+\keywords{Dirac operator, critical charge, supercritical nucleus, resonance, interval arithmetic}
+
+\begin{document}
+\begin{abstract}
+The lowest level of an electron in the field of a nucleus sinks as the charge $Z$ grows. At a critical charge it reaches the energy
+$-m_ec^2$, the upper edge of the negative energies. For the Dirac equation with the potential of a uniformly charged ball we enclose this charge
+in intervals of half-width $10^{-5}$: $169.70646057$ for $1s_{1/2}$ and $182.62684647$ for $2p_{1/2}$ if the radius is $1.2\,(2.5Z)^{1/3}$ fm,
+and $169.68359565$ and $182.15349379$ if it is $9$ fm. These digits belong to the model. A change of the radius by $0.01$ fm shifts
+the charges by $0.013$ to $0.020$. Beyond the critical charge we prove that the level continues as a resonance pole, for every $Z$ up to $181$ ($1s_{1/2}$) and $189$
+($2p_{1/2}$), with a width between explicit constants times the tunnelling exponential. The proofs are computer-assisted. Two independent
+interval programs cover the critical charges and the resonance, except for a short interval of charges just above the critical one, which one
+program covers. The method and the critical charges are known; in a limited search we found no earlier interval-certified enclosure.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{s:intro}
+
+An electron bound to a nucleus of charge $Z$ has a lowest energy that falls as $Z$ grows. For a point nucleus the formula for the lowest level breaks
+down at $Z=137$. For a nucleus of finite size the level continues to fall. Near $Z=170$ its binding energy reaches $2m_ec^2$, twice the rest energy of the
+electron, and the level meets the continuum of negative energies. This $Z$ is called the critical charge $\Zc$. Beyond it there is no bound state of this kind. What remains is
+a resonance: a state with a finite lifetime, which can be pictured as an electron that tunnels through the Coulomb barrier into the sea of
+negative energies, or as a positron that leaves. The picture goes back to Pomeranchuk and Smorodinsky, and was worked out by Popov, Zeldovich, Pieper, Greiner,
+M\"uller, Rafelski and others around 1970 \cite{ZP,PG,MPRG,RG,PopovReview}. Those authors also found the values near $170$ and $183$ for the first two levels.
+
+This note turns the known numerical picture into statements with proofs. The critical charges come with guaranteed error bounds. For
+the resonance we prove that a pole exists for every charge in a whole interval that begins at the critical charge, not only for a list of charges, and we bound its width from both sides. Close to the critical charge this
+is the delicate part, because the width is there smaller than any power of $Z-\Zc$.
+
+\subsection*{What the digits mean} All numbers are digits of a mathematical model: one electron, a fixed external field, a ball with uniform charge. Nature does
+not fix the radius of a nucleus with $Z=170$. At $R=9$ fm one has $\dd\Zc/\dd R=1.35$ per fm for $1s_{1/2}$ and $1.98$ per fm for $2p_{1/2}$ (floating-point values). So a change of $0.01$ fm shifts
+$\Zc$ by $0.013$ and $0.020$, a thousand times more than our error bound. At $9$ fm, placing the charge on the surface shifts it by $3.5$ and $5.1$ (Table~\ref{t:zcr}). The effects of
+other electrons, of vacuum polarisation and of the self-energy are not included. Nothing is claimed about the creation of pairs in time or about collisions of real
+nuclei. The precision is useful for another purpose: it gives reference values for numerical codes, and it shows that the level really turns into a pole, with no gap in $Z$ between the two regimes.
+
+\subsection*{What is new} The method and the critical charges are known. In a limited search we found no earlier interval-certified enclosure of the critical charges or of the resonance poles. We did not read the original papers of Popov (1970--71) and of Klaus on the point spectrum of Dirac operators (1980), nor the older works cited above.
+We describe their content from later papers. The papers on pair creation cited after Theorem~\ref{t:four} are known to us from their abstracts. No human specialist has reviewed this note.
+
+\section{Model and results}\label{s:results}
+
+Units are $\hbar=c=m_e=1$, and $\zeta=Z\alpha$ with real $Z>0$. The potential of the uniformly charged ball of radius $R$ is
+\begin{equation}\label{e:V}
+V_Z(r)=-\frac{\zeta}{r}\ \ (r\ge R),\qquad V_Z(r)=-\frac{\zeta}{R}\Bigl(\frac32-\frac{r^2}{2R^2}\Bigr)\ \ (r<R).
+\end{equation}
+It is bounded, so $H_Z=\boldsymbol\alpha\cdot\mathbf p+\beta+V_Z$ is self-adjoint on $H^1(\R^3)^4$, with essential spectrum $(-\infty,-1]\cup[1,\infty)$. Model A has $R=1.2\,(2.5Z)^{1/3}$ fm,
+model F has $R=9$ fm. We use $1/\alpha=137.035999177\pm2\cdot10^{-7}$ and $\hbar/(m_ec)=386.15926744\pm1.2\cdot10^{-6}$ fm, the CODATA values of 2022
+\cite{CODATA} with about ten times their uncertainty. All statements hold for all values in these intervals. In the channel $\kappa=-1$ ($s_{1/2}$) or $\kappa=1$ ($p_{1/2}$) the radial equations are
+\begin{equation}\label{e:rad}
+G'=-\frac{\kappa}{r}G+(1+E-V)F,\qquad F'=\frac{\kappa}{r}F+(1-E+V)G .
+\end{equation}
+We write $h_\kappa(Z)$ for the corresponding radial operator.
+
+\begin{theorem}[critical charges]\label{t:one}
+Let $\kappa\in\{-1,1\}$ and take model A or F. There is a number $\Zc$ such that the first level of the channel (the root $E$ of $\Delta(E,Z)=0$, see \eqref{e:Delta}) exists in $(-1,1)$ exactly for
+$0<Z<\Zc$. It is continuously differentiable and strictly decreasing in $Z$ and tends to $-1$ as $Z\to\Zc$. The values are those of Table~\ref{t:zcr}. At $Z=\Zc$ the number $-1$ is itself an eigenvalue, and for $r\ge R$
+\begin{equation}\label{e:K}
+G(r)=\mathrm{const}\cdot K_{\ii\mu}\bigl(\sqrt{8\zeta r}\bigr),\quad \mu=2\sqrt{\zeta^2-1},\qquad \abs{G}+\abs{F}\le C\,r^{1/4}\e^{-\sqrt{8\zeta r}} .
+\end{equation}
+\end{theorem}
+
+\begin{table}[ht]
+\caption{Critical charges; every entry is certified to $\pm10^{-5}$ by two programs. ``Surface'' means that all charge sits at $r=R$.}\label{t:zcr}
+\begin{tabular}{llcc}
+\toprule
+charge & radius & $1s_{1/2}$ & $2p_{1/2}$\\
+\midrule
+ball (model A) & $1.2\,(2.5Z)^{1/3}$ fm & $169.70646057$ & $182.62684647$\\
+ball (model F) & $9$ fm & $169.68359565$ & $182.15349379$\\
+ball & $8$ fm & $168.29717951$ & $180.11446506$\\
+ball & $10$ fm & $170.99727929$ & $184.08654768$\\
+surface & $1.2\,(2.5Z)^{1/3}$ fm & $173.27254740$ & $188.03424574$\\
+surface & $9$ fm & $173.14903615$ & $187.28386868$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[any spherical charge density]\label{t:two}
+Let $\varrho\ge0$ be a spherically symmetric density of total charge one that vanishes for $r>R_2$ and is nowhere larger than the density of the uniform ball of radius $R_1$. Let $\Zc(\varrho)$ be the critical charge of the first level of
+the channel $\kappa=\pm1$ for the charge distribution $Z\varrho$. Then
+\[ \Zc(\text{ball }R_1)\le \Zc(\varrho)\le \Zc(\text{surface }R_2),\]
+and if $\varrho$ does not increase with $r$, also $\Zc(\varrho)\le\Zc(\text{ball }R_2)$. For $R_1=8$ fm and $R_2=11$ fm this gives $[168.297,176.113]$ for $1s_{1/2}$ (upper end $172.250$ for non-increasing $\varrho$) and
+$[180.114,191.652]$ for $2p_{1/2}$ (upper end $185.931$).
+\end{theorem}
+
+For $E<-1$ put $k=\sqrt{E^2-1}$, $g=\sqrt{\zeta^2-1}$, $y=\zeta\abs E/k$ and
+\begin{equation}\label{e:T}
+T(E)=\e^{-2\pi(y-g)} .
+\end{equation}
+This is the tunnelling exponential of a positron in the Coulomb barrier: $2\pi(y-g)$ is twice the integral of $\sqrt{2\zeta\abs E/r-g^2/r^2-k^2}$ between its zeros.
+
+\begin{theorem}[resonance]\label{t:three}
+Let $\kappa\in\{-1,1\}$ and take model A or F. For every $Z$ in the interval given in Table~\ref{t:res} the resolvent of the single radial operator $h_\kappa(Z)$, multiplied from both sides by a cut-off function of compact support, continues from $\im E>0$ across $(-\infty,-1)$
+and has a pole $E_*(Z)$ there with $\re E_*<-1$ and
+\begin{equation}\label{e:width}
+c_1\,T(\re E_*)\le-\im E_*\le c_2\,T(\re E_*) .
+\end{equation}
+The pole is simple and is the only one in the neighbourhood that is described in Sections~\ref{s:p1} and \ref{s:p2}. The width is $\Gamma=2\abs{\im E_*}$.
+\end{theorem}
+
+\begin{table}[ht]
+\caption{Theorem~\ref{t:three}. The range of program 1 starts at $\Zc$, that of program 2 slightly above it. So one part of the statement rests on program 1 alone: $Z$ from $\Zc$ up to $169.74$ (A) and $169.72$ (F) for $1s_{1/2}$, and up to $182.66$ (A) and $182.19$ (F) for $2p_{1/2}$.}\label{t:res}
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{3}{c}{program 1} & \multicolumn{3}{c}{program 2}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+level & model & $Z$ & $c_1$ & $c_2$ & $Z$ & $c_1$ & $c_2$\\
+\midrule
+$1s_{1/2}$ & A & $(\Zc,181]$ & $0.2421$ & $0.5250$ & $[169.74,181]$ & $0.2355$ & $0.4728$\\
+ & F & $(\Zc,181]$ & $0.2426$ & $0.5453$ & $[169.72,181]$ & $0.2347$ & $0.4831$\\
+$2p_{1/2}$ & A & $(\Zc,189]$ & $0.3969$ & $0.6415$ & $[182.66,189]$ & $0.3882$ & $0.5796$\\
+ & F & $(\Zc,189]$ & $0.3991$ & $0.7202$ & $[182.19,189]$ & $0.3951$ & $0.6212$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The theorem speaks about one channel. It does not say that there are no other poles, nor anything about other values of $\kappa$. Constants for each unit interval of $Z$ are in the file \texttt{glue.log}; there $c_2/c_1$ is about $1.2$ near the
+critical charge and at most $1.7$ at the upper end. Table~\ref{t:poles} lists single poles and Figure~\ref{f:one} shows their path.
+
+\begin{table}[ht]
+\caption{Single poles for model A and nominal constants, rounded; certified by program 2 (a zero in a box of half-width $10^{-30}$, up to rounding). The time is $\hbar/\Gamma$.}\label{t:poles}
+\begin{tabular}{llcccc}
+\toprule
+level & $Z$ & $\re E_*/m_ec^2$ & $-\im E_*/m_ec^2$ & $\Gamma$ (keV) & $\hbar/\Gamma$ (s)\\
+\midrule
+$1s_{1/2}$ & 171 & $-1.08045327648$ & $3.07836523\cdot10^{-8}$ & $3.146\cdot10^{-5}$ & $2.1\cdot10^{-14}$\\
+ & 172 & $-1.14453739644$ & $3.11114512\cdot10^{-6}$ & $0.003180$ & $2.1\cdot10^{-16}$\\
+ & 174 & $-1.27755221756$ & $1.17519763\cdot10^{-4}$ & $0.1201$ & $5.5\cdot10^{-18}$\\
+ & 176 & $-1.41703371923$ & $6.20002168\cdot10^{-4}$ & $0.6336$ & $1.0\cdot10^{-18}$\\
+ & 180 & $-1.71590465922$ & $3.35005367\cdot10^{-3}$ & $3.424$ & $1.9\cdot10^{-19}$\\
+$2p_{1/2}$ & 184 & $-1.11161317624$ & $5.15374282\cdot10^{-7}$ & $5.267\cdot10^{-4}$ & $1.2\cdot10^{-15}$\\
+ & 186 & $-1.27929221685$ & $1.78672115\cdot10^{-4}$ & $0.1826$ & $3.6\cdot10^{-18}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\includegraphics[width=\textwidth]{level-and-pole.pdf}
+\caption{Model A, floating point. Left: the first level (solid) and the real part of the pole beyond the critical charge (dashed). Right: the imaginary part of the pole on a logarithmic scale; dotted lines mark $\Zc$.}\label{f:one}
+\end{figure}
+
+\begin{theorem}[index of the filled sea]\label{t:four}
+Take model A. For $Z\le192$ with $-1$ not an eigenvalue, let $P_Z$ be the spectral projection of $H_Z$ on $(-\infty,\nu)$, where $\nu>-1$ lies below all eigenvalues in $(-1,1)$. Then $P_Z-P_0$ is compact, and the index
+$\dim(\ran P_Z\cap\ker P_0)-\dim(\ker P_Z\cap\ran P_0)$ is $0$ for $Z<\Zc(1s_{1/2})$, $2$ for $\Zc(1s_{1/2})<Z<\Zc(2p_{1/2})$ and $4$ for $\Zc(2p_{1/2})<Z\le192$.
+\end{theorem}
+
+The theorem counts dimensions. The usual reading, that the vacuum then carries the charge $-2e$ or $-4e$ and that positrons are emitted, needs a construction in Fock space and a field that changes slowly in time. For
+such results see Nenciu \cite{N1,N2} and Pickl and D\"urr \cite{PD}. We prove nothing of this kind.
+
+\section{The threshold: proof of Theorems \ref{t:one} and \ref{t:two}}\label{s:thr}
+
+\subsection*{Monotone potential} Write $V_Z(r)=-\zeta\int_r^\infty Q(s)s^{-2}\dd s$, where $Q(s)=\min(1,(s/R)^3)$ is the fraction of the charge inside radius $s$. For $r\ge R$ clearly $\partial_ZV<0$. For $r<R$ one has $\abs V=(\zeta/R)(3-r^2/R^2)/2$; in both models $\zeta/R$ and $R$ do not
+decrease with $Z$, and one of them increases. So $\partial_ZV<0$, and $\partial_ZV$ is bounded and continuous, also at $r=R$.
+
+\subsection*{Angles} Put $G=\rho\cos\theta$, $F=\rho\sin\theta$. By \eqref{e:rad}
+\begin{equation}\label{e:theta}
+\theta'=\cos2\theta+\frac{\kappa}{r}\sin2\theta-(E-V),\qquad \rho'/\rho=-\frac\kappa r\cos2\theta+\sin2\theta .
+\end{equation}
+Hence a change $\dot V$ of $V$ gives $(\rho^2\dot\theta)'=\rho^2\dot V$, and a change of $E$ gives the same with $\dot V=-1$. Let $\thin$ belong to the solution that is regular at $0$ and $\thout$ to the solution that decays at infinity, normalised by $\thout\to-\frac12\arccos E$. Integration from $0$ and from
+infinity gives at every fixed $r>0$
+\begin{equation}\label{e:mono}
+\rho^2\partial_Z\thin(r)=\int_0^r\partial_ZV\rho^2<0,\qquad \rho^2\partial_Z\thout(r)=-\int_r^\infty\partial_ZV\rho^2>0,
+\end{equation}
+and the same signs for $\partial_E$. So at a fixed radius $\thin-\thout$ strictly decreases in $E$ and in $Z$. We use
+\begin{equation}\label{e:Delta}
+\Delta(E,Z)=\thin(R)-\thout(R).
+\end{equation}
+In model A the radius $R$ depends on $Z$, and $\Delta$ itself need not be monotone in $Z$. But $\thin$ and $\thout$ solve the same first-order equation \eqref{e:theta}, so for every integer $n$ the sign of $\thin-\thout-n\pi$ is the same at all radii. Hence for fixed $E$
+the function $\Delta(E,\cdot)-n\pi$ can change its sign only once, from $+$ to $-$. A number $E\in(-1,1)$ is an eigenvalue if and only if $\Delta(E,Z)\in\pi\mathbb Z$.
+
+\subsection*{The edge $E=-1$} For $r\ge R$ and $E=-1$ equation \eqref{e:rad} gives $r^2G''+rG'=(\kappa^2-\zeta^2+2\zeta r)G$ and $F=(rG'+\kappa G)/\zeta$. The solutions are Bessel functions of imaginary order in $\sqrt{8\zeta r}$, one of them $K_{\ii\mu}$ as in \eqref{e:K}, which is square integrable together with its $F$.
+We need that $\thout$ is continuous at $E=-1$. Take $r_0>\max(\zeta,R)$. For $r\ge r_0$ and $E\in[-1,0]$ both $1+E-V$ and $1-E+V$ are positive. So the quadrant $FG<0$ is invariant when $r$ decreases, and the decaying solution lies in it for all $r\ge r_0$. Thus $\thout(r_0,E)\in(-\pi/2,0)$. It falls to a limit
+as $E\downarrow-1$ by the $E$-version of \eqref{e:mono}. The solution at $E=-1$ with this limiting angle stays in the closed quadrant for all $r\ge r_0$. Every solution at $E=-1$ other than a multiple of $K_{\ii\mu}$ has $F/G>0$ for large $r$. So the limit is the $K$ solution.
+
+\subsection*{Counting} For $V=0$ and $E=-1$ the solutions are explicit. They give $\Delta(-1,Z)\to\frac\pi2+\arctan(2R/3)$ for $\kappa=-1$ and $\frac\pi2+\arctan(2R)$ for $\kappa=1$ as $Z\to0$ in model F, and $\frac\pi2$ in model A, where $R\to0$. Thus $\Delta(-1,Z)$ starts below $\pi$ and cannot reach $\pi$ from below, so $\Delta(-1,Z)<\pi$ for all $Z>0$. For fixed $Z$,
+$\Delta(E,Z)\to-\infty$ as $E\to1$, since the attractive Coulomb tail has infinitely many levels. Hence $\Delta(E,Z)=0$ has a root $E\in(-1,1)$ if and only if $\Delta(-1,Z)>0$. The implicit function theorem, applied to $\thin-\thout$ at a fixed radius, shows that this root is continuously differentiable in $Z$ and that its derivative is negative. The critical charge is the unique root of $\Delta(-1,Z)=0$, and it exists by the computation that follows. For $Z>\Zc$ the gap still contains
+levels, namely the later ones ($\Delta=-\pi,-2\pi,\dots$).
+
+\subsection*{Computation} If $G>0$ for the inner solution on $(0,R]$ and for the outer one on $[R,\infty)$, both angles at $R$ lie in $(-\pi/2,\pi/2)$, and $\Delta$ has the sign of
+$D(Z)=F_{\mathrm{in}}/G_{\mathrm{in}}-F_{\mathrm{out}}/G_{\mathrm{out}}$ at $r=R$, $E=-1$. The programs prove these signs of $G$ on the whole interval and $D(\Zc-10^{-5})>0>D(\Zc+10^{-5})$ around the printed centres. Program 1 uses the power series of the inner solution and enclosures of $K_{\ii\mu}$ from the library Arb
+\cite{Arb}. For $2\zeta r\ge\zeta^2-1$ the function $K_{\ii\mu}$ has no zero, by its equation, and the rest of $[R,\infty)$ is covered by $200$ intervals. Program 2 uses no special functions and another arithmetic (the interval type of mpmath). It carries $rG'/G$ inward from a trapping interval at large $r$ and $F/G$ outward from $0$
+as Riccati equations, with validated Taylor steps; the two ends of each interval are carried separately. This proves Theorem~\ref{t:one}.
+
+\subsection*{Proof of Theorem \ref{t:two}} Let $Q_\varrho(s)$ be the charge of $\varrho$ inside radius $s$. The assumptions give $\mathbf 1_{s\ge R_2}\le Q_\varrho(s)\le\min(1,(s/R_1)^3)$, and $Q_\varrho(s)\ge\min(1,(s/R_2)^3)$ if $\varrho$ does not increase. So the potentials are ordered. Take all angles at the common radius $r=R_2$, which does not change the signs of $\Delta$. By \eqref{e:mono} the functions $\Delta(-1,Z)$ are ordered in the same way, and each decreases in $Z$ because $\varrho\ge0$. So their roots are ordered as claimed.
+The numbers are the critical charges for the two radii, certified by both programs to $\pm10^{-5}$ and rounded outward. \qed
+
+\section{The resonance: program 1}\label{s:p1}
+
+\subsection*{Outgoing solution} Let $E$ be near $(-\infty,-1)$ and $\lambda=\sqrt{1-E^2}$ with the branch $\re\lambda>0$ for $\im E>0$; on the real half-line $\lambda=\ii k$. For $r\ge R$ let $y_\pm=r^{\pm\ii g}(Y_0^\pm+Y_1^\pm r+\dots)$ with $Y_0^\pm=(\zeta,\kappa\pm\ii g)$. These series converge for all $r$ and
+are entire in $E$. The solution that decays for $\im E>0$, continued across the half-line, is $y_++\varrho_E\,y_-$ with
+\begin{equation}\label{e:rho}
+\varrho_E=(2\lambda)^{-2\ii g}\,\frac{\Gamma(2\ii g)}{\Gamma(-2\ii g)}\,\frac{\Gamma(1-\ii g-\eta)}{\Gamma(1+\ii g-\eta)}\,\frac{\zeta(1-E)+\lambda(\ii g+\kappa)}{\zeta(1-E)-\lambda(\ii g-\kappa)},\qquad \eta=\frac{\zeta E}\lambda ,
+\end{equation}
+by the connection formula of the Kummer functions \cite[13.2.42]{DLMF}. For $E<-1$ the reflection formula of $\Gamma$ gives exactly
+\begin{equation}\label{e:rhoabs}
+\abs{\varrho_E}^2=\frac{1-\e^{-2\pi(y-g)}}{1-\e^{-2\pi(y+g)}} .
+\end{equation}
+Let $u=\det(y_{\mathrm{in}},y_+)$ at $r=R$, where $y_{\mathrm{in}}$ is the regular solution. On the half-line $y_-=\overline{y_+}$ and $\det(y_{\mathrm{in}},y_-)=\bar u$. Write $\varrho_E=\abs{\varrho_E}\e^{2\ii\varphi}$, $Q=-\ln\abs{\varrho_E}$ and $\e^{\ii\Phi}=-(u/\bar u)\e^{-2\ii\varphi}$. All these functions continue analytically, and $E$ is a pole if and only if
+\begin{equation}\label{e:PhiQ}
+\Phi(E)=\ii\,Q(E)\quad\text{modulo }2\pi .
+\end{equation}
+By \eqref{e:rhoabs}, $\frac12(1-\e^{-4\pi g})T\le Q\le T/(2(1-T))$ on the half-line. So $Q$ is tiny, and the pole sits very near a real zero $E_r$ of $\Phi$.
+
+\subsection*{One box} Let $Z$ run through a small interval. The program encloses $\Phi$, $\partial_E\Phi$, $\partial_E^2\Phi$ and $\partial_Z\Phi$ on a rectangle $X$ of energies, by Taylor arithmetic in $(E,Z)$. It checks that $\Phi$ changes sign between the ends $E_{\mathrm{lo}}<E_{\mathrm{hi}}$ of a real interval and that $\partial_E\Phi<0$. So there is exactly one real zero $E_r(Z)$ there.
+Put $\delta=-\ii Q(E_r)/\abs{\partial_E\Phi(E_r)}$. If $K$ bounds $\frac12\abs{\partial_E^2\Phi}$ and $Q_1$ bounds $\abs{Q'}$ on $X$, and
+\begin{equation}\label{e:rouche}
+\frac{K(1+\sigma)^2\abs\delta}{\abs{\partial_E\Phi(E_r)}}+\frac{Q_1(1+\sigma)}{\abs{\partial_E\Phi(E_r)}}<\sigma<1,
+\end{equation}
+then by Rouch\'e's theorem \eqref{e:PhiQ} has exactly one solution in $\abs{E-E_r-\delta}<\sigma\abs\delta$. The bounds \eqref{e:width} follow; the change from $T(E_r)$ to $T(\re E_*)$ is bounded by $\exp(2\pi\zeta k^{-3}\sigma\abs\delta)$ and included. The largest $\sigma$ in all boxes is $0.175$.
+
+\subsection*{Down to the threshold} As $E\to-1$ the phase $\varphi$ contains Gamma functions of large argument whose main parts cancel. We shift $\Gamma(1+\ii x)$ to $\Gamma(a+\ii x)$ with an integer $a\ge1$, insert Stirling's formula and write the result in the variable $y^{-2}$, in which it is smooth up to $E=-1$. The error is controlled as follows. Let
+$\mathcal R(w)=\ln\Gamma(w)-\bigl((w-\frac12)\ln w-w+\frac12\ln2\pi+\frac1{12w}-\frac1{360w^3}\bigr)$, needed at $w=a\pm\ii(y\pm g)$.
+
+\begin{lemma}\label{l:st}
+Let $E=-1-s$ with $\abs{\im s}\le\frac17\re s$ and $0<\re s\le1.6$, and let $\re y>g$. Then for $j=0,1,2$ the $j$-th Taylor coefficient of $\mathcal R$ at $w$ is at most $0.0583\cdot5^j\abs w^{-5-j}$, and
+\begin{equation}\label{e:w}
+\abs w^2\ge\max(0,a-\abs{\im y})^2+(\re y\pm g)^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+With $p=-E=1+s$ we have $y=\zeta p/k$ and $k^2=s(2+s)$. The angles of $p$, $s$ and $2+s$ have the sign of $\im s$, and $\abs{\arg p}\le0.088$, $\abs{\arg k}\le\frac12(0.142+0.064)=0.103$. So $\abs{\arg y}\le0.103<0.11=:\tau$. If $\re w<0$ then $(\abs{\im y}-a)/(\re y-g)\le\tan\tau$, because $a\ge1>g\tan\tau$. Hence $\abs{\arg w}\le\frac\pi2+\tau$. On the
+circle $\abs{w'-w}=\abs w/5$ we get $\abs{\arg w'}\le\frac\pi2+\tau+\arcsin\frac15\le\frac\pi2+0.312$ and $\abs{w'}\ge0.8\abs w$. By \cite[5.11(ii)]{DLMF}
+\[\abs{\mathcal R(w')}\le\frac{\sec^6(\frac12\arg w')}{1260\abs{w'}^5}\le\frac{0.0191}{\abs{w'}^5}\le\frac{0.0583}{\abs w^5},\]
+and Cauchy's formula on the circle gives the claim. Finally $\re w=a\mp\im y$ and $\abs{\im w}=\abs{\re y\pm g}$.
+\end{proof}
+
+The program uses $0.122$ in place of $0.0583$. In \eqref{e:w} the maximum with $0$ is essential: near the threshold the interval for $\im y$ becomes wider than $a$. An earlier version of the program squared $a-\abs{\im y}$ without it, which was an error. We corrected it, tested the bound against values with $3000$ bits at extreme arguments, also in the boxes that contain $E=-1$, and computed all ranges again.
+
+In the boxes that contain $E=-1$ the sign of $\Phi$ at the upper end is replaced by an argument: $\Phi(-1,Z)=0$ if and only if $\Delta(-1,Z)\in\pi\mathbb Z$, which by Theorem~\ref{t:one} does not happen for $Z>\Zc$ below the next crossing (program 2 shows as in Section~\ref{s:index} that in both models there is no further crossing up to $Z=192$), and the sign $\Phi(-1,Z)<0$ is checked at one $Z$. In these boxes all error terms increase with $k$, so they are evaluated at the largest $k$; the discs that are used have
+radius at most $\abs{E_r+1}/8$ and lie in the wedge of Lemma~\ref{l:st}. In this way program 1 covers every $Z>\Zc$ up to the end of the range with no gap.
+
+\section{The resonance: program 2}\label{s:p2}
+
+Program 2 uses neither Gamma, Bessel nor Kummer functions, nor $\Phi$. It carries $m=F/G$ of the outgoing solution from infinity to $R$ and compares it with $m_{\mathrm{in}}$ of the regular solution. A zero of $W(E)=m_{\mathrm{out}}(R)-m_{\mathrm{in}}(R)$ is a pole.
+
+\subsection*{Start} On the ray $r=\e^{-\ii\pi/4}t$ write $G=(1+E)(a+b)$, $F=\lambda(b-a)$ and $q=b/a$. Then
+\[ r\,\frac{\dd q}{\dd r}=\Bigl(2\lambda r-\frac{2\zeta E}\lambda\Bigr)q-C_1-C_2q^2,\qquad C_1=\kappa+\frac\zeta\lambda,\quad C_2=\frac\zeta\lambda-\kappa .\]
+Let $q_0=C_1/(2\lambda r-2\zeta E/\lambda)$. If, for all $t\ge t_0$, $\beta=\re(\lambda\e^{-\ii\pi/4})>0$ and
+\[ 2\beta\epsilon>\frac{2\abs{\re(\zeta E/\lambda)}\epsilon+\abs{C_2}(\abs{q_0}+\epsilon)^2}t+\frac{2\abs\lambda\abs{q_0}^2}{\abs{C_1}},\]
+then $\abs{q-q_0}$ increases with $t$ wherever it equals $\epsilon$. For the outgoing solution $q-q_0\to0$, so $\abs{q-q_0}\le\epsilon$ at $t_0$. The program checks this for a disc of energies, and Cauchy's formula then bounds the $E$-derivatives of $q$ as well.
+
+\subsection*{Transport} Let $M$ be the matrix that carries $(G,F)$ from $r_1$ to $r_0$. It is computed by Taylor steps with a bound for the rest of the series. Since the trace of \eqref{e:rad} is zero, $\det M=1$. For $m=m_c+\xi$ with an exact centre $m_c$ this gives
+\begin{equation}\label{e:mob}
+\frac{M_{21}+M_{22}m}{M_{11}+M_{12}m}=\frac{M_{21}+M_{22}m_c}{M_{11}+M_{12}m_c}+\frac{\xi}{(M_{11}+M_{12}m_c)(M_{11}+M_{12}m)} ,
+\end{equation}
+so errors shrink at the true rate, and under the barrier this rate is exponential. The path runs down the ray to the outer turning point, along chords to the real axis, and on the real axis to $R$. All quantities are Taylor polynomials of degree three in $E$.
+
+\subsection*{A small imaginary part} For real $E<-1$ the imaginary part $B=\im m_{\mathrm{out}}(R)$ has the size of $T$ and would be lost in the errors of the real part. But for real $E$ and real $r_0<r_1$ the matrix $M$ is real, and \eqref{e:mob} gives exactly
+\begin{equation}\label{e:flux}
+\im m(r_0)=\frac{\im m(r_1)}{\abs{M_{11}+M_{12}m(r_1)}^2} .
+\end{equation}
+The program carries $\ln\im m$ by this rule, and so gets $B/T$ with a small relative error however small $T$ is.
+
+\subsection*{One box} Let $Z$ run through a small interval and let $X$ be a rectangle that is symmetric about the real axis. The program proves that $\re W$ has exactly one zero $E_r$ in the real interval, and encloses $W'$ on $X$ in a rectangle $S$ with $\re S>0$. For $E\in X$ we have $W(E)=\ii B(E_r)+(E-E_r)w(E)$, where $w(E)$ is a mean of $W'$ along a segment and so lies in $S$. The map
+$E\mapsto E_r-\ii B(E_r)/w(E)$ is continuous on $X$. If its values lie in the interior of $X$, Brouwer's theorem gives a zero of $W$. It is unique because $W(E)-W(E')=(E-E')w'$ with $w'\in S$, and $0\notin S$. Then $-\im E_*\in B(E_r)\re(1/S)$. When $T$ is not small, the program expands instead at a complex centre $E_1$ and checks that $E_1-W(E_1)/S$ lies in the interior of $X$.
+
+\subsection*{Where program 2 starts} Near $\Zc$ the outer turning point $2\zeta/k^2$ goes to infinity and the boxes must shrink like $k^3$. We stopped at the values in Table~\ref{t:res}, where $T$ is already below $10^{-43}$. For smaller $Z>\Zc$ the statement of Theorem~\ref{t:three} is proved by program 1 only.
+On the common range the two programs give overlapping bounds in every unit interval of $Z$, and the single poles of Table~\ref{t:poles}, computed by a separate part of program 2 with $1000$ bits for nominal constants, lie in the boxes of both.
+
+\section{Proof of Theorem \ref{t:four}}\label{s:index}
+
+$V_Z$ is bounded and tends to $0$ at infinity. The difference of the two projections is a norm-convergent integral of products of resolvents with $V_Z$ in between, which are compact. It is continuous in $Z$ in norm while $\nu$ stays in a gap. So the index changes only when a level crosses $\nu$, and each downward crossing in the channel $\kappa$ adds the degeneracy $2j+1=2\abs\kappa$. It remains to count crossings up to $Z=192$.
+For $\kappa=\pm1$ program 2 shows that at $E=-1$ and $Z=192$ neither the inner nor the outer $G$ has a zero. So $\Delta(-1,192)>-\pi$, and only the first level has crossed.
+For $\abs\kappa\ge2$ put $E_0=\sqrt{1-\zeta^2/\kappa^2}$, which is real for $Z\le192$, and let $\theta_0\in(-\frac\pi4,\frac\pi4)$ be defined by $\sin2\theta_0=\zeta/\kappa$, $\cos2\theta_0=E_0$. Since $V_Z\ge-\zeta/r$, equation
+\eqref{e:theta} gives $\theta'=E_0-E+\zeta/r+V_Z>0$ wherever $\theta=\theta_0$, for every $E\in[-1,E_0)$. The angle $\thin$ starts at $0$ ($\kappa<0$) or $\frac\pi2$ ($\kappa>0$), above $\theta_0$, so it stays above. The angle
+$\thout$ tends to $-\frac12\arccos E<\theta_0$ at infinity, so it is below $\theta_0$ at every $r$. Hence $\Delta>0$ for all these $E$, and $\Delta(-1,Z)<\pi$ as before. So no level of these channels lies below $E_0>0$. \qed
+
+\section{Comparison with published numbers}\label{s:lit}
+
+Sveshnikov and Voronina \cite{SV} use $R=1.228935\,(2.5Z)^{1/3}$ fm. For the ball they give $170.0048$ and $183.0756$. We find $170.00476$ and $183.07563$ (certified to $10^{-5}$), so all printed digits agree. For the charge on the surface they give $173.613$ and $188.5497$, while we find $173.61878$ and $188.55773$, larger by $0.006$ and $0.008$. Their equation for this case is the same as ours, and evaluating it
+as printed with $\hbar/(m_ec)=386.159$ fm gives our values. With $\hbar/(m_ec)=386.30$ fm it reproduces all their digits: it gives $173.61345$ and $188.54968$. The same length puts the $1s_{1/2}$ level of the ball at $Z=170$ at $-0.99999$, as they state, while $386.159$ fm puts it at $-0.99971$. A separate recomputation by other methods
+reproduced these numbers. So the difference is explained if the radius was converted from fm to units of $\hbar/(m_ec)$ with a value that is $0.036\,\%$ too large in some places of that paper. The paper does not print the value it used.
+
+Godunov, Machet and Vysotsky \cite{GMV} give resonance positions for charge on the surface and $R=0.031\,\hbar/(m_ec)$. For $Z=184$ they have $-1.338$ and an imaginary part of $2.591\cdot10^{-4}$; program 2 certifies $-1.33844930$ and $2.59056\cdot10^{-4}$. Ackad and Horbatsch \cite{AH} compute such resonances numerically by analytic continuation. General results on charge distributions and the lowest eigenvalue, without numbers for the present problem, are in
+\cite{ELS}.
+
+\section{Programs and controls}\label{s:prog}
+
+The programs are written in Python with python-flint (Arb \cite{Arb}) and mpmath. They are at \PaperDataLink. The script \texttt{verify\_all.sh} runs them in small independent parts and can be stopped and started again. For Theorem~\ref{t:three} the two programs share the constants, the model, the power series of the inner solution and the library Arb. For Theorem~\ref{t:one} they share the constants and the model, but not the method and not the arithmetic. Program 1 needed $4378$ boxes, program 2 needed $7341$. A separate script checks that the boxes of each program cover the ranges without gaps and that
+the energy intervals of neighbouring boxes overlap.
+
+Inputs that must fail are refused, and the script \texttt{controls.py} checks in each case that this happens for the right reason. For an interval for $\Zc$ that is shifted by $\pm0.001$ both programs certify that $D$ has the same sign at both ends. A point nucleus gives no finite value, and the solution at the threshold changes its sign infinitely often near the origin.
+At $Z=300$, where $G$ has zeros, the charts of program 2 break down. Below the critical charge $\Phi(-1,Z)$ is certified to be positive, so the step at the edge is refused there. For an energy interval that is shifted by $\pm0.01$ both programs certify that it contains no zero, and program 2 does the same for the square about the mirror image $\overline{E_*}$ of a pole, which belongs to the other sheet. The uncorrected version of \eqref{e:w}
+is caught when it is put back into program 1. A further script plants $14$ errors in copies of the programs, among them a wrong sign at the edge, a missing box and a removed sign test, and checks that the controls then report a failure.
+
+\section{Limits}\label{s:limits}
+
+The model is one electron in a fixed external field. Vacuum polarisation, self-energy and other electrons are absent, and the shape of the nucleus is assumed. No statement is made about time-dependent fields, positron spectra or collisions. Theorem~\ref{t:three} concerns one radial channel, does not exclude other poles, and close to $\Zc$ rests on one program. The proofs depend on the
+correctness of the programs and of the libraries. An AI system that was asked to find errors examined the statements, the proofs and both programs in two rounds and recomputed the main numbers with programs of its own. Its corrections are included. The controls of Section~\ref{s:prog} were rewritten after the second round and were checked only by the author's own tests. No human specialist has reviewed this note.
+
+\subsection*{Use of AI tools} \PaperAIStatement
+
+\begin{thebibliography}{99}\small
+\bibitem{AH} E.~Ackad and M.~Horbatsch, Numerical calculation of supercritical Dirac resonance parameters by analytic continuation methods, \emph{Phys. Rev. A} \textbf{75} (2007), 022508. \url{https://doi.org/10.1103/PhysRevA.75.022508}
+\bibitem{DLMF} \emph{NIST Digital Library of Mathematical Functions}, Sections 5.11 and 13.2. \url{https://dlmf.nist.gov}
+\bibitem{ELS} M.~J.~Esteban, M.~Lewin and \'E.~S\'er\'e, Dirac--Coulomb operators with general charge distribution II. The lowest eigenvalue, \emph{Proc. Lond. Math. Soc.} \textbf{123} (2021), 345--383. \url{https://doi.org/10.1112/plms.12396}
+\bibitem{GMV} S.~I.~Godunov, B.~Machet and M.~I.~Vysotsky, Resonances in positron scattering on a supercritical nucleus and spontaneous production of $e^+e^-$ pairs, \emph{Eur. Phys. J. C} \textbf{77} (2017), 782. \url{https://doi.org/10.1140/epjc/s10052-017-5325-4}
+\bibitem{Arb} F.~Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66} (2017), 1281--1292. \url{https://doi.org/10.1109/TC.2017.2690633}
+\bibitem{CODATA} P.~J.~Mohr, D.~B.~Newell, B.~N.~Taylor and E.~Tiesinga, CODATA recommended values of the fundamental physical constants: 2022, \emph{Rev. Mod. Phys.} \textbf{97} (2025), 025002. \url{https://doi.org/10.1103/RevModPhys.97.025002}
+\bibitem{MPRG} B.~M\"uller, H.~Peitz, J.~Rafelski and W.~Greiner, Solution of the Dirac equation for strong external fields, \emph{Phys. Rev. Lett.} \textbf{28} (1972), 1235--1238. \url{https://doi.org/10.1103/PhysRevLett.28.1235}
+\bibitem{N1} G.~Nenciu, On the adiabatic limit for Dirac particles in external fields, \emph{Commun. Math. Phys.} \textbf{76} (1980), 117--128. \url{https://doi.org/10.1007/BF01212820}
+\bibitem{N2} G.~Nenciu, Existence of the spontaneous pair creation in the external field approximation of Q.E.D., \emph{Commun. Math. Phys.} \textbf{109} (1987), 303--312. \url{https://doi.org/10.1007/BF01215224}
+\bibitem{PD} P.~Pickl and D.~D\"urr, On adiabatic pair creation, \emph{Commun. Math. Phys.} \textbf{282} (2008), 161--198. \url{https://doi.org/10.1007/s00220-008-0530-5}
+\bibitem{PG} W.~Pieper and W.~Greiner, Interior electron shells in superheavy nuclei, \emph{Z. Phys.} \textbf{218} (1969), 327--340. \url{https://doi.org/10.1007/BF01670014}
+\bibitem{PopovReview} V.~S.~Popov, Critical charge in quantum electrodynamics, \emph{Phys. At. Nucl.} \textbf{64} (2001), 367--392. \url{https://doi.org/10.1134/1.1358463}
+\bibitem{RG} J.~Reinhardt and W.~Greiner, Quantum electrodynamics of strong fields, \emph{Rep. Prog. Phys.} \textbf{40} (1977), 219--295. \url{https://doi.org/10.1088/0034-4885/40/3/001}
+\bibitem{SV} K.~Sveshnikov and Yu.~Voronina, Super-critical QED-effects via VP-energy, preprint, 2022. \url{https://arxiv.org/abs/2201.05925}
+\bibitem{ZP} Ya.~B.~Zeldovich and V.~S.~Popov, Electronic structure of superheavy atoms, \emph{Sov. Phys. Usp.} \textbf{14} (1972), 673--694. \url{https://doi.org/10.1070/PU1972v014n06ABEH004735}
+\end{thebibliography}
+\end{document}
