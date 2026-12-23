@@ -48,7 +48,7 @@ The last line must read `VERIFY RESULT: all parts passed and all four controls w
 
 ## Author, licence, use of AI, link
 
-Arhan Canli, 23 December 2026. Paper, programs and logs: CC BY 4.0, see `LICENSE`.
+Arhan Canli, version 2, 23 December 2026. Paper, programs and logs: CC BY 4.0, see `LICENSE`.
 
 The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.
 
