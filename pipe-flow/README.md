@@ -2,7 +2,7 @@
 
 Author: Arhan Canli
 
-Version 2, 23 December 2026. This folder contains a paper and the programs and data of the computer-assisted proofs in it.
+Version 4, 23 December 2026 (version 1: 22 December 2026). This folder contains a paper and the programs and data of the computer-assisted proofs in it.
 
 **Results.** Hagen-Poiseuille flow in a circular pipe, linearised. Re is mean speed times diameter over kinematic viscosity (the same number as centreline speed times
 radius over viscosity); alpha is the axial wavenumber, measured per pipe radius.
@@ -18,11 +18,14 @@ shorter waves, and at Re > 3000 some of them are not covered.
 **A stronger claim by others.** J. Chandler (preprint, 20 December 2026, doi 10.5281/zenodo.25445398) states linear stability at every Reynolds number. We learned of it after version 2 and have not checked it.
 If it is right, it contains the statements above; this paper is then a separate proof, by another method, for explicit ranges.
 
+**Disturbances of every size.** D. Goel (preprint, 23 December 2026, doi 10.5281/zenodo.25547909) states that they decay up to a Reynolds number strictly above the
+energy limit, which is about 81.5. We have read the abstract only.
+
 **What our theorems do not cover:** Re > 3000 with min(1, 10^4/Re) < |alpha| < 2 pi/(c_0 Re - 1), where c_0 is the constant of Chen, Wei and Zhang
 (arXiv:1910.14245), which is not explicit; there is no upper limit for |alpha| while c_0 Re <= 1. No human specialist has reviewed the proofs.
 
 ## Contents
-- `pipe-flow-linear-stability.pdf`, `.tex`: the paper. The last sections list the changes in versions 2 and 3.
+- `pipe-flow-linear-stability.pdf`, `.tex`: the paper. The last sections list the changes in versions 2, 3 and 4.
 - `programs/`: programs, certificates and reference logs; see `programs/README.md`.
 - `SHA256SUMS`: checksums of all files.
 - `LICENSE`: CC BY 4.0.
