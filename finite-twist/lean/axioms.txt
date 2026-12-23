@@ -1,0 +1,186 @@
+def Textbook.s1 : Matrix Bool Bool ℂ :=
+Matrix.of fun a b => if a = b then 0 else 1 / 2
+def Textbook.s2 : Matrix Bool Bool ℂ :=
+Matrix.of fun a b => if a = b then 0 else if a = true then -Complex.I / 2 else Complex.I / 2
+def Textbook.s3 : Matrix Bool Bool ℂ :=
+Matrix.of fun a b => if a = b then if a = true then 1 / 2 else -1 / 2 else 0
+def Textbook.at' : {Λ : Type} →
+  [Fintype Λ] → [DecidableEq Λ] → Λ → Matrix Bool Bool ℂ → Matrix (Λ → Bool) (Λ → Bool) ℂ :=
+fun {Λ} [Fintype Λ] [DecidableEq Λ] x A =>
+  Matrix.of fun m n => if ∀ (y : Λ), y ≠ x → m y = n y then A (m x) (n x) else 0
+def Textbook.bond : {Λ : Type} → [Fintype Λ] → [DecidableEq Λ] → ℝ → Λ → Λ → Matrix (Λ → Bool) (Λ → Bool) ℂ :=
+fun {Λ} [Fintype Λ] [DecidableEq Λ] θ x y =>
+  Textbook.at' x Textbook.s1 *
+      (↑(Real.cos θ) • Textbook.at' y Textbook.s1 + ↑(Real.sin θ) • Textbook.at' y Textbook.s2) +
+    Textbook.at' x Textbook.s2 *
+      (-↑(Real.sin θ) • Textbook.at' y Textbook.s1 + ↑(Real.cos θ) • Textbook.at' y Textbook.s2)
+def Textbook.HXY : (L : ℕ) →
+  [NeZero L] → ((Fin 3 → ZMod L) → Fin 3 → ℝ) → Matrix ((Fin 3 → ZMod L) → Bool) ((Fin 3 → ZMod L) → Bool) ℂ :=
+fun L [NeZero L] θ => -2 • ∑ x, ∑ j, Textbook.bond (θ x j) x (x + Pi.single j 1)
+def Textbook.plane : (L : ℕ) → ℝ → (Fin 3 → ZMod L) → Fin 3 → ℝ :=
+fun L φ x j => if j = 0 ∧ x 0 = -1 then φ else 0
+def Textbook.uniform : (L : ℕ) → ℝ → (Fin 3 → ZMod L) → Fin 3 → ℝ :=
+fun L φ x j => if j = 0 then φ / ↑L else 0
+def Textbook.low : {Λ : Type} → [Fintype Λ] → [DecidableEq Λ] → Matrix (Λ → Bool) (Λ → Bool) ℂ → ℝ :=
+fun {Λ} [Fintype Λ] [DecidableEq Λ] K => sInf {e | ∃ v, v ≠ 0 ∧ Matrix.mulVec K v = ↑e • v}
+def Textbook.cubic : (L : ℕ) → SimpleGraph (Fin 3 → ZMod L) :=
+fun L => SimpleGraph.fromRel fun x y => ∃ j, y = x + Pi.single j 1
+@Textbook.plane_twist : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    10 ^ 10 ≤ L →
+      ∀ (φ : ℝ),
+        |φ| ≤ Real.pi →
+          Textbook.low (Textbook.HXY L 0) + φ ^ 2 * ↑L / 500 - 5 / 2 ≤
+            Textbook.low (Textbook.HXY L (Textbook.plane L φ))
+@Textbook.uniform_twist : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    10 ^ 10 ≤ L →
+      ∀ (φ : ℝ),
+        |φ| ≤ Real.pi →
+          Textbook.low (Textbook.HXY L 0) + φ ^ 2 * ↑L / 500 - 5 / 2 ≤
+            Textbook.low (Textbook.HXY L (Textbook.uniform L φ))
+@Textbook.plane_eq_uniform : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    ∀ (φ : ℝ), Textbook.low (Textbook.HXY L (Textbook.plane L φ)) = Textbook.low (Textbook.HXY L (Textbook.uniform L φ))
+Textbook.per_length : ∀ (ε : ℝ),
+  0 < ε →
+    ∃ L₁,
+      ∀ (L : ℕ) [inst : NeZero L],
+        Even L →
+          L₁ ≤ L →
+            ∀ (φ : ℝ),
+              |φ| ≤ Real.pi →
+                φ ^ 2 / 500 - ε ≤
+                    (Textbook.low (Textbook.HXY L (Textbook.plane L φ)) - Textbook.low (Textbook.HXY L 0)) / ↑L ∧
+                  (Textbook.low (Textbook.HXY L (Textbook.plane L φ)) - Textbook.low (Textbook.HXY L 0)) / ↑L ≤
+                    φ ^ 2 / 2
+@Textbook.uniform_upper : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    ∀ (φ : ℝ), Textbook.low (Textbook.HXY L (Textbook.uniform L φ)) ≤ Textbook.low (Textbook.HXY L 0) + φ ^ 2 * ↑L / 2
+def Textbook.pair : {Λ : Type} → [Fintype Λ] → [DecidableEq Λ] → Sym2 Λ → Matrix (Λ → Bool) (Λ → Bool) ℂ :=
+fun {Λ} [Fintype Λ] [DecidableEq Λ] =>
+  Sym2.lift
+    ⟨fun x y =>
+      Textbook.at' x Textbook.s1 * Textbook.at' y Textbook.s1 + Textbook.at' x Textbook.s2 * Textbook.at' y Textbook.s2,
+      ⋯⟩
+@Textbook.graph : ∀ {L : ℕ} [inst : NeZero L],
+  3 ≤ L →
+    ∀ [inst_1 : Fintype ↑(SimpleGraph.edgeSet (Textbook.cubic L))],
+      Textbook.HXY L 0 = -2 • ∑ e ∈ SimpleGraph.edgeFinset (Textbook.cubic L), Textbook.pair e
+@Textbook.low_eigen : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    ∀ (θ : Textbook.St L → Fin 3 → ℝ),
+      (∃ v, v ≠ 0 ∧ Matrix.mulVec (Textbook.HXY L θ) v = ↑(Textbook.low (Textbook.HXY L θ)) • v) ∧
+        ∀ (v : (Textbook.St L → Bool) → ℂ),
+          star v ⬝ᵥ v = 1 → Textbook.low (Textbook.HXY L θ) ≤ Complex.re (star v ⬝ᵥ Matrix.mulVec (Textbook.HXY L θ) v)
+Textbook.spin_half : Textbook.s1 * Textbook.s2 - Textbook.s2 * Textbook.s1 = Complex.I • Textbook.s3 ∧
+  Textbook.s2 * Textbook.s3 - Textbook.s3 * Textbook.s2 = Complex.I • Textbook.s1 ∧
+    Textbook.s3 * Textbook.s1 - Textbook.s1 * Textbook.s3 = Complex.I • Textbook.s2 ∧
+      Textbook.s1 * Textbook.s1 + Textbook.s2 * Textbook.s2 + Textbook.s3 * Textbook.s3 = (3 / 4) • 1
+@Textbook.S_eq : ∀ {Λ : Type} [inst : Fintype Λ] [inst_1 : DecidableEq Λ] (x : Λ),
+  XYT.S x = Textbook.at' x Textbook.s1 - Complex.I • Textbook.at' x Textbook.s2
+@Textbook.H_eq : ∀ {L : ℕ} [inst : NeZero L],
+  Even L → ∀ (θ : Textbook.St L → Fin 3 → ℝ), Textbook.HXY L θ = XYT.H fun b => θ (Prod.fst b) (Prod.snd b)
+Textbook.not_empty : 10 ^ 8 ≤ Real.pi ^ 2 * ↑(10 ^ 10) / 500 - 5 / 2
+Textbook.too_large : ∀ (c C : ℝ), 1 / 2 < c → ∀ (L₀ : ℕ), ¬XYT.TwistCost c C L₀
+Textbook.wrong_sign : ∀ (c C : ℝ),
+  0 < c →
+    ∀ (L₀ : ℕ),
+      ¬∀ (L : ℕ) [inst : NeZero L],
+          Even L →
+            L₀ ≤ L →
+              ∀ (φ : ℝ),
+                |φ| ≤ Real.pi →
+                  Textbook.low (Textbook.HXY L (Textbook.plane L φ)) + c * φ ^ 2 * ↑L - C ≤
+                    Textbook.low (Textbook.HXY L 0)
+Textbook.no_hopping : ∀ (C : ℝ) (L₀ : ℕ),
+  ¬∀ (L : ℕ) [inst : NeZero L],
+      Even L →
+        L₀ ≤ L →
+          ∀ (φ : ℝ), |φ| ≤ Real.pi → ∀ (E₀ E : ℝ), XYT.IsLowest 0 E₀ → XYT.IsLowest 0 E → E₀ + φ ^ 2 * ↑L / 500 - C ≤ E
+def XYT.S : {Λ : Type} → [Fintype Λ] → [DecidableEq Λ] → Λ → XYT.Op Λ :=
+fun {Λ} [Fintype Λ] [DecidableEq Λ] x =>
+  Matrix.of fun m n => if n x = true ∧ m = Function.update n x false then 1 else 0
+def XYT.hop : {d L : ℕ} → [NeZero L] → (XYT.Bond d L → ℝ) → XYT.Bond d L → XYT.Op (XYT.Site d L) :=
+fun {d L} [NeZero L] A b =>
+  Complex.exp (Complex.I * ↑(A b)) • (Matrix.conjTranspose (XYT.S (Prod.fst b)) * XYT.S (XYT.tip b)) +
+    Complex.exp (-(Complex.I * ↑(A b))) • (Matrix.conjTranspose (XYT.S (XYT.tip b)) * XYT.S (Prod.fst b))
+def XYT.H : {d L : ℕ} → [NeZero L] → (XYT.Bond d L → ℝ) → XYT.Op (XYT.Site d L) :=
+fun {d L} [NeZero L] A => -∑ b, XYT.hop A b
+def XYT.IsLowest : {n : Type} → [Fintype n] → Matrix n n ℂ → ℝ → Prop :=
+fun {n} [Fintype n] K e => IsLeast {e | ∃ v, v ≠ 0 ∧ Matrix.mulVec K v = ↑e • v} e
+def XYT.twist : (d L : ℕ) → [NeZero d] → ℝ → XYT.Bond d L → ℝ :=
+fun d L [NeZero d] φ b => if Prod.snd b = 0 then φ / ↑L else 0
+def XYT.TwistCost : ℝ → ℝ → ℕ → Prop :=
+fun c C L₀ =>
+  ∀ (L : ℕ) [inst : NeZero L],
+    Even L →
+      L₀ ≤ L →
+        ∀ (φ : ℝ),
+          |φ| ≤ Real.pi →
+            ∀ (E₀ E : ℝ),
+              XYT.IsLowest (XYT.H 0) E₀ → XYT.IsLowest (XYT.H (XYT.twist 3 L φ)) E → E₀ + c * φ ^ 2 * ↑L - C ≤ E
+XYT.twist_cost : XYT.TwistCost (1 / 500) (5 / 2) 10000000000
+@XYT.gaussian_domination : ∀ {d L : ℕ} [inst : NeZero L],
+  Even L →
+    ∀ {E₀ : ℝ},
+      XYT.IsLowest (XYT.H 0) E₀ →
+        ∀ (A : XYT.Bond d L → ℝ) (h : XYT.Bond d L → ℂ),
+          Matrix.PosSemidef
+            (XYT.H A - ↑E₀ • 1 - ∑ b, ((starRingEnd ℂ) (h b) • XYT.D A b + h b • Matrix.conjTranspose (XYT.D A b)) +
+              ↑(∑ b, Complex.normSq (h b)) • 1)
+@XYT.energy_bound : ∀ {d L : ℕ} [inst : NeZero L],
+  Even L →
+    ∀ {E₀ : ℝ},
+      XYT.IsLowest (XYT.H 0) E₀ →
+        ∀ (A : XYT.Bond d L → ℝ) {ψ : XYT.Cfg (XYT.Site d L) → ℂ},
+          XYT.nrm ψ = 1 →
+            E₀ +
+                ∑ b,
+                  ‖XYT.ev ψ (XYT.S (Prod.fst b)) - Complex.exp (Complex.I * ↑(A b)) * XYT.ev ψ (XYT.S (XYT.tip b))‖ ^
+                    2 ≤
+              Complex.re (XYT.ev ψ (XYT.H A))
+@XYT.diamagnetic : ∀ {d L : ℕ} [inst : NeZero L],
+  Even L → ∀ {E₀ E : ℝ}, XYT.IsLowest (XYT.H 0) E₀ → ∀ (A : XYT.Bond d L → ℝ), XYT.IsLowest (XYT.H A) E → E₀ ≤ E
+@XYT.lowest_exists : ∀ {d L : ℕ} [inst : NeZero L] (A : XYT.Bond d L → ℝ), ∃ E, XYT.IsLowest (XYT.H A) E
+@XYT.Modes.master : ∀ {d L : ℕ} [inst : NeZero L] {A : XYT.Bond d L → ℝ} {J : Type} [inst_1 : Fintype J]
+  [inst_2 : DecidableEq J] (m : XYT.Modes A J),
+  Even L →
+    ∀ {E₀ : ℝ},
+      XYT.IsLowest (XYT.H 0) E₀ →
+        ∀ {ψ : XYT.Cfg (XYT.Site d L) → ℂ},
+          XYT.nrm ψ = 1 →
+            ∀ {Ω : Type} [inst_3 : Fintype Ω] (I : XYT.Instr Ω) (t : J → ℝ),
+              E₀ +
+                  ∑ j,
+                    XYT.Modes.l m j *
+                      (2 * t j * (XYT.Instr.c I * (XYT.Modes.occ m ψ j - 1 / 2) + 1 / 2) -
+                        t j ^ 2 * (XYT.Modes.occ m ψ j - 1 / 2 + XYT.Instr.r I)) ≤
+                XYT.Instr.c I ^ 2 * Complex.re (XYT.ev ψ (XYT.H A))
+def Potts.LS.eps : {L : ℕ} → Potts.LS.Tr L → ℝ :=
+fun {L} p => 2 * ∑ j, (1 - Real.cos (2 * Real.pi * ↑(ZMod.val (p j)) / ↑L))
+@Potts.LS.green_le_sharp : ∀ {h : ℕ} [inst : NeZero h],
+  5000000000 ≤ h → ∑ q ∈ Finset.erase Finset.univ 0, 1 / Potts.LS.eps q ≤ 25287 / 100000 * ↑(2 * h) ^ 3
+Potts.LS.wgo_le : Potts.LS.wgo 400 0 1 1 0 ≤ 149304972000000000000
+'Textbook.plane_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.uniform_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.plane_eq_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.per_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.uniform_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.low_eigen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.spin_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.S_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.H_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.not_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.too_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.wrong_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.no_hopping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.twist_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.gaussian_domination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.energy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.diamagnetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.lowest_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.Modes.master' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.LS.green_le_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.LS.wgo_le' does not depend on any axioms

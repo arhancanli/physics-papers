@@ -64,7 +64,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Long-range order of d-wave electron pairs at explicit couplings in a designed, finely tuned lattice of plaquettes with localised electrons | `explicit-dwave-order/` | complete |
 | Saturated ferromagnetism with mobile carriers in Hubbard models at finite repulsion, uniformly in the volume | `ferromagnet-mobile-carriers/` | complete |
 | Superfluid stiffness and the flux period h/2e in a lattice model of electrons with repulsion only | `pair-stiffness/` | complete |
-| The energy of a finite twist for hard-core bosons at half filling | `finite-twist/` | complete |
+| The free energy cost of a finite twist for hard-core bosons at half filling | `finite-twist/` | complete |
 
 More papers are added when their last checks are done.
 

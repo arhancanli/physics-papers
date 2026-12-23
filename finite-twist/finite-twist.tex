@@ -31,18 +31,20 @@
 \newcommand{\dt}{\tilde d}
 \newcommand{\dq}{\hat d}
 \newcommand{\nt}{\tilde n}
+\newcommand{\dthree}{\frac{d^3q}{(2\pi)^3}}
+\newcommand{\hent}{\mathsf h}
 \newcommand{\dbar}{\frac{d^dq}{(2\pi)^d}}
 
-\title[The energy of a finite twist]{The energy of a finite twist for hard-core bosons at half filling}
+\title[The free energy cost of a finite twist]{The free energy cost of a finite twist for hard-core bosons at half filling}
 \author{\PaperAuthor}
 \subjclass[2020]{Primary 82B10; Secondary 82D50, 82B20}
-\keywords{superfluidity, twisted boundary conditions, helicity modulus, hard-core bosons, quantum XY model, Gaussian domination, reflection positivity}
+\keywords{superfluidity, twisted boundary conditions, helicity modulus, hard-core bosons, quantum XY model, Gaussian domination, reflection positivity, winding numbers}
 \begin{document}
 \begin{abstract}
-We consider hard-core bosons with nearest-neighbour hopping on the periodic square and cubic lattice of side $L$ at half filling; this is the spin-$\half$ quantum XY model. Let $E(\varphi)$ be the ground state energy when the boundary condition in one direction is twisted by the angle $\varphi$. We prove that a twist of \emph{fixed} size costs an energy of order $\varphi^2L^{d-2}$: for $d=2,3$ and all $|\varphi|\le\pi$,
+We consider hard-core bosons with nearest-neighbour hopping $1$ on the periodic square and cubic lattice of side $L$ at half filling; this is the spin-$\half$ quantum XY model. When the boundary condition in one direction is twisted by an angle $\varphi$, the ground state energy $E(\varphi)$ and the free energy $F(\varphi)$ increase. We prove that a twist of \emph{fixed} size costs an amount of order $\varphi^2L^{d-2}$, with explicit constants. At zero temperature, for $|\varphi|\le\pi$,
 \[c_d\,\varphi^2\le\liminf_{L\to\infty}\frac{E(\varphi)-E(0)}{L^{d-2}}\le\limsup_{L\to\infty}\frac{E(\varphi)-E(0)}{L^{d-2}}\le C_d\,\varphi^2 ,\]
-with $c_2=0.036$, $c_3=0.136$, $C_2=0.307$, $C_3=0.289$ (hopping $1$). In the convention of Lieb, Seiringer and Yngvason every limit point of the superfluid fraction lies in $[0.072,0.613]$ for $d=2$ and in $[0.272,0.578]$ for $d=3$, measured with the band mass. For $d=3$ a lower bound of the same form, without explicit constant, holds for the free energy at low temperature, up to a loss of order $T$ that does not grow with $L$, and for every external gauge field with the lowest eigenvalue of the covariant lattice Laplacian in the place of $\varphi^2/L^2$. The proof reads Gaussian domination with a gauge field as a lower bound on the quantum energy by a classical gradient energy.
-Limits of the result: half filling only; the numbers are for zero temperature and for large $L$, and the size from which they hold is not computed; we do not prove that the superfluid fraction has a limit; all statements concern lowest energies and free energies, so nothing is said about flow, persistent currents or a critical velocity.
+with $c_2=0.036$, $c_3=0.145$, $C_2=0.307$, $C_3=0.289$. In three dimensions the same holds for the free energy at every temperature up to $T=1.61$, which is about $80$ per cent of the critical temperature $2.017$ known from Monte Carlo computations, with an explicit constant $c(T)>0$ in the place of $c_3$, for example $0.116$ at $T=0.5$ and $0.080$ at $T=1$, but only $0.001$ at $T=1.61$. The constant $c(T)$ is at the same time the lower bound that the method of infrared bounds gives for the density of the condensate: in this proof order and stiffness stop at the same temperature. It follows that the superfluid fraction defined by winding numbers, whose positivity at low temperature was known, is at least $0.62\,c(T)$. The proofs read Gaussian domination with a gauge field as a lower bound on the quantum energy by a classical gradient energy. A weaker statement has been checked by the proof assistant Lean 4: for $d=3$, $T=0$, even $L\ge10^{10}$ and $|\varphi|\le\pi$ the energy increases by at least $\varphi^2L/500-5/2$.
+Limits of the result: half filling only; the numbers hold for large $L$, and the size from which they hold is not computed; we prove nothing between $T=1.61$ and the critical temperature in three dimensions, or for $T>0$ in two; we do not prove that the superfluid fraction has a limit; all statements concern lowest energies and free energies, so nothing is said about flow, persistent currents or a critical velocity.
 \end{abstract}
 \maketitle
 
@@ -73,18 +75,22 @@ On $\C^\Lambda$ let $(D_Av)_b=v_x-e^{iA_b}v_y$, and let $\Delta_A=D_A^*D_A\ge0$ 
 be the mean of $\hop_b$ in the ground state without field.
 
 \subsection{Results}
-The following numbers enter. With $\cE=\cE(q)=\sum_\mu(2-2\cos q_\mu)$ on $[-\pi,\pi]^d$ and $e^*_d=\sqrt{d(d+1)}/(2d)$,
-\begin{align}\label{md}
-m_d&=\max_{\beta}\ \min_{\frac12\le e\le e_d^*}\Bigl[\half-\beta d(1-e)-\sqrt e\int(1-\beta\cE)^+\Bigl(\frac d{\cE}-\frac14\Bigr)^{1/2}\dbar\Bigr],\\
-m_3'&=\min_{\frac12\le e\le e_3^*}\Bigl[\half-0.24(1-e)-\Bigl(\tfrac32\,e\,g_2\,g_3\Bigr)^{1/2}\Bigr],\quad
-g_2=\int\frac{e^{-0.16\,\cE}}{\sqrt{\cE}},\quad g_3=\int\frac{2-\cE/6}{\sqrt{\cE}},\label{m3p}
-\end{align}
-where the integrals without a symbol are taken with $d^3q/(2\pi)^3$.
+\emph{Notation.} Let $\cE=\cE(q)=\sum_\mu(2-2\cos q_\mu)$ on $[-\pi,\pi]^d$ and $e^*_d=\sqrt{d(d+1)}/(2d)$. For $0\le e\le e_d^*$ put
+\begin{equation}\label{De}
+D(\cE)=d\,\bigl[e+c_2(e)\,C\bigr],\qquad C=1-\frac{\cE}{2d}=\frac1d\sum_\mu\cos q_\mu,\qquad c_2(e)=\min\Bigl(e,\ \frac{d+1}d-2e\Bigr),
+\end{equation}
+\begin{equation}\label{md}
+m_d=\max_{\beta\ge0}\ \min_{\frac12\le e\le e_d^*}\Bigl[\half-\beta d(1-e)-\int(1-\beta\cE)^+\Bigl(\frac{D(\cE)}{2\cE}\Bigr)^{1/2}\dbar\Bigr],
+\end{equation}
+\begin{equation}\label{m3p}
+\begin{gathered}m_3'=\min_{\frac12\le e\le e_3^*}\Bigl[\half-0.24(1-e)-\bigl(\tfrac32\,e\,g_2g_3\bigr)^{1/2}\Bigr],\\ g_2=\int\frac{e^{-0.16\,\cE}}{\sqrt{\cE}}\dthree,\qquad g_3=\int\frac{2-\cE/6}{\sqrt{\cE}}\dthree .\end{gathered}
+\end{equation}
 
 \begin{proposition}[certified by two programs]\label{prop:numbers}
-$m_2\ge0.036$, $m_3\ge0.136$, $m_3'\ge0.088$.
+$m_2\ge0.036$, $m_3\ge0.145$, $m_3'\ge0.088$.
 \end{proposition}
 
+\subsubsection*{Zero temperature}
 \begin{theorem}[weak fields, $T=0$]\label{thm:weak}
 Let $d\in\{2,3\}$. For every $m<m_d$ there are $a_0,L_0,C>0$ such that for all even $L\ge L_0$ and all gauge fields with $|A_b|\le a_0$
 \begin{equation}\label{main}
@@ -104,41 +110,76 @@ In particular $m_d\,\varphi^2\le\liminf L^{2-d}[E(\varphi)-E(0)]\le\limsup L^{2-
 Let $d=3$. There are $c,C,L_0>0$ such that for all even $L\ge L_0$ and \emph{all} real gauge fields $E(A)-E(0)\ge c\,l_1(A)V-C/V$. If $l_1(A)\to0$, every constant $c<m_3'$ is allowed for large $L$.
 \end{theorem}
 
-\begin{theorem}[positive temperature, $d=3$]\label{thm:T}
-Let $d=3$. There are $T_0,c,C,L_0>0$ such that for $0<T\le T_0$, all even $L\ge L_0$ and all real gauge fields
-\[F(A)-F(0)\ \ge\ c\,l_1(A)V-C\Bigl(T+\frac1V\Bigr).\]
-So for $|\varphi|\le\pi$: $F(\varphi)-F(0)\ge c'\varphi^2L-C(T+L^{-3})$.
+\subsubsection*{Positive temperature}
+Let $d=3$ and $0<T\le2$. For $0\le x\le1$ let $\hent(x)=-\frac{1+x}2\ln\frac{1+x}2-\frac{1-x}2\ln\frac{1-x}2$, the entropy of a spin $\half$ with magnetisation $x/2$. Let $\varepsilon_-(T)$ be the smallest number in $[0,1]$ with
+\begin{equation}\label{epsmin}
+3\varepsilon_-+T\,\hent(\varepsilon_-)=\max_{0\le M\le1}\Bigl[\frac32M^2+T\,\hent(M)\Bigr],
+\end{equation}
+so $\varepsilon_-(0)=\half$. For $\varepsilon\in[\varepsilon_-(T),e_3^*]$ put, as in \eqref{De} with $d=3$ and $e=\varepsilon$,
+\begin{equation}\label{Deps}
+D_\varepsilon(\cE)=3\Bigl[\varepsilon+\min\bigl(\varepsilon,\tfrac43-2\varepsilon\bigr)\Bigl(1-\frac\cE6\Bigr)\Bigr],\qquad\Phi_T(\cE,D)=\Bigl(\frac D{2\cE}\Bigr)^{1/2}\coth\Bigl(\frac1T\sqrt{\frac{\cE D}2}\Bigr),
+\end{equation}
+\begin{equation}\label{cT}
+c(T)=\min_{\varepsilon_-(T)\le\varepsilon\le e_3^*}\ \max_{0\le\beta\le1/6}\Bigl[\half-3\beta(1-\varepsilon)-\int(1-\beta\cE)^+\,\Phi_T\bigl(\cE,D_\varepsilon(\cE)\bigr)\dthree\Bigr].
+\end{equation}
+Here $\Phi_T(\cE,0)=T/\cE$. For $T\to0$ the bracket becomes that of $m_3$.
+
+\begin{proposition}[certified by two programs]\label{prop:cT}
+The function $c(T)$ does not increase with $T$, and it has the lower bounds of Table~\ref{tabT}. In particular $c(T)>0$ for every $T$ with $0<T\le1.61$.
+\end{proposition}
+\begin{table}[ht]
+\caption{Lower bounds for $c(T)$, $d=3$, hopping $1$. In these units $T_c=2.017$ \cite{CR}. Each entry is also a bound for all smaller $T$.}\label{tabT}
+{\small\setlength{\tabcolsep}{3.6pt}\begin{tabular}{@{}l*{14}{c}@{}}
+\toprule
+$T$ & $0.1$ & $0.2$ & $0.3$ & $0.5$ & $0.7$ & $1$ & $1.2$ & $1.3$ & $1.4$ & $1.45$ & $1.5$ & $1.55$ & $1.6$ & $1.61$\\
+\midrule
+$c(T)\ge$ & $0.139$ & $0.131$ & $0.124$ & $0.116$ & $0.105$ & $0.080$ & $0.058$ & $0.045$ & $0.032$ & $0.025$ & $0.017$ & $0.009$ & $0.002$ & $0.001$\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{theorem}[twists of fixed size, $T>0$, $d=3$]\label{thm:twistT}
+Let $c(T)>0$ and $m<c(T)$. There are $L_0,C$ such that for all even $L\ge L_0$ and all $|\varphi|\le\pi$
+\[m\,\varphi^2L-C\ \le\ F(\varphi)-F(0)\ \le\ \half e_3^*\,\varphi^2L .\]
+In particular $c(T)\varphi^2\le\liminf\frac1L[F(\varphi)-F(0)]\le\limsup\frac1L[F(\varphi)-F(0)]\le0.289\,\varphi^2$. The limits have the same bounds for the free energy of exactly $V/2$ particles.
+\end{theorem}
+In words: \emph{wherever our proof of long-range order works, the same constant bounds the cost of a twist; in this proof order and stiffness stop at the same temperature.} The number $c(T)$ is the lower bound for the density of the condensate at $\varphi=0$ that the method of \cite{DLS,KLS} gives with the constants of this paper (see the end of Section~\ref{sec:orderT}), and Table~\ref{tabT} reaches about $80$ per cent of the critical temperature. Its value is known from quantum Monte Carlo computations only: $T_c=2.0169(5)$ for hopping $1$ \cite{CR}. The value $1.61$ is nearly the limit of the formula: in floating point arithmetic $c(T)$ vanishes at $T\approx1.62$. With the exact energy of the model (Monte Carlo values for $\varepsilon$) in the place of our bounds it would vanish at $T\approx1.77$; what is lost beyond that is lost in the infrared bound. In its printed form the method stops earlier: the criterion \cite[Theorem~3.2]{BU}, evaluated for this model in floating point arithmetic, gives order up to $T\approx0.67$. For comparison with the expected size: a Monte Carlo program of our own (loop updates, no part of the proof) gives $\frac1{2L}F''(0)=0.266(3)$, $0.256(2)$, $0.219(2)$, $0.194(1)$ at $T=0.3$, $1$, $1.45$, $1.6$ for $L=6$, with statistical errors in brackets, and values that agree within the errors for $L=10$ at $T=1$ and $1.45$; the coefficient of $\varphi^2L$ is bounded from below by $c(T)$.
+
+\begin{theorem}[winding numbers, $d=3$]\label{thm:wind}
+Let $c(T)>0$, and let $W$ be the winding number of the particle paths in the direction $1$ in the path representation of $\Tr e^{-H/T}$. Then
+\[\liminf_{L\to\infty}\frac{F''(0)}L=\liminf_{L\to\infty}\frac{T\av{W^2}}L\ \ge\ 0.62\,c(T),\qquad\sup_wP(W=w)\le\bigl(0.54+o(1)\bigr)\Bigl(\frac T{c(T)L}\Bigr)^{1/2}.\]
+\end{theorem}
+That $\frac1LF''(0)$ stays above a positive constant if there is a condensate is due to D'Ambrosio \cite{DA}, with a constant below $2e^{-32}$; see Section~\ref{sec:earlier}. The explicit constant and the statement on $P(W=w)$ come from the bound for finite twists.
+
+\begin{theorem}[every field, $T>0$, $d=3$]\label{thm:T}
+There are $T_0,c,C,L_0>0$ such that for $d=3$, $0<T\le T_0$, all even $L\ge L_0$ and all real gauge fields $F(A)-F(0)\ge c\,l_1(A)V-C(T+\frac1V)$.
 \end{theorem}
 
-\begin{corollary}[winding numbers]\label{cor:wind}
-Let $d=3$ and $0<T\le T_0$. In the path representation of $\Tr e^{-H/T}$ let $W$ be the winding number of the particle paths in the direction $1$. Then $\frac{d^2F}{d\varphi^2}(0)=T\av{W^2}\ge c''L$ for all $L\ge L_1(T)$, with $c''>0$ independent of $L$ and $T$.
-\end{corollary}
-
 \subsection{What the numbers mean}
-Lieb, Seiringer and Yngvason define the superfluid density $\rho_s$ in the ground state by a quadratic law for the energy per particle, $E(\varphi)/N=E(0)/N+(\rho_s/\rho)\,\frac{\hbar^2}{2m}\,\varphi^2/L^2+\dots$, with an error that is uniform in $N$ \cite{LSY}, \cite[Sect.~5.2]{LSSY}. On the lattice with hopping $1$ the band mass is given by $\hbar^2/2m=1$, and $N=V/2$. The superfluid fraction is then the limit of $2[E(\varphi)-E(0)]/(\varphi^2L^{d-2})$, if there is one. Their definition contains three things: the order $\varphi^2L^{d-2}$, uniformly in the size; one coefficient for all large sizes; and the exact square law. We prove the first, from below and from above and for every $|\varphi|\le\pi$. We do not prove the second and the third. What we can say about the fraction is:
+Lieb, Seiringer and Yngvason define the superfluid density $\rho_s$ in the ground state by a quadratic law for the energy per particle, $E(\varphi)/N=E(0)/N+(\rho_s/\rho)\,\frac{\hbar^2}{2m}\,\varphi^2/L^2+\dots$, with an error that is uniform in $N$ \cite{LSY}, \cite[Sect.~5.2]{LSSY}. At positive temperature the free energy takes the place of the energy. On the lattice with hopping $1$ the band mass is given by $\hbar^2/2m=1$, and $N=V/2$. The superfluid fraction is then the limit of $2[E(\varphi)-E(0)]/(\varphi^2L^{d-2})$, if there is one. The superfluid fraction defined by winding numbers, due to Pollock and Ceperley \cite{PC}, is $\frac1L\frac{d^2F}{d\varphi^2}(0)$ in our units for $d=3$, which is, up to a factor, also the helicity modulus of Fisher, Barber and Jasnow \cite{FBJ}: a second derivative at $\varphi=0$ in the place of a finite twist. The definition of Lieb, Seiringer and Yngvason contains three things: the order $\varphi^2L^{d-2}$, uniformly in the size; one coefficient for all large sizes; and the exact square law. We prove the first, from below and from above and for every $|\varphi|\le\pi$. We do not prove the second and the third. What we can say about the fraction is:
 \begin{quote}
-\emph{Every limit point of the superfluid fraction lies between $0.072$ and $0.613$ for $d=2$, and between $0.272$ and $0.578$ for $d=3$.}
+\emph{At $T=0$ every limit point of the superfluid fraction lies between $0.072$ and $0.613$ for $d=2$, and between $0.290$ and $0.578$ for $d=3$. For $d=3$ and $T>0$ the lower end is $2c(T)$, for example $0.160$ at $T=1$. In the sense of winding numbers the lower end is $0.62\,c(T)$.}
 \end{quote}
 A reader who expects a fraction $1$ at zero temperature should note that the fraction is measured with the band mass of a single particle; hard-core repulsion at half filling makes the particles heavier.
 
 \begin{table}[ht]
-\caption{Coefficient of $\varphi^2L^{d-2}$ in $E(\varphi)-E(0)$, hopping $1$.}\label{tab}
+\caption{Coefficient of $\varphi^2L^{d-2}$ in $E(\varphi)-E(0)$, $T=0$, hopping $1$.}\label{tab}
 \begin{tabular}{@{}lccc@{}}
 \toprule
 & proved from below & expected & proved from above\\
 \midrule
 $d=2$ & $0.036$ & $0.2696$ & $0.307$\\
-$d=3$ & $0.136$ & about $0.26$ & $0.289$\\
+$d=3$ & $0.145$ & about $0.26$ & $0.289$\\
 \midrule
 product state, $d=2,3$ & & $0.25$ & \\
 \bottomrule
 \end{tabular}
 \end{table}
-The expected value for $d=2$ is from quantum Monte Carlo computations \cite{SH}, the one for $d=3$ is our own estimate by linear spin waves. In \cite{SH} the Hamiltonian is $H/2$ and the spin stiffness is the second derivative with respect to the twist per bond; its value $0.2696(2)$ is therefore the coefficient of $\varphi^2$ in our units. In two dimensions our constant is about $13$ per cent of the expected value, in three dimensions about half. Figure~\ref{fig} shows the bounds together with exact values on a small torus.
+The expected value for $d=2$ is from quantum Monte Carlo computations \cite{SH}, the one for $d=3$ is our own estimate by linear spin waves. In \cite{SH} the Hamiltonian is $H/2$ and the spin stiffness is the second derivative with respect to the twist per bond; its value $0.2696(2)$ is therefore the coefficient of $\varphi^2$ in our units. In two dimensions our constant is about $13$ per cent of the expected value (about $21$ per cent with Proposition~\ref{prop:better}), in three dimensions more than half. Figure~\ref{fig} shows the bounds together with exact values on a small torus.
 
 \begin{figure}[ht]
 \begin{tikzpicture}
-\begin{axis}[width=11cm,height=6.2cm,xmin=0,xmax=3.1416,ymin=0,ymax=3.1,xlabel={twist $\varphi$},ylabel={$E(\varphi)-E(0)$},xtick={0,0.7854,1.5708,2.3562,3.1416},xticklabels={{$0$},{$\pi/4$},{$\pi/2$},{$3\pi/4$},{$\pi$}},legend pos=north west,legend cell align=left,legend style={draw=none,font=\small},axis lines=left]
+\begin{axis}[width=10.5cm,height=5.2cm,xmin=0,xmax=3.1416,ymin=0,ymax=3.1,xlabel={twist $\varphi$},ylabel={$E(\varphi)-E(0)$},xtick={0,0.7854,1.5708,2.3562,3.1416},xticklabels={{$0$},{$\pi/4$},{$\pi/2$},{$3\pi/4$},{$\pi$}},legend pos=north west,legend cell align=left,legend style={draw=none,font=\small},axis lines=left]
 \addplot[domain=0:3.1416,samples=80,dashed,thick] {0.3062*x^2};\addlegendentry{upper bound, large $L$}
 \addplot[domain=0:3.1416,samples=80,thin] {0.2696*x^2};\addlegendentry{expected value, large $L$}
 \addplot[only marks,mark=*,mark size=1.6pt] coordinates {(0.3927,0.0427) (0.7854,0.1700) (1.1781,0.3798) (1.5708,0.6684) (1.9635,1.0299) (2.3562,1.4554) (2.7489,1.9249) (3.1416,2.2753)};\addlegendentry{exact, 16 sites}
@@ -152,19 +193,19 @@ The expected value for $d=2$ is from quantum Monte Carlo computations \cite{SH},
 \begin{itemize}[leftmargin=1.6em]
 \item The existence of the limit, its independence of $\varphi$, and the exact square law.
 \item Anything at densities other than $\half$. The proof uses a reflection symmetry that a chemical potential destroys.
-\item A size $L_0$. The theorems say nothing about a given finite sample.
-\item Positive temperature in two dimensions, a value for $T_0$ in three, soft-core bosons, disorder, the continuum.
+\item A size $L_0$ for the constants given here. The theorems say nothing about a given finite sample. (With the much smaller constant $\frac1{500}$ a size is known for $d=3$, $T=0$, see Remark~\ref{rem:finite}.) The constants $T_0$ and $c$ of Theorem~\ref{thm:T} are not computed either.
+\item Three dimensions at $1.61<T<T_c$; two dimensions at $T>0$; soft-core bosons, disorder, the continuum.
 \item Flow: no critical velocity, no persistent or metastable current, no dynamics. The field $A$ is external. A gas of free bosons also has a full superfluid fraction by this definition.
 \end{itemize}
 
 \subsection{Earlier work}\label{sec:earlier}
-\emph{Order.} That the ground state has long-range order in the plane was proved by Dyson, Lieb and Simon \cite{DLS} ($d=3$, also at positive temperature) and by Kennedy, Lieb and Shastry \cite{KLS} ($d=2$). Both use reflection positivity and Gaussian domination, which goes back to Fr\"ohlich, Simon and Spencer \cite{FSS}; see \cite{BU} for a review. Our order constants $m_d$ come from a sum rule of the type of \cite{KLS}.
+\emph{Order.} That the ground state has long-range order in the plane was proved by Dyson, Lieb and Simon \cite{DLS} ($d=3$, also at positive temperature) and by Kennedy, Lieb and Shastry \cite{KLS} ($d=2$). Both use reflection positivity and Gaussian domination, which goes back to Fr\"ohlich, Simon and Spencer \cite{FSS}; see \cite{BU} for a review. For hard-core bosons on the square lattice a recent preprint of Misaki \cite{Mi1} gives a condensate in the ground state and a positive optical Drude weight at every density between $0$ and $1$. Our order constants $m_d$ come from a sum rule of the type of \cite{KLS}.
 
-\emph{Infinitesimal twists.} For the second derivative of the energy at $\varphi=0$ a positive lower bound follows for this very model from a recent preprint of D'Ambrosio \cite{DA} together with the order proved in \cite{DLS,KLS}: a condensate implies a positive static transverse response, also for hard-core bosons. That paper says about its bounds that they ``do not give a cost at fixed nonzero total twist from order at zero twist''. This is the case treated here. The two results complement each other: we say nothing about twists smaller than about $L^{1-d}$ at $T=0$.
+\emph{Infinitesimal twists.} For the second derivative at $\varphi=0$ a positive lower bound follows for this very model from a recent preprint of D'Ambrosio \cite{DA}: for hard-core bosons, in every dimension and at every temperature $T\ge0$, a condensate of density $n_0>1/L$ implies a static transverse response of at least $2\exp[-8/(n_0-1/L)]$. Together with the order proved in \cite{DLS,KLS} this gives a positive stiffness for $d=2$, $T=0$ and for $d=3$, $T\ge0$ small, for infinitesimal twists. So that the superfluid fraction of Theorem~\ref{thm:wind} is positive at low temperature is not new; new is the bound $0.62\,c(T)$, and that it follows from the cost of finite twists. The bounds of that preprint concern infinitesimal twists. Here we treat a fixed nonzero twist. At $T=0$ we say nothing about twists smaller than about $L^{1-d}$.
 
-\emph{Fixed twists.} In the Gross--Pitaevskii limit of a dilute gas Lieb, Seiringer and Yngvason proved the quadratic law for fixed twists, with $100$ per cent superfluidity \cite{LSY,LSSY}. In one dimension the hard-core gas can be solved, and the law holds although there is no condensate \cite[p.~46]{LSSY}. Aizenman, Lieb, Seiringer, Solovej and Yngvason studied our model with a staggered potential and proved a condensate for a weak and an insulator for a strong potential \cite{ALSSY}; twists are not considered there. For dilute gases in the continuum at positive temperature a positive superfluid fraction, defined at infinitesimal twist, is the subject of \cite{Goel}, of which we have seen the abstract only.
+\emph{Fixed twists.} In the Gross--Pitaevskii limit of a dilute gas Lieb, Seiringer and Yngvason proved the quadratic law for fixed twists, with $100$ per cent superfluidity \cite{LSY,LSSY}. In one dimension the hard-core gas can be solved, and the law holds although there is no condensate \cite[p.~46]{LSSY}. Aizenman, Lieb, Seiringer, Solovej and Yngvason studied our model with a staggered potential and proved a condensate for a weak and an insulator for a strong potential \cite{ALSSY}; twists are not considered there. For dilute gases in the continuum at positive temperature a positive superfluid fraction, defined at infinitesimal twist or by winding numbers, is the subject of \cite{Goel}. In two dimensions at positive temperature a work of Misaki \cite{Mi2}, published on 23 December 2026 shortly before version~1 of this paper, which did not mention it, treats the quantum XY model of spin $S$ and a soft-core Bose--Hubbard model. According to its abstract, for $S\ge196$ and low temperature the partition function $Z(\varphi)$ satisfies $1-Z(\frac\pi2)/Z(0)\ge\alpha>\frac7{40}$ for all even $L\ge4$, and for the Bose--Hubbard model at very high filling and low temperature the second derivative at $\varphi=0$ has a positive lower bound for all $L$. The first statement is a cost of a fixed twist, of the order $\varphi^2L^{d-2}$ for $d=2$. Of \cite{Goel,Mi1,Mi2} we have seen the abstracts only.
 
-We know of no earlier proof that a fixed nonzero twist costs an energy of order $\varphi^2L^{d-2}$ in the ground state of an interacting lattice boson model in dimension two or three, at fixed interaction and in the thermodynamic limit.
+We know of no earlier proof that a fixed nonzero twist costs an energy of order $\varphi^2L^{d-2}$ in an interacting lattice boson model at fixed interaction and in the thermodynamic limit, for the ground state in dimension two or three or at positive temperature in dimension three, and of no earlier explicit lower bound for the cost of a fixed twist at positive temperature in a three-dimensional lattice boson model.
 
 \emph{Half filling.} That the ground state of $H$ is at half filling and unique is due to Mattis \cite{Mattis}; see also \cite[App.~A]{ALSSY}.
 
@@ -174,6 +215,8 @@ Gaussian domination is usually stated as an upper bound on a susceptibility. Its
 H_A-E(0)\ \ge\ \sum_b\bigl(\cc{h_b}D_b+h_bD_b^*-|h_b|^2\bigr)\qquad\text{for all complex }h_b .
 \end{equation}
 If a state has $\av{S^-_x}=v_x$, choose $h=D_Av$: its energy lies above $E(0)$ by at least the \emph{classical} gradient energy $\sum_b|v_x-e^{iA_b}v_y|^2\ge l_1(A)\sum_x|v_x|^2$. A magnet of nonzero length cannot follow the twist for less. Two things are missing. In a finite system $\av{S^-_x}=0$ by symmetry, so expectations have to be replaced by occupation numbers of modes. We do this by letting the numbers $h_b$ be position variables of auxiliary particles (``pointers''), which are shifted by the spins through a product of small rotations of single spins (Section~\ref{sec:pointer}). And one must know that \emph{every} state of low energy has order, also the ground state of $H_A$. For spins $\half$ two sum rules are exact for every $A$, and the same inequality gives the order (Section~\ref{sec:order}).
+
+At positive temperature the pointers cost entropy, because they carry information about the state. For the lowest modes this is a loss of order $T$ in total, which does not grow with $L$. For the order one needs all modes, and there the coupling has to be weak and the entropy cost has to vanish with it. This is achieved by thermal states of the pointers, by an inequality for fields that depend on imaginary time, and by a coupling to a slow part of $d_j$ only, while the fast part responds as in linear response (Section~\ref{sec:ir}). The result is the infrared bound of \cite{DLS} on the average over the modes, for the twisted state and without any loss in the constant.
 
 The proof has to fail for the isotropic antiferromagnet, whose spins can escape the twist by pointing along the $3$-axis. It does: see Section~\ref{sec:compare}.
 
@@ -212,6 +255,10 @@ For all $A$ and all real $\varepsilon_b$ with $|\varepsilon_b|\le1$
 \begin{proof}
 We show that $H_A+2\sum_b\varepsilon_bS^3_xS^3_y\ge E_H$. After the rotation of the odd sites a crossing bond contributes $+2\varepsilon_bS^3_xS^3_y$ to $-(H_A+\dots)$. Write this as $C\otimes D$ with $(C,D)$ equal to $\sqrt2(\varepsilon_bS^3,S^3)$ or to $\sqrt2(S^3,\varepsilon_bS^3)$. In the first case the coefficient on the crossing bond is $\varepsilon_b^2$ in the left reflected data and $1$ in the right ones, in the second case it is the other way round. Take a maximiser of the trace over the compact set of all $(A,\varepsilon)$ with the smallest number $n=n_l+n_p+n_r$ of bonds with $(A_b,\varepsilon_b)\neq(0,1)$. If $n_l\le n_r$, choose the splitting for which the left data get the coefficient $1$. They form a maximiser with $2n_l\le n-n_p$ such bonds. If $n_r<n_l$ exchange left and right. So $n_p=0$ for every pair of planes, and $(0,1)$ is a maximiser. For the second inequality take an $SU(2)$-invariant average of ground states of the isotropic magnet as trial state for $H_0$: $E(0)\le\frac23E_H$, so $E_H\ge\frac32E(0)$.
 \end{proof}
+There is a second bound for $E_H$. The isotropic Hamiltonian is, after rotation of one sublattice, half the sum over all stars of $2\,\vec S_x\cdot\vec J$, where $J\le d$ is the total spin of the $2d$ neighbours. The lowest eigenvalue of a star is $-(d+1)$. So for $L\ge4$
+\begin{equation}\label{starH}
+E_H\ge-\frac{d+1}2V,\qquad E(0)-E_H\le dV\Bigl(\frac{d+1}{2d}-e_0\Bigr),\qquad\text{hence}\quad E(0)-E_H\le\half dV\,c_2(e_0).
+\end{equation}
 \begin{remark}
 For the isotropic magnet itself the analogous inequality is empty: its Hamiltonian already is the end point $\varepsilon=1$. States with order along the $3$-axis have the same energy density, no order in the plane, and $-S^3_xS^3_y$ of the order of $\frac14$. This is the place where the proof below fails for that model.
 \end{remark}
@@ -240,7 +287,7 @@ Let $k\le3/8$. In every state $\varrho$, with $\av{H_A}=E(0)+uV$,
 uV\ \ge\ \Bigl(1-\frac{4k}3\Bigr)\sum_jl_jt_j(2-t_j)n_j-\frac12\sum_{j:t_j>0}\frac{l_jt_j^2}{K_j}-W-6.6\,dk^2V-\frac{k^2}{25}V\max_jl_jt_j ,
 \end{equation}
 \begin{equation}\label{W}
-W=\Bigl\langle\sum_b\bigl(k\,\hop_b-4\kappa_bS^3_xS^3_y\bigr)\Bigr\rangle\le dVe_0(k+k')+2k'uV,\qquad\kappa_b=\Re(e^{-iA_b}K_{xy}).
+W=\Bigl\langle\sum_b\bigl(k\,\hop_b-4\kappa_bS^3_xS^3_y\bigr)\Bigr\rangle\le dV[k\,e_0+k'c_2(e_0)]+2k'uV,\qquad\kappa_b=\Re(e^{-iA_b}K_{xy}).
 \end{equation}
 \end{proposition}
 \begin{proof}
@@ -248,7 +295,7 @@ Take the expectation of \eqref{zform} in the state $U(\varrho\otimes|g\rangle\la
 
 \emph{Left side.} We need the mean of $e^{iG}H_Ae^{-iG}$ over the Gaussian variables $f$. Terms of odd order in $f$ vanish. With $f=f^1+if^2$ we have $G=\sum_x(f^1S^1-f^2S^2)_x$ and $[f^1S^1-f^2S^2,\,S^1]=if^2S^3$, $[f^1S^1-f^2S^2,\,S^2]=if^1S^3$. In the gauge in which $A_b=0$ on a given bond this gives
 \[-\half\av{[G,[G,H_A]]}_f=\sum_b\bigl(k\,\hop_b-4\kappa_bS^3_xS^3_y\bigr).\]
-The Taylor remainder is a term of fourth order. As an element of $\R^3\otimes\R^3$ the operator $\hop_b$ has Hilbert--Schmidt norm $2\sqrt2$; the commutator with $G$ acts there with norm at most $|f_x|+|f_y|$; and the operator norm of $\sum c_{ij}S^iS^j$ is at most $\frac{\sqrt3}4\|c\|_{HS}$. As $\av{|f_x|^4}=8k^2$, the remainder is at most $\frac1{24}\cdot1.2248\cdot8\cdot16k^2\le6.6k^2$ per bond. In $W$ the hopping part is $k\av{-H_A}\le-kE(A)\le kdVe_0$. The other part is estimated by \eqref{compare} with $\varepsilon_b=\kappa_b/k'$.
+The Taylor remainder is a term of fourth order. As an element of $\R^3\otimes\R^3$ the operator $\hop_b$ has Hilbert--Schmidt norm $2\sqrt2$; the commutator with $G$ acts there with norm at most $|f_x|+|f_y|$; and the operator norm of $\sum c_{ij}S^iS^j$ is at most $\frac{\sqrt3}4\|c\|_{HS}$. As $\av{|f_x|^4}=8k^2$, the remainder is at most $\frac1{24}\cdot1.2248\cdot8\cdot16k^2\le6.6k^2$ per bond. In $W$ the hopping part is $k\av{-H_A}\le-kE(A)\le kdVe_0$. The other part is estimated by \eqref{compare} and \eqref{starH} with $\varepsilon_b=\kappa_b/k'$.
 
 \emph{Right side.} Let $\dq_j=U^*d_jU$ and $\dt_j=\int_0^1e^{isG}d_je^{-isG}ds$. Since $z_j$ acts as $i\partial_{p_j}-\partial_{q_j}$, $U^*z_jU=z_j+t_j\dt_j$, where $\dt_j$ depends on the momenta and spins only. The operators $U^*z_jU$ and $\dq_j$ commute, so all products may be symmetrised. Terms linear in $z_j$ then have mean $0$: for a real function $g$ and any operator-valued function $R(p)$ one has $\av{g,(i\partial_pR+R\,i\partial_p)g}=i\int(g\,\partial_p(Rg)+gR\,\partial_pg)\,dp=i\int\partial_p(gRg)\,dp=0$. With the notation $(X,Y)=\half\av{X^*Y+YX^*}$, averaged over $f$, the right side is
 \[\sum_jl_j\bigl[2t_j\Re(\dt_j,\dq_j)-t_j^2(\dt_j,\dt_j)\bigr]-\sum_{t_j>0}\frac{l_j}{2s_j},\qquad\frac{l_j}{2s_j}=\frac{l_jt_j^2}{2K_j}.\]
@@ -256,6 +303,16 @@ Write $\dt_j=d_j+a_j$ and $\dq_j=d_j+b_j$. For a rotation by the angle $r=|f_x|$
 \[2t_j\Re(a_j,b_j)-t_j^2(a_j,a_j)\ge t_j\bigl[2\Re(a_j,b_j)-(a_j,a_j)\bigr]\ge-\frac{t_j}3(b_j-2a_j,\,b_j-2a_j).\]
 At the site $x$ the operator $b-2a$ is, up to a phase, a combination of two orthogonal spin components with the real coefficients $\cos r+1-\frac{2\sin r}r$ and $\sin r-\frac{2(1-\cos r)}r$, which are at most $r^2/6$ and $r^3/12$ in absolute value. By Bessel's inequality the sum over $j$ is at least $-\frac13\max_j(l_jt_j)\,V\,\frac14\bigl(\frac{8k^2}{36}+\frac{48k^3}{144}\bigr)\ge-\frac{k^2}{25}V\max_jl_jt_j$.
 \end{proof}
+
+\begin{remark}[a finite version]\label{rem:finite}
+There is a shorter way for $d=3$, $T=0$, with a smaller constant. Replace the pointers by an independent weak measurement at every site: with probability $\half$ each, measure $S^1_x$ or $S^2_x$ with the operators $(a\pm b\sigma)/\sqrt2$, $a^2+b^2=1$, $\sigma=2S^1$ or $2S^2$, and note the number $\zeta_x=\pm\frac1{2ab}$ or $\mp\frac i{2ab}$. Then $\zeta_x$ has the mean $\av{S^-_x}$ and $|\zeta_x|^2=\frac1{4a^2b^2}$; the measurement multiplies $S^\pm_x$ by $a^2$ in the mean, hence $\av{H_A}$ by $a^4$. Insert $z_j=t_j\sum_x\cc{u_j(x)}\zeta_x$ into \eqref{zform}. For every state, every $A$ and all real $t_j$
+\begin{equation}\label{finite}
+a^4\av{H_A}-E(0)\ \ge\ \sum_jl_j\Bigl[t_j\bigl(2a^2n_j+b^2\bigr)-t_j^2\Bigl(n_j-\half+\frac1{4a^2b^2}\Bigr)\Bigr].
+\end{equation}
+All operators act on a finite-dimensional space, the inequality is exact, and Proposition~\ref{prop:compare} is not needed. With $l_jt_j=X(1-\beta l_j)$, $b^2=\beta X$ the numbers $n_j$ enter mainly through $\sum_jn_j=V/2$, and one obtains a bound of the form $E(\varphi)-E(0)\ge c\,l_1V$ in three dimensions without a separate proof of order. In two dimensions $\sum_j1/l_j\sim V\ln L$ and the independent measurement is too noisy; there the correlated pointers are needed. 
+
+We have a Lean 4 proof (Mathlib) of this theorem: for hard-core bosons with nearest-neighbour hopping $1$ on the cubic lattice with even period $L\ge10^{10}$, at zero temperature and without chemical potential (spin-$\half$ quantum XY model), twisting the boundary condition by an angle $\varphi$, $|\varphi|\le\pi$, raises the ground state energy by at least $\varphi^2L/500-5/2$. Here the ground state energy is the lowest energy of all particle numbers together, and the twist may sit at one plane or be spread evenly; that both have the same lowest energy is part of the Lean files. The formal proof uses the finite measurements of this remark and inequality~\eqref{finite}, and for Gaussian domination at zero temperature the matrix $|\Psi|$ of a state, a device of Lieb \cite{Lieb}, in the place of traces. It uses neither Proposition~\ref{prop:compare} nor the pointers of Proposition~\ref{prop:pointer} nor the order of Section~\ref{sec:order}, so it does not check the proof of the constant $0.145$. The statement is weaker than Corollary~\ref{cor:twist}: the constant is $0.002$ in the place of $0.145$ (the expected value is about $0.26$), there is a constant loss, so that nothing is said for $\varphi^2L\le1250$, there is no statement for exactly $V/2$ particles, and the size $10^{10}$ comes from the estimate of one lattice sum. The machine-checked statement covers $d=3$ and $T=0$. The results in two dimensions, at positive temperature and the constant $0.145$ are proved on paper only. A table that compares the sentences of this paper with the formal statements is in the folder \texttt{lean}.
+\end{remark}
 
 \section{Order in every state of low energy}\label{sec:order}
 \subsection{Kernels}
@@ -291,19 +348,25 @@ Call the left side $\theta_j$ and put $\omega_j=(1-\beta l_j-\theta_j)^+$. By \e
 \begin{equation}\label{gain}
 \sum_j\theta_jn_j\ge\sum_j(1-\beta l_j)n_j-N_\kap=V\bigl[\half-\beta d(1-e_0)-\beta u\bigr]-N_\kap ,
 \end{equation}
-and $\sum_j\theta_jn_j\le V/2$, so the factor $1-\frac{4k}3$ costs $O(\kap^2)V$. Divide \eqref{pointer} by $2\kap^2V$. It remains to show that noise and rotation cost together are at most $2\kap^2V$ times the last term in the bracket of \eqref{m3p} or \eqref{md} with $e=e_0$, up to small errors.
+and $\sum_j\theta_jn_j\le V/2$, so the factor $1-\frac{4k}3$ costs $O(\kap^2)V$. Divide \eqref{pointer} by $2\kap^2V$. It remains to show that noise and rotation cost together are at most $2\kap^2V$ times the last term in the bracket of \eqref{m3p} or \eqref{md} with $e=e_0$, up to small errors. Write $c_2=c_2(e_0)$; in (i) we only use $c_2\le e_0$.
 
 (i) Take $\beta=0.08$, $\phi=e^{-\beta l}$ and $s=\alpha(l+\kap^2)^{-1/2}$. The noise is at most $\frac{\kap^2}{2\alpha}\Tr(\Delta_A+\kap^2)^{-1/2}e^{-2\beta\Delta_A}$. By \eqref{dia} this, $k/\kap^2$ and $k'/\kap^2$ are bounded by their values at $A=0$, which tend to $\frac{\kap^2V}{2\alpha}g_2$, $\alpha g$ and $\alpha g'$ with $g=\int\cE^{-1/2}$ and $g+g'=\int\cE^{-1/2}(2-\cE/2d)=g_3$. So the sum is $\kap^2V[\frac{g_2}{2\alpha}+\alpha de_0g_3]$, and the minimum over $\alpha$ is $2\kap^2V(\half de_0g_2g_3)^{1/2}$.
 
-(ii) Take $\phi=(1-\beta l)^+$ with the maximising $\beta$, and $s=\phi(l)\,[2de_0(l+\kap^2)(2-\frac l{2d})]^{-1/2}$. The noise is at most $\frac{\kap^2}2\Tr\phi\,[2de_0(2-\frac l{2d})]^{1/2}(l+\kap^2)^{-1/2}$, evaluated at $l=\Delta_A$. Since $\phi$ vanishes near $l=4d$, both functions are of the form of Lemma~\ref{lem:kernel}. So for small $a_0$ all kernels are those of $A=0$ up to errors that can be made small. In the limit
-\[\frac{k}{\kap^2}\to\int s\,\dbar,\qquad\frac{\kappa_b}{\kap^2}\to\int s\,C\,\dbar,\qquad C=1-\frac{\cE}{2d}=\frac1d\sum_\mu\cos q_\mu,\]
-with $s$ at $\kap=0$. On the support of $\phi$ both $s$ and $C$ decrease in $\cE$, so $\int sC\ge\int s\int C=0$ and $k'=\kap^2(\int sC+o(1))$ is allowed. The sum of noise and cost is $\kap^2V$ times
-\[\int\Bigl[\frac{\phi^2}{2\cE s}+de_0s(1+C)\Bigr]\dbar=2\int\phi\Bigl(\frac{de_0(1+C)}{2\cE}\Bigr)^{1/2}\dbar=2\sqrt{e_0}\int\phi\Bigl(\frac d\cE-\frac14\Bigr)^{1/2}\dbar .\qedhere\]
+(ii) Take $\phi=(1-\beta l)^+$ with the maximising $\beta$, and $s=\phi(l)\,[2(l+\kap^2)D(l)]^{-1/2}$ with $D$ from \eqref{De}. (For $e=\half$, $c_2=e$ this $D$ vanishes at $l=4d$. We may assume that $\phi$ vanishes near $4d$: the maximum in \eqref{md} is attained for $\beta>\frac1{4d}$, or $\beta$ is changed a little.) The noise is at most $\frac{\kap^2}2\Tr\phi\,[2D(l)]^{1/2}(l+\kap^2)^{-1/2}$, evaluated at $l=\Delta_A$. Since $\phi$ vanishes near $l=4d$, both functions are of the form of Lemma~\ref{lem:kernel}. So for small $a_0$ all kernels are those of $A=0$ up to errors that can be made small. In the limit
+\[\frac{k}{\kap^2}\to\int s\,\dbar,\qquad\frac{\kappa_b}{\kap^2}\to\int s\,C\,\dbar,\]
+with $s$ at $\kap=0$. Here $\int sC\ge0$: the map $q_\mu\mapsto q_\mu+\pi$ changes $\cE$ into $4d-\cE$ and $C$ into $-C$, and for $\cE\le2d$
+\begin{equation}\label{pair}
+\cE D(\cE)-(4d-\cE)D(4d-\cE)=4d^2C\,(c_2-e_0)\le0,
+\end{equation}
+so $s$ is not smaller at $\cE$ than at $4d-\cE$. Hence $k'=\kap^2(\int sC+o(1))$ is allowed. The sum of noise and cost is $\kap^2V$ times
+\[\int\Bigl[\frac{\phi^2}{2\cE s}+s\,D(\cE)\Bigr]\dbar=2\int\phi\Bigl(\frac{D(\cE)}{2\cE}\Bigr)^{1/2}\dbar .\qedhere\]
 \end{proof}
 
 \subsection{The constants}
 \begin{proof}[Proof of Proposition~\ref{prop:numbers}]
-For a lower bound of $m_d$ we take $\beta=0.17$ ($d=2$) and $\beta=0.13$ ($d=3$). Let $J$ be the integral in \eqref{md}. The derivative of the bracket with respect to $e$ is $\beta d-J/(2\sqrt e)$, which is positive on $[\half,1]$ because $\beta d=0.34$, $0.39$ and $J/\sqrt2\le0.294$, $0.169$. So $e=\half$ is the worst case and $m_d\ge\half-\half\beta d-J/\sqrt2$. For $m_3'$ the bracket decreases on $[\half,e_3^*]$, and $e=e_3^*$ is the worst case. All integrands are decreasing functions of $\cE$, and $\cE$ increases in each $q_\mu\in[0,\pi]$. So the sum of the values at the lower corners of a mesh is an upper bound; in the cell at the origin $\cE\ge4|q|^2/\pi^2$ is used. Two programs that were written separately (a uniform mesh; a graded mesh and, for $m_3'$, ball arithmetic with Bessel functions) give $m_2\ge0.03606$ and $0.03616$, $m_3\ge0.13638$ and $0.13606$, $m_3'\ge0.0886$ and $0.0899$.
+\emph{$d=2$.} Take $\beta=0.17$ and replace $c_2(e)$ by $e$, which makes the bracket smaller. The integral is then $\sqrt e\,J$ with $J=\int(1-\beta\cE)^+(\frac d{\cE}-\frac14)^{1/2}$. The derivative of the bracket with respect to $e$ is $\beta d-J/(2\sqrt e)>0$ on $[\half,1]$, because $\beta d=0.34$ and $J/\sqrt2\le0.294$. So $e=\half$ is the worst case and $m_2\ge\half-\half\beta d-J/\sqrt2$. \emph{$d=3$.} The interval for $e$ is divided into $40$ parts, and on each part the integrand is bounded with the largest values of $e$ and $c_2(e)$. \emph{$m_3'$.} The bracket decreases on $[\half,e_3^*]$, and $e=e_3^*$ is the worst case.
+
+All integrands are decreasing functions of $\cE$, and $\cE$ increases in each $q_\mu\in[0,\pi]$. So the sum of the values at the lower corners of a mesh is an upper bound; in the cell at the origin $\cE\ge4|q|^2/\pi^2$ is used. Another way is a sum over intervals of $\cE$ with rigorous upper and lower bounds for the distribution function of $\cE$. For each number there are two programs that were written separately (two different meshes for $m_2$; a mesh and ball arithmetic with Bessel functions for $m_3'$; a mesh and the distribution function for $m_3$). They give $m_2\ge0.03606$ and $0.03616$, $m_3\ge0.14518$ and $0.14503$, $m_3'\ge0.0886$ and $0.0899$.
 \end{proof}
 
 \section{Zero temperature: proof of Theorems \ref{thm:weak} and \ref{thm:all}}\label{sec:proof}
@@ -323,53 +386,236 @@ Let $L_0$ be so large that $C_\eta/V<1/L$. If $M\ge1/L$, then $M\le C_\eta\sqrt 
 The lower bound is Theorem~\ref{thm:weak}, since $A_b\le\pi/L\to0$. For the upper bound use the ground state at $\varphi=0$. It is unique, so all bonds have the same mean $e_0$ of $\hop_b$. It is real, so the current has mean $0$. Hence $E(\varphi)\le E(0)+V(1-\cos\frac\varphi L)e_0$. For $V/2$ particles: $E_{V/2}(\varphi)\ge E(\varphi)$, and $E_{V/2}(0)=E(0)$ by \cite{Mattis}. One can also see this from Section~\ref{sec:gd}: a ground vector is a matrix $\psi$ between the two halves, $|\psi|$ is a ground vector as well, and $|\psi|$ commutes with the reflected charge, so that its total $S^3$ is $0$.
 \end{proof}
 
-\section{Positive temperature}\label{sec:temp}
+\section{Positive temperature: the tools}\label{sec:temp}
+Let $s(v)=\frac{v+1}2\ln\frac{v+1}2-\frac{v-1}2\ln\frac{v-1}2$ for $v\ge1$, $s(1)=0$. A Gaussian thermal state of one particle on the line with $\av{x^2}\av{p^2}=v^2/4$ has the entropy $s(v)$. We use that $s$ increases, that $v\,s'(v)=\frac v2\ln\frac{v+1}{v-1}=:\kappa(v)$ decreases to $1$ as $v\to\infty$, and that $s(v)-\ln\frac v2$ increases to $1$.
+
+\subsection{Pointers at positive temperature}
+For $z\in\C^J$, where $J$ is a set of modes, let $H(z)=H_A-\sum_{j\in J}l_j(\cc{z_j}d_j+z_jd_j^*)+\sum_{j\in J}l_j|z_j|^2$. This is $H_A(h)$ of Section~\ref{sec:gd} with $h=D_A\sum_Jz_ju_j$.
+
+\begin{lemma}\label{lem:path}
+For all $z^1,\dots,z^n\in\C^J$: $\bigl|\Tr\prod_{k=1}^ne^{-H(z^k)/(nT)}\bigr|\le\Tr e^{-H_0/T}$.
+\end{lemma}
+\begin{proof}
+Repeat the proof of Proposition~\ref{prop:gd} for the product $\prod_k\exp(-\beta H_A(h^k)/n)$ with fields $h^1,\dots,h^n$. In the Trotter expansion the traces over the left and the right half contain their factors in the same order. The Cauchy--Schwarz inequality uses the complex conjugate and not the adjoint, so the order is kept in both reflected products, and on the crossing bonds the $h^k$ cancel in each factor $k$ separately. The trace may be complex; one maximises its absolute value over $A$ and $(h^1,\dots,h^n)$. The reflected traces are sums of absolute squares and hence nonnegative. The bound $\exp(-\frac\beta n\sum_k(|h^k|^2-C|h^k|-C))$ gives a maximiser, and the bonds with $(A_b,h^1_b,\dots,h^n_b)\ne0$ are counted as before.
+\end{proof}
+
+\begin{lemma}\label{lem:gibbs}
+Let $\sigma=\bigotimes_{j\in J}\sigma_j$ be a product of thermal Gaussian states of the pointers with $\av{|z_j|^2}=Z_j$, $\av{|\pi_j|^2}=v_j^2/Z_j$, $v_j\ge1$. Let $U$ be unitary on the tensor product of the spins and the pointers, and denote by $\av{\,\cdot\,}'$ the mean in the state $U(\varrho\otimes\sigma)U^*$. Then for every state $\varrho$ of the spins
+\begin{equation}\label{gibbs}
+F_A(\varrho)-F(0)+\av{H(z)}'-\av{H_A}+2T\sum_{j\in J}\bigl[s(v_j')-s(v_j)\bigr]\ge0,\qquad v_j'^2=\av{|\pi_j|^2}'\av{|z_j|^2}',
+\end{equation}
+where $F_A(\varrho)=\av{H_A}-TS(\varrho)$.
+\end{lemma}
+\begin{proof}
+Let $H_{tot}=H(z)+\sum_J(\epsilon_j|\pi_j|^2+\delta_j|z_j|^2)$ with $\epsilon_j,\delta_j>0$ and $\Omega_j=(\epsilon_j\delta_j)^{1/2}$. Expand $\Tr e^{-H_{tot}/T}$ by the Trotter formula. The kernels of $\exp(-\frac1{nT}\sum_J(\epsilon_j|\pi_j|^2+\delta_j|z_j|^2))$ are positive, and the trace over the spins is at most $e^{-F(0)/T}$ for every path $z^1,\dots,z^n$ by Lemma~\ref{lem:path}. So $\Tr e^{-H_{tot}/T}\le e^{-F(0)/T}\prod_J[2\sinh(\Omega_j/T)]^{-2}$, two real oscillators for each $j$. The Gibbs variational principle for the state $U(\varrho\otimes\sigma)U^*$, whose entropy is $S(\varrho)+2\sum_Js(v_j)$, gives
+\[0\le F_A(\varrho)-F(0)+\av{H(z)}'-\av{H_A}+\sum_J\bigl[\epsilon_j\av{|\pi_j|^2}'+\delta_j\av{|z_j|^2}'-2T\ln2\sinh\tfrac{\Omega_j}T-2Ts(v_j)\bigr].\]
+Choose $\epsilon_j/\delta_j$ so that the first two terms in the bracket are $2\Omega_jv_j'$, and then $\Omega_j$ by $\coth(\Omega_j/T)=v_j'$. Then $2\Omega_jv_j'-2T\ln2\sinh\frac{\Omega_j}T=2Ts(v_j')$.
+\end{proof}
+The Golden--Thompson inequality would only give the factor $T^2/(4\Omega_j^2)$ for each mode. This costs a fixed amount per mode, also for a pointer that is coupled arbitrarily weakly, and is not sufficient in Section~\ref{sec:ir}.
+
 \begin{proposition}\label{prop:free}
-For a state $\varrho$ with entropy $S(\varrho)$ let $F_A(\varrho)=\av{H_A}-TS(\varrho)$. Inequality \eqref{pointer} remains true if the left side is replaced by $F_A(\varrho)-F(0)$ and
-\[T\sum_{j:t_j>0}\bigl[2(1-\ln2)+\ln(1+2K_j\nt_j)\bigr],\qquad\nt_j=(\dt_j,\dt_j),\]
-is subtracted on the right side. In \eqref{W}, $uV=\av{H_A}-E(0)$ as before.
+Let $v\ge1$. Take the pointers of Section~\ref{sec:pointer} in thermal Gaussian states with $\av{|\pi_j|^2}=2s_j$ and $\av{|z_j|^2}=v^2/(2s_j)$. Inequality \eqref{pointer} remains true if the left side is replaced by $F_A(\varrho)-F(0)$, the noise $\frac12\sum l_jt_j^2/K_j$ is multiplied by $v^2$, and
+\begin{equation}\label{entropy}
+2T\sum_{j:t_j>0}\bigl[s\bigl((v^2+2K_j\nt_j)^{1/2}\bigr)-s(v)\bigr],\qquad\nt_j=(\dt_j,\dt_j),
+\end{equation}
+is subtracted on the right side. In \eqref{W}, $uV$ stands for $\av{H_A}-E(0)$. For $v=1$ the sum \eqref{entropy} is at most $T\sum_{t_j>0}[2(1-\ln2)+\ln(1+2K_j\nt_j)]$.
 \end{proposition}
 \begin{proof}
-Let $H(z)$ be $H_A$ minus the right side of \eqref{zform}. By Proposition~\ref{prop:gd} $\Tr e^{-H(z)/T}\le e^{-F(0)/T}$ for every $z$. On the tensor product let $H_{tot}=H(z)+\sum_j(\epsilon_j|\pi_j|^2+\delta_j|z_j|^2)$ with $\epsilon_j,\delta_j>0$, the sum over $t_j>0$. By the Golden--Thompson inequality
-\[\Tr e^{-H_{tot}/T}\le\int dz\,\Tr e^{-H(z)/T}e^{-\sum\delta_j|z_j|^2/T}\prod_j\frac T{4\pi\epsilon_j}\le e^{-F(0)/T}\prod_j\frac{T^2}{4\epsilon_j\delta_j}.\]
-Apply the Gibbs variational principle to $H_{tot}$ and the state $U(\varrho\otimes|g\rangle\langle g|)U^*$, whose entropy is $S(\varrho)$, for each value of $\nu$, and average over $\nu$. Compared with the proof of Proposition~\ref{prop:pointer} there are the additional costs $\sum_j[2\epsilon_js_j+2\delta_jw_j+T\ln\frac{T^2}{4\epsilon_j\delta_j}]$, where $2w_j=\frac1{2s_j}+t_j^2\nt_j$ is the mean of $|z_j|^2$. With $\epsilon_j=\frac T{2s_j}$, $\delta_j=\frac T{2w_j}$ the bracket is $2T+T\ln(s_jw_j)$, and $s_jw_j=\frac14(1+2K_j\nt_j)$.
+Use \eqref{gibbs} with $U=e^{-iG}$ for each value of the classical noise $\nu$, and average over $\nu$. The eigenfunctions of the thermal state are real, so terms linear in $z_j$ have mean $0$ as before, and the terms of $\av{H(z)}'-\av{H_A}$ are those of Proposition~\ref{prop:pointer}. $U$ commutes with $\pi_j$, and $\av{|z_j|^2}'=\frac{v^2}{2s_j}+t_j^2\nt_j$, so $v_j'^2=v^2+2K_j\nt_j$. The last statement is $s(v')\le1+\ln\frac{v'}2$.
+\end{proof}
+
+\subsection{Shells, and all gauge fields}
+\begin{lemma}\label{lem:shell}
+Let $d=3$, $0<T\le2$, $A$ arbitrary, $\varrho$ the Gibbs state of $H_A$ and $u=[F(A)-F(0)]/V\le1$. For $0<\kap\le1$ and $J=\{j:\kap^2/4<l_j\le\kap^2\}$
+\begin{equation}\label{shell}
+\frac{\kap^2}{16}\sum_{j\in J}n_j\le uV+C(\kap+T)(\kap^3V+1).
+\end{equation}
+Hence for $0<\kap_1<\kap_0\le1$
+\begin{equation}\label{shells}
+\frac1V\sum_{\kap_1^2<l_j\le\kap_0^2}n_j\le C\Bigl[\frac u{\kap_1^2}+\kap_0^2+T\kap_0+\frac1{\kap_1V}+\frac T{\kap_1^2V}\Bigr].
+\end{equation}
+\end{lemma}
+\begin{proof}
+As $S(\varrho)\le V\ln2$ and $F(0)\le E(0)$, we have $\av{H_A}-E(0)\le(u+T\ln2)V\le CV$. In Proposition~\ref{prop:free} take $v=1$, $t_j=1$ and $K_j=\tau:=\min(\kap,\kap^2/T)/64$ for $j\in J$, and $t_j=0$ otherwise. Since $K\le3\tau e^{-\Delta_A/\kap^2}$, we may take $k=k'=3\tau p_L(\kap^{-2})\le\frac38$, and $|J|\le3Vp_L(\kap^{-2})\le C(\kap^3V+1)$. The gain is at least $\frac{\kap^2}8\sum_Jn_j$. As $\ln(1+x)\le x$ and $\nt_j\le2n_j+2(a_j,a_j)$ with $\sum_j(a_j,a_j)\le kV$, the logarithms cost at most $2T\tau\sum_J\nt_j\le\frac{\kap^2}{16}(\sum_Jn_j+kV)$. The noise is at most $\frac{\kap^2}{2\tau}|J|\le32(\kap+T)|J|$. The remaining costs are at most $C(T|J|+kV)$, and $kV\le C\kap(\kap^3V+1)$. This is \eqref{shell}. For \eqref{shells} divide by $\kap^2V$ and sum over $\kap=2^{-i}\kap_0$. In two dimensions the term $T\kap_0$ would be $T\ln(\kap_0/\kap_1)$, in agreement with the absence of order at $T>0$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:T}]
-Let $d=3$, $T\le1$, $\varrho$ the Gibbs state of $H_A$ and $u=[F(A)-F(0)]/V\ge0$. As $S\le V\ln2$ and $F(0)\le E(0)$, we have $\av{H_A}-E(0)\le(u+T\ln2)V$. We may assume that $u\le u_0$ with a small $u_0$; otherwise use $l_1\le12$. We may also assume $l_1(A)>0$.
+Let $\varrho$ and $u$ be as in Lemma~\ref{lem:shell}, $T\le1$. We may assume that $u\le u_0$ with a small $u_0$; otherwise use $l_1\le12$. We may also assume $l_1(A)>0$.
 
-(a) \emph{Order at a fixed scale.} Fix a small $\kap_0$. Proposition~\ref{prop:order}(i), with $\kap$ a small multiple of $\kap_0$, gives $\sum_{l_j\le\kap_0^2}n_j\ge c_0V$ with $c_0=0.04$, if $u_0$, $T_0$ are small enough and $L$ is large.
+(a) Fix a small $\kap_0$. Proposition~\ref{prop:order}(i), with $\kap$ a small multiple of $\kap_0$ and with $u+T\ln2$ in the place of $u$, gives $\sum_{l_j\le\kap_0^2}n_j\ge c_0V$ with $c_0=0.04$, if $u_0$, $T_0$ are small enough and $L$ is large. By \eqref{shells} $\sum_{l_j\le\kap_1^2}n_j\ge\frac{c_0}2V$, if $\kap_0$ is small and $\kap_1^2=C'\max(u,T/V,V^{-2})$ with a large $C'$.
 
-(b) \emph{One shell.} Let $0<\kap\le\kap_0$ and $J=\{j:\kap^2/4<l_j\le\kap^2\}$, $N_J=\sum_{j\in J}n_j$. Take $t_j=1$ and $K_j=\sigma=\min(\kap,\kap^2/T)/64$ for $j\in J$, and $t_j=0$ otherwise. Since $K\le3\sigma e^{-\Delta_A/\kap^2}$, we may take $k=k'=3\sigma p_L(\kap^{-2})$, and $|J|\le3Vp_L(\kap^{-2})\le C(\kap^3V+1)$. The gain is at least $\frac{\kap^2}8N_J$. As $\ln(1+x)\le x$ and $\nt_j\le2n_j+2(a_j,a_j)$ with $\sum_j(a_j,a_j)\le kV$, the logarithms cost at most $2T\sigma\sum_J\nt_j\le\frac{\kap^2}{16}(N_J+kV)$. The noise is at most $\frac{\kap^2}{2\sigma}|J|\le32(\kap+T)|J|$. The remaining costs are at most $C(T|J|+kV)$, and $kV\le C\kap(\kap^3V+1)$. So
-\begin{equation}\label{shell}
-\frac{\kap^2}{16}N_J\le uV+C(\kap+T)(\kap^3V+1).
-\end{equation}
-Sum over $\kap=2^{-i}\kap_0$ down to a scale $\kap_1$:
-\[\frac1V\sum_{l_j\le\kap_1^2}n_j\ge c_0-C\Bigl[\frac u{\kap_1^2}+\kap_0^2+T\kap_0+\frac1{\kap_1V}+\frac T{\kap_1^2V}\Bigr]\ge\frac{c_0}2,\]
-if $\kap_0$ is small and $\kap_1^2=C'\max(u,T/V,V^{-2})$ with a large $C'$. In two dimensions the term $T\kap_0$ would be $T\ln(\kap_0/\kap_1)$, in agreement with the absence of order at $T>0$.
-
-(c) \emph{The lowest modes.} Let $J=\{j:0<l_j\le\kap_1^2\}$, $t_j=1$, $K_j=\min(\sqrt{l_j},l_j/T)/16$ on $J$. The logarithms cost at most $\sum_J\frac{l_j}8\nt_j$, the noise is at most $8(\sqrt{l_j}+T)$ per mode. As in (b),
+(b) Now let $J=\{j:0<l_j\le\kap_1^2\}$, $v=1$, $t_j=1$, $K_j=\min(\sqrt{l_j},l_j/T)/16$ on $J$. The logarithms cost at most $\sum_J\frac{l_j}8\nt_j$, the noise is at most $8(\sqrt{l_j}+T)$ per mode. As in Lemma~\ref{lem:shell},
 \[uV\ge\frac14\sum_{j\in J}l_jn_j-C(\kap_1+T)(\kap_1^3V+1)\ge\frac{c_0}8\,l_1(A)V-C(\kap_1+T)(\kap_1^3V+1).\]
 For each of the three possible values of $\kap_1^2$ the last term is at most $\frac14uV+C(T+\frac1V)$, if $u_0$ is small.
 \end{proof}
 
-\begin{proof}[Proof of Corollary~\ref{cor:wind}]
-In the occupation basis all off-diagonal elements of $-H$ are $0$ or $1$. So $\Tr e^{-H/T}$ is a sum over closed paths of configurations with positive weights. The twist multiplies the weight of a path by $e^{i\varphi W}$, where $LW$ is the total displacement of the particles in the direction $1$. Hence $e^{-(F(\varphi)-F(0))/T}=\av{\cos\varphi W}$ in a probability measure, and $F''(0)=T\av{W^2}$. Let $TV\ge1$. By Theorem~\ref{thm:T} $F(\varphi)-F(0)\ge c'\varphi^2L-2CT$. Choose $\varphi^2=(2C+1)T/(c'L)$, which is at most $\pi^2$ for large $L$. Then $\av{\cos\varphi W}\le e^{-1}$, and $\half\varphi^2\av{W^2}\ge1-\av{\cos\varphi W}$ gives $F''(0)\ge2(1-e^{-1})c'L/(2C+1)$.
+\section{Positive temperature: twists with an explicit constant}\label{sec:twistT}
+In this section $d=3$, $0<T\le2$, $A=\varphi/L$ on the bonds in the direction $1$, $|\varphi|\le\pi$, $\varrho$ is the Gibbs state of $H_A$ and $uV=F(\varphi)-F(0)$. The mean of the current at $\varphi=0$ vanishes, so by the variational principle
+\begin{equation}\label{usmall}
+0\le uV\le\bigl(1-\cos\tfrac\varphi L\bigr)e_3^*V\le\tfrac12e_3^*\varphi^2L .
+\end{equation}
+The state $\varrho$ is invariant under translations, the $u_j$ are plane waves, $l_j=\cE(q_j-\frac\varphi Le_1)$, and for a continuous function $f$ on $[0,12]$
+\begin{equation}\label{riemann}
+\frac1V\sum_jf(l_j)\to\int f(\cE)\,\frac{d^3q}{(2\pi)^3}\qquad(L\to\infty),\ \text{uniformly in }|\varphi|\le\pi .
+\end{equation}
+
+\subsection{Three moments of a mode}
+Let $H_A|n\rangle=E_n|n\rangle$ and $p_n=e^{-(E_n-F(A))/T}$. Let $\mu_j$ be the measure on $\R$ that gives the weight $\half(p_m+p_n)|\langle m|d_j|n\rangle|^2$ to $w=E_n-E_m$, for all $m,n$. As $p_m-p_n=(p_m+p_n)\tanh\frac w{2T}$,
+\begin{equation}\label{moments}
+\begin{aligned}n_j&=\int d\mu_j,\qquad b_j:=\int\frac2w\tanh\frac w{2T}\,d\mu_j=\int_0^{1/T}\av{e^{sH_A}d_j^*e^{-sH_A}d_j}\,ds,\\ c_j&:=\int2w\tanh\frac w{2T}\,d\mu_j=\av{[d_j^*,[H_A,d_j]]}.\end{aligned}
+\end{equation}
+Since $\frac2w\tanh\frac w{2T}\le\frac1T$, we have $b_j\le n_j/T$.
+
+\subsection{The infrared bound, on average}\label{sec:ir}
+Without a field, Gaussian domination gives $l_jb_j\le1$ for every single mode \cite{DLS}. With a twist this is false for single modes in small systems. It remains true on the average over many modes.
+
+\begin{lemma}[averaged infrared bound]\label{lem:ir}
+Let $0<\lambda<12$, $\eta>0$, and let $\mathcal P$ be a compact set of nonnegative functions in $C[0,12]$ that vanish on $[0,\lambda]$. There is $L_0$ such that for all $p\in\mathcal P$, all even $L\ge L_0$ and all $|\varphi|\le\pi$
+\begin{equation}\label{ir}
+\sum_jp(l_j)\,l_j^2\,b_j\ \le\ \sum_jp(l_j)\,l_j+\eta V .
+\end{equation}
+\end{lemma}
+\begin{proof}
+\emph{Smooth weights suffice.} As $b_j\le n_j/T$ and $\sum_jn_j=V/2$, a change of $p$ by at most $\delta$ changes both sides by at most $C\delta(1+\frac1T)V$. So we may assume that $\mathcal P$ is one smooth function $p$ with support in $[\lambda/2,12]$. Then $q\mapsto p(\cE(q))\cE(q)^m$, $m=1,2$, are smooth and periodic, and the kernels $(p\,l^m)(\Delta_A)(x,y)$ are summable in $y$, with a bound that does not depend on $L$ and $\varphi$.
+
+\emph{Filters.} Let $0<e<T$ be a frequency and $\chi(w)=\frac{e^2}{e^2+w^2}$. Let $S_x(s)=e^{isH_A}S^-_xe^{-isH_A}$ and
+\[X(x)=\frac e2\int_{-\infty}^\infty e^{-e|s|}S_x(s)\,ds,\qquad Y(x)=-\frac12\int_{-\infty}^\infty\operatorname{sgn}(s)\,e^{-e|s|}S_x(s)\,ds .\]
+In the eigenbasis of $H_A$ this multiplies the matrix element of $S^-_x$ at $w=E_n-E_m$ by $\chi(w)$ and by $i\frac{1-\chi(w)}w$. Hence $\|X(x)\|\le1$, $\|Y(x)\|\le1/e$, and
+\begin{equation}\label{filter}
+[Y(x),H_A]=i\bigl(S^-_x-X(x)\bigr).
+\end{equation}
+By the Lieb--Robinson bound \cite{LR} $X(x)$ and $Y(x)$ are sums of operators on balls of radius $r$ about $x$ with norms at most $C_ee^{-c_er}$. In this proof $C_e$ denotes constants that depend on $e$, $T$ and $p$ and not on $L$, $\varphi$ and $\zeta$. So sums over $x_2,\dots,x_n$ of the norms of $n$-fold commutators of the operators $S^\pm_{x_i},X(x_i),Y(x_i)$, their adjoints and $\hop_b$ are bounded by $C_e$. We write $X_j=\sum_x\cc{u_j(x)}X(x)$ and $Y_j$ in the same way.
+
+\emph{The trial state.} Let $0<\zeta\le1$ be small, $Z_j=\zeta p(l_j)$, $J=\{j:p(l_j)>0\}$, $v=2T/e$, and $\sigma$ as in Lemma~\ref{lem:gibbs} with $v_j=v$. Put $t_j=l_jZ_j/T$ and define the fields
+\[h(x)=\sum_Jl_jz_ju_j(x),\qquad f(x)=\sum_Jt_j\pi_ju_j(x).\]
+They are Gaussian with $\av{h(x)\cc{h(y)}}=\zeta(p\,l^2)(\Delta_A)(x,y)$ and $\av{f(x)\cc{f(y)}}=\frac{v^2}{T^2}\zeta(p\,l^2)(\Delta_A)(x,y)$; the commutator $[h(x),\cc{f(y)}]$ is the number $\frac{2i}T\zeta(p\,l^2)(\Delta_A)(x,y)$, and $[h(x),f(y)]=0$. Let $U=U_2U_1$ with
+\begin{align*}U_1&=e^{-iG_1},& G_1&=\half\sum_x\bigl(\cc{f(x)}X(x)+f(x)X(x)^*\bigr),\\ U_2&=e^{iG_2},& G_2&=\sum_x\bigl(\cc{h(x)}Y(x)+h(x)Y(x)^*\bigr).\end{align*}
+$U_1$ shifts the pointer $z_j$ by $t_j$ times the slow part of $d_j$; $U_2$ lets the spins respond to the field $h$, as in linear response, but only in the fast part. As in Section~\ref{sec:pointer}, $U_1^*z_jU_1=z_j+t_j\hat X_j$ with $\hat X_j=\int_0^1e^{isG_1}X_je^{-isG_1}ds$, so
+\[h'(x):=U_1^*h(x)U_1=h(x)+g(x),\qquad\|g(x)\|\le C\zeta .\]
+
+\emph{Expansion for fixed $z$.} By \eqref{filter} $-i[G_2,H_A]=\sum_x(\cc{h(x)}(S^-_x-X(x))+h.c.)$. In $U_2^*H(z)U_2$ this cancels the fast part of the coupling $-\sum_x(\cc{h(x)}S^-_x+h.c.)$ exactly. Put $S'(x)=S^-_x+X(x)$. To second order
+\begin{equation}\label{expand}
+\begin{aligned}U_2^*H(z)U_2={}&H_A+\sum_Jl_j|z_j|^2-\sum_x\bigl(\cc{h(x)}X(x)+h.c.\bigr)\\&+\frac i2\Bigl[G_2,\sum_x\bigl(\cc{h(x)}S'(x)+h.c.\bigr)\Bigr]+R,\qquad\|R\|\le C_e\sum_x|h(x)|^3 .\end{aligned}
+\end{equation}
+
+\emph{Second order.} We conjugate \eqref{expand} with $U_1$, take the mean in $\varrho\otimes\sigma$ and collect the terms of order $\zeta$. All integrals are over $\mu_j$; $\mathrm{th}=\tanh\frac w{2T}$. In units of $l_j^2Z_j$ the terms of the mode $j$ are:
+\begin{itemize}[leftmargin=1.6em]
+\item from $\av{U_1^*H_AU_1}-\av{H_A}=\half\av{[G_1,[H_A,G_1]]}+\dots$: $\ \frac{v^2}{2T^2}\int w\,\mathrm{th}\,\chi^2$;
+\item from the coupling to $X$: $h'(x)$ commutes with $U_1^*X(x)U_1$, so products may be symmetrised as in Section~\ref{sec:pointer}. Then terms linear in $h$ have mean $0$, and $-2\Re\sum_x(g(x),X(x))$ gives $-\frac2T\int\chi^2$;
+\item from the double commutator in \eqref{expand}: $\ -\int\frac{2\,\mathrm{th}}w(1-\chi)(1+\chi)$;
+\item the entropy. Let $\av{|z_j|^2}'=Z_j(1+\alpha_j)$ and $\av{|\pi_j|^2}'=\frac{v^2}{Z_j}(1+\gamma_j)$. Since $vs'(v)$ decreases, $2T[s(v_j')-s(v)]\le T\kappa[\ln(1+\alpha_j)+\ln(1+\gamma_j)]\le T\kappa(\alpha_j+\gamma_j)$, $\kappa=\kappa(v)$. The shift of $z_j$ gives $T\kappa\alpha_j\to\frac\kappa T\int\chi^2$. For $\pi_j$ we have $U_2^*\pi_jU_2=\pi_j+2l_j\int_0^1e^{-isG_2}Y_je^{isG_2}ds$. This operator is normal, so its square may be symmetrised; the second-order term $-il_j[G_2,Y_j]$ is linear in the pointers $z$, and its symmetrised product with $\pi_j$ has mean $0$. The square of the shift gives $\frac{4\kappa T}{v^2}\int\frac{(1-\chi)^2}{w^2}$, and the product of $\pi_j$ with the first-order change $i[G_1,Y_j]$ of $Y_j$ under $U_1$ gives $4\kappa\int\frac{\mathrm{th}}w\chi(1-\chi)$.
+\end{itemize}
+In addition there is the noise $l_jZ_j$. Now use $0\le\frac{\mathrm{th}}w\le\frac1{2T}$, $v=\frac{2T}e$ and put $y=w/e$, so that $\chi=\frac1{1+y^2}$. The third item is at most $-b_j+\frac1T\int\chi^2$. The first and the two last contributions are at most $\frac1T\int\frac{y^2}{(1+y^2)^2}$ times $1$, $\kappa$ and $2\kappa$. Altogether
+\begin{equation}\label{perscale}
+0\le uV+\sum_J\bigl[l_jZ_j-l_j^2Z_j(b_j-r_j)\bigr]+C_e\zeta^{3/2}V,\qquad r_j=\frac1T\int\Bigl[\kappa-1+\frac{4\kappa y^2}{(1+y^2)^2}\Bigr]d\mu_j .
+\end{equation}
+
+\emph{Remainders.} We show that all other terms are at most $C_e\zeta^{3/2}V$. (1) For fixed $z$ we have $\pm R\le C_e\sum_x|h(x)|^3$. So its contribution is at most
+\[C_e\sum_x\av{|h'(x)|^3}\le C_e\sum_x\av{|h'(x)|^2}^{1/2}\av{|h'(x)|^4}^{1/2}.\] The operator $h'(x)$ is normal, $|h'(x)|^2\le2|h(x)|^2+2|g(x)|^2$, and $\av{|h'(x)|^4}$ is the square of the norm of $(h+g)(h+g)\Psi$, where $\Psi$ is a vector that represents $\varrho\otimes\sigma$. Exchanging $h$ and $g$ costs a commutator, of norm at most $C_e\zeta^2$, because $g$ depends on the pointers through $f$ only. As $\|g\|\le C\zeta$ and $\av{|h|^4}\le C\zeta^2$, the sum is at most $C_e\zeta^{3/2}V$. (2) The terms with the double commutator contain two factors $h'$; replacing $h'$ by $h$ costs $C\zeta\cdot\zeta^{1/2}$ per site, and the change of the spin operators under $U_1$ is bounded by a local sum of $|f|$ and costs the same. (3) The fourth order of $U_1^*H_AU_1$ and the second order of the change of $X$ under $U_1$ are $O(\zeta^2)$ per site; first orders are odd in $f$. (4) In the entropy the sums over $j$ are again local: $\sum_JZ_jl_j\cc{\pi_j}Y_j=T\sum_x\cc{f(x)}Y(x)$, $\sum_JZ_jl_j^2|Y_j|^2$ has the kernel $\zeta(p\,l^2)(\Delta_A)$, and likewise for $\alpha_j$. (5) $\sum_Jl_jt_j^2\av{|\hat X_j|^2}\le C\zeta^2V$.
+
+\emph{Average over scales.} The error $r_j$ is not small if the spectral weight of $d_j$ sits near $|w|=e$. Use \eqref{perscale} for the frequencies $e_i=2^{-i}e_0$, $i=1,\dots,M$, and take the mean. As $\frac{4y^2}{(1+y^2)^2}\le4\min(y^2,y^{-2})$, the sum over $i$ of $\frac{4y^2}{(1+y^2)^2}$ at $y=w/e_i$ is at most $7$ for every $w$. So the mean of $r_j$ is at most $\frac1T[\kappa(2T/e_0)-1+\frac{7\kappa(2T/e_0)}M]n_j$, and $\sum_Jp(l_j)l_j^2n_j\le CV$. Divide by $\zeta$:
+\[\sum_jp(l_j)l_j^2b_j\le\sum_jp(l_j)l_j+V\Bigl\{\frac u\zeta+\frac CT\Bigl[\kappa\bigl(\tfrac{2T}{e_0}\bigr)-1+\tfrac7M\,\kappa\bigl(\tfrac{2T}{e_0}\bigr)\Bigr]+\max_iC_{e_i}\,\zeta^{1/2}\Bigr\} .\]
+Choose first $e_0$ small and $M$ large, then $\zeta$ small, then $L$ large; $u\le C/L^2$ by \eqref{usmall}.
 \end{proof}
-So the bound for finite twists implies a positive superfluid density in the sense of winding numbers. The converse is not true in general, because the variance of $W$ does not bound $\av{\cos\varphi W}$.
+The twist enters this proof only through $u/\zeta\to0$. One classical field in the place of the pointers would not do: the slow part of $d_j$ can be frozen in different directions in different parts of the state, and the pointers record which.
+
+\subsection{The second moment and the energy}
+Let $\varepsilon=-\av{H_A}/(3V)$, the mean of $\hop_b$ over all bonds, and let $C=1-\cE/6$ and $D_\varepsilon$ be as in \eqref{Deps}.
+\begin{lemma}\label{lem:second}
+For a compact set of nonnegative functions $K\in C[0,12]$ and every $\eta>0$ there are $\delta>0$ and $L_0$ such that $\int K(\cE)C\ge-\delta$ implies $\sum_jK(l_j)c_j\le2\sum_jK(l_j)D_\varepsilon(l_j)+\eta V$ for all $L\ge L_0$, $|\varphi|\le\pi$.
+\end{lemma}
+\begin{proof}
+The second-order term in the proof of Proposition~\ref{prop:pointer} is an identity: $\sum_jK(l_j)c_j=2\sum_b\av{k\,\hop_b-4\kappa_bS^3_xS^3_y}$ with $k=K(\Delta_A)(x,x)$. (By the Jacobi identity $\av{[d_j,[H_A,d_j^*]]}=c_j$ in a Gibbs state.) Here $\kappa_b$ depends only on the direction of $b$, and in all three directions $\kappa_b\to k':=\int KC$. The first part is $2\cdot3V\varepsilon k$. For the second part let first $k'\ge0$. We need two bounds of $\sum_b\av{-4S^3_xS^3_y}$. By \eqref{compare} with $\varepsilon_b=1$ and $E_H\ge-2V$, see \eqref{starH}, it is at most $2(\av{H_A}-E_H)\le3V(\frac43-2\varepsilon)$. It is also at most $3V(\varepsilon+C/L)$: let $\varrho'$ be $\varrho$ after a rotation of the spins about the $1$-axis, by $\frac\pi2$ on the even and by $-\frac\pi2$ on the odd sites. It has the same entropy, so $\av{H_A}_{\varrho'}\ge\av{H_A}$ by the Gibbs variational principle. On every bond the rotation leaves $S^1_xS^1_y$ unchanged and replaces $S^2_xS^2_y$ by $-S^3_xS^3_y$; the products of $S^1$ and $S^3$ that arise have mean $0$, because $\varrho$ commutes with $\sum_xS^3_x$. With $\av{S^1_xS^1_y}=\av{S^2_xS^2_y}$ this gives
+\[\sum_b\cos A_b\,\av{-4S^3_xS^3_y}\le\sum_b\bigl[2\av{\hop_b}-4\cos A_b\av{S^1_xS^1_y}\bigr]\le\sum_b\av{\hop_b}+\frac{CV}L .\]
+Hence $\sum_b\av{-4\kappa_bS^3_xS^3_y}\le3V[k'\min(\varepsilon,\frac43-2\varepsilon)+o(1)]$, and the whole sum is at most $2V\int KD_\varepsilon+o(V)$. If $-\delta\le k'<0$, the error is $O(\delta)V$, as $|S^3_xS^3_y|\le\frac14$. The sums over $j$ converge to the integrals by \eqref{riemann}.
+\end{proof}
+
+\begin{lemma}\label{lem:eps}
+$\varepsilon_-(T)-o(1)\le\varepsilon\le e_3^*$ as $L\to\infty$, uniformly in $|\varphi|\le\pi$.
+\end{lemma}
+\begin{proof}
+$-\av{H_A}\le-E(A)\le-E(0)\le3Ve_3^*$. For the lower bound let $\varepsilon_\mu$ be the mean of $\hop_b$ on the bonds of the direction $\mu$. These bonds contain a perfect matching of the lattice. Entropy is subadditive, and a state of two spins with $\av{\hop_b}=x$ has at most the entropy $2\hent(|x|)$, attained by the density matrix proportional to $e^{y\,\hop_b}$ with $\tanh\frac y2=x$. So $S(\varrho)\le V\hent(|\varepsilon_\mu|)$ for each $\mu$, and by concavity $S(\varrho)\le V\hent(|\varepsilon|)$. Hence $F(A)\ge-V(3\varepsilon+T\hent(|\varepsilon|))$. A product state with magnetisation $M/2$ in the direction $1$ gives $F(A)=F(0)+uV\le-V(\frac32M^2+T\hent(M))+uV$. So $3\varepsilon+T\hent(|\varepsilon|)\ge\max_M[\frac32M^2+T\hent(M)]-u$. The left side increases up to $\varepsilon=\tanh\frac3T$, which is not smaller than the maximising $M=\tanh\frac{3M}T$. This gives $\varepsilon\ge\varepsilon_-(T)-o(1)$.
+\end{proof}
+
+\subsection{Order in the lowest modes}\label{sec:orderT}
+\begin{proposition}\label{prop:orderT}
+Let $c(T)>0$ and $m<c(T)$. There are $R$ and $L_0$ such that for all even $L\ge L_0$ and all $|\varphi|\le\pi$: $\ \sum_{l_j\le R/L^2}n_j\ge mV$.
+\end{proposition}
+\begin{proof}
+\emph{The inequality of Falk and Bruch} \cite{FB}. For $b>0$, $c\ge0$ let
+\[\mathsf F(b,c)=\half\sqrt{bc}\,\coth\Bigl(\frac1{2T}\sqrt{\frac cb}\Bigr)=b\,\mathsf g\Bigl(\frac cb\Bigr),\quad\mathsf g(y)=\frac{\sqrt y}2\coth\frac{\sqrt y}{2T}=T\Bigl(1+2\sum_{k\ge1}\frac y{y+4\pi^2k^2T^2}\Bigr).\]
+$\mathsf g$ is concave and increasing, with finite slope at $0$, so $\mathsf F$ is concave, homogeneous of degree $1$ and increasing in both variables. For a measure $\mu_j$ that is concentrated in one point $\mathsf F(b_j,c_j)=n_j$. Hence $n_j\le\mathsf F(b_j,c_j)$ in general, and by the tangent at the point $(\frac1l,2D)$, $l=l_j$, $D=D_\varepsilon(l_j)$,
+\begin{equation}\label{tangent}
+n_j\le\mathsf F_b\,b_j+\mathsf F_c\,c_j,\quad\mathsf F_b=\mathsf g(y)-y\mathsf g'(y)\ge T,\quad\mathsf F_c=\mathsf g'(y)>0,\quad y=2l_jD_\varepsilon(l_j).
+\end{equation}
+
+\emph{Sum over the modes above a fixed scale.} Let $0<\lambda<1$ and let $\chi_\lambda$ be continuous, $0$ on $[0,\lambda]$, $1$ on $[2\lambda,12]$ and linear between. For $0\le\beta\le\frac16$ put $w(l)=(1-\beta l)^+\chi_\lambda(l)$. Multiply \eqref{tangent} by $w(l_j)$ and sum. For the first term use Lemma~\ref{lem:ir} with $p=w\mathsf F_b/l^2$, for the second Lemma~\ref{lem:second} with $K=w\mathsf F_c$. When $(\varepsilon,\beta)$ runs over a compact set, these functions run over compact sets. By Euler's identity $\frac1l\mathsf F_b+2D\mathsf F_c=\mathsf F(\frac1l,2D)=\Phi_T(l,D)$, so with \eqref{riemann}
+\begin{equation}\label{above}
+\sum_jw(l_j)n_j\le V\Bigl[\int(1-\beta\cE)^+\,\Phi_T\bigl(\cE,D_\varepsilon(\cE)\bigr)\frac{d^3q}{(2\pi)^3}+\eta\Bigr]\qquad(L\ge L_0).
+\end{equation}
+\emph{The sign condition of Lemma~\ref{lem:second}.} Write $D_\varepsilon=3(\varepsilon+c_2C)$ with $0\le c_2\le\varepsilon$. By \eqref{pair} $\cE D_\varepsilon(\cE)\le(12-\cE)D_\varepsilon(12-\cE)$ for $\cE\le6$. As $\mathsf g'$ decreases, $\mathsf F_c$ is not smaller at $\cE$ than at $12-\cE$, and the same is true for $(1-\beta\cE)^+$. Therefore $\int(1-\beta\cE)^+\mathsf F_cC\ge0$ for all $\varepsilon$ and $\beta$. (For $\beta=0$, $c_2=\varepsilon$ it is $0$.) The cut-off $\chi_\lambda$ changes the integral by at most $C\lambda^{3/2}$, so for small $\lambda$ it is at least $-\delta$.
+
+\emph{Sum rule.} By \eqref{sumrules} $\sum_jn_j=\frac V2$ and $\sum_jl_jn_j=3V(1-\varepsilon)$. Since $1-\beta l-w(l)\le1$ everywhere and $\le0$ for $l\ge2\lambda$, \eqref{above} gives
+\[\sum_{l_j\le2\lambda}n_j\ge\sum_j(1-\beta l_j-w(l_j))n_j\ge V\Bigl[\half-3\beta(1-\varepsilon)-\int(1-\beta\cE)^+\Phi_T\frac{d^3q}{(2\pi)^3}-\eta\Bigr].\]
+Here $\varepsilon$ is one number for given $L$ and $\varphi$. So $\beta$ may depend on it: choose the maximiser in \eqref{cT}. With Lemma~\ref{lem:eps} the right side is at least $(c(T)-2\eta)V$ for large $L$.
+
+\emph{Down to the scale $1/L$.} Use \eqref{shells} with $\kap_0^2=2\lambda$, $\kap_1^2=R/L^2$ and \eqref{usmall}. The modes with $R/L^2<l_j\le2\lambda$ carry at most $CV\bigl[\frac1R+\lambda+T\lambda^{1/2}+\frac1{\sqrt R\,L^2}+\frac T{RL}\bigr]$. Choose $\eta$, $\lambda$ small and $R$ large.
+\end{proof}
+For $\varphi=0$ we have $u=0$, and \eqref{shells} may be used with $\kap_1^2=4/L^2$. Then only the mode $l=0$ is left, and the density of the condensate is at least $c(T)$ in the limit. This is the classical proof of order \cite{DLS,KLS} with the constants written out.
+
+\subsection{Proof of Theorem \ref{thm:twistT}}
+Let $m<m'<c(T)$, $R$ and $L_0$ as in Proposition~\ref{prop:orderT} for $m'$, and let $n_R$ be a bound for the number of modes with $l_j\le R/L^2$; it does not depend on $L$. Let $J$ be the set of those with $n_j\ge\eta V/n_R$. Then $\sum_Jn_j\ge(m'-\eta)V$. Use Proposition~\ref{prop:free} with $v=1$, $t_j=1$ and $K_j=B/n_j$ on $J$. For plane waves $k=\frac1V\sum_JK_j\le C_{\eta,R}B/V^2$, so $W$ and the remainders tend to $0$ as $L\to\infty$. The noise is $\frac1{2B}\sum_Jl_jn_j$. As $\nt_j\le2n_j+2(a_j,a_j)\le3n_j$ for large $L$, the entropy costs at most $n_RT(1+\ln(1+6B))$. Hence
+\[F(\varphi)-F(0)\ge\Bigl(1-\frac1B\Bigr)(m'-\eta)\,l_1V-C_{\eta,R,B}\ge m\,\varphi^2L-C,\]
+if $\eta$ is small and $B$, $L$ are large, because $l_1V=(2-2\cos\frac\varphi L)L^3\ge(1-\frac{\pi^2}{12L^2})\varphi^2L$. The upper bound is \eqref{usmall}.
+
+\emph{Exactly $V/2$ particles.} Let $Z_N(\varphi)$ be the partition function of $N$ particles, $Z(\varphi)=\sum_NZ_N(\varphi)$. Then $Z_{V/2}(\varphi)\le Z(\varphi)$. Moreover $Z_{V/2}(0)\ge Z(0)/(V+1)$: after the rotation of the odd sites the magnetisation is the difference $Q$ of a charge on the left and the reflected charge on the right, and as in Section~\ref{sec:gd}, all matrices being real, $\Tr e^{-H/T+i\theta Q}$ is a sum of absolute squares for every real $\theta$. A nonnegative function of $\theta$ has its largest Fourier coefficient at $0$, that is $Z_N\le Z_{V/2}$ for all $N$ (compare \cite[App.~A]{ALSSY}). So
+\[F_{V/2}(\varphi)-F_{V/2}(0)\ge F(\varphi)-F(0)-T\ln(V+1).\]
+The upper bound \eqref{usmall} holds in the same way, since $\sum_b\av{\hop_b}\le-E(0)$ in every state and all directions are equivalent at $\varphi=0$. \qed
+
+\subsection{Winding numbers: proof of Theorem \ref{thm:wind}}
+In the occupation basis all off-diagonal elements of $-H$ are $0$ or $1$. So $\Tr e^{-H/T}$ is a sum over closed paths of configurations with positive weights. The twist multiplies the weight of a path by $e^{i\varphi W}$, where $LW$ is the total displacement of the particles in the direction $1$. Hence
+\[C(\varphi):=\av{\cos\varphi W}=e^{-(F(\varphi)-F(0))/T}>0\]
+in a probability measure, and $F''(0)=T\av{W^2}$. Write $c=c(T)$.
+
+\emph{Small twists.} Let $x\ge1$ be fixed and $\varphi^2=xT/(cL)$. We show that
+\begin{equation}\label{xex}
+\limsup_{L\to\infty}C(\varphi)\le x\,e^{1-x}.
+\end{equation}
+By \eqref{usmall} $uL^2\le C\varphi^2\to0$. Use \eqref{shells} with $\kap_1^2=4/L^2$. All modes but the first have $l_j\ge9/L^2$ for large $L$. So the proof of Proposition~\ref{prop:orderT} gives $n_1\ge(c-o(1))V$: a single mode carries the order. Use Proposition~\ref{prop:free} with this mode only, with $v\ge1$, $0<t\le1$, $K_1=\frac{v^2q}{2n_1}$, $q>0$ fixed. The rotation cost tends to $0$, $\nt_1\le(1+o(1))n_1$, and with $X=l_1n_1/T\ge x-o(1)$
+\[\frac{F(\varphi)-F(0)}T\ge X\Bigl[2t-t^2-\frac{t^2}q\Bigr]-2\bigl[s(v\sqrt{1+q})-s(v)\bigr]-o(1).\]
+For $v\to\infty$ the entropy term tends to $\ln(1+q)$. With $1+q=X$, $t=1-\frac1X$ the right side becomes $X-1-\ln X$, which increases in $X\geq 1$.
+
+\emph{Curvature.} Let $\mathrm{dist}(\theta)$ be the distance of $\theta$ to $2\pi\Z$. Then $\theta^2\ge\mathrm{dist}(\theta)^2=\frac{\pi^2}3+4\sum_{k\ge1}\frac{(-1)^k}{k^2}\cos k\theta$. Take $\theta=\varphi W$ and the mean. The terms with even $k$ are positive and may be dropped, and $|C|\le1$ bounds the tail. By \eqref{xex} with $k^2x$ in the place of $x$
+\[\liminf_{L\to\infty}\varphi^2\av{W^2}\ge B(x):=\frac{\pi^2}3-4\sum_{k\ \mathrm{odd}}x\,e^{1-k^2x},\qquad\liminf_{L\to\infty}\frac{F''(0)}L\ge\frac{B(x)}x\,c(T).\]
+For $x=3.9$ the factor is $0.6234\ldots$
+
+\emph{No preferred winding number.} $P(W=w)=\frac1{2\pi}\int_{-\pi}^\pi C(\varphi)e^{-iw\varphi}d\varphi\le\frac1{2\pi}\int_{-\pi}^\pi C(\varphi)\,d\varphi$. Substitute $\varphi=r\,(T/(cL))^{1/2}$. By Theorem~\ref{thm:twistT} the integrand is at most $Ce^{-r^2/2}$, by \eqref{xex} its upper limit is at most $\min(1,r^2e^{1-r^2})$ for $|r|\ge1$, and it is at most $1$ for $|r|<1$. The integral is $2+2\int_1^\infty r^2e^{1-r^2}dr=2\pi\cdot0.5377\ldots$\qed
+
+So a bound for finite twists implies a positive superfluid fraction in the sense of winding numbers. The converse is not true in general, because the variance of $W$ does not bound $\av{\cos\varphi W}$.
+
+\subsection{The numbers: proof of Proposition \ref{prop:cT}}\label{sec:numbersT}
+\emph{Monotonicity.} $\Phi_T(\cE,D)=\mathsf F(\frac1\cE,2D)$ increases with $T$, because $\mathsf g$ does. If $M$ is a maximiser in \eqref{epsmin}, then $3M+T\hent(M)\ge\frac32M^2+T\hent(M)$, so $\varepsilon_-\le M$ and $\hent(\varepsilon_-)\ge\hent(M)$. Differentiating \eqref{epsmin} gives $\varepsilon_-'(T)\,(3-T\,\mathrm{artanh}\,\varepsilon_-)=\hent(M)-\hent(\varepsilon_-)\le0$. So the interval for $\varepsilon$ grows with $T$, and $c$ does not increase. Hence $c(1.61)>0$ covers all smaller $T$.
+
+\emph{Bounds.} The interval for $\varepsilon$ is divided into parts, with one value of $\beta$ on each; any value gives a valid bound. $\mathsf F$ is concave, so on each part $\Phi_T$ may be replaced by a tangent in $D$, and then the bracket is bounded from below by functions that are linear in $\varepsilon$ on both sides of $\varepsilon=\frac49$. The first program integrates $T/\cE$ exactly with Watson's integral and the rest by the midpoint rule with a bound for the error in every cell. The second program uses that all integrands are functions of $C$: the integrals of the Chebyshev polynomials $T_n(C)$ are exact fractions, given by the numbers of closed walks on $\Z^3$, and the error of the resulting quadrature is bounded by the size of the integrand on an ellipse in the complex plane. Both work in ball arithmetic. Table~\ref{tabT} gives the smaller of the two results, rounded down. A third program, which sums over intervals of $\cE$ with rigorous bounds for the distribution function of $\cE$, gives values that are smaller by at most $0.001$ and also $c(1.61)>0$.
+
+\emph{A simpler form.} Take $\half-\frac T3\ln2$ in the place of $\varepsilon_-(T)$, which follows from $S(\varrho)\le V\ln2$, use only the first of the two bounds in the proof of Lemma~\ref{lem:second}, that is $D_\varepsilon=\max\{3\varepsilon+(4-6\varepsilon)C,\frac3{100}\}$, and let $\beta$ not depend on $\varepsilon$. The same proof still gives positive constants for all $T\le1.45$. The sign condition of Lemma~\ref{lem:second} is then not automatic for $\varepsilon<\frac49$; it was verified for all these $T$ by two programs, one with a cover of the interval for $T$, the other with $\beta=0.05$ for all $T$ and a cover of the region of the pairs $(T,\varepsilon)$.
 
 \section{Tests}\label{sec:tests}
-The proof uses a computer only for Proposition~\ref{prop:numbers}, and in Section~\ref{sec:ext} for the numbers given there. In addition the inequalities were tested on small systems by exact diagonalisation in floating point arithmetic. These tests are not part of the proof. Lemma~\ref{lem:kernel}, Section~\ref{sec:proof} and the proof of Theorem~\ref{thm:T} are asymptotic and have no such test.
+The proofs use a computer only for the numbers in Propositions~\ref{prop:numbers} and \ref{prop:cT}, in Theorem~\ref{thm:wind}, in the last paragraph of Section~\ref{sec:numbersT} and in Section~\ref{sec:ext}. In addition the inequalities were tested on small systems by exact diagonalisation in floating point arithmetic. These tests are not part of the proof. The limits $L\to\infty$ in Sections~\ref{sec:proof} to \ref{sec:twistT} have no such test.
 \begin{itemize}[leftmargin=1.6em]
 \item \emph{Proposition~\ref{prop:gd}.} On the rings of $4$ and $6$ sites and the tori $2\times2$, $4\times2$, $2\times2\times2$ the smallest constant in front of $|h|^2$ for which \eqref{idea} would still hold was maximised over $A$ and $h$ by gradient ascent. The largest value found is $0.931$; the proposition says that it is at most $1$.
 \item \emph{Controls that must fail, and do.} The isotropic ferromagnet and the XXZ model with attraction are not reflection positive: they need constants up to $1.43$ and $1.034$. With $S^-_x-S^-_y$ in the place of the covariant difference the inequality is violated by large amounts.
 \item \emph{Proposition~\ref{prop:compare}.} The lowest eigenvalue was minimised over $A$ and $|\varepsilon_b|\le1$ on the same systems and the ring of $8$ sites. It does not go below $E_H$ by more than rounding errors.
 \item \emph{Propositions~\ref{prop:pointer} and \ref{prop:free}.} Tested as operator inequalities on the rings of $4$ and $6$ sites and the $2\times2$ torus with random fields, random $K$ and the noise $\nu$; the identity for the pointers was checked with a literal pointer on a momentum grid.
+\item \emph{Lemma~\ref{lem:path}.} Products of three factors with random and optimised fields: the ratio of the two sides reaches $0.999998$ and does not exceed $1$. With $0.4|h|^2$ in the place of $|h|^2$ it exceeds $10^8$.
+\item \emph{Lemma~\ref{lem:ir}.} The second-order terms in its proof were compared with the trial state of a literal complex pointer on the ring of $4$ sites, for three twists and temperatures; they agree to $10^{-3}$ of their size, and without the term that comes from the product of $\pi_j$ and $i[G_1,Y_j]$ they do not. At $\varphi=0$ the bound $l_jb_j\le1$ holds for every mode in all systems tested; with a twist $l_jb_j$ reaches $3.5$ for a single mode on the $2\times2\times2$ torus. This is why the lemma is about averages.
+\item \emph{Second moment, inequality of Falk and Bruch, winding numbers.} The formula for $c_j$, $n_j\le\mathsf F(b_j,c_j)$, $P(W=w)\ge0$, $F''(0)=T\av{W^2}$ and $Z_N\le Z_{V/2}$ hold on the $2\times2\times2$ and $4\times2$ tori and the ring of $8$ sites. Control: with the wrong sign of the hopping on a ring of $5$ sites a ``probability'' is $-0.71$.
+\item \emph{Inequality \eqref{finite}.} Smallest eigenvalue $+0.7$ on rings of $4$ and $6$ sites and the $2\times2$ torus with random fields; without the noise term it is $-13$.
 \item \emph{Energies.} On the $4\times4$ torus $[E(\varphi)-E(0)]/(l_1V)$ falls from $0.277$ at small $\varphi$ to $0.243$ at $\varphi=\pi$. For the isotropic antiferromagnet, where no bound is claimed, it falls from $0.184$ to $0.096$.
 \end{itemize}
 
-\section{Two extensions}\label{sec:ext}
-\noindent\fbox{\parbox{0.97\textwidth}{\emph{Status.} The proofs in Sections~\ref{sec:gd} to \ref{sec:temp} were derived a second time, step by step, in an internal check that was separate from the work on the proofs (Corollary~\ref{cor:wind} was found in the course of that check). The two results of this section were added later and were derived a second time in another internal check; their numbers were computed again by a second, separately written program with interval arithmetic and exact fractions. No specialist from outside has reviewed any part of this paper.}}
+\section{Extensions at zero temperature}\label{sec:ext}
+\noindent\fbox{\parbox{0.97\textwidth}{\emph{Status of the results of this paper.} All proofs were derived a second time, step by step, in internal checks that were separate from the work on the proofs. Theorem~\ref{thm:twistT} and Lemma~\ref{lem:ir} were found in the course of such a check, and their proof was derived again in two others. The sharper bounds for $D_\varepsilon$ and $\varepsilon$ in Lemmas~\ref{lem:second} and \ref{lem:eps} were found last and were also derived independently a second time. Every constant in a theorem or proposition was computed by two programs that were written separately. No specialist from outside has reviewed any part of this paper.}}
 
 \subsection{Every spin}
 Let now $S^i_x$ be spin-$S$ matrices, $S\in\{1,\frac32,2,\dots\}$, with $H_A$, $E(A)$, $e_0=-E(0)/(dV)$ defined as before.
@@ -383,7 +629,7 @@ For $S=1$ the lower constant $m_{d,S}$ is at least $0.54$ for $d=2$ and at least
 \begin{proof}
 Propositions~\ref{prop:gd} and \ref{prop:compare} use only that $S^\pm$ are real matrices, that a rotation by $\pi$ about the $1$-axis exchanges them, and the $SU(2)$ symmetry of the isotropic magnet. In the proof of Proposition~\ref{prop:pointer} the commutators and the rotations of the vector $(S^1,S^2,S^3)$ do not depend on $S$. Only the norms in the remainders change: $6.6\,dk^2$ and $k^2/25$ are multiplied by $4S^2$. What changes is the sum rule. Let $\sigma_x=(S^1_x)^2+(S^2_x)^2$. Then $\half(D_b^*D_b+D_bD_b^*)=\sigma_x+\sigma_y-\hop_b$, so $\sum_jn_j=\sum_x\av{\sigma_x}$ and $\sum_jl_jn_j=2d\sum_x\av{\sigma_x}-\sum_b\av{\hop_b}$. In the combination
 \[\sum_j\Bigl(1-\frac{l_j}{2d}\Bigr)n_j=\frac1{2d}\sum_b\av{\hop_b}=V\Bigl(\frac{e_0}2-\frac u{2d}\Bigr)\]
-the $\sigma_x$ cancel. So the proof of Proposition~\ref{prop:order}(ii) with $\beta=\frac1{2d}$, where $C\ge0$ on the support of $\phi$, gives the order $\frac{e_0}2-\sqrt{e_0}J_d$. This increases with $e_0$ as long as $\sqrt{e_0}\ge J_d$, and $e_0\ge2S^2$ by the product state. Section~\ref{sec:proof} is unchanged, with $\sum_jn_j\le S(S+1)V$ in the place of $V/2$ and with constants that may also depend on $S$. The upper bound of Corollary~\ref{cor:twist} holds with the average over all ground states at $\varphi=0$ as trial state, which is real and has the symmetries of the lattice. We need $e_0\le2S^2(1+\frac1{4dS})$. In a star the operator $S^+_xJ^-+S^-_xJ^+$, with $J$ the sum of $2d$ spins $S$, is a sum over the $2S$ spins $\half$ that make up $S_x$; each term has norm at most $\sqrt{j(j+1)-\mu(\mu-1)}\le j+\half$ with $j\le2dS$. So the star is at most $2S(2dS+\half)$, and $e_0$ is at most this number divided by $2d$.
+the $\sigma_x$ cancel. So the proof of Proposition~\ref{prop:order}(ii) with $\beta=\frac1{2d}$, where $C\ge0$ on the support of $\phi$, and with $c_2(e_0)$ replaced by $e_0$, gives the order $\frac{e_0}2-\sqrt{e_0}J_d$. This increases with $e_0$ as long as $\sqrt{e_0}\ge J_d$, and $e_0\ge2S^2$ by the product state. Section~\ref{sec:proof} is unchanged, with $\sum_jn_j\le S(S+1)V$ in the place of $V/2$ and with constants that may also depend on $S$. The upper bound of Corollary~\ref{cor:twist} holds with the average over all ground states at $\varphi=0$ as trial state, which is real and has the symmetries of the lattice. We need $e_0\le2S^2(1+\frac1{4dS})$. In a star the operator $S^+_xJ^-+S^-_xJ^+$, with $J$ the sum of $2d$ spins $S$, is a sum over the $2S$ spins $\half$ that make up $S_x$; each term has norm at most $\sqrt{j(j+1)-\mu(\mu-1)}\le j+\half$ with $j\le2dS$. So the star is at most $2S(2dS+\half)$, and $e_0$ is at most this number divided by $2d$.
 \end{proof}
 
 \subsection{A better constant in two dimensions}
@@ -391,14 +637,62 @@ the $\sigma_x$ cancel. So the proof of Proposition~\ref{prop:order}(ii) with $\b
 For $d=2$, $S=\half$, Theorem~\ref{thm:weak} and Corollary~\ref{cor:twist} hold with $0.0565$ in the place of $m_2$.
 \end{proposition}
 \begin{proof}
-In \eqref{W} we used $E(0)-E_H\le\half dVe_0$. Let $e_H=-E_H/(dV)$. Then $E(0)-E_H=dV(e_H-e_0)$, and $W\le dV[ke_0+2k'(e_H-e_0)]+2k'uV$. The proof of Proposition~\ref{prop:order}(ii) gives the order constant
+In \eqref{W} we used \eqref{starH}. Let $e_H=-E_H/(dV)$. Then $E(0)-E_H=dV(e_H-e_0)$, and $W\le dV[ke_0+2k'(e_H-e_0)]+2k'uV$. The proof of Proposition~\ref{prop:order}(ii) gives the order constant
 \[\max_\beta\min_e\Bigl[\half-2\beta(1-e)-\int(1-\beta\cE)^+\Bigl(\frac{e+c(e)C}{\cE}\Bigr)^{1/2}\frac{d^2q}{(2\pi)^2}\Bigr],\qquad c(e)=\min(e,\,2(e_H-e)),\]
-where $e$ runs over an interval that contains $e_0$. (Here $s=\phi\,[2d\cE(e+c(e)C)]^{-1/2}$. For $\beta=0.2$ and the values of $e$ used below it decreases in $\cE$ on the support of $\phi$, so again $\int sC\ge0$.) Two bounds on energies are needed. (1) $e_0\ge0.5342$ for large $L$: a product of states of $4\times4$ clusters gives $0.53421\ldots$; if $L$ is not a multiple of $4$, the sites that are left over change this by $O(1/L)$. (2) $e_H\le0.7128$: Anderson's bound \cite{Anderson}, which bounds the energy of the isotropic magnet from below by the ground state energy of a $4\times4$ cluster with open boundary; the bonds of the cluster have weights $55$, $85$, $517$, $1000$, according to their position. After a rotation of one sublattice, minus the cluster Hamiltonian is, up to a factor, an integer matrix $B$ with nonnegative off-diagonal elements. The sector $S^3=0$ contains a member of every multiplet, and the largest eigenvalue of $B$ there is at most $\max_i(Bv)_i/v_i$ for any vector $v>0$. The program finds the vectors in floating point, rounds them to integers and evaluates both bounds in integer arithmetic. With $\beta=0.2$, upper sums over $40$ intervals of $e$ in $[0.5342,e_2^*]$ give $0.0565$.
+where $e$ runs over an interval that contains $e_0$. (Again $c(e)\le e$, so \eqref{pair} gives $\int sC\ge0$.) Two bounds on energies are needed. (1) $e_0\ge0.5342$ for large $L$: a product of states of $4\times4$ clusters gives $0.53421\ldots$; if $L$ is not a multiple of $4$, the sites that are left over change this by $O(1/L)$. (2) $e_H\le0.7128$: Anderson's bound \cite{Anderson}, which bounds the energy of the isotropic magnet from below by the ground state energy of a $4\times4$ cluster with open boundary; the bonds of the cluster have weights $55$, $85$, $517$, $1000$, according to their position. After a rotation of one sublattice, minus the cluster Hamiltonian is, up to a factor, an integer matrix $B$ with nonnegative off-diagonal elements. The sector $S^3=0$ contains a member of every multiplet, and the largest eigenvalue of $B$ there is at most $\max_i(Bv)_i/v_i$ for any vector $v>0$. The program finds the vectors in floating point, rounds them to integers and evaluates both bounds in integer arithmetic. With $\beta=0.2$, upper sums over $40$ intervals of $e$ in $[0.5342,e_2^*]$ give $0.0565$.
 \end{proof}
 With this value the lower end $0.072$ of the interval for the superfluid fraction in two dimensions becomes $0.113$; the expected value is $0.539$.
 
+\subsection{A staggered potential}
+Let $H_{A,\lambda}=H_A+\lambda\sum_x(-1)^xn_x$ with $S=\half$. This is the model of an optical lattice of \cite{ALSSY}, whose $\lambda$ is half of ours because the hopping there is $\half$.
+\begin{proposition}\label{prop:stag}
+Theorem~\ref{thm:weak} and the lower bound of Corollary~\ref{cor:twist} hold for $H_{A,\lambda}$ with the constant
+\[m_d(\lambda)=\max_\beta\min_{\frac12\le e\le e_d^*}\Bigl[\half-\beta d\Bigl(1-e+\frac{|\lambda|}{2d}\Bigr)-\int(1-\beta\cE)^+\Bigl(\frac{d\,[(e+\frac{|\lambda|}{2d})+(e+\frac{|\lambda|}d)C]}{2\cE}\Bigr)^{1/2}\dbar\Bigr],\]
+if $m_d(\lambda)>0$. For $d=3$ it is at least $0.125$, $0.096$, $0.058$, $0.021$ at $|\lambda|=0.1$, $0.4$, $0.8$, $1.2$; for $d=2$ at least $0.029$, $0.015$ at $|\lambda|=0.02$, $0.1$.
+\end{proposition}
+\begin{proof}
+After the rotation of the odd sites the potential is $\lambda\sum_xS^3_x$ up to a constant, a real operator that is the same on both halves. So Propositions~\ref{prop:gd} and \ref{prop:compare} hold with this term on both sides. Let $e_0$ be the number of $\lambda=0$, and $E_\lambda$, $E_{H,\lambda}$ the lowest energies with potential. $E_\lambda(0)$ is concave and even in $\lambda$, so $E_\lambda(0)\le E(0)$, and $|\sum_x(-1)^xS^3_x|\le V/2$. Therefore $\sum_b\av{\hop_b}\ge dVe_0-\frac{|\lambda|}2V-uV$ in a state with energy $E_\lambda(0)+uV$, which gives the first term of the bracket. In \eqref{pointer} the rotation of the potential contributes $-k\lambda\sum_x(-1)^x\av{S^3_x}$ in second order, so that the first part of $W$ becomes $-k\av{H_{A,\lambda}}\le k(dVe_0+\frac{|\lambda|}2V)$ and the second part $2k'(\av{H_{A,\lambda}}-E_{H,\lambda})\le2k'(\half dVe_0+\frac{|\lambda|}2V+uV)$. The rest is as before, with $s=\phi\,[2d\cE(c_1+c_2C)]^{-1/2}$, $c_1=e+\frac{|\lambda|}{2d}$, $c_2=e+\frac{|\lambda|}d$. Here $c_2>c_1$, and \eqref{pair} does not apply. But $s$ decreases on the support of $\phi$ if and only if $(c_1+c_2)(1+\beta\cE)\ge c_2\cE/d$ there; this is linear in $\cE$, and it suffices that $2\beta d\ge\frac{c_2}{c_1+c_2}$, which the programs check. As $C$ decreases too, $\int sC\ge\int s\int C=0$.
+\end{proof}
+For large $\lambda$ the model is an insulator \cite{ALSSY}; what a twist costs there is not treated here.
+
+\subsection{Nearest-neighbour repulsion}
+Let $H_{A,\delta}=H_A+\delta\sum_bS^3_xS^3_y$ with $0\le\delta<2$. For $S=\half$ this is a repulsion $\delta\sum_bn_xn_y$ of the bosons at half filling; $\delta=2$ is the isotropic antiferromagnet. Let $e_0=-E_\delta(0)/(dV)$ be the number of the full model.
+\begin{proposition}\label{prop:xxz}
+Theorem~\ref{thm:weak} and the lower bound of Corollary~\ref{cor:twist} hold for $H_{A,\delta}$, for $S=\half$ with
+\[m_d(\delta)=\max_\beta\min_{\frac12\le e\le\frac{d+1}{2d}}\Bigl[\half-\beta d\Bigl(1-\frac{4e}{4+\delta}\Bigr)-\int(1-\beta\cE)^+\Bigl(\frac{d\,e\,[c_1+c_2C]}{2(4+\delta)\cE}\Bigr)^{1/2}\dbar\Bigr],\]
+$c_1=4+2\delta$, $c_2=4+2\delta+\frac{\delta^2}2$,
+if $m_d(\delta)>0$, and for $S\ge1$ with
+\[\frac h2-\sqrt h\,J_d(\delta),\qquad h=\frac{8S^2}{4+\delta},\qquad J_d(\delta)=\int\Bigl(1-\frac\cE{2d}\Bigr)^+\Bigl(\frac{d\,[(1+\frac\delta2)+(1+\frac\delta2+\frac{\delta^2}8)C]}{2\cE}\Bigr)^{1/2}\dbar,\]
+if this is positive. Values:
+\begin{center}\small
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+$S=\half$, $d=3$ & $\delta$ & $0.1$ & $0.5$ & $0.8$ & $1$ & $1.5$ & $1.9$\\
+& $m_3(\delta)\ge$ & $0.128$ & $0.104$ & $0.088$ & $0.078$ & $0.057$ & $0.042$\\
+$S=\half$, $d=2$ & $\delta$ & $0.1$ & $0.3$ &&&&\\
+& $m_2(\delta)\ge$ & $0.024$ & $0.008$ &&&&\\
+\midrule
+$S=1$ & $\delta$ & $0$ & $0.5$ & $1$ & $1.5$ & $\delta\to2$ &\\
+& $d=2$ & $0.541$ & $0.402$ & $0.288$ & $0.192$ & $0.109$ &\\
+& $d=3$ & $0.750$ & $0.624$ & $0.522$ & $0.437$ & $0.365$ &\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposition}
+\begin{proof}
+After the rotation the new term is $+\delta S^3\otimes S^3$ in the exponent, of the form $C\otimes D$ with real matrices; this needs $\delta\ge0$. So Proposition~\ref{prop:gd} holds. For $|\varepsilon_b|\le1$ the numbers $\delta+(2-\delta)\varepsilon_b$ lie in $[-2,2]$, so Proposition~\ref{prop:compare} gives $\sum_b\varepsilon_b(-S^3_xS^3_y)\le(H_{A,\delta}-E_H)/(2-\delta)$. The $SU(2)$ average gives $E_\delta(0)\le\frac{4+\delta}6E_H$. Together, in a state of energy $E_\delta(0)+uV$,
+\[\sum_b\varepsilon_b\av{-S^3_xS^3_y}\le\frac{dVe_0}{4+\delta}+\frac{uV}{2-\delta},\qquad\sum_b\av{\hop_b}\ge\frac{4\,dVe_0}{4+\delta}-\frac{2uV}{2-\delta}.\]
+The rotation of the new term contributes $\sum_b(-2\delta k\,S^3_xS^3_y+\half\delta|K_{xy}|\hop'_b)$ in second order, where $\hop'_b$ is $\hop_b$ with another phase; $\sum_b\hop'_b\le-E_{\delta=0}(0)\le dVe_0$, the last step because $\av{S^3_xS^3_y}\le0$ in the ground state of $\delta=0$ by reflection positivity. Adding up, with $\sum_bk(\hop_b-\delta S^3_xS^3_y)=-kH_{A,\delta}$,
+\[W\le\frac{dVe_0}{4+\delta}\Bigl[(4+2\delta)k+\bigl(4+2\delta+\tfrac{\delta^2}2\bigr)k'\Bigr]+C_\delta\,k\,uV .\]
+Moreover $\half\le e_0\le\frac{d+1}{2d}$ for $S=\half$, by a product state and by $E_\delta(0)\ge E_H$ with \eqref{starH}, and $e_0\ge2S^2$ in general. The sign of $\int sC$ is treated as in Proposition~\ref{prop:stag}; for $S\ge1$ it is clear because $C\ge0$ on the support of $\phi$. For $S\ge1$ the bound increases with $h$ as long as $\sqrt h\ge J_d(\delta)$. The rest is as before.
+\end{proof}
+The error terms contain $u/(2-\delta)$, so nothing follows at $\delta=2$, as it must be. The size $L_0$ from which the bounds hold depends on $\delta$.
+
+\section*{Changes in version 2 (23 December 2026)}
+The theorems of version 1 remain valid. Its Theorem~2.5 is now Theorem~\ref{thm:T}, its Corollary~2.6 is contained in Theorem~\ref{thm:wind}, and its Sections 9 and 10 are now Sections~\ref{sec:tests} and~\ref{sec:ext}. New are: Theorems~\ref{thm:twistT} and \ref{thm:wind} with Section~\ref{sec:twistT} (positive temperature with explicit constants; the corollary on winding numbers of version 1 had no constant); $0.145$ in the place of $0.136$ for $d=3$, $T=0$, by the bound \eqref{starH}; the sharper inequality of Proposition~\ref{prop:free}; Remark~\ref{rem:finite}, with a Lean proof of a weaker statement; Propositions~\ref{prop:stag} and \ref{prop:xxz}. A simpler form of the theorem at positive temperature reaches $T=1.45$ (Section~\ref{sec:numbersT}). The title of version 1 was ``The energy of a finite twist for hard-core bosons at half filling''. Section~\ref{sec:earlier} now says that a positive superfluid fraction for infinitesimal twists was known also at positive temperature, and names two preprints of December 2026 on two dimensions.
+
 \section*{Programs}
-The programs, their logs and a script that repeats everything and compares the numbers with this paper are at \PaperDataLink.
+The programs, their logs and a script that repeats everything and compares the numbers with this paper are at \PaperDataLink, together with the Lean files (folder \texttt{lean}).
 
 \section*{Use of AI tools}
 \PaperAIStatement
@@ -406,15 +700,23 @@ The programs, their logs and a script that repeats everything and compares the n
 \begin{thebibliography}{99}\small
 \bibitem{ALSSY} M. Aizenman, E. H. Lieb, R. Seiringer, J. P. Solovej and J. Yngvason, \emph{Bose--Einstein quantum phase transition in an optical lattice model}, Phys. Rev. A \textbf{70}, 023612 (2004), arXiv:cond-mat/0403240.
 \bibitem{Anderson} P. W. Anderson, \emph{Limits on the energy of the antiferromagnetic ground state}, Phys. Rev. \textbf{83}, 1260 (1951).
-\bibitem{BU} J. E. Bj\"ornberg and D. Ueltschi, \emph{Reflection positivity and infrared bounds for quantum spin systems}, arXiv:2204.12896.
+\bibitem{BU} J. E. Bj\"ornberg and D. Ueltschi, \emph{Reflection positivity and infrared bounds for quantum spin systems}, in: The Physics and Mathematics of Elliott Lieb, EMS Press (2022), 77--108, arXiv:2204.12896.
+\bibitem{CR} J. Carrasquilla and M. Rigol, \emph{Superfluid to normal phase transition in strongly correlated bosons in two and three dimensions}, Phys. Rev. A \textbf{86}, 043629 (2012), arXiv:1205.6484.
 \bibitem{DA} I. D'Ambrosio, \emph{Bose--Einstein condensation implies static superfluidity in the Bose--Hubbard model}, preprint, 22 December 2026, doi:10.5281/zenodo.25542902.
 \bibitem{DLS} F. J. Dyson, E. H. Lieb and B. Simon, \emph{Phase transitions in quantum spin systems with isotropic and nonisotropic interactions}, J. Stat. Phys. \textbf{18}, 335--383 (1978).
+\bibitem{FB} H. Falk and L. W. Bruch, \emph{Susceptibility and fluctuation}, Phys. Rev. \textbf{180}, 442--444 (1969).
+\bibitem{FBJ} M. E. Fisher, M. N. Barber and D. Jasnow, \emph{Helicity modulus, superfluidity, and scaling in isotropic systems}, Phys. Rev. A \textbf{8}, 1111--1124 (1973).
 \bibitem{FSS} J. Fr\"ohlich, B. Simon and T. Spencer, \emph{Infrared bounds, phase transitions and continuous symmetry breaking}, Commun. Math. Phys. \textbf{50}, 79--95 (1976).
-\bibitem{Goel} D. Goel, preprints of December 2026 on the superfluid transition of dilute Bose gases, doi:10.5281/zenodo.25453248 and doi:10.5281/zenodo.25563869.
+\bibitem{Goel} D. Goel, \emph{Dilute three-dimensional Bose gases become superfluid at the ideal-gas condensation temperature, to leading order}, doi:10.5281/zenodo.25453248, and \emph{Berezinskii--Kosterlitz--Thouless superfluid transition proven for dilute 2D continuum Bose gases}, doi:10.5281/zenodo.25563869, preprints, 23 December 2026.
 \bibitem{KLS} T. Kennedy, E. H. Lieb and B. S. Shastry, \emph{The XY model has long-range order for all spins and all dimensions greater than one}, Phys. Rev. Lett. \textbf{61}, 2582--2584 (1988).
-\bibitem{LSSY} E. H. Lieb, R. Seiringer, J. P. Solovej and J. Yngvason, \emph{The mathematics of the Bose gas and its condensation}, Birkh\"auser (2005), arXiv:cond-mat/0610117.
+\bibitem{LSSY} E. H. Lieb, R. Seiringer, J. P. Solovej and J. Yngvason, \emph{The mathematics of the Bose gas and its condensation}, Oberwolfach Seminars, Birkh\"auser (2005), arXiv:cond-mat/0610117.
 \bibitem{LSY} E. H. Lieb, R. Seiringer and J. Yngvason, \emph{Superfluidity in dilute trapped Bose gases}, Phys. Rev. B \textbf{66}, 134529 (2002).
-\bibitem{Mattis} D. C. Mattis, \emph{Ground-state symmetry in XY model of magnetism}, Phys. Rev. Lett. \textbf{42}, 1503 (1979).
-\bibitem{SH} A. W. Sandvik and C. J. Hamer, \emph{Ground-state parameters, finite-size scaling, and low-temperature properties of the two-dimensional $S=\frac12$ XY model}, Phys. Rev. B \textbf{60}, 6588 (1999), arXiv:cond-mat/9904220.
+\bibitem{Lieb} E. H. Lieb, \emph{Two theorems on the Hubbard model}, Phys. Rev. Lett. \textbf{62}, 1201--1204 (1989).
+\bibitem{LR} E. H. Lieb and D. W. Robinson, \emph{The finite group velocity of quantum spin systems}, Commun. Math. Phys. \textbf{28}, 251--257 (1972).
+\bibitem{Mattis} D. C. Mattis, \emph{Ground-state symmetry in XY model of magnetism}, Phys. Rev. Lett. \textbf{42}, 1503--1505 (1979).
+\bibitem{Mi1} K. Misaki, \emph{Ground-state Bose--Einstein condensation and optical Drude weight at all densities in the square-lattice hard-core Bose gas (Lean 4 formalization)}, 19 December 2026, doi:10.5281/zenodo.25408318.
+\bibitem{Mi2} K. Misaki, \emph{Berezinskii--Kosterlitz--Thouless transitions in the two-dimensional quantum XY and Bose--Hubbard models (Lean 4 formalization)}, 23 December 2026, doi:10.5281/zenodo.25569340.
+\bibitem{PC} E. L. Pollock and D. M. Ceperley, \emph{Path-integral computation of superfluid densities}, Phys. Rev. B \textbf{36}, 8343--8352 (1987).
+\bibitem{SH} A. W. Sandvik and C. J. Hamer, \emph{Ground-state parameters, finite-size scaling, and low-temperature properties of the two-dimensional $S=\frac12$ XY model}, Phys. Rev. B \textbf{60}, 6588--6593 (1999), arXiv:cond-mat/9904220.
 \end{thebibliography}
 \end{document}
