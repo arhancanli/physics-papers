@@ -32,6 +32,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | The first dynamo window of the 1:1:1 ABC flow: a computer-assisted enclosure | `abc-dynamo-window/` | complete |
 | Stability of a spectral gap under long-range repulsion for lattice systems near a product vacuum | `coulomb-gap-stability/` | complete |
 | Condensate and insulator in one Hamiltonian: a machine-checked proof for the Bose-Hubbard model | `bose-hubbard-two-phases/` | complete |
+| A uniform spectral gap for lowest-Landau-level bosons with contact interaction, on tori and in the plane | `laughlin-contact-gap/` | complete |
 
 More papers are added when their last checks are done.
 

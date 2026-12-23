@@ -1,0 +1,710 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\TT}{\mathbb T}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\hh}{\mathfrak h}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\lam}{\lambda}
+\newcommand{\Nf}{N_\phi}
+\newcommand{\Lift}{\mathsf L_\TT}
+\newcommand{\Sym}{\operatorname{Sym}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\kb}[2]{|#1\rangle\langle #2|}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\dm}{\,dm}
+\newcommand{\cc}[1]{\overline{#1}}
+
+\title[A uniform gap for $V_0$ bosons on flat tori]{A uniform spectral gap for lowest-Landau-level bosons with contact interaction, on tori and in the plane}
+\author{\PaperAuthor}
+\date{23 December 2026}
+\subjclass[2020]{Primary 81V70; Secondary 81R30, 47A10, 90C22}
+\keywords{Fractional quantum Hall effect, Laughlin state, Haldane pseudopotential, spectral gap, magnetic translations, semidefinite certificate}
+\hypersetup{pdftitle={A uniform spectral gap for lowest-Landau-level bosons with contact interaction, on tori and in the plane}}
+
+\begin{document}
+\begin{abstract}
+For bosons in the lowest Landau level with the contact interaction $V_0$, the Laughlin state at filling $1/2$ has energy zero.
+We prove, with computer assistance, $H_\TT^2\ge0.4716\,H_\TT$ on every flat torus whose shortest period is at least $9\sqrt2$ magnetic lengths, for every twist, flux and particle number, and $H^2\ge0.4725\,H$ in the plane.
+The unit is the energy of a pair with relative angular momentum zero.
+So no energy lies strictly between $0$ and these constants.
+Seidel and Tang state the larger constant $0.53475$ in the plane.
+We subtract squares of operators that are exactly covariant under magnetic translations. On a torus there are two kinds of error, images of a particle around the torus and the bounded distance of two pairs. Both have explicit bounds.
+The proof is computer-assisted and was reviewed internally by AI systems only; there has been no external human review.
+Thin tori, Coulomb forces and stability are not covered.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+Put bosons in a strong magnetic field or, which is the same mathematics, put neutral atoms in a trap that rotates fast \cite{WGS98,Co08,LS09}. Each particle is then confined to the lowest Landau level. All states there have the same kinetic energy, and the repulsion between the particles decides everything.
+A repulsion of zero range acts only on pairs of particles with relative angular momentum zero. In the language of Haldane \cite{Ha83} it is the pseudopotential $V_0$; see also Trugman and Kivelson \cite{TK85}.
+The wave function of Laughlin \cite{La83} at filling $1/2$, with the factor $\prod_{i<j}(z_i-z_j)^2$, vanishes when two particles meet. It has energy zero, and no state has less.
+
+A state of energy zero is not yet an incompressible fluid. For that, leaving the space of zero-energy states must cost an energy that does not shrink when the system grows. This energy is the \emph{gap}. The quantised Hall response of the fluid, and its robustness at low temperature, are derived under the assumption that there is a gap. Numerical work on small systems supports it for these bosons \cite{RJ03}.
+
+For one finite system there is nothing to prove: a matrix has finitely many eigenvalues, so the smallest positive one is positive. The question is whether these numbers stay above one fixed positive number, \emph{for every number of particles} at once. No finite list of computed examples can answer it. We give an answer with an explicit number, for large enough tori of every shape and for the plane.
+
+\subsection{The model and the theorem}\label{sec:model}
+Let $\ell$ be the magnetic length. We use the complex coordinate $z=(x+iy)/(\sqrt2\,\ell)$ and the measure $dm(z)=d^2z/\pi$.
+The lowest Landau level $\LL$ of the plane consists of the square-integrable functions $f(z)=F(z)e^{-\abs z^2/2}$ with $F$ holomorphic, with the norm $\int\abs f^2\dm$. The state space of $N$ bosons is $\Sym^N\LL$, and
+\begin{equation}\label{eq:H}
+ H=\sum_{i<j}P_{ij},
+\end{equation}
+where $P_{ij}$ is the projector on relative angular momentum $0$ of the particles $i$ and $j$. This is the projection of $4\pi\ell^2\sum_{i<j}\delta^2(\mathbf r_i-\mathbf r_j)$ to the lowest Landau level.
+
+A flat torus is $\TT=\C/\Lam$ with a lattice $\Lam$ of periods in the unit $\sqrt2\,\ell$. Its area in the coordinate $z$ is $\pi\Nf$, and the number $\Nf$ of flux quanta must be an integer. The one-particle space $\hh$ consists of the functions $f=F\,e^{-\abs z^2/2}$, $F$ entire, that are quasi-periodic under magnetic translations by $\Lam$ with a given twist (Section~\ref{sec:torus}). Its dimension is $\Nf$. For $\psi\in\Sym^N\hh$ let
+\begin{equation}\label{eq:HT}
+ \ip\psi{H_\TT\psi}=N(N-1)\int_\TT\norm{\psi(R,R,\cdot)}^2\dm(R).
+\end{equation}
+This is the same contact interaction with the same strength; on $\Sym^N\LL$ the formula with $\C$ in place of $\TT$ gives \eqref{eq:H}. Let
+\[
+ \lam=\min\{\abs g:\ g\in\Lam,\ g\ne0\},\qquad\text{so the shortest period of the torus is }\lam\sqrt2\,\ell .
+\]
+
+\begin{theorem}[computer-assisted]\label{thm:main}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+\item In the plane, $H^2\ge0.4725\,H$ for every number $N$ of particles.
+\item On every flat torus whose shortest period is at least $9\sqrt2\,\ell=12.73\,\ell$, that is $\lam\ge9$, we have $H_\TT^2\ge0.4716\,H_\TT$ for every shape of the torus, every number $\Nf$ of flux quanta, every twist and every $N$.
+\end{enumerate}
+Hence the spectrum lies in $\{0\}\cup[0.4725,\infty)$ and in $\{0\}\cup[0.4716,\infty)$, respectively.
+\end{theorem}
+
+The bound separates the space of \emph{all} zero-energy states from the rest and does not need the number of these states. If there is no zero-energy state, it says $H_\TT\ge0.4716$.
+At $\Nf=2N$ the Laughlin states on the torus, found by Haldane and Rezayi \cite{HR85}, have energy zero.
+A torus with $\lam\ge9$ has area at least $81\sqrt3/2>22\pi$, so $\Nf\ge23$; at filling $1/2$ the theorem starts with $N=12$.
+
+The computer verifies a finite list of inequalities between explicit matrices with at most $20$ rows. Everything else is proved in the text.
+
+\subsection{The constants of all groups}\label{sec:table}
+Table~\ref{tab:all} lists the uniform gaps for this Hamiltonian that we know of. We have not checked the proofs of the others and do not use them. As far as we know, none of the results in the table, ours included, has completed an independent review by human specialists.
+
+\begin{table}[ht]
+\caption{Statements $H^2\ge\Delta H$ for bosons with the interaction $V_0$, uniform in the number of particles. Unit: one per pair of relative angular momentum zero. $Q$ is the number of flux quanta through the sphere.}\label{tab:all}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+source & surface & $\Delta$ & condition\\
+\midrule
+Shen \cite{Sh26}, 7 Oct.\ 2026 & sphere & $1/3$ & $Q\ge3088$; also a planar limit\\
+Hou \cite{HW26}, Oct.\ 2026 & torus & $1/3$ & shortest period $\ge20\sqrt2\,\ell$\\
+Seidel, Tang \cite{ST26}, 17 Dec.\ 2026 & plane & $0.53475$ & none\\
+\quad the same & sphere & $0.53475$ & $Q\ge10^8$\\
+\quad the same & sphere & $0.52736$ & $Q\ge10^4$\\
+\quad the same & infinite cylinder & $\Lambda_B(\kappa)/1000$ & every value $\kappa>0$ of its parameter\\
+\midrule
+this paper & plane & $0.4725$ & none\\
+this paper & torus & $0.4716$ & shortest period $\ge9\sqrt2\,\ell$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the plane our constant is smaller than that of Seidel and Tang; part (a) is a separate proof of a weaker bound. They state that they assert no torus theorem. On the torus our constant is larger, and the required period shorter, than in the abstract of Hou.
+
+\subsection{What is not shown}\label{sec:not}
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item Nothing is shown for tori with a period shorter than $9\sqrt2\,\ell$, in particular for thin tori. For a single torus and a single $N$ the gap is positive for trivial reasons, but we have no uniform bound. Our certificate fails already at $8.5\sqrt2\,\ell$.
+\item Only the interaction $V_0$ is treated. The Coulomb interaction, and any other repulsion of positive range, is not covered, and neither are fermions.
+\item Stability is not shown. We say nothing about small perturbations, disorder, or mixing with higher Landau levels.
+\item Nothing is claimed on the sphere, on the number of zero-energy states, on the Hall conductance, or on the charge and the braiding of quasiparticles.
+\item The constants are not optimal. For three particles the lowest positive energy in the plane is $3/4$ (Remark~\ref{rem:three}). For seven particles diagonalisation gives about $0.616$ (Section~\ref{sec:num}).
+\end{itemize}
+
+\subsection{Related work and credit}\label{sec:related}
+The use of the inequality $H^2\ge\Delta H$ for proofs of gaps goes back to Knabe \cite{Kn88}. For fractional quantum Hall Hamiltonians with a truncated interaction, uniform gaps were proved by Nachtergaele, Warzel and Young \cite{NWY21} for fermions, and by Warzel and Young on a thin torus \cite{WY22} and for bosons at half filling \cite{WY23}.
+
+For the full contact interaction of fermions, whose zero-energy state is the Laughlin state at filling $1/3$, a proof of a uniform gap is given in the preprint \cite{OA26} of OpenAI, dated 24 September 2026. Its strategy is an inequality on Fock space: write $H^2$ in normal order, subtract explicit squares, and reduce the rest to finitely many few-body inequalities. We use this strategy.
+Shen \cite{Sh26} adapted it to bosons with the interaction $V_0$. For bosons the occupation of a mode is not bounded; Shen controls it by the interaction itself. The pricing of Section~\ref{sec:prices} rests on this idea.
+Hou \cite{HW26}, with advice from Wu, carries a planar certificate over to large tori by magnetic periodisation. The repository reports a check of selected parts in the proof assistant Lean and says that this is not a formalisation of the whole paper. Our Lemma~\ref{lem:lift} is a transfer of the same kind.
+Seidel and Tang \cite{ST26} have the largest constant in Table~\ref{tab:all}. Their text contains an ``oscillator formulation'' with Gram operators. We have not compared it in detail with Section~\ref{sec:squares}; similar squares may well occur there.
+
+What we add is this. The squares are built such that they are exactly covariant under magnetic translations. Then no cut-off in the angular momentum about a point is needed, all four-body coefficients are matrix elements of one reflection of the plane, and the torus enters only through image terms and through the weights $\omega_n$ of \eqref{eq:w}, all explicit. This gives the constant $0.4716$ from a shortest period of $9\sqrt2\,\ell$ on.
+
+\subsection{A consequence for lattice bosons}\label{sec:lattice}
+Our paper \cite{Ca26} treats bosons on the infinite square lattice with the hopping of Kapit and Mueller \cite{KM10} and on-site repulsion $U$. Its results for two-body repulsion are conditional on a gap $\Delta_2$ of the planar Hamiltonian \eqref{eq:H}, which was taken from \cite{Sh26} ($1/3$) or \cite{ST26} ($0.5347$). Theorem~\ref{thm:main}(a) supplies this input with $\Delta_2=0.4725$. So the bounds printed there for $\Delta_2=1/3$ now rest on that paper and the present proof alone; at flux $1/3$ per cell and $U=t$, for example, the gap of the full hopping model is at least $0.0046\,t$ for every number of particles. On an $L_1\times L_2$ lattice torus with flux $\varphi$ per cell, Theorem~\ref{thm:main}(b) applies if $L_1,L_2\ge9/\sqrt{\pi\varphi}$ lattice units, which is about $8.8$ at $\varphi=1/3$. A paper on lattice tori follows. The companion papers are at \url{https://github.com/arhancanli/physics-papers}: \cite{Ca26} in the folder \path{lattice-boson-gap}, the present paper in \path{laughlin-contact-gap}.
+
+\section{The idea}\label{sec:idea}
+
+\emph{From a gap to an inequality.} The spectrum of $H\ge0$ avoids the interval $(0,\Delta)$ if and only if $H^2\ge\Delta H$. In $H^2=\sum P_{ij}P_{kl}$ two pairs share two, one or no particles.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
+\item \emph{Two common particles.} These terms add up to $H$. This is what we live on.
+\item \emph{One common particle.} These terms act on three particles. Let $D$ be the relative angular momentum of a pair in contact and the third particle. The term equals $2(-\frac12)^D$ times a positive operator $S_D$. For odd $D$ it is negative: $-\frac14$ for $D=3$, $-\frac1{16}$ for $D=5$. For $D=1$ there is no symmetric state. This is the whole difficulty: one pair can have many third particles, so the negative terms are not bounded by $H$.
+\item \emph{No common particle.} These terms form a positive four-body operator $C_4$. It counts further pairs. When many particles crowd around a pair, there are many such pairs and $C_4$ is large.
+\end{itemize}
+So $C_4$ must pay for the negative three-body terms.
+
+\emph{Squares.} Let $T_R$ annihilate a pair at $R$, and let $F$ be an operator that annihilates a pair and a third particle and puts one particle back. Then $(\alpha T-\beta F)^+(\alpha T-\beta F)\ge0$. In normal order this square consists of $\alpha^2$ times the pair term, of three-body terms with the factor $\beta^2-2\alpha\beta$, and of a four-body term. If we subtract it from $H^2$, the three-body coefficient rises by $2\alpha\beta-\beta^2$. We pay with a part of the pair term and with a part of $C_4$. Finding a good mixture of many such squares is a semidefinite program.
+
+\emph{Covariance.} Which $F$? If one expands about a fixed point and keeps finitely many angular momenta, the result converges slowly, because a finite set of modes is not translation-invariant. We avoid this. Take a cluster of three particles, a pair in contact and a third one with relative angular momentum $D$, with the centre $Y$. Annihilate it, and create one particle such that the missing charge $2$ has its centre at $R$ and has relative angular momentum $k$ with the created particle (Figure~\ref{fig:F}). The operators $F_{k,D}(R)$ obtained in this way are covariant under all magnetic translations. In normal order they need no cut-off, and all their four-body coefficients come from one fact: exchanging the two single particles next to a pair acts on the relative coordinates as the reflection
+\begin{equation}\label{eq:refl}
+ \begin{pmatrix}\frac13&\frac{\sqrt8}3\\[2pt]\frac{\sqrt8}3&-\frac13\end{pmatrix}.
+\end{equation}
+The resulting matrices have at most $12$ rows (squares) and $20$ rows (four-body blocks).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.95,every node/.style={font=\footnotesize}]
+\begin{scope}
+\draw[gray,dashed] (0,0) ellipse (1.75 and 1.05);
+\draw[thick,blue!60!black] (-.75,0) circle (.3);
+\fill (-.85,0) circle (.06); \fill (-.65,0) circle (.06);
+\fill (1.15,0) circle (.06);
+\draw[<->] (-.42,0)--(1.05,0); \node at (.38,.24) {degree $D$};
+\draw (-.1,-.42) node {$\times$}; \node at (.15,-.45) {$Y$};
+\node[align=center] at (0,-1.45) {annihilated: pair and particle,\\ charge $3$, centre $Y$};
+\end{scope}
+\draw[-{Stealth[length=3mm]},thick] (2.4,0)--(3.5,0);
+\begin{scope}[xshift=5.9cm]
+\draw[gray,dashed] (0,0) ellipse (1.75 and 1.05);
+\draw[thick,red!70!black,densely dotted] (-.75,0) circle (.3); \node at (-.75,0) {$R$};
+\fill (1.15,0) circle (.06); \node at (1.32,-.2) {$v$};
+\draw[<->] (-.42,0)--(1.05,0); \node at (.38,.24) {degree $k$};
+\draw (-.1,-.42) node {$\times$}; \node at (.15,-.45) {$Y$};
+\node[align=center] at (0,-1.45) {created: one particle at $v$;\\ missing charge $2$ at $R$, same centre};
+\end{scope}
+\end{tikzpicture}
+\caption{The operator $F_{k,D}(R)$. All positions are smeared with coherent states, and the two coordinate systems are coupled by magnetic translations.}\label{fig:F}
+\end{figure}
+
+\emph{The torus.} If the one-particle kernel appears once and joins two positions that are both integrated over the torus, the term carries over without any error: one unfolds one integral. Images of a particle around the torus appear in three places: in the pair term ($\zeta<2\cdot10^{-8}$ at $\lam=9$), in the density at one point ($\zeta_1<10^{-16}$) and in the three-body part of the squares. In the last one they are small because the image is a distance $\lam$ away \emph{and} because the matrix entries for large $k$ are small. The second reason is needed: for $k$ near $11$, the largest value used, the image displaces the relative variable by at least $\sqrt{54}=7.35$, while two orbits of radius $\sqrt{11}$ reach $6.6$, so there the Gaussian factor alone would not be enough. At $\lam=9$ all images together cost $0.0009$ of the constant. Besides, two pairs on a torus cannot be far apart; this gives the weights $\omega_n<1$ in \eqref{eq:C4}.
+
+\section{Setting}\label{sec:setting}
+
+\subsection{Coherent states and magnetic translations}\label{sec:coh}
+Put
+\[
+ K(z,w)=e^{z\bar w-\frac12\abs z^2-\frac12\abs w^2},\qquad \eta_w=K(\cdot,w),\qquad
+ (t_gf)(z)=e^{\frac12(z\bar g-\bar zg)}f(z-g).
+\]
+Then $\abs{K(z,w)}=e^{-\abs{z-w}^2/2}$, and $f(z)=\int_\C K(z,w)f(w)\dm(w)$ for every $f=Fe^{-\abs z^2/2}$ with $F$ entire that is bounded or square integrable \cite{Ba61}. The magnetic translations \cite{Za64} satisfy
+\begin{equation}\label{eq:mag}
+ t_gt_h=e^{-i\Im(g\bar h)}\,t_{g+h},\qquad t_g\eta_w=e^{-i\Im(g\bar w)}\eta_{w+g}.
+\end{equation}
+A particle of \emph{charge} $c\in\{1,2,3,4\}$ has the functions $F(z)e^{-c\abs z^2/2}$, the norm $c\int\abs f^2\dm$, the kernel $K^c$, the coherent states $\eta^{(c)}_w=K^c(\cdot,w)$ and the translations $t^{(c)}_g$ with the exponent multiplied by $c$. In the variable $\sqrt c\,z$ it is a particle of charge $1$, and $t^{(c)}_g$ becomes $t_{\sqrt c\,g}$. The commutation factor of $t^{(c)}_g$ and $t^{(c)}_h$ is $e^{-2ic\Im(g\bar h)}$.
+We write $|k\rangle$ for the normalised state $x^k/\sqrt{k!}$ (times the Gaussian) in one variable $x$. From $(t_\beta f)(x)$ with $f=x^l$ one reads off
+\begin{equation}\label{eq:disp}
+ \abs{\langle k|t_\beta|l\rangle}\le\min\Bigl(1,\;e^{-\abs\beta^2/2}\sum_{j=0}^{\min(k,l)}\frac{\sqrt{k!\,l!}\;\abs\beta^{k+l-2j}}{j!\,(k-j)!\,(l-j)!}\Bigr).
+\end{equation}
+
+\subsection{The torus}\label{sec:torus}
+Let $\Lam$ have a cell of area $\pi\Nf$. Then $\Im(g\bar h)\in\pi\Z$ for $g,h\in\Lam$, so the $t_g$ with $g\in\Lam$ commute. A twist is a function $\chi:\Lam\to\{\abs\cdot=1\}$ with $\chi(g)\chi(h)=e^{-i\Im(g\bar h)}\chi(g+h)$, and
+\[
+ \hh=\{f=Fe^{-\abs z^2/2}:\ F\text{ entire},\ t_gf=\chi(g)f\text{ for }g\in\Lam\},\qquad \norm f^2=\int_\TT\abs f^2\dm .
+\]
+Here $\int_\TT$ is the integral over any period cell; the integrand must be $\Lam$-invariant. For $f\in\hh$ we have $f(z+g)=c(g,z)f(z)$ with $c(g,z)=\cc{\chi(g)}\,e^{-i\Im(g\bar z)}$. Unfolding the integral over $\C$ gives the reproducing kernel of $\hh$,
+\begin{equation}\label{eq:KT}
+ K_\TT(z,w)=\sum_{g\in\Lam}c(g,w)K(z,w+g)=\sum_{g\in\Lam}\cc{\chi(g)}\,(t_g\eta_w)(z).
+\end{equation}
+The twist is no extra generality. By \eqref{eq:mag}, $t_ut_g=e^{-2i\Im(u\bar g)}t_gt_u$, so $t_u$ with $u\in\C$ maps $\hh$ unitarily onto the space with the twist $\chi(g)e^{2i\Im(u\bar g)}$, and every twist arises in this way from a given one. The contact interaction commutes with the translation $t_u$ of all particles. So the spectrum of $H_\TT$ does not depend on the twist.
+
+Let $\FF$ be the Fock space over $\hh$, and let $a(z)$ be the operator that acts on $N$ particles by
+\[
+ (a(z)\psi)(z_2,\dots,z_N)=\sqrt N\,\psi(z,z_2,\dots,z_N).
+\]
+Then
+\[
+ [a(z),a(w)^+]=K_\TT(z,w),\qquad a(z+g)=c(g,z)\,a(z),\qquad a(z)=\int_\C K(z,w)a(w)\dm(w).
+\]
+On states with $N$ particles all operators act between spaces of finite dimension. With
+\begin{equation}\label{eq:T}
+ T_R=\tfrac1{\sqrt2}\,a(R)^2,\qquad H_\TT=2\int_\TT T_R^+T_R\dm(R)
+\end{equation}
+we recover \eqref{eq:HT}. $H_\TT$ is the second quantisation of the two-particle operator
+\[
+ V_\TT=2\int_\TT\kb{f_R}{f_R}\dm(R),\qquad f_R=K_\TT(\cdot,R)\otimes K_\TT(\cdot,R),\qquad \ip{f_R}{f_S}=K_\TT(R,S)^2 .
+\]
+We need three numbers that measure images:
+\begin{equation}\label{eq:zeta}
+ \zeta=\sum_{g\ne0}e^{-\abs g^2/4},\qquad \zeta_1=\sum_{g\ne0}e^{-\abs g^2/2},\qquad \kappa_\pm=1\pm\zeta_1 .
+\end{equation}
+By \eqref{eq:KT}, $\kappa_-\le K_\TT(y,y)\le\kappa_+$ for every $y$.
+
+\begin{lemma}\label{lem:VT}
+The spectrum of $V_\TT$ is contained in $\{0\}\cup[1-\zeta,1+\zeta]$. If $\zeta<1$, then $V_\TT^2\ge(1-\zeta)V_\TT$ and
+$\kb{f_y}{f_y}\le\frac{\kappa_+^2}{1-\zeta}\,V_\TT$ for every $y$.
+\end{lemma}
+\begin{proof}
+The non-zero spectrum of $V_\TT$ is that of the integral operator $B$ with the kernel $K_\TT(R,S)^2$ on $L^2(\TT,2\,dm)$; we regard its elements as functions on $\C$ with the quasi-periodicity of $T_R\psi$, that is $t^{(2)}_hf=\chi(h)^2f$.
+Products of functions satisfy $(t_hf_1)(t_hf_2)=t^{(2)}_h(f_1f_2)$, and a computation with Gaussians gives $\eta_S\cdot t_k\eta_S=e^{-\abs k^2/4}\,t^{(2)}_{k/2}\eta^{(2)}_S$. In the square of \eqref{eq:KT} we collect the pairs $(h,h+k)$. By \eqref{eq:mag} and the rule for $\chi$ all phases combine to
+\[
+ K_\TT(R,S)^2=\sum_{k\in\Lam}\cc{\chi(k)}\,e^{-\abs k^2/4}\Bigl(\sum_{h\in\Lam}\cc{\chi(h)}^{\,2}\,t^{(2)}_h\,t^{(2)}_{k/2}\,\eta^{(2)}_S\Bigr)(R).
+\]
+For $k=0$ the inner sum is the kernel of the projector $E_0$ on the lowest-Landau-level functions of charge $2$ with this quasi-periodicity. The translation $t^{(2)}_{k/2}$ commutes with $t^{(2)}_h$, because $e^{-4i\Im(k\bar h/2)}=1$. So it is a unitary operator $U_k$ on the quasi-periodic functions, it commutes with $E_0$, and $B=E_0\bigl(1+\sum_{k\ne0}\cc{\chi(k)}e^{-\abs k^2/4}U_k\bigr)$. This proves the statement on the spectrum, and the inequality for $V_\TT^2$ follows.
+$V_\TT$ has finite rank, and a vector $\psi$ in its kernel satisfies $\ip{f_R}\psi=0$ for all $R$, by continuity. So $f_y$ lies in the range of $V_\TT$, where $V_\TT\ge1-\zeta$. Finally $\norm{f_y}^2=K_\TT(y,y)^2\le\kappa_+^2$.
+\end{proof}
+In the plane $V$ is the projector on relative angular momentum $0$, and the lemma holds with $\zeta=\zeta_1=0$, $\kappa_\pm=1$.
+
+\subsection{Clusters}\label{sec:clusters}
+\emph{Pair in contact.} For two particles put $s=(z_1+z_2)/\sqrt2$. Relative angular momentum zero means that the polynomial depends on $s$ only. We regard such a pair as one particle of charge $2$ at the position $S=s/\sqrt2$.
+
+\emph{Pair and particle.} Let $y$ be a third particle. The charge is $3$, the centre $c=(2S+y)/3$, and
+\begin{equation}\label{eq:Zr}
+ Z=\frac{\sqrt2\,s+y}{\sqrt3}=\sqrt3\,c,\qquad r=\frac{s-\sqrt2\,y}{\sqrt3}=\sqrt{\tfrac23}\,(S-y)
+\end{equation}
+is a unitary change of variables. Let $\xi_D=r^D/\sqrt{D!}$ (times the Gaussian), and let $t_Y\xi_D$ be the same state with the centre moved to $Y$. For $D\ge0$ put
+\begin{equation}\label{eq:AD}
+\begin{aligned}
+ A_D(Y)&=\int_\C2\dm(S)\int_\C\dm(y)\;\cc{(t_Y\xi_D)(S,y)}\;a(y)\,T_S,\\
+ S_D^\TT&=3\int_\TT A_D(Y)^+A_D(Y)\dm(Y)\ \ge0 .
+\end{aligned}
+\end{equation}
+The operator $A_1$ is zero: it annihilates the symmetrised state, and $z_1+z_2-2z_3$ has the symmetrisation $0$. So $S^\TT_1=0$.
+
+\emph{Two particles next to a pair.} Let $w$ be one more particle. With $\rho=(Z-\sqrt3\,w)/2$ the relative variables of the four particles, two of them in contact, are $r$ and $\rho$. Let $\xi_{d,e}=r^d\rho^e/\sqrt{d!\,e!}$, define $B_{d,e}(Y)$ as in \eqref{eq:AD} with $\xi_{d,e}$ and $a(y)a(w)T_S$, and put $S_{d,e}^\TT=4\int_\TT B_{d,e}(Y)^+B_{d,e}(Y)\dm(Y)\ge0$.
+
+\emph{Exchange.} If $y$ and $w$ change places, a short computation from the definitions gives
+\begin{equation}\label{eq:exch}
+ r'=\tfrac13\,r+\tfrac{\sqrt8}3\,\rho,\qquad \rho'=\tfrac{\sqrt8}3\,r-\tfrac13\,\rho,
+\end{equation}
+with the same centre of mass. This is the reflection \eqref{eq:refl}. For $k+e=k'+e'$ let $\mathcal R(k,k';e')$ be the coefficient of the normalised monomial $r^k\rho^e/\sqrt{k!\,e!}$ in $r'^{k'}\rho'^{e'}/\sqrt{k'!\,e'!}$. The binomial formula gives, with $e=k'+e'-k$ and $m=e'-k+j$,
+\begin{equation}\label{eq:R}
+ \mathcal R(k,k';e')=\sqrt{k!\,k'!\,e!\,e'!}\sum_{j}\frac{(1/3)^j\,(\sqrt8/3)^{k+k'-2j}\,(-1/3)^m}{j!\,(k-j)!\,(k'-j)!\,m!},
+\end{equation}
+where $j$ runs over $0\le j\le\min(k,k')$ with $m\ge0$; we put $\mathcal R=0$ if $e<0$.
+
+\subsection{From few-body operators of the plane to the torus}\label{sec:lift}
+Call a state $\varphi$ of $n$ bosons in the plane \emph{highest} if it is a translation-invariant symmetric polynomial in $z_1,\dots,z_n$ times the Gaussian. For such a state put, with $a(\mathbf z)=a(z_1)\cdots a(z_n)$,
+\[
+ B_\varphi(Y)=\frac1{\sqrt{n!}}\int_{\C^n}\cc{(t_Y\varphi)(\mathbf z)}\;a(\mathbf z)\dm(\mathbf z).
+\]
+The operators $A_D$ and $B_{d,e}$ are of this form; $\varphi$ is then the symmetrisation of $\xi_D$ or $\xi_{d,e}$ with a factor. In the plane the centre of mass is one particle of charge $n$, so
+\begin{equation}\label{eq:com}
+ n\int_\C\kb{t_Y\varphi}{t_Y\varphi'}\dm(Y)=1_{\rm centre}\otimes\kb\varphi{\varphi'} .
+\end{equation}
+
+By a \emph{local operator} we mean an operator $M$ on $n$ particles of the plane that commutes with magnetic translations and has a continuous kernel $M(\mathbf z,\mathbf z')$ whose modulus is integrable over $(\C^n\times\C^n)/\C$, the quotient by common translations. For $\psi\in\FF$ with finitely many particles let
+\begin{equation}\label{eq:lift}
+ \ip\psi{\Lift(M)\psi}=\frac1{n!}\int_{(\C^n\times\C^n)/\Lam}M(\mathbf z,\mathbf z')\,\ip{a(\mathbf z)\psi}{a(\mathbf z')\psi}\dm(\mathbf z)\dm(\mathbf z').
+\end{equation}
+
+\begin{lemma}[lifting]\label{lem:lift}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item The integral \eqref{eq:lift} is well defined and converges absolutely. $\Lift$ is linear, and it may be exchanged with a sum $\sum_jM_j$ if $\sum_j\abs{M_j}$ is integrable. Only the symmetrised kernel matters.
+\item If $M=1_{\rm centre}\otimes\sum_{i,j}m_{ij}\kb{\varphi_i}{\varphi_j}$ with finitely many highest states $\varphi_i$, then $\Lift(M)=\sum_{i,j}m_{ij}\,n\int_\TT B_{\varphi_i}(Y)^+B_{\varphi_j}(Y)\dm(Y)$.
+\item If the matrix $(m_{ij})$ in \textup{(ii)} is positive semidefinite, then $\Lift(M)\ge0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) For a fixed number of particles $\norm{a(\mathbf z)\psi}$ is bounded, since the functions in $\hh$ are bounded. Under a common shift of $(\mathbf z,\mathbf z')$ by $g\in\Lam$ the kernel and the inner product change by opposite phases, because $M$ commutes with $t_g$ and $a(z+g)=c(g,z)a(z)$.
+(ii) Insert \eqref{eq:com}. The integrand $\ip{a(\mathbf z)\psi}{a(\mathbf z')\psi}(t_Y\varphi_i)(\mathbf z)\cc{(t_Y\varphi_j)(\mathbf z')}$ is invariant under a common shift of $(Y,\mathbf z,\mathbf z')$ by $\Lam$ and has a Gaussian majorant in all differences. By Fubini, the integral over $Y\in\C$ and $(\mathbf z,\mathbf z')$ modulo $\Lam$ equals the integral over $Y\in\TT$ and all $(\mathbf z,\mathbf z')$.
+(iii) The integrand $\sum m_{ij}B_{\varphi_i}^+B_{\varphi_j}$ is positive for each $Y$.
+\end{proof}
+
+We use the exchange of domains in this proof several times and call it \emph{unfolding}: for an integrand that is invariant under common shifts, $\int_{x\in\TT}\int_{x'\in\C}=\int_{x\in\C}\int_{x'\in\TT}$.
+
+\subsection{The plane}\label{sec:plane}
+In the plane all operators below commute with the number $N$ of particles and with the total degree $L$ of the polynomial. In the sector with given $N$ and $L$ the space has finite dimension and only relative degrees up to $L$ occur, so all sums are finite. Instead of Lemma~\ref{lem:lift} we use the obvious fact that the second quantisation of $1_{\rm centre}\otimes M_n$ is positive if $M_n\ge0$. For fixed $N$ the operator $H$ is bounded and is the direct sum of its sectors, so an inequality in every sector holds on $\Sym^N\LL$.
+This remark is needed: in the plane the operator $C_4$ of the next section is not local in the above sense, since two pairs far from each other contribute to it. Inside a sector it is the finite sum of the operators $E_n$ of \eqref{eq:C4}.
+
+\section{The square of the Hamiltonian}\label{sec:square}
+For $n\ge0$ let $\gamma=(\gamma_0,\dots,\gamma_n)$ with
+\begin{equation}\label{eq:w}
+ \gamma_d=\Bigl(\tbinom nd\,(\tfrac23)^d(\tfrac13)^{n-d}\Bigr)^{1/2},\qquad
+ \omega_n=\frac1{n!}\int_0^{\lam^2/4}e^{-t}t^n\,dt .
+\end{equation}
+For a highest state $\varphi$ of four particles, of degree $n$, let
+\begin{equation}\label{eq:u}
+ u_d(\varphi)=\sqrt{12}\,\ip{\xi_{d,n-d}}{\varphi},\qquad d=0,\dots,n .
+\end{equation}
+Here $\xi_{d,e}$ is a state of a pair in contact and two particles, that is, a function of $z_1+z_2,z_3,z_4$. The factor $\sqrt{12}$ is the one of $a(y)a(w)T_S$ on four particles.
+
+\begin{proposition}\label{prop:square}
+$H_\TT^2=C_2^\TT+C_3^\TT+C_4^\TT$ with
+\begin{align}
+ C_2^\TT&\ge(1-\zeta)H_\TT,\qquad
+ C_3^\TT=\sum_{D\ge0}2\bigl(-\tfrac12\bigr)^DS_D^\TT,\label{eq:C3}\\
+ C_4^\TT&=2\int_\TT T_R^+H_\TT T_R\dm(R)\ \ge\ \sum_{n\ge0}\omega_n\,\Lift(E_n),\label{eq:C4}
+\end{align}
+where $E_n\ge0$ acts on four particles of relative degree $n$ with the form $\ip\varphi{E_n\varphi}=\frac12\abs{\ip\gamma{u(\varphi)}}^2$, and $E_n=0$ for odd $n$. In the plane \eqref{eq:C3} and \eqref{eq:C4} hold with equality, with $\zeta=0$ and $\omega_n=1$.
+\end{proposition}
+\begin{proof}
+The commutator gives $T_RT_S^+=T_S^+T_R+2K_\TT(R,S)\,a(S)^+a(R)+K_\TT(R,S)^2$. So $H_\TT^2=4\iint T_R^+T_RT_S^+T_S$ is the sum of the three operators
+\begin{gather*}
+ C_4^\TT=4\iint T_R^+T_S^+T_ST_R,\qquad C_3^\TT=8\iint K_\TT(R,S)\,T_R^+a(S)^+a(R)T_S,\\
+ C_2^\TT=4\iint K_\TT(R,S)^2\,T_R^+T_S ,
+\end{gather*}
+with $R$ and $S$ in $\TT$.
+
+\emph{$C_2$.} This is the second quantisation of $V_\TT^2$, and Lemma~\ref{lem:VT} applies.
+
+\emph{$C_3$.} Insert $K_\TT(R,S)=\sum_gc(g,S)K(R,S+g)$. Since $a(S+g)^+T_{S+g}=c(g,S)\,a(S)^+T_S$, the sum over $g$ unfolds the integral over $S$ to $\C$, and $K$ takes the place of $K_\TT$. So $C_3^\TT=\Lift(C_3)$ with the planar operator $C_3$.
+On three particles $C_3=6\,\Sym P_{12}P_{13}\Sym$, because $6$ ordered pairs of pairs share exactly one particle. Let $J$ embed the states of a pair in contact and a particle into those of three particles, and let $\pi$ exchange the particles $2$ and $3$. With $P_{12}=JJ^*$, $P_{13}=\pi JJ^*\pi$ and $W=\sqrt3\,\Sym J$ we get $C_3=2W(J^*\pi J)W^*$.
+By \eqref{eq:Zr}, $r=(z_1+z_2-2z_3)/\sqrt6$. The exchange $\pi$ turns it into $(z_1+z_3-2z_2)/\sqrt6$, and $J^*$ sets $z_1=z_2$ without changing $z_1+z_2$. The result is $-r/2$. So $J^*\pi J$ multiplies the relative degree $D$ by $(-\frac12)^D$. The operator $W$ corresponds to the creation of a pair and a particle, so $S_D=WR_DW^*$, with $R_D$ the projector on relative degree $D$, is the planar form of \eqref{eq:AD}.
+The kernel of $S_D$ is bounded, before the symmetrisation, by a constant that does not depend on $D$ times
+\[
+ \frac{\abs{rr'}^D}{D!}\,e^{-\frac12(\abs r^2+\abs{r'}^2+\abs q^2+\abs{q'}^2)-\frac32\abs{c-c'}^2},\qquad q=\tfrac{z_1-z_2}{\sqrt2},\ q'=\tfrac{z_1'-z_2'}{\sqrt2}.
+\]
+Since $\sum_D2^{-D}\abs{rr'}^D/D!\le e^{\frac14(\abs r^2+\abs{r'}^2)}$, the sum over $D$ converges absolutely and Lemma~\ref{lem:lift}(i) gives \eqref{eq:C3}.
+
+\emph{$C_4$.} The integrand $(T_ST_R)^+(T_ST_R)$ is positive. We keep only $S=R+u$ with $\abs u<\lam/2$. These points are distinct modulo $\Lam$, and
+\[
+ C_4^\TT\ge\int_{\abs u<\lam/2}\Lift(M_u)\dm(u),
+\]
+where $M_u$ is the planar operator $4\int_\C(T_{R+u}T_R)^+(T_{R+u}T_R)\dm(R)$ on four particles. Two pairs in contact at the positions $R$ and $R+u$ are two particles of charge $2$. Their centre is $R+u/2$ and their normalised relative variable $v=(s-s')/\sqrt2$ has a coherent state of amplitude $\abs u$. When we average over the direction of $u$ with fixed centre, this state becomes the mixture of the states $v^n/\sqrt{n!}$ with the weights $e^{-\abs u^2}\abs u^{2n}/n!$. Integration over $\abs u<\lam/2$ gives $\omega_n$.
+So \eqref{eq:C4} holds with the operators $E_n=1_{\rm centre}\otimes\kb{\Phi_n}{\Phi_n}$, where $\ip{\Phi_n}\varphi=\sqrt6\,\ip{v^n/\sqrt{n!}}\varphi$, both pairs in contact; $\sqrt6$ is the factor of $T_ST_R$ on four particles. For odd $n$ this vanishes, since the exchange of the two pairs changes the sign of $v$.
+To compare with \eqref{eq:u}, note that $v$ and $(y-w)/\sqrt2$ are orthonormal relative variables, as are $r$ and $\rho$. The first pair of variables consists of the eigenvectors of the reflection \eqref{eq:exch}, with the eigenvalues $1$ and $-1$. So $v=\pm\bigl(\sqrt{2/3}\,r+\sqrt{1/3}\,\rho\bigr)$, hence $\ip{v^n/\sqrt{n!}}\varphi=\pm\ip\gamma{u(\varphi)}/\sqrt{12}$ and $\ip\varphi{E_n\varphi}=\frac6{12}\abs{\ip\gamma u}^2$.
+The last formula also shows that $\ip\gamma{u(\varphi)}=0$ for odd $n$. The sum over $n$ converges absolutely, because $\sum_n\abs u^{2n}\abs{vv'}^n/(n!)^2\le e^{2\abs u\sqrt{\abs{vv'}}}$ is harmless against the Gaussians. In the plane no part of the integral is dropped.
+\end{proof}
+
+\begin{remark}\label{rem:three}
+For three particles in the plane $H=WW^*=\sum_DS_D$ and $H^2=\sum_D\bigl(1+2(-\frac12)^D\bigr)S_D$. For each $D\ne1$ the operator $S_D$ has rank one on highest states, and $S_1=0$. So the positive energies of three particles are $1+2(-\frac12)^D$ for $D=0,2,3,4,\dots$, and the smallest one is $\frac34$, at $D=3$.
+\end{remark}
+
+\begin{remark}
+The weights $\omega_n$ cannot be omitted. On a torus the pairs cannot be farther apart than the torus allows, and $C_4^\TT\ge\sum_n\Lift(E_n)$ is false; the test programs of Section~\ref{sec:programs} show this.
+\end{remark}
+
+\section{The covariant squares}\label{sec:squares}
+
+\subsection{Definition}
+For $k\ge0$ let $V_k$ map a particle of charge $3$ to a particle $v$ of charge $1$ and a particle of charge $2$ at $R$, with relative degree $k$:
+\[
+ V_k:\ \frac{Z^M}{\sqrt{M!}}\longmapsto\frac{Z^M}{\sqrt{M!}}\,\frac{r^k}{\sqrt{k!}},\qquad Z=\frac{2R+v}{\sqrt3},\quad r=\sqrt{\tfrac23}\,(R-v),
+\]
+as in \eqref{eq:Zr} with $S=R$, $y=v$. Then $V_k^*V_{k'}=\delta_{kk'}$, and $V_k$ intertwines the magnetic translations. For $k\ge0$ and $D\ge0$, $D\ne1$, let
+\begin{equation}\label{eq:F}
+ F_{k,D}(R)=\int_\C\dm(v)\int_\C3\dm(Y)\,\bigl(V_k\eta^{(3)}_Y\bigr)(v,R)\;a(v)^+A_D(Y).
+\end{equation}
+The coefficient is a Gaussian times a power,
+\begin{equation}\label{eq:Vk}
+ \abs{(V_k\eta^{(3)}_Y)(v,R)}=\frac{\abs r^k}{\sqrt{k!}}\,e^{-\frac12\abs r^2-\frac32\abs{c-Y}^2},\qquad c=\tfrac13(v+2R).
+\end{equation}
+Under $R\to R+g$, $g\in\Lam$, the operators $F_{k,D}(R)$ and $T_R$ change by the same phase.
+
+For each integer $t$ let $G^t$ be a real symmetric positive semidefinite matrix. Its rows are labelled by finitely many $a=(k_a,D_a)$ with $D_a-k_a=t$, $D_a\ne1$, and for $t=0$ by one more label $T$ with $F_T(R)=T_R$. Put
+\begin{equation}\label{eq:Ksq}
+ K^\TT=\sum_t2\int_\TT\sum_{a,b}G^t_{ab}\,F_a(R)^+F_b(R)\dm(R)\ \ge0 .
+\end{equation}
+
+\subsection{Normal order}
+Let
+\begin{equation}\label{eq:kD}
+ k_D=\sum_kG_{(k,D)(k,D)}+2G_{T,(D,D)},\qquad
+ \varepsilon_D=\sum_{a:\,D_a=D}\ \sum_b\abs{G_{ab}}\,I(k_a,k_b),
+\end{equation}
+where $b\ne T$ runs over the rows of the matrix that contains $a$, entries that do not occur are zero, and
+\begin{equation}\label{eq:I}
+ I(k,l)=\sum_{g\in\Lam,\,g\ne0}\min\Bigl(1,\;e^{-\abs\beta^2/2}\sum_{j}\frac{\sqrt{k!\,l!}\,\abs\beta^{k+l-2j}}{j!\,(k-j)!\,(l-j)!}\Bigr),\qquad\abs\beta^2=\tfrac23\abs g^2 .
+\end{equation}
+
+\begin{proposition}\label{prop:order}
+$K^\TT=G_{TT}\,H_\TT+\sum_Dk_DS_D^\TT+X^\TT+\Lift(K_4)$, where
+\[
+ -\sum_D\varepsilon_DS_D^\TT\le X^\TT\le\sum_D\varepsilon_DS_D^\TT,
+\]
+and $K_4$ is a local operator on four particles with the form
+\begin{equation}\label{eq:K4}
+ \ip\varphi{K_4\varphi}=\sum_t\sum_{a,b\ne T}G^t_{ab}\;\mathcal R(k_a,k_b;n-D_b)\;\cc{u_{D_a}(\varphi)}\,u_{D_b}(\varphi)
+\end{equation}
+on highest states $\varphi$ of degree $n$; terms with $D_a>n$ or $D_b>n$ are absent. In the plane the same holds with $X=0$.
+\end{proposition}
+\begin{proof}
+(i) \emph{$T^+T$.} The entry $G_{TT}$ gives $G_{TT}H_\TT$ by \eqref{eq:T}.
+
+(ii) \emph{$T^+F_{k,k}$.} This product is in normal order. In $2\int_\TT\dm(R)\int\dm(v)\,(V_k\eta_Y^{(3)})(v,R)\,T_R^+a(v)^+$, unfolded in $R$, the coefficient is the state of a pair at $R$ and a particle at $v$ with relative degree $k$ and centre $Y$. So the integral is $A_k(Y)^+$ and
+$2\int_\TT T_R^+F_{k,k}(R)\dm(R)=3\int_\TT A_k(Y)^+A_k(Y)\dm(Y)=S_k^\TT$.
+In the matrix $G^0$ the row $T$ meets only rows with $D=k$.
+
+(iii), (iv) \emph{Commutator terms of $F_a^+F_b$.} We write $k,D$ for $a$ and $k',D'$ for $b$, and use $a(v)a(v')^+=a(v')^+a(v)+K_\TT(v,v')$. By \eqref{eq:KT} the kernel $K_\TT$ acts on a lowest-Landau-level function of $v'$ as $\sum_g\cc{\chi(g)}\,t_g$. So the second part of the commutator contributes
+\[
+ \sum_{g\in\Lam}\cc{\chi(g)}\;3\int\dm(Y)\,3\int\dm(Y')\;\bigl\langle V_k\eta_Y^{(3)}\,\big|\,t_g^{(v)}\,V_{k'}\eta^{(3)}_{Y'}\bigr\rangle\;A_D(Y)^+A_{D'}(Y') .
+\]
+Here $t_g^{(v)}$ acts on $v$ alone. We have moved the domain $\TT$ from $R$ to $Y$ by unfolding. This is allowed: a shift of $(R,Y)$ by $h\in\Lam$ is accompanied by the same shift of the inner variables $v$ and $Y'$. It turns $t_g$ into $t_h^{-1}t_gt_h=t_g$, and the phases of $A_D$, $A_{D'}$ cancel those of the coherent states.
+From \eqref{eq:Zr}, $v=(Z-\sqrt2\,r)/\sqrt3$. The exponent of $t_g$ is linear in $v$, so
+\[
+ t_g^{(v)}=t^{(Z)}_{g/\sqrt3}\,t^{(r)}_\beta,\qquad\beta=-\sqrt{\tfrac23}\,g,\qquad
+ V_k^*\,t_g^{(v)}\,V_{k'}=\langle k|t_\beta|k'\rangle\;t^{(3)}_{g/3},
+\]
+because a translation by $x$ of a particle of charge $3$ moves $Z$ by $\sqrt3\,x$. The function $Y'\mapsto A_{D'}(Y')$ is a lowest-Landau-level function of charge $3$, so the integral over $Y'$ reproduces it. The term is
+\begin{equation}\label{eq:image}
+ \cc{\chi(g)}\,\langle k|t_\beta|k'\rangle\;3\int_\TT A_D(Y)^+\,\bigl(t^{(3)}_{g/3}A_{D'}\bigr)(Y)\dm(Y).
+\end{equation}
+
+\emph{The term $g=0$} is $\delta_{kk'}\,3\int_\TT A_D^+A_{D'}$. In a matrix $G^t$, $k=k'$ implies $D=D'$. So we obtain $G_{aa}S_{D_a}^\TT$, and together with (i) and (ii) the numbers $k_D$.
+
+\emph{The terms $g\ne0$} form $X^\TT$. The function $\norm{(t^{(3)}_{g/3}A_{D'})(Y)\psi}=\norm{A_{D'}(Y-g/3)\psi}$ is $\Lam$-periodic in $Y$, since $\norm{A_{D'}(Y)\psi}$ is. (The translation by $g/3$ of a charge $3$ also commutes with the $t^{(3)}_h$: the factor is $e^{-6i\Im(g\bar h)/3}=1$.) By the Cauchy--Schwarz inequality the expectation of \eqref{eq:image} has at most the modulus
+$\abs{\langle k|t_\beta|k'\rangle}\cdot\frac12\ip\psi{(S_D^\TT+S_{D'}^\TT)\psi}$. We sum over $g$ with \eqref{eq:disp}, and over the ordered pairs $(a,b)$ with the weights $\abs{G_{ab}}$. Because $\abs{G_{ab}}I(k_a,k_b)$ is symmetric, the result is $\sum_D\varepsilon_DS_D^\TT$.
+
+(v) \emph{Ordered part of $F_a^+F_b$.} It is
+\[
+ 2\int_\TT\dm(R)\int\cc{(V_k\eta_Y^{(3)})(v,R)}\,(V_{k'}\eta_{Y'}^{(3)})(v',R)\;A_D(Y)^+a(v')^+a(v)A_{D'}(Y').
+\]
+It contains no kernel $K_\TT$, and by \eqref{eq:Vk} all positions lie within a Gaussian distance of $R$. So it is $\Lift$ of the planar operator with the same coefficients, and this operator is local. To read off its matrix, follow a state from right to left. The operator $a(v)A_{D'}(Y')$ removes a cluster with relative degree $D'$ and a single particle $w=v$, with the degree $e'=n-D'$ between them; the amplitude is $u_{D'}(\varphi)$. Then $V_{k'}$ replaces the cluster by a pair at $R$ and a particle $v'$ with relative degree $k'$. Now there are a pair and two single particles, $v'$ next to the pair and $v$ outside. The operator $V_k^*$ joins $v$, not $v'$, to the pair, with relative degree $k$. This is the exchange of the two single particles, followed by the projection on $r^k\rho^e$ with $e=n-D$. So the coefficient is $\mathcal R(k,k';n-D')$, with $k+e=k'+e'=n-t$.
+
+Different degrees $n$ do not mix. The sum over $n$ converges absolutely as a sum of kernels: the degrees $D_a$, $D_b$ are bounded, $\abs{\mathcal R(k,k';e')}\le C(1+e')^{C}3^{-e'}$ by \eqref{eq:R}, and, with $\delta=\abs{D_a-D_b}$ and $q<1$, the Cauchy--Schwarz inequality gives $\sum_eq^e\abs\rho^e\abs{\rho'}^{e+\delta}/\sqrt{e!\,(e+\delta)!}\le q^{-\delta/2}e^{q(\abs\rho^2+\abs{\rho'}^2)/2}$, and the same with $\rho$ and $\rho'$ exchanged.
+\end{proof}
+
+\section{Prices}\label{sec:prices}
+What the certificate cannot make positive has to be paid. The following lemma bounds the few-body operators $S_D^\TT$ and $S_{d,e}^\TT$ by $H_\TT$ and $C_4^\TT$, for every number of particles. Let $\phi_0=1$ and $\phi_D=e^{-D}D^D/D!$ for $D\ge1$.
+
+\begin{lemma}\label{lem:price}
+If $\zeta<1$ and $\zeta_1<1$, then on $\FF$:
+\begin{enumerate}[label=\textup{(P\arabic*)},leftmargin=2.6em,itemsep=3pt]
+\item $a(y)^+a(y)\le\kappa_++\kappa_-^{-1}\,T_y^+T_y$ for every $y$;
+\item $\displaystyle2\int_\TT T_R^+\,T_{R+x}^+T_{R+x}\,T_R\dm(R)\le\frac{\kappa_+^2}{1-\zeta}\,C_4^\TT$ for every $x\in\C$;
+\item $\displaystyle S_D^\TT\le\frac3{2\phi_D}\Bigl[\kappa_+H_\TT+\frac{\kappa_+^2}{\kappa_-(1-\zeta)}\,C_4^\TT\Bigr]$ for $D\ge0$;
+\item $\displaystyle S_{d,e}^\TT\le\frac1{\phi_d\phi_e}\Bigl[4\kappa_+^2H_\TT+\frac{8\kappa_+^4}{\kappa_-^2(1-\zeta)}\,C_4^\TT\Bigr]$ for $d,e\ge0$.
+\end{enumerate}
+In the plane the same holds with $\zeta=0$ and $\kappa_\pm=1$.
+\end{lemma}
+\begin{proof}
+(P1) Write $a(y)=\sqrt\kappa\,b$ with $\kappa=K_\TT(y,y)\in[\kappa_-,\kappa_+]$. Then $[b,b^+]=1$ and $b^+b$ has the eigenvalues $0,1,2,\dots$. For these, $\nu\le1+\frac12\nu(\nu-1)$. So $b^+b\le1+\frac12b^{+2}b^2$, and $\frac12b^{+2}b^2=\kappa^{-2}\,T_y^+T_y$.
+
+(P2) $T_y^+T_y$ is the second quantisation of $\kb{f_y}{f_y}$. By Lemma~\ref{lem:VT} it is at most $\frac{\kappa_+^2}{1-\zeta}H_\TT$. Insert this with $y=R+x$ between $T_R^+$ and $T_R$, and use \eqref{eq:C4}.
+
+(P3) For $x\in\C$ let $\mathcal Q_x=2\int_\TT T_R^+a(R+x)^+a(R+x)T_R\dm(R)$. The state of a pair at $R$ and a particle at $R+x$ is a coherent state of the relative variable $r$ with $\abs r^2=X=\frac23\abs x^2$. Average over the direction of $x$ with fixed centre $R+x/3$. Then only the mixture of the states $\xi_{D'}$ with the weights $e^{-X}X^{D'}/D'!$ remains. The integral over the centre has the factor $2$ where \eqref{eq:AD} has $3$. So the average of $\mathcal Q_x$ is
+\[
+ \tfrac23\sum_{D'}e^{-X}\frac{X^{D'}}{D'!}\,S_{D'}^\TT\ \ge\ \tfrac23\,\phi_D\,S_D^\TT\qquad\text{for }X=D .
+\]
+By (P1) and (P2), $\mathcal Q_x\le\kappa_+H_\TT+\frac{\kappa_+^2}{\kappa_-(1-\zeta)}C_4^\TT$ for every $x$.
+
+(P4) Let $\mathcal Q=2\int_\TT T_R^+a(y)^+a(w)^+a(w)a(y)T_R\dm(R)$, where $y$ has a fixed distance from $R$ and $w$ a fixed distance from the centre $(2R+y)/3$ of the pair and $y$, chosen such that the coherent state of the relative variables has $\abs r^2=d$ and $\abs\rho^2=e$. The position of $y$ determines $r$, and then the position of $w$ determines $\rho$. So the two phases can be averaged independently, with fixed centre. As before the average of $\mathcal Q$ is at least $\frac24\phi_d\phi_e\,S_{d,e}^\TT$. The sums in (P3) and (P4) converge as in the proof of Proposition~\ref{prop:square}.
+For the upper bound write $a(y)=\sqrt{\kappa_y}\,b_y$, $a(w)=\sqrt{\kappa_w}\,b_w$, $N_y=b_y^+b_y$, $N_w=b_w^+b_w$, and $\sigma=[b_y,b_w^+]$, $\abs\sigma\le1$. Then
+\[
+ b_y^+b_w^+b_wb_y=N_yN_w-\sigma\,b_y^+b_w .
+\]
+The left side is self-adjoint, so it is equal to the self-adjoint part of the right side. From $(N_y-N_w)^2\ge0$ and $\pm\operatorname{Re}(\sigma b_y^+b_w)\le\frac12(N_y+N_w)$ it is at most $\frac12\sum_{x=y,w}(N_x^2+N_x)$. On integers $\nu^2+\nu\le2+2\nu(\nu-1)$, since $(\nu-1)(\nu-2)\ge0$. So
+\[
+ b_y^+b_w^+b_wb_y\le2+\sum_{x=y,w}b_x^{+2}b_x^2\le2+\frac2{\kappa_-^2}\bigl(T_y^+T_y+T_w^+T_w\bigr).
+\]
+With the factor $\kappa_y\kappa_w\le\kappa_+^2$ and (P2), used twice, $\mathcal Q\le2\kappa_+^2H_\TT+\frac{4\kappa_+^4}{\kappa_-^2(1-\zeta)}C_4^\TT$.
+\end{proof}
+The idea to control the density of bosons at a point by the interaction itself, as in (P1), and the bound for two modes in (P4) are those of Shen \cite{Sh26}.
+
+\section{The finite inequality}\label{sec:finite}
+
+\subsection{Data and conditions}
+The data are: a number $\lam>0$ (or ``plane''); a number $\theta\in(0,1)$; positive semidefinite matrices $G^t$ as in Section~\ref{sec:squares}, with $k\le k_{\max}$ and $D\le D_{\max}$; an integer $N_0\ge D_{\max}$; and allowances $b_{n,d}\ge0$ for $0\le d\le n\le N_0$. Let
+\begin{equation}\label{eq:Vn}
+ \mathcal V_n=\Bigl\{u\in\C^{n+1}:\ u_d=\sum_{d'}\mathcal R(d,d';n-d')\,u_{d'},\quad u_1=0,\quad\ip\gamma u=0\text{ if $n$ is odd}\Bigr\}.
+\end{equation}
+All coefficients are real, so \eqref{eq:F1} below need only be checked for real $u$.
+For every highest state $\varphi$ of four bosons the vector $u(\varphi)$ is in $\mathcal V_n$: it does not change when $y$ and $w$ are exchanged; $u_1=0$ since $A_1=0$; and the last condition was shown in the proof of Proposition~\ref{prop:square}.
+
+\medskip\noindent
+\textbf{Condition (F1).} For $n=0,1,\dots,N_0$ and all $u\in\mathcal V_n$,
+\begin{equation}\label{eq:F1}
+ (1-\theta)\,\omega_n\,\tfrac12\abs{\ip\gamma u}^2-\sum_t\sum_{a,b\ne T}G^t_{ab}\,\mathcal R(k_a,k_b;n-D_b)\,\cc{u_{D_a}}u_{D_b}+\sum_{d=0}^nb_{n,d}\abs{u_d}^2\ \ge0 .
+\end{equation}
+
+\noindent
+\textbf{Condition (F2).} Let $a_1=0$ and otherwise
+\begin{align}
+ a_D&=\max\bigl(0,\ k_D+\varepsilon_D-2(-\tfrac12)^D\bigr)\ \ (D\le D_{\max}),\qquad
+ a_D=2^{1-D}\ \ (D>D_{\max}\text{ odd}),\label{eq:aD}\\
+ b_{n,d}&=\sum_t\ \sum_{a:\,D_a=d}\ \sum_{b\ne T}\abs{G^t_{ab}\,\mathcal R(k_a,k_b;n-D_b)}\qquad(n>N_0),\label{eq:bn}
+\end{align}
+and $a_D=0$ for even $D>D_{\max}$. Define the prices
+\begin{align}
+ P_H&=\tfrac32\kappa_+\sum_D\frac{a_D}{\phi_D}+4\kappa_+^2\sum_{n,d}\frac{b_{n,d}}{\phi_d\,\phi_{n-d}},\label{eq:PH}\\
+ P_C&=\frac{3\kappa_+^2}{2\kappa_-(1-\zeta)}\sum_D\frac{a_D}{\phi_D}+\frac{8\kappa_+^4}{\kappa_-^2(1-\zeta)}\sum_{n,d}\frac{b_{n,d}}{\phi_d\,\phi_{n-d}},\label{eq:PC}
+\end{align}
+where the sums over $n$ run over all $n\ge0$. The condition is $P_C\le\theta$.
+
+\begin{theorem}\label{thm:finite}
+If \textup{(F1)} and \textup{(F2)} hold with $\zeta,\zeta_1<1$, then $H_\TT^2\ge\Delta H_\TT$ on $\FF$ with
+\begin{equation}\label{eq:Delta}
+ \Delta=1-\zeta-G_{TT}-P_H .
+\end{equation}
+In the plane the same holds for $H$, with $\zeta=\zeta_1=\varepsilon_D=0$ and $\omega_n=1$.
+\end{theorem}
+\begin{proof}
+Since $K^\TT\ge0$, $H_\TT^2\ge H_\TT^2-K^\TT$. By Propositions~\ref{prop:square} and~\ref{prop:order},
+\begin{multline*}
+ H_\TT^2-K^\TT\ge(1-\zeta-G_{TT})H_\TT+\sum_D\bigl[2(-\tfrac12)^D-k_D-\varepsilon_D\bigr]S_D^\TT\\
+ +\theta\,C_4^\TT+(1-\theta)\sum_{n\le N_0}\omega_n\Lift(E_n)-\Lift(K_4).
+\end{multline*}
+The bracket is at least $-a_D$ for $D\ne1$, and $S_1^\TT=0$.
+Let $K_{4,n}$ be the part of $K_4$ of relative degree $n$. For $n\le N_0$, (F1) and Lemma~\ref{lem:lift}(iii) give
+$(1-\theta)\omega_n\Lift(E_n)-\Lift(K_{4,n})\ge-\sum_db_{n,d}S_{d,n-d}^\TT$.
+For $n>N_0$ the same holds without the $E_n$, by $2\abs{u_au_b}\le\abs{u_a}^2+\abs{u_b}^2$, the symmetry $\mathcal R(k,k';e')=\mathcal R(k',k;e)$ and \eqref{eq:bn}. So
+\[
+ H_\TT^2\ge(1-\zeta-G_{TT})H_\TT+\theta\,C_4^\TT-\sum_Da_DS_D^\TT-\sum_{n,d}b_{n,d}S_{d,n-d}^\TT .
+\]
+Lemma~\ref{lem:price} bounds the last two sums by $P_HH_\TT+P_CC_4^\TT$. Since $P_C\le\theta$ and $C_4^\TT\ge0$, the theorem follows.
+\end{proof}
+
+\subsection{One value of $\lam$ is enough}\label{sec:mono}
+The conditions are verified with bounds for $\omega_n$, $\zeta$, $\zeta_1$ and $I(k,l)$ that hold for \emph{every} lattice with shortest vector at least $\lam=9$. The number $\omega_n$ increases with $\lam$, and \eqref{eq:F1} is easier for larger $\omega_n$. For the other three, discs of radius $\lam/2$ about the lattice points are disjoint, so at most $(2r/\lam+1)^2-1$ non-zero vectors $g$ have $\abs g\le r$, and none has $\abs g<\lam$. The summands decrease in $\abs g$ for $\abs g\ge\lam$. In \eqref{eq:I} this holds if $\abs\beta^2\ge k+l$; at $\lam=9$ we have $\abs\beta^2\ge54$ and $k+l\le22$. So a sum over shells of $r$ with these counts is an upper bound for all lattices, oblique ones included, and larger $\lam$ only makes it smaller.
+
+\subsection{The infinite sums}\label{sec:inf}
+In \eqref{eq:PH} and \eqref{eq:PC} the sum over odd $D>D_{\max}$ has terms with ratio below $1/2$. For $n>N_0$ we replace $\abs{\mathcal R}$ by the sum of the moduli of the terms in \eqref{eq:R}. When $n$ increases by one, each of these terms grows at most by the factor $\sqrt{(e+1)(e'+1)}/(3(e'+1-k))$, and $\phi_e/\phi_{e+1}<1.01$. For $n\ge288$ and $k\le11$, $D\le13$ the product is below $0.41$. So the sum over all larger $n$ is less than the last term computed, and the programs add this term once more.
+
+\section{The certificate}\label{sec:cert}
+
+\subsection{Size and values}
+The certificate for the torus has $\lam=9$, $\theta=570791/10^7$, all rows with $k\le11$, $D\le13$, $D\ne1$, and $N_0=40$. There are $25$ matrices $G^t$, $-11\le t\le13$; the largest are $G^0$ and $G^2$ with $12$ rows. The spaces $\mathcal V_n$ with $n\le40$ have dimension at most $20$. The certificate for the plane contains the same numbers. Table~\ref{tab:budget} shows how the constant arises. The matrix entry $G_{TT}$ takes almost all of the loss.
+
+\begin{table}[ht]
+\caption{The constant $\Delta$ of \eqref{eq:Delta}, term by term (rounded; program A of Section~\ref{sec:programs}). The torus column holds for all $\lam\ge9$.}\label{tab:budget}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & torus & plane\\
+\midrule
+pair term $1-\zeta$, with $\zeta\le1.4\cdot10^{-8}$ on the torus & $1.000000$ & $1.000000$\\
+cost of $T^+T$: $-G_{TT}$ & $-0.492266$ & $-0.492266$\\
+three-body rest $a_D$ in $P_H$, images included & $-0.016649$ & $-0.015737$\\
+allowances $b_{n,d}$, $n\le40$, in $P_H$ & $-0.018367$ & $-0.018367$\\
+four-body terms with $n>40$ in $P_H$ & $-0.001074$ & $-0.001074$\\
+\midrule
+$\Delta$ & $0.471644$ & $0.472556$\\
+\midrule
+$P_C$, must not exceed $\theta=0.057079$ & $0.055531$ & $0.054618$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Format}\label{sec:format}
+The files \path{certificate/torus.json} and \path{certificate/plane.json} are JSON objects with the following entries.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
+\item \texttt{q}: the integer $70$. All matrix entries and allowances are integers in units of $2^{-70}$, written as strings.
+\item \texttt{lam}: the string \texttt{"9"}, or \texttt{null} for the plane. \texttt{Dt}: the integer $N_0=40$. \texttt{theta}: the fraction $\theta$ as a string.
+\item \texttt{families}: for each $t$ (as a string) the list \texttt{basis} of the rows, each \texttt{[k,D]} or \texttt{"T"}, and the lower triangle \texttt{low} of the matrix, row by row. The file does \emph{not} contain $G_{ab}$ but
+\begin{equation}\label{eq:scale}
+ 2^{70}\;G_{ab}\,\sqrt{k_a!\,D_a!\;k_b!\,D_b!}\,,\qquad\text{with the factor $1$ in place of $\sqrt{k!\,D!}$ for the row $T$}.
+\end{equation}
+\item \texttt{b}: for each $n\ne1$ up to $40$ the list of the $n+1$ integers $2^{70}\,b_{n,d}$, $d=0,\dots,n$. For $n=1$ the space $\mathcal V_1$ is $\{0\}$ and nothing is needed.
+\end{itemize}
+The scale \eqref{eq:scale} matters: read as $G_{ab}$ itself, the numbers do not satisfy (F1). It was chosen because it makes the four-body blocks rational. Describe $u\in\mathcal V_n$ by the polynomial $\sum_dx_d\,(x-y)^d(2x+y-3w)^{n-d}$, with the pair at $x$. Then
+\[
+ u_d=\sqrt{12\;d!\,(n-d)!\,(\tfrac32)^d\,12^{\,n-d}}\;x_d ,
+\]
+and in the coordinates $x_d$ all terms of \eqref{eq:F1} are rational, except for $\omega_n$, which is rounded down to a rational number.
+
+The programs accept only files of exactly this form. If $k_{\max}$ and $D_{\max}$ are the largest numbers that occur, then every pair $(k,D)$ with $k\le k_{\max}$, $D\le D_{\max}$ and $D\ne1$ must occur exactly once, in the family $t=D-k$, and the row $T$ exactly once, in the family $t=0$. The lists for $n=0,2,3,\dots,N_0$ must be complete. No name may be repeated, all numbers must be written in the usual decimal form, and $\lam\ge9$, $0<\theta<1$, $k_{\max}+D_{\max}\le25$ and $N_0\le60$ are required.
+
+\subsection{Origin}
+We found the data with the interior-point solver Clarabel, as the solution of the semidefinite program ``maximise $\Delta$ under (F1) and (F2)''. We moved the solution slightly into the interior and rounded it. The search was done in floating point. It plays no role in the proof, which only needs that the rounded data satisfy (F1) and (F2).
+Larger matrices gave larger constants in floating point, for example about $0.507$ for $\lam\ge10$. We have no certificate for them and claim nothing.
+
+\section{The programs}\label{sec:programs}
+
+\subsection{Three verifying programs}
+Each of the following programs reads a certificate, checks its form (Section~\ref{sec:format}) and then (F1) and (F2) with rigorous arithmetic, and prints a lower bound for $\Delta$. They share no code.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
+\item \path{verify_a.py} (program A) uses exact rational numbers for the matrices and exact elimination: all pivots are positive. The other constants are computed in ball arithmetic with the library Arb \cite{Jo17}. It describes $\mathcal V_n$ as a null space over the rational numbers.
+\item \path{verify_b.py} (program B) uses interval arithmetic with $60$ digits throughout (the library mpmath), the normalisation of the text, the matrix $\mathcal R$ by repeated multiplication of polynomials, symmetric polynomials in $(y,w)$ for $\mathcal V_n$, and a Cholesky decomposition with intervals.
+\item \path{verify_c.py} (program C) was written for the internal review, from the text of the proof and without looking at A and B; here it is tidied up. It uses ball arithmetic. It describes $\mathcal V_n$ by the powers of the two eigenvectors of the reflection \eqref{eq:exch}, and it proves positivity by a congruence and Gershgorin discs.
+\end{itemize}
+They find $\Delta\ge0.47164$, $0.47166$ and $0.47238$ on the torus, and $0.47255$, $0.47255$ and $0.47327$ in the plane. C gives a little more, because for $40<n<300$ it uses $\abs{\mathcal R}$ and not the sum of the moduli. Theorem~\ref{thm:main} states what all three confirm.
+
+\subsection{Controls}
+A program that accepts everything proves nothing. The script \path{controls.py} makes $52$ altered files from the torus certificate. All three programs refuse all of them, with a reason.
+
+In eleven files the numbers are changed, see Table~\ref{tab:controls}, and the inequalities or the rule $D\ne1$ fail. The programs refuse every $\lam<9$ at once; for the last two lines of the table the script takes this limit out of the programs, to show that there the inequalities themselves fail.
+
+The other $41$ files are malformed. A matrix $G^t$ or an allowance list occurs twice, or it is missing; a row is missing, repeated, or in the wrong family; there is a row $(150,0)$, which would matter only for $n>40$; a matrix has the wrong size, or it is given in full and is not symmetric; $\lam$ is below $9$, zero, negative, infinite or not a number; $\theta$ is negative or not a number; an entry is not an integer; an allowance is negative; $N_0$ does not fit; the file is incomplete or has an unknown entry. The programs refuse these files before they compute anything.
+
+\begin{table}[ht]
+\caption{Certificates with altered numbers, and the reason why program A refuses them. Programs B and C refuse them too.}\label{tab:controls}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+alteration & refused because\\
+\midrule
+$G_{TT}$ halved & $G^0$ is not positive definite\\
+sign of the entry in row $T$, column $(3,3)$ changed & $G^0$ is not positive definite\\
+entry in row $(0,0)$, column $(2,2)$, raised by $0.03$ (scale \eqref{eq:scale}) & $G^0$ is not positive definite\\
+one diagonal entry of $G^2$ tripled & (F1) fails at $n=4$\\
+a row with $D=1$ & such a row is not allowed\\
+$\theta=1/20$ & $P_C>\theta$\\
+$\theta=9/10$ & (F1) fails at $n=0$\\
+all $b_{n,d}=0$ for $n\le40$ & (F1) fails at $n=6$\\
+the two largest $b_{6,d}$ set to $0$ & (F1) fails at $n=6$\\
+shortest period $8.5\sqrt2\,\ell$, limit $\lam\ge9$ taken out & (F1) fails at $n=6$\\
+shortest period $7\sqrt2\,\ell$, limit $\lam\ge9$ taken out & (F1) fails at $n=4$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tests of the formulas}
+The three programs use the formulas of this paper, for instance \eqref{eq:R}, \eqref{eq:kD} and Lemma~\ref{lem:price}. They could not notice a mistake there. Two further programs test the formulas in floating point. They build all operators as matrices from the definitions \eqref{eq:H} and \eqref{eq:HT}, without the kernels of the paper.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
+\item \path{check_torus.py} takes seven tori with $7\le\Nf\le24$, square, hexagonal and oblique, with and without twist, and $N=3$ or $4$. It confirms Lemma~\ref{lem:VT}, the decomposition of $H_\TT^2$ in Proposition~\ref{prop:square}, the normal order of Proposition~\ref{prop:order} with the image terms, and the prices (P3) and (P4). With the image shifted in the wrong direction the normal order fails, as it should. On the two tori with $\lam\ge9$ it confirms $H_\TT^2-K^\TT\ge0.4716\,H_\TT$ for $N=3$, and it finds that $0.6$ in place of $0.4716$ is false.
+\item \path{check_plane.py} does the same in the plane, for all total degrees up to $14$, $13$ and $12$ with $N=3$, $4$ and $5$. For $N=3,4$ the normal order holds up to rounding errors. The wrong sign in \eqref{eq:exch} is detected.
+\end{itemize}
+These tests are not part of the proof.
+
+\section{Numerical illustration}\label{sec:num}
+The program \path{illustrate_ed.py} computes the lowest positive energy of $H_\TT$ by exact diagonalisation, in floating point (the Lanczos method for the larger matrices). Figure~\ref{fig:ed} compares the results with the theorem.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.8\textwidth,height=6.4cm,xmin=1.6,xmax=8.4,ymin=0,ymax=1.1,xlabel={number $N$ of particles},ylabel={lowest positive energy},
+ xtick={2,3,4,5,6,7,8},legend style={font=\footnotesize,at={(0.5,1.03)},anchor=south,draw=none},legend cell align=left,tick label style={font=\footnotesize},label style={font=\footnotesize}]
+\addplot[only marks,mark=*,blue!60!black] coordinates {(2,1.0000) (3,0.7500) (4,0.6636) (5,0.6294) (6,0.6185) (7,0.6161)};
+\addlegendentry{hexagonal torus, $\Nf=23$, period $12.92\,\ell$}
+\addplot[only marks,mark=o,red!70!black,thick] coordinates {(3,0.7008) (4,0.5862) (5,0.6103) (6,0.6042) (7,0.6155) (8,0.6161)};
+\addlegendentry{square tori at filling $1/2$, $\Nf=2N$, periods below $12.73\,\ell$}
+\addplot[domain=1.6:8.4,thick,black] {0.4716};
+\node[font=\footnotesize,anchor=north west] at (axis cs:1.7,0.462) {proved for every $N$ and every torus with shortest period $\ge12.73\,\ell$: $0.4716$};
+\end{axis}
+\end{tikzpicture}
+\caption{Lowest positive energies from exact diagonalisation (points, floating point) and the bound of Theorem~\ref{thm:main} (line). The theorem does not apply to the open circles.}\label{fig:ed}
+\end{figure}
+
+On the hexagonal torus with $\Nf=23$ the values for $N=2,\dots,7$ are $1.0000$, $0.7500$, $0.6636$, $0.6294$, $0.6185$ and $0.6161$.
+Tori of other shapes with $\lam\ge9$ (a square, an oblique torus, a rectangle, and a long oblique torus with $\Nf=60$), with and without twist, give the same four digits for $N=3$, $4$ and $5$ where we computed them. So do the planar values: $0.7500$, $0.6636$ and $0.6294$ for $N=3,4,5$. That the twist makes no difference is no evidence, but a consequence of Section~\ref{sec:torus}. The low states with few particles are droplets that do not notice the torus.
+
+Two warnings. The tori to which the theorem applies have $\Nf\ge23$, and there our values belong to fillings below $1/3$; filling $1/2$ would need twelve particles, which this program cannot reach. The square tori at filling $1/2$ in the figure are smaller than the theorem requires; their values are $0.7008$, $0.5862$, $0.6103$, $0.6042$, $0.6155$ and $0.6161$ for $N=3,\dots,8$. No computed value contradicts the theorem, and none can prove it.
+
+\appendix
+\section{How to repeat the verification}\label{app:run}
+The programs are in the folder \path{programs}, see \PaperDataLink. They need Python with the libraries python-flint, mpmath, numpy and scipy. The command
+\begin{center}\verb|sh programs/verify_all.sh python3 proof|\end{center}
+runs the programs A, B and C on both certificates. Without the word \texttt{proof} it runs everything. The parts are independent of each other and can be run one by one; each uses one processor core and less than $300$ megabytes of memory. The output is compared with the reference logs, which contain no times and no rounding errors. The file \path{programs/README.md} describes the parts and their running times. The proof can be read without the programs; they are needed only for the statement that the certificate satisfies (F1) and (F2).
+
+\section*{Use of AI tools and state of the review}
+\PaperAIStatement
+
+\smallskip\noindent
+The proof is computer-assisted. It was reviewed twice, internally, by AI systems that had not taken part in the work. The first one derived the steps again from the written proof, wrote its own programs, among them program C, accepted the theorem, and asked for repairs of the text. The second one read this paper and the three programs, derived the proof once more, and tested the operator identities and the finite inequalities with new programs of its own. It accepted the theorem and asked for one more estimate (at the end of the proof of Proposition~\ref{prop:order}), for corrections of the text, and for a stricter check of the form of a certificate. All this is done here, after its review. There has been no external human review. The programs check the finite inequalities and small examples only. That the lemmas imply the theorem is proved in the text, and this part has to be read.
+
+\begin{thebibliography}{99}\footnotesize
+\bibitem{Ba61} V. Bargmann, On a Hilbert space of analytic functions and an associated integral transform, part I, \emph{Comm. Pure Appl. Math.} \textbf{14}, 187--214 (1961).
+\bibitem{Ca26} A. Canli, A spectral gap above all zero-energy states of lattice bosons with Kapit--Mueller hopping: three-body repulsion, and two-body repulsion conditional on planar gaps, 23 December 2026, \url{https://github.com/arhancanli/physics-papers}, folder \path{lattice-boson-gap}.
+\bibitem{Co08} N.~R. Cooper, Rapidly rotating atomic gases, \emph{Adv. Phys.} \textbf{57}, 539--616 (2008).
+\bibitem{Ha83} F.~D.~M. Haldane, Fractional quantization of the Hall effect: a hierarchy of incompressible quantum fluid states, \emph{Phys. Rev. Lett.} \textbf{51}, 605--608 (1983).
+\bibitem{HR85} F.~D.~M. Haldane and E.~H. Rezayi, Periodic Laughlin--Jastrow wave functions for the fractional quantized Hall effect, \emph{Phys. Rev. B} \textbf{31}, 2529--2531 (1985).
+\bibitem{HW26} X.-J. Hou, with advice from Y.-H. Wu, Laughlin gaps on large flat tori, candidate proof for independent review, revised 16 October 2026, \url{https://github.com/certainpineapple/Laughlin-torus-gap}. The statement quoted here is in the abstract, file \path{paper/abstract.tex}.
+\bibitem{Jo17} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66}, 1281--1292 (2017).
+\bibitem{KM10} E. Kapit and E. Mueller, Exact parent Hamiltonian for the quantum Hall states in a lattice, \emph{Phys. Rev. Lett.} \textbf{105}, 215303 (2010).
+\bibitem{Kn88} S. Knabe, Energy gaps and elementary excitations for certain VBS-quantum antiferromagnets, \emph{J. Stat. Phys.} \textbf{52}, 627--638 (1988).
+\bibitem{La83} R.~B. Laughlin, Anomalous quantum Hall effect: an incompressible quantum fluid with fractionally charged excitations, \emph{Phys. Rev. Lett.} \textbf{50}, 1395--1398 (1983).
+\bibitem{LS09} M. Lewin and R. Seiringer, Strongly correlated phases in rapidly rotating Bose gases, \emph{J. Stat. Phys.} \textbf{137}, 1040--1062 (2009).
+\bibitem{NWY21} B. Nachtergaele, S. Warzel and A. Young, Spectral gaps and incompressibility in a $\nu=1/3$ fractional quantum Hall system, \emph{Commun. Math. Phys.} \textbf{383}, 1093--1149 (2021).
+\bibitem{OA26} OpenAI, A Fock-space inequality and the Laughlin spectral gap, preprint, 24 September 2026, \url{https://github.com/openai/math}, folder \path{preprints}, item of this title.
+\bibitem{RJ03} N. Regnault and T. Jolicoeur, Quantum Hall fractions in rotating Bose--Einstein condensates, \emph{Phys. Rev. Lett.} \textbf{91}, 030402 (2003).
+\bibitem{ST26} A. Seidel and X. Tang, Spectator methods for Laughlin spectral gaps: research materials, version 0.7-draft, 17 December 2026, \url{https://doi.org/10.5281/zenodo.25360643}, also at \url{https://github.com/aseidelusa/laughlin-spectator-formalism}. The constants quoted here are in the file \path{RESULTS.md}, items B-HALF, B-SPH-HALF, B-SPH-HALF-LOW and B-CYL.
+\bibitem{Sh26} X. Shen (curator), The bosonic Laughlin spectral gap: a candidate proof, version 0.1, 7 October 2026, \url{https://github.com/Shencongli/bosonic-laughlin-spectral-gap}.
+\bibitem{TK85} S.~A. Trugman and S. Kivelson, Exact results for the fractional quantum Hall effect with general interactions, \emph{Phys. Rev. B} \textbf{31}, 5280--5284 (1985).
+\bibitem{WY22} S. Warzel and A. Young, The spectral gap of a fractional quantum Hall system on a thin torus, \emph{J. Math. Phys.} \textbf{63}, 041901 (2022).
+\bibitem{WY23} S. Warzel and A. Young, A bulk spectral gap in the presence of edge states for a truncated pseudopotential, \emph{Ann. Henri Poincar\'e} \textbf{24}, 133--178 (2023).
+\bibitem{WGS98} N.~K. Wilkin, J.~M.~F. Gunn and R.~A. Smith, Do attractive bosons condense?, \emph{Phys. Rev. Lett.} \textbf{80}, 2265--2268 (1998).
+\bibitem{Za64} J. Zak, Magnetic translation group, \emph{Phys. Rev.} \textbf{134}, A1602--A1606 (1964).
+\end{thebibliography}
+\end{document}

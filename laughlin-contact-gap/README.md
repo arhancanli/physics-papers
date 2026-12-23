@@ -1,0 +1,47 @@
+# A uniform spectral gap for lowest-Landau-level bosons with contact interaction, on tori and in the plane
+
+| file | content |
+|---|---|
+| `v0-gap.pdf`, `v0-gap.tex` | the paper and its source |
+| `certificate/` | the two certificates (torus, plane) and a description of their format |
+| `programs/` | three verifying programs, altered certificates that must be refused, floating-point tests and illustrations, reference logs, and a README of its own |
+| `LICENSE` | CC BY 4.0 |
+| `SHA256SUMS` | checksums of all other files in this folder |
+
+## What the paper proves
+
+Bosons in the lowest Landau level repel each other when they meet (contact interaction, Haldane's pseudopotential V_0). The Laughlin state at filling 1/2 has energy zero. The unit of energy is the energy of one pair with relative angular momentum zero.
+
+1. Torus: H^2 >= 0.4716 H on every flat torus whose shortest period is at least 9 sqrt(2) = 12.73 magnetic lengths, for every shape, every twist, every number of flux quanta and every number of particles.
+2. Plane: H^2 >= 0.4725 H for every number of particles.
+
+So no energy lies strictly between 0 and these constants. The proof is computer-assisted: the text reduces the theorem to finitely many inequalities between explicit matrices, and the programs check these.
+
+## Limits
+
+- Nothing is shown for tori with a shorter period, in particular for thin tori. The certificate fails at 8.5 sqrt(2) magnetic lengths.
+- Only the interaction V_0 is treated. The Coulomb interaction, other repulsions of positive range, and fermions are not covered.
+- Stability under perturbations, disorder or mixing with higher Landau levels is not shown.
+- Nothing is claimed on the sphere, the number of zero-energy states, the Hall conductance or quasiparticles.
+- The constant in the plane is smaller than the constant 0.53475 stated by A. Seidel and X. Tang (version 0.7-draft, 17 December 2026). For the torus, X.-J. Hou, with advice from Y.-H. Wu (October 2026), states 1/3 for shortest period at least 20 sqrt(2) magnetic lengths; for the sphere, X. Shen (7 October 2026) states 1/3. The paper has a table and the credits. We have not checked these works and do not use them.
+- The proof is computer-assisted and reviewed internally (twice, by AI systems with their own programs). There has been no external human review. The programs check the finite inequalities and small examples only; that the lemmas imply the theorem is proved in the text, and this part has to be read.
+
+## How to verify
+
+Python 3.10 or newer. In this folder:
+
+    shasum -a 256 -c SHA256SUMS                       # or: sha256sum -c SHA256SUMS
+    python3 -m pip install -r programs/requirements.txt
+
+    sh programs/verify_all.sh python3 proof           # programs A, B, C on both certificates: about two minutes
+    sh programs/verify_all.sh python3                 # everything: about five minutes
+
+The last line must be `RESULT verify_all PASS`. `programs/README.md` describes the parts.
+
+## Author, licence, use of AI
+
+Arhan Canli, 23 December 2026. Paper, certificates and programs: CC BY 4.0, see `LICENSE`. Programs: https://github.com/arhancanli/physics-papers
+
+The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.
+
+Corrections are welcome.
