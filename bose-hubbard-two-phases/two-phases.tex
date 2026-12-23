@@ -1,0 +1,749 @@
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1.08in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,alltt,array,booktabs,enumitem,xcolor,tikz,microtype}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Condensate and insulator in one Hamiltonian: a machine-checked proof for the Bose-Hubbard model}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\C}{\mathbb C}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\DeclareMathOperator{\re}{Re}
+\emergencystretch=1.5em
+\title[Condensate and insulator in one Hamiltonian]{Condensate and insulator in one Hamiltonian:\\ a machine-checked proof for the Bose--Hubbard model}
+\author{\PaperAuthor}
+\date{23 December 2026}
+\begin{document}
+\begin{abstract}
+The Bose--Hubbard model describes bosons that hop on a lattice and repel each other when they share a site. We consider it on the periodic cubic lattice with $L^3$ sites and exactly one particle per site, with hopping amplitude $1$ and repulsion $U$. For $0<U\le5.5$ and $L\ge30000$ every ground state has more than $30$ per cent of its particles at momentum zero: a Bose--Einstein condensate. For $U\ge468$ and $L\ge2$ no one-particle state holds more than $2$ particles, and the charge gap and the gap at fixed particle number are at least $U-170$: a Mott insulator. The complete proof has been checked by the proof assistant Lean~4 with its library Mathlib. We also give it in ordinary mathematics, with a short proof for the insulator. Nothing is proved for $5.5<U<468$.
+\end{abstract}
+\maketitle
+
+\section{The question}
+\subsection{Superfluid or insulator}
+Put bosons on the sites of a cubic lattice, one per site on average. They can hop to neighbouring sites, and two bosons on the same site repel each other with an energy $U$. If the repulsion is weak, the particles spread over the whole lattice and a finite fraction of them occupies one and the same state, the state of momentum zero. This is a Bose--Einstein condensate. If the repulsion is strong, a hop costs an energy of about $U$, because it leaves one site empty and puts two particles on another. Then every site holds its particle, and the system is an insulator, although nothing but the repulsion holds the particles in place. This is a Mott insulator.
+
+Fisher, Weichman, Grinstein and Fisher \cite{FWGF} described the transition between the two regimes in 1989. Jaksch, Bruder, Cirac, Gardiner and Zoller \cite{Jaksch} proposed in 1998 to realise it with cold atoms in an optical lattice, a periodic potential made of light. Greiner, Mandel, Esslinger, H\"ansch and Bloch \cite{Greiner} observed it in 2002. In Monte Carlo calculations for one particle per site on the cubic lattice the transition is at $U=29.34(2)$, in units of the hopping amplitude \cite{CPS}.
+
+\begin{figure}[b]
+\centering
+\begin{tikzpicture}[x=4.1cm,y=1cm,>=stealth]
+\fill[black!55] (0,0) rectangle (0.7404,0.42);
+\fill[black!18] (2.6702,0) rectangle (3.02,0.42);
+\draw (0,0) rectangle (0.7404,0.42); \draw (2.6702,0.42) -- (2.6702,0) -- (3.02,0) (2.6702,0.42) -- (3.02,0.42);
+\draw[->] (0,0) -- (3.12,0) node[right] {$U$};
+\foreach \u/\p in {1/0,10/1,100/2,1000/3} \draw (\p,0) -- (\p,-0.09) node[below,font=\footnotesize] {$\u$};
+\draw[dashed] (1.4675,0) -- (1.4675,0.62);
+\node[font=\footnotesize,above] at (0.37,0.42) {condensate};
+\node[font=\footnotesize,above] at (2.84,0.42) {insulator};
+\node[font=\footnotesize,above] at (1.4675,0.6) {transition at $29.3$ (numerical)};
+\node[font=\footnotesize] at (1.12,0.2) {not proved};
+\node[font=\footnotesize] at (2.1,0.2) {not proved};
+\node[font=\footnotesize,below] at (0.7404,-0.02) {$5.5$};
+\node[font=\footnotesize,below] at (2.6702,-0.02) {$468$};
+\end{tikzpicture}
+\caption{What is proved, for one particle per site on the cubic lattice, on a logarithmic scale. The condensate is proved for all $0<U\le5.5$. The hopping amplitude is $1$.}\label{fig:axis}
+\end{figure}
+
+\subsection{What a proof means here}
+For a finite lattice all quantities depend smoothly on $U$, and nothing abrupt can happen. A phase is a property of all large lattices at once, with bounds that do not depend on the size. So the statement ``this Hamiltonian has a condensate for small $U$'' has to be read as follows: there is a fraction, here $0.30$, such that for \emph{every} sufficiently large lattice more than this fraction of the particles has momentum zero. No calculation for given sizes can show this alone, however accurate it is, because infinitely many sizes are claimed. A proof derives it from the definition of the Hamiltonian by logical steps, without approximations and without assumptions on the wave function.
+
+Long proofs often contain mistakes, and proofs about many interacting particles tend to be long. The proof in this paper has therefore been written twice: once in ordinary mathematics (Sections \ref{sec:cond} and \ref{sec:ins}), and once in the language of Lean~4 \cite{Lean}, a program that checks proofs. For Lean every definition and every inference has to be written out, down to the axioms of mathematics or to statements that are proved in its library Mathlib \cite{Mathlib}. If the program accepts the result, and if the program itself is correct, the proof has no gap. What remains for a human reader is to check that the \emph{statement} says what we claim that it says. The statement needs about thirty lines, and Section \ref{sec:lean} explains how to read them without knowing Lean.
+
+\subsection{Plan} Section \ref{sec:thm} states the theorem twice, in ordinary mathematics and in Lean, lists what is not shown, and describes the relation to earlier work. Section \ref{sec:cond} proves the condensate, Section \ref{sec:ins} the insulator. These two sections can be read independently of each other and of everything about Lean. Section \ref{sec:lean} is about the formal proof: how it is organised, what is checked and what is not, and how a reader can check it in about half an hour. Section \ref{sec:long} compares the constants with those of a longer paper.
+
+\section{The theorem}\label{sec:thm}
+\subsection{The model}
+Let $L\ge2$ and let $\Lambda=(\Z/L)^3$ be the periodic cubic lattice with $V=L^3$ sites. For $x\in\Lambda$ let $a_x$ and $a_x^*$ be the annihilation and creation operator of a boson at $x$, and $n_x=a_x^*a_x$. With the unit vectors $e_1,e_2,e_3$ the Hamiltonian is
+\begin{equation}\label{H}
+H=-\sum_{x\in\Lambda}\sum_{j=1}^3\bigl(a_x^*a_{x+e_j}+a_{x+e_j}^*a_x\bigr)+\frac U2\sum_{x\in\Lambda}a_x^*a_x^*a_xa_x .
+\end{equation}
+The last term is $\frac U2\sum_xn_x(n_x-1)$: every pair of particles on the same site costs the energy $U$. There is no bound on the number of particles at a site. For $L\ge3$ the first sum runs once over every pair of nearest neighbours. (For $L=2$ the sites $x+e_j$ and $x-e_j$ coincide, so every pair is counted twice.)
+
+We use $H$ on the finite-dimensional space of the states with exactly $N$ particles. A \emph{ground state} with $N$ particles is a vector $\psi$ of norm $1$ in this space with $\ip\psi{H\psi}\le\ip\varphi{H\varphi}$ for all $\varphi$ of norm $1$ in the same space. Its energy is denoted by $E_N$. We are interested in $N=V$, one particle per site.
+
+For a function $w:\Lambda\to\C$ let $a(w)=\sum_xw_xa_x$. If $\sum_x\abs{w_x}^2=1$, then $\norm{a(w)\psi}^2=\av{a(w)^*a(w)}$ is the mean number of particles of the state $\psi$ in the one-particle state $\bar w$. For the constant function $w=V^{-1/2}$ this is the number of particles with momentum zero,
+\begin{equation}\label{g0def}
+\gamma_0(\psi)=\frac1V\Bigl\lVert\sum_{x\in\Lambda}a_x\psi\Bigr\rVert^2 ,
+\end{equation}
+and $\gamma_0/V$ is the condensate fraction at one particle per site. Condensation in the sense of Penrose and Onsager \cite{PO} means that some one-particle state holds a number of particles proportional to $V$.
+
+\subsection{The theorem in ordinary mathematics}
+\begin{theorem}\label{thm:main}
+Consider the Hamiltonian \eqref{H} with $N=L^3$ particles, one per site.
+\begin{enumerate}[label=\textup{(\Alph*)},leftmargin=2.2em,itemsep=3pt]
+\item \textup{(Condensate.)} Let $L\ge30000$ and $0<U\le5.5$. Then every ground state $\psi$ satisfies
+\begin{equation}\label{A}
+\frac{\gamma_0(\psi)}{L^3}>0.30 .
+\end{equation}
+\item \textup{(Insulator.)} Let $L\ge2$ and $U\ge468$. Then every ground state $\psi$ satisfies:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+\item $\norm{a(w)\psi}^2\le2\sum_x\abs{w_x}^2$ for every $w:\Lambda\to\C$. So no one-particle state holds more than $2$ particles, and in particular $\gamma_0(\psi)\le2$.
+\item \textup{(Charge gap.)} $E_{N+1}+E_{N-1}-2E_N\ge U-170$.
+\item \textup{(Gap at fixed particle number.)} $\ip\varphi{H\varphi}\ge(E_N+U-170)\norm\varphi^2$ for every state $\varphi$ with $N$ particles that is orthogonal to $\psi$.
+\end{enumerate}
+\end{enumerate}
+Ground states exist for every $N$ and every $U\ge0$, and two ground states with the same $N$ differ only by a phase factor.
+\end{theorem}
+
+In (A) and (B) the Hamiltonian is the same, with the same density; only the number $U$ differs. In (A) the condensate fraction stays above $0.30$ for all large lattices. In (B) it is at most $2/L^3$ and tends to zero. The charge gap in (ii) is the energy that is needed to add a particle at one place and to remove one at another. That it is at least $U-170$ on every lattice means that the system is incompressible at this density.
+
+\subsection{The theorem in Lean}\label{sec:formal}
+In the formal proof the same theorem reads as follows. Types that can be inferred, the condition $L\ne0$ (\texttt{[NeZero L]}) and the prefixes \texttt{Plain.} and \texttt{MvPolynomial.} are omitted here; the file \texttt{Plain.lean} contains the full text.
+
+\begin{alltt}\footnotesize
+abbrev Site (L : \(\mathbb{N}\)) := Fin 3 \(\to\) ZMod L
+def unit (j : Fin 3) : Site L := fun k => if k = j then 1 else 0
+def IP (f g) : \(\mathbb{C}\) :=
+  \(\sum\) m \(\in\) f.support, conj (f.coeff m) * g.coeff m * (\(\prod\) x : Site L, (m x).factorial : \(\mathbb{N}\))
+def Ham (L : \(\mathbb{N}\)) (U : \(\mathbb{R}\)) (f) :=
+  -(\(\sum\) x : Site L, \(\sum\) j : Fin 3,
+      (X x * pderiv (x + unit j) f + X (x + unit j) * pderiv x f))
+    + C (U / 2) * \(\sum\) x : Site L, X x * (X x * pderiv x (pderiv x f))
+def Has (N : \(\mathbb{N}\)) (f) : Prop := \(\forall\) m, f.coeff m \(\ne\) 0 \(\to\) \(\sum\) x, m x = N
+def En (U : \(\mathbb{R}\)) (f) : \(\mathbb{R}\) := (IP f (Ham L U f)).re
+def Ground (U : \(\mathbb{R}\)) (N : \(\mathbb{N}\)) (\(\psi\)) : Prop :=
+  Has N \(\psi\) \(\wedge\) IP \(\psi\) \(\psi\) = 1 \(\wedge\) \(\forall\) \(\varphi\), Has N \(\varphi\) \(\to\) IP \(\varphi\) \(\varphi\) = 1 \(\to\) En U \(\psi\) \(\le\) En U \(\varphi\)
+def ann (w : Site L \(\to\) \(\mathbb{C}\)) (\(\psi\)) := \(\sum\) x, C (w x) * pderiv x \(\psi\)
+def zero (\(\psi\)) : \(\mathbb{R}\) := (IP (\(\sum\) x, pderiv x \(\psi\)) (\(\sum\) x, pderiv x \(\psi\))).re / (L : \(\mathbb{R}\)) ^ 3
+\end{alltt}
+\begin{alltt}\footnotesize
+theorem explicit_plain :
+    (\(\forall\) L, 30000 \(\le\) L \(\to\) \(\forall\) U : \(\mathbb{R}\), 0 < U \(\to\) U \(\le\) 5.5 \(\to\) \(\forall\) \(\psi\), Ground U (L ^ 3) \(\psi\) \(\to\)
+      0.30 < zero \(\psi\) / (L : \(\mathbb{R}\)) ^ 3)
+    \(\wedge\) \(\forall\) L, 2 \(\le\) L \(\to\) \(\forall\) U : \(\mathbb{R}\), 468 \(\le\) U \(\to\)
+      (\(\forall\) N, \(\exists\) \(\psi\), Ground U N \(\psi\))
+      \(\wedge\) \(\forall\) \(\psi\), Ground U (L ^ 3) \(\psi\) \(\to\)
+        zero \(\psi\) \(\le\) 2
+        \(\wedge\) (\(\forall\) w, (IP (ann w \(\psi\)) (ann w \(\psi\))).re \(\le\) 2 * \(\sum\) x, \(\Vert\)w x\(\Vert\) ^ 2)
+        \(\wedge\) (\(\forall\) \(\varphi\), Has (L ^ 3) \(\varphi\) \(\to\) IP \(\psi\) \(\varphi\) = 0 \(\to\)
+            (En U \(\psi\) + (U - 170)) * (IP \(\varphi\) \(\varphi\)).re \(\le\) En U \(\varphi\))
+        \(\wedge\) \(\forall\) \(\psi\)p \(\psi\)m, Ground U (L ^ 3 + 1) \(\psi\)p \(\to\) Ground U (L ^ 3 - 1) \(\psi\)m \(\to\)
+            U - 170 \(\le\) En U \(\psi\)p + En U \(\psi\)m - 2 * En U \(\psi\)
+\end{alltt}
+
+\smallskip
+\noindent Two parts of Theorem \ref{thm:main} are separate theorems: that ground states exist for every $N$ and every $U\ge0$ (\lean{ground\_exists} in the file \lean{Condensate}; for $0<U\le5.5$, $N=L^3$ and large $L$ also in \lean{two\_phases\_plain}), and that two of them differ only by a phase factor (\lean{ground\_unique\_phase} in the file \lean{Plain}). The dictionary is short.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.31\textwidth}p{0.62\textwidth}@{}}
+\toprule
+in Lean & meaning\\
+\midrule
+\lean{Site L}, \lean{unit j} & the lattice $(\Z/L)^3$; the vector $e_j$\\
+\lean{MvPolynomial (Site L) $\C$} & polynomials with complex coefficients in variables $X_x$, one for each site. The monomial $\prod_xX_x^{m_x}$ is the state with $m_x$ particles at $x$, not normalised\\
+\lean{X x * f}, \lean{pderiv x f} & $a_x^*f$ and $a_xf$: multiplication by $X_x$ and the derivative $\partial/\partial X_x$\\
+\lean{IP f g} & the inner product $\sum_m\overline{f_m}\,g_m\prod_xm_x!$ of the coefficients\\
+\lean{Ham L U f} & $Hf$ with $H$ from \eqref{H}\\
+\lean{Has N f} & $f$ has exactly $N$ particles: all its monomials have degree $N$\\
+\lean{En U f}, \lean{Ground U N $\psi$} & $\ip f{Hf}$; ``$\psi$ is a ground state with $N$ particles''\\
+\lean{zero $\psi$}, \lean{ann w $\psi$} & $\gamma_0(\psi)$ and $a(w)\psi$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent That bosons can be described by polynomials is an old observation. If $a_x$ is the derivative and $a_x^*$ the multiplication by $X_x$, then $a_xa_y^*-a_y^*a_x=\delta_{xy}$ is the product rule, and with the weights $\prod_xm_x!$ the operator $a_x^*$ is the adjoint of $a_x$. The normalised states $\prod_x(a_x^*)^{m_x}\lvert0\rangle/\sqrt{m_x!}$ of the textbooks are the monomials divided by their norms. The files also contain a proof that these objects have the properties that determine the Fock space up to a unitary map (Section \ref{sec:read}).
+
+\subsection{What is not shown}\label{sec:not}
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \emph{Values of $U$ between $5.5$ and $468$.} Nothing is proved there. The numerical transition point $29.3$ lies in this window, a factor of about $5$ above the first number and a factor of about $16$ below the second.
+\item \emph{A single critical point.} We do not know from the proof whether the condensate disappears once or several times as $U$ increases, nor what happens at the transition.
+\item \emph{Superfluid flow.} A condensate is not the same thing as a superfluid. Nothing is said about currents or about the response to a moving boundary.
+\item \emph{Positive temperature.} The theorem is about ground states only.
+\item \emph{Other densities and dimensions.} The theorem is for exactly one particle per site in three dimensions.
+\item \emph{Sharp numbers.} The bounds $0.30$, $30000$, $468$ and $170$ are not close to the true values. In particular $L\ge30000$ is needed by our estimates and has no physical meaning.
+\end{itemize}
+No human specialist has reviewed the text of this paper.
+
+\begin{remark}\label{rem:analytic}
+Let $f(U)=\liminf_{L\to\infty}\gamma_0/L^3$ at one particle per site. By the theorem $f\ge0.30$ on $(0,5.5]$ and $f=0$ on $[468,\infty)$. If $f$ were real-analytic at every point of $[5.5,468]$, it would be real-analytic on an open interval that contains $[5.5,\infty)$; since it vanishes on $(468,\infty)$, it would vanish on this whole interval, against $f(5.5)\ge0.30$. So there is at least one point $U^*\in[5.5,468]$ near which $f$ is not given by a convergent power series. This consequence is not part of the formal proof.
+\end{remark}
+
+\subsection{Relation to earlier work}\label{sec:related}
+\emph{The condensate.} The rotation of two copies into each other, the opposite phases, and the use of the second variation are due to Misaki \cite{Misaki}, who proves condensation in the ground state of hard-core bosons on the square lattice, and obtains an infrared bound in which the condensate does not enter. D'Ambrosio \cite{DAmbrosio} showed that the rotation also works for soft-core bosons with any on-site repulsion $U>0$; condensation is a hypothesis in his paper, not a result. The other ingredients of Section \ref{sec:cond}, namely the convexity of $E_N$, the infrared bound at all momenta with the condensate as partner, and the exclusion of one value, are taken from the longer paper \cite{BHlong}. The classical proofs of condensation for lattice bosons use reflection positivity and concern hard-core bosons at half filling: Dyson, Lieb and Simon \cite{DLS}, Kennedy, Lieb and Shastry \cite{KLS}. Aizenman, Lieb, Seiringer, Solovej and Yngvason \cite{ALSSY} proved condensation and its absence, with a gap, for hard-core bosons at half filling in a staggered potential of small and of large strength. So for this related model both phases of one Hamiltonian at one density have been proved, on paper, before. Goel \cite{Goel} announces condensation in the Bose--Hubbard model at low density for every $U>0$. Sankovich \cite{San13,San18} states condensation for the Bose--Hubbard model on the cubic lattice at low temperature for sufficiently small interaction and small chemical potential; the abstract of \cite{San18} gives no numerical values. The preprints \cite{Misaki,DAmbrosio,Goel} are recent, and we have not checked their proofs, nor those of \cite{San13,San18}; no step here relies on them.
+
+\emph{The insulator.} That large $U$ gives a phase with a gap is known, and so is the method of Section \ref{sec:ins}. It is the Kirkwood--Thomas expansion \cite{KT} in the form of Yarotsky \cite{Yar04,Yar06} and of Datta and Kennedy \cite{DK}: the ground state is the exponential of a sum over excited sets, which is found as a fixed point in a weighted $\ell^1$ norm, and the gap is read off from the conjugated Hamiltonian. Bravyi, DiVincenzo and Loss \cite{BDL} use this ansatz for weakly coupled spins on finite graphs. A theorem of Yarotsky \cite{Yar06} on relatively bounded perturbations allows infinitely many states per site. As far as we can see it covers the Mott phase of this model, with a unique gapped ground state uniformly in the volume, for $U$ larger than a constant that is not computed. Related perturbation theories are those of Kennedy and Tasaki \cite{KTas}, of De Roeck and Sch\"utz \cite{DRS}, and of Del Vecchio, Fr\"ohlich and Pizzo \cite{DFP} for unbounded interactions; Fern\'andez, Fr\"ohlich and Ueltschi \cite{FFU} study the boundary of the Mott phase in a model with at most two particles per site. What Section \ref{sec:ins} adds is a short complete proof for soft-core bosons with explicit constants. Apart from the longer paper \cite{BHlong}, which uses another method, we have not found such constants for the Bose--Hubbard model in the literature. Nor have we found the monotone iteration of Proposition \ref{prop:v} in place of a contraction estimate, or the short step in Section \ref{sec:occ} from the charge gap to all one-particle states. But our search was limited: we have read the theorem in \cite{Yar06} and otherwise mostly abstracts, and we have not read \cite{KTas,DRS} in full. A specialist should check this paragraph.
+
+\emph{Machine-checked proofs.} There are earlier formal proofs about quantum many-body systems. Lu \cite{Lu} formalises in Lean~4, and sharpens, a computer-assisted proof by OpenAI of the gap of the spin-$1$ Heisenberg chain on all rings of even length at least $36$. Hayden \cite{Hayden} gives a formal proof in Lean~4 of the stability of quantum memories in three dimensions. The public project \emph{lattice-system} \cite{LatticeSystem} formalises parts of Tasaki's textbook on quantum many-body systems in Lean~4. Its entry on Bose--Einstein condensation is about hard-core bosons. The condensation theorem itself, for ground states at half filling in dimension two and higher (Kennedy, Lieb and Shastry \cite{KLS}), is an axiom there, openly marked as such, and is not proved; further entries, on low-lying states and on broken symmetry, treat consequences of such an order.
+
+The theorem of the present paper is about soft-core bosons, with no bound on the number of particles at a site, at density one and with explicit ranges of $U$. Both phases of the one Hamiltonian are proved, and nothing is assumed as an axiom beyond the three standard ones of Lean (Section \ref{sec:lean}). We have found no earlier machine-checked proof that one quantum many-body Hamiltonian has two different phases at the same density. Our search was limited.
+
+\section{Proof of the condensate}\label{sec:cond}
+\subsection{The idea}
+In momentum space the hopping energy is minimal at momentum zero. The question is why the repulsion does not scatter most of the particles out of this state. The proof has three steps.
+
+\emph{Step 1: two copies.} We take two independent copies of the system and rotate them into each other at every site. In the rotated variables all matrix elements that move particles are negative or zero. Then complex phases on the hops can only raise the lowest energy. If the two rotated species get opposite phases, this comparison says something about \emph{one} copy: it bounds how easily a particle can be moved from one copy to the other. This step is due to Misaki and D'Ambrosio (Section \ref{sec:related}).
+
+\emph{Step 2: an infrared bound.} From this we obtain, for every momentum $q\ne0$, an upper bound on the number $\gamma_q$ of particles with momentum $q$. It has the form $(2\gamma_q+1)^2\lesssim\text{const}/\eps_q$, where $\eps_q\approx\abs q^2$ is the kinetic energy. The constant contains the inverse of the condensate fraction.
+
+\emph{Step 3: one value is excluded.} Because of this constant the bound says nothing when the condensate is small. But suppose that the condensate fraction were \emph{exactly} $0.30$. Then few particles have small momentum, most have a large one, and the kinetic energy is larger than it can be. So the value $0.30$ is impossible for $0<U\le5.5$. On a fixed lattice the fraction is a continuous function of $U$, and it is $1$ at $U=0$. It can never cross $0.30$, so it stays above.
+
+Nothing in this argument is perturbative. The hypothesis that does the work is the sign of the interaction.
+
+\subsection{Ground states}\label{sec:gs}
+In this section $L\ge3$ and $N\ge1$. The configurations $n=(n_x)$ with $\sum_xn_x=N$ give an orthonormal basis of the $N$-particle space. In this basis the off-diagonal matrix elements of $H$ are $\le0$, and any two configurations are connected by hops. By the Perron--Frobenius theorem the lowest eigenvalue $E_N$ is simple, and its normalised eigenvector $\psi=\psi_N$ can be chosen with all components positive. This also holds for $U=0$. We write $\av{\,\cdot\,}$ for the expectation in $\psi$.
+
+A translation or a permutation of the axes maps $\psi$ to a ground state with positive components, hence to $\psi$ itself. For momenta $p\in\Lambda^*$, that is $p=2\pi k/L$ with $k\in(\Z/L)^3$, put
+\[
+a_p=V^{-1/2}\sum_xe^{-ip\cdot x}a_x,\qquad\gamma_p=\av{a_p^*a_p},\qquad\eps_p=2\sum_{j=1}^3(1-\cos p_j).
+\]
+For $p=0$ this $\gamma_0$ is \eqref{g0def}. By the symmetries, and since the components of $\psi$ are real, $\av{a_p^*a_{p'}}=0$ for $p\ne p'$, $\gamma_{-p}=\gamma_p$, and $G=\av{a_x^*a_{x+e_j}}$ is the same real number for all $x$ and $j$. Since $\psi$ has positive components, $G\ge0$. The hopping term of $H$ is $\sum_p(\eps_p-6)a_p^*a_p$, and its expectation is $-6VG$. With the interaction $I=\frac U2\sum_xn_x(n_x-1)$ we get
+\begin{equation}\label{sums}
+\sum_p\gamma_p=N,\qquad\sum_p\eps_p\gamma_p=6N-6VG,\qquad E_N=-6VG+\av I .
+\end{equation}
+The second sum is $\ge0$, so $G\le N/V$. Again by positivity, $\gamma_0=V^{-1}\sum_{x,y}\av{a_x^*a_y}>V^{-1}\sum_x\av{n_x}=N/V>0$, because the terms with $x\ne y$ are positive.
+
+\subsection{Two copies}\label{sec:fold}
+Let $U>0$ from here to Section \ref{sec:excl}. Let $H_1,H_2$ be two copies of $H$ with the operators $a_{1x}$ and $a_{2x}$, and let $K_0=H_1+H_2$ act on all states with $2N$ particles in total. Define new boson operators
+\begin{equation}\label{PM}
+\begin{aligned}
+P_x&=\tfrac1{\sqrt2}(a_{1x}+a_{2x}),&\qquad M_x&=\tfrac1{i\sqrt2}(a_{1x}-a_{2x}),\\
+a_{1x}&=\tfrac1{\sqrt2}(P_x+iM_x),&\qquad a_{2x}&=\tfrac1{\sqrt2}(P_x-iM_x).
+\end{aligned}
+\end{equation}
+They satisfy the same commutation relations and have the same vacuum. Inserting \eqref{PM} gives
+\begin{align}
+a_{1x}^*a_{1y}+a_{2x}^*a_{2y}&=P_x^*P_y+M_x^*M_y,\label{f1}\\
+a_{1x}^*a_{2y}+a_{2x}^*a_{1y}&=P_x^*P_y-M_x^*M_y,\label{f2}\\
+a_{1x}^{*2}a_{1x}^2+a_{2x}^{*2}a_{2x}^2&=\tfrac12\bigl(P_x^{*2}P_x^2+M_x^{*2}M_x^2+4P_x^*M_x^*M_xP_x\bigr)-\tfrac12\bigl(P_x^{*2}M_x^2+M_x^{*2}P_x^2\bigr).\label{f3}
+\end{align}
+For \eqref{f3} write $a_{1x}^2=A+iB$ and $a_{2x}^2=A-iB$ with $A=\frac12(P_x^2-M_x^2)$ and $B=P_xM_x$; the left side is $2(A^*A+B^*B)$. Hence
+\begin{equation}\label{K0}
+K_0=-\sum_{x,j}\bigl(P_x^*P_{x+e_j}+M_x^*M_{x+e_j}+\text{h.c.}\bigr)-\frac U4\sum_x\bigl(P_x^{*2}M_x^2+M_x^{*2}P_x^2\bigr)+(\text{diagonal}),
+\end{equation}
+where ``diagonal'' refers to the basis of the occupation numbers of $P$ and $M$. In this basis $K_0$ is a real matrix with off-diagonal elements $\le0$. This is where $U>0$ is used. The interaction changes the number $N_M$ of $M$-particles by $0$ or $\pm2$, so $K_0$ conserves the parity of $N_M$.
+
+\begin{lemma}[convexity]\label{lem:convex}
+$E_{N+m}+E_{N-m}>2E_N$ for $1\le m\le N$. Consequently $K_0\ge2E_N$ on the states with $2N$ particles.
+\end{lemma}
+\begin{proof}
+Let $\cH_e$ be the space of states with $2N$ particles and even $N_M$. From any configuration in $\cH_e$ all particles can be moved by hops to one site, and there the terms $P_x^{*2}M_x^2$ turn all $M$-particles into $P$-particles. The matrix elements used are nonzero, and the steps can be reversed. So, by Perron--Frobenius, the lowest eigenvalue $e$ of $K_0$ on $\cH_e$ is simple and has an eigenvector $\Psi_0$ with positive components.
+
+Let $D=\sum_x(a_{1x}^*a_{1x}-a_{2x}^*a_{2x})=i\sum_x(P_x^*M_x-M_x^*P_x)$ be the difference of the particle numbers of the copies. $D$ commutes with $K_0$ and changes $N_M$ by $\pm1$. So $D^2$ maps $\cH_e$ to itself, and $D^2\Psi_0=\lambda\Psi_0$ for some $\lambda$. Fix a site $x$ and put
+\[
+v=(a_{1x}^*a_{2x}^*)^N\lvert0\rangle=\bigl(\tfrac12(P_x^{*2}+M_x^{*2})\bigr)^N\lvert0\rangle .
+\]
+This vector is not zero, lies in $\cH_e$, has components $\ge0$, and satisfies $Dv=0$. So $0=\ip{D^2v}{\Psi_0}=\lambda\ip v{\Psi_0}$ with $\ip v{\Psi_0}>0$, hence $\lambda=0$ and $D\Psi_0=0$. In $\Psi_0$ each copy has $N$ particles; therefore $e\ge2E_N$.
+
+Now suppose that $E_{N+m}+E_{N-m}\le2E_N$ for some $m$ with $1\le m\le N$. Let $\chi=\psi_{N+m}\otimes\psi_{N-m}=\chi_e+\chi_o$ with the parts of even and odd $N_M$. Then $D\chi=2m\chi$. Since $K_0$ conserves the parity, $\chi_e$ is an eigenvector or zero, with the eigenvalue $E_{N+m}+E_{N-m}\le2E_N\le e$. By the simplicity of $e$ it is a multiple of $\Psi_0$, so $D^2\chi_e=0$. But $D^2$ conserves the parity, so $D^2\chi_e=4m^2\chi_e$. Hence $\chi_e=0$. The odd part of $D\chi=2m\chi$ is $D\chi_e=2m\chi_o$, so $\chi_o=0$ as well, a contradiction.
+
+The eigenvalues of $K_0$ on the states with $N+m$ and $N-m$ particles in the two copies are at least $E_{N+m}+E_{N-m}\ge2E_N$, for $\abs m\le N$.
+\end{proof}
+
+\subsection{The second-order inequality}\label{sec:second}
+Give the hops of $P$ along the bond $b=(x,x+e_j)$ a phase $e^{i\phi_b}$ and those of $M$ the opposite phase $e^{-i\phi_b}$: replace $P_x^*P_{x+e_j}$ by $e^{i\phi_b}P_x^*P_{x+e_j}$ and $M_x^*M_{x+e_j}$ by $e^{-i\phi_b}M_x^*M_{x+e_j}$ in \eqref{K0}, and call the result $K_\phi$. Then
+\begin{equation}\label{phase}
+\ip f{K_\phi f}\ge2E_N\norm f^2\qquad\text{for all states $f$ with $2N$ particles.}
+\end{equation}
+Indeed, let $\abs f$ be the vector with the components $\abs{f_i}$ in the occupation basis of $P$ and $M$. The off-diagonal elements of $K_\phi$ have the absolute values of those of $K_0$, which are $\le0$, and the diagonals agree. So $\ip f{K_\phi f}\ge\ip{\abs f}{K_0\abs f}\ge2E_N\norm f^2$, by Lemma \ref{lem:convex}.
+
+By \eqref{f1} and \eqref{f2} the expansion for small phases is $K_{\zeta\phi}=K_0+\zeta W_\phi+\zeta^2R_\phi+O(\zeta^3)$ with
+\begin{equation}\label{W}
+W_\phi=-i\sum_b\phi_b(J_b-J_b^*),\qquad J_b=a_{1x}^*a_{2y}+a_{2x}^*a_{1y}\quad(b=(x,y)),
+\end{equation}
+and $\ip\Psi{R_\phi\Psi}=2G\sum_b\phi_b^2$ for $\Psi=\psi\otimes\psi$. The operator $W_\phi$ moves one particle from one copy to the other. We use the formula \eqref{W} also for complex $\phi_b$.
+
+\begin{lemma}\label{lem:second}
+For all complex numbers $\phi_b$ and every state $\xi$ with $2N$ particles
+\begin{equation}\label{second}
+2\re\ip\xi{W_\phi\Psi}-\ip\xi{(K_0-2E_N)\xi}\le2G\sum_b\abs{\phi_b}^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $\phi$ be real. Insert $f=\Psi-\zeta\xi$ and the phases $\zeta\phi$ into \eqref{phase}. The term of order $1$ is zero. The term of order $\zeta$ is zero too, since $(K_0-2E_N)\Psi=0$ and since $W_\phi\Psi$ has other particle numbers in the copies than $\Psi$. So the coefficient of $\zeta^2$ is $\ge0$, which is \eqref{second}.
+
+In the occupation basis of $P$ and $M$ the matrices $K_0$ and $J_b$ are real, and so is the vector $\Psi$: complex conjugation in this basis exchanges the two copies, and $\Psi$ is symmetric and has real coefficients. For complex $\phi=\phi'+i\phi''$ we therefore have $W_{\phi'}\Psi=-ir'$ and $W_{\phi''}\Psi=-ir''$ with real vectors $r',r''$, and $W_\phi\Psi=r''-ir'$. Write $\xi=\xi'+i\xi''$ with real vectors. Then $\re\ip\xi{W_\phi\Psi}=\ip{\xi'}{r''}-\ip{\xi''}{r'}$, and $\ip\xi{K_0\xi}=\ip{\xi'}{K_0\xi'}+\ip{\xi''}{K_0\xi''}$. The inequality \eqref{second} is the sum of the two real cases with $\phi''$, $-i\xi'$ and with $\phi'$, $i\xi''$.
+\end{proof}
+
+\subsection{The infrared bound}\label{sec:ir}
+Put $\mu=E_N-E_{N-1}$. By convexity $\mu\le E_{N+1}-E_N$. For $p\in\Lambda^*$ write
+\begin{equation}\label{uv}
+\av{a_p(H-E_N)a_p^*}=\mu(\gamma_p+1)+u_p,\qquad\av{a_p^*(H-E_N)a_p}=-\mu\gamma_p+v_p .
+\end{equation}
+The vector $a_p^*\psi$ has $N+1$ particles and squared norm $\gamma_p+1$, and $a_p\psi$ has $N-1$ particles and squared norm $\gamma_p$. So $u_p\ge(E_{N+1}-E_N-\mu)(\gamma_p+1)\ge0$ and $v_p\ge(E_{N-1}-E_N+\mu)\gamma_p\ge0$. The sum of the two left sides is $\av{[a_p,[H,a_p^*]]}$. For $H$ this double commutator is $\eps_p-6+\frac{2U}V\sum_xn_x$. Hence
+\begin{equation}\label{Mp}
+u_p+v_p=M_p,\qquad M_p=\eps_p+\frac{2UN}V-6-\mu .
+\end{equation}
+
+\begin{proposition}[infrared bound]\label{prop:ir}
+For every $q\in\Lambda^*$, $q\ne0$,
+\begin{equation}\label{ir}
+\eps_q\,\gamma_0\,(2\gamma_q+1)^2\le GV\Bigl(M_q+(\gamma_q+1)\frac{M_0}{\gamma_0}\Bigr).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Choose $\phi_b=\frac1{2i}\bigl(e^{iq\cdot y}-e^{iq\cdot x}\bigr)=\sin(q_j/2)\,e^{iq_j/2}e^{iq\cdot x}$ for $b=(x,y)$, $y=x+e_j$. Then $\sum_b\abs{\phi_b}^2=V\sum_j\sin^2(q_j/2)=V\eps_q/4$. Written in momentum space, \eqref{W} becomes
+\[
+W_\phi=2\sum_{p}s_p\bigl(a_{1,p+q}^*a_{2,p}+a_{2,p+q}^*a_{1,p}\bigr),\qquad s_p=\sum_j\sin\tfrac{q_j}2\,\sin\bigl(p_j+\tfrac{q_j}2\bigr).
+\]
+In particular $s_0=\eps_q/4$ and $s_{-q}=-\eps_q/4$. We use the two terms in which the particle comes from momentum zero or goes to momentum zero. Let
+\[
+\Phi_1=(a_q^*\psi)\otimes(a_0\psi),\qquad\Phi_2=(a_0^*\psi)\otimes(a_{-q}\psi),
+\]
+let $\Phi_1',\Phi_2'$ be the same vectors with the copies exchanged, and put $\xi=c_1(\Phi_1+\Phi_1')-c_2(\Phi_2+\Phi_2')$ with real $c_1,c_2$. The vectors $(a_{p+q}^*\psi)\otimes(a_p\psi)$ with different $p$, and those with the copies exchanged, differ in the particle number or in the momentum of a copy. $K_0$ conserves both. So all these vectors are orthogonal, also with $K_0$ in between, and
+\[
+\re\ip\xi{W_\phi\Psi}=\eps_q\bigl(c_1\gamma_0(\gamma_q+1)+c_2(\gamma_0+1)\gamma_q\bigr),\qquad\ip\xi{(K_0-2E_N)\xi}=2\bigl(c_1^2A_1+c_2^2A_2\bigr)
+\]
+where, by \eqref{uv}, the terms with $\mu$ cancel:
+\[
+A_1=u_q\gamma_0+(\gamma_q+1)v_0,\qquad A_2=u_0\gamma_q+(\gamma_0+1)v_q
+\]
+(here $v_{-q}=v_q$, since $H$ and $\psi$ are real). Take $c_1=l$ and $c_2=l\gamma_0/(\gamma_0+1)$. Then $c_2^2A_2\le l^2(u_0\gamma_q+\gamma_0v_q)$, and \eqref{second} gives for every real $l$
+\[
+2\eps_q\gamma_0(2\gamma_q+1)\,l-2T\,l^2\le\tfrac12GV\eps_q,\qquad T=\gamma_0M_q+(\gamma_q+1)M_0 .
+\]
+Since $\eps_q\gamma_0>0$, this is impossible for $T=0$, so $T>0$. With $l=\eps_q\gamma_0(2\gamma_q+1)/(2T)$ we get $\eps_q\gamma_0^2(2\gamma_q+1)^2\le GVT$. Divide by $\gamma_0$.
+\end{proof}
+
+\subsection{The chemical potential}\label{sec:mu}
+On $N$-particle states $\sum_xa_x^*Ha_x=(N-1)H-I$, because a one-body operator is counted $N-1$ times and a two-body operator $N-2$ times. In the expectation the left side is at least $E_{N-1}\sum_x\norm{a_x\psi}^2=NE_{N-1}$. So $N(E_N-E_{N-1})\ge E_N+\av I$, and by \eqref{sums}, with $\av I\ge0$, $N\mu\ge-6VG$.
+
+From now on $N=V$ and $0<U\le5.5$. Then $\mu\ge-6G$ and $0\le G\le1$. Put $m=2\cdot5.5-6(1-G)=5+6G$. By \eqref{Mp}
+\begin{equation}\label{M0}
+0\le M_0=2U-6-\mu\le m,\qquad M_q=\eps_q+M_0\le\eps_q+m .
+\end{equation}
+
+\subsection{Three sums over the momenta}\label{sec:lattice}
+\begin{lemma}\label{lem:sums}
+Let $L\ge3$. Then $\sum_q\eps_q=6V$ and $\sum_q\eps_q^2=42V$. For $L\ge30000$
+\begin{equation}\label{green}
+\sum_{q\ne0}\frac1{\eps_q}\le0.295\,V .
+\end{equation}
+\end{lemma}
+\begin{proof}
+$\eps_q$ is a sum of three terms $2-2\cos q_j$ with mean $2$ and mean square $6$; this gives the first two sums.
+
+For \eqref{green} let $q_j=2\pi k_j/L$ and let $\abs{k_j}\le L/2$ be the distance of $k_j$ to $0$ in $\Z/L$. Sort the $k_j$ into $48$ blocks, $i_j=\min(\lfloor96\abs{k_j}/L\rfloor,47)$. In block $i$ one has $2-2\cos q_j\ge2-2\cos(\pi i/48)\ge10^{-4}t_i$ with $t_i=\lfloor10^4(2-2\cos(\pi i/48))\rfloor$, and at most $2(L/96+1)$ values of $k_j$ lie in it. So the momenta that are not in the block $(0,0,0)$ contribute at most
+\[
+\Bigl(\frac L{48}+2\Bigr)^3\sum_{(i,j,k)\ne(0,0,0)}\frac{10^4}{t_i+t_j+t_k}\le\Bigl(\frac L{48}+2\Bigr)^3\cdot30272.51\le0.2764\,V .
+\]
+The sum over $i,j,k$ is a finite sum; its value is $30213.1$. (The formal proof uses slightly smaller integers $t_i$, listed in the file \lean{LatticeSum}, for which the inequality $2-2\cos(\pi i/48)\ge10^{-4}t_i$ is easy to prove with fractions, and rounds every term upwards; this gives $30272.51$.) In the block $(0,0,0)$ all $\abs{k_j}\le L/96$. There are $24r^2+2\le26r^2$ momenta with $\max_j\abs{k_j}=r$, and $\eps_q\ge16r^2/L^2$ for these, because $\abs{\sin t}\ge2\abs t/\pi$ for $\abs t\le\pi/2$. So this block contributes at most $\frac{26}{16}L^2\cdot\frac L{96}\le0.0170\,V$.
+\end{proof}
+
+\subsection{One value is excluded}\label{sec:excl}
+\begin{proposition}\label{prop:excl}
+Let $N=V$, $L\ge30000$ and $0<U\le5.5$. Then $\gamma_0\ne0.30\,V$.
+\end{proposition}
+\begin{proof}
+Suppose that $\gamma_0=sV$ with $s=0.30$.
+
+\emph{A bound for each momentum.} Let $q\ne0$ and $x=2\gamma_q+1$. By \eqref{ir} and \eqref{M0}, $\eps_qsx^2\le G(\eps_q+m)+G(\gamma_q+1)M_0/(sV)$. The last term is a small error: $\gamma_q+1\le x^2$, $GM_0\le12$ and $V\eps_q\ge V\cdot16/L^2=16L\ge480000$, so it is at most $48x^2/V\le10^{-4}\eps_qx^2$. Therefore
+\begin{equation}\label{E}
+\eps_q(2\gamma_q+1)^2\le K(\eps_q+m),\qquad K=\frac G{0.2999}.
+\end{equation}
+Let $l>0$. From $(4lx-1)^2\ge0$ we have $\gamma_q\le lx^2+\frac1{16l}-\frac12$. With \eqref{E} this gives
+\begin{equation}\label{lin}
+\gamma_q\le A+\frac B{\eps_q},\qquad A=\frac1{16l}-\frac12+lK,\qquad B=lKm .
+\end{equation}
+
+\emph{A weight that favours small momenta.} Let $T>0$, and let $a$ and $r\ge0$ satisfy
+\begin{equation}\label{side}
+T=12\qquad\text{or}\qquad AT+B\le4rT(T-a).
+\end{equation}
+Then for every $q\ne0$
+\begin{equation}\label{maj}
+(T-\eps_q)\gamma_q\le(T-\eps_q)\Bigl(A+\frac B{\eps_q}\Bigr)+r(\eps_q-a)^2 .
+\end{equation}
+For $\eps_q\le T$ this is \eqref{lin}, and always $\eps_q\le12$. For $\eps_q>T$ the left side is $\le0$, and the right side is $\ge0$, since $(\eps_q-T)(A+B/\eps_q)\le(\eps_q-T)(AT+B)/T\le4r(\eps_q-T)(T-a)\le r(\eps_q-a)^2$.
+
+\emph{Summation.} The right side of \eqref{maj} is $TB/\eps_q+c_0-(A+2ar)\eps_q+r\eps_q^2$ with $c_0=TA-B+ra^2$. Sum \eqref{maj} over $q\ne0$. On the left use \eqref{sums}, that is $\sum_{q\ne0}\gamma_q=(1-s)V$ and $\sum_q\eps_q\gamma_q=6V(1-G)$; on the right use Lemma \ref{lem:sums} and $c_0\ge0$. After division by $V$,
+\begin{equation}\label{contra}
+(1-s)T-6(1-G)\le0.295\,TB+c_0-6(A+2ar)+42r .
+\end{equation}
+Table \ref{tab:cert} lists, for four intervals that cover $0\le G\le1$, numbers $l,T,a,r$ for which \eqref{contra} is false. This is the contradiction. To check the table by hand, note that $A$ is linear and $B$ is a convex quadratic polynomial in $G$. For the numbers in the table the left side of \eqref{contra} minus the right side is a concave function of $G$, and so is $c_0$, while $AT+B$ is convex. So the conditions $c_0\ge0$ and \eqref{side} and the falsity of \eqref{contra} have to be checked at the two ends of each interval only.
+\end{proof}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+interval of $G$ & $l$ & $T$ & $a$ & $r$ & \multicolumn{2}{c@{}}{left $-$ right side of \eqref{contra}}\\
+& & & & & at the lower end & at the upper end\\
+\midrule
+$[0.65,\,1]$ & $0.065$ & $7.46$ & $4.61$ & $0.0881$ & $0.0382$ & $0.6703$\\
+$[0.56,\,0.65]$ & $0.0784$ & $8.46$ & $4.99$ & $0.0467$ & $0.0324$ & $0.0831$\\
+$[0.21,\,0.56]$ & $0.085$ & $9.6$ & $5.245$ & $0.0309$ & $0.0331$ & $0.0277$\\
+$[0,\,0.21]$ & $0.1225$ & $12$ & $0$ & $0$ & $2.3388$ & $1.7202$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The numbers in the proof of Proposition \ref{prop:excl}. Since all entries in the last two columns are positive, \eqref{contra} is false. In Lean these inequalities are proved with exact fractions.}\label{tab:cert}
+\end{table}
+
+\subsection{Continuity in \texorpdfstring{$U$}{U}}\label{sec:cont}
+\begin{proof}[Proof of Theorem \ref{thm:main} \textup{(A)}]
+Fix $L\ge30000$ and $N=V$. For every $U\in[0,5.5]$ the ground state is unique up to a phase, so $\gamma_0$ is a function of $U$. It is continuous: if $U_k\to U$, the ground states $\psi^{(k)}$ lie on the unit sphere of a space of finite dimension, which is compact, and every limit point is a ground state for $U$. At $U=0$ the vector $(a_0^*)^N\lvert0\rangle$ has the energy $-6N$ per squared norm, so $E_N\le-6N$; by \eqref{sums} then $\sum_p\eps_p\gamma_p\le0$. So $\gamma_p=0$ for $p\ne0$, and $\gamma_0=N$. By Proposition \ref{prop:excl} the continuous function $\gamma_0/V$ never takes the value $0.30$ on $(0,5.5]$, and it is $1$ at $U=0$. By the intermediate value theorem it is larger than $0.30$ on the whole interval.
+\end{proof}
+The same method with simpler bounds gives more than $35$ per cent for $0<U\le4$ and $L\ge30000$. This is also part of the formal proof.
+
+\section{Proof of the insulator}\label{sec:ins}
+\subsection{The idea}
+Take the state $\Omega$ with exactly one particle at every site as reference. Without hopping it is the ground state, and every other configuration with the same number of particles costs at least the energy $U$. Hopping mixes in configurations with empty and doubly occupied sites. On a large lattice there are many such excitations at once, so the ground state is far from $\Omega$. But excitations in different regions are nearly independent. This suggests to look for the ground state in the form
+\[
+e^{v},\qquad\text{$v(m)$ small unless the excitations in the configuration $m$ form a small cluster},
+\]
+where the exponential puts independent clusters side by side. Such an ansatz turns a sum over the whole lattice into an equation for $v$ that can be solved with bounds that do not depend on $L$. Kirkwood and Thomas \cite{KT} introduced it for quantum Ising models. The method of this section is theirs, in the form that Yarotsky, Datta and Kennedy gave to it (Section \ref{sec:related}).
+
+The proof then needs only one kind of estimate, for sums of absolute values. No path expansion and no counting of graphs is used. We carry it out for every finite connected graph. Let $\Lambda$ be a finite set, and let $t_{xy}=t_{yx}\ge0$ with $t_{xx}=0$ be hopping amplitudes that connect $\Lambda$, with
+\begin{equation}\label{kappa}
+\sum_yt_{xy}\le\kappa\ \text{ for every }x,\qquad H=-\sum_{x,y}t_{xy}a_x^*a_y+\frac U2\sum_xa_x^*a_x^*a_xa_x .
+\end{equation}
+Let $E_N$ be the lowest energy with $N$ particles, and $E=E_{\abs\Lambda}$ the one with one particle per site.
+
+\begin{theorem}\label{thm:graph}
+Let $U\ge78\kappa$ and $U>0$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=2pt]
+\item If $N\ne\abs\Lambda$, then $E_N\ge E+\frac U2(N-\abs\Lambda)+\frac U2-14.112\,\kappa$.
+\item With $\abs\Lambda$ particles, every eigenvalue of $H$ other than $E$ is at least $E+U-28.224\,\kappa$.
+\end{enumerate}
+\end{theorem}
+\noindent For the Hamiltonian \eqref{H} one has $\kappa=6$, and $78\cdot6=468$.
+
+\subsection{The product of excitations}\label{sec:prod}
+We describe a state by its coefficients in the basis of monomials $\prod_x(a_x^*)^{m_x}\lvert0\rangle$: a function $f$ of the configurations $m:\Lambda\to\{0,1,2,\dots\}$. For such functions and $x\ne y$
+\begin{equation}\label{hop}
+(a_x^*a_yf)(m)=(m_y+1)\,f(m-\delta_x+\delta_y)\ \text{ if }m_x\ge1,\qquad(a_x^*a_yf)(m)=0\ \text{ if }m_x=0 .
+\end{equation}
+We write $T_{xy}=a_x^*a_y$ and $T=\sum t_{xy}T_{xy}$. The \emph{excited sites} of $m$ are those with $m_z\ne1$. Let
+\[
+q(m)=\sum_{z\in\Lambda}(m_z-1)^2 .
+\]
+Since $m_z(m_z-1)=(m_z-1)^2+(m_z-1)$, on the states with $N$ particles
+\begin{equation}\label{DT}
+H=D-T+\tfrac U2(N-\abs\Lambda),\qquad(Df)(m)=\tfrac U2\,q(m)f(m).
+\end{equation}
+
+For a set $B$ of excited sites of $m$ let $m^B$ be the configuration that agrees with $m$ on $B$ and has one particle at all other sites; let $m^{\setminus B}$ agree with $m$ outside $B$ and have one particle at the sites of $B$ (Figure \ref{fig:split}). Define
+\begin{equation}\label{star}
+(f*g)(m)=\sum_{B}f(m^{\setminus B})\,g(m^B),
+\end{equation}
+where $B$ runs over all sets of excited sites of $m$. This is the product rule for independent excitations: it distributes the excitations of $m$ over the two factors in all possible ways.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.62cm]
+\newcommand{\cfg}[3]{%
+ \node[left,font=\small] at (-0.3,#1) {#2};
+ \foreach \v [count=\i from 0] in {#3} {%
+  \ifnum\v=1 \draw (\i,#1-0.42) rectangle (\i+0.84,#1+0.42);\else\draw[fill=black!18] (\i,#1-0.42) rectangle (\i+0.84,#1+0.42);\fi
+  \node[font=\small] at (\i+0.42,#1) {$\v$};}}
+\cfg{0}{$m$}{1,2,0,1,1,1,0,1,3,1,0,1}
+\cfg{-1.25}{$m^B$}{1,2,0,1,1,1,1,1,1,1,1,1}
+\cfg{-2.5}{$m^{\setminus B}$}{1,1,1,1,1,1,0,1,3,1,0,1}
+\draw[decorate,decoration={brace,amplitude=3pt}] (1,0.55) -- (2.84,0.55) node[midway,above=3pt,font=\small] {$B$};
+\end{tikzpicture}
+\caption{A configuration $m$ on a row of sites; the excited sites are grey. A set $B$ of excited sites splits $m$ into two configurations with disjoint excitations.}\label{fig:split}
+\end{figure}
+
+\begin{lemma}\label{lem:ring}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=2pt]
+\item With the product $*$ the functions form a commutative ring. Its unit $\one$ is the state $\Omega$: $\one(\Omega)=1$ and $\one(m)=0$ for $m\ne\Omega$.
+\item $D(f*g)=(Df)*g+f*(Dg)$.
+\item If $g(m)=0$ unless $m_x=m_y=1$, then $T_{xy}(f*g)=(T_{xy}f)*g$.
+\item If $v(\Omega)=0$, the $k$-th power of $v$ vanishes for $k>\abs\Lambda$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Replacing $B$ by its complement in the set of excited sites exchanges $f$ and $g$. Both ways to form a product of three functions give the sum over all ways to distribute the excited sites over three sets. In $f*\one$ only $B=\emptyset$ contributes. (b) $q(m)=q(m^{\setminus B})+q(m^B)$. (c) Only sets $B$ that do not contain $x$ and $y$ contribute, on both sides, and a move between $x$ and $y$ does not change $m^B$ for such $B$. (d) In a nonzero term of $v*\dots*v$ every factor has at least one excited site of its own.
+\end{proof}
+From now on products and powers of functions are formed with $*$, and we omit the sign. By (d) the exponential $e^v=\sum_kv^k/k!$ of a function with $v(\Omega)=0$ is a finite sum, and by (b)
+\begin{equation}\label{Dexp}
+D\,e^v=e^v\,Dv .
+\end{equation}
+
+\subsection{The Hamiltonian after conjugation with \texorpdfstring{$e^v$}{exp(v)}}\label{sec:conj}
+Let $v(\Omega)=0$, and fix $x\ne y$. Split $v=v_0+p+p'$ according to the configuration: $p$ is the part of $v$ with $m_x\ne1$, $p'$ the part with $m_x=1$ and $m_y\ne1$, and $v_0$ the part with $m_x=m_y=1$. Then $p^2=0$, since the site $x$ can be excited in one factor only, and in the same way $p'^2=0$. So $e^v=e^{v_0}(1+p)(1+p')$, and $(1+p)^{-1}=1-p$. By Lemma \ref{lem:ring} (c) the factor $e^{v_0}$ passes through $T_{xy}$. Therefore
+\begin{equation}\label{conj}
+T_{xy}(e^v\varphi)=e^v\,C_{xy}\varphi,\qquad C_{xy}\varphi=(1-p)(1-p')\,T_{xy}\bigl((1+p)(1+p')\varphi\bigr).
+\end{equation}
+The exponential has disappeared: only the part of $v$ that touches $x$ or $y$ enters, and only as a polynomial. If $\varphi(m)=0$ unless $m_x=m_y=1$, then, again by (c),
+\begin{equation}\label{offbond}
+C_{xy}\varphi=(C_{xy}\one)\,\varphi .
+\end{equation}
+
+Put $F(v)=\sum_{x,y}t_{xy}C_{xy}\one$. Suppose that $v$ satisfies
+\begin{equation}\label{eqv}
+\tfrac U2\,q(m)\,v(m)=F(v)(m)\quad\text{for all }m\ne\Omega,\qquad v(\Omega)=0 .
+\end{equation}
+With $c=F(v)(\Omega)$ this says $Dv=F(v)-c\one$. By \eqref{Dexp} and \eqref{conj}, $(D-T)e^v=e^v(Dv-F(v))=-c\,e^v$: the function $e^v$ is an eigenvector. More generally, for every $\varphi$
+\begin{equation}\label{conjH}
+(D-T)(e^v\varphi)=e^v\bigl(D\varphi-c\varphi-R\varphi\bigr),\qquad R\varphi=\sum_{x,y}t_{xy}\bigl(C_{xy}\varphi-(C_{xy}\one)\varphi\bigr).
+\end{equation}
+So the question is reduced to two estimates: \eqref{eqv} must have a solution that is small uniformly in $\Lambda$, and $R$ must be small compared with $D$.
+
+\subsection{Sums over configurations}\label{sec:weights}
+For a function $f$ let $S(f)=\sum_m\abs{f(m)}$. The map $(m,B)\mapsto(m^{\setminus B},m^B)$ is injective. So $S(fg)\le S(f)S(g)$. Two kinds of weights are compatible with the product. The function $m_y$ is multiplicative, $m_y=(m^{\setminus B})_y\cdot(m^B)_y$, because one of the two factors is $1$. The function $\chi_z(m)=1$ for $m_z\ne1$, $\chi_z(m)=0$ for $m_z=1$, satisfies $\chi_z(m)\le\chi_z(m^{\setminus B})+\chi_z(m^B)$. Hence, for $w=1$ and for $w=m_y$,
+\begin{equation}\label{Sprod}
+S(w\,fg)\le S(wf)\,S(wg),\qquad S(\chi_zw\,fg)\le S(\chi_zwf)\,S(wg)+S(wf)\,S(\chi_zwg).
+\end{equation}
+The substitution $m\mapsto m-\delta_x+\delta_y$ in \eqref{hop} gives
+\begin{equation}\label{Shop}
+S(T_{xy}f)\le S(m_yf),\qquad S(\chi_zT_{xy}f)\le S(\chi_zm_yf)+\one_{z\in\{x,y\}}\,S(m_yf).
+\end{equation}
+
+We measure the size of a function $a$ by
+\begin{equation}\label{norm}
+\abs a=\max_{z\in\Lambda}\ \sum_{m:\,m_z\ne1}q(m)\,\abs{a(m)} .
+\end{equation}
+This is a sum over the configurations that are excited at a given site. It does not grow with the lattice.
+
+\begin{lemma}\label{lem:F}
+Let $\abs v\le\nu$ and $v(\Omega)=0$. Then
+\[
+\max_z\sum_{m:\,m_z\ne1}\abs{F(v)(m)}\le\kappa\,\bigl[\,2\nu(1+\nu)(1+2\nu)^2+3\nu(1+\nu)^2(1+2\nu)+2(1+\nu)^2(1+2\nu)^2\,\bigr].
+\]
+For $\nu=\frac15$ the right side is $7.7952\,\kappa$.
+\end{lemma}
+\begin{proof}
+Whenever some site is excited, $q(m)\ge1$ and $m_y\le2q(m)$. So $S(p),S(p')\le\nu$ and $S(m_yp),S(m_yp')\le2\nu$. Let $P=(1+\abs p)(1+\abs{p'})$. By \eqref{Sprod}, $S(P)\le(1+\nu)^2$ and $S(m_yP)\le(1+2\nu)^2$. Let $\tau_{xy}(m)=1$ if $x$ or $y$ is excited in $m$, and $0$ otherwise. Since $\abs p+\abs{p'}=\tau_{xy}\abs v$, \eqref{Sprod} also gives
+\[
+S(\chi_zP)\le(1+\nu)\,S(\chi_z\tau_{xy}v),\qquad S(\chi_zm_yP)\le(1+2\nu)\,S(\chi_zm_y\tau_{xy}v).
+\]
+By \eqref{conj}, $\abs{C_{xy}\one}\le P\,T_{xy}P$. With \eqref{Sprod} and \eqref{Shop},
+\begin{align*}
+S(\chi_zC_{xy}\one)&\le S(\chi_zP)\,S(m_yP)+S(P)\bigl[S(\chi_zm_yP)+\one_{z\in\{x,y\}}S(m_yP)\bigr]\\
+&\le(1+\nu)(1+2\nu)^2\,S(\chi_z\tau_{xy}v)+(1+\nu)^2(1+2\nu)\,S(\chi_zm_y\tau_{xy}v)\\
+&\quad+\one_{z\in\{x,y\}}(1+\nu)^2(1+2\nu)^2 .
+\end{align*}
+Now multiply by $t_{xy}$ and sum over $x$ and $y$. For every $m$
+\begin{equation}\label{bonds}
+\tau_{xy}(m)\le(m_x-1)^2+(m_y-1)^2,\qquad m_y\,\tau_{xy}(m)\le(m_x-1)^2+2(m_y-1)^2,
+\end{equation}
+so by \eqref{kappa} $\sum t_{xy}\tau_{xy}\le2\kappa q$ and $\sum t_{xy}m_y\tau_{xy}\le3\kappa q$; and $\sum t_{xy}\one_{z\in\{x,y\}}\le2\kappa$. With $S(\chi_zqv)\le\nu$ the claim follows. For $\nu=\frac15$ the three terms are $0.9408$, $1.2096$ and $5.6448$.
+\end{proof}
+
+\subsection{Solution of the equation}\label{sec:fix}
+\begin{proposition}\label{prop:v}
+Let $U\ge78\kappa$ and $U>0$. Then \eqref{eqv} has a real solution $v$ with $\abs v\le\frac15$, and $v(m)=0$ unless $\sum_xm_x=\abs\Lambda$.
+\end{proposition}
+\begin{proof}
+Put $v_0=0$ and $v_{n+1}(m)=\frac2{U\,q(m)}F(v_n)(m)$ for $m\ne\Omega$, $v_{n+1}(\Omega)=0$. We compare this with an iteration for functions with values $\ge0$. For $a\ge0$ let $F^+(a)$ be $F(a)$ with the two minus signs in \eqref{conj} replaced by plus signs. Let $a_0=0$ and $a_{n+1}(m)=\frac2{U\,q(m)}F^+(a_n)(m)$ for $m\ne\Omega$, $a_{n+1}(\Omega)=0$.
+
+The proof of Lemma \ref{lem:F} bounds $F^+$ as well. So $\abs{a_n}\le\frac15$ implies $\abs{a_{n+1}}\le\frac2U\cdot7.7952\,\kappa\le\frac15$, since $U\ge77.952\,\kappa$. Hence $\abs{a_n}\le\frac15$ for all $n$.
+
+Moreover, for all $n$ and $m$,
+\begin{equation}\label{dom}
+\abs{v_n(m)}\le a_n(m),\qquad\abs{v_{n+1}(m)-v_n(m)}\le a_{n+1}(m)-a_n(m).
+\end{equation}
+This follows by induction, because $F$ is built from sums and products. If $\abs{f'}\le b'$ and $\abs{f-f'}\le b-b'$, and in the same way $\abs{g'}\le d'$ and $\abs{g-g'}\le d-d'$, then $\abs{f'g'}\le b'd'$ and
+\[
+\abs{fg-f'g'}\le\abs{f-f'}\abs g+\abs{f'}\abs{g-g'}\le(b-b')d+b'(d-d')=bd-b'd' .
+\]
+
+For fixed $m$ the sequence $a_n(m)$ increases and is at most $\frac15$. So by \eqref{dom} $v_n(m)$ converges. The limit $v$ satisfies \eqref{eqv}, since the value of $F(v)$ at $m$ depends on finitely many values of $v$, and $\abs v\le\frac15$. All $v_n$ are real, and all products and hops respect the condition $\sum_xm_x=\abs\Lambda$.
+\end{proof}
+No contraction estimate is needed: the monotone iteration controls the other one, together with its increments.
+
+\subsection{The gaps}\label{sec:gaps}
+\begin{lemma}\label{lem:R}
+Let $\abs v\le\frac15$, $v(\Omega)=0$. Then $S(R\varphi)\le14.112\,\kappa\,S(q\varphi)$ for every $\varphi$ with finitely many nonzero values.
+\end{lemma}
+\begin{proof}
+By \eqref{offbond} the part of $\varphi$ with $m_x=m_y=1$ does not contribute to the term with $x,y$ in \eqref{conjH}. So $\varphi$ can be replaced by $\tau_{xy}\varphi$ there. With the function $P$ of Lemma \ref{lem:F}, \eqref{Sprod} and \eqref{Shop},
+\[
+S\bigl(C_{xy}(\tau_{xy}\varphi)\bigr)\le S(P)S(m_yP)\,S(m_y\tau_{xy}\varphi),\qquad S\bigl((C_{xy}\one)\,\tau_{xy}\varphi\bigr)\le S(P)S(m_yP)\,S(\tau_{xy}\varphi).
+\]
+Here $S(P)S(m_yP)\le(1+\nu)^2(1+2\nu)^2=2.8224$ for $\nu=\frac15$. By \eqref{bonds} $(m_y+1)\tau_{xy}\le2(m_x-1)^2+3(m_y-1)^2$, and the sum over $x,y$ with the factor $t_{xy}$ is at most $5\kappa q$. Finally $5\cdot2.8224=14.112$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:graph}]
+Let $v$ be the solution from Proposition \ref{prop:v}, and $c=F(v)(\Omega)$, a real number. The function $e^v$ describes a state with $\abs\Lambda$ particles, it is not zero since $e^v(\Omega)=1$, and by \eqref{DT} and \eqref{conjH} it is an eigenvector of $H$ with the eigenvalue $-c$. So $E\le-c$.
+
+Let $f\ne0$ be an eigenvector of $H$ with $N$ particles and the eigenvalue $e$, and put $\varphi=e^{-v}f$. It is not zero and also has $N$ particles, and with $\lambda=e-\frac U2(N-\abs\Lambda)$, \eqref{conjH} becomes
+\begin{equation}\label{ev}
+R\varphi=\bigl(D-(\lambda+c)\bigr)\varphi .
+\end{equation}
+
+(a) Let $N\ne\abs\Lambda$. Then $\varphi(\Omega)=0$, so $q(m)\ge1$ wherever $\varphi(m)\ne0$. Suppose that $\lambda+c<\frac U2-14.112\,\kappa$. Then for $q(m)\ge1$
+\[
+\tfrac U2q(m)-(\lambda+c)>\tfrac U2\bigl(q(m)-1\bigr)+14.112\,\kappa\ge14.112\,\kappa\,q(m),
+\]
+since $\frac U2\ge14.112\,\kappa$. By \eqref{ev} then $S(R\varphi)>14.112\,\kappa\,S(q\varphi)$, against Lemma \ref{lem:R}. So $\lambda\ge-c+\frac U2-14.112\,\kappa\ge E+\frac U2-14.112\,\kappa$.
+
+(b) Let $N=\abs\Lambda$, and let $\tilde\varphi$ be $\varphi$ with the value at $\Omega$ replaced by $0$. By definition $R\one=0$, so $R\varphi=R\tilde\varphi$. If $\tilde\varphi=0$, then $f$ is a multiple of $e^v$ and $e=-c$. Otherwise \eqref{ev} holds for $\tilde\varphi$ at all $m\ne\Omega$. A configuration $m\ne\Omega$ with $\abs\Lambda$ particles has at least two excited sites, so $q(m)\ge2$. If $\lambda+c<U-28.224\,\kappa$, then $\frac U2q(m)-(\lambda+c)>\frac U2(q(m)-2)+28.224\,\kappa\ge14.112\,\kappa\,q(m)$, and we get the same contradiction. So every eigenvalue is either $-c$ or at least $-c+U-28.224\,\kappa$. Since $E\le-c$, the lowest one is $E=-c$.
+\end{proof}
+
+\subsection{End of the proof of Theorem \ref{thm:main}}\label{sec:occ}
+\begin{proof}[Proof of Theorem \ref{thm:main} \textup{(B)}]
+For $L\ge2$ the Hamiltonian \eqref{H} is of the form \eqref{kappa} with $\kappa=6$. Let $U\ge468$ and $N=L^3$. Since $14.112\cdot6=84.672$, Theorem \ref{thm:graph} (a) with $N\pm1$ particles gives
+\begin{equation}\label{updown}
+E_{N+1}\ge E_N+U-85,\qquad E_{N-1}\ge E_N-85 .
+\end{equation}
+The sum of the two is (ii). Since $28.224\cdot6=169.344$, part (b) says that every eigenvalue with $N$ particles other than $E_N$ is at least $E_N+U-170$. The eigenvalue $E_N$ is simple, by Perron--Frobenius as in Section \ref{sec:gs}. So (iii) follows from the spectral theorem.
+
+(i) Let $s=\sum_x\abs{w_x}^2$ and $g=\norm{a(w)\psi}^2$. Since $a(w)a(w)^*-a(w)^*a(w)=s$, we have $\norm{a(w)^*\psi}^2=g+s$. These two vectors have $N-1$ and $N+1$ particles, so by \eqref{updown}
+\[
+\av{a(w)(H-E_N)a(w)^*}+\av{a(w)^*(H-E_N)a(w)}\ge(U-85)(g+s)-85\,g .
+\]
+Since $(H-E_N)\psi=0$, the left side is the expectation of the double commutator $[a(w),[H,a(w)^*]]$, which is a number plus an operator of the form $\sum_x\text{const}_x\,n_x$:
+\[
+[a(w),[H,a(w)^*]]=-\sum_x\sum_{j=1}^3\bigl(w_x\bar w_{x+e_j}+w_{x+e_j}\bar w_x\bigr)+2U\sum_x\abs{w_x}^2n_x .
+\]
+The first sum is at most $6s$ in absolute value. By translation invariance $\av{n_x}=1$. So the left side is at most $(2U+6)s$, and
+\begin{equation}\label{occ}
+(U-170)\,g\le(U+91)\,s,\qquad g\le\frac{U+91}{U-170}\,s\le2s ,
+\end{equation}
+because $U\ge431$. This is (i). For $w=L^{-3/2}$ we get $\gamma_0\le2$.
+\end{proof}
+Large numbers of particles in a one-particle state are thus excluded by the charge gap alone. For large $U$ the bound \eqref{occ} tends to $1$, the value for the state $\Omega$.
+
+\section{The formal proof}\label{sec:lean}
+This section is for readers who have never used Lean.
+
+\subsection{What Lean checks}
+In Lean a mathematical statement is a formula in a precise language, and a proof is an object that a computer can check, step by step, against a short list of rules. The checking is done by a small part of the program, the kernel. Tools that search for proofs, or people and programs that write them, need not be trusted: a wrong step is refused by the kernel. So the question whether the proof has a gap is settled by running the program. (One can doubt the program itself. Therefore a second, independent checker is used as well.)
+
+Everything is built on Lean's logic and on Mathlib, a library in which the real and complex numbers, polynomials, matrices and so on are constructed and their properties proved. Mathlib uses three axioms beyond the rules of the logic: equivalent propositions are equal (\lean{propext}), the axiom of choice (\lean{Classical.choice}), and equivalent elements become equal in a quotient (\lean{Quot.sound}). They are part of ordinary mathematics. Lean can print the axioms on which a theorem depends. For the theorem of this paper it prints
+\begin{alltt}\footnotesize
+'explicit_plain' depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{alltt}
+A step that is left open, or a calculation that is trusted to a compiled program, would appear in this list under a name of its own. There is none. The finite numerical steps, the sum of $48^3$ terms in Lemma \ref{lem:sums} and the inequalities of Table \ref{tab:cert}, are done with exact integers and fractions and checked by the kernel itself.
+
+\subsection{How the proof is organised}
+The proof consists of 30 files with 6856 lines. Table \ref{tab:files} connects them with Sections \ref{sec:cond} and \ref{sec:ins}. The formal proof follows these sections closely. The last column contains the names of the corresponding theorems in the files.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.355\textwidth}r@{\quad}p{0.14\textwidth}p{0.33\textwidth}@{}}
+\toprule
+files & lines & in the text & main theorems\\
+\midrule
+\lean{Fock}, \lean{Variational}, \lean{Positivity}, \lean{Model} & 904 & \ref{sec:gs} & \lean{fock\_ccr}, \lean{BH.exists\_pos\_ground}\\
+\lean{Folding}, \lean{Tensor}, \lean{Convexity} & 1109 & \ref{sec:fold} & \lean{fold\_Ham}, \lean{BH.convex}, \lean{BH.phase}\\
+\lean{SecondOrder} & 371 & \ref{sec:second} & \lean{BH.second}\\
+\lean{Torus}, \lean{Occupation}, \lean{InfraredBound}, \lean{Statements} & 963 & \ref{sec:ir} & \lean{sum\_rule\_p}, \lean{infrared}\\
+\lean{SumRules}, \lean{Moments}, \lean{LatticeSum} & 618 & \ref{sec:gs}, \ref{sec:mu}, \ref{sec:lattice} & \lean{BH.chem}, \lean{green\_le}\\
+\lean{Excluded35}, \lean{Excluded30} & 313 & \ref{sec:excl} & \lean{excluded2}\\
+\lean{Continuity}, \lean{Condensate} & 270 & \ref{sec:cont} & \lean{no\_value}, \lean{condensate}\\
+\midrule
+\lean{Excitations} & 369 & \ref{sec:prod}, \ref{sec:conj} & \lean{cv\_assoc}, \lean{T\_conj}\\
+\lean{WeightedSums} & 381 & \ref{sec:weights} & \lean{F\_bd}\\
+\lean{FixedPoint} & 341 & \ref{sec:fix} & \lean{exists\_v}\\
+\lean{ChargeGap}, \lean{NeutralGap} & 538 & \ref{sec:gaps} & \lean{Rm\_bd}, \lean{gap}, \lean{gap\_fixed}\\
+\lean{Insulator}, \lean{AnyState}, \lean{TwoPhases} & 296 & \ref{sec:occ} & \lean{charge\_gap}, \lean{no\_state}\\
+\midrule
+\lean{Textbook}, \lean{Plain}, \lean{FalseStatements} & 383 & \ref{sec:formal}, \ref{sec:read}, \ref{sec:false} & \lean{fock\_space}, \lean{explicit\_plain}\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The files of the formal proof. The first block proves the condensate, the second the insulator, the third is for the reader.}\label{tab:files}
+\end{table}
+
+Some statements are proved in greater generality than in the text. Convexity and the second-order inequality hold on every finite connected graph, with any site potential and with a repulsion that may vanish at all sites but one. The infrared bound holds in every dimension and for every $N\ge1$. The gap estimates hold on every finite connected graph, as in Theorem \ref{thm:graph}.
+
+\subsection{What a reader has to read}\label{sec:read}
+A machine-checked theorem is only as good as its statement. If the definition of the Hamiltonian contained a mistake, the proof would be a correct proof about something else. No program can check that the definitions mean what we intend. This is the part that is left to a human reader, and we have tried to make it short.
+
+The file \lean{Plain.lean} states the theorem with notions of Mathlib only, in the lines that are shown, slightly shortened, in Section \ref{sec:formal}. No definition, notation or convention of the other files can change its meaning. A reader compares \lean{Ham} with \eqref{H}, \lean{IP} with the inner product of the Fock space, \lean{Ground} with the definition of a ground state, and then reads the theorem. The file contains it in two more forms. In \lean{two\_phases\_plain} it has the form ``there are a fraction $s>0$ and a size $L_0$ such that \dots; and for every $\epsilon>0$ there is a size $L_1$ such that \dots''. In \lean{density\_matrix\_plain} statement (B)(i) is a statement about the one-particle density matrix $\av{a_x^*a_y}$: each of its eigenvalues lies between $0$ and $2$.
+
+Those who prefer operators to polynomials find the same theorems stated with the operators $a_x$, $a_x^*$ in the files \lean{Condensate}, \lean{Insulator}, \lean{AnyState} and \lean{TwoPhases}. The file \lean{Textbook} proves that these operators satisfy $[a_x,a_y^*]=\delta_{xy}$ and $[a_x,a_y]=0$, that $a_x^*$ is the adjoint of $a_x$, that there is a normalised state without particles, that the creation operators generate the whole space from it, and that ``$N$ particles'' means eigenvalue $N$ of $\sum_xa_x^*a_x$. These properties determine the objects up to a unitary map.
+
+Two things should be read by a specialist: the definitions in \lean{Plain.lean}, and Section \ref{sec:ins} together with the second paragraph of Section \ref{sec:related}, by somebody who knows the Kirkwood--Thomas expansion. If this paper contains an error, it is most likely in what we say about the history of this method.
+
+\subsection{How to check it in half an hour}
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \emph{Ten minutes:} read \lean{Plain.lean} as described above. What follows the sign \lean{:= by} in the theorems is their proof and need not be read.
+\item \emph{Two minutes:} install Lean's manager \lean{elan} (\url{https://github.com/leanprover/elan}), open a new terminal, go to the folder \lean{lean} and type \lean{lake exe cache get}. This downloads the compiled library, several gigabytes, so the time depends on the connection.
+\item \emph{About 15 minutes without attention:} type \lean{sh build.sh}. It compiles all files, prints definitions, statements and axioms, compares them with the file \lean{axioms.txt}, and runs the control described below. The last line is \lean{DONE}. The time was measured on a laptop with an Apple M5 Pro processor.
+\item \emph{Two minutes:} look into \lean{axioms.txt} for the lines with \lean{explicit\_plain}: the statement, and the three axioms.
+\end{enumerate}
+Those who do not want to trust Lean's own kernel can type \lean{sh recheck.sh}. It first sends all files through Lean's kernel once more (\lean{leanchecker}, a program that comes with Lean). Then it checks the theorems and everything they depend on, down to the axioms, with \lean{nanoda}, a checker written independently in another programming language (Rust). On 23 December 2026 \lean{leanchecker} accepted all 30 files and \lean{nanoda} accepted the theorems with everything they depend on, $36784$ declarations. This takes longer than \lean{build.sh} (it took 26 minutes on the same laptop).
+
+\subsection{Changed statements are refused}\label{sec:false}
+A reader may wonder whether the program would accept anything. We therefore changed single numbers in the statements and kept the proofs (in the first case the number is also changed where the proof repeats it). The file \lean{Control.lean} contains two unchanged parts, which are accepted, and the following four, which are refused:
+
+\begin{center}\small
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{0.36\textwidth}@{}}
+\toprule
+statement & change & is the changed statement false?\\
+\midrule
+Proposition \ref{prop:excl} & $U\le1000$ instead of $U\le5.5$ & yes, by Theorem \ref{thm:main} and continuity\\
+bound $\gamma_0\le2$ and \eqref{updown} & $U\ge5$ instead of $U\ge468$ & the bound: yes, proved in Lean; \eqref{updown}: not decided\\
+bound $\gamma_0\le2$ & $\gamma_0\le1$ instead of $\gamma_0\le2$ & yes: $\gamma_0>N/V=1$ by the positivity in Section \ref{sec:gs}\\
+first part of \eqref{updown} & $U$ instead of $U-85$ & numerically yes ($456.0$ for $L=2$, $U=468$), not proved here\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent A refusal shows only that this proof does not give the changed statement. For two changes Lean proves more, namely that the changed statement is \emph{false} (file \lean{FalseStatements}). The bound $\gamma_0\le2$ does not hold from $U\ge5$ on, because of the condensate at $U=5$. And the bound \eqref{A} on the condensate does not hold up to $U\le468$, because of the insulator at $U=468$. Both are refuted on the lattice with $L=30000$. Each half of Theorem \ref{thm:main} limits the other.
+
+\subsection{What Lean does not check}
+Lean does not check that the Bose--Hubbard model describes atoms in an optical lattice. It does not check whether the theorem is new or important. It does not check the text of this paper, in particular not Sections \ref{sec:cond} and \ref{sec:ins}, which are a translation of the formal proof for human readers. Remark \ref{rem:analytic}, the numerical value $29.34(2)$, the comparison with the longer paper and the statements about the literature are outside the formal proof. The proof contains no statement about the interval $5.5<U<468$. So it would be wrong to say that ``the phase transition'' has been checked: what has been checked are the two phases on its two sides.
+
+\section{Relation to the longer paper, and possible improvements}\label{sec:long}
+The longer paper \cite{BHlong} treats the same model with better constants and in more cases, among them other densities, two dimensions and low positive temperature. Its proofs are given in the text, supported by certified numerical programs. Of its results the formal proof described here covers only cubic lattices with one particle per site: the condensate for $0<U\le5.5$ and, with a different proof, the absence of a condensate and the two gaps for $U\ge468$. Table \ref{tab:long} compares the numbers for the cubic lattice with one particle per site.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+one particle per site, $d=3$ & longer paper \cite{BHlong} & here, checked in Lean\\
+\midrule
+condensate & $0<U\le9$, fraction $>0.26$ & $0<U\le5.5$, fraction $>0.30$\\
+size of the lattice for the condensate & $L\ge L_0$, not given & $L\ge30000$\\
+charge gap & $\ge U-220$ for $U>220$ & $\ge U-170$ for $U\ge468$\\
+gap at fixed particle number & $\ge\frac12(U-732)$ for $U>732$ & $\ge U-170$ for $U\ge468$\\
+decay of correlations & exponential, for $U>220$ & not treated\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Comparison of the constants.}\label{tab:long}
+\end{table}
+
+The proof of the insulator is also different. The longer paper expands $e^{-tH}$ in paths of the particles and counts trees; the proof here needs neither, and it is a few pages long. For the condensate the argument is the same, but the integrals that the longer paper bounds by computer programs are replaced by the four lines of Table \ref{tab:cert}. This makes the proof shorter and the range of $U$ smaller.
+
+The constants here can be improved. On the lattice $(\Z/2)^3$ with $8$ particles and $U=468$, for example, exact diagonalisation gives $\gamma_0=1.05$ where we prove $2$, a charge gap of $450.0$ where we prove $298$, and $\abs v=0.053$ for the solution of \eqref{eqv}, where the proof allows $0.2$. (These numbers are tests and not part of the proof.) A real step forward would be a proof that reaches the neighbourhood of the transition at $U\approx29$ from either side.
+
+\section*{Data and programs}
+The formal proof, with instructions, and the source of this paper are at \PaperDataLink.
+
+\section*{Use of AI tools}
+\PaperAIStatement
+
+\begin{thebibliography}{99}
+\bibitem{ALSSY} M. Aizenman, E. H. Lieb, R. Seiringer, J. P. Solovej and J. Yngvason, \emph{Bose--Einstein quantum phase transition in an optical lattice model}, Phys. Rev. A \textbf{70}, 023612 (2004).
+\bibitem{BHlong} \PaperAuthor, \emph{Condensate and insulator in the Bose--Hubbard model at the same integer density}, version 2, 23 December 2026, \PaperDataLink.
+\bibitem{BDL} S. Bravyi, D. DiVincenzo and D. Loss, \emph{Polynomial-time algorithm for simulation of weakly interacting quantum spin systems}, Commun. Math. Phys. \textbf{284}, 481--507 (2008).
+\bibitem{CPS} B. Capogrosso-Sansone, N. V. Prokof'ev and B. V. Svistunov, \emph{Phase diagram and thermodynamics of the three-dimensional Bose--Hubbard model}, Phys. Rev. B \textbf{75}, 134302 (2007).
+\bibitem{DAmbrosio} I. D'Ambrosio, \emph{Bose--Einstein condensation implies static superfluidity in the Bose--Hubbard model}, preprint, hexagonmath.org, 2612.05908v1 (22 December 2026).
+\bibitem{DK} N. Datta and T. Kennedy, \emph{Expansions for one quasiparticle states in spin 1/2 systems}, J. Stat. Phys. \textbf{108}, 373--399 (2002).
+\bibitem{DFP} S. Del Vecchio, J. Fr\"ohlich and A. Pizzo, \emph{Block-diagonalization of infinite-volume lattice Hamiltonians with unbounded interactions}, J. Funct. Anal. \textbf{284}, 109734 (2023).
+\bibitem{Lean} L. de Moura and S. Ullrich, \emph{The Lean 4 theorem prover and programming language}, in: Automated Deduction -- CADE 28, Lecture Notes in Computer Science, 625--635 (2021).
+\bibitem{DRS} W. De Roeck and M. Sch\"utz, \emph{An exponentially local spectral flow for possibly non-self-adjoint perturbations of non-interacting quantum spins, inspired by KAM theory}, Lett. Math. Phys. \textbf{107}, 505--532 (2017).
+\bibitem{DLS} F. J. Dyson, E. H. Lieb and B. Simon, \emph{Phase transitions in quantum spin systems with isotropic and nonisotropic interactions}, J. Stat. Phys. \textbf{18}, 335--383 (1978).
+\bibitem{FFU} R. Fern\'andez, J. Fr\"ohlich and D. Ueltschi, \emph{Mott transition in lattice boson models}, Commun. Math. Phys. \textbf{266}, 777--795 (2006).
+\bibitem{FWGF} M. P. A. Fisher, P. B. Weichman, G. Grinstein and D. S. Fisher, \emph{Boson localization and the superfluid-insulator transition}, Phys. Rev. B \textbf{40}, 546--570 (1989).
+\bibitem{Goel} D. Goel, \emph{Bose--Einstein condensation proved in the 3D Bose--Hubbard model at low filling and temperature for every on-site repulsion}, preprint, hexagonmath.org, 2612.04104v1 (19 December 2026).
+\bibitem{Greiner} M. Greiner, O. Mandel, T. Esslinger, T. W. H\"ansch and I. Bloch, \emph{Quantum phase transition from a superfluid to a Mott insulator in a gas of ultracold atoms}, Nature \textbf{415}, 39--44 (2002).
+\bibitem{Hayden} P. Hayden, \emph{Passive quantum memory in three dimensions}, formalisation in Lean~4, \url{https://github.com/pmhayden/passive-quantum-memory}, seen on 23 December 2026.
+\bibitem{Jaksch} D. Jaksch, C. Bruder, J. I. Cirac, C. W. Gardiner and P. Zoller, \emph{Cold bosonic atoms in optical lattices}, Phys. Rev. Lett. \textbf{81}, 3108--3111 (1998).
+\bibitem{KLS} T. Kennedy, E. H. Lieb and B. S. Shastry, \emph{The XY model has long-range order for all spins and all dimensions greater than one}, Phys. Rev. Lett. \textbf{61}, 2582--2584 (1988).
+\bibitem{KTas} T. Kennedy and H. Tasaki, \emph{Hidden symmetry breaking and the Haldane phase in $S=1$ quantum spin chains}, Commun. Math. Phys. \textbf{147}, 431--484 (1992).
+\bibitem{KT} J. R. Kirkwood and L. E. Thomas, \emph{Expansions and phase transitions for the ground state of quantum Ising lattice systems}, Commun. Math. Phys. \textbf{88}, 569--580 (1983).
+\bibitem{Lu} S. Lu, \emph{Bridging gaps with tensor networks: from the Haldane gap and beyond}, arXiv:2611.11049 (2026).
+\bibitem{Mathlib} The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs, 367--381 (2020).
+\bibitem{Misaki} K. Misaki, \emph{Ground-state Bose--Einstein condensation and optical Drude weight at all densities in the square-lattice hard-core Bose gas}, preprint, hexagonmath.org, 2612.04243v2 (19 December 2026).
+\bibitem{PO} O. Penrose and L. Onsager, \emph{Bose--Einstein condensation and liquid helium}, Phys. Rev. \textbf{104}, 576--584 (1956).
+\bibitem{LatticeSystem} phasetr, \emph{lattice-system}, formalisation in Lean~4, \url{https://phasetr.github.io/lattice-system/}; the entry on condensation is the file \lean{BoseEinsteinCondensate.lean} (version of 17 July 2026) in \url{https://github.com/phasetr/lattice-system}, seen on 23 December 2026.
+\bibitem{San13} D. P. Sankovich, \emph{Local Gaussian domination and Bose condensation in lattice boson model}, Phys. Lett. A \textbf{377}, 2905--2908 (2013).
+\bibitem{San18} D. P. Sankovich, \emph{Proof of Bose condensation for weakly interacting lattice bosons}, arXiv:1806.01241 (2018).
+\bibitem{Yar04} D. A. Yarotsky, \emph{Perturbations of ground states in weakly interacting quantum spin systems}, J. Math. Phys. \textbf{45}, 2134--2152 (2004).
+\bibitem{Yar06} D. A. Yarotsky, \emph{Ground states in relatively bounded quantum perturbations of classical lattice systems}, Commun. Math. Phys. \textbf{261}, 799--819 (2006).
+\end{thebibliography}
+\end{document}

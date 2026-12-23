@@ -1,0 +1,241 @@
+@[reducible] def Plain.Site : ℕ → Type :=
+fun L => Fin 3 → ZMod L
+def Plain.unit : {L : ℕ} → Fin 3 → Plain.Site L :=
+fun {L} j k => if k = j then 1 else 0
+def Plain.IP : {L : ℕ} → [NeZero L] → MvPolynomial (Plain.Site L) ℂ → MvPolynomial (Plain.Site L) ℂ → ℂ :=
+fun {L} [NeZero L] f g => ∑ m ∈ f.support, (starRingEnd ℂ) (f.coeff m) * g.coeff m * ↑(∏ x, (m x).factorial)
+def Plain.Ham : (L : ℕ) → [NeZero L] → ℝ → MvPolynomial (Plain.Site L) ℂ → MvPolynomial (Plain.Site L) ℂ :=
+fun L [NeZero L] U f =>
+  -∑ x,
+        ∑ j,
+          (MvPolynomial.X x * (MvPolynomial.pderiv (x + Plain.unit j)) f +
+            MvPolynomial.X (x + Plain.unit j) * (MvPolynomial.pderiv x) f) +
+    MvPolynomial.C (↑U / 2) *
+      ∑ x, MvPolynomial.X x * (MvPolynomial.X x * (MvPolynomial.pderiv x) ((MvPolynomial.pderiv x) f))
+def Plain.Has : {L : ℕ} → [NeZero L] → ℕ → MvPolynomial (Plain.Site L) ℂ → Prop :=
+fun {L} [NeZero L] N f => ∀ (m : Plain.Site L →₀ ℕ), f.coeff m ≠ 0 → ∑ x, m x = N
+def Plain.En : {L : ℕ} → [NeZero L] → ℝ → MvPolynomial (Plain.Site L) ℂ → ℝ :=
+fun {L} [NeZero L] U f => (Plain.IP f (Plain.Ham L U f)).re
+def Plain.Ground : {L : ℕ} → [NeZero L] → ℝ → ℕ → MvPolynomial (Plain.Site L) ℂ → Prop :=
+fun {L} [NeZero L] U N ψ =>
+  Plain.Has N ψ ∧
+    Plain.IP ψ ψ = 1 ∧
+      ∀ (φ : MvPolynomial (Plain.Site L) ℂ), Plain.Has N φ → Plain.IP φ φ = 1 → Plain.En U ψ ≤ Plain.En U φ
+def Plain.ann : {L : ℕ} →
+  [NeZero L] → (Plain.Site L → ℂ) → MvPolynomial (Plain.Site L) ℂ → MvPolynomial (Plain.Site L) ℂ :=
+fun {L} [NeZero L] w ψ => ∑ x, MvPolynomial.C (w x) * (MvPolynomial.pderiv x) ψ
+def Plain.zero : {L : ℕ} → [NeZero L] → MvPolynomial (Plain.Site L) ℂ → ℝ :=
+fun {L} [NeZero L] ψ => (Plain.IP (∑ x, (MvPolynomial.pderiv x) ψ) (∑ x, (MvPolynomial.pderiv x) ψ)).re / ↑L ^ 3
+def Plain.rho : {L : ℕ} → [NeZero L] → MvPolynomial (Plain.Site L) ℂ → Matrix (Plain.Site L) (Plain.Site L) ℂ :=
+fun {L} [NeZero L] ψ x y => Plain.IP ((MvPolynomial.pderiv x) ψ) ((MvPolynomial.pderiv y) ψ)
+@[reducible] def BoseHubbard.Tor : ℕ → ℕ → Type :=
+fun d L => Fin d → ZMod L
+def BoseHubbard.ev : {d L : ℕ} → Fin d → Tor d L :=
+fun {d L} j => Pi.single j 1
+def BoseHubbard.Fock.{u_2} : Type u_2 → Type (max 0 u_2) :=
+fun ι => MvPolynomial ι ℂ
+def BoseHubbard.cF.{u_1} : {ι : Type u_1} → ι → Module.End ℂ (Fock ι) :=
+fun {ι} i => ↑(MvPolynomial.pderiv i)
+def BoseHubbard.dF.{u_1} : {ι : Type u_1} → ι → Module.End ℂ (Fock ι) :=
+fun {ι} i => LinearMap.mulLeft ℂ (MvPolynomial.X i)
+def BoseHubbard.particles.{u_2} : (ι : Type u_2) → [Fintype ι] → ℕ → Submodule ℂ (Fock ι) :=
+fun ι [Fintype ι] N => sec {m | ∑ i, m i = N}
+def BoseHubbard.sec.{u_1} : {ι : Type u_1} → Set (ι →₀ ℕ) → Submodule ℂ (Fock ι) :=
+fun {ι} S => { carrier := {f | ∀ m ∉ S, (co m) f = 0}, add_mem' := ⋯, zero_mem' := ⋯, smul_mem' := ⋯ }
+def BoseHubbard.Hbh : (L : ℕ) → [NeZero L] → ℝ → Module.End ℂ (Fock (Tor 3 L)) :=
+fun L [NeZero L] U =>
+  -∑ x, ∑ j, (dF x * cF (x + ev j) + dF (x + ev j) * cF x) + ↑(U / 2) • ∑ x, dF x * dF x * cF x * cF x
+structure BoseHubbard.IsGround (L : ℕ) [NeZero L] (U : ℝ) (N : ℕ) (ψ : Fock (Tor 3 L)) : Prop
+number of parameters: 5
+fields:
+  BoseHubbard.IsGround.mem : ψ ∈ particles (Tor 3 L) N
+  BoseHubbard.IsGround.norm : ‖ψ‖ = 1
+  BoseHubbard.IsGround.least : ∀ φ ∈ particles (Tor 3 L) N,
+      ‖φ‖ = 1 → (inner ℂ ψ ((Hbh L U) ψ)).re ≤ (inner ℂ φ ((Hbh L U) φ)).re
+constructor:
+  BoseHubbard.IsGround.mk {L : ℕ} [NeZero L] {U : ℝ} {N : ℕ} {ψ : Fock (Tor 3 L)} (mem : ψ ∈ particles (Tor 3 L) N)
+    (norm : ‖ψ‖ = 1)
+    (least : ∀ φ ∈ particles (Tor 3 L) N, ‖φ‖ = 1 → (inner ℂ ψ ((Hbh L U) ψ)).re ≤ (inner ℂ φ ((Hbh L U) φ)).re) :
+    IsGround L U N ψ
+def BoseHubbard.gamma0 : {L : ℕ} → [NeZero L] → Fock (Tor 3 L) → ℝ :=
+fun {L} [NeZero L] ψ => ‖∑ x, (cF x) ψ‖ ^ 2 / ↑L ^ 3
+explicit_plain : (∀ (L : ℕ) [inst : NeZero L],
+    30000 ≤ L →
+      ∀ (U : ℝ),
+        0 < U →
+          U ≤ 5.5 → ∀ (ψ : MvPolynomial (Plain.Site L) ℂ), Plain.Ground U (L ^ 3) ψ → 0.30 < Plain.zero ψ / ↑L ^ 3) ∧
+  ∀ (L : ℕ) [inst : NeZero L],
+    2 ≤ L →
+      ∀ (U : ℝ),
+        468 ≤ U →
+          (∀ (N : ℕ), ∃ ψ, Plain.Ground U N ψ) ∧
+            ∀ (ψ : MvPolynomial (Plain.Site L) ℂ),
+              Plain.Ground U (L ^ 3) ψ →
+                Plain.zero ψ ≤ 2 ∧
+                  (∀ (w : Plain.Site L → ℂ), (Plain.IP (Plain.ann w ψ) (Plain.ann w ψ)).re ≤ 2 * ∑ x, ‖w x‖ ^ 2) ∧
+                    (∀ (φ : MvPolynomial (Plain.Site L) ℂ),
+                        Plain.Has (L ^ 3) φ →
+                          Plain.IP ψ φ = 0 → (Plain.En U ψ + (U - 170)) * (Plain.IP φ φ).re ≤ Plain.En U φ) ∧
+                      ∀ (ψp ψm : MvPolynomial (Plain.Site L) ℂ),
+                        Plain.Ground U (L ^ 3 + 1) ψp →
+                          Plain.Ground U (L ^ 3 - 1) ψm → U - 170 ≤ Plain.En U ψp + Plain.En U ψm - 2 * Plain.En U ψ
+two_phases_plain : (∃ s > 0,
+    ∃ L₀,
+      ∀ (L : ℕ) [inst : NeZero L],
+        L₀ ≤ L →
+          ∀ (U : ℝ),
+            0 < U →
+              U ≤ 5.5 →
+                (∃ ψ, Plain.Ground U (L ^ 3) ψ) ∧
+                  ∀ (ψ : MvPolynomial (Plain.Site L) ℂ), Plain.Ground U (L ^ 3) ψ → s < Plain.zero ψ / ↑L ^ 3) ∧
+  ∀ ε > 0,
+    ∃ L₁,
+      ∀ (L : ℕ) [inst : NeZero L],
+        L₁ ≤ L →
+          ∀ (U : ℝ),
+            468 ≤ U →
+              (∃ ψ, Plain.Ground U (L ^ 3) ψ) ∧
+                ∀ (ψ : MvPolynomial (Plain.Site L) ℂ), Plain.Ground U (L ^ 3) ψ → Plain.zero ψ / ↑L ^ 3 < ε
+density_matrix_plain : ∀ (L : ℕ) [inst : NeZero L],
+  2 ≤ L →
+    ∀ (U : ℝ),
+      468 ≤ U →
+        ∀ (ψ : MvPolynomial (Plain.Site L) ℂ),
+          Plain.Ground U (L ^ 3) ψ →
+            ∀ (w : Plain.Site L → ℂ), w ≠ 0 → ∀ (μ : ℂ), (Plain.rho ψ).mulVec w = μ • w → μ.im = 0 ∧ 0 ≤ μ.re ∧ μ.re ≤ 2
+@gap_perp : ∀ {L : ℕ} [inst : NeZero L] {U : ℝ},
+  2 ≤ L →
+    468 ≤ U →
+      ∀ {ψ φ : Fock (Tor 3 L)},
+        IsGround L U (L ^ 3) ψ →
+          φ ∈ particles (Tor 3 L) (L ^ 3) →
+            inner ℂ ψ φ = 0 → ((inner ℂ ψ ((Hbh L U) ψ)).re + (U - 170)) * ‖φ‖ ^ 2 ≤ (inner ℂ φ ((Hbh L U) φ)).re
+@ground_eig : ∀ {L : ℕ} [inst : NeZero L] {U : ℝ},
+  0 ≤ U → ∀ {N : ℕ} {ψ : Fock (Tor 3 L)}, IsGround L U N ψ → ∃ E, (Hbh L U) ψ = ↑E • ψ ∧ inner ℂ ψ ((Hbh L U) ψ) = ↑E
+@ground_unique_phase : ∀ {L : ℕ} [inst : NeZero L] {U : ℝ},
+  0 ≤ U → ∀ {N : ℕ} {ψ φ : Fock (Tor 3 L)}, IsGround L U N ψ → IsGround L U N φ → ∃ r, ‖r‖ = 1 ∧ ψ = r • φ
+@gamma0_le : ∀ {L : ℕ} [inst : NeZero L] {U : ℝ},
+  0 ≤ U → ∀ {N : ℕ} {ψ : Fock (Tor 3 L)}, IsGround L U N ψ → gamma0 ψ ≤ ↑N
+@fock_space : ∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι],
+  (∀ (x y : ι), cF x * dF y - dF y * cF x = if x = y then 1 else 0) ∧
+    (∀ (x y : ι), cF x * cF y = cF y * cF x) ∧
+      (∀ (x : ι) (f g : Fock ι), inner ℂ ((cF x) f) g = inner ℂ f ((dF x) g)) ∧
+        (∀ (x : ι), (cF x) (empt ι) = 0) ∧
+          ‖empt ι‖ = 1 ∧ ∀ (S : Submodule ℂ (Fock ι)), empt ι ∈ S → (∀ (x : ι), ∀ f ∈ S, (dF x) f ∈ S) → S = ⊤
+@mem_particles_iff : ∀ {ι : Type u_1} [inst : Fintype ι] [DecidableEq ι] (N : ℕ) (f : Fock ι),
+  f ∈ particles ι N ↔ (∑ x, dF x * cF x) f = ↑N • f
+@ev_spec : ∀ {L : ℕ} (j k : Fin 3), ev j k = if k = j then 1 else 0
+@condensate : ∀ {L : ℕ} [inst : NeZero L] {U : ℝ},
+  30000 ≤ L → 0 < U → U ≤ 11 / 2 → ∀ {ψ : Fock (Tor 3 L)}, IsGround L U (L ^ 3) ψ → 30 / 100 < gamma0 ψ / ↑L ^ 3
+@condensate_four : ∀ {L : ℕ} [inst : NeZero L] {U : ℝ},
+  30000 ≤ L → 0 < U → U ≤ 4 → ∀ {ψ : Fock (Tor 3 L)}, IsGround L U (L ^ 3) ψ → 35 / 100 < gamma0 ψ / ↑L ^ 3
+@insulator : ∀ {L : ℕ} [inst : NeZero L] {U : ℝ},
+  2 ≤ L → 468 ≤ U → ∀ {ψ : Fock (Tor 3 L)}, IsGround L U (L ^ 3) ψ → gamma0 ψ ≤ 2
+@no_state : ∀ {L : ℕ} [inst : NeZero L] {U : ℝ},
+  2 ≤ L →
+    468 ≤ U →
+      ∀ {ψ : Fock (Tor 3 L)},
+        IsGround L U (L ^ 3) ψ → ∀ (w : Tor 3 L → ℂ), ‖∑ x, w x • (cF x) ψ‖ ^ 2 ≤ 2 * ∑ x, ‖w x‖ ^ 2
+@charge_gap : ∀ {L : ℕ} [inst : NeZero L] {U : ℝ},
+  2 ≤ L →
+    468 ≤ U →
+      ∀ {ψ ψp ψm : Fock (Tor 3 L)},
+        IsGround L U (L ^ 3) ψ →
+          IsGround L U (L ^ 3 + 1) ψp →
+            IsGround L U (L ^ 3 - 1) ψm →
+              U - 170 ≤
+                (inner ℂ ψp ((Hbh L U) ψp)).re + (inner ℂ ψm ((Hbh L U) ψm)).re - 2 * (inner ℂ ψ ((Hbh L U) ψ)).re
+@neutral_gap : ∀ {L : ℕ} [inst : NeZero L] {U : ℝ},
+  2 ≤ L →
+    468 ≤ U →
+      ∀ {ψ φ : Fock (Tor 3 L)},
+        IsGround L U (L ^ 3) ψ →
+          φ ∈ particles (Tor 3 L) (L ^ 3) →
+            φ ≠ 0 →
+              ∀ {e : ℝ},
+                (Hbh L U) φ = ↑e • φ → e ≠ (inner ℂ ψ ((Hbh L U) ψ)).re → (inner ℂ ψ ((Hbh L U) ψ)).re + (U - 170) ≤ e
+transition : (∀ (L : ℕ) [inst : NeZero L] (U : ℝ),
+    30000 ≤ L → 0 < U → U ≤ 11 / 2 → ∀ (ψ : Fock (Tor 3 L)), IsGround L U (L ^ 3) ψ → 30 / 100 < gamma0 ψ / ↑L ^ 3) ∧
+  ∀ (L : ℕ) [inst : NeZero L] (U : ℝ),
+    2 ≤ L → 468 ≤ U → ∀ (ψ : Fock (Tor 3 L)), IsGround L U (L ^ 3) ψ → gamma0 ψ / ↑L ^ 3 ≤ 2 / ↑L ^ 3
+two_phases : (∃ s > 0,
+    ∃ L₀,
+      ∀ (L : ℕ) [inst : NeZero L],
+        L₀ ≤ L →
+          ∀ (U : ℝ),
+            0 < U →
+              U ≤ 11 / 2 →
+                (∃ ψ, IsGround L U (L ^ 3) ψ) ∧
+                  ∀ (ψ : Fock (Tor 3 L)), IsGround L U (L ^ 3) ψ → s < gamma0 ψ / ↑L ^ 3) ∧
+  ∀ ε > 0,
+    ∃ L₁,
+      ∀ (L : ℕ) [inst : NeZero L],
+        L₁ ≤ L →
+          ∀ (U : ℝ),
+            468 ≤ U →
+              (∃ ψ, IsGround L U (L ^ 3) ψ) ∧ ∀ (ψ : Fock (Tor 3 L)), IsGround L U (L ^ 3) ψ → gamma0 ψ / ↑L ^ 3 < ε
+@Mott.gap : ∀ {Λ : Type u_1} [inst : Fintype Λ] [DecidableEq Λ] {M : BH Λ} {U : ℝ} {κ : NNReal},
+  Mott.Unif M U κ →
+    ∀ [Nonempty Λ],
+      78 * ↑κ ≤ U →
+        0 < U →
+          ∀ {N : ℕ},
+            N ≠ Fintype.card Λ →
+              M.E (Fintype.card Λ) + U / 2 * (↑N - ↑(Fintype.card Λ)) + (U / 2 - 14112 / 1000 * ↑κ) ≤ M.E N
+@Mott.gap_fixed : ∀ {Λ : Type u_1} [inst : Fintype Λ] [DecidableEq Λ] {U : ℝ} {κ : NNReal} {M : BH Λ},
+  Mott.Unif M U κ →
+    ∀ [Nonempty Λ],
+      78 * ↑κ ≤ U →
+        0 < U →
+          ∀ {f : Fock Λ},
+            f ∈ particles Λ (Fintype.card Λ) →
+              f ≠ 0 →
+                ∀ {e : ℝ},
+                  M.H f = ↑e • f → e ≠ M.E (Fintype.card Λ) → M.E (Fintype.card Λ) + (U - 28224 / 1000 * ↑κ) ≤ e
+insulator_from_five_is_false : ¬∀ (L : ℕ) [inst : NeZero L] (U : ℝ),
+    2 ≤ L → 5 ≤ U → ∀ (ψ : Fock (Tor 3 L)), IsGround L U (L ^ 3) ψ → gamma0 ψ ≤ 2
+condensate_up_to_468_is_false : ¬∀ (L : ℕ) [inst : NeZero L] (U : ℝ),
+    30000 ≤ L → 0 < U → U ≤ 468 → ∀ (ψ : Fock (Tor 3 L)), IsGround L U (L ^ 3) ψ → 30 / 100 < gamma0 ψ / ↑L ^ 3
+'BoseHubbard.fold_Ham' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.BH.phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.BH.convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.graph_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.BH.second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.BH.second_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.infrared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.infrared_any' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.BH.chem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.sum_gam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.sum_kin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.mom1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.mom2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.green_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.excluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.excluded2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.no_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.ground_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.Mott.F_bd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.Mott.exists_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.Mott.energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'gap_perp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ground_eig' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ground_unique_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'gamma0_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.fock_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.mem_particles_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.ev_spec' depends on axioms: [propext, Quot.sound]
+'BoseHubbard.condensate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.condensate_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.insulator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.no_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.charge_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.neutral_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.two_phases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.Mott.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.Mott.gap_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.insulator_from_five_is_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.condensate_up_to_468_is_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'explicit_plain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'two_phases_plain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'density_matrix_plain' depends on axioms: [propext, Classical.choice, Quot.sound]
