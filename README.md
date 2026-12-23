@@ -28,6 +28,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Phase order at arbitrary offset charges and Coulomb blockade in Josephson junction arrays | `josephson-arrays/` | complete |
 | Two-sided bounds for the residual entropy of hexagonal and cubic ice: a computer-assisted proof | `ice-residual-entropy/` | complete |
 | Existence of the self-similar core collapse in the conducting-gas model of a star cluster | `star-cluster-collapse/` | complete |
+| Complete photonic band gaps in explicit three-dimensional crystals: a computer-assisted proof | `photonic-band-gap/` | complete |
 
 More papers are added when their last checks are done.
 

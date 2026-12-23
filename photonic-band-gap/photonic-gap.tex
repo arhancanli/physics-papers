@@ -1,0 +1,486 @@
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1.08in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,graphicx,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Complete photonic band gaps in explicit three-dimensional crystals: a computer-assisted proof}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rec}{\Lambda^*}
+\newcommand{\om}{\omega}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\sq}{\sqrt3\,h}
+\DeclareMathOperator{\curl}{curl}
+\DeclareMathOperator{\Div}{div}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\spec}{spec}
+\emergencystretch=1.5em
+\title[Complete photonic band gaps in three dimensions]{Complete photonic band gaps in explicit\\ three-dimensional crystals: a computer-assisted proof}
+\author{\PaperAuthor}
+\date{Version 1, 23 December 2026}
+\begin{document}
+\begin{abstract}
+A photonic crystal has a complete band gap if light in some interval of frequencies cannot propagate in it in any direction or polarisation. Band structure calculations show such gaps in three dimensions. We prove, for Maxwell's equations in $\R^3$, that three explicit crystals have one. Their dielectric functions have the symmetry of diamond, and $1/\eps$ is a trigonometric polynomial. With $1\le\eps\le12$ the relative width of the gap is at least $10.0\%$ and $17.2\%$ in two examples; with $1\le\eps\le5.76$ it is at least $4.2\%$ in the third. The gap survives every bounded change of $\eps$ below an explicit size, periodic or not. The proof bounds eigenvalues from below by finite matrices without a truncation error, and passes from finitely many wave vectors to all of them by convexity. Two independent programs, one of them in exact integer arithmetic for the matrix inequalities, check the finite conditions.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+\subsection{The question}
+In 1987 Yablonovitch \cite{Y} and John \cite{J} proposed that a periodic arrangement of dielectric material could act on light as the lattice of a semiconductor acts on electrons: for frequencies in a certain interval no wave would propagate, whatever its direction and polarisation. In 1990 Ho, Chan and Soukoulis \cite{HCS} computed the band structure of dielectric spheres on the sites of the diamond lattice and found such a \emph{complete band gap}. Since then complete gaps have been computed for many three-dimensional structures; those related to diamond have particularly wide gaps \cite{MT}, and structures have been optimised by computer \cite{MLFPJ}. A computed band structure is not a proof: it gives approximate eigenvalues at finitely many wave vectors, the error of the approximation is estimated from its behaviour under refinement, and the wave vectors in between are not examined. In this paper we prove that explicit three-dimensional crystals have a complete gap.
+
+\subsection{Result}
+Let $a>0$ be the lattice constant and $X=2\pi x/a$ for $x\in\R^3$. Let $\rec$ be the set of $G\in\Z^3$ whose three entries are all even or all odd, and write $s(G)=G_1+G_2+G_3$. Let $\cT$ be the group of the $24$ maps that permute the coordinates and change an even number of signs. For $G_0\in\rec$ put
+\begin{equation}\label{F}
+F_{G_0}(X)=\sum_{G}\sigma(G)\,e^{iG\cdot X},\qquad \sigma(gG_0)=\sigma(-gG_0)=(-1)^{(s(G_0)-s(gG_0))/4}\quad(g\in\cT),
+\end{equation}
+where $G$ runs once through the vectors $\pm gG_0$, $g\in\cT$. The exponent is an integer, because changing the signs of two entries of equal parity changes $s$ by a multiple of $4$; and for the ten vectors $G_0$ below the two rules never contradict each other, so $\sigma$ is well defined. In closed form
+\begin{align*}
+F_{111}&=4\cos(X_1+X_2+X_3)-8\cos X_1\cos X_2\cos X_3,\\
+F_{222}&=8\cos2X_1\cos2X_2\cos2X_3,\\
+F_{220}&=-4\,(\sin2X_1\sin2X_2+\sin2X_2\sin2X_3+\sin2X_3\sin2X_1),\\
+F_{311}&=4\sum_{(i,j,l)}\bigl[\cos3X_i\cos(X_j-X_l)-\sin3X_i\sin(X_j+X_l)\bigr],
+\end{align*}
+the sum over the three cyclic permutations $(i,j,l)$ of $(1,2,3)$. We consider the dielectric functions $\eps_A,\eps_B,\eps_C$ given by
+\begin{equation}\label{cr}
+\frac{10^4}{\eps(x)}=n_{000}+\sum_{G_0\ne0}n_{G_0}F_{G_0}(2\pi x/a)
+\end{equation}
+with the integers $n_{G_0}$ of Table~\ref{tab:cr}. They are real-analytic, have the periods of the face-centred cubic lattice with cubic lattice constant $a$, and have the symmetry of diamond; Figure~\ref{fig:surf} shows a level surface of two of them. A complete list of the Fourier coefficients accompanies the paper. For crystal $A$ the definition reads, with $X=2\pi x/a$,
+\begin{equation}\label{expl}
+\begin{aligned}
+\frac{10^4}{\eps_A}={}&4220+3872\cos(X_1+X_2+X_3)-7744\cos X_1\cos X_2\cos X_3\\
+&+1216\cos2X_1\cos2X_2\cos2X_3\\
+&+420\,(\sin2X_1\sin2X_2+\sin2X_2\sin2X_3+\sin2X_3\sin2X_1)\\
+&-228\,\bigl[\cos3X_1\cos(X_2-X_3)+\cos3X_2\cos(X_3-X_1)+\cos3X_3\cos(X_1-X_2)\bigr]\\
+&+228\,\bigl[\sin3X_1\sin(X_2+X_3)+\sin3X_2\sin(X_3+X_1)+\sin3X_3\sin(X_1+X_2)\bigr].
+\end{aligned}
+\end{equation}
+
+\begin{table}[ht]
+\centering\small
+\caption{The three crystals and the intervals $(w_1,w_2)$ of Theorem~\ref{main}. The last column is $2(w_2-w_1)/(w_1+w_2)$, rounded down.}\label{tab:cr}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}crrrrrrrrrrccc@{}}
+\toprule
+&000&111&220&311&222&400&331&422&333&511&bound for $\eps$&$(w_1,w_2)$&width\\
+\midrule
+$A$&4220&968&$-105$&$-57$&152&&&&&&$1\le\eps\le12$&$(0.4638,\,0.5127)$&$10.0\%$\\
+$B$&5890&1150&137&$-117$&$-126$&$-37$&119&10&$-91$&$-38$&$1\le\eps\le12$&$(0.5045,\,0.6000)$&$17.2\%$\\
+$C$&6275&1057&95&$-94$&$-87$&$-57$&93&16&$-84$&$-39$&$1\le\eps\le5.76$&$(0.6372,\,0.6650)$&$4.2\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For a wave of angular frequency $\om$ in a medium with permittivity $\eps(x)$ and permeability $1$, Maxwell's equations reduce to $\curl\eps^{-1}\curl H=(\om/c)^2H$, $\Div H=0$. Let $\mathsf M_\eps$ be the self-adjoint operator $\curl\eps^{-1}\curl$ on the closed subspace $\cJ=\{H\in L^2(\R^3;\C^3):\Div H=0\}$, defined by the closed quadratic form $\int\eps^{-1}\abs{\curl H}^2$ on $\cJ\cap H^1$. For $k\in\R^3$ a \emph{Bloch wave} with wave vector $2\pi k/a$ is a solution of the form $e^{ik\cdot X}$ times a field with the periods of $\eps$.
+
+\begin{theorem}\label{main}
+Let $\eps$ be one of $\eps_A,\eps_B,\eps_C$, and let $(w_1,w_2)$ be the interval of Table~\ref{tab:cr}.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item The bound for $\eps$ in Table~\ref{tab:cr} holds on all of\/ $\R^3$.
+\item The spectrum of\/ $\mathsf M_\eps$ contains no point $(\om/c)^2$ with $w_1<\om a/(2\pi c)<w_2$, and there is no Bloch wave with a frequency in this interval, for any wave vector and polarisation.
+\item For every $k\in\R^3\setminus\rec$ exactly two bands, counted with multiplicity, lie below the interval. For $k\in\rec$ the eigenvalue $0$ has multiplicity three and all other frequencies lie above the interval.
+\end{enumerate}
+\end{theorem}
+
+So $A$ and $B$ need a refractive index of at most $\sqrt{12}<3.47$, roughly that of silicon in the near infrared, and $C$ needs an index of at most $2.4$. The gap does not require the exact form of these functions, and not even a periodic medium.
+
+\begin{corollary}\label{cor}
+Let $\eps$ and $(w_1,w_2)$ be as in Theorem~\ref{main}, let $0\le t<1$, and let $\eps'$ be any measurable function on $\R^3$ with $\abs{\eps(x)/\eps'(x)-1}\le t$ for almost all $x$; no periodicity is assumed. Then the spectrum of\/ $\mathsf M_{\eps'}$ contains no point $(\om/c)^2$ with
+\begin{equation}\label{cor1}
+\sqrt{1+t}\;w_1<\frac{\om a}{2\pi c}<\sqrt{1-t}\;w_2 .
+\end{equation}
+This interval is not empty if $t\le0.099$ for $A$, $t\le0.171$ for $B$ and $t\le0.042$ for $C$.
+\end{corollary}
+
+For instance, if $1/\eps_A$ is changed at every point by at most five percent, in any way whatever, a gap of relative width $5\%$ remains. The condition is pointwise: a displacement of a part of the crystal is covered only if it changes $1/\eps$ by no more than this.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.86\textwidth]{figures/surface.png}
+\caption{The region $\eps>4$ in one cubic cell with side $a$, for $\eps_A$ (left, $38\%$ of the volume) and $\eps_B$ (right, $27\%$). The corner of the cell is a site of the diamond lattice, the point $x=\frac a8(1,1,1)$ of \eqref{expl}; the cut faces are shown in a different colour. The dielectric functions are smooth; the surface is one of their level surfaces, not an interface.}\label{fig:surf}
+\end{figure}
+
+\subsection{What is not shown}
+The profile of $\eps$ is smooth. The crystals are mathematical examples and not models of a fabricated structure, which would consist of two materials with a sharp interface; the corollary covers such a structure only if its $\eps'$ is within the stated distance of $\eps$, which is not the case for two materials of index $1$ and $\sqrt{12}$. In particular the crystal of Ho, Chan and Soukoulis is not treated. Nothing is said about the widest possible gap or the smallest index contrast: the coefficients were found by a numerical search and are not claimed to be optimal, and numerical work suggests that crystals with large cells have complete gaps at much lower contrast \cite{Itin}. Losses, dispersion, magnetic media and finite samples are not treated. The corollary excludes propagation in an interval of frequencies but says nothing about localised states, whose existence near the edges of the gap in a disordered crystal was the subject of \cite{J}. The proof uses a computer for a finite list of matrix inequalities, and it has not been reviewed by a human specialist.
+
+\subsection{Earlier work}\label{sec:prior}
+That periodic Maxwell operators can have gaps was known before. Figotin and Kuchment \cite{FK1,FK2} proved the existence of gaps for scalar models and for two-dimensional photonic crystals at high contrast. For the Maxwell operator we have to name in particular Filonov \cite{Fi}. We have read only the abstract, which says that piecewise constant periodic coefficients are constructed for which the spectrum of the Maxwell operator has gaps; we do not know the size of these coefficients. High contrast in three dimensions is studied by asymptotic methods by Cherednichenko and Cooper \cite{CC} and by convergent expansions of the Bloch spectrum by Lipton, Viator, Jim\'enez Bola\~nos and Adili \cite{LVJA}. Kuchment's survey \cite{Ku2} describes further results.
+
+Hoang, Plum and Wieners \cite{HPW} gave a computer-assisted proof of a gap for a concrete two-dimensional crystal and one polarisation: they enclosed eigenvalues on a finite grid of wave vectors by variational methods and passed to all wave vectors by a perturbation argument. The strategy for the three-dimensional problem was described by Behnke, Hoang and Plum \cite{BHPslides} in 2008; the gap that is verified in their slides belongs to the two-dimensional problem. Bulovyatov \cite{Bu} proved in his thesis of 2010 a perturbation theorem in $k$ for the three-dimensional operator and illustrated it with approximate eigenvalues; he states that this computation is not a proof, because verified eigenvalue bounds for the three-dimensional problem were not available. A two-page note by Behnke, Brown, Hoang and Plum \cite{BBHP} has the title ``A computer-assisted band-gap proof for 3D photonic crystals''. We have not been able to read it. In November 2026 Itin \cite{Itin} names a computer-assisted proof as a step that remains to be done for his numerical gaps at low contrast. The completed computer-assisted proofs that we found are two-dimensional; our search was limited.
+
+This paper adds a computer-assisted proof of a complete band gap for explicit three-dimensional crystals with $1\le\eps\le12$ and with $1\le\eps\le5.76$, bounds that real dielectrics satisfy. In contrast to an existence theorem, the crystals are given by formulas in which $1/\eps$ is smooth and has five or ten integer parameters, the interval of frequencies is given in numbers, and so is the size of the changes of $\eps$ under which a gap remains. Since we know \cite{Fi} only from its abstract, we cannot say how far its coefficients and gaps are explicit.
+
+Our method differs from \cite{HPW,BHPslides,Bu} in two respects. Lower bounds for eigenvalues come from one finite matrix per region of wave vectors, without a homotopy and without approximate eigenfunctions of high accuracy; and the passage to all wave vectors uses second-order information, which reduces the number of regions to several hundred. Itin \cite{Itin} also covers the zone by cubes. In each cube a Lipschitz bound or a second-order bound from the eigenvectors at the centre has to hold, and in the second-order bound matrices that are affine in $k$ are evaluated at the eight corners. His certificates are floating-point statements about finite plane-wave models, and he states that they are not proofs for Maxwell's equations.
+
+\subsection{The idea}\label{sec:idea}
+By Fourier analysis the claim is a statement about the eigenvalues $\lambda_1(k)\le\lambda_2(k)\le\dots$ of a family of operators $\mathsf M_k$, where $k$ runs through a compact polyhedron: $\lambda_2(k)\le w_1^2$ and $\lambda_3(k)\ge w_2^2$ for all $k\ne0$. (At $k=0$ there are three eigenvalues $0$, from the constant fields; one point has no influence on the spectrum.) In the diamond structure the planes of the reciprocal lattice that bound this polyhedron are all at nearly the same distance from the origin, and the periodic part of $\eps$ separates the second from the third band near all of them; this is why a common interval can remain free. What has to be proved is quantitative.
+
+An upper bound for $\lambda_2(k)$ needs only two trial fields. A lower bound for $\lambda_3(k)$ is a statement about all fields, including those with arbitrarily high Fourier components, and here lies the first difficulty. If one keeps $N$ plane waves and estimates the coupling to the others by norms, the result is useless at any size that we could treat, because the coupling is as large as the diagonal terms near the cut-off. Instead we change the variable: the energy $\int\eps^{-1}\abs u^2$ is minimised over all fields $u=\curl H$ whose low Fourier components are prescribed, and not over all $H$. For any $\mu$ below the minimum of $\eta=1/\eps$ completing the square gives
+\[
+\int\eta\abs u^2\ \ge\ \ip{u_P}{(E^{-1}+\mu)u_P}+\mu\norm{u_{P^c}}^2 ,
+\]
+where $u_P$ is the low part, $u_{P^c}$ the high part and $E$ the finite matrix of Fourier coefficients of $1/(\eta-\mu)$ (Lemma~\ref{cut}). For high plane waves the term $\mu\norm{u_{P^c}}^2$ alone exceeds $w_2^2\norm H^2$ as soon as the cut-off is large enough, so they disappear, and what is left is a finite matrix. For smooth $\eps$ this matrix is accurate: about $170$ plane waves suffice for $A$. With $\mu=0$ the replacement of the matrix of $\eta$ by the inverse of the matrix of $1/\eta$ is well known in numerical work as the inverse rule \cite{Li}; the inequality says that this rule, corrected by $\mu$, gives lower bounds, while the direct rule gives upper bounds.
+
+The second difficulty is that $k$ varies in a continuum. If the bounds are extended from a point $k_0$ by the Lipschitz constant of $\sqrt{\lambda_j}$, the radius is the distance of the computed values from the edges of the claimed gap. This distance is small where a band comes close to the gap, and there very many points are needed. We use instead that the quadratic forms are polynomials of degree two in $k$. For a fixed trial field the energy is a convex function of $k$, so an upper bound that holds at the eight vertices of a cube holds in the cube (Lemma~\ref{up}). For the lower bound we drop a positive term of second order; the remaining matrix is affine in $k$, and its positivity at the eight vertices implies its positivity in the cube (Lemma~\ref{low}). Only near $k=0$, where the lowest frequencies tend to zero, the Lipschitz bound is needed (Lemma~\ref{first}). In this way $592$ to $854$ cubes suffice for each crystal.
+
+Section~\ref{sec:form} reduces the theorem to a compact set of wave vectors. Sections~\ref{sec:pen} to~\ref{sec:first} prove the lemmas, Section~\ref{sec:finite} states the finite list of conditions and deduces the theorem from it, Section~\ref{sec:prog} describes the programs, their results and the controls, and Section~\ref{sec:cor} proves the corollary.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/bands.pdf}
+\caption{Lowest eight bands of the three crystals along the usual path of wave vectors, with $\Gamma=(0,0,0)$, $X=(1,0,0)$, $W=(1,\frac12,0)$, $L=(\frac12,\frac12,\frac12)$, $K=(\frac34,\frac34,0)$ in units of $2\pi/a$. Shaded: the intervals of Theorem~\ref{main}. The curves are a floating-point computation (cut-off $6$, direct rule) and are not used in the proof.}\label{fig:bands}
+\end{figure}
+
+\section{Formulation and symmetry}\label{sec:form}
+\subsection{Units and fibres}
+Scaling $x$ by $2\pi/a$ and frequencies accordingly, we may take $a=2\pi$ and $c=1$. Then $X=x$ and the theorem concerns the spectral parameter $\lambda=\om^2$ and the interval $(w_1^2,w_2^2)$. Put $\eta=1/\eps$. By \eqref{cr}
+\[
+\eta(x)=\sum_{G\in\rec}c_Ge^{iG\cdot x},\qquad c_G=c_{-G}\in10^{-4}\Z,
+\]
+a finite sum. The function $\eta$ has the periods $\Lambda=\pi\{n\in\Z^3:n_1+n_2+n_3\text{ even}\}$, and $\rec$ is the lattice dual to $\Lambda$. Let $\eta_{\min}>0$ be a lower bound of $\eta$, namely $\frac1{12}$ or $1/5.76$. We assume in Sections~\ref{sec:form} to~\ref{sec:first} that
+\begin{equation}\label{range}
+\eta_{\min}\le\eta(x)\le1\qquad(x\in\R^3),
+\end{equation}
+which is part (i) of the theorem and is checked in Section~\ref{sec:prog}.
+
+Let $\cH=\ell^2(\rec;\C^3)$ with norm $\norm H^2=\sum_G\abs{H_G}^2$. For sequences $u,v\in\cH$ write $\ip u{\eta v}=\sum_{G,G'}c_{G-G'}\,\overline{u_G}\cdot v_{G'}$. This is the mean value of $\bar u\cdot\eta v$ over a cell of $\Lambda$ if $u$, $v$ are identified with the periodic functions $\sum_Gu_Ge^{iG\cdot x}$, $\sum_Gv_Ge^{iG\cdot x}$; so $\eta_{\min}\norm u^2\le\ip u{\eta u}\le\norm u^2$. For $k\in\R^3$ define
+\begin{gather*}
+(\curl_kH)_G=(k+G)\times H_G,\qquad a_k[H]=\ip{\curl_kH}{\eta\curl_kH},\\
+\cJ_k=\{H\in\cH:(k+G)\cdot H_G=0\ \text{for all }G\in\rec\},
+\end{gather*}
+the form $a_k$ on the domain $\cD=\{H:\sum_G(1+\abs G^2)\abs{H_G}^2<\infty\}$. We omit the factor $i$ of the curl, which has no effect in $a_k$. On $\cJ_k\cap\cD$
+\begin{equation}\label{coer}
+a_k[H]\ge\eta_{\min}\sum_G\abs{(k+G)\times H_G}^2=\eta_{\min}\sum_G\abs{k+G}^2\abs{H_G}^2 .
+\end{equation}
+So $a_k$ is closed there and defines a self-adjoint operator $\mathsf M_k\ge0$ on $\cJ_k$ with compact resolvent. Let $\lambda_1(k)\le\lambda_2(k)\le\cdots$ be its eigenvalues, repeated with multiplicity. A Bloch wave with wave vector $k$ and frequency $\om$ is $e^{ik\cdot x}\sum_GH_Ge^{iG\cdot x}$ with $H\in\cJ_k$ an eigenvector for $\om^2$.
+
+\begin{lemma}\label{floq}
+If $0\le l_1<l_2$ and no $\mathsf M_k$, $k\in\R^3$, has an eigenvalue in $(l_1,l_2)$, then\/ $\mathsf M_\eps$ has no spectrum in $(l_1,l_2)$.
+\end{lemma}
+\begin{proof}
+Let $K$ be a bounded measurable fundamental domain of $\rec$ in $\R^3$. For $H\in L^2(\R^3;\C^3)$ with Fourier transform $\widehat H$ put $H_G(k)=\widehat H(k+G)$, $k\in K$. By Plancherel's theorem this is, up to a constant factor, a unitary map of $L^2(\R^3;\C^3)$ onto $\int_K^\oplus\cH\,dk$. It maps $\cJ$ onto $\int^\oplus_K\cJ_k\,dk$ (the projection onto $\cJ_k$ is a continuous function of $k$ outside $\rec$, a null set), and since multiplication by $e^{iG\cdot x}$ is a shift by $G$ in Fourier space, it transforms the form of $\mathsf M_\eps$ into $\int_Ka_k[H(k)]\,dk$. Therefore $\mathsf M_\eps$ is the direct integral of the operators $\mathsf M_k$ \cite{Ku1,Ku2}, and $f(\mathsf M_\eps)=\int^\oplus_Kf(\mathsf M_k)\,dk=0$ for every continuous $f$ with support in $(l_1,l_2)$.
+\end{proof}
+
+\subsection{Reduction to one part of the zone}
+\begin{lemma}\label{sym}
+\textup{(a)} $\mathsf M_{k+G_0}$ is unitarily equivalent to $\mathsf M_k$ for $G_0\in\rec$. \textup{(b)} $\mathsf M_{gk}$ is unitarily equivalent to $\mathsf M_k$ for each of the $48$ maps $g$ that permute coordinates and change signs. \textup{(c)} Every $k\in\R^3$ can be moved by the maps in \textup{(a)} and \textup{(b)} into
+\begin{equation}\label{Z}
+Z=\{(k_1,k_2,k_3):\ 1\ge k_1\ge k_2\ge k_3\ge0,\ k_1+k_2+k_3\le\tfrac32\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+(a) Renumber: $(UH)_G=H_{G+G_0}$. (b) The $48$ maps are generated by $\cT$ and $-1$. For $g=-1$ put $(UH)_{-G}=H_G$ and use $c_{-G}=c_G$. For $g\in\cT$ we have by \eqref{F} $c_{gG}=(-1)^{(s(G)-s(gG))/4}c_G$ for all $G\in\rec$. With $\theta(G)=\pi s(G)/4$, which is additive in $G$, this says $c_{gG}=e^{i\theta(G)-i\theta(gG)}c_G$. (In other words $\eta(x+\frac\pi4(1,1,1))$ is invariant under $\cT$.) Put $(UH)_{gG}=e^{i\theta(G)-i\theta(gG)}gH_G$. Since $gv\times gw=(\det g)\,g(v\times w)$, the operator $U$ maps $\cJ_k$ onto $\cJ_{gk}$, and
+\begin{align*}
+a_{gk}[UH]&=\sum_{G,G'}c_{g(G-G')}\,e^{-i\theta(G-G')+i\theta(gG-gG')}\;\overline{(k+G)\times H_G}\cdot\bigl((k+G')\times H_{G'}\bigr)\\
+&=\sum_{G,G'}c_{G-G'}\;\overline{(k+G)\times H_G}\cdot\bigl((k+G')\times H_{G'}\bigr)=a_k[H].
+\end{align*}
+(c) Let $G_0$ be a point of $\rec$ closest to $k$ and replace $k$ by $k-G_0$. Then $\abs k\le\abs{k-G}$, that is $2k\cdot G\le\abs G^2$, for all $G\in\rec$. The vectors $(\pm2,0,0)$ and their permutations give $\abs{k_i}\le1$, and $(\pm1,\pm1,\pm1)$ give $\abs{k_1}+\abs{k_2}+\abs{k_3}\le\frac32$. Now change signs and permute.
+\end{proof}
+For $k\in Z$ the point of $\rec$ closest to $k$ is $0$, because the two families of inequalities used in (c) describe the Voronoi cell of $0$ in the body-centred cubic lattice $\rec$, a truncated octahedron.
+
+By Lemmas~\ref{floq} and~\ref{sym}, statement (ii) of the theorem follows if
+\begin{equation}\label{goal}
+\mathsf M_k\ \text{has no eigenvalue in}\ (w_1^2,w_2^2)\quad\text{for all }k\in Z .
+\end{equation}
+
+\section{The operator without the divergence condition}\label{sec:pen}
+The condition $(k+G)\cdot H_G=0$ depends on $k$. To work in one space we replace it by an energy. Let $p=(p_G)_{G\in\rec}$ be real numbers with $0<\inf_Gp_G\le\sup_Gp_G<\infty$, and define on $\cD\subset\cH$
+\begin{equation}\label{b}
+b_{k,p}[H]=\ip{\curl_kH}{\eta\curl_kH}+\sum_Gp_G\abs{(k+G)\cdot H_G}^2 .
+\end{equation}
+By \eqref{coer}, applied to the transverse part, $b_{k,p}[H]\ge\min(\eta_{\min},\inf p)\sum_G\abs{k+G}^2\abs{H_G}^2$. So $b_{k,p}$ is closed and belongs to a self-adjoint operator $\mathsf B_{k,p}\ge0$ on $\cH$ with compact resolvent. Let $\beta_1(k,p)\le\beta_2(k,p)\le\cdots$ be its eigenvalues with multiplicity.
+
+\begin{lemma}\label{pen}
+\textup{(a)} The eigenvalues of\/ $\mathsf B_{k,p}$ are those of\/ $\mathsf M_k$ together with the numbers $p_G\abs{k+G}^2$, $G\in\rec$ (for $k+G=0$ the number $0$ is already counted in\/ $\mathsf M_k$). \textup{(b)} Let $l_1<l_2$. If $\beta_2(k,p)\le l_1$ and $\beta_3(k,p)\ge l_2$ for one choice of $p$, then\/ $\mathsf M_k$ has no eigenvalue in $(l_1,l_2)$ and at most two eigenvalues $\le l_1$. If in addition $p_G\abs{k+G}^2\ge l_2$ for all $G$, it has exactly two.
+\end{lemma}
+\begin{proof}
+(a) Split $H_G=H_G^\perp+H_G^\parallel$ into the parts orthogonal and parallel to $k+G$ (for $k+G=0$ let $H_G^\parallel=0$). Then $\curl_kH$ depends only on $H^\perp$ and the last sum in \eqref{b} only on $H^\parallel$. Hence $\mathsf B_{k,p}$ is the orthogonal sum of $\mathsf M_k$ on $\cJ_k$ and of the multiplication by $p_G\abs{k+G}^2$ on the parallel parts. (b) follows, since $\mathsf B_{k,p}$ has exactly two eigenvalues below $l_2$, both $\le l_1$.
+\end{proof}
+
+The weights $p$ may depend on the region of $k$ under consideration, but they must be the same in the upper and in the lower bound for one region.
+
+\section{Upper bounds in a cube of wave vectors}\label{sec:up}
+A cube is a set $Q(k_0,h)=\{k_0+d:\abs{d_i}\le h,\ i=1,2,3\}$ with $h>0$. Its eight vertices are $k_0+hv$, $v\in\{-1,1\}^3$, and it is contained in the ball of radius $\sq$ about $k_0$.
+
+\begin{lemma}\label{up}
+Let $H_1,H_2\in\cH$ be linearly independent and with finitely many non-zero components, let $l_1>0$, and suppose that for every vertex $k$ of a cube $Q$ the Hermitian $2\times2$ matrix
+\begin{equation}\label{two}
+l_1\ip{H_i}{H_j}-b_{k,p}(H_i,H_j),\qquad i,j=1,2,
+\end{equation}
+is positive semidefinite, where $b_{k,p}(\cdot,\cdot)$ is the sesquilinear form of $b_{k,p}$. Then $\beta_2(k,p)\le l_1$ for all $k\in Q$.
+\end{lemma}
+\begin{proof}
+Fix $H$ in the span of $H_1,H_2$. The map $k\mapsto\curl_kH$ is affine and $\ip u{\eta u}\ge0$, so $\ip{\curl_kH}{\eta\curl_kH}$ is a convex function of $k$. The same is true for $p_G\abs{(k+G)\cdot H_G}^2$. So $k\mapsto b_{k,p}[H]-l_1\norm H^2$ is convex. It is $\le0$ at the vertices, hence $\le0$ in $Q$. Thus $b_{k,p}\le l_1\norm\cdot^2$ on a two-dimensional space for every $k\in Q$, and the min-max principle gives $\beta_2(k,p)\le l_1$.
+\end{proof}
+The vectors $H_i$ do not depend on $k$, and it does not matter how they are found. The programs take approximations of the two lowest eigenvectors of $\mathsf M_{k_0}$.
+
+\section{Lower bounds}\label{sec:low}
+\subsection{A cut-off without truncation error}
+Let $P\subset\rec$ be finite, of $N$ elements, and $P^c$ its complement. Write $u=u_P+u_{P^c}$ for the corresponding parts of $u\in\cH$. Let $\mu$ be a number with $0<\mu<\eta_{\min}$, and let $m$ be a real trigonometric polynomial, $m(x)=\sum_Gm_Ge^{iG\cdot x}$ with $m_G=m_{-G}\in\R$, such that
+\begin{equation}\label{maj}
+m(x)\,(\eta(x)-\mu)\ge1\qquad\text{for all }x .
+\end{equation}
+Let $E=(m_{G-G'})_{G,G'\in P}$, a real symmetric matrix.
+
+\begin{lemma}\label{cut}
+Let $F$ be any real symmetric $N\times N$ matrix, indexed by $P$, and let $A$ be a real symmetric matrix with $A\le2F-FEF+\mu$. Then for all $u\in\cH$
+\begin{equation}\label{tail}
+\ip u{\eta u}\ \ge\ \ip{u_P}{Au_P}+\mu\norm{u_{P^c}}^2 ,
+\end{equation}
+where $A$ acts on each of the three components of $u_P$.
+\end{lemma}
+\begin{proof}
+Let $y\in\cH$ be supported in $P$. At each point $x$, with $u$ and $y$ read as periodic functions, $2\re\bar y\cdot u\le(\eta-\mu)\abs u^2+\abs y^2/(\eta-\mu)$, and $1/(\eta-\mu)\le m$ by \eqref{maj}. Taking mean values and using that $y$ is supported in $P$,
+\[
+2\re\ip y{u_P}=2\re\ip yu\le\ip u{\eta u}-\mu\norm u^2+\ip y{Ey}.
+\]
+Put $y=Fu_P$. This gives $\ip u{\eta u}\ge\ip{u_P}{(2F-FEF)u_P}+\mu\norm{u_P}^2+\mu\norm{u_{P^c}}^2$.
+\end{proof}
+The best choice is $F=E^{-1}$, for which $2F-FEF=E^{-1}$; but the lemma holds for every $F$, so an approximate inverse can be used and no inverse has to be verified.
+
+\begin{proposition}\label{form}
+In the situation of Lemma~\ref{cut} let $l_2>0$, $k\in\R^3$ and weights $p$ be such that
+\begin{equation}\label{cutcond}
+\abs{k+G}^2\mu\ge l_2\quad\text{and}\quad p_G\ge\mu\qquad\text{for all }G\notin P .
+\end{equation}
+Then for all $H\in\cD$, with $u_P=(\curl_kH)_P$,
+\begin{equation}\label{star}
+b_{k,p}[H]-l_2\norm H^2\ \ge\ \ip{u_P}{Au_P}+\sum_{G\in P}p_G\abs{(k+G)\cdot H_G}^2-l_2\sum_{G\in P}\abs{H_G}^2 .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Use \eqref{tail} for $u=\curl_kH$. The components outside $P$ contribute at least
+\[
+\sum_{G\notin P}\bigl(\mu\abs{(k+G)\times H_G}^2+\mu\abs{(k+G)\cdot H_G}^2-l_2\abs{H_G}^2\bigr)=\sum_{G\notin P}\bigl(\mu\abs{k+G}^2-l_2\bigr)\abs{H_G}^2\ge0 .\qedhere
+\]
+\end{proof}
+The right side of \eqref{star} is a quadratic form in the $3N$ numbers $(H_G)_{G\in P}$. All other plane waves have been removed, and the only loss is in $\mu$, in $m$ and in $A$.
+
+\subsection{A cube of wave vectors}
+Let $k=k_0+d$ and $q_G=k_0+G$. Suppose that $A\ge0$, and write the right side of \eqref{star} as a function of $d$. With $u^0=(q_G\times H_G)_{G\in P}$ and $w=(d\times H_G)_{G\in P}$ we have $u_P=u^0+w$ and
+\[
+\ip{u_P}{Au_P}\ge\ip{u^0}{Au^0}+2\re\ip{u^0}{Aw},\qquad
+\abs{(q_G+d)\cdot H_G}^2\ge\abs{q_G\cdot H_G}^2+2\re\,\overline{q_G\cdot H_G}\;d\cdot H_G ,
+\]
+because the terms that were dropped, $\ip w{Aw}$ and $\abs{d\cdot H_G}^2$, are non-negative. Let $S_d$ be the real symmetric $3N\times3N$ matrix defined by
+\begin{equation}\label{S}
+\begin{aligned}
+\ip H{S_dH}={}&\ip{u^0}{Au^0}+2\re\ip{u^0}{Aw}\\&+\sum_{G\in P}p_G\bigl(\abs{q_G\cdot H_G}^2+2\re\,\overline{q_G\cdot H_G}\;d\cdot H_G\bigr)-l_2\sum_{G\in P}\abs{H_G}^2 .
+\end{aligned}
+\end{equation}
+Its entries are affine functions of $d$. Explicitly, for $G,G'\in P$ and $i,j\in\{1,2,3\}$,
+\begin{multline}\label{entries}
+(S_d)_{Gi,G'j}=A_{GG'}\bigl[\delta_{ij}\bigl(q_G\cdot q_{G'}+d\cdot(q_G+q_{G'})\bigr)-q_{G',i}q_{G,j}-d_iq_{G,j}-q_{G',i}d_j\bigr]\\
++\delta_{GG'}\bigl[p_G(q_{G,i}q_{G,j}+d_iq_{G,j}+q_{G,i}d_j)-l_2\delta_{ij}\bigr],
+\end{multline}
+as follows from $(q\times h)\cdot(q'\times h')=(q\cdot q')(h\cdot h')-(q'\cdot h)(q\cdot h')$.
+
+\begin{lemma}\label{low}
+Let $Q(k_0,h)$ be a cube such that \eqref{cutcond} holds for all $k\in Q(k_0,h)$ with the same $P$, $\mu$, $p$, and let $A$ be as in Lemma~\ref{cut} with $A\ge0$. Suppose that there is a real $3N\times2$ matrix $V$ such that
+\begin{equation}\label{vert}
+S_{hv}+2VV^T\ge0\qquad\text{for the eight }v\in\{-1,1\}^3 .
+\end{equation}
+Then $\beta_3(k,p)\ge l_2$ for all $k\in Q(k_0,h)$.
+\end{lemma}
+\begin{proof}
+Every $d$ with $\abs{d_i}\le h$ is a convex combination of the vertices $hv$, and $S_d$ is affine in $d$. So $S_d+2VV^T\ge0$. On the subspace $\{H\in\cD:V^TH_P=0\}$, which has codimension at most two, \eqref{star} and \eqref{S} give $b_{k,p}[H]-l_2\norm H^2\ge\ip{H_P}{S_dH_P}\ge0$. By the min-max principle $\beta_3(k,p)\ge l_2$.
+\end{proof}
+Again it does not matter how $V$ is found; the programs use the two lowest approximate eigenvectors of the finite matrix at $k_0$. The factor $2$ in \eqref{vert} is only a normalisation. With $h=0$ Lemmas~\ref{up} and~\ref{low} are statements about the single point $k_0$, each with one matrix; for $h=0$ the condition $A\ge0$ is not needed.
+
+\begin{remark}
+If $\eta-\mu$ is replaced by $\eta$ and $m$ by $1/\eta$, then $E$ is the matrix of Fourier coefficients of $\eps$. Replacing the matrix of $\eta$ on $P$ by the inverse of $E$ is the ``inverse rule''; the use of the matrix of $\eta$ itself is the ``direct rule'' \cite{Li}. By the variational principle the direct rule gives upper bounds for all eigenvalues. Proposition~\ref{form} shows that the inverse rule, with the correction $\mu$, gives lower bounds. So the two rules enclose the eigenvalues, also for discontinuous $\eps$ if a majorant $m$ in \eqref{maj} is available or if the Fourier coefficients of $1/(\eta-\mu)$ are known exactly.
+\end{remark}
+
+\section{Wave vectors near zero, and the number of bands}\label{sec:first}
+For $k$ near $0$ the three eigenvalues of $\mathsf B_{k,p}$ that belong to nearly constant fields are all small: two from $\mathsf M_k$ and $p_0\abs k^2$. So $\beta_3(k,p)\ge l_2$ fails there. We use a first-order operator instead. For $k\in\R^3$ let $T_k=\eta^{1/2}\curl_k$, from $\cH$ to $\cH$ with domain $\{H\in\cH:\curl_kH\in\cH\}$; it is closed, and the domain does not depend on $k$ because $\curl_k-\curl_{k'}$ is bounded. Let
+\[
+\mathsf D_k=\begin{pmatrix}0&T_k^*\\T_k&0\end{pmatrix}\quad\text{on }\cH\oplus\cH .
+\]
+
+\begin{lemma}\label{first}
+\textup{(a)} $\mathsf D_k$ is self-adjoint. For $\sigma>0$ the numbers $\sigma$ and $-\sigma$ are eigenvalues of\/ $\mathsf D_k$ with the same multiplicity as $\sigma^2$ has for $\mathsf M_k$, and apart from $0$ there is no other spectrum. \textup{(b)} $\norm{\mathsf D_k-\mathsf D_{k'}}\le\abs{k-k'}$. \textup{(c)} Let $0<\alpha<\beta$ and $r\ge0$ be such that $\mathsf M_{k_0}$ has no eigenvalue in $(\alpha^2,\beta^2)$. Then for $\abs{k-k_0}\le r$ the operator $\mathsf M_k$ has no eigenvalue in $((\alpha+r)^2,(\beta-r)^2)$, if $\alpha+r<\beta-r$.
+\end{lemma}
+\begin{proof}
+(a) An operator matrix of this form with $T_k$ closed and densely defined is self-adjoint, and its spectrum outside $0$ consists of the square roots, with both signs, of the spectrum of $T_k^*T_k$ outside $0$, with equal multiplicities. The form of $T_k^*T_k$ is $\ip{\curl_kH}{\eta\curl_kH}$. As in Lemma~\ref{pen}, $T_k^*T_k$ is the orthogonal sum of $\mathsf M_k$ on $\cJ_k$ and $0$ on the parallel fields. (b) $T_k-T_{k'}$ is $\eta^{1/2}$ times the map $H\mapsto(k-k')\times H$, and $\eta\le1$. The norm of $\mathsf D_k-\mathsf D_{k'}$ is that of $T_k-T_{k'}$. (c) By (a) $\mathsf D_{k_0}$ has no spectrum in $(\alpha,\beta)$. A bounded self-adjoint perturbation of norm at most $r$ moves the spectrum by at most $r$, so $\mathsf D_k$ has no spectrum in $(\alpha+r,\beta-r)$.
+\end{proof}
+
+\begin{lemma}\label{number}
+Suppose that\/ \eqref{goal} holds, and that at one point $k_*\in\R^3\setminus\rec$ exactly two eigenvalues of\/ $\mathsf M_{k_*}$ are $\le w_1^2$. Then this is true at every $k\in\R^3\setminus\rec$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{sym}, \eqref{goal} holds for all $k\in\R^3$. Let $n(k)$ be the number of eigenvalues of $\mathsf M_k$ that are $\le w_1^2$. The set $\R^3\setminus\rec$ is connected, so it is enough that $n$ is constant near each $k_1$ in it. Let $\rho=\frac12\min_G\abs{k_1+G}>0$. For $\abs{k-k_1}\le\rho$ all eigenvalues of $\mathsf M_k$ are $\ge\eta_{\min}\rho^2=:4\tau^2$ by \eqref{coer}. By Lemma~\ref{first}(a), $n(k)$ is the dimension of the spectral subspace of $\mathsf D_k$ for the interval $[\tau,\frac{w_1+w_2}2]$, and both ends of this interval have a distance from the spectrum of $\mathsf D_k$ that is bounded below for these $k$. Since $\mathsf D_k-\mathsf D_{k_1}$ is bounded and depends continuously on $k$ in norm (Lemma~\ref{first}(b)), the spectral projection is continuous in norm and its rank is constant.
+\end{proof}
+
+\begin{lemma}\label{zero}
+Suppose that the hypotheses of Lemma~\ref{number} hold. Then for $k\in\rec$ the operator $\mathsf M_k$ has the eigenvalue $0$ with multiplicity three, and all its other eigenvalues are $\ge w_2^2$.
+\end{lemma}
+\begin{proof}
+A shift of the index $G$ reduces the statement to $k=0$. If $\mathsf M_0H=0$, then $G\times H_G=0$ by \eqref{coer} and $G\cdot H_G=0$, so $H_G=0$ for $G\ne0$; the kernel consists of the constant fields and has dimension three. Now let $0<\abs k<\min(w_1,1)$. The constant fields orthogonal to $k$ show $\lambda_2(k)\le\abs k^2$. By Lemma~\ref{number} and \eqref{goal} all further eigenvalues of $\mathsf M_k$ are $\ge w_2^2$, so $\mathsf D_k$ has no spectrum in $(\abs k,w_2)$. Hence by Lemma~\ref{first}(b) $\mathsf D_0$ has none in $(2\abs k,w_2-\abs k)$. Let $k\to0$.
+\end{proof}
+So only two of the three eigenvalues $0$ at $k=0$ are limits of bands. A single wave vector does not affect the spectrum of $\mathsf M_\eps$.
+
+\section{The finite list of conditions}\label{sec:finite}
+\begin{proposition}\label{finite}
+Let $\eta$ be a trigonometric polynomial with coefficients as in \eqref{F}, \eqref{cr}, let $0<w_1<w_2$, and suppose that the following holds.
+\begin{enumerate}[label=\textup{(C\arabic*)},leftmargin=3em]
+\item $c_{-G}=c_G$, and $c_{gG}=(-1)^{(s(G)-s(gG))/4}c_G$ for generators $g$ of\/ $\cT$.
+\item $\eta_{\min}\le\eta(x)\le1$ for all $x$.
+\item $\mu\in(0,\eta_{\min})$ and $m$ satisfies \eqref{maj}.
+\item There is a finite list of cubes $Q(k_0,h)$, $k_0\notin\rec$, such that each cube of the list has one of the following properties, with weights $p$ (which may depend on the cube) that satisfy $p_G\abs{k_0+G}^2\ge w_2^2$ for all $G$.
+\begin{enumerate}[label=\textup{(V)},leftmargin=2.6em]
+\item\label{V} The conditions of Lemma~\ref{up} hold with $l_1=w_1^2$ and those of Lemma~\ref{low} with $l_2=w_2^2$.
+\end{enumerate}
+\begin{enumerate}[label=\textup{(F)},leftmargin=2.6em]
+\item\label{Fi} There are $0<\alpha<\beta$ with $\alpha+\sq\le w_1$, $\beta-\sq\ge w_2$, and at the single point $k_0$ the conditions of Lemma~\ref{up} hold with $l_1=\alpha^2$ and those of Lemma~\ref{low} with $l_2=\beta^2$.
+\end{enumerate}
+\item The cubes of the list cover the set $Z$ of \eqref{Z}.
+\end{enumerate}
+Then statements \textup{(ii)} and \textup{(iii)} of Theorem~\ref{main} hold for $\eps=1/\eta$ and $(w_1,w_2)$.
+\end{proposition}
+\begin{proof}
+Let $k\in Z$, and let $Q(k_0,h)$ be a cube of the list that contains $k$. In case \ref{V}, $\beta_2(k,p)\le w_1^2$ and $\beta_3(k,p)\ge w_2^2$, so $\mathsf M_k$ has no eigenvalue in $(w_1^2,w_2^2)$ by Lemma~\ref{pen}(b). In case \ref{Fi} the same lemma shows that $\mathsf M_{k_0}$ has no eigenvalue in $(\alpha^2,\beta^2)$, and Lemma~\ref{first}(c) with $r=\sq$ gives the same conclusion for $\mathsf M_k$. This is \eqref{goal}, and (ii) follows with Lemmas~\ref{sym} and~\ref{floq}. For (iii) take the centre $k_*=k_0$ of any cube of the list. There $\beta_2(k_0,p)\le w_1^2$ and $\beta_3(k_0,p)\ge w_2^2$ in both cases, and $p_G\abs{k_0+G}^2\ge w_2^2$ for all $G$. By Lemma~\ref{pen}(b) exactly two eigenvalues of $\mathsf M_{k_0}$ are $\le w_1^2$, and Lemma~\ref{number} applies. For $k\in\rec$ the statement is Lemma~\ref{zero}.
+\end{proof}
+
+For given $k_0$, $h$ and $R>0$ the programs take $P=\{G\in\rec:\abs{k_0+G}\le R\}$. If $k\in Q(k_0,h)$ and $G\notin P$, then $\abs{k+G}\ge R-\sq$. So \eqref{cutcond} follows from
+\begin{equation}\label{cutprog}
+\mu\,(R-\sq)^2\ge w_2^2\ \text{ in case \ref{V}},\qquad \mu R^2\ge\beta^2\ \text{ in case \ref{Fi}},
+\end{equation}
+and from the choice of the weights, $p_G=\max(p_*,\abs{k_0+G}^{-2})$ with $p_*=0.7$ in program~1, and the multiple of $2^{-10}$ closest to $\max(p_*,\abs{k_0+G}^{-2})$ with $p_*=0.75$ in program~2. Then $p_G\ge p_*>\mu$, and $p_G\abs{k_0+G}^2\ge0.99>w_2^2$ in all cases, as (C4) requires.
+
+\section{The programs}\label{sec:prog}
+\subsection{Two implementations}
+Two programs check (C1) to (C4) for each of the three crystals. They share no code; the table of the integers $n_{G_0}$ was typed into both, and each compares the coefficients that it generates with the published list. A third short program checks (C5). Program~1 is written in Python and uses double precision arithmetic (NumPy and LAPACK) with a slack in every inequality that exceeds the rounding error. Program~2 is written in C++; it uses floating-point arithmetic only to propose $F$, $V$, $H_1$, $H_2$ and a Cholesky factor, and it checks the matrix inequalities in exact integer arithmetic. The programs also use different cut-offs, weights, majorants and lists of cubes.
+
+\subsection{Condition (C2)}
+Let $M_2=\sum_G\abs{c_G}\abs G^2$, which bounds the norm of the second derivative of $\eta$. On a cell with centre $x_0$ contained in the ball of radius $\rho$ about $x_0$ one has $\abs{\eta(x)-\eta(x_0)}\le\rho\abs{\nabla\eta(x_0)}+\frac12M_2\rho^2$. The programs cover a cell of the lattice $\Lambda$ by small cells, evaluate this bound with an additional allowance of $10^{-9}$, and subdivide the cells in which it does not imply \eqref{range}. Program~2 uses cubes and the bound $h\sum_i\abs{\partial_i\eta(x_0)}+\frac32M_2h^2$ for a cube of half side $h$. The evaluation is in double precision; a sum has at most $139$ terms and $\sum_G\abs{c_G}<3$, so rounding errors are far below the allowance. Between $1.4$ and $13.6$ million cells were used per crystal. The values of $\eta$ found at the centres are between $0.0835$ and $0.9992$ for $A$, between $0.0834$ and $0.9999$ for $B$, and between $0.1740$ and $0.9992$ for $C$. Statement (i) of Theorem~\ref{main} is this condition.
+
+\subsection{Condition (C3)}
+Let $m^0$ be any real trigonometric polynomial with $m^0_G=m^0_{-G}$, and let $r_G$ be the Fourier coefficients of $1-m^0(\eta-\mu)$, a finite list. With $\rho=\sum_G\abs{r_G}$ the function
+\[
+m=m^0+\frac{\rho}{\eta_{\min}-\mu}
+\]
+satisfies \eqref{maj}, because $(\eta-\mu)/(\eta_{\min}-\mu)\ge1$. The coefficients of $m^0$ come from a discrete Fourier transform of samples of $1/(\eta-\mu)$. Program~1 computes $\rho$ in double precision and adds a bound for the rounding error; program~2 rounds the coefficients of $m^0$ to multiples of $2^{-36}$ and computes the $r_G$ exactly. Table~\ref{tab:run} contains $\mu$ and $\rho$.
+
+\subsection{Condition (C4) in program 1}\label{sec:p1}
+Let $\mathbf u=2^{-53}$. For a cube with centre $k_0$ the program computes an approximate inverse $F$ of $E$ and
+$A=2F-FEF+\mu-10^{-7}$. By the usual error bound for matrix products \cite[Section 3.5]{Hi} the error of $2F-FEF$ in the Frobenius norm is less than $8N\mathbf u\norm F^2_F\norm E_F$, and the program checks that this number is below $10^{-8}$. So $A$ satisfies the hypothesis of Lemma~\ref{cut}.
+
+A symmetric matrix $M$ of order $n$ is shown to be positive semidefinite by a Cholesky factorisation of $M-c$, $c=10^{-5}$. If the factorisation runs to completion in floating-point arithmetic, then \cite[Theorem 10.3]{Hi}, \cite{Ru}
+\[
+M-c\ \ge\ -\frac{\gamma}{1-\gamma}\tr(M-c),\qquad \gamma=\frac{(n+1)\mathbf u}{1-(n+1)\mathbf u}.
+\]
+Indeed the computed factor satisfies $R^TR=M-c+\Delta$ with $\abs\Delta\le\gamma\abs{R^T}\abs R$ entry by entry, and $\norm{\abs{R^T}\abs R}\le\norm R_F^2=\tr(M-c)+\tr\Delta$. The program checks that $4(n+10)\mathbf u(\tr+10)<10^{-6}$; for the matrices that occur, of order at most $1400$, the value is below $3\cdot10^{-8}$. The entries \eqref{entries} are formed with fewer than eighty operations each and are bounded by $200$, so the matrix that is factorised differs from the exact one by less than $n\cdot80\cdot200\,\mathbf u<10^{-8}$ in norm. Both errors are well below $c$, also if the constants are multiplied by ten to allow for a blocked factorisation. In case \ref{V} the program also verifies $A-10^{-3}\ge0$ in the same way.
+
+For the upper bound the fields are $H_i=q\times Y_i$, and the computed matrix \eqref{two} has to have diagonal entries $>10^{-9}$. In property \ref{V} it is computed with $w_1^2-10^{-8}$ in place of $l_1=w_1^2$, and its determinant has to be $>10^{-15}$. At a centre the program takes for $\alpha^2$ the larger eigenvalue of the $2\times2$ problem plus $2\cdot10^{-8}$; then \eqref{two} is computed with $\alpha^2-10^{-8}$ in place of $l_1=\alpha^2$, and its determinant has to be $>10^{-17}$. An entry is a sum of about $3N^2$ products. The program also computes the sum $S$ of their absolute values and checks that $(4N^2+1000)\,\mathbf u\,(S+1)<10^{-9}$, which bounds the rounding error of an entry for every order of summation. It checks that $\abs{\ip{H_i}{H_j}-\delta_{ij}}<10^{-6}$; so the reduction of $l_1$ by $10^{-8}$ outweighs these errors.
+
+At the centre the program first determines numbers $\alpha$, $\beta$ as small and as large as the point tests allow. If $\alpha+\sq\le w_1$ and $\beta-\sq\ge w_2$, the cube has property \ref{Fi}. If not, the program tries property \ref{V}. If this fails too, the cube is refused. To find a list of cubes, the program starts from a coarse grid and divides every refused cube into eight; it gives up when $\alpha\ge w_1$ or $\beta\le w_2$ at some centre.
+
+\subsection{Condition (C4) in program 2}
+Wave vectors are multiples of $2^{-10}$. The entries of $E$ are integers in units of $2^{-36}$, those of $F$ in units of $2^{-22}$, and $2F-FEF$ is computed exactly with integers of $128$ bits and then rounded down to units of $2^{-36}$. Entrywise rounding down by less than one unit changes a symmetric $N\times N$ matrix by at least $-N$ units in the sense of forms, and this amount is subtracted from the diagonal; the result is the matrix $A$. With $V$ in units of $2^{-18}$ the matrices \eqref{vert} are exact integer matrices in units of $2^{-56}$. Positivity of such a matrix $M$ is proved as follows: $M$ is rounded down to $M'$ in units of $2^{-48}$, with the same correction on the diagonal; an approximate Cholesky factor is rounded to an integer matrix $L$ in units of $2^{-24}$; and the program computes $M'-LL^T$ exactly and verifies that every diagonal entry is larger than the sum of the absolute values of the other entries in its row. Then $M'-LL^T\ge0$. A bound on $\sum_jL_{ij}^2$, checked first, excludes overflow of the $64$-bit integers in the products, and off-diagonal entries of $M^\prime-LL^T$ above $2^{50}$ units are refused, which excludes it in the sums. For the upper bound $H_1,H_2$ are integers in units of $2^{-20}$, the forms in \eqref{two} are computed as exact integers, and the $2\times2$ test is done after conversion to floating-point numbers with slacks of $10^{-9}$ and $10^{-12}$.
+
+The program tries property \ref{Fi} with $\alpha=w_1-\sq$, $\beta=w_2+\sq$, then property \ref{V}. When it searches for a list, it divides a refused cube into eight, and it gives up when a cube of half side $3\cdot2^{-10}$ is refused.
+
+\subsection{Condition (C5)}
+The cubes of a list arise from a regular grid of cubes by division into eight. The program that checks the cover descends from this grid in exact integer arithmetic. It requires that every cube whose interior meets the interior of $Z$ either is in the list or is covered by its eight parts. This suffices, because $Z$ is the closure of its interior and the listed cubes are closed. The lists are part of the published files.
+
+\subsection{Results}
+Each program has found its own lists of cubes by the subdivision described above. For the final run the work was cut into pieces that do not depend on each other. A piece checks property \ref{Fi} or \ref{V} for $25$ (program~1) or $50$ (program~2) consecutive cubes of a list, without division; the program for (C5) checks each list as a whole. In this run all conditions were verified by both programs for all three crystals. Table~\ref{tab:run} gives the data. On one core of a laptop computer the six lists take less than five minutes each, about 15 minutes together. This completes the proof of Theorem~\ref{main}.\qed
+
+\begin{table}[ht]
+\centering\small
+\caption{Data of the six runs. $R$: cut-off for the lower bounds; $N$: number of plane waves in $P$; (F), (V): number of cubes with each property; $h$: smallest and largest half side; $\rho$ is rounded up.}\label{tab:run}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}cccccccccc@{}}
+\toprule
+crystal&program&$R$&$N$&$\mu$&$\rho$&cubes&(F)&(V)&$h$\\
+\midrule
+$A$&1&$7$&$338$--$372$&$0.0098$&$9\cdot10^{-6}$&$718$&$30$&$688$&$2^{-7}$, $2^{-4}$\\
+$A$&2&$5.5$&$167$--$184$&$0.0159$&$2\cdot10^{-7}$&$854$&$75$&$779$&$3\cdot2^{-9}$, $3\cdot2^{-6}$\\
+$B$&1&$7.5$&$431$--$456$&$0.0117$&$2\cdot10^{-5}$&$594$&$22$&$572$&$2^{-7}$, $2^{-4}$\\
+$B$&2&$6.5$&$272$--$297$&$0.0144$&$2\cdot10^{-4}$&$723$&$69$&$654$&$3\cdot2^{-9}$, $3\cdot2^{-6}$\\
+$C$&1&$7$&$344$--$372$&$0.0165$&$4\cdot10^{-6}$&$592$&$29$&$563$&$2^{-7}$, $2^{-3}$\\
+$C$&2&$5.5$&$167$--$184$&$0.0240$&$2\cdot10^{-6}$&$687$&$114$&$573$&$3\cdot2^{-9}$, $3\cdot2^{-6}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Controls}\label{sec:ctl}
+A program that always answers yes would also have produced Table~\ref{tab:run}. We therefore gave the programs statements that are false or cannot be proved in this way, and that must be refused. In (1) to (4) the test is made at one point where, by a floating-point computation, the second band lies above $w_1$ or the third band below $w_2$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For crystal $A$ the interval $(0.4625,0.5127)$ at $k\approx(0.912,0.557,0)$. It contains frequencies of the second band, whose top is near $0.4631$.
+\item For crystal $A$ the interval $(0.4638,0.5140)$ at $k=(\frac12,\frac12,\frac12)$. It contains frequencies of the third band, whose lowest point is near $0.5134$.
+\item A crystal with $1/\eps=0.54+0.03\,F_{111}$, which has very low contrast, and the interval $(0.600,0.601)$, at $k=(\frac78,\frac78,\frac18)$.
+\item A crystal of the same kind as $B$ and $C$, with coefficients $6500$, $969$, $61$, $-90$, $-55$, $-38$, $87$, $9$, $-79$, $-35$ in the order of Table~\ref{tab:cr}. They were optimised under the condition $\eps\le4$, and in floating point the second and third band still overlap by more than one percent. The interval is $(0.6980,0.7020)$, which meets both bands, and $k\approx(0.942,0.532,0)$.
+\item For crystal $A$ and the interval of Theorem~\ref{main}, two cubes that are too large for the test at the vertices, one near the highest point of the second band and one near the lowest point of the third.
+\item For each of the six lists of cubes, the list with one cube removed that is needed for the cover.
+\end{enumerate}
+Both programs refused (1) to (5), and the program for (C5) refused the six shortened lists of (6). At the points of (1) and (2) both programs prove the interval of Theorem~\ref{main}, and so does program~2 at the centres of the two cubes of (5). A refusal by the programs is not a proof that there is no gap.
+
+\subsection{How close the bounds are}
+At a single $k$ the point tests give an interval for $\lambda_2(k)$ and $\lambda_3(k)$. Computed in floating point (cut-off $9$) near the points where these are extremal ($k\approx(0.912,0.557,0)$ for $\lambda_2$ in $A$ and $k=(\frac12,\frac12,\frac12)$ for $\lambda_3$), they show that the top of the second band is above $0.4631$, $0.5019$, $0.6355$ and the bottom of the third below $0.5135$, $0.6018$, $0.6663$ for $A$, $B$, $C$. So the intervals of Theorem~\ref{main} contain more than nine tenths of the width of the true gaps. These numbers are not part of the theorem.
+
+\subsection{What has to be trusted}
+The programs check finitely many inequalities; that these imply the theorem is proved in Sections~\ref{sec:form} to~\ref{sec:finite} and has to be read. Both programs implement the same lemmas, so they would not reveal an error in the text. Program~1 relies on the correct behaviour of IEEE arithmetic and on the stated error bounds for the library routines for matrix products and Cholesky factorisation. For (C3) and for the lower bounds in (C4), program~2 relies on the compiler and on integer arithmetic, not on the accuracy of a numerical library; floating-point numbers enter only through final divisions with outward slack. Condition (C2) is checked in floating point by both programs, and there the accuracy of the cosine function is assumed to be better than $10^{-11}$.
+
+\section{Proof of the corollary}\label{sec:cor}
+Units are as in Section~\ref{sec:form}. Let $\eta=1/\eps$, $\eta'=1/\eps'$. By hypothesis $(1-t)\eta\le\eta'\le(1+t)\eta$ almost everywhere. Let $\mathbf a$ and $\mathbf a'$ be the forms of $\mathsf M_\eps$ and $\mathsf M_{\eps'}$ on the common domain $\cJ\cap H^1$; then
+\begin{equation}\label{formcmp}
+(1-t)\,\mathbf a[x]\le\mathbf a'[x]\le(1+t)\,\mathbf a[x].
+\end{equation}
+Let $m$ satisfy $(1+t)w_1^2<m<(1-t)w_2^2$. By Theorem~\ref{main}, $\cJ=\cJ_-\oplus\cJ_+$, where $\cJ_-$ and $\cJ_+$ are the spectral subspaces of $\mathsf M_\eps$ for $[0,w_1^2]$ and $[w_2^2,\infty)$. Let $x$ be in the domain of $\mathsf M_{\eps'}$ and write $x=x_-+x_+$. Since $\mathsf M_\eps$ is bounded on $\cJ_-$, the vector $x_-$ is in the form domain, and so is $x_+=x-x_-$. Put $Jx=x_+-x_-$; then $\norm{Jx}=\norm x$. The mixed terms $\mathbf a'(x_-,x_+)-\mathbf a'(x_+,x_-)$ are purely imaginary, and $\ip{x_-}{x_+}=0$. So with \eqref{formcmp}
+\begin{align*}
+\re\ip{(\mathsf M_{\eps'}-m)x}{Jx}&=\bigl(\mathbf a'[x_+]-m\norm{x_+}^2\bigr)-\bigl(\mathbf a'[x_-]-m\norm{x_-}^2\bigr)\\
+&\ge\bigl((1-t)w_2^2-m\bigr)\norm{x_+}^2+\bigl(m-(1+t)w_1^2\bigr)\norm{x_-}^2\ \ge\ \kappa\norm x^2
+\end{align*}
+with $\kappa>0$ independent of $x$. Hence $\norm{(\mathsf M_{\eps'}-m)x}\ge\kappa\norm x$, and since $\mathsf M_{\eps'}$ is self-adjoint, $m$ is not in its spectrum. This proves \eqref{cor1}. The interval is not empty if $t<(w_2^2-w_1^2)/(w_2^2+w_1^2)$, and this number is $0.0999\ldots$ for $A$, $0.1716\ldots$ for $B$ and $0.0426\ldots$ for $C$.\qed
+
+\section{Remarks on the method}
+The proof uses little about the special crystals. The symmetry only reduces the set of wave vectors, and the position of the gap between the second and the third band only enters through the number of columns of $V$ and of trial fields. What makes the matrices small is that $1/\eps$ is a trigonometric polynomial, since then the coefficients of $1/(\eta-\mu)$ decay exponentially.
+
+For two materials with a sharp interface Lemma~\ref{cut} remains true, with the matrix of $1/(\eta-\mu)$, whose entries are explicit for spheres, in place of a majorant. The matrix is then less accurate: in a floating-point experiment for touching spheres with $\eps=12.96$ in air on the sites of the diamond lattice \cite{HCS}, with cut-offs up to $11$ and about $1400$ plane waves, the upper bound for the second band and the lower bound for the third did not separate. We do not know whether a certificate of reasonable size exists for that crystal.
+
+\section*{Use of AI tools and review}
+\PaperAIStatement
+
+\noindent No human specialist has reviewed the proof or the programs. The programs, the coefficient lists, the lists of cubes and the logs are available at \PaperDataLink.
+
+\begin{thebibliography}{99}\small
+\bibitem{BBHP} H. Behnke, M. Brown, V. Hoang and M. Plum, \emph{A computer-assisted band-gap proof for 3D photonic crystals}, AIP Conf. Proc. \textbf{1168} (2009), 930--931. (Not read by us.)
+\bibitem{BHPslides} H. Behnke, V. Hoang and M. Plum, \emph{A computer-assisted band-gap proof for 3D photonic crystals}, slides of a talk at SCAN 2008, \url{https://www.reliable-computing.org/scan08plum.pdf}.
+\bibitem{Bu} A. Bulovyatov, \emph{A parallel multigrid method for band structure computation of 3D photonic crystals with higher order finite elements}, dissertation, Universit\"at Karlsruhe (TH), 2010, \url{https://publikationen.bibliothek.kit.edu/1000018306}.
+\bibitem{CC} K. Cherednichenko and S. Cooper, \emph{Asymptotic behaviour of the spectra of systems of Maxwell equations in periodic composite media with high contrast}, Mathematika \textbf{64} (2018), 583--605.
+\bibitem{FK1} A. Figotin and P. Kuchment, \emph{Band-gap structure of spectra of periodic dielectric and acoustic media. I. Scalar model}, SIAM J. Appl. Math. \textbf{56} (1996), 68--88.
+\bibitem{FK2} A. Figotin and P. Kuchment, \emph{Band-gap structure of spectra of periodic dielectric and acoustic media. II. Two-dimensional photonic crystals}, SIAM J. Appl. Math. \textbf{56} (1996), 1561--1620.
+\bibitem{Fi} N. Filonov, \emph{Gaps in the spectrum of the Maxwell operator with periodic coefficients}, Comm. Math. Phys. \textbf{240} (2003), 161--170.
+\bibitem{Hi} N. J. Higham, \emph{Accuracy and stability of numerical algorithms}, 2nd ed., SIAM, Philadelphia, 2002.
+\bibitem{HCS} K. M. Ho, C. T. Chan and C. M. Soukoulis, \emph{Existence of a photonic gap in periodic dielectric structures}, Phys. Rev. Lett. \textbf{65} (1990), 3152--3155.
+\bibitem{HPW} V. Hoang, M. Plum and C. Wieners, \emph{A computer-assisted proof for photonic band gaps}, Z. Angew. Math. Phys. \textbf{60} (2009), 1035--1052.
+\bibitem{Itin} A. Itin, \emph{Packing the Bragg sphere: complete three-dimensional photonic band gaps at the refractive index of polymers (1.55)}, preprint, arXiv:2611.32789v2 (14 December 2026).
+\bibitem{J} S. John, \emph{Strong localization of photons in certain disordered dielectric superlattices}, Phys. Rev. Lett. \textbf{58} (1987), 2486--2489.
+\bibitem{Ku1} P. Kuchment, \emph{Floquet theory for partial differential equations}, Birkh\"auser, Basel, 1993.
+\bibitem{Ku2} P. Kuchment, \emph{An overview of periodic elliptic operators}, Bull. Amer. Math. Soc. \textbf{53} (2016), 343--414.
+\bibitem{Li} L. Li, \emph{Use of Fourier series in the analysis of discontinuous periodic structures}, J. Opt. Soc. Amer. A \textbf{13} (1996), 1870--1876.
+\bibitem{LVJA} R. Lipton, R. Viator, S. Jim\'enez Bola\~nos and A. Adili, \emph{Bloch waves in high contrast electromagnetic crystals}, ESAIM Math. Model. Numer. Anal. \textbf{56} (2022), 1483--1519.
+\bibitem{MT} M. Maldovan and E. L. Thomas, \emph{Diamond-structured photonic crystals}, Nature Materials \textbf{3} (2004), 593--600.
+\bibitem{MLFPJ} H. Men, K. Y. K. Lee, R. M. Freund, J. Peraire and S. G. Johnson, \emph{Robust topology optimization of three-dimensional photonic-crystal band-gap structures}, Optics Express \textbf{22} (2014), 22632.
+\bibitem{Ru} S. M. Rump, \emph{Verification of positive definiteness}, BIT \textbf{46} (2006), 433--452.
+\bibitem{Y} E. Yablonovitch, \emph{Inhibited spontaneous emission in solid-state physics and electronics}, Phys. Rev. Lett. \textbf{58} (1987), 2059--2062.
+\end{thebibliography}
+\end{document}
