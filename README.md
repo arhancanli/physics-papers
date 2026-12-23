@@ -67,6 +67,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | The free energy cost of a finite twist for hard-core bosons at half filling | `finite-twist/` | complete |
 | A positive lower critical field for quantum rotors coupled to a classical magnetic field | `rotor-critical-field/` | complete |
 | An enclosure of the critical magnetic Reynolds number of the Dudley-James s2t2 flow in a ball | `ball-dynamo/` | complete |
+| The energy of a phase twist in the quantum rotor model of Josephson junction arrays | `rotor-twist/` | complete |
 
 More papers are added when their last checks are done.
 
