@@ -6,6 +6,12 @@ F = r'([-+]?\d+\.?\d*(?:e[-+]?\d+)?)'
 def num(pat): return [float(x) for x in re.findall(pat, log)]
 def every(v, f, n=1): return len(v) >= n and all(map(f, v))
 def near(v, w, eps): return len(v) >= len(w) and all(abs(a-b) <= eps for a, b in zip(v, w))
+if re.match(r'control_cert[12]_', name):
+    # controls of the two certificates for block (IV): refused for the expected reason and for no other
+    why = {'cert1_u': 'no gap', 'cert1_contact': 'Delta < 1 not proved', 'cert1_noise': 'J_0 > 0 not proved',
+           'cert2_u': 'a level lies below E0 + gap_target (Cholesky)', 'cert2_contact': 'Delta < 1 not proved', 'cert2_double': 'a number is not finite'}[name[8:]]
+    ok = code == 1 and log.rstrip().endswith('RESULT program %s FAIL: %s' % (name[12], why)) and ' OK ' not in log and 'Traceback' not in log and 'STOP' not in log
+    print('control refused' if ok else 'CONTROL NOT REFUSED'); sys.exit(0 if ok else 1)
 if name.startswith('control_'):
     ok = code != 0 and len(re.findall(r'^REFUSED', log, re.M)) == 1 and 'RESULT refused' in log and 'Traceback' not in log
     print('control refused' if ok else 'CONTROL NOT REFUSED'); sys.exit(0 if ok else 1)
@@ -15,6 +21,8 @@ def flux_table():
 cond = {
  'certificate': lambda: len(re.findall(r'^CERTIFIED', log, re.M)) == 5 and 'REFUSED' not in log,
  'constants': lambda: len(re.findall(r'^CERTIFIED', log, re.M)) == 13 and 'REFUSED' not in log,
+ 'cert1': lambda: re.search(r'^RESULT program 1 OK', log, re.M) and num(r'OK gap >= ' + F)[0] >= .05425 and near(num(r'J_0 = ' + F + r' \+-'), [.044708], 1e-6) and num(r'J_0 = \S+ \+- ' + F)[0] < 2e-5 and num(r'Delta in \[' + F)[0] > .3197 and num(r'Delta <= ' + F)[0] < .3209,
+ 'cert2': lambda: re.search(r'^RESULT program 2 OK', log, re.M) and num(r'OK gap >= ' + F)[0] >= .0542 and num(r'J_0 in \[' + F)[0] > .0447083 and num(r'J_0 in \[\S+, ' + F)[0] < .0447085 and num(r'Delta in \[' + F)[0] > .32029 and num(r'Delta <= ' + F)[0] < .32031,
  'one_blocks': lambda: near(num(r'main example: \[' + F), [17.6318], 1e-3) and '9.77150e-01' in log and near(num(r'contact \(2,1,1\), U/t= 60.0: J0\*U= +' + F), [28.5428], 1e-3),
  'one_domination': lambda: every(num(r'largest value/bound of (?:\(4\.3\)|one reflection) = ' + F), lambda x: 0 < x <= 1.000001, 2) and every(num(r'imaginary part ' + F), lambda x: x < 1e-10) and max(num(r'value/bound \[' + F)) <= 1.00001 and every(num(r'wrong crystal sign, electron flux pi: ' + F), lambda x: x > 1.5),
  'one_two_blocks': lambda: every([abs(a-b) for a, b in zip(num(r'J_0 from levels ' + F), num(r'J_0 from levels \S+ \(formula ' + F))], lambda x: x < 1e-3, 4) and every([abs(a-b) for a, b in zip(num(r'Delta ' + F), num(r'Delta \S+ \(formula ' + F))], lambda x: x < .02, 4),
@@ -32,7 +40,9 @@ cond = {
  'three_block': lambda: every(num(r'1024 states=(\d+)'), lambda x: x == 2, 5) and every(num(r'\|numerics-\(formula\+const\)\| in units t\^2/U: ' + F), lambda x: x < .1),
  'three_dressing': lambda: near(num(r'lam/t=0\.020: .*?dressed rate/\(lam\^2J0/2\)=' + F), [1.23188, 1.13882], 1e-3) and every(num(r'bare rate/\(\.\.\)=' + F), lambda x: x > 2, 8),
  'three_scales': lambda: near(num(r'1/g\^2=' + F), [1345], 2),
- 'four_blocks': lambda: '17.63179' in log and '0.977147' in log and near(num(r'J0\*\|U\|=' + F), [38.2688, 37.8495, 32.7955, 29.2988, 28.5428], 1e-3) and any(x > 1400 for x in num(r'a_dn\(l/2\)\| >= 10\^\{' + F)),
+ 'four_blocks': lambda: '17.63179' in log and '0.977147' in log and near(num(r'J0\*\|U\|=' + F), [38.2688, 37.8495, 32.7955, 29.2988, 28.5428], 1e-3),
+ 'five_count': lambda: near(num(r'excludes lambda above 10\^' + F), [-1283.4, -2722.0, -5.83, -6.77, -5.98, -6.89, -6.21, -7.13, -4.80, -19.85], .1) and near(num(r'any a > 0: eta_l <= \S+ slot l >= ' + F), [296.5, 1.13, 1.36, 1.76, 1.01], .02) and every([abs(a-b) for a, b in zip(num(r'at l = 2: 10\^' + F), num(r'both times 10\^' + F))], lambda x: x < 1e-5, 3) and near(num(r'Y\(0\.11\) = ' + F), [.248372], 1e-5),
+ 'five_window': lambda: near(num(r'J_0 = ' + F), [.04470836], 1e-7) and near(num(r'alpha = ' + F), [.3202967], 1e-6) and near(num(r'N = 7: ' + F), [.054258], 1e-5) and [x > 0 for x in num(r'N = 0\.\.5, 7: ' + F)] == [False, True, True, False] and 'a pair only at u = [4.0]' in log and every(num(r'\(u = 0\): ' + F), lambda x: x < 1e-9) and every(num(r'without site energies.*?largest value ' + F), lambda x: x < -.01) and every(num(r'on one site: ' + F), lambda x: x < .25),
  'four_constants': lambda: every(num(r'own series bound \S+ <= ' + F), lambda x: x < .2519932) and every(num(r'2Y\^2/0\.88 = ' + F), lambda x: x > .0256),
  'four_rotation_a': lambda: every(num(r'A=0 all: dE-formula ' + F), lambda x: abs(x) < 1e-10, 3) and ':False' not in log and every(num(r'Dl=1\.300 .*?/\|Y\|=' + F), lambda x: x > .1, 5),
  'four_rotation_b': lambda: every(num(r'cost/l_1=' + F), lambda x: 0 < x < .0256, 4),

@@ -1,5 +1,6 @@
-# Fourth set: own diagonalisation of the blocks (all particle numbers), J_0 and Dl from the second-order energy of two blocks, slot length and growth.
-import numpy as np, math, resource
+# Fourth set: own diagonalisation of the blocks (all particle numbers), J_0 and Dl from the second-order energy of two blocks.
+# (Version 1 also printed a count of the slot here; it was wrong as an upper limit and is replaced by five_blocks.py.)
+import numpy as np, resource
 def fock(n):
     m=2*n; D=1<<m; ops=[]
     idx=np.arange(D)
@@ -48,27 +49,10 @@ def run(name,T,U,v,cache={}):
     J0=-2*h[1,2]; Dl=(h[0,0]+h[3,3]-h[1,1]-h[2,2])/J0
     lin=max(abs(h[3,3]-h[0,0]),abs(h[1,1]-h[2,2])); other=max(abs(h[0,1:]).max(),abs(h[3,:3]).max(),bad)
     print("  J0=%.6f (J0*|U|=%.4f) Dl=%.8f 1-Dl=%.5f ; terms linear in S3 %.1e, other entries %.1e ; gap %.6f, lowest odd level %.6f, pair binding 2E5-E4-E6 = %.6f"%(J0,J0*abs(U),Dl,1-Dl,lin,other,gap,odd_gap,2*low[n]))
-    # slot: eta_l and growth of a(t)
+    # J_0 from the definition
     cm=a[0][f[0],:]*a[1][:,f[1]]; I=np.where(abs(cm)>1e-10)[0]; e=E[I]; C=np.outer(cm[I],cm[I]); S=e[:,None]+e[None,:]
     print("  J0 from int rho^2: %.6f"%(4*(C/S).sum()))
-    eta=lambda l:(C*(1-np.exp(-S*l))/S**2).sum()/(l*(C/S).sum())
-    M=abs(a[0])>1e-8; w=(E[:,None]-E[None,:])[M].max()
-    global RHO; RHO=lambda s:(cm[I]*np.exp(-e*s)).sum()
-    return J0,Dl,gap,eta,w,a,E
-def slot(name,r,etamax,al=None):
-    J0,Dl,gap,eta,w,aa,E=r; a=aa[0]; pr=aa[0]@aa[1]
-    lo,hi=.1,1e6
-    for _ in range(80):
-        m=math.sqrt(lo*hi); (lo,hi)=(m,hi) if eta(m)>etamax else (lo,m)
-    l=hi
-    M=abs(a)>1e-8; dE=(E[:,None]-E[None,:]); lg=lambda t:(np.log(abs(a[M]))+t*dE[M]).max()   # log of the largest entry of a(t): lower bound of its norm
-    print("  %s: eta_l <= %.3f needs l >= %.1f ; |a(l/2)| >= e^{%.1f} = 10^{%.1f}"%(name,etamax,l,lg(l/2),lg(l/2)/math.log(10)))
-    M=abs(pr)>1e-8; two=(np.log(abs(pr[M]))+l/2*dE[M]).max(); print('  %s: |a_up(l/2) a_dn(l/2)| >= 10^{%.1f}'%(name,two/math.log(10)))
-    if al is None: return
-    # block part of the norm sum m of [PS], per lambda: 2 types, 2 spin orders, int int |rho| |a(t)a(t')|; condition 4*6*e^4*m<=1/16
-    n=24; t=(np.arange(n)+.5)*l/n-l/2; at=[[np.exp(x*E)[:,None]*z*np.exp(-x*E)[None,:] for x in t] for z in aa]; nm=lambda X:np.linalg.norm(X,2)
-    m=2*sum(abs(al(t[i]-t[j]))*(nm(at[0][i]@at[1][j])+nm(at[1][i]@at[0][j]))*(l/n)**2*(.5 if i==j else 1) for i in range(n) for j in range(i+1))
-    print("  %s: norm sum m >= %.3g lambda ; 4*6*e^4*m <= 1/16 gives lambda <= %.2g (energy unit of the block)"%(name,m,1/(384*math.exp(4)*m)))
+    return J0,Dl,gap
 def tri(t): return [[0,t,-t],[t,0,0],[-t,0,0]]
 def pent(t):
     return [[0 if i==j else (t if (i-j)%5 in(1,4) else -t) for j in range(5)] for i in range(5)]
@@ -78,13 +62,11 @@ def main5(tp):
     return T
 print("three orbitals, attraction -U (U=1)")
 for ut in (2,4,8,20,60):
-    r=run(" U/t=%g"%ut,tri(1/ut),-1.0,(2,1,1))
-for ut in (20,60):
-    r=run(" U/t=%g"%ut,tri(1/ut),-1.0,(2,1,1)); slot("U/t=%g, U=1"%ut,r,.26,RHO)
+    run(" U/t=%g"%ut,tri(1/ut),-1.0,(2,1,1))
 print("five orbitals, attraction (U=1)")
 for ut in (20,): run(" U/t=%g"%ut,pent(1/ut),-1.0,(1,)*5)
 print("block of the pair-stiffness paper, repulsion +6/5, t'=0.365")
-r=run(" main",main5(.365),1.2,(1,.5,.5,.5,.5)); slot("main",r,.097)
+run(" main",main5(.365),1.2,(1,.5,.5,.5,.5))
 print("controls: the same block, other U or contact")
 for U in (.6,2.4): run(" U=%g"%U,main5(.365),U,(1,.5,.5,.5,.5))
 run(" contact corner only",main5(.365),1.2,(1,0,0,0,0))
