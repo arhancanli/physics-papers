@@ -30,6 +30,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Existence of the self-similar core collapse in the conducting-gas model of a star cluster | `star-cluster-collapse/` | complete |
 | Complete photonic band gaps in explicit three-dimensional crystals: a computer-assisted proof | `photonic-band-gap/` | complete |
 | The first dynamo window of the 1:1:1 ABC flow: a computer-assisted enclosure | `abc-dynamo-window/` | complete |
+| Stability of a spectral gap under long-range repulsion for lattice systems near a product vacuum | `coulomb-gap-stability/` | complete |
 
 More papers are added when their last checks are done.
 
