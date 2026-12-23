@@ -2,7 +2,7 @@
 
 | file | content |
 |---|---|
-| `phonon-pair-order.pdf`, `phonon-pair-order.tex` | the paper (version 1) and its source |
+| `phonon-pair-order.pdf`, `phonon-pair-order.tex` | the paper (version 2; the last section lists the changes) and its source |
 | `programs/` | programs for the constants of one molecule, checks, controls, reference logs and a README of its own |
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
