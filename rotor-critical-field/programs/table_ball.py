@@ -1,4 +1,4 @@
-# Table 1 of the paper: lower bounds for H_0(L), the finite-size formula at the end of Section 6, in ball arithmetic (python-flint). The point (q, t0) is found in floating point; the bound at that point is then evaluated with balls.
+# Table 3 of the paper: lower bounds for H_0(L), the finite-size formula at the end of Section 6, in ball arithmetic (python-flint). The point (q, t0) is found in floating point; the bound at that point is then evaluated with balls.
 import sys
 from collections import Counter
 from fractions import Fraction
