@@ -39,6 +39,6 @@ The strict positivity of the cost of a defect (Theorem 5.1), and with it stateme
 
 ## Author, licence, use of AI
 
-Arhan Canli, 22 December 2026. Paper, programs and data: CC BY 4.0, see `LICENSE`.
+Arhan Canli, version 2, 23 December 2026 (version 1: 22 December 2026). Paper, programs and data: CC BY 4.0, see `LICENSE`.
 
 The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction. No human specialist has reviewed the proof yet. Corrections are welcome: please open an issue.
