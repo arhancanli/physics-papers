@@ -58,6 +58,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Long-range d-wave pair order for repulsive electrons on weakly coupled plaquettes with one localised electron each | `dwave-pair-order/` | complete |
 | Convexity of the ground-state energy in the number of pairs for the attractive Hubbard model | `attractive-hubbard-convexity/` | complete |
 | Certified growth rates of the l = m = 1 bound state of a massive scalar field on Kerr | `black-hole-bomb/` | complete |
+| Three-dimensional crystals below every layered and planar pattern in the Landau-Brazovskii model | `three-dimensional-crystals/` | complete |
 
 More papers are added when their last checks are done.
 

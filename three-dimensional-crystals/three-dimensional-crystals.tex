@@ -1,0 +1,696 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,graphicx,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{thmletter}{Theorem}
+\renewcommand{\thethmletter}{\Alph{thmletter}}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\dv}{\operatorname{div}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,d}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\bcc}{Im\bar3m}
+\newcommand{\gyr}{Ia\bar3d}
+
+\title[Three-dimensional crystals below every planar pattern]{Three-dimensional crystals below every layered and planar pattern in the Landau--Brazovskii model: computer-assisted proofs for a body-centred cubic crystal and a double gyroid}
+\author{\PaperAuthor}
+\subjclass[2020]{Primary 49S05; Secondary 35Q56, 65G30, 82B26, 82D60}
+\keywords{Landau--Brazovskii model, double gyroid, body-centred cubic crystal, block copolymers, pattern formation, ground states, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+Block copolymers, mixtures of soap and water, and butterfly wings contain three-dimensional crystalline patterns where layers or cylinders would be simpler. We study this in the Landau--Brazovskii model, with energy $\av{\frac\kappa2(\Delta v+v)^2+\frac t2v^2-\frac16v^3+\frac1{24}v^4}$ and mean value $\av v=0$. For $\kappa\ge\frac35$ and $t$ in an explicit window, an explicit body-centred cubic crystal has strictly lower energy than every state that is constant along at least one direction, periodic or not: all layers, all patterns of cylinders, all mixtures of them. For $3\le\kappa\le5$ and $t$ in a second window, the same holds for an explicit double gyroid. Which three-dimensional state is best remains open; in floating-point computations, other crystals beat the bcc crystal for $\kappa$ below about 1.4, and mixtures of gyroid and layers beat the pure gyroid in about the lower half of the second window. The proofs add terms of mean zero to the energy density; for the gyroid they also use the Euler--Lagrange equation of a minimiser. Separately written programs check all certificates rigorously.
+\end{abstract}
+\maketitle
+
+\section{The question and the results}
+
+\subsection{Why three-dimensional crystals?}
+A soap film between wires takes a shape whose area cannot be lowered by small changes. In 1970 Schoen~\cite{Sc} described a surface of this kind that has no boundary at all: the gyroid. It repeats itself periodically in all three directions of space and separates two interwoven labyrinths. The same geometry occurs in nature. It is found in mixtures of soap and water, in block copolymers, and, with only one of the two labyrinths filled, in the wing scales of some butterflies, where it produces a green colour~\cite{Sa}.
+
+Block copolymers are a well-studied example. A diblock copolymer is a long molecule made of two parts that repel each other. In a melt the parts separate, but since they are tied together they can do so only over distances of some ten nanometres. Depending on composition and temperature one finds layers, cylinders on a hexagonal lattice, spheres on a body-centred cubic (bcc) lattice, or two interwoven networks, the double gyroid (Figure~\ref{fig:states}). A related and older question is why many metals freeze into a bcc crystal.
+
+In all these cases a density wants to vary with one preferred wavelength, but has no preferred direction. The simplest pattern is a stack of layers. Why does the material not choose it, but something that varies in all three directions? The usual explanation, which goes back to Landau and was worked out by Alexander and McTague~\cite{AM}, counts triangles. The cubic term of the energy is lowered by triples of waves whose wave vectors have sum zero, and vectors of equal length with sum zero form an equilateral triangle. The wave vectors of a layered pattern lie on a line and contain no triangle. In a plane every vector of a given length lies in just one such triangle. The twelve wave vectors of the simplest bcc crystal lie in two triangles each. The gyroid uses $24$ wave vectors of one length and $12$ that are slightly longer, and each of them lies in two or three triangles.
+
+This argument compares a few candidates. It does not exclude that some other layered or planar pattern, perhaps with a large period or without any period, has a lower energy still. In this paper we exclude this, for the standard model and in two explicit regions of its parameters, by lower bounds for \emph{all} layered and planar states.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/states.png}
+\caption{Four kinds of states, drawn at the same scale. The coloured regions are those where $v$ is above a fixed level; the cubes have side $26$, about four wavelengths. A \emph{layered} state depends on one coordinate, a \emph{planar} state on at most two. The third picture shows one of the crystals of Theorem~\ref{thm:A}, the fourth one of the double gyroids of Theorem~\ref{thm:B}; its two networks do not touch.}\label{fig:states}
+\end{figure}
+
+\subsection{The energy}\label{sec:energy}
+Let $\rho$ be the deviation of the density from its mean value, so that $\av\rho=0$. The Landau--Brazovskii energy per volume is
+\[
+ F(\rho)=\Bigl\langle\tfrac{\xi^2}2\bigl((\Delta+q_0^2)\rho\bigr)^2+\tfrac\tau2\rho^2-\tfrac\gamma6\rho^3+\tfrac\lambda{24}\rho^4\Bigr\rangle ,\qquad \xi,q_0,\gamma,\lambda>0,\quad\tau\in\R ;
+\]
+$\av\cdot$ is the mean over the volume, $2\pi/q_0$ is the preferred wavelength, $\tau$ plays the role of a temperature, and $\gamma$ measures the asymmetry between high and low density. (For $\gamma<0$ replace $\rho$ by $-\rho$.) Only two combinations of the five constants matter. With $\rho(x)=\frac\gamma\lambda v(q_0x)$ we get $F(\rho)=\frac{\gamma^4}{\lambda^3}e(v)$, where
+\begin{equation}\label{eq:w}
+ e(v)=\av{w(v)},\qquad w(v)=\tfrac\kappa2(\Delta v+v)^2+f(v),\qquad f(u)=\tfrac t2u^2-\tfrac16u^3+\tfrac1{24}u^4,
+\end{equation}
+\begin{equation}\label{eq:units}
+ \kappa=\frac{\xi^2q_0^4\lambda}{\gamma^2}>0,\qquad t=\frac{\tau\lambda}{\gamma^2}.
+\end{equation}
+In the literature $q_0=\lambda=1$ is common~\cite{ZC}; then $\kappa=\xi^2/\gamma^2$ and $t=\tau/\gamma^2$. Small $\gamma$ means large $\kappa$; then all wave vectors are forced to have length close to $1$.
+
+\subsection{States}\label{sec:states}
+For $d\in\{1,2,3\}$ let $B_R\subset\R^d$ be the ball of radius $R$ around $0$ and $M_R(g)=\abs{B_R}^{-1}\int_{B_R}g$. A \emph{state} on $\R^d$ is a real function $v\in H^2_{\mathrm{loc}}(\R^d)$ with
+\begin{equation}\label{eq:state}
+ \sup_{R\ge1}M_R(w(v))<\infty,\qquad \lim_{R\to\infty}M_R(v)=0,\qquad\text{and then}\qquad e(v)=\liminf_{R\to\infty}M_R(w(v)) .
+\end{equation}
+Such $v$ is continuous, so $w(v)$ is locally integrable. The first condition says that the mean energy is bounded, the second that the mean value is zero. For periodic $v\in H^2_{\mathrm{loc}}$ of mean value zero both hold, and $e(v)$ is the mean of $w(v)$ over a period cell. A \emph{layered state} is a state on $\R$, or a state on $\R^2$ or $\R^3$ that depends on one coordinate only; a \emph{planar state} is a state on $\R^2$, or a state on $\R^3$ that is constant along at least one direction. The two versions are needed because, without a period, means over discs of the plane and over balls of $\R^3$ can give the same function different energies. Our bounds hold for both. So planar states include all patterns of cylinders, with any lattice, any cross-section and any number of cylinders in a cell, but also quasiperiodic patterns, patterns with defects, and patches of different patterns side by side. The uniform state is $v=0$, with energy $0$.
+
+\subsection{Theorems}
+All windows are bounded by piecewise linear functions of $\kappa$, given by their values at the corners in Table~\ref{tab:win}; see also Figure~\ref{fig:win}.
+
+\begin{table}[ht]
+\caption{Corner values of the windows. Between two neighbouring values of $\kappa$ the functions are linear in $\kappa$; in Theorem~\ref{thm:A} they are constant for $\kappa\ge10$.}\label{tab:win}
+\centering
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Theorem~\ref{thm:A}&$\kappa$&$3/5$&$1$&$2$&$4$&$10$\\
+&$t_-$&$0.03$&$0.03$&$0.03$&$0.03$&$0.065$\\
+&$t_+$&$0.1$&$0.12$&$0.12$&$0.12$&$0.115$\\[3pt]
+Theorem~\ref{thm:B}&$\kappa$&$3$&$7/2$&$4$&$9/2$&$5$\\
+&$t_-$&$-2.35$&$-2.45$&$-2.55$&$-2.6$&$-2.6$\\
+&$t_+$&$-1.75$&$-1.8$&$-1.85$&$-1.95$&$-2$\\[3pt]
+Theorem~\ref{thm:C}&$\kappa$&$2$&$4$&$8$&&\\
+&$t_-$&$-2.8$&$-3.3$&$-3.2$&&\\
+&$t_+$&$-1.6$&$-1.6$&$-2$&&\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thmletter}\label{thm:A}
+Let $\kappa\ge\frac35$ and $t_-(\kappa)\le t\le t_+(\kappa)$ with the functions of the first part of Table~\ref{tab:win}. There is an explicit crystal $T$, a finite Fourier sum with the space group $\bcc$ of the bcc lattice, and a constant $c$ such that
+\[
+ e(T)<c\le e(v)\qquad\text{for every layered and every planar state $v$.}
+\]
+\end{thmletter}
+
+\begin{thmletter}\label{thm:B}
+Let $3\le\kappa\le5$ and $t_-(\kappa)\le t\le t_+(\kappa)$ with the functions of the second part of Table~\ref{tab:win}; at $\kappa=4$ this is $-2.55\le t\le-1.85$. There is an explicit double gyroid $T$, a finite Fourier sum with the space group $\gyr$, and a constant $c$ such that
+\[
+ e(T)<c\le e(v)\qquad\text{for every layered and every planar state $v$.}
+\]
+\end{thmletter}
+
+A weaker statement holds in a larger window. There the gyroid is compared with layers only.
+
+\begin{thmletter}\label{thm:C}
+Let $2\le\kappa\le8$ and $t_-(\kappa)\le t\le t_+(\kappa)$ with the functions of the third part of Table~\ref{tab:win}. There is an explicit double gyroid $T$ and a constant $c$ such that $e(T)<c\le e(v)$ for every layered state $v$.
+\end{thmletter}
+
+All three theorems include the uniform state among the layered ones. In the original units they hold for all $\xi,q_0,\gamma,\lambda,\tau$ for which \eqref{eq:units} gives a point of the region. The proofs use rational numbers and six separately written programs, three for each kind of certificate (Section~\ref{sec:cert}).
+
+\begin{corollary}\label{cor:min}
+Let $(\kappa,t)$ be as in Theorem~\ref{thm:A} or as in Theorem~\ref{thm:B}.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item Take a sequence of states whose energies tend to the infimum of $e$ over all states on $\R^3$. From some index on, none of them is layered or planar.
+\item Among all $v\in H^2_{\mathrm{loc}}(\R^3)$ of mean value zero with the periods of $T$ there is one of lowest energy, and every such $v$ varies along every direction.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(a) The infimum is at most $e(T)<c$, and layered and planar states have energy at least $c$. (b) On the torus $\R^3/\Lambda$ of the periods, a bound on $e$ bounds $\av{(\Delta v+v)^2}$ and $\av{v^4}$, hence $v$ in $H^2$. Take a minimising sequence that converges weakly in $H^2$. Then it converges uniformly, because $H^2$ embeds compactly into the continuous functions in dimension three, and the convex term $\av{(\Delta v+v)^2}$ is weakly lower semicontinuous. So a minimiser $v$ exists, and $e(v)\le e(T)<c$. As a periodic function $v$ is a state on $\R^3$. If it were constant along some direction, it would be a planar state of energy $e(v)<c$, which is impossible.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[name=left,width=0.5\textwidth,height=6.3cm,xmode=log,xmin=0.5,xmax=40,ymin=-0.13,ymax=0.19,xlabel={$\kappa$ (logarithmic)},ylabel={$t$},ytick={-0.1,-0.05,0,0.05,0.1,0.15},yticklabels={$-0.1$,$-0.05$,$0$,$0.05$,$0.1$,$0.15$},scaled y ticks=false,xtick={0.6,1,2,4,10,20,40},xticklabels={$0.6$,$1$,$2$,$4$,$10$,$20$,$40$},tick label style={font=\scriptsize},label style={font=\small}]
+\addplot[fill=blue!18,draw=blue!30] coordinates {(0.6,0.03) (1,0.03) (2,0.03) (4,0.03) (10,0.065) (40,0.065) (40,0.115) (10,0.115) (4,0.12) (2,0.12) (1,0.12) (0.6,0.1)} -- cycle;
+\addplot[black,dashed,thick] coordinates {(0.6,0.15438) (0.8,0.14731) (1,0.14261) (1.5,0.13566) (2,0.13184) (3,0.12774) (4,0.12557) (6,0.12332) (10,0.12145) (20,0.12) (40,0.11927)};
+\addplot[red!70!black,dashed,thick] coordinates {(0.6,-0.095705) (0.8,-0.096212) (1,-0.095698) (1.5,-0.093359) (2,-0.091042) (3,-0.087484) (4,-0.085048) (6,-0.08202) (10,-0.079061) (20,-0.076456) (40,-0.075008)};
+\addplot[only marks,mark=*,mark size=1.1pt,blue!50!black] coordinates {(0.6,0.03) (0.6,0.055) (0.6,0.08) (0.6,0.1) (1,0.03) (1,0.06) (1,0.09) (1,0.12) (2,0.03) (2,0.06) (2,0.09) (2,0.12) (4,0.03) (4,0.06) (4,0.09) (4,0.12) (10,0.065) (10,0.09) (10,0.115)};
+\node[font=\scriptsize] at (axis cs:4.5,0.165) {uniform state};
+\node[font=\scriptsize] at (axis cs:4.5,-0.112) {hexagonal cylinders};
+\node[font=\scriptsize,align=center] at (axis cs:4.5,-0.03) {bcc crystal};
+\node[font=\scriptsize] at (axis cs:4.6,0.075) {Theorem A};
+\node[font=\scriptsize] at (axis cs:27,0.09) {$\to\infty$};
+\end{axis}
+\begin{axis}[at={(left.outer north east)},anchor=outer north west,xshift=3mm,width=0.47\textwidth,height=6.3cm,xmin=1.6,xmax=8.5,ymin=-3.9,ymax=-1.0,xlabel={$\kappa$},ylabel={$t$},tick label style={font=\scriptsize},label style={font=\small}]
+\addplot[draw=black!45,dashed] coordinates {(2,-2.8) (4,-3.3) (8,-3.2) (8,-2) (4,-1.6) (2,-1.6)} -- cycle;
+\addplot[fill=violet!22,draw=violet!40] coordinates {(3,-2.35) (3.5,-2.45) (4,-2.55) (4.5,-2.6) (5,-2.6) (5,-2) (4.5,-1.95) (4,-1.85) (3.5,-1.8) (3,-1.75)} -- cycle;
+\addplot[red!70!black,thick] coordinates {(2,-1.4773) (2.5,-1.5008) (3,-1.5508) (3.5,-1.6102) (4,-1.6727) (4.5,-1.7367) (5,-1.8008) (6,-1.9367) (7,-2.0867) (7.5,-2.1742)};
+\addplot[red!70!black,thick] coordinates {(2,-2.1467) (2.5,-2.4307) (3,-2.6166) (3.5,-2.742) (4,-2.826) (4.5,-2.8811) (5,-2.9104) (6,-2.9127) (7,-2.8506) (7.5,-2.792)};
+\addplot[black!60,dotted,thick] coordinates {(2.5,-1) (8.5,-3.4)};
+\node[font=\scriptsize] at (axis cs:4.0,-2.19) {Theorem B};
+\node[font=\scriptsize,black!60] at (axis cs:5.45,-3.09) {Theorem C (layers only)};
+\node[font=\scriptsize] at (axis cs:6.4,-1.3) {planar states lower};
+\node[font=\scriptsize] at (axis cs:3.4,-3.55) {planar states lower};
+\node[font=\scriptsize,black!70] at (axis cs:4.1,-1.12) {$\tau=-0.4$};
+\end{axis}
+\end{tikzpicture}
+\caption{Left: the window of Theorem~\ref{thm:A}. Right: the window of Theorem~\ref{thm:B}, shaded, inside that of Theorem~\ref{thm:C}, dashed frame. The certificates belong to the corners in Tables~\ref{tab:corners} (dots on the left) and~\ref{tab:cornerstwo}. Black and red lines are floating-point results. Left: on each line the best states of the two kinds that are named on its two sides have the same energy. Right: between the two red lines the best double gyroid is lower than the best mixture of layers and hexagonal cylinders (Section~\ref{sec:mix}), outside it is higher. The dotted line is the lower edge of the region shown in the phase diagram of~\cite{ZC}.}\label{fig:win}
+\end{figure}
+
+\subsection{How to read the windows}
+The windows are not phase boundaries. They only say where we have made certificates.
+
+\emph{Theorem~\ref{thm:A}.} In floating-point computations the best bcc state is lower than the uniform and the hexagonal state in a larger region (Figure~\ref{fig:win}); for $\kappa\to\infty$ and states with a single star of wave vectors it is $-0.0735<t<\frac{16}{135}=0.1185\ldots$ The window lies in the part next to the uniform state. For $\kappa$ below about $1.4$ other three-dimensional crystals are lower still (Section~\ref{sec:open}). For $t>0$ the uniform state is locally stable, and the crystal wins by a jump, as in freezing. A comparison with hexagonal cylinders alone would not be enough. At $\kappa=\frac35$, $t=0.1$ the best periodic planar state that we found from random starts (floating point) is not hexagonal: it has the energy $-0.0065$, against $-0.0013$ for hexagonal cylinders, and its cell is several times larger. A mixture of the uniform state and hexagonal cylinders with different local mean values (Section~\ref{sec:mix}) has even $-0.0108$. Theorem~\ref{thm:A} covers all such states; its crystal has the energy $-0.0132$ there.
+
+\emph{Theorem~\ref{thm:B}.} The energies are close together. At $\kappa=4$, $t=-2.2$ the best layers have the energy $-4.980$, the best hexagonal cylinders $-5.308$, the best mixture of the two $-5.419$ (floating point); our lower bound for all planar states is $-5.424$, and our gyroid has $-5.462$ (both exact, rounded); see Table~\ref{tab:gyr}. So the gyroid wins by less than one percent, and the bound had to be sharper than that. The theorem says that whatever has the lowest energy varies in all three directions. It does not say that this is the gyroid, see Section~\ref{sec:open}.
+
+\emph{The published phase diagram.} In~\cite{ZC} the phases of the same functional are computed for $\xi=q_0=\lambda=1$, in the plane of $\gamma$ and $\tau$; then $\kappa=\gamma^{-2}$ and $t=\kappa\tau$. As far as we can read the figure there, the double gyroid occupies the interval $0.34\lesssim\gamma\lesssim0.51$ at $\tau=-0.4$, and the figure ends at this value of $\tau$. Of the window of Theorem~\ref{thm:B} only the corner $\kappa=5$, $t=-2$, that is $\gamma=0.447$, $\tau=-0.4$, touches the region shown; the rest lies at lower $\tau$ (dotted line in Figure~\ref{fig:win}).
+
+\section{Lower bounds of the first kind}\label{sec:lower}
+
+\subsection{The idea}
+The function $f$ alone has a very low minimum: $-22.9$ at $\kappa=4$, $t=-2.2$, and still $-9.6$ if one uses the best multiplier for the mean value, while the best planar state that we know has $-5.42$ (floating point). The state cannot stay at the minimum of $f$, because it has to oscillate with a wavelength near $2\pi$. To use this we add to $w(v)$ terms whose mean is zero: a multiple of $v$, and the divergence of a vector field built from $v$. If the sum is at least $c$ at every point, whatever the values of $v$ and its derivatives there, then $e(v)\ge c$ for every state. This way of proving lower bounds is known: in one dimension it is the classical method of calibrations, and for general variational problems it was developed as pointwise dual relaxation in~\cite{CBFG}. What is needed here is a second field, special to two dimensions.
+
+For numbers $u\in\R$, $q\ge0$, which stand for $v(x)$ and $\abs{\nabla v(x)}^2$, smooth functions $\varphi(u,q)$, $\psi(u,q)$ and $\mu,c\in\R$ we write
+\begin{equation}\label{eq:R}
+ R=\tfrac\kappa2u^2+f(u)+\mu u-c+q\varphi_u ,\qquad \sigma=\psi+q\psi_q ,
+\end{equation}
+\begin{equation}\label{eq:xy}
+ x=\kappa u+\varphi+q\varphi_q+\tfrac12q\psi_u,\qquad y=q\varphi_q-\tfrac12q\psi_u .
+\end{equation}
+
+\subsection{Layered states}
+\begin{lemma}\label{lem:one}
+Let $\varphi$ be smooth and suppose that for all $u\in\R$, $q\ge0$
+\begin{equation}\label{eq:one}
+ 2\kappa R\ge(\kappa u+\varphi+2q\varphi_q)^2 .
+\end{equation}
+Then $w(v)+\mu v+\bigl(\varphi(v,v'^2)\,v'\bigr)'\ge c$ at every point, for every smooth function $v$ of one variable.
+\end{lemma}
+\begin{proof}
+The derivative is $\varphi v''+\varphi_uv'^2+2\varphi_qv'^2v''$. With $u=v$, $q=v'^2$ the left side minus $c$ is therefore $\frac\kappa2v''^2+(\kappa u+\varphi+2q\varphi_q)v''+R$. By \eqref{eq:one} its minimum over $v''\in\R$ is not negative.
+\end{proof}
+
+\subsection{Planar states}
+For a function $v$ on the plane put $g=\nabla v$, $H=D^2v$ (a symmetric $2\times2$ matrix), $S=\tr H=\Delta v$, $q=\abs g^2$, and consider the field
+\begin{equation}\label{eq:F}
+ \Phi=\varphi\,g+\psi\,(Sg-Hg),\qquad \varphi=\varphi(v,q),\ \psi=\psi(v,q).
+\end{equation}
+
+\begin{lemma}\label{lem:two}
+Let $\varphi,\psi$ be smooth and suppose that for all $u\in\R$, $q\ge0$
+\begin{equation}\label{eq:two}
+ -\kappa<\sigma<0\qquad\text{and}\qquad R\ \ge\ \frac{x^2}{2(\kappa+\sigma)}+\frac{y^2}{2(-\sigma)} .
+\end{equation}
+Then $w(v)+\mu v+\dv\Phi\ge c$ at every point, for every smooth function $v$ on $\R^2$, and
+\begin{equation}\label{eq:G}
+ \dv\Phi=\varphi S+\varphi_uq+2\varphi_q\,g\cdot Hg+2\sigma\det H+\psi_u(qS-g\cdot Hg).
+\end{equation}
+\end{lemma}
+\begin{proof}
+We have $\nabla q=2Hg$, so $\dv(\varphi g)=\varphi S+\varphi_uq+2\varphi_q\,g\cdot Hg$. For the second part, $\dv(Sg)=\nabla S\cdot g+S^2$ and $\dv(Hg)=\nabla S\cdot g+\abs H^2$. The third derivatives cancel, and
+\[
+ \dv(Sg-Hg)=S^2-\abs H^2=2\det H .
+\]
+The derivative of $\psi$ contributes $\psi_u\,g\cdot(Sg-Hg)+2\psi_q\,Hg\cdot(Sg-Hg)$. By the theorem of Cayley and Hamilton,
+\begin{equation}\label{eq:CH}
+ SH-H^2=(\det H)\,I\qquad\text{for $2\times2$ matrices,}
+\end{equation}
+so the last term is $2\psi_q\,g\cdot(SH-H^2)g=2q\psi_q\det H$. Together this is \eqref{eq:G}.
+
+Now fix a point. If $g\ne0$, take an orthonormal basis whose first vector is $g/\abs g$, otherwise any orthonormal basis, and let $H=\bigl(\begin{smallmatrix}a&b\\b&d\end{smallmatrix}\bigr)$, $D=a-d$. Then $S=a+d$ and
+\[
+ g\cdot Hg=qa=\tfrac q2(S+D),\qquad qS-g\cdot Hg=\tfrac q2(S-D),\qquad \det H=\tfrac14(S^2-D^2)-b^2 .
+\]
+Insert this in \eqref{eq:G} and use $w(v)=\frac\kappa2S^2+\kappa uS+\frac\kappa2u^2+f(u)$ with $u=v$. Collecting terms gives
+\begin{equation}\label{eq:square}
+ w(v)+\mu v+\dv\Phi-c=\tfrac{\kappa+\sigma}2S^2+xS+\tfrac{-\sigma}2D^2+yD+2(-\sigma)b^2+R .
+\end{equation}
+Since $\kappa+\sigma>0$ and $-\sigma>0$, the minimum over $S,D,b$ is $R-\frac{x^2}{2(\kappa+\sigma)}-\frac{y^2}{2(-\sigma)}\ge0$.
+\end{proof}
+
+\begin{remark}
+The restriction to the plane enters through \eqref{eq:CH}. For a $3\times3$ matrix $SH-H^2$ is not a multiple of the identity, and the argument breaks down. It has to: by Theorem~\ref{thm:A} there are crystals with energy below $c$. The cubic term of the energy is never estimated by itself. It is a part of $R$, and \eqref{eq:two} takes it into account completely, for waves of all lengths and all numbers of triangles.
+\end{remark}
+
+\subsection{From points to means, without periodicity}
+From now on $\varphi$ and $\psi$ have the form
+\begin{equation}\label{eq:form}
+\begin{gathered}
+ \varphi=\frac1{W^3}\sum_{i+2j\le5}a_{ij}U^iQ^j,\qquad \psi=s_0+\frac1{W^3}\sum_{i+2j\le5}b_{ij}U^iQ^j,\\
+ U=\frac us,\qquad Q=\frac q{s^2},\qquad W=1+\eps(u^2+q),
+\end{gathered}
+\end{equation}
+with real coefficients and $\eps,s>0$. We call $(\varphi,\psi,\mu,c)$ with \eqref{eq:two} a \emph{planar certificate}, and $(\varphi,\mu,c)$ with \eqref{eq:one} a \emph{layered certificate}.
+
+\begin{lemma}\label{lem:mean}
+If there is a planar certificate with the constant $c$ at $(\kappa,t)$, then $e(v)\ge c$ for every planar and every layered state $v$. If there is a layered certificate, then $e(v)\ge c$ for every layered state.
+\end{lemma}
+\begin{proof}
+Let $d\in\{1,2,3\}$ and let $v$ be a state on $\R^d$ that depends on at most two coordinates, and on only one if the certificate is layered. Balls and the operator $\Delta$ do not change under rotations, so we may take these coordinates to be the first ones. Let $\Phi$ be the field \eqref{eq:F} formed in them. If $v$ depends on one coordinate only, then $Sg-Hg=0$ and $\Phi=\varphi v'$ in this direction, for both kinds of certificates; this includes $d=1$. The field $\Phi$ has no component along the remaining directions and does not depend on the remaining coordinates. So for smooth $v$ its divergence in $\R^d$ is \eqref{eq:G}, and the inequalities of Lemmas~\ref{lem:one} and~\ref{lem:two} hold at every point of $\R^d$. Constants $C$ do not depend on $R$.
+
+\emph{Step 1: bounds.} Since $f(u)\ge\frac1{48}u^4-C$, the first condition in \eqref{eq:state} gives
+\begin{equation}\label{eq:four}
+ \int_{B_R}\bigl((\Delta v+v)^2+v^4\bigr)\le CR^d\qquad(R\ge1),
+\end{equation}
+hence $\int_{B_R}\bigl(v^2+(\Delta v)^2\bigr)\le CR^d$. Let $\chi$ be a smooth cut-off function, $\chi=1$ on $B_R$, $\chi=0$ outside $B_{2R}$, $\abs{\nabla\chi}\le C/R$, $\abs{\Delta\chi}\le C/R^2$. Integration by parts gives
+\begin{align*}
+ \int\chi^2\abs{\nabla v}^2&=-\int\chi^2v\Delta v-2\int\chi v\,\nabla\chi\cdot\nabla v\\
+ &\le\tfrac12\int\chi^2\bigl(v^2+(\Delta v)^2\bigr)+\tfrac12\int\chi^2\abs{\nabla v}^2+2\int v^2\abs{\nabla\chi}^2 ,
+\end{align*}
+so $\int_{B_R}\abs{\nabla v}^2\le CR^d$. Moreover $\int\abs{D^2(\chi v)}^2=\int(\Delta(\chi v))^2$, and $\Delta(\chi v)=\chi\Delta v+2\nabla\chi\cdot\nabla v+v\Delta\chi$. Together
+\begin{equation}\label{eq:growth}
+ \int_{B_R}\bigl(v^2+\abs{\nabla v}^2+\abs{D^2v}^2\bigr)\le CR^d\qquad(R\ge1).
+\end{equation}
+
+\emph{Step 2: the divergence.} A function $u^iq^jW^{-m}$ is bounded if $i+2j\le2m$. Therefore $\varphi$, $\psi$, $q\varphi_u$, $q\varphi_q$, $q\psi_u$, $q\psi_q$ are bounded, and for the field $\Phi$ and the right side $G$ of \eqref{eq:G}
+\begin{equation}\label{eq:FG}
+ \abs\Phi\le C(1+\abs{\nabla v}^2+\abs{D^2v}^2),\qquad\abs G\le C(1+\abs{D^2v}^2).
+\end{equation}
+We claim that $\dv\Phi=G$ in the sense of distributions. For smooth $v$ this is \eqref{eq:G}. In general let $v_n\to v$ be mollifications; for a subsequence $v_n,\nabla v_n,D^2v_n$ converge almost everywhere. Then $\Phi(v_n)$ and $G(v_n)$ converge almost everywhere to $\Phi(v)$ and $G(v)$, and by \eqref{eq:FG} they are dominated by functions that converge in $L^1_{\mathrm{loc}}$. Hence they converge in $L^1_{\mathrm{loc}}$, which proves the claim. Finally, the proofs of Lemmas~\ref{lem:one} and~\ref{lem:two} are algebraic at each point, so $w(v)+\mu v+G\ge c$ almost everywhere.
+
+\emph{Step 3: a cut-off.} Let $0<\delta<1$, and let $\eta(x)=1$ for $\abs x\le(1-\delta)R$, $\eta(x)=0$ for $\abs x\ge R$, and linear in $\abs x$ between. This is a Lipschitz function with compact support, so by Step 1
+\[
+ \Bigl|\int\eta\,G\Bigr|=\Bigl|\int\nabla\eta\cdot\Phi\Bigr|\le\frac1{\delta R}\int_{B_R}\abs\Phi\le\frac{CR^{d-1}}\delta .
+\]
+Further, $\eta=\frac1\delta\int_{1-\delta}^1\mathbf 1_{B_{rR}}\dd r$, so $\abs{B_R}^{-1}\int\eta v=\frac1\delta\int_{1-\delta}^1r^dM_{rR}(v)\dd r\to0$ as $R\to\infty$. Let $-m\le0$ be a lower bound of $f$, hence of $w$. The shell $B_R\setminus B_{(1-\delta)R}$ has at most the volume $d\delta\abs{B_R}$. Therefore
+\[
+\begin{aligned}
+ \int_{B_R}w(v)&\ge\int\eta\,w(v)-md\delta\abs{B_R}\ge\int\eta\,(c-\mu v-G)-md\delta\abs{B_R}\\
+ &\ge c\abs{B_R}-(\abs c+m)d\delta\abs{B_R}-\mu\int\eta v-\frac{CR^{d-1}}\delta .
+\end{aligned}
+\]
+Divide by $\abs{B_R}$ and let $R\to\infty$: $e(v)\ge c-(\abs c+m)d\delta$. Now let $\delta\to0$.
+\end{proof}
+
+\section{Lower bounds of the second kind}\label{sec:second}
+
+\subsection{Mixtures, and why the first kind is not enough}\label{sec:mix}
+Only the total mean value of a state has to be zero. So two patterns with local mean values $m_1<0<m_2$ may fill two parts of the plane. Such a \emph{mixture} is a planar state in the sense of Section~\ref{sec:states}. If the two parts are large, the boundary between them does not count, and the energy is
+\begin{equation}\label{eq:mix}
+ \frac{m_2e_1-m_1e_2}{m_2-m_1},
+\end{equation}
+where $e_1,e_2$ are the energies per area of the two patterns. For $t$ in the window of Theorem~\ref{thm:B} the strongest planar competitors that we know are mixtures of hexagonal cylinders with $m_1<0$ and layers with $m_2>0$. The proof does not need this; it needs a bound that no planar state can pass.
+
+A multiplier $\mu$ for the mean value treats all patterns and all mixtures at once: if $e(v)+\mu\av v\ge c$ for all periodic planar $v$, \emph{whatever their mean value}, then \eqref{eq:mix} is at least $c$ too. The task is to prove such an inequality with a good $c$. Certificates of the first kind are too weak for this: at $\kappa=4$, $t=-2.2$ the largest constant that we found for them on a grid is about $-6.06$, that is eleven percent below the gyroid. They have to hold for all functions. But an inequality for all functions follows if it holds for a function at which the infimum is attained, and such a function satisfies a differential equation. We use this now.
+
+\subsection{The minimiser}
+Let $\Lambda$ be a lattice in the plane, $\mu\in\R$, and
+\[
+ J(u)=e(u)+\mu\av u\qquad\text{for }u\in H^2_{\mathrm{loc}}(\R^2)\text{ with the periods }\Lambda .
+\]
+There is no condition on $\av u$; here $e(u)$ is the mean of $w(u)$ over a cell, also if $\av u\ne0$.
+
+\begin{lemma}\label{lem:EL}
+$J$ attains its minimum. Every minimiser $u$ is smooth, and with $r=\Delta u+u$
+\begin{equation}\label{eq:EL}
+ \kappa(\Delta r+r)+f'(u)+\mu=0 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Since $f(s)+\mu s\ge\frac1{48}s^4-C$, the means of $r^2$ and $u^4$ stay bounded along a minimising sequence. Then $u$ and $\Delta u=r-u$ are bounded in $L^2$ of the torus, so $u$ is bounded in $H^2$. A subsequence converges weakly in $H^2$, and uniformly, because $H^2$ embeds compactly into the continuous functions in dimension two. The convex term $\av{r^2}$ is weakly lower semicontinuous and the rest of $J$ converges. So the limit is a minimiser.
+
+Let $u$ be a minimiser and $\eta$ smooth with the periods $\Lambda$. The derivative of $s\mapsto J(u+s\eta)$ at $s=0$ is $\av{\kappa r(\Delta\eta+\eta)+(f'(u)+\mu)\eta}=0$. This is \eqref{eq:EL} in the sense of distributions. As $u$ is continuous, $\Delta r=-r-(f'(u)+\mu)/\kappa$ is in $L^2$, so $r\in H^2$ and $u\in H^4$. Now $f'(u)\in H^4$, and the same step gives $r\in H^4$, $u\in H^6$, and so on.
+\end{proof}
+
+\subsection{The inequality}
+We use the complex derivatives (without the usual factors $\frac12$)
+\[
+ \partial=\partial_1-i\partial_2,\qquad\bar\partial=\partial_1+i\partial_2,\qquad\partial\bar\partial=\Delta .
+\]
+For a real function $u$ on the plane and $r=\Delta u+u$ put $w_n=\partial^nu$ and $r_n=\partial^nr$; then $\bar w_n=\bar\partial^nu$, $\bar r_n=\bar\partial^nr$, and $w_0=u$, $r_0=r$ are real. If $u$ satisfies \eqref{eq:EL}, the derivatives of these quantities are
+\begin{equation}\label{eq:rules}
+\begin{gathered}
+ \partial w_n=w_{n+1},\qquad\partial r_n=r_{n+1},\qquad\partial\bar w_n=\bar r_{n-1}-\bar w_{n-1}\quad(n\ge1),\\
+ \partial\bar r_1=-r-\tfrac1\kappa\bigl(f'(u)+\mu\bigr),\qquad\partial\bar r_2=-\bar r_1-\tfrac1\kappa f''(u)\bar w_1 .
+\end{gathered}
+\end{equation}
+Indeed $\partial\bar w_n=\bar\partial^{n-1}\Delta u=\bar\partial^{n-1}(r-u)$, and $\partial\bar r_n=\bar\partial^{n-1}\Delta r$ with $\Delta r$ from \eqref{eq:EL}. The plane enters here: in two dimensions $\partial\bar\partial=\Delta$, so every derivative that contains both $\partial$ and $\bar\partial$ can be reduced. Up to order four only the $14$ quantities
+\[
+ X=(w_0;\,w_1,\bar w_1;\,w_2,\bar w_2;\,w_3,\bar w_3;\,w_4,\bar w_4;\,r_0;\,r_1,\bar r_1;\,r_2,\bar r_2)
+\]
+remain. For a polynomial $G$ in $X$ with real coefficients let $DG$ be the polynomial that one gets from the chain rule and \eqref{eq:rules}. It may contain the further variables $w_5$, $r_3$, $\bar r_3$.
+
+A \emph{certificate of the second kind} at $(\kappa,t)$ consists of $G$, $\mu$, $c$ and finitely many real symmetric positive definite matrices $Q_b$, such that no derivative of order five is left in $\operatorname{Re}DG$ and
+\begin{equation}\label{eq:sos}
+ \tfrac\kappa2r^2+f(u)+\mu u-c+\operatorname{Re}DG=\sum_bm_b^*\,Q_b\,m_b
+\end{equation}
+as an identity of polynomials in $X$; here $m_b$ is a vector of monomials in $X$ and $m_b^*$ its conjugate transpose.
+
+\begin{lemma}\label{lem:sos}
+If there is a certificate of the second kind, then $e(v)+\mu\av v\ge c$ for every planar $v\in H^2_{\mathrm{loc}}$ that is periodic with respect to some lattice of the plane, whatever its mean value.
+\end{lemma}
+\begin{proof}
+Let $\Lambda$ be the lattice of $v$ and $u$ a minimiser from Lemma~\ref{lem:EL}. We insert the derivatives of $u$ into $G$ and get a smooth function $g$ on the plane with the periods $\Lambda$. Since $u$ satisfies \eqref{eq:EL}, $DG$ becomes $\partial g$, and
+\[
+ \operatorname{Re}\partial g=\partial_1\operatorname{Re}g+\partial_2\operatorname{Im}g
+\]
+is the divergence of a periodic field, so its mean is zero. The right side of \eqref{eq:sos} is not negative, whatever the complex numbers in $m_b$ are. Taking means we get $J(u)-c\ge0$. Hence $e(v)+\mu\av v=J(v)\ge J(u)\ge c$.
+\end{proof}
+
+The equation is used for the minimiser $u$ only, not for $v$. No optimisation over the lattice is needed, because $c$ does not depend on it.
+
+\begin{remark}
+Give $u$ the weight $1$, $r$ the weight $2$ and every $\partial$ the weight $\frac12$. Then $\Delta r$ and $u^3$ both have weight $3$, so the rules \eqref{eq:rules} raise the weight by at most $\frac12$, and there are finitely many monomials up to a given weight. Our certificates have monomials of weight at most $\frac{11}2$ in $m_b$. All of them have the same shape: $G$ has $1032$ terms of degree at most $11$, and there are eight matrices, of sizes $28,34,22,23,11,8,2,1$. Each belongs to one behaviour under rotations, which multiply $\partial^n$ by $e^{\pm in\alpha}$.
+\end{remark}
+
+\subsection{From periodic to all planar states}
+Lemma~\ref{lem:mean} cannot be used here: for a general state there is no identity with the divergence of $G$. The next lemma replaces it. We cut the plane into large squares and continue the state periodically from each of them.
+
+\begin{lemma}\label{lem:tile}
+Let $\kappa>0$, $t,\mu,c\in\R$, and suppose that $e(u)+\mu\av u\ge c$ for every planar $u\in H^2_{\mathrm{loc}}$ that is periodic with respect to a square lattice, with any period and any mean value. Then $e(v)\ge c$ for every layered and every planar state $v$.
+\end{lemma}
+\begin{proof}
+Let $v$ be a state on $\R^d$, $d\in\{1,2,3\}$. After a rotation it depends on the first two coordinates only (for $d=1$ on $x_1$). Put $r=\Delta v+v$. By \eqref{eq:four} and \eqref{eq:growth}
+\begin{equation}\label{eq:all}
+ \int_{B_R}\bigl(v^2+\abs{\nabla v}^2+r^2\bigr)\le CR^d\qquad(R\ge1).
+\end{equation}
+In this proof $C$ stands for constants that do not depend on $R$, $l$, $\delta$. Two properties of $f$ are needed: $f\ge-M$ with some $M\ge0$, and
+\begin{equation}\label{eq:star2}
+ f(su)\le f(u)+M\qquad\text{for all }u\in\R,\ 0\le s\le1,
+\end{equation}
+if $M$ is large enough. The second holds because $f(u)\to\infty$ as $\abs u\to\infty$ and $f$ is monotone on both sides outside a bounded interval: for large $\abs u$ even $f(su)\le f(u)$, and for the other $u$ both sides are bounded.
+
+Let $0<\delta<\frac14$, $l\ge1/\delta$ and $R\ge l$. Take the cubes $Q_i$ of the grid $l\Z^d$ that lie in $B_R$, and let $N$ be the rest of $B_R$; then $\abs N\le ClR^{d-1}$. Let $Q_i'$ be the square of side $l$ that is the projection of $Q_i$ to the first two coordinates (an interval for $d=1$). Choose a smooth function $\zeta_i$ of these coordinates with values in $[0,1]$ that is $1$ on the concentric square of side $(1-\delta)l$ and has compact support inside $Q_i'$, with $\abs{\nabla\zeta_i}\le C/(\delta l)$, $\abs{\Delta\zeta_i}\le C/(\delta l)^2$. Let $u_i$ be the function that equals $\zeta_iv$ over $Q_i'$ and is continued periodically with period $l$. It is planar and in $H^2_{\mathrm{loc}}$, so by assumption
+\begin{equation}\label{eq:tile}
+ c\,l^d\le\int_{Q_i}\bigl(w(u_i)+\mu u_i\bigr) .
+\end{equation}
+Let $S_i=\{x\in Q_i:\zeta_i<1\}$; then $\abs{S_i}\le2\delta l^d$. We compare the three parts of the right side with those of $v$.
+
+(a) $\Delta u_i+u_i=\zeta_ir+b_i$ with $b_i=2\nabla\zeta_i\cdot\nabla v+v\Delta\zeta_i$. Because of $\delta l\ge1$ we have $b_i^2\le C(\delta l)^{-2}(v^2+\abs{\nabla v}^2)$, and $(\zeta_ir+b_i)^2\le(1+\frac1{\delta l})r^2+(1+\delta l)b_i^2$. So
+\[
+ \int_{Q_i}(\Delta u_i+u_i)^2\le\int_{Q_i}r^2+\frac C{\delta l}\int_{Q_i}\bigl(r^2+v^2+\abs{\nabla v}^2\bigr).
+\]
+
+(b) By \eqref{eq:star2}, $\int_{Q_i}f(u_i)\le\int_{Q_i}f(v)+M\abs{S_i}$, because $u_i=v$ on $Q_i\setminus S_i$.
+
+(c) $\bigl|\int_{Q_i}(u_i-v)\bigr|\le\int_{S_i}\abs v$.
+
+Insert this in \eqref{eq:tile} and add over $i$. The volume of the $S_i$ together is at most $2\delta\abs{B_R}$. By Cauchy--Schwarz and \eqref{eq:all} the integral of $\abs v$ over their union is at most $C\delta^{1/2}R^d$, and over $N$ at most $C(l/R)^{1/2}R^d$. Moreover $\int_Nw(v)\ge-M\abs N$. So
+\[
+ \int_{B_R}\bigl(w(v)+\mu v\bigr)\ge c\abs{B_R}-CR^d\Bigl(\frac1{\delta l}+\delta+\delta^{1/2}+\frac lR+\Bigl(\frac lR\Bigr)^{1/2}\Bigr).
+\]
+Divide by $\abs{B_R}$ and let $R\to\infty$. The mean of $v$ tends to $0$, hence $e(v)\ge c-C(\frac1{\delta l}+\delta+\delta^{1/2})$. Now let $l\to\infty$ and then $\delta\to0$.
+\end{proof}
+
+So a certificate of the second kind with the constant $c$ gives $e(v)\ge c$ for every layered and every planar state. Lemma~\ref{lem:tile} also gives a second proof of Lemma~\ref{lem:mean} for planar certificates: for smooth periodic functions the inequality $e(u)+\mu\av u\ge c$ follows from Lemma~\ref{lem:two} by taking means, and for periodic functions in $H^2_{\mathrm{loc}}$ by approximation. For layered certificates the same proof works with Lemma~\ref{lem:one} if the cut-off $\zeta_i$ depends on one coordinate only.
+
+\section{From corners to regions, and the crystals}\label{sec:crystals}
+
+\subsection{Regions}
+A certificate belongs to one point $(\kappa,t)$. The next lemma extends the comparison with a fixed crystal to a whole polygon. For a periodic $T$ of mean value zero the energy is
+\begin{equation}\label{eq:affine}
+\begin{gathered}
+ e(T)=\kappa E_1+tE_2-S_3+S_4,\\
+ E_1=\tfrac12\av{(\Delta T+T)^2},\quad E_2=\tfrac12\av{T^2},\quad S_3=\tfrac16\av{T^3},\quad S_4=\tfrac1{24}\av{T^4}.
+\end{gathered}
+\end{equation}
+
+\begin{lemma}\label{lem:convex}
+Let $\mathcal S$ be the set of all layered states, or the set of all layered and planar states, and let $c_i$ be a lower bound for the energy on $\mathcal S$ at $(\kappa_i,t_i)$, $i=1,\dots,n$. Let $T$ be a crystal with $e(T)<c_i$ at each of these points.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item At $(\kappa,t)=\sum_i\lambda_i(\kappa_i,t_i)$ with $\lambda_i\ge0$, $\sum_i\lambda_i=1$, the number $c=\sum_i\lambda_ic_i$ is larger than $e(T)$ and a lower bound for the energy on $\mathcal S$.
+\item If $E_1(T)=0$ and all $\kappa_i$ are equal, then the statement of \textup{(a)}, with the same $c$, holds also at $(\kappa',t)$ for every $\kappa'\ge\kappa_1$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By Step 1 in the proof of Lemma~\ref{lem:mean}, the first condition in \eqref{eq:state} means that $M_R((\Delta v+v)^2)$ and $M_R(v^4)$ are bounded for $R\ge1$. So $\mathcal S$ does not depend on $(\kappa,t)$. For a fixed state $M_R(w(v))$ is an affine function of $(\kappa,t)$, hence the same convex combination of its values at the points $(\kappa_i,t_i)$, and the lower limit of a sum is at least the sum of the lower limits. This gives $e(v)\ge\sum_i\lambda_ic_i$, and $e(T)=\sum_i\lambda_ie(T)|_{(\kappa_i,t_i)}<\sum_i\lambda_ic_i$ by \eqref{eq:affine}. For (b), $M_R(w(v))$ does not decrease when $\kappa$ grows, and $e(T)$ does not depend on $\kappa$.
+\end{proof}
+
+\subsection{The single star}
+All crystals of this paper have the form
+\begin{equation}\label{eq:T}
+ T(x)=\sum_{h\in\Z^3}\frac{n_h}D\,e^{i\sqrt g\,h\cdot x},\qquad n_h=n_{-h}\in\Z,\quad n_0=0,\quad g\in\mathbb Q,\ g>0,
+\end{equation}
+with finitely many $n_h\ne0$ and $D=10^4$ or $D=10^5$. They are periodic with the cubic cell of side $2\pi/\sqrt g$, real, and have mean value zero. The four numbers in \eqref{eq:affine} are finite sums of rational numbers. For example $E_1=\frac12\sum_h(n_h/D)^2(g\abs h^2-1)^2$, and $\av{T^3}$ is the sum of $n_hn_kn_l/D^3$ over all triples with $h+k+l=0$. So $e(T)$ is known exactly at every rational point $(\kappa,t)$.
+
+Take the $12$ vectors $h=(\pm1,\pm1,0)$ and their permutations, all with the same coefficient $a$, and $g=\frac12$. All wave vectors have length $1$, so $E_1=0$. Each $h$ is minus the sum of two others in $4$ ordered ways, so there are $48$ ordered triples with sum zero. For the fourth moment one counts the ordered pairs with a given sum: the sum $0$ occurs $12$ times, each of the $12$ vectors $h$ $4$ times, each of the $6$ vectors of type $(2,0,0)$ $4$ times, each of the $24$ of type $(2,1,1)$ twice, and each $2h$ once. The number of quadruples with sum zero is $144+192+96+96+12=540$, and
+\begin{equation}\label{eq:star}
+ e=6ta^2-8a^3+\tfrac{45}2a^4 .
+\end{equation}
+This is negative for some $a>0$ if and only if $64>4\cdot6t\cdot\frac{45}2$, that is $t<\frac{16}{135}$. For the hexagonal star of $6$ vectors in the plane the same count gives $12$ triples, $90$ quadruples, $e=3ta^2-2a^3+\frac{15}4a^4$ and $t<\frac4{45}=0.0888\ldots$ This is the triangle argument of the introduction in numbers. For $\kappa\ge10$ we use two crystals of the form \eqref{eq:star}, with $a=0.2196$ and $a=0.1975$.
+
+\subsection{The other crystals}
+\emph{Theorem~\ref{thm:A}.} For $\frac35\le\kappa\le10$ we use twelve crystals with $42$ or $54$ wave vectors, $\abs h^2\le8$ and $g$ slightly below $\frac12$. The star $\{110\}$ carries at least $97$ percent of $\av{T^2}$.
+
+\emph{Theorem~\ref{thm:B}.} We use sixteen crystals with $782$ wave vectors, $\abs h^2\le62$, $g$ between $0.158$ and $0.160$. They have the space group $\gyr$. The star $\{211\}$ ($24$ vectors) carries $89$ to $90$ percent of $\av{T^2}$ and the star $\{220\}$ ($12$ vectors) $10$ to $11$ percent. We call them double gyroids because of the picture: where $T$ is large there are two separate networks of the same size (Figure~\ref{fig:states}). We checked this on a grid for all sixteen, for the $30$ percent of space where $T$ is largest. The theorem does not depend on the name.
+
+\emph{Theorem~\ref{thm:C}.} We use six crystals of the same kind with $162$ wave vectors, $\abs h^2\le24$.
+
+All coefficients are in the files \texttt{crystals.json} and \texttt{gyroids.json}. They were found by minimising the energy in floating-point arithmetic and rounding. How they were found does not matter for the proof.
+
+\section{Certificates and the proof of the theorems}\label{sec:cert}
+
+\subsection{Certificates of the first kind}
+We use $19$ planar certificates and $12$ layered ones, one for every corner in Table~\ref{tab:corners}.
+\begin{table}[ht]
+\caption{The corners for certificates of the first kind. $c$ is the constant of the certificate (exact), $\hat e$ the largest energy at this corner of the crystals used in the cells that meet there (rounded up in the sixth decimal). Always $\hat e<c$.}\label{tab:corners}
+\centering\small
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}rrrr@{\hspace{1.2em}}rrrr@{\hspace{1.2em}}rrrr@{}}
+\toprule
+\multicolumn{8}{c}{Theorem A: planar certificates}&\multicolumn{4}{c}{Theorem C: layered certificates}\\
+$\kappa$&$t$&$c$&$\hat e$&$\kappa$&$t$&$c$&$\hat e$&$\kappa$&$t$&$c$&$\hat e$\\
+\midrule
+$3/5$&$0.03$&$-0.037373$&$-0.037594$&$4$&$0.03$&$-0.027440$&$-0.028047$&$2$&$-2.8$&$-8.537403$&$-8.581055$\\
+$3/5$&$0.055$&$-0.027575$&$-0.027921$&$4$&$0.06$&$-0.015854$&$-0.017040$&$2$&$-2.6$&$-7.386962$&$-7.441044$\\
+$3/5$&$0.08$&$-0.018856$&$-0.019202$&$4$&$0.09$&$-0.006412$&$-0.007780$&$2$&$-2.1$&$-4.919767$&$-5.022584$\\
+$3/5$&$0.1$&$-0.012933$&$-0.013193$&$4$&$0.12$&$-0.000227$&$-0.000341$&$2$&$-1.6$&$-2.968466$&$-3.082013$\\[3pt]
+$1$&$0.03$&$-0.032894$&$-0.034093$&$10$&$0.065$&$-0.013208$&$-0.013587$&$4$&$-3.3$&$-11.252866$&$-11.275442$\\
+$1$&$0.06$&$-0.021357$&$-0.022554$&$10$&$0.09$&$-0.005544$&$-0.006333$&$4$&$-2.7$&$-7.697396$&$-7.807512$\\
+$1$&$0.09$&$-0.011713$&$-0.012586$&$10$&$0.115$&$-0.000313$&$-0.000482$&$4$&$-2.1$&$-4.745071$&$-4.856303$\\
+$1$&$0.12$&$-0.003973$&$-0.004038$&&&&&$4$&$-1.6$&$-2.813226$&$-2.913256$\\[3pt]
+$2$&$0.03$&$-0.029019$&$-0.030209$&&&&&$8$&$-3.2$&$-10.454537$&$-10.489964$\\
+$2$&$0.06$&$-0.017358$&$-0.018900$&&&&&$8$&$-2.8$&$-8.072642$&$-8.140052$\\
+$2$&$0.09$&$-0.008063$&$-0.009337$&&&&&$8$&$-2.4$&$-5.985639$&$-6.066330$\\
+$2$&$0.12$&$-0.001266$&$-0.001478$&&&&&$8$&$-2$&$-4.288545$&$-4.413719$\\
+\bottomrule
+\end{tabular}
+\end{table}
+A planar certificate has $s=\frac32$, $\eps=\frac1{10}$ and $26$ further rational numbers ($\mu$, $s_0$, and $12$ coefficients each for $\varphi$ and $\psi$), a layered one $s=5$, $\eps=\frac1{30}$ and $13$ further numbers. They are listed in \texttt{certificates.json}. As an example, at $\kappa=10$, $t=0.09$, with $\varphi W^3$ and $\psi W^3-s_0W^3$ in units of $10^{-6}$:
+{\small
+\begin{gather*}
+c=-0.005544,\quad\mu=0.227618,\quad s_0=-0.133702,\\
+\varphi:\ 224921+12907U-384864U^2+97351U^3-151961U^4+37349U^5\\
+-267642Q+109792UQ-263586U^2Q+79215U^3Q-28027Q^2+17535UQ^2,\\
+\psi:\ 51425-214580U-44219U^2+97436U^3-12882U^4-600U^5\\
++11874Q+148358UQ-111282U^2Q+49838U^3Q+25244Q^2-9839UQ^2.
+\end{gather*}}%
+The coefficients were found by solving a second-order cone problem on a grid of points $(u,q)$ in floating-point arithmetic, and rounding; this is no part of the proof.
+
+\subsection{What has to be checked for the first kind}
+Put $P_1=\kappa+\sigma$, $P_2=-\sigma$. For a planar certificate one has to show, for all $u\in\R$ and $q\ge0$,
+\begin{equation}\label{eq:check}
+ P_1>0,\qquad P_2>0,\qquad N:=2P_1P_2R-P_2x^2-P_1y^2\ge0 ,
+\end{equation}
+and for a layered one $N:=2\kappa R-(\kappa u+\varphi+2q\varphi_q)^2\ge0$. After multiplication by a power of $W$ these are polynomials in $U$ and $Q$ with rational coefficients. The half plane $q\ge0$ is not bounded, so two more steps are needed.
+
+\emph{Large $\abs u$.} With $\varrho=\eps^{-1/2}$ we have $\abs{u^iq^j}W^{-3}\le\varrho^{i+2j}$ for $i+2j\le6$. This gives explicit constants with $\abs x\le\kappa\abs u+X$, $\abs y\le Y$, $\abs{q\varphi_u}\le Z$. If $p_1,p_2>0$ are lower bounds of $P_1,P_2$, then
+\[
+ R-\frac{x^2}{2P_1}-\frac{y^2}{2P_2}\ \ge\ \frac{u^4}{24}-\frac{\abs u^3}6+\frac{\kappa+t}2u^2-\abs{\mu u}-c-Z-\frac{(\kappa\abs u+X)^2}{2p_1}-\frac{Y^2}{2p_2},
+\]
+and a polynomial in $\abs u$ remains that is positive from some explicit $u_0$ on.
+
+\emph{Large $q$.} For $\abs u\le u_0$ the variable $1/Q$ or $Q/(1+Q)$ is used, and the inequality is proved including the limit $Q=\infty$.
+
+\subsection{Certificates of the second kind}
+We use $25$ certificates, one for every corner in Table~\ref{tab:cornerstwo}.
+\begin{table}[ht]
+\caption{The corners of Theorem~\ref{thm:B}. $c$ is the constant of the certificate of the second kind (exact), $\hat e$ the largest energy at this corner of the double gyroids used in the cells that meet there (rounded up in the sixth decimal). Always $\hat e<c$.}\label{tab:cornerstwo}
+\centering\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}rrr@{\hspace{1.5em}}rrr@{\hspace{1.5em}}rrr@{}}
+\toprule
+\multicolumn{3}{c}{$\kappa=3$}&\multicolumn{3}{c}{$\kappa=7/2$}&\multicolumn{3}{c}{$\kappa=4$}\\
+$t$&$c$&$\hat e$&$t$&$c$&$\hat e$&$t$&$c$&$\hat e$\\
+\midrule
+$-2.35$&$-6.210880$&$-6.226523$&$-2.45$&$-6.659720$&$-6.669090$&$-2.55$&$-7.130220$&$-7.139693$\\
+$-2.2$&$-5.497960$&$-5.511291$&$-2.2875$&$-5.862260$&$-5.882185$&$-2.375$&$-6.245010$&$-6.267451$\\
+$-2.05$&$-4.832210$&$-4.849832$&$-2.125$&$-5.121060$&$-5.144858$&$-2.2$&$-5.423950$&$-5.450873$\\
+$-1.9$&$-4.213330$&$-4.229647$&$-1.9625$&$-4.435500$&$-4.455726$&$-2.025$&$-4.667010$&$-4.687334$\\
+$-1.75$&$-3.642390$&$-3.650777$&$-1.8$&$-3.805190$&$-3.814810$&$-1.85$&$-3.975000$&$-3.979372$\\
+\midrule
+\multicolumn{3}{c}{$\kappa=9/2$}&\multicolumn{3}{c}{$\kappa=5$}&&&\\
+$t$&$c$&$\hat e$&$t$&$c$&$\hat e$&&&\\
+\midrule
+$-2.6$&$-7.353250$&$-7.370242$&$-2.6$&$-7.318380$&$-7.342871$&&&\\
+$-2.4375$&$-6.518170$&$-6.544451$&$-2.45$&$-6.549940$&$-6.581987$&&&\\
+$-2.275$&$-5.738150$&$-5.766392$&$-2.3$&$-5.828850$&$-5.861616$&&&\\
+$-2.1125$&$-5.013380$&$-5.036097$&$-2.15$&$-5.154650$&$-5.181767$&&&\\
+$-1.95$&$-4.344190$&$-4.360122$&$-2$&$-4.528010$&$-4.548369$&&&\\
+\bottomrule
+\end{tabular}
+\end{table}
+They are in \texttt{certificates-2.json}: $\mu$, $c$, the $1032$ coefficients of $G$ and the $1636$ different entries of the eight matrices, all rational. Two things have to be checked for each.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item The identity \eqref{eq:sos}. Both sides are polynomials in $14$ variables with rational coefficients. In particular the terms with $w_5$, $\bar w_5$, $r_3$, $\bar r_3$ in $\operatorname{Re}DG$ must cancel.
+\item All eight matrices are positive definite.
+\end{enumerate}
+No region is left out and no estimate for large values is needed: \eqref{eq:sos} holds for all values of the variables.
+
+The certificates were found by solving a semidefinite problem in floating-point arithmetic; the unknowns $G$, $c$ and the matrices enter linearly. After rounding, the remainder of the identity was added to the matrices, so that the identity is exact. This, too, is no part of the proof.
+
+\subsection{Six programs}\label{sec:programs}
+For certificates of the first kind:
+\begin{itemize}[leftmargin=*]
+\item \emph{Program A} uses interval arithmetic with outward rounding. It bounds $P_1$, $P_2$ and $N$ on boxes with the mean value form and subdivides until all bounds are positive. Moments of the crystals: exact convolution of the integer coefficients.
+\item \emph{Program B} uses exact rational arithmetic. It writes the polynomials in Bernstein form on rectangles, whose smallest coefficient is a lower bound, and halves the rectangles until all coefficients are positive. Moments: values on a grid modulo primes and the Chinese remainder theorem. It also checks the space groups.
+\item \emph{Program C} forms the polynomials by symbolic differentiation and works with exact integers in the variable $Q/(1+Q)$. Moments: products of integer polynomials.
+\end{itemize}
+For certificates of the second kind:
+\begin{itemize}[leftmargin=*]
+\item \emph{Program D} expands \eqref{eq:sos} in the variables $X$ with the rules \eqref{eq:rules}, in rational arithmetic. Positive definiteness: Cholesky factorisation in ball arithmetic with $200$ bits. Moments: convolution.
+\item \emph{Program E} works with the ordinary partial derivatives of $u$ up to order five, of which \eqref{eq:EL} and its first derivatives fix three. It tests the identity at $18$ random points modulo three primes above $2^{61}$; an identity that is false modulo the prime passes a single test with probability below $2^{-50}$. (Programs D and F prove the identity itself.) Positive definiteness: exact congruence with a rounded matrix, then diagonal dominance. Moments: grid modulo primes. It also checks the space group.
+\item \emph{Program F} works with the variables $\partial^a\bar\partial^bu$, of which \eqref{eq:EL} and its derivative fix two, and expands \eqref{eq:sos} in rational arithmetic. Positive definiteness: all leading principal minors by elimination in integers. Moments: convolution on a dense array. It checks the space group again.
+\end{itemize}
+Programs A, B and C prove all $31$ certificates of the first kind, programs D, E and F all $25$ of the second kind. The moments of the $20$ and of the $16$ crystals agree in all three programs as rational numbers. Programs C and F were written by two reviewers, AI systems that had not taken part in the work, from the statements of the lemmas only (Section~\ref{sec:who}). The others were written by the AI systems that worked on the proof and the text, with different methods and without common code.
+
+\begin{proof}[Proof of Theorems~\ref{thm:A}, \ref{thm:B} and~\ref{thm:C}]
+The region of Theorem~\ref{thm:A} for $\kappa\le10$ is the union of $11$ quadrilaterals and one triangle, whose vertices are the corners in Table~\ref{tab:corners}: between neighbouring values of $\kappa$ the corners are joined in their order, and from the corners at $\kappa=4$, $t=0.03$ and $0.06$ to the lowest corner at $\kappa=10$ this gives a triangle. To each of these cells belongs one of the twelve crystals. By Lemma~\ref{lem:mean} the constants $c$ are lower bounds for all layered and planar states at the corners. The energy of the crystal is lower than $c$ at each corner of its cell; the smallest difference is $6.5\cdot10^{-5}$. So Lemma~\ref{lem:convex}(a) proves the theorem on the cell. For $\kappa\ge10$ we use the two intervals $0.065\le t\le0.09$ and $0.09\le t\le0.115$ with the two crystals \eqref{eq:star}, and Lemma~\ref{lem:convex}(b).
+
+The region of Theorem~\ref{thm:B} is the union of $16$ quadrilaterals between neighbouring values of $\kappa$ in Table~\ref{tab:cornerstwo}. To each belongs one of the sixteen double gyroids. By Lemmas~\ref{lem:sos} and~\ref{lem:tile} the constants $c$ are lower bounds for all layered and planar states at the corners. The energy of the gyroid is lower than $c$ at each corner of its cell; the smallest difference is $0.0043$. Lemma~\ref{lem:convex}(a) proves the theorem on the cell.
+
+Theorem~\ref{thm:C} is proved in the same way with $6$ quadrilaterals, six gyroids and the layered certificates of the first kind; here the smallest difference is $0.022$. Programs A and B check that the cells cover the regions of Theorems~\ref{thm:A} and~\ref{thm:C}, programs D and F that they cover the region of Theorem~\ref{thm:B}.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[name=left,width=0.5\textwidth,height=6.2cm,xmin=0,xmax=0.13,ymin=-52,ymax=4,xlabel={$t$ at $\kappa=4$},ylabel={$1000\,e$},xtick={0,0.03,0.06,0.09,0.12},xticklabels={$0$,$0.03$,$0.06$,$0.09$,$0.12$},scaled x ticks=false,legend style={at={(0.98,0.03)},anchor=south east,font=\scriptsize,draw=none,fill=none},legend cell align=left,tick label style={font=\scriptsize},label style={font=\small}]
+\addplot[red!70!black,dashed,thick] coordinates {(0,-33.745) (0.005,-31.32) (0.01,-28.954) (0.015,-26.649) (0.02,-24.406) (0.025,-22.225) (0.03,-20.108) (0.035,-18.056) (0.04,-16.07) (0.045,-14.152) (0.05,-12.302) (0.055,-10.524) (0.06,-8.8185) (0.065,-7.1887) (0.07,-5.6375) (0.075,-4.1685) (0.08,-2.7862) (0.085,-1.4968) (0.09,-0.30861) (0.095,0) (0.1,0) (0.105,0) (0.11,0) (0.115,0) (0.12,0) (0.125,0) (0.13,0)};\addlegendentry{best hexagonal state}
+\addplot[black,very thick,mark=*,mark size=1.3pt] coordinates {(0.03,-27.44) (0.06,-15.854) (0.09,-6.412) (0.12,-0.227)};\addlegendentry{bound, planar states (proved)}
+\addplot[blue!60!black,thick] coordinates {(0.03,-28.075) (0.0375,-25.427) (0.045,-22.807) (0.0525,-20.187) (0.06,-17.567) (0.0675,-15.061) (0.075,-12.783) (0.0825,-10.505) (0.09,-8.227) (0.0975,-6.2845) (0.105,-4.4359) (0.1125,-2.5873) (0.12,-0.73873)};\addlegendentry{our crystals (exact)}
+\end{axis}
+\begin{axis}[at={(left.outer north east)},anchor=outer north west,xshift=3mm,width=0.47\textwidth,height=6.2cm,xmin=-2.6,xmax=-1.8,ymin=-52,ymax=36,xlabel={$t$ at $\kappa=4$},ylabel={$1000\,(e-e_{\mathrm{mix}})$},legend style={at={(0.97,0.97)},anchor=north east,font=\scriptsize,draw=none,fill=none},legend cell align=left,tick label style={font=\scriptsize},label style={font=\small}]
+\addplot[black!50,dotted,thick] coordinates {(-2.6,0) (-1.8,0)};\addlegendentry{best mixture of layers and cylinders}
+\addplot[black,very thick] coordinates {(-2.55,-7.53) (-2.5,-13.651) (-2.45,-14.571) (-2.4,-10.283) (-2.375,-6.18) (-2.35,-9.948) (-2.3,-13.563) (-2.25,-11.96) (-2.2,-5.14) (-2.15,-11.405) (-2.1,-12.444) (-2.05,-8.2481) (-2.025,-4.19) (-2,-8.0881) (-1.95,-11.959) (-1.9,-10.578) (-1.85,-3.9406)};\addlegendentry{bound, planar states (proved)}
+\addplot[violet!70!black,thick] coordinates {(-2.55,-28.438) (-2.5,-35.633) (-2.45,-38.152) (-2.4,-40.918) (-2.35,-42.155) (-2.3,-44.025) (-2.25,-44.693) (-2.2,-43.048) (-2.15,-43.599) (-2.1,-41.715) (-2.05,-38.693) (-2,-36.394) (-1.95,-32.287) (-1.9,-28.53) (-1.85,-21.559)};\addlegendentry{our gyroids (exact)}
+\addplot[black,only marks,mark=*,mark size=1.4pt,forget plot] coordinates {(-2.55,-7.5300) (-2.375,-6.1800) (-2.2,-5.1400) (-2.025,-4.1900) (-1.85,-3.9400)};
+\end{axis}
+\end{tikzpicture}
+\caption{Energies at $\kappa=4$. Left: the window of Theorem~\ref{thm:A}. The black line joins the constants of four certificates; by Lemma~\ref{lem:convex} it is a lower bound for all layered and planar states, and the blue curve, the lowest of our crystals, is below it. Right: the window of Theorem~\ref{thm:B}, relative to the energy $e_{\mathrm{mix}}$ of the best mixture of layers and hexagonal cylinders. The bound is made at the five dots; between them it is a chord. The energies of the hexagonal state and $e_{\mathrm{mix}}$ are floating-point results.}\label{fig:energies}
+\end{figure}
+
+\subsection{Controls}
+A program that accepts everything proves nothing.
+
+\emph{First kind.} At three corners, $(4,0.03)$ and $(10,0.065)$ for planar and $(4,-2.7)$ for layered states, we raised the constant $c$ by three percent of its modulus. Programs A, B and C refuse these certificates. That they are right is shown by an explicit rational point $(u,q)$ in each case where \eqref{eq:two} or \eqref{eq:one} fails, evaluated in exact arithmetic with separate formulas.
+
+\emph{Second kind.} At five corners, one for each $\kappa$, we raised $c$ by $\frac1{50}$ and changed one matrix entry such that \eqref{eq:sos} stays true. Programs D, E and F refuse, because that matrix is no longer positive definite. That they are right is shown by an explicit layered state $v$ with rational Fourier coefficients in each case: its value $e(v)+\mu\av v$, in exact arithmetic, is below the raised constant. It is only $0.0048$ to $0.0064$ above the true constant $c$, so with the same $\mu$ no certificate can improve $c$ by more than that at these corners. Five small changes of one certificate, among them $c+10^{-9}$, $-\mu$ in place of $\mu$, and one matrix entry changed by $2^{-70}$, are refused as well.
+
+\emph{No cubic term} ($\gamma=0$). Then the claims are false, and the comparison fails at every corner of every cell of the three theorems, for the right reason. For $t>0$ all states have energy at least $0$ and our crystals have positive energy. For $t<0$ the simple layered state $a\cos x_1$, $a^2=-8t$, has the energy $-t^2$, and this is lower than the energy of every multiple of the crystal in question.
+
+\subsection{What has been checked, and by whom}\label{sec:who}
+Four reviews were made by AI systems that had not taken part in the work. The first, on Theorems~\ref{thm:A} and~\ref{thm:C}, derived the lemmas of Section~\ref{sec:lower} for periodic states again, wrote program C, computed the crystals again and made searches of its own. It supplied Lemma~\ref{lem:mean} for states without period. The second read an earlier version of this text, which had only these two theorems. It proved the $31$ certificates once more with a program of its own, closed a gap by extending Lemma~\ref{lem:mean} to functions on $\R^3$, and pointed out the mixtures, which had been overlooked. The third, on Theorem~\ref{thm:B} for periodic states, derived Section~\ref{sec:second} again, wrote program F, and proved Lemma~\ref{lem:tile} for $t<0$. None of them found a false step in the proofs of the theorems.
+
+The writer of this text, also an AI system, derived \eqref{eq:EL}, \eqref{eq:rules} and Lemma~\ref{lem:sos} again and tested \eqref{eq:sos} for all $25$ certificates with a separate program, directly from the definition of the divergence, at random rational points. It read the proof of Lemma~\ref{lem:tile} line by line and removed the restriction $t<0$. The fourth review was made on the present text as a whole, up to small later corrections. It checked Lemma~\ref{lem:tile} in this form, computed the energies of all $36$ crystals with rounding bounds, tested the $25$ certificates of the second kind with a program of its own, searched for lower planar states, and pointed out the other crystals named in Section~\ref{sec:open}. It found no false step either. No human specialist has examined the paper.
+
+\section{The strongest planar competitors}\label{sec:comp}
+This section is not part of the proof. Its numbers are floating-point results, except for the certified constants and the energies of our gyroids.
+
+Table~\ref{tab:gyr} compares the gyroid with planar states at nine of the $25$ corners. The best mixture of layers and hexagonal cylinders was computed in two ways: as the largest value over $\mu$ of the minimum of $e+\mu m$ over both patterns with free period and free mean value $m$, and from \eqref{eq:mix} with the two patterns found in this way. The results agree. At all $25$ corners and all $16$ cell centres the mixture lies above the certified constant, by $0.0031$ to $0.0167$, and above our gyroid, by $0.35$ to $0.84$ percent of its energy.
+
+\begin{table}[ht]
+\caption{Energies at corners of the window of Theorem~\ref{thm:B}. Layers, hexagonal cylinders, the lowest mixture of the two with its local mean values $m_1$ (cylinders) and $m_2$ (layers), and the best gyroid with $\abs h^2\le72$: floating point. Certified bound $c$ for all planar states and the lowest of our sixteen gyroids: exact, rounded.}\label{tab:gyr}
+\centering\small
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$\kappa$&$t$&layers&hexagonal&mixture&$m_1$&$m_2$&bound $c$&our gyroid&best gyroid\\
+\midrule
+$3$&$-2.35$&$-5.7344$&$-5.9883$&$-6.2017$&$-0.31$&$0.46$&$-6.2109$&$-6.2265$&$-6.2281$\\
+$3$&$-2.05$&$-4.3637$&$-4.7256$&$-4.8258$&$-0.22$&$0.46$&$-4.8322$&$-4.8589$&$-4.8612$\\
+$3$&$-1.75$&$-3.1800$&$-3.6094$&$-3.6380$&$-0.12$&$0.48$&$-3.6424$&$-3.6508$&$-3.6599$\\[2pt]
+$4$&$-2.55$&$-6.6910$&$-6.8641$&$-7.1227$&$-0.30$&$0.39$&$-7.1302$&$-7.1511$&$-7.1551$\\
+$4$&$-2.2$&$-4.9799$&$-5.3083$&$-5.4188$&$-0.20$&$0.41$&$-5.4239$&$-5.4619$&$-5.4635$\\
+$4$&$-1.85$&$-3.5212$&$-3.9473$&$-3.9711$&$-0.09$&$0.42$&$-3.9750$&$-3.9926$&$-3.9949$\\[2pt]
+$5$&$-2.6$&$-6.9176$&$-7.0713$&$-7.3125$&$-0.27$&$0.35$&$-7.3184$&$-7.3429$&$-7.3479$\\
+$5$&$-2.3$&$-5.4130$&$-5.7117$&$-5.8244$&$-0.19$&$0.36$&$-5.8289$&$-5.8655$&$-5.8685$\\
+$5$&$-2$&$-4.0927$&$-4.4930$&$-4.5249$&$-0.10$&$0.38$&$-4.5280$&$-4.5501$&$-4.5515$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We also searched for lower planar states. For Theorem~\ref{thm:A}, at eight points of its window, with cells of free shape and size, $224$ real Fourier coefficients and $150$ random starts for each point; for Theorem~\ref{thm:B}, at five corners, with $80$ starts each: layers, cylinders, both side by side in cells of $6$ to $20$ periods, distorted hexagonal patterns and random fields, half of them with mean value zero and half with free mean value and the multiplier of the certificate. No state came below a certified constant or below our crystals.
+
+\section{Other mean values}\label{sec:mean}
+The mean value of $\rho$ is zero by definition, but one may also fix the mean value of $v$ at another number $m$, for instance because the reference density was chosen differently.
+\begin{proposition}\label{prop:mean}
+Let $m\ne1$ and let $v=m+(1-m)z$ be periodic with $\av z=0$. Then
+\[
+ e(v;\kappa,t)=f(m)+\tfrac\kappa2m^2+(1-m)^4\,e\Bigl(z;\,\frac\kappa{(1-m)^2},\,\frac{t-m+\frac12m^2}{(1-m)^2}\Bigr).
+\]
+\end{proposition}
+\begin{proof}
+Put $p=v-m$, so $\av p=0$ and $\av{\Delta p+p}=0$. Then $\av{(\Delta v+v)^2}=m^2+\av{(\Delta p+p)^2}$, and
+\[
+ \av{f(m+p)}=f(m)+\tfrac12\bigl(t-m+\tfrac12m^2\bigr)\av{p^2}-\tfrac{1-m}6\av{p^3}+\tfrac1{24}\av{p^4}.
+\]
+Insert $p=(1-m)z$ and take out the factor $(1-m)^4$.
+\end{proof}
+So at fixed mean value $m\ne1$ Theorems~\ref{thm:A}, \ref{thm:B} and~\ref{thm:C} hold for periodic states at all points for which the two shifted parameters lie in the windows, with the crystal $m+(1-m)T$. For $m=1$ the cubic term vanishes.
+
+\section{What is not proved}\label{sec:open}
+\subsection{Which three-dimensional state is best}
+We do not prove that the bcc crystal or the double gyroid has the lowest energy of all states, or that a state of lowest energy exists on $\R^3$, or that it is periodic. Theorems~\ref{thm:A} and~\ref{thm:B} say that whatever is best varies in all three directions, and no more. In the window of Theorem~\ref{thm:A} the gyroid is higher than the bcc crystal in floating-point computations.
+
+But other crystals are lower than bcc in a part of this window. The phase diagram of~\cite{ZC} contains the face-centred cubic phase and the two Frank--Kasper phases A15 and $\sigma$. As far as we can read the figure there, the bcc region ends at $\gamma\approx0.85$, that is $\kappa\approx1.4$, and for smaller $\kappa$ our window lies in the regions of these three phases. Our own floating-point computations agree: at $\kappa=1$, $t=0.075$ the energies are $-0.01944$ for $\sigma$, $-0.01941$ for A15, $-0.01871$ for face-centred cubic and $-0.01844$ for bcc; at $\kappa=\frac35$, $t=0.1$ they are $-0.01476$, $-0.01475$, $-0.01478$ and $-0.01373$; at $\kappa=2$, $t=0.07$ bcc is lowest again, with $-0.01671$ against $-0.01542$ for $\sigma$. (These numbers are from the last reviewer; the program is not in the folder.) So for $\kappa$ below about $1.4$ the bcc crystal of Theorem~\ref{thm:A} is most likely not the state of lowest energy. This does not touch the theorem, which compares it with layered and planar states only.
+
+In the window of Theorem~\ref{thm:B} we compared the gyroid in floating-point arithmetic with other three-dimensional patterns of mean value zero: bcc, face-centred cubic, a double diamond, perforated layers and a pattern with the space group $Fddd$. At all five points that we tried the gyroid was the lowest single pattern; at $\kappa=4$, $t=-2.15$ it has $-5.240$, the $Fddd$ pattern $-5.111$ and the bcc crystal $-3.963$.
+
+But mixtures are three-dimensional states too, and a \emph{mixture of gyroid and layers} is lower than the gyroid alone in about the lower half of the window. At $\kappa=3$, $t=-2.35$ we found $-6.2305$ for a mixture against $-6.2281$ for the gyroid, and at $\kappa=5$, $t=-2.6$ the two values are $-7.3574$ and $-7.3479$. We tested this with tangents to the curves $m\mapsto e(m)$ at four values of $t$ for each of $\kappa=3$, $4$, $5$. At the two lowest values a mixture with layers is lower, at the upper edge a mixture with cylinders. At $(3,-1.95)$, $(4,-2.08)$ and $(5,-2.2)$ the gyroid passes the test against layers and cylinders. The change from layers to the pure gyroid happens near $t=-2.1$, $-2.21$, $-2.27$ for $\kappa=3$, $4$, $5$, and the pure gyroid passes in about two fifths of each of these three intervals of $t$. So, judged by these three values of $\kappa$, in more than half of the window of Theorem~\ref{thm:B} a pure gyroid is most likely not the state of lowest energy, and nowhere do we prove that it is.
+
+\subsection{The gyroid outside the window}
+Between the red lines in Figure~\ref{fig:win} the best gyroid is lower than the best mixture of layers and cylinders in floating-point computations. The window of Theorem~\ref{thm:B} fills a part of this strip. Outside the strip the statement of Theorem~\ref{thm:B} is false by these computations, also in large parts of the window of Theorem~\ref{thm:C}: at $\kappa=4$, $t=-1.6$ hexagonal cylinders have $-3.0941$ and the best gyroid $-3.0824$, and at $\kappa=4$, $t=-2.84$ a mixture has $-8.7269$ and the best gyroid $-8.7256$. So Theorem~\ref{thm:C} alone says nothing about stability.
+
+\subsection{Fluctuations}
+The energy $e$ is a mean-field energy. Thermal fluctuations are not included. Brazovskii~\cite{Br} showed that they are important in models of this kind: they change the nature of the transition from the uniform state to the pattern. For a real material close to this transition, which is just where Theorem~\ref{thm:A} applies, the order of the phases may therefore be different from that of the mean-field energy. For Theorem~\ref{thm:B}, where the gyroid lies less than one percent below mixtures of cylinders and layers, small corrections of any origin can matter as well.
+
+\subsection{Free mean value}
+If the mean value is \emph{free}, that is, if the order parameter is not conserved, nothing is proved here. Our certificates use the condition on the mean value through the multiplier $\mu$, which is not zero.
+
+\subsection{Other limits}
+The windows are not optimal. At $\kappa=10$ we tried to make a certificate of the first kind for $t=0.05$ and failed; the reason was the accuracy of the numerical solver, and we do not know of an obstacle. For $\kappa<\frac35$ and for $t\le0$ we have no statement about the bcc crystal.
+
+\section{Earlier work}\label{sec:earlier}
+\emph{Physics.} That a weak transition from a uniform state should lead to a bcc crystal is the message of Alexander and McTague~\cite{AM}, and numerical phase diagrams have shown a bcc phase next to the uniform phase, and a double gyroid between layers and cylinders, for a long time. The model is due to Brazovskii~\cite{Br}. For block copolymers it was studied by Podneks and Hamley~\cite{PH,HP}, who treated the gyroid in particular, and a numerical method for it was given by Zhang and Zhang~\cite{ZZ}. A recent example is~\cite{ZC}, with a phase diagram that contains eight phases and with the transition paths between them; the interface between cylinders and gyroid is studied in~\cite{YXZ}. We compare Theorem~\ref{thm:A} with the points for which~\cite{ZC} names the stable phase. One of them lies in our window; in our units it is $(\kappa,t)=(6.25,0.0625)$. The stable phase there is bcc, in agreement with the theorem, and its energy in~\cite{ZC} is $-0.0162$ in our units; the lowest of our crystals has $-0.0160$ and the proved bound for planar states is $-0.0147$. The others lie outside our windows: $(1.56,-0.0125)$ for bcc, $(1.56,-0.47)$ and $(2.04,-0.29)$ for hexagonal cylinders, $(20.7,-8.3)$ and $(156,-50)$ for layers. The first three can be compared with Figure~\ref{fig:win} and agree with it.
+
+\emph{The method.} Lower bounds by adding terms of mean zero and minimising at each point are developed in general form by Chernyavsky, Bramburger, Fantuzzi and Goluskin~\cite{CBFG} for integrands with first derivatives; for polynomial data they compute them with sums of squares. For ordinary differential equations the use of the equation itself together with polynomial fields and sums of squares is known as the method of auxiliary functions, see~\cite{TGD}. New here is, as far as we know, the use of the field $\psi(\Delta v\nabla v-D^2v\nabla v)$, and of polynomial fields in the derivatives of a minimiser of a planar problem, to separate planar from three-dimensional states.
+
+\emph{Rigorous work on related energies.} Van den Berg and Williams~\cite{BW} prove that cubic stationary states of the Ohta--Kawasaki energy exist close to computed ones, with rigorous bounds for their energies; the abstract mentions no lower bound over all layered or planar states. For the phase field crystal energy in the plane, which takes the form of ours after a shift by the mean value, stationary states and local minimisers are proved to exist in~\cite{MCL}, and stability of planar patterns of the Swift--Hohenberg equation is proved in~\cite{BB}. Conditions for global minimality, in particular of the uniform state, are given in~\cite{SCN} and~\cite{IZ}. Recently layers were proved to be global minimisers of the sharp-interface Ohta--Kawasaki energy with equal volume fractions~\cite{Re}, and triangular lattices of droplets for a planar liquid drop model at low density~\cite{Liq}. For the Landau--de Gennes energy of chiral liquid crystals a cubic state is proved in~\cite{BP} to lie below all states that vary in one direction only; planar states are excluded there only far outside the physical range. These are statements about other energies.
+
+We know of no earlier proof that in a region of parameters of the Landau--Brazovskii energy a three-dimensional crystal, bcc or gyroid, lies strictly below every layered and every planar state. We searched titles and abstracts on arXiv on 23 December 2026, including the preceding two weeks; we have not gone through all works that cite the ones above. Of the works in the list~\cite{BP} is our own; we have read~\cite{ZC} in part and the abstracts of~\cite{BB,BW,CBFG,IZ,MCL,Liq,Re,YXZ}. The others are marked as not read; what we say about them follows from their titles and from general knowledge.
+
+\subsection*{Programs and data}
+The programs, the crystals, the certificates and all logs are available: \PaperDataLink. All checks together took less than one hour on one processor.
+
+\subsection*{Use of AI tools}
+\PaperAIStatement
+
+\begin{thebibliography}{99}
+\bibitem{AM} S. Alexander and J. McTague, Should all crystals be bcc? Landau theory of solidification and crystal nucleation, \emph{Phys. Rev. Lett.} \textbf{41} (1978), 702--705. Not read.
+\bibitem{BB} J. B. van den Berg and D. Blanco, Stability of patterns in variational systems with continuous symmetries: a computer-assisted approach, preprint (2026), arXiv:2611.12826.
+\bibitem{BW} J. B. van den Berg and J. F. Williams, Optimal periodic structures with general space group symmetries in the Ohta--Kawasaki problem, preprint (2019), arXiv:1912.00059.
+\bibitem{Br} S. A. Brazovskii, Phase transition of an isotropic system to a nonuniform state, \emph{Sov. Phys. JETP} \textbf{41} (1975), 85--89. Not read.
+\bibitem{CBFG} A. Chernyavsky, J. J. Bramburger, G. Fantuzzi and D. Goluskin, Convex relaxations of integral variational problems: pointwise dual relaxation and sum-of-squares optimization, \emph{SIAM J. Optim.} \textbf{33} (2023), 481--512, arXiv:2110.03079.
+\bibitem{HP} I. W. Hamley and V. E. Podneks, On the Landau--Brazovskii theory for block copolymer melts, \emph{Macromolecules} \textbf{30} (1997), 3701--3703. Not read.
+\bibitem{IZ} R. Ignat and H. Zorgati, Dimension reduction and optimality of the uniform state in a phase-field-crystal model involving a higher order functional, preprint (2018), arXiv:1812.09200.
+\bibitem{MCL} G. Martine-La Boissoniere, R. Choksi and J.-P. Lessard, Microscopic patterns in the 2D phase-field-crystal model, \emph{Nonlinearity} \textbf{35} (2022), 1500--1520, arXiv:2102.02338.
+\bibitem{Liq} C. B. Muratov, Crystallization in the two-dimensional liquid drop model, preprint (2026), arXiv:2612.33577.
+\bibitem{PH} V. E. Podneks and I. W. Hamley, Landau--Brazovskii theory for the $\gyr$ structure, \emph{JETP Lett.} \textbf{64} (1996), 617--624. Not read.
+\bibitem{Re} D. Reggiani, Global minimality of lamellae for isotropic Ohta--Kawasaki and Yukawa energies, preprint (2026), arXiv:2610.08485.
+\bibitem{Sa} V. Saranathan, C. O. Osuji, S. G. J. Mochrie, H. Noh, S. Narayanan, A. Sandy, E. R. Dufresne and R. O. Prum, Structure, function, and self-assembly of single network gyroid ($I4_132$) photonic crystals in butterfly wing scales, \emph{Proc. Natl. Acad. Sci. USA} \textbf{107} (2010), 11676--11681. Not read.
+\bibitem{Sc} A. H. Schoen, Infinite periodic minimal surfaces without self-intersections, NASA Technical Note D-5541 (1970). Not read.
+\bibitem{SCN} D. Shirokoff, R. Choksi and J.-C. Nave, Sufficient conditions for global minimality of metastable states in a class of non-convex functionals: a simple approach via quadratic lower bounds, \emph{J. Nonlinear Sci.} \textbf{25} (2015), 539--582. Not read.
+\bibitem{TGD} I. Tobasco, D. Goluskin and C. R. Doering, Optimal bounds and extremal trajectories for time averages in nonlinear dynamical systems, \emph{Phys. Lett. A} \textbf{382} (2018), 382--386, arXiv:1705.07096. Not read.
+\bibitem{YXZ} X. Yao, J. Xu and L. Zhang, Transition pathways in cylinder--gyroid interface, preprint (2021), arXiv:2112.12285.
+\bibitem{ZZ} P. Zhang and X. Zhang, An efficient numerical method of Landau--Brazovskii model, \emph{J. Comput. Phys.} \textbf{227} (2008), 5859--5870. Not read.
+\bibitem{ZC} Z. Zhang, G. Cui, K. Jiang, A.-C. Shi, P. Zhang, J. Yin and L. Zhang, Exploring transition pathways in the Landau--Brazovskii model, \emph{Phys. Rev. Research} \textbf{8} (2026), 013196, arXiv:2510.17080.
+\bibitem{BP} \PaperAuthor, One-dimensional states are not ground states of the chiral Landau--de Gennes energy near the cholesteric clearing line, preprint (2026), at the same place as the programs of this paper.
+\end{thebibliography}
+\end{document}
