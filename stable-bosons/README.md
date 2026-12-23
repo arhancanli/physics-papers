@@ -2,9 +2,10 @@
 
 | file | content |
 |---|---|
-| `stable-bosons.pdf`, `stable-bosons.tex` | the paper (version 2) and its source |
+| `stable-bosons.pdf`, `stable-bosons.tex` | the paper (version 3) and its source |
 | `programs/` | two test programs, `verify_all.sh`, reference logs and a README of its own |
-| `LICENSE` | CC BY 4.0 |
+| `lean/` | the formal proofs in Lean 4, with a README and a licence (Apache 2.0) of its own |
+| `LICENSE` | CC BY 4.0, for everything except `lean/` |
 | `SHA256SUMS` | checksums of all other files in this folder |
 
 ## What the paper proves
@@ -16,6 +17,9 @@ E(N) is the lowest energy of N bosons.
 3. The same for hard cores with a neighbour coupling of at most twice the hopping amplitude (|Delta| <= 1), with a sharp range, and for bosons on the line with contact repulsion in any trap.
 4. An inequality for pair amplitudes. On tori the condensate density is at least 2^(-1/2) times the local pair amplitude between the ground states with N-2 and N particles.
 5. The condensate decreases when the repulsion grows, for two bosons on every torus and for any number of bosons if all hopping amplitudes are equal (for example two sites). In general this is open.
+6. Remove particles from the ground state on a torus coherently at momentum zero, d of them per site. Then no other momentum is macroscopically occupied in the state that is left: each holds at most (rho - d)/d particles, for every volume, where rho is the density before the removal. Nothing follows for the ground state itself.
+
+Checked in Lean 4, for finite U_x: the two inequalities of item 1, on every finite graph, connected or not. The energies belong to temperature zero, and the stronger inequality is a statement at one imaginary time, not about thermal states. Hard cores (U_x = infinity), the case of equality, strict convexity and items 2 to 6 are not part of this formal proof. All files were compiled again from the published sources and replayed with leanchecker; the theorems named here, with everything they use, were also accepted by nanoda, a proof checker written in Rust independently of Lean's kernel.
 
 ## Limits
 
@@ -34,11 +38,13 @@ Python 3.10 or newer. In this folder:
     python3 -m pip install -r requirements.txt
     sh verify_all.sh python3             # about a minute; last line: ALL VERIFIED
 
-The theorems are proved on paper; the programs test them and enclose the examples. The paper compiles with `tectonic stable-bosons.tex` or any recent LaTeX.
+The theorems are proved on paper; the programs test items 1 to 5 and enclose the examples. The Lean proof is independent of the programs; `lean/README.md` says how to compile it. The paper compiles with `tectonic stable-bosons.tex` or any recent LaTeX.
 
 ## Author, licence, use of AI
 
-Arhan Canli, version 2, 23 December 2026. Paper and programs: CC BY 4.0, see `LICENSE`.
+Arhan Canli, version 3, 23 December 2026. Paper and programs: CC BY 4.0, see `LICENSE`; Lean files: Apache 2.0, see `lean/LICENSE`.
+
+Version 3 (23 December 2026): the folder `lean` and Sections 6.2 and 10 of the paper are new. Section 6.2 is item 6. Section 10 says what has been checked in Lean and gives a simpler proof of the convexity for finite U_x. The other theorems and proofs, the constants and the programs have not changed.
 
 Version 2 (23 December 2026): the Lee-Yang theorem for fermions of C. Rayudu, T. Misawa, A. Zhao and J. Takahashi (arXiv:2609.23942) is cited. No theorem, proof, constant or program has changed.
 

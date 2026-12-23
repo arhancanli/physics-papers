@@ -1,0 +1,98 @@
+@[reducible] def BoseHubbard.Conf.{u_2} : (V : Type u_2) → [Fintype V] → ℕ → Type u_2 :=
+fun V [Fintype V] N => { n // ∑ x, n x = N }
+def BoseHubbard.ham.{u_1} : {V : Type u_1} →
+  [inst : Fintype V] →
+    [DecidableEq V] →
+      (V → V → ℝ) → (V → ℝ) → (V → ℝ) → (N : ℕ) → Matrix (BoseHubbard.Conf V N) (BoseHubbard.Conf V N) ℝ :=
+fun {V} [Fintype V] [DecidableEq V] t μ U N n m =>
+  (if n = m then ∑ x, (μ x * ↑(↑n x) + U x * ↑(↑n x) * (↑(↑n x) - 1) / 2) else 0) -
+    ∑ x, ∑ y, if x ≠ y ∧ ↑n + Pi.single y 1 = ↑m + Pi.single x 1 then t x y * √(↑(↑m y) * (↑(↑m x) + 1)) else 0
+def BoseHubbard.energy.{u_1} : {V : Type u_1} →
+  [Fintype V] → [DecidableEq V] → (V → V → ℝ) → (V → ℝ) → (V → ℝ) → ℕ → ℝ :=
+fun {V} [Fintype V] [DecidableEq V] t μ U N => ⨅ ψ, ∑ n, ∑ m, ↑ψ n * BoseHubbard.ham t μ U N n m * ↑ψ m
+def BoseHubbard.chi.{u_1} : {V : Type u_1} → [inst : Fintype V] → (N : ℕ) → BoseHubbard.Conf V N → ℝ :=
+fun {V} [Fintype V] N n => 1 / √(∏ x, ↑(↑n x).factorial)
+def BoseHubbard.heat.{u_1} : {V : Type u_1} →
+  [Fintype V] → [DecidableEq V] → (V → V → ℝ) → (V → ℝ) → (V → ℝ) → ℕ → ℝ → ℝ :=
+fun {V} [Fintype V] [DecidableEq V] t μ U N b =>
+  ∑ n, ∑ m, BoseHubbard.chi N n * NormedSpace.exp (-b • BoseHubbard.ham t μ U N) n m * BoseHubbard.chi N m
+@BoseHubbard.energy_convex : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] [Nonempty V] (t : V → V → ℝ)
+  (μ U : V → ℝ),
+  (∀ (x y : V), t x y = t y x) →
+    (∀ (x y : V), 0 ≤ t x y) →
+      (∀ (x : V), 0 ≤ U x) →
+        ∀ (N : ℕ),
+          1 ≤ N → 2 * BoseHubbard.energy t μ U N ≤ BoseHubbard.energy t μ U (N + 1) + BoseHubbard.energy t μ U (N - 1)
+@BoseHubbard.finite_time : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] [Nonempty V] (t : V → V → ℝ)
+  (μ U : V → ℝ),
+  (∀ (x y : V), 0 ≤ t x y) →
+    (∀ (x : V), 0 ≤ U x) →
+      ∀ (N : ℕ),
+        1 ≤ N →
+          ∀ (b : ℝ),
+            0 ≤ b →
+              (↑N + 1) * (BoseHubbard.heat t μ U (N - 1) b * BoseHubbard.heat t μ U (N + 1) b) ≤
+                ↑N * BoseHubbard.heat t μ U N b ^ 2
+@BoseHubbard.energy_isLeast : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] [Nonempty V] (t : V → V → ℝ)
+  (μ U : V → ℝ),
+  (∀ (x y : V), t x y = t y x) →
+    (∀ (x y : V), 0 ≤ t x y) →
+      ∀ (N : ℕ), IsLeast {E | ∃ ψ, ψ ≠ 0 ∧ (BoseHubbard.ham t μ U N).mulVec ψ = E • ψ} (BoseHubbard.energy t μ U N)
+@BoseHubbard.heat_series : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] (t : V → V → ℝ) (v U : V → ℝ)
+  (N : ℕ) (b : ℝ),
+  HasSum
+    (fun k =>
+      (-b) ^ k / ↑k.factorial *
+        ∑ n, ∑ m, 1 / √(∏ x, ↑(↑n x).factorial) * (BoseHubbard.ham t v U N ^ k) n m * (1 / √(∏ x, ↑(↑m x).factorial)))
+    (BoseHubbard.heat t v U N b)
+BoseHubbard.one_site : ∀ (t : Unit → Unit → ℝ) (μ U : Unit → ℝ) (N : ℕ),
+  BoseHubbard.energy t μ U N = μ () * ↑N + U () * ↑N * (↑N - 1) / 2
+BoseHubbard.one_site_gap : ∀ (t : Unit → Unit → ℝ) (μ U : Unit → ℝ) (N : ℕ),
+  BoseHubbard.energy t μ U (N + 2) + BoseHubbard.energy t μ U N - 2 * BoseHubbard.energy t μ U (N + 1) = U ()
+BoseHubbard.fails_for_attraction : ¬2 * BoseHubbard.energy (fun x x_1 => 0) (fun x => 0) (fun x => -1) 1 ≤
+    BoseHubbard.energy (fun x x_1 => 0) (fun x => 0) (fun x => -1) (1 + 1) +
+      BoseHubbard.energy (fun x x_1 => 0) (fun x => 0) (fun x => -1) (1 - 1)
+@BoseHubbard.free : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] [Nonempty V] (t : V → V → ℝ)
+  (μ : V → ℝ),
+  (∀ (x y : V), t x y = t y x) →
+    (∀ (x y : V), 0 ≤ t x y) →
+      ∀ (u : V → ℝ),
+        (∀ (x : V), 0 < u x) →
+          ∀ (e : ℝ),
+            (∀ (x : V), (μ x * u x - ∑ y, if x ≠ y then t x y * u y else 0) = e * u x) →
+              ∀ (N : ℕ), BoseHubbard.energy t μ (fun x => 0) N = ↑N * e
+@BoseHubbard.free_equality : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] [Nonempty V] (t : V → V → ℝ)
+  (μ : V → ℝ),
+  (∀ (x y : V), t x y = t y x) →
+    (∀ (x y : V), 0 ≤ t x y) →
+      ∀ (u : V → ℝ),
+        (∀ (x : V), 0 < u x) →
+          ∀ (e : ℝ),
+            (∀ (x : V), (μ x * u x - ∑ y, if x ≠ y then t x y * u y else 0) = e * u x) →
+              ∀ (N : ℕ),
+                1 ≤ N →
+                  2 * BoseHubbard.energy t μ (fun x => 0) N =
+                    BoseHubbard.energy t μ (fun x => 0) (N + 1) + BoseHubbard.energy t μ (fun x => 0) (N - 1)
+BoseHubbard.two_sites_free : ∀ (N : ℕ), BoseHubbard.energy (fun x x_1 => 1) (fun x => 0) (fun x => 0) N = -↑N
+BoseHubbard.ham_two_sites : ∀ (t : Bool → Bool → ℝ) (μ U : Bool → ℝ) (n m : BoseHubbard.Conf Bool 2),
+  (↑n = fun b => if b = true then 2 else 0) → (↑m = fun x => 1) → BoseHubbard.ham t μ U 2 n m = -(√2 * t true false)
+BoseHubbard.one_site_heat : ∀ (t : Unit → Unit → ℝ) (μ U : Unit → ℝ) (N : ℕ) (b : ℝ),
+  BoseHubbard.heat t μ U N b = Real.exp (-b * (μ () * ↑N + U () * ↑N * (↑N - 1) / 2)) / ↑N.factorial
+BoseHubbard.finite_time_sharp : ∀ (μ : Unit → ℝ) (N : ℕ) (b : ℝ),
+  (↑N + 2) *
+      (BoseHubbard.heat (fun x x_1 => 0) μ (fun x => 0) N b *
+        BoseHubbard.heat (fun x x_1 => 0) μ (fun x => 0) (N + 2) b) =
+    (↑N + 1) * BoseHubbard.heat (fun x x_1 => 0) μ (fun x => 0) (N + 1) b ^ 2
+'BoseHubbard.energy_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.finite_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.energy_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.heat_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.one_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.one_site_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.fails_for_attraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.free_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.two_sites_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.ham_two_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.one_site_heat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.finite_time_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
