@@ -28,6 +28,8 @@ and 4 of the paper.
 
 Programs: https://github.com/arhancanli/physics-papers
 
+Version 2 (23 December 2026): the work of S. Farhat, M. Lemm, D. Périce and S. Petrat on the mean-field functional (arXiv:2612.31448) is cited. Nothing else has changed.
+
 Use of AI tools: The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.
 
 ## Licence
