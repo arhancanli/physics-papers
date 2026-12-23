@@ -1,0 +1,890 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\kb}[2]{|#1\rangle\langle #2|}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\dd}{\,d}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Us}{U_*}
+\newcommand{\ys}{y_*}
+\newcommand{\Mb}{\overline M}
+\newcommand{\kbar}{\bar k}
+\newcommand{\zt}{\zeta}
+
+\title[Condensation in the Bose--Hubbard model for every repulsion]{Bose--Einstein condensation in the Bose--Hubbard model at every repulsion: ground states in three dimensions up to density $0.915$}
+\author{\PaperAuthor}
+\subjclass[2020]{Primary 82B10; Secondary 82B20, 82B26, 65G30}
+\keywords{Bose--Hubbard model, Bose--Einstein condensation, optical lattices, infrared bounds, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+Bosons that hop on a cubic lattice and repel each other on the same site are the standard model of cold atoms in an optical lattice. One expects insulators only at integer density; everywhere else the ground state should be a Bose--Einstein condensate, however strong the repulsion. We prove this, in large periodic boxes, for every density $0<\varrho\le0.915$ and every repulsion $0<U\le\infty$, with bounds that do not depend on $U$. At one particle per site we prove condensation for $U\le21$ hopping amplitudes, where the numerical transition to the insulator is at $29.3$; at each non-integer density, for all sufficiently large $U$. The tools are the two-copy fold of Misaki and D'Ambrosio and a uniform twist; the new step is a family of trial operators whose error is paid by the energy. Finite inequalities remain, each proved by two programs with rigorous error bounds. The temperature is zero throughout.
+\end{abstract}
+\maketitle
+
+\section{The question}
+
+\subsection{Atoms in a lattice made of light}
+Crossed laser beams can hold very cold atoms in a regular lattice of small wells, an \emph{optical lattice}. An atom can hop from one well to the next by tunnelling. Two atoms in the same well repel each other; the experimenter can tune this repulsion. At temperature zero the atoms then have to choose between two kinds of behaviour.
+
+If the repulsion is weak, a fixed fraction of all atoms is in one and the same quantum state, spread over the whole lattice. This is a \emph{Bose--Einstein condensate}. If the repulsion is strong and there is exactly one atom per well, every atom stays where it is, because a hop would put two atoms into one well. This is a \emph{Mott insulator}. The change from one to the other was predicted for atoms in such lattices by Jaksch, Bruder, Cirac, Gardiner and Zoller~\cite{Jaksch} and seen in the laboratory by Greiner, Mandel, Esslinger, H\"ansch and Bloch~\cite{Greiner}.
+
+What happens if the number of atoms does \emph{not} fit the number of wells, say one atom for every three wells? Then there are always empty wells to hop to, and the insulator has no reason to exist. The phase diagram that Fisher, Weichman, Grinstein and Fisher~\cite{FWGF} drew in 1989 says exactly this: at zero temperature there are insulators only at \emph{integer} density $1,2,3,\dots$ and only for strong repulsion; at every other density there is a condensate, for every repulsion. This picture is supported by many calculations and experiments. This paper is about how much of it is a theorem.
+
+\subsection{What is proved}
+We prove the prediction for all densities up to $0.915$:
+\begin{quote}\itshape
+On the cubic lattice at zero temperature, at every density between $0$ and $0.915$ and for every strength of the repulsion, even an infinite one, the bosons form a condensate, and the energy gap for adding and removing a particle closes as the box grows.
+\end{quote}
+Up to density $\frac12$ at least one percent of the particles belong to the condensate; at higher densities our bound is smaller. The true fraction is expected to be much larger; the point is that the bound does not get worse when the repulsion grows. Closer to one particle per site there is a part of the diagram that we cannot reach, see Figure~\ref{fig:phase}. At exactly one particle per site we prove condensation up to $U=21$, in units of the hopping; this improves the bound $U\le9$ of our earlier paper~\cite{Companion}, where the insulator is proved for $U>220$, and the numerical transition is near $29.3$. And at each fixed non-integer density, also above one, the bosons condense if the repulsion is strong enough. Section~\ref{sec:results} has the exact statements. They concern large finite boxes; how large they must be is not computed.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[name=main,width=0.56\textwidth,height=7cm,xmin=0,xmax=1.25,ymin=0,ymax=1.06,xlabel={density $\varrho$},ylabel={repulsion $U$},xtick={0,0.5,1},ytick={0,0.25,0.5,0.7692,0.88,1},yticklabels={$0$,$10$,$30$,$100$,$220$,$\infty$},tick label style={font=\footnotesize},label style={font=\small},axis on top]
+\fill[blue!20] (axis cs:0,0) rectangle (axis cs:0.915,1);
+\fill[blue!20] (axis cs:0.915,0) rectangle (axis cs:0.92,0.5161);
+\fill[blue!20] (axis cs:0.915,0.625) rectangle (axis cs:0.92,1);
+\fill[blue!20] (axis cs:0.92,0) rectangle (axis cs:0.929,0.4545);
+\fill[blue!20] (axis cs:0.92,0.7) rectangle (axis cs:0.929,1);
+\fill[blue!20] (axis cs:0.929,0) rectangle (axis cs:1,0.4118);
+\fill[blue!20] (axis cs:1,0) rectangle (axis cs:1.2,0.3478);
+\draw[blue!60!black,densely dotted,thick] (axis cs:1.004,0.999)..controls (axis cs:1.02,0.93) and (axis cs:1.12,0.90)..(axis cs:1.25,0.89);
+\draw[red!75!black,dashed,thick] (axis cs:1,0.4944)--(axis cs:1,0.88);
+\draw[red!75!black,line width=1.8pt] (axis cs:1,0.88)--(axis cs:1,1);
+\addplot[only marks,mark=o,black,thick] coordinates {(1,0.4944)};
+\node[font=\footnotesize,align=center] at (axis cs:0.46,0.5) {condensate,\\every $U$};
+\node[font=\footnotesize] at (axis cs:1.13,0.62) {open};
+\end{axis}
+\begin{axis}[at={(main.outer north east)},anchor=outer north west,width=0.45\textwidth,height=7cm,xmin=0.895,xmax=1.03,ymin=0,ymax=1.06,xlabel={density $\varrho$},xtick={0.9,0.95,1},ytick={0.3478,0.4118,0.5161,0.625,0.7,1},yticklabels={$16$,$21$,$32$,$50$,$70$,$\infty$},tick label style={font=\footnotesize,/pgf/number format/fixed},label style={font=\small},axis on top]
+\fill[blue!20] (axis cs:0.895,0) rectangle (axis cs:0.915,1);
+\fill[blue!20] (axis cs:0.915,0) rectangle (axis cs:0.92,0.5161);
+\fill[blue!20] (axis cs:0.915,0.625) rectangle (axis cs:0.92,1);
+\fill[blue!20] (axis cs:0.92,0) rectangle (axis cs:0.929,0.4545);
+\fill[blue!20] (axis cs:0.92,0.7) rectangle (axis cs:0.929,1);
+\fill[blue!20] (axis cs:0.929,0) rectangle (axis cs:1,0.4118);
+\fill[blue!20] (axis cs:1,0) rectangle (axis cs:1.03,0.3478);
+\draw[red!75!black,dashed,thick] (axis cs:1,0.4944)--(axis cs:1,0.88);
+\draw[red!75!black,line width=1.8pt] (axis cs:1,0.88)--(axis cs:1,1);
+\addplot[only marks,mark=o,black,thick] coordinates {(1,0.4944)};
+\node[font=\footnotesize] at (axis cs:0.962,0.62) {open};
+\draw[blue!60!black,densely dotted,thick] (axis cs:0.931,1)..controls (axis cs:0.94,0.95) and (axis cs:0.985,0.985)..(axis cs:0.998,0.999);
+\draw[blue!60!black,densely dotted,thick] (axis cs:1.002,0.999)..controls (axis cs:1.006,0.96) and (axis cs:1.015,0.94)..(axis cs:1.03,0.93);
+\draw[blue!60!black,thick] (axis cs:0.994,0.2308)--(axis cs:1.006,0.2308);
+\node[font=\scriptsize,anchor=east,align=right] at (axis cs:0.994,0.2308) {$U=9$: earlier\\bound at $\varrho=1$};
+\node[font=\scriptsize,anchor=east,align=right] at (axis cs:0.998,0.88) {insulator,\\proved};
+\end{axis}
+\end{tikzpicture}
+\caption{The plane of density and repulsion in three dimensions at zero temperature, in units of the hopping; the right picture enlarges the neighbourhood of one particle per site. Shaded: condensation is proved here. Dotted lines: a sketch of the region of large $U$ in Theorem~\ref{thm:bigU}, whose boundary is not computed. Red line at density one: the Mott insulator, from its numerical tip $U=29.34$ (circle)~\cite{CPS3}; dashed where it is known numerically, solid where it is proved ($U>220$, \cite{Companion}). The white parts are open; there one expects a condensate, except on the red line. The vertical scale is $U/(U+30)$.}\label{fig:phase}
+\end{figure}
+
+\subsection{What was known}
+\emph{Insulator.} At integer density and large $U$ the insulating phase has long been known in substance; it follows from the general theory of quantum perturbations of classical lattice systems, see~\cite{BKU,FFU} and the references there. Our paper~\cite{Companion} has explicit numbers, for example a charge gap at one particle per site for $U>220$.
+
+\emph{Condensate, bounded repulsion.} For weak repulsion and small chemical potential Sankovich~\cite{Sankovich} states condensation on the cubic lattice at low temperature. The paper~\cite{Companion} proves condensation at one particle per site for $U\le9$, and at several other fixed densities for $U$ below a bound that depends on the density. A machine-checked version of both statements at density one is~\cite{CompanionLean}.
+
+\emph{Hard cores.} For $U=\infty$ no two particles can share a site. Condensation at half filling is the classical theorem of Dyson, Lieb and Simon~\cite{DLS} and Kennedy, Lieb and Shastry~\cite{KLS}; see also~\cite{ALSSY}. Misaki~\cite{Misaki} proves it at all densities on the square lattice, and we did so on the cubic lattice~\cite{Companion2}.
+
+\emph{Every repulsion, few particles.} Goel~\cite{Goel} proves condensation in three dimensions for every fixed $U\in(0,\infty]$ if the filling is sufficiently small, at low positive temperature as well, with constants that are uniform for $U$ above any positive number. Mishra and Senthilkumar~\cite{MS} prove condensation at small density and low temperature for hard-core bosons that may also repel each other on neighbouring sites.
+
+As far as we know, none of this covers a fixed filling such as $\frac13$ for \emph{all} values of the repulsion. That is the gap that we close, up to the filling $0.915$.
+
+\subsection{Whose ideas we use}\label{sec:credit}
+The main tools are not ours.
+
+\emph{K.~Misaki}~\cite{Misaki} introduced the two-copy fold: take two copies of the system and rotate them into each other at every site; in the rotated basis all hopping terms have the same sign, and opposite phases on the two rotated species can only raise the energy. The use of a \emph{uniform} opposite twist, which pairs every mode with itself and leads to a bound on one weighted sum over all modes, is also Misaki's; it is the starting point of our proof. So is the inequality for the local fluctuations of the density (Lemma~\ref{lem:nn} below), which we use for soft cores.
+
+\emph{I.~D'Ambrosio}~\cite{DAmbrosio} showed that the fold works for bosons with any on-site repulsion $U>0$, not only for hard cores. Without this observation there would be no theorem for finite $U$.
+
+\emph{D.~Goel}~\cite{Goel} proved the statement for every $U$ at sufficiently small filling, by a different method and also at positive temperature. In that regime our result is not new, and Goel's is stronger.
+
+From our own papers~\cite{Companion,Companion2} we take the strict convexity of the ground state energy in the particle number and the way in which the finite inequality is organised. The works~\cite{Misaki,DAmbrosio,Goel,MS} are preprints of the last weeks. We have not checked their proofs, and no step below relies on them: everything that we use is proved here.
+
+\subsection{What is new}
+Condensation at every fixed filling up to $0.915$, every repulsion, $T=0$; proofs for every repulsion known to us (Goel 2026) concern sufficiently small filling. New as far as we know are also the range $U\le21$ at one particle per site and the statement for large $U$ at every non-integer density.
+
+``Known to us'' refers to a search of titles and abstracts in the DataCite index, which includes the records of arXiv, on 23 December 2026.
+
+The new step in the proof is this. The infrared bound needs an estimate of an excitation energy, and for soft cores this estimate contains $U\varrho$, which is useless for large $U$. We replace the annihilation operator in the trial vector by the operator $\kb01$, which only sees sites with at most one particle. Then $U$ disappears from the excitation energy. The price is the part of the annihilation operator that is lost. It is controlled by the number of doubly occupied sites, and this number is at most a constant times $1/U$, because otherwise the energy would be too high (Sections~\ref{sec:trial} and~\ref{sec:mode}). For densities above $\frac12$ we use a family of operators between $\kb01$ and the annihilation operator, one more sum rule, and a second trial vector (Section~\ref{sec:higher}). For large $U$ and densities above $1$ we use an inequality for the correlations of two neighbouring occupation numbers (Section~\ref{sec:large-U}).
+
+\subsection{What is not proved}\label{sec:not}
+\begin{itemize}[leftmargin=*]
+\item \emph{Densities close to one.} For $0.915<\varrho<1$ and $U$ in a middle range nothing is proved; the open part begins as the small window $32<U<50$ and grows as $\varrho\to1$. At $\varrho=1$ the interval $21<U\le220$ is open, and it contains the transition.
+\item \emph{Densities above one} at intermediate $U$. The number $U_1$ in Theorem~\ref{thm:bigU} is not computed. So we do not prove that insulators exist only at integer density; we prove that there is none in the regions of our theorems.
+\item \emph{Positive temperature.} We prove nothing for $T>0$. For small filling see~\cite{Goel}, for weak repulsion our paper~\cite{Thermal}.
+\item \emph{Two dimensions, large $U$.} In two dimensions only bounded $U$ is covered (Theorem~\ref{thm:table}); for hard cores on the square lattice see~\cite{Misaki}. In one dimension there is no condensate, and the method gives none.
+\item \emph{A value for the size of the box.} It may grow without limit as $\varrho\to0$; this is why the theorem has a lower limit $r_0$ for the density. It does not depend on $U$.
+\item \emph{Good constants.} Our constants are far from optimal. For hard cores at half filling linear spin-wave theory, which is not rigorous, gives about $0.46\varrho$; for weak repulsion almost all particles are in the condensate. For bounded $U$, and for $U=\infty$, the papers~\cite{Companion,Companion2} have better constants.
+\item \emph{Superfluidity.} We prove condensation, not a statement about flow. D'Ambrosio~\cite{DAmbrosio} derives a static superfluid stiffness from condensation.
+\end{itemize}
+
+\section{Setting and results}\label{sec:results}
+
+Let $\Lambda=(\Z/L)^3$ with $L\ge3$ and $V=L^3$. Let $a_x,a_x^*$ be boson operators, $[a_x,a_y^*]=\delta_{xy}$, $n_x=a_x^*a_x$, and
+\begin{equation}\label{eq:H}
+ H=-\sum_{\{x,y\}}(a_x^*a_y+a_y^*a_x)+\frac U2\sum_{x\in\Lambda}n_x(n_x-1),\qquad 0<U<\infty,
+\end{equation}
+where the first sum runs over the $3V$ pairs of nearest neighbours. There is no bound on the occupation numbers. For $U=\infty$ the space is restricted to configurations with $n_x\le1$, and $H$ is the first sum on this space (hard-core bosons). We consider $H$ on the space $\cH_N$ of $N$ particles; the density is $\varrho=N/V$. Let $E_N$ be the lowest eigenvalue and $\psi_N$ the normalised ground state, which is unique up to a phase (Section~\ref{sec:ground}), and $\av{\,\cdot\,}$ the expectation in $\psi_N$. For $p\in\Lambda^*=(\frac{2\pi}L\Z/2\pi\Z)^3$ let
+\[
+ a_p=V^{-1/2}\sum_xe^{-ip\cdot x}a_x,\qquad \gamma_p=\av{a_p^*a_p},\qquad n_0=\frac{\gamma_0}V=\frac1{V^2}\sum_{x,y}\av{a_x^*a_y} .
+\]
+So $n_0$ is the density of the particles with momentum zero, and $n_0/\varrho$ is their fraction. The matrix $\av{a_x^*a_y}$ has entries $\ge0$ and is translation invariant, so $\gamma_0$ is its largest eigenvalue: a lower bound for $n_0$ that does not depend on $L$ is Bose--Einstein condensation in the usual sense. The \emph{charge gap} is $\Delta_N=E_{N+1}+E_{N-1}-2E_N$. In a Mott insulator it stays above a positive number as $L\to\infty$, and $n_0\to0$.
+
+\begin{theorem}[every repulsion]\label{thm:main}
+Let $d=3$ and $0<r_0\le0.915$. There is a number $L_0(r_0)$ such that for all $L\ge L_0(r_0)$, all particle numbers $N$ with $r_0\le\varrho=N/V\le0.915$, and all $0<U\le\infty$,
+\begin{equation}\label{eq:main}
+ n_0\ge0.01\,\varrho\quad\text{if }\varrho\le\tfrac12,\qquad n_0\ge0.0002\,\varrho\quad\text{if }\tfrac12\le\varrho\le0.915 .
+\end{equation}
+The number $L_0(r_0)$ does not depend on $U$, $N$ and $L$. In parts of the range the constants are better, see Table~\ref{tab:regions}.
+\end{theorem}
+
+\begin{theorem}[near one particle per site, and two dimensions]\label{thm:table}
+For every row of Table~\ref{tab:regions} there is an $L_0$ such that for all $L\ge L_0$ and all $(\varrho,U)$ in the row, with $\varrho L^d$ an integer, the ground state on $(\Z/L)^d$ satisfies $n_0\ge c\,\varrho$ with the constant $c$ of the row. In particular, at one particle per site there is a condensate in three dimensions for $0<U\le21$ and in two dimensions for $0<U\le10$.
+\end{theorem}
+In two dimensions this is a statement about the ground state of the finite box: the temperature is zero before the size grows. The numerical values of the transition at $\varrho=1$ are $U=29.34$ for $d=3$~\cite{CPS3} and $16.74$ for $d=2$~\cite{CSPS2}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Regions and constants of Theorems~\ref{thm:main} and~\ref{thm:table}. ``All'' means $0<U\le\infty$, ``$\le32$, $\ge50$'' that the window between is open. $\mathsf m$ is the margin in Proposition~\ref{prop:certh}, $c$ the constant that both programs prove. For $d=3$ and $\varrho\le0.2$ see~\eqref{eq:main}.}\label{tab:regions}
+\begin{tabular}[t]{cccc}
+\toprule
+\multicolumn{4}{c}{$d=3$}\\
+$\varrho$&$U$&$\mathsf m$&$c$\\
+\midrule
+$[0.2,0.5]$&all&0.02&0.0150\\
+$[0.5,0.7]$&all&0.03&0.0132\\
+$[0.7,0.8]$&all&0.015&0.0087\\
+$[0.8,0.85]$&all&0.008&0.0046\\
+$[0.85,0.88]$&all&0.003&0.0016\\
+$[0.88,0.915]$&all&0.0005&0.00021\\
+$[0.915,0.92]$&$\le32$, $\ge50$&0.0005&0.00023\\
+$[0.92,0.929]$&$\le25$, $\ge70$&0.0005&0.00022\\
+$[0.92,1]$&$\le21$&0.0005&0.00022\\
+$[1,1.2]$&$\le16$&0.0005&0.00017\\
+\bottomrule
+\end{tabular}\qquad
+\begin{tabular}[t]{cccc}
+\toprule
+\multicolumn{4}{c}{$d=2$}\\
+$\varrho$&$U$&$\mathsf m$&$c$\\
+\midrule
+$[0.1,0.15]$&$\le25$&0.002&0.0040\\
+$[0.15,0.2]$&$\le30$&0.002&0.0040\\
+$[0.2,0.5]$&$\le35$&0.005&0.0038\\
+$[0.5,0.6]$&$\le30$&0.005&0.0038\\
+$[0.6,0.7]$&$\le20$&0.003&0.0011\\
+$[0.7,0.8]$&$\le13$&0.003&0.0011\\
+$[0.8,1]$&$\le10$&0.003&0.0011\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[every non-integer density, large repulsion]\label{thm:bigU}
+Let $d=3$, $T=0$, let $n\ge0$ be an integer and $\mathcal K$ a compact subset of $(0,1)$. There are numbers $U_1$, $L_0$ and $c>0$, which depend on $n$ and $\mathcal K$, such that $n_0\ge c$ for all finite $U\ge U_1$ (if $n=0$, also for $U=\infty$), all $L\ge L_0$ and all densities $\varrho=n+x$ with $x\in\mathcal K$ and $\varrho L^3$ an integer.
+\end{theorem}
+The numbers $U_1$ are not computed. Our $U_1$ grows without bound if $\mathcal K$ approaches $0$ or $1$. This is a property of the proof, not a statement about the model.
+
+\begin{corollary}[no charge gap]\label{cor:gap}
+In Theorem~\ref{thm:main}, and in every row of Table~\ref{tab:regions}, there is a constant $C$, which depends on $r_0$ or on the row but not on $L$, $N$ and $U$, such that $0\le\Delta_N\le C/V$ for all $L\ge L_0$.
+\end{corollary}
+
+\begin{corollary}[grand canonical ground states]\label{cor:gc}
+Let $L\ge L_0(r_0)$, $0<U\le\infty$, and let $\mu$ be a real number. The limit $T\to0$, in the fixed box, of the grand canonical state at temperature $T$ and chemical potential $\mu$ is either $\psi_N$ for one $N$, or the mixture with equal weights of $\psi_N$ and $\psi_{N+1}$ for one $N$. If the particle numbers that occur lie between $r_0V$ and $0.915\,V$, then \eqref{eq:main} holds with the smaller of the two constants, where $\varrho$ is the mean density of the state.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:convex} (and, for $U=\infty$, by the same lemma in Remark~\ref{rem:hard}) $N\mapsto E_N$ is strictly convex, so $E_N-\mu N$ has either one minimum or two, at neighbouring numbers. The ground states $\psi_N$ are simple, so the limit is as stated. Average \eqref{eq:main}.
+\end{proof}
+
+The theorems are statements about a \emph{fixed number of particles}; Corollary~\ref{cor:gc} is the grand canonical form of Theorem~\ref{thm:main} at $T=0$, and the same argument applies to the others. Since $N\mapsto E_N$ is strictly convex, every $N$ occurs, for the $\mu$ in an interval of length $\Delta_N$. Corollary~\ref{cor:gap} says that this length is at most $C/V$, that is, the inverse compressibility $V\Delta_N$ stays bounded; in an insulator the interval keeps a positive length. For $T>0$ we prove nothing, in either ensemble.
+
+\subsection{Idea of the proof}\label{sec:idea}
+We explain it for $\varrho\le\frac12$. Two sums are known: $V^{-1}\sum_p\gamma_p=\varrho$, and $V^{-1}\sum_pC_p\gamma_p=G$, where $C_p=\frac13\sum_j\cos p_j$ and $G$ is the correlation of neighbours. The variational principle gives $G\ge\varrho(1-\varrho)$. If the modes $p\ne0$ carry too little to satisfy both sum rules, the mode $p=0$ must carry the rest. So we need an upper bound for $\gamma_p$, $p\ne0$, that is integrable near $p=0$.
+
+The uniform twist bounds a weighted sum over all modes of a quantity $Q_p$, the second-order response of two copies to the transfer of a particle of momentum $p$ from one copy to the other. The Cauchy--Schwarz inequality with the usual trial vector gives $Q_p\ge\gamma_p^2(\gamma_p+1)/M_p$ where $M_p$ is a sum of two excitation energies and grows like $2U\varrho$. For $U$ below a number $\Us$ this is good enough. For $U\ge\Us$ we use the trial operator $c=\kb01$ in place of $a$. Then $M_p$ does not contain $U$ any more. Now one has to control the difference $a-c$. In the sum over all modes it costs at most $2\av{\frac12n(n-1)}$ per site. This is bounded by the energy: the states without double occupancy are at our disposal as trial states, so $U\av{\frac12n(n-1)}\le6(G-\varrho(1-\varrho))$. A large $G$ thus allows many double occupancies, but it also helps in the sum rules. The two effects are weighed against each other in a finite inequality for two real numbers, the density $\varrho$ and the parameter $y=(G-\varrho(1-\varrho))/\varrho^2\in[0,1]$. For $U\ge\Us$ the repulsion enters only through an upper bound that is worst at $U=\Us$, and for $U\le\Us$ only through bounds that are worst at $\Us$ as well. So two finite inequalities at the single value $\Us=\frac{43}2$ cover all $U$.
+
+\section{Two copies}\label{sec:fold}
+
+From here to Section~\ref{sec:large} we assume $0<U<\infty$; the case $U=\infty$ is a limit that is taken at the end.
+
+\subsection{Ground states}\label{sec:ground}
+In the basis of occupation numbers the off-diagonal elements of $H$ are $\le0$, and hops connect any two configurations with $N$ particles. By the Perron--Frobenius theorem $E_N$ is simple and $\psi_N$ can be chosen with positive components. Translations, reflections and permutations of the axes map $\psi_N$ to itself. So $\psi_N$ has momentum zero, $\av{a_p^*a_{p'}}=0$ for $p\ne p'$, and $G=\av{a_x^*a_y}$ is the same number for all pairs of neighbours, with $0\le G\le\varrho$. With
+\[
+ C_p=\frac13\sum_{j=1}^3\cos p_j,\qquad \omega_p=1-C_p,\qquad w_p=\sum_{j=1}^3\sin^2p_j,\qquad k_2=\tfrac12\av{n_x(n_x-1)}
+\]
+we have
+\begin{equation}\label{eq:sums}
+ \frac1V\sum_p\gamma_p=\varrho,\qquad \frac1V\sum_pC_p\gamma_p=G,\qquad \frac{E_N}V=-6G+Uk_2 .
+\end{equation}
+
+\subsection{The fold}
+Take two copies $H_1,H_2$ of $H$ with operators $a_{1x},a_{2x}$, let $K_0=H_1+H_2$, and let $\cH^{(2)}$ be the space of all states of the two copies with $2N$ particles in total. Define new boson operators by
+\begin{equation}\label{eq:PM}
+ P_x=\frac{a_{1x}+a_{2x}}{\sqrt2},\quad M_x=\frac{a_{1x}-a_{2x}}{i\sqrt2},\qquad\text{so}\qquad a_{1x}=\frac{P_x+iM_x}{\sqrt2},\quad a_{2x}=\frac{P_x-iM_x}{\sqrt2}.
+\end{equation}
+Multiplying out gives
+\begin{align}
+ a_{1x}^*a_{1y}+a_{2x}^*a_{2y}&=P_x^*P_y+M_x^*M_y,\qquad
+ a_{1x}^*a_{2y}+a_{2x}^*a_{1y}=P_x^*P_y-M_x^*M_y,\label{eq:f1}\\
+ \sum_{i=1,2}a_{ix}^{*2}a_{ix}^2&=\tfrac12\bigl(P_x^{*2}P_x^2+M_x^{*2}M_x^2+4P_x^*M_x^*M_xP_x\bigr)-\tfrac12\bigl(P_x^{*2}M_x^2+M_x^{*2}P_x^2\bigr).\label{eq:f2}
+\end{align}
+In the occupation basis of $P$ and $M$ all off-diagonal elements of $K_0$ are therefore real and $\le0$. Here $U>0$ is used. For hard cores the fold is Misaki's~\cite{Misaki}, for general $U>0$ it is D'Ambrosio's~\cite{DAmbrosio}. $K_0$ conserves the parity of the number $N_M$ of $M$-particles.
+
+\begin{lemma}\label{lem:convex}
+On $\cH^{(2)}$ the lowest energy of $K_0$ is $2E_N$. The vector $\Psi=\psi_N\otimes\psi_N$ has components $\ge0$ in the occupation basis of $P$ and $M$. Moreover $E_{N+m}+E_{N-m}>2E_N$ for $1\le m\le N$.
+\end{lemma}
+\begin{proof}
+Let $\cH_e\subset\cH^{(2)}$ be the subspace of even $N_M$. From any basis state of $\cH_e$ hops move all particles to one site, and then the terms $P_x^{*2}M_x^2$ turn all $M$-particles into $P$-particles. So $K_0$ is irreducible on $\cH_e$, and its ground state $\Psi_0$ there is unique, with positive components.
+The difference of the particle numbers of the copies, $D=i\sum_x(P_x^*M_x-M_x^*P_x)$, commutes with $K_0$ and changes $N_M$ by $\pm1$. So $D^2$ acts on $\cH_e$, and $D^2\Psi_0=(2m_0)^2\Psi_0$ with an integer $m_0\ge0$. The vector $v=(a_{1x}^*a_{2x}^*)^N\ket0=(\frac12(P_x^{*2}+M_x^{*2}))^N\ket0$ lies in $\cH_e$, is not zero, has components $\ge0$, and $Dv=0$. Hence $0=\ip{D^2v}{\Psi_0}=4m_0^2\ip v{\Psi_0}$ with $\ip v{\Psi_0}>0$, and $m_0=0$: in $\Psi_0$ each copy has $N$ particles, and its energy is at least $2E_N$. The exchange of the copies is the operator $(-1)^{N_M}$, so $\cH_e$ consists of the states that are symmetric under this exchange. It contains $\psi_N\otimes\psi_N$, which has energy $2E_N$. Therefore $\Psi_0=\psi_N\otimes\psi_N$.
+For $1\le m\le N$ the vector $\psi_{N+m}\otimes\psi_{N-m}+\psi_{N-m}\otimes\psi_{N+m}$ lies in $\cH_e$, is orthogonal to $\Psi_0$ and has energy $E_{N+m}+E_{N-m}$. This proves the strict inequality, and then the first claim, since every eigenvalue of $K_0$ on $\cH^{(2)}$ is at least $\min_m(E_{N+m}+E_{N-m})$.
+\end{proof}
+
+\subsection{Opposite phases}
+Let $\varphi$ be a real function on the bonds $(x,x+e_j)$, and
+\begin{equation}\label{eq:W}
+ W_\varphi=-i\sum_{b=(x,y)}\varphi_b(J_b-J_b^*),\qquad J_b=a_{1x}^*a_{2y}+a_{2x}^*a_{1y}=P_x^*P_y-M_x^*M_y .
+\end{equation}
+$W_\varphi$ changes the particle numbers $(N,N)$ of the copies into $(N+1,N-1)$ or $(N-1,N+1)$. On the sum of these two sectors $\cA:=K_0-2E_N$ is bounded below by $\Delta_N>0$, by Lemma~\ref{lem:convex}.
+
+\begin{lemma}[second order]\label{lem:second}
+$\ip{W_\varphi\Psi}{\cA^{-1}W_\varphi\Psi}\le2G\sum_b\varphi_b^2$.
+\end{lemma}
+\begin{proof}
+For real $\tau$ let $K(\tau)$ arise from $K_0$ by the replacements $P_x^*P_y\to e^{i\tau\varphi_b}P_x^*P_y$ and $M_x^*M_y\to e^{-i\tau\varphi_b}M_x^*M_y$, $b=(x,y)$, and their adjoints. In the occupation basis of $P$ and $M$ the diagonal does not change, and the off-diagonal elements keep their moduli. So $\ip f{K(\tau)f}\ge\ip{|f|}{K_0|f|}\ge2E_N\norm f^2$ for all $f\in\cH^{(2)}$, where $|f|$ has the moduli of the components of $f$. By \eqref{eq:f1}, $K(\tau)=K_0+\tau W_\varphi+\tau^2R+O(\tau^3)$ with $R=\frac12\sum_b\varphi_b^2\sum_i(a_{ix}^*a_{iy}+a_{iy}^*a_{ix})$ and $\ip\Psi{R\Psi}=2G\sum_b\varphi_b^2$. Put $f=\Psi-\tau\xi$, $\xi=\cA^{-1}W_\varphi\Psi$. The terms of order $1$ and $\tau$ in $\ip f{(K(\tau)-2E_N)f}\ge0$ vanish, the latter because $W_\varphi\Psi$ lies in other sectors than $\Psi$. The coefficient of $\tau^2$ is $\ip\Psi{R\Psi}-2\ip\xi{W_\varphi\Psi}+\ip\xi{\cA\xi}=\ip\Psi{R\Psi}-\ip{W_\varphi\Psi}{\cA^{-1}W_\varphi\Psi}$, and it is $\ge0$.
+\end{proof}
+
+Let
+\[
+ \Phi_{p,p'}=(a_p^*\psi_N)\otimes(a_{p'}\psi_N),\qquad Q_{p,p'}=\ip{\Phi_{p,p'}}{\cA^{-1}\Phi_{p,p'}}\ge0,\qquad Q_p=Q_{p,p} .
+\]
+
+\begin{proposition}[uniform twist, after Misaki; and a twist for the corners]\label{prop:twist}
+One has
+\begin{equation}\label{eq:tw}
+ \frac1V\sum_pw_p\,Q_p\le\frac34\,G .
+\end{equation}
+If $L$ is even and $K\in\Lambda^*$ has one component $\pi$ and two components $0$, then $Q_{0,K}\le\frac14GV$.
+\end{proposition}
+\begin{proof}
+Let $\varphi=1$ on all bonds in direction $e_j$ and $\varphi=0$ otherwise. Since $\sum_xa_{1x}^*a_{2,x+e_j}=\sum_pe^{ip_j}a_{1p}^*a_{2p}$, we get $W_\varphi=2\sum_p\sin p_j\,(a_{1p}^*a_{2p}+a_{2p}^*a_{1p})$. Apply this to $\Psi$. The vector $a_{1p}^*a_{2p}\Psi=\Phi_{p,p}$ has the particle numbers $(N+1,N-1)$ and the momenta $(p,-p)$, and the other term has the copies exchanged. $\cA$ conserves the number and the momentum of each copy. So these vectors are orthogonal to each other, also with $\cA^{-1}$ in between, and Lemma~\ref{lem:second} reads $8\sum_p\sin^2p_j\,Q_p\le2GV$. Sum over $j$.
+
+For the second claim let $K_j=\pi$, and $\varphi_b=e^{iK\cdot x}=\pm1$ on the bonds $b=(x,x+e_j)$, $\varphi=0$ on the others. Then $W_\varphi=-2i\sum_p\cos p_j\,(a_{1,p+K}^*a_{2,p}+a_{2,p+K}^*a_{1,p})$. Again all terms are orthogonal. Keep the two terms with $p=K$, for which $p+K=0$ and $\cos^2p_j=1$. This gives $8Q_{0,K}\le2GV$.
+\end{proof}
+
+\section{A trial operator with a hard core}\label{sec:trial}
+
+At each site let $\ket0,\ket1,\ket2,\dots$ be the states with $0,1,2,\dots$ particles, and
+\begin{equation}\label{eq:c}
+ c=\kb01,\qquad \delta=a-c=\sum_{n\ge2}\sqrt n\,\kb{n-1}n .
+\end{equation}
+Let $c_x,\delta_x$ be these operators at $x$, and $c_p=V^{-1/2}\sum_xe^{-ip\cdot x}c_x$, $\delta_p$ likewise. The matrix elements of $a$, $c$, $\delta$ are $\ge0$. Put
+\[
+ B_p=\norm{c_p\psi_N}^2,\qquad Y_p=\av{c_p^*a_p},\qquad \kappa_p=\norm{\delta_p\psi_N}^2,\qquad z=\av{\kb00-\kb11} .
+\]
+$Y_p$ is real by reflection symmetry, and $|Y_p|\le Y_0$ because $\av{c_x^*a_y}\ge0$.
+
+\begin{lemma}\label{lem:ids}
+\textup{(a)} $\norm{c_p^*\psi_N}^2=B_p+z$ and $\av{c_pa_p^*}=Y_p+z$. \quad
+\textup{(b)} $\gamma_p=2Y_p-B_p+\kappa_p$ and $(Y_p-B_p)^2\le B_p\kappa_p$. \quad
+\textup{(c)} $V^{-1}\sum_p\kappa_p\le2k_2$. \quad
+\textup{(d)} $1-2\varrho\le z\le1-2\varrho+3k_2$.
+\end{lemma}
+\begin{proof}
+(a) $[c,c^*]=[c,a^*]=\kb00-\kb11$, and operators at different sites commute. (b) Expand $\norm{c_p\psi+\delta_p\psi}^2$ with $\ip{c_p\psi}{\delta_p\psi}=Y_p-B_p$, and use the Cauchy--Schwarz inequality. (c) The sum is $\av{\delta_x^*\delta_x}=\sum_{n\ge2}n\,\pi_n$, where $\pi_n$ is the probability of $n$ particles at a site, and $n\le n(n-1)$ for $n\ge2$. (d) From $\sum_n\pi_n=1$ and $\sum_nn\pi_n=\varrho$ one gets $z=\pi_0-\pi_1=1-2\varrho+\sum_{n\ge2}(2n-1)\pi_n$, and $0\le2n-1\le\frac32n(n-1)$ for $n\ge2$.
+\end{proof}
+
+Fix a number $\mu$ with $E_N-E_{N-1}\le\mu\le E_{N+1}-E_N$, which is possible by Lemma~\ref{lem:convex}. For $p\in\Lambda^*$ let
+\begin{equation}\label{eq:uv}
+ \begin{gathered}
+ u_p=\ip{c_p^*\psi_N}{(H-E_N-\mu)c_p^*\psi_N}\ge0,\qquad v_p=\ip{c_p\psi_N}{(H-E_N+\mu)c_p\psi_N}\ge0,\\
+ M_p=u_p+v_p .
+ \end{gathered}
+\end{equation}
+Both are $\ge0$ because $c_p^*\psi_N$ has $N+1$ and $c_p\psi_N$ has $N-1$ particles.
+
+\begin{lemma}[lower bound for the response]\label{lem:Q}
+Let $z\ge0$. If $B_p>0$, then $M_p>0$ and
+\begin{equation}\label{eq:Q}
+ Q_p\ge\frac{Y_p^2\,(Y_p+z)^2}{M_p\,(B_p+z)} .
+\end{equation}
+For all $p,q$ one has $(Y_p+z)^2Y_q^2\le Q_{p,q}\,\bigl(M_pB_q+M_q(B_p+z)\bigr)$.
+\end{lemma}
+\begin{proof}
+Let $\chi=(c_p^*\psi_N)\otimes(c_q\psi_N)$. It lies in the sector $(N+1,N-1)$, where $\cA>0$, so $\ip\chi{\Phi_{p,q}}^2\le Q_{p,q}\ip\chi{\cA\chi}$. By Lemma~\ref{lem:ids}(a), $\ip\chi{\Phi_{p,q}}=(Y_p+z)Y_q$. With \eqref{eq:uv} the terms with $\mu$ cancel:
+\[
+ \ip\chi{\cA\chi}=\bigl(u_p+\mu(B_p+z)\bigr)B_q+(B_p+z)\bigl(v_q-\mu B_q\bigr)=u_pB_q+(B_p+z)v_q .
+\]
+This proves the second claim. For $q=p$ and $z\ge0$ the right side is at most $(u_p+v_p)(B_p+z)$. If $B_p>0$, then $\chi\ne0$ and it is positive.
+\end{proof}
+
+The estimate of $M_p$ is where $U$ disappears. Write $x\sim y$ for neighbours and
+\[
+ D=\kb00-\kb11,\qquad F=\sqrt2\,\kb20,\qquad \zt=\text{any lower bound for }\av{D_xD_y},\ x\sim y .
+\]
+
+\begin{lemma}[excitation energy]\label{lem:M}
+For $x\sim y$,
+\begin{equation}\label{eq:M}
+ M_p=-\mu z+6\bigl(2\av{c_x^*a_y}+\av{(\sqrt2\,\kb21)_x\,a_y}\bigr)-6C_p\bigl(\av{D_xD_y}+\av{F_xF_y^*}\bigr).
+\end{equation}
+If $C_p\ge0$, then $M_p\le-\mu z+12G-6C_p\zt$.
+\end{lemma}
+\begin{proof}
+Since $(H-E_N)\psi_N=0$, \eqref{eq:uv} and Lemma~\ref{lem:ids}(a) give $M_p=\av{[c_p,[H,c_p^*]]}-\mu z$. The repulsion commutes with $c_x^*=\kb10$, because $n(n-1)$ vanishes for $n=0$ and $n=1$. One computes $[a,c^*]=D$ and $[a^*,c^*]=F$, so $[H,c_x^*]=-\sum_{y\sim x}(F_xa_y+D_xa_y^*)$. Next, $[c,F]=-\sqrt2\,\kb21$, $[c,D]=-2c$, $[c,a]=\sqrt2\,\kb02=F^*$ and $[c,a^*]=D$. Hence
+\[
+ [c_p,[H,c_p^*]]=\frac1V\sum_x\sum_{y\sim x}\Bigl\{(\sqrt2\,\kb21)_x\,a_y+2c_xa_y^*-e^{-ip\cdot(y-x)}\bigl(F_xF_y^*+D_xD_y\bigr)\Bigr\},
+\]
+and \eqref{eq:M} is the expectation of this. All matrix elements of $a^*-(c^*+\sqrt2\,\kb21)$ are $\ge0$, and $\psi_N$ has positive components. So the first bracket in \eqref{eq:M} is at most $2\av{a_x^*a_y}=2G$. For the same reason $\av{F_xF_y^*}\ge0$, and it enters with the factor $-6C_p\le0$.
+\end{proof}
+
+\begin{remark}[the usual trial operator]\label{rem:a}
+With $a$ in place of $c$ all this is standard: $\kappa_p=0$, $B_p=Y_p=\gamma_p$, $z$ is replaced by $1$, and $[a_p,[H,a_p^*]]=6\omega_p-6+2UV^{-1}\sum_xn_x$. So
+\begin{equation}\label{eq:Qa}
+ Q_p\ge\frac{\gamma_p^2(\gamma_p+1)}{M_p'},\qquad(\gamma_0+1)^2\gamma_q^2\le Q_{0,q}\bigl(M_0'\gamma_q+M_q'(\gamma_0+1)\bigr),\qquad M_p'=6\omega_p-6-\mu+2U\varrho .
+\end{equation}
+Here $U$ is present. We use \eqref{eq:Qa} for $U\le\Us$ and Lemma~\ref{lem:Q} for $U\ge\Us$.
+\end{remark}
+
+\section{Elementary inputs}\label{sec:inputs}
+
+\subsection{Correlations of the density}
+The next lemma is Misaki's inequality for the local fluctuations~\cite{Misaki}; for hard cores the proof below is the one in~\cite{Companion2}. It uses the fold, and so holds for every $U>0$.
+
+\begin{lemma}\label{lem:nn}
+$\av{n_xn_y}\ge\varrho^2-\av{a_x^*a_y}^2$ for $x\ne y$.
+\end{lemma}
+\begin{proof}
+Let $A_x=P_x^*M_x$. By \eqref{eq:PM}, $N_x:=n_{1x}-n_{2x}=i(A_x-A_x^*)$ and $I_x:=i(a_{1x}^*a_{2x}-a_{2x}^*a_{1x})=A_x+A_x^*$. So $N_xN_y+I_xI_y=2(A_xA_y^*+A_x^*A_y)$ has matrix elements $\ge0$ in the occupation basis of $P$ and $M$. By Lemma~\ref{lem:convex} its expectation in $\Psi=\psi_N\otimes\psi_N$ is $\ge0$. This expectation is $2\av{n_xn_y}-2\varrho^2+2\av{a_x^*a_y}^2$.
+\end{proof}
+
+\begin{lemma}\label{lem:zeta}
+For $x\sim y$: $\av{D_xD_y}\ge\zt:=\max\bigl\{(1-2\varrho)^2-4G^2-9k_2,\;1-4\varrho\bigr\}$.
+\end{lemma}
+\begin{proof}
+On configurations we claim that, with $k(n)=\frac12n(n-1)$,
+\[
+ D_xD_y\ge(1-2n_x)(1-2n_y)-\tfrac92\bigl(k(n_x)+k(n_y)\bigr)\qquad\text{and}\qquad D_xD_y\ge1-2n_x-2n_y .
+\]
+If $n_x,n_y\le1$, then $D_xD_y=(1-2n_x)(1-2n_y)$ and both are clear. If, say, $n_x\ge2$, then $D_xD_y=0$ and the second is clear. For the first note that $\frac12(2n-1)^2\le\frac92k(n)$ for $n\ge2$. If also $n_y\ge2$, then $(1-2n_x)(1-2n_y)\le\frac12(2n_x-1)^2+\frac12(2n_y-1)^2$ is small enough. If $n_y\le1$, then $(1-2n_x)(1-2n_y)\le2n_x-1\le\frac92k(n_x)$. Now take expectations, with Lemma~\ref{lem:nn} for the first inequality.
+\end{proof}
+
+\subsection{The energy}
+Let
+\begin{equation}\label{eq:consts}
+ \Us=\tfrac{43}2,\qquad \ys=\tfrac{17}{64} .
+\end{equation}
+
+\begin{lemma}\label{lem:energy}
+Let $0<\varrho\le\frac12$ and define $y$ by $G=\varrho(1-\varrho)+y\varrho^2$. Then $0\le y\le1$ and $Uk_2\le6y\varrho^2$. For $N'\le V/2$, $\varrho'=N'/V$, one has $E_{N'}\le-6V\varrho'(1-\varrho')$. If $U\le\Us$, then moreover $E_{N'}\le-6V(\varrho'(1-\varrho')+\ys\varrho'^2)$ and $y\ge\ys$.
+\end{lemma}
+\begin{proof}
+The normalised sum of all configurations with $N'$ particles and at most one at each site has the neighbour correlation $N'(V-N')/(V(V-1))\ge\varrho'(1-\varrho')$ and no repulsion. This gives the first bound for $E_{N'}$. With $N'=N$ and \eqref{eq:sums}, $-6G+Uk_2\le-6\varrho(1-\varrho)$, that is, $Uk_2\le6y\varrho^2$ and $y\ge0$. And $G\le\varrho$ means $y\le1$.
+
+Let $U\le\Us$ and consider the product state with the vector $\sum_{n\le2}\sqrt{\pi_n}\,\ket n$ at every site, where $\pi_2=\frac1{10}\varrho'^2(1-\varrho')$, $\pi_1=\varrho'-2\pi_2$, $\pi_0=1-\varrho'+\pi_2$. Its mean particle number is $N'$. The energy $E_n$ is convex in $n$, so by Jensen's inequality $E_{N'}$ is at most the energy of this state, which is $V(-6\pi_1(\sqrt{\pi_0}+\sqrt{2\pi_2})^2+U\pi_2)$. With $\sqrt{\pi_0\pi_2}\ge\varrho'(1-\varrho')/\sqrt{10}$ an elementary computation gives the bound in the lemma with
+\[
+ (1-\varrho)\Bigl(2s+\tfrac3{10}\varrho-\tfrac15A-\tfrac1{60}\Us\Bigr),\quad s=\tfrac1{\sqrt5},\quad A=1-\varrho+\tfrac3{10}\varrho^2(1-\varrho)+2s\varrho(1-\varrho),\quad\varrho=\varrho',
+\]
+in place of $\ys$. This function is at least $0.2668>\ys$ on $(0,\frac12]$; both programs check it. For $N'=N$ we get $-6G\le-6G+Uk_2\le-6(\varrho(1-\varrho)+\ys\varrho^2)$, so $y\ge\ys$.
+\end{proof}
+
+\begin{lemma}[chemical potential]\label{lem:mu}
+Let $0<v\le1$ be such that $(1-v)N$ is an integer. Then $-\mu\le6b$ with
+\begin{equation}\label{eq:b}
+ b=1-(2-v)\varrho+\frac{\varrho y}v ,\qquad\text{and}\qquad b=1-(2-v)\varrho+\frac{\varrho\,(y-\ys(1-v)^2)}v\quad\text{if }U\le\Us .
+\end{equation}
+In particular $-\mu\le6$.
+\end{lemma}
+\begin{proof}
+Let $N'=(1-v)N$. By convexity $\mu\ge E_N-E_{N-1}\ge(E_N-E_{N'})/(N-N')$. Insert $E_N\ge-6GV$ and the bounds for $E_{N'}$ from Lemma~\ref{lem:energy}. For the first case, $G-\varrho'(1-\varrho')$ with $\varrho'=(1-v)\varrho$ is $v\varrho-v(2-v)\varrho^2+y\varrho^2$, and $N-N'=v\varrho V$. For $v=1$ one gets $-\mu\le6G/\varrho\le6$.
+\end{proof}
+
+\section{The error of the trial operator is paid by the energy}\label{sec:mode}
+
+\begin{proposition}[bound for one mode]\label{prop:mode}
+Let $z\ge0$, $e>0$, $\nu>e$, $0<\beta<\nu$, $\lambda>0$, and let $\Mb\ge M_p$, $\Mb>0$, $w_p>0$. Then
+\begin{equation}\label{eq:mode}
+ e\,\gamma_p-\lambda w_pQ_p-\nu\kappa_p\le g:=\beta z+\frac{\bigl((l-kz)_+\bigr)^2}{4k},
+\end{equation}
+where
+\begin{equation}\label{eq:kl}
+ k=2\Bigl(\frac{\beta\lambda w_p}{\Mb}\Bigr)^{1/2},\qquad l=2\nu-2\sqrt{(\nu-e)(\nu-\beta)} .
+\end{equation}
+For all $p$, also if $w_p=0$, one has $e\gamma_p-\nu\kappa_p\le2\nu\max(Y_p,0)$.
+\end{proposition}
+\begin{proof}
+If $B_p=0$, then $Y_p=0$, $\gamma_p=\kappa_p$ by Lemma~\ref{lem:ids}(b), and the left sides are at most $(e-\nu)\kappa_p\le0$. Let $B=B_p>0$, $Y=Y_p$, $Q=Q_p$. By Lemma~\ref{lem:ids}(b) $\kappa_p\ge(Y-B)^2/B$. Since $e-\nu<0$,
+\begin{equation}\label{eq:step1}
+ e\gamma_p-\nu\kappa_p=e(2Y-B)-(\nu-e)\kappa_p\le2\nu Y-\nu B-(\nu-e)\frac{Y^2}B .
+\end{equation}
+This proves the last claim, and \eqref{eq:mode} for $Y\le0$, since $g\ge0$. Let $Y>0$. For $\alpha=\sqrt{(\nu-\beta)/(\nu-e)}$ the inequality $Y^2/B\ge2\alpha Y-\alpha^2B$ gives
+\[
+ e\gamma_p-\nu\kappa_p\le2\nu Y-\nu B-2\sqrt{(\nu-e)(\nu-\beta)}\,Y+(\nu-\beta)B=l\,Y-\beta B .
+\]
+By Lemma~\ref{lem:Q}, $\lambda w_pQ\ge q/(B+z)$ with $q=\lambda w_pY^2(Y+z)^2/\Mb$, and
+\[
+ -\beta B-\frac q{B+z}=\beta z-\beta(B+z)-\frac q{B+z}\le\beta z-2\sqrt{\beta q}=\beta z-kY(Y+z) .
+\]
+So the left side of \eqref{eq:mode} is at most $\beta z+(l-kz)Y-kY^2\le g$.
+\end{proof}
+
+For the trial operator $a$ there is no error term. The same computation with $\kappa_p=0$, $B=Y=\gamma_p$, $z=1$ and \eqref{eq:Qa} gives, for $e,\beta,\lambda>0$ and $\Mb'\ge M_p'$, $\Mb'>0$,
+\begin{equation}\label{eq:modea}
+ e\,\gamma_p-\lambda w_pQ_p\le g':=\beta+\frac{\bigl((l'-k')_+\bigr)^2}{4k'},\qquad k'=2\Bigl(\frac{\beta\lambda w_p}{\Mb'}\Bigr)^{1/2},\quad l'=e+\beta .
+\end{equation}
+
+Note that the number $\beta$ may be chosen for each $p$ separately, and that $g$ is of order $w_p^{-1/2}$ for small $w_p$. This is integrable in three dimensions.
+
+\subsection{Sum over all modes}
+Let $0\le t<1$, $\lambda>0$, $\nu>1-t$, and
+\[
+ e_p=C_p-t,\qquad \cR_0=\{p\in\Lambda^*:C_p>t,\ w_p=0\},\qquad \cR_+=\{p\in\Lambda^*:C_p>t,\ w_p>0\} .
+\]
+$\cR_0$ contains $p=0$, and otherwise at most the three points of Proposition~\ref{prop:twist} with $C_p=\frac13$, since the other points with $\sin p_j=0$ for all $j$ have $C_p<0$. By \eqref{eq:sums}, and because $(C_p-t)\gamma_p\le0$ where $C_p\le t$,
+\[
+ G-t\varrho=\frac1V\sum_p(C_p-t)\gamma_p\le\frac1V\sum_{p\in\cR_0}e_p\gamma_p+\frac1V\sum_{p\in\cR_+}e_p\gamma_p .
+\]
+Use Proposition~\ref{prop:mode} for $p\in\cR_+$, \eqref{eq:tw} for the sum of $\lambda w_pQ_p$, and Lemma~\ref{lem:ids}(c) for the sum of $\nu\kappa_p$. All terms that are added are $\ge0$. With $k_2\le6y\varrho^2/U$ (Lemma~\ref{lem:energy}) we get, for any choice $p\mapsto\beta(p)\in(0,\nu)$,
+\begin{equation}\label{eq:final}
+ \frac1V\sum_{p\in\cR_0}(e_p\gamma_p-\nu\kappa_p)\ \ge\ G\Bigl(1-\frac{3\lambda}4\Bigr)-t\varrho-\frac{12\,\nu\,y\varrho^2}U-\frac1V\sum_{p\in\cR_+}g_p ,
+\end{equation}
+and with the operator $a$
+\begin{equation}\label{eq:finala}
+ \frac1V\sum_{p\in\cR_0}e_p\gamma_p\ \ge\ G\Bigl(1-\frac{3\lambda}4\Bigr)-t\varrho-\frac1V\sum_{p\in\cR_+}g'_p .
+\end{equation}
+
+\subsection{What remains to be checked by computer}\label{sec:cert}
+We use \eqref{eq:final} for $U\ge\Us$ (``scheme W'') and \eqref{eq:finala} for $U\le\Us$ (``scheme F''). Let $0<\varrho\le\frac12$, $0\le y\le1$, and
+\[
+ G=\varrho(1-\varrho)+y\varrho^2,\qquad\kbar=\frac{6y\varrho^2}{\Us},\qquad\bar\zt=\max\{(1-2\varrho)^2-4G^2-9\kbar,\,1-4\varrho\} .
+\]
+\emph{Scheme W.} Choose multipliers $(t,\lambda,\nu,v)$ with $0\le t<1$, $\lambda>0$, $\nu>1-t$, $0<v\le1$, take $b$ from the first formula in \eqref{eq:b}, and put for $C_p\ge0$
+\begin{equation}\label{eq:Mbar}
+ \Mb_p=6\bigl(b\,(1-2\varrho+3\kbar)+2G-C_p\,\bar\zt\bigr).
+\end{equation}
+\emph{Scheme F.} Here $\ys\le y\le1$; choose $(t,\lambda,v)$, take $b$ from the second formula in \eqref{eq:b}, and put
+\[
+ \Mb_p'=6\bigl(\omega_p-1+b+\tfrac13\Us\varrho\bigr).
+\]
+Since $b\ge1-2\varrho$ in \eqref{eq:Mbar} and $\bar\zt\le(1-2\varrho)^2$, we have $\Mb_p\ge12G>0$; and $\Mb_p'>0$ since $\Us>6$. Let $g_p(z)$ be the right side of \eqref{eq:mode} with $e=e_p$ and $\Mb=\Mb_p$, and $g_p'$ that of \eqref{eq:modea} with $\Mb'=\Mb'_p$. Let
+\begin{align*}
+ \cR_W(\varrho,y)&=G\Bigl(1-\frac{3\lambda}4\Bigr)-t\varrho-\frac{12\nu y\varrho^2}{\Us}-\sup_{1-2\varrho\le z\le1-2\varrho+3\kbar}\int_{C_p>t}g_p(z)\frac{\dd^3p}{(2\pi)^3},\\
+ \cR_F(\varrho,y)&=G\Bigl(1-\frac{3\lambda}4\Bigr)-t\varrho-\int_{C_p>t}g'_p\frac{\dd^3p}{(2\pi)^3} .
+\end{align*}
+
+\begin{proposition}[certified by two programs]\label{prop:cert}
+There are finitely many boxes $[\varrho_1,\varrho_2]\times[y_1,y_2]$ that cover $(0,\frac12]\times[0,1]$, and to each box one choice of $(t,\lambda,\nu,v)$ and of a function $\beta(p)$ that is constant on each of finitely many cubes in $p$, such that
+\begin{equation}\label{eq:cert}
+ \cR_W(\varrho,y)\ge0.0105\,(1-t)\,\varrho\qquad\text{in the box.}
+\end{equation}
+The same is true for $\cR_F$ and boxes that cover $(0,\frac12]\times[\ys,1]$. In boxes with $\varrho_1=0$ the choice depends on $\varrho$ by scaling: $1-t$, $\lambda$, $\nu$ and $\beta(\varrho^{1/3}q)$ are $\varrho^{2/3}$ times quantities $1-t'$, $\lambda'$, $\nu'$ and $\beta'(q)$ that do not depend on $\varrho$, and $(1-t')\varrho_2^{2/3}<\frac23$.
+\end{proposition}
+
+The proposition does not mention $U$. The programs are described in Section~\ref{sec:programs}.
+
+\section{Large boxes, corners, and the end of the proof}\label{sec:large}
+
+Let $r_0\le\varrho\le\frac12$. In this section $C$ and $C'$ denote constants that depend on $r_0$ and on the finitely many choices in Proposition~\ref{prop:cert}, but not on $L$, $N$ and $U$, and $o(1)$ is a quantity that tends to zero as $L\to\infty$, uniformly in $\varrho\in[r_0,\frac12]$, $y$ and $U$.
+
+\subsection{Sums and integrals}\label{sec:riemann}
+Let first $U\ge\Us$, and let $(\varrho,y)$ belong to the state $\psi_N$. Take the multipliers of a box that contains $(\varrho,y)$. Then $k_2\le\kbar$ by Lemma~\ref{lem:energy}. So $z\in[1-2\varrho,1-2\varrho+3\kbar]$ by Lemma~\ref{lem:ids}(d), $\zt\ge\bar\zt$, and $12\nu y\varrho^2/U\le12\nu y\varrho^2/\Us$. The number $(1-v)N$ need not be an integer; we use Lemma~\ref{lem:mu} with the smallest $v'\ge v$ for which $(1-v')N$ is one. Then $v'-v\le1/N$, and $b$ changes by at most $C/V$. Hence $M_p\le\Mb_p+C/V$ for $C_p\ge0$, by Lemma~\ref{lem:M} and $-\mu z\le6bz$. Since $\Mb_p\ge12G\ge6r_0$, the replacement of $\Mb_p$ by $\Mb_p+C/V$ multiplies $1/k$ in \eqref{eq:kl} by $1+O(1/V)$.
+
+Now consider the function $p\mapsto g_p(z)$ on $\{C_p>t\}$. As $\beta(p)$ takes finitely many positive values below $\nu$, it is bounded by $C(1+w_p^{-1/2})$. Away from the zeros of $w$ it is uniformly continuous on each of the cubes, uniformly in the parameters $(\varrho,y,z)$ of the box with $\varrho\ge r_0$. The faces of the finitely many cubes meet $O(L^2)$ cells of side $2\pi/L$ around the points of $\Lambda^*$. So does the surface $C_p=t$: in each octant $C_p$ is monotone in each $|p_j|$, so every line of cells in direction $(1,1,1)$ contains at most two such cells. The part of the sum with $0<|p-K|<\eta$ for one of the zeros $K$ of $w$ is at most $CV^{-1}\sum|p-K|^{-1}\le C'\eta^2$. This holds for odd $L$ too, where $K\ne0$ is not in $\Lambda^*$, since then $|p-K|\ge\pi/L$. Therefore
+\begin{equation}\label{eq:riemann}
+ \frac1V\sum_{p\in\cR_+}g_p(z)\le\int_{C_p>t}g_p(z)\frac{\dd^3p}{(2\pi)^3}+o(1).
+\end{equation}
+Together with \eqref{eq:final} and Proposition~\ref{prop:cert} this gives
+\begin{equation}\label{eq:almost}
+ \frac1V\sum_{p\in\cR_0}(e_p\gamma_p-\nu\kappa_p)\ge0.0105\,(1-t)\,\varrho-o(1)\qquad(U\ge\Us).
+\end{equation}
+For $U\le\Us$ the same argument gives \eqref{eq:almost} with $\nu\kappa_p$ replaced by $0$: here $y\ge\ys$ by Lemma~\ref{lem:energy}, and $2U\varrho\le2\Us\varrho$.
+
+\subsection{Corners}\label{sec:corners}
+If $L$ is odd, or $t\ge\frac13$, then $\cR_0=\{0\}$. In the boxes with $\varrho_1=0$ we have $1-t<\frac23$, so this is the case there. Otherwise $\cR_0$ may contain the three points $K$ of Proposition~\ref{prop:twist}. We show that they contribute $O(1/V)$.
+
+First, $M_p\le18$ if $C_p\ge0$: by Lemmas~\ref{lem:M}, \ref{lem:zeta} and~\ref{lem:mu}, $M_p\le6z+12G+6$, and $z\le1$, $G\le\frac12$. Similarly $M'_p\le12+\Us$ for $U\le\Us$ and all $p$ with $C_p\ge0$. Next, $\norm{c_p\psi_N}\le V^{-1/2}\sum_x\norm{c_x\psi_N}\le V^{1/2}$, so $B_p\le V$.
+
+\emph{Case $U\ge\Us$.} By the last claim of Proposition~\ref{prop:mode} and $|Y_p|\le Y_0$, the left side of \eqref{eq:almost} is at most $8\nu Y_0/V$. So for large $L$
+\begin{equation}\label{eq:Y0}
+ Y_0\ge\delta V\qquad\text{with some }\delta=\delta(r_0)>0 .
+\end{equation}
+The second claim of Lemma~\ref{lem:Q} with $p=0$, $q=K$ and Proposition~\ref{prop:twist} give
+\[
+ Y_0^2\,Y_K^2\le Q_{0,K}\bigl(M_0B_K+M_K(B_0+z)\bigr)\le\tfrac14GV\cdot18\,(2V+1)\le C\,V^2 .
+\]
+Hence $|Y_K|\le C/\delta$, and $e_K\gamma_K-\nu\kappa_K\le2\nu|Y_K|\le C'$.
+
+\emph{Case $U\le\Us$.} Since $0\le\gamma_K\le\gamma_0$, \eqref{eq:almost} without $\kappa_p$ gives $\gamma_0\ge\delta V$. By \eqref{eq:Qa} with $\gamma_p\le V$,
+\[
+ (\gamma_0+1)^2\gamma_K^2\le\tfrac14GV\cdot(12+\Us)(2V+1)\le CV^2 ,
+\]
+so $\gamma_K\le C'$.
+
+\subsection{Proof of Theorem \ref{thm:main} for $\varrho\le\frac12$}
+In both cases the points $K$ contribute $O(1/V)$ to the left side of \eqref{eq:almost}. The point $p=0$ contributes at most $(1-t)\gamma_0/V=(1-t)n_0$. So $n_0\ge0.0105\,\varrho-o(1)$, because $1-t$ is bounded below by a positive number for $\varrho\ge r_0$. As $\varrho\ge r_0$, this is at least $0.01\,\varrho$ for $L\ge L_0(r_0)$. This proves the first claim in \eqref{eq:main} for $0<U<\infty$.
+
+\emph{Hard cores.} Fix $L\ge L_0(r_0)$ and $N\le\frac12V$. The space $\cH_N$ has finite dimension, and the repulsion is a diagonal matrix which vanishes exactly on the configurations with $n_x\le1$. So for $U\to\infty$ the lowest eigenvalue and, since the limit is a simple eigenvalue, the ground state converge to those of the hard-core model. Hence $n_0$ converges, and the bound holds for $U=\infty$ with the same $L_0(r_0)$. \qed
+
+\begin{remark}\label{rem:hard}
+Lemma~\ref{lem:convex} holds for $U=\infty$ as well, for $N+m\le V$. If each copy has at most one particle per site, the four states of a site are $\ket0$, $P^*\ket0$, $M^*\ket0$ and $\ket1\otimes\ket1$, where $\ket1\otimes\ket1=(P^*)^2\ket0=(M^*)^2\ket0$ and $P^*M^*\ket0=0$. In this basis the hops still have elements $\le0$, and in the proof one takes for $v$ a product of $N$ states $\ket1\otimes\ket1$ at different sites; see~\cite{Misaki} and~\cite{Companion2}.
+\end{remark}
+
+\subsection{Proof of Corollary \ref{cor:gap} for $\varrho\le\frac12$}\label{sec:gap}
+$\Delta_N>0$ is Lemma~\ref{lem:convex}. By \eqref{eq:uv}, $u_0\ge(E_{N+1}-E_N-\mu)(B_0+z)$ and $v_0\ge(E_{N-1}-E_N+\mu)B_0$, where both brackets are $\ge0$. Adding, $M_0\ge\Delta_NB_0$. In the same way $M_0'\ge\Delta_N\gamma_0$.
+
+Let $U\ge\Us$. Then $M_0\le18$, and by the Cauchy--Schwarz inequality and \eqref{eq:Y0}, $\delta^2V^2\le Y_0^2\le B_0\gamma_0\le\frac12VB_0$. So $\Delta_N\le18/B_0\le9/(\delta^2V)$. Let $U\le\Us$. Then $M_0'\le6-6+2U\varrho\le\Us$, and $\Delta_N\le\Us/\gamma_0\le100\,\Us/(r_0V)$. For $U=\infty$ take the limit in the fixed box. \qed
+
+\section{Densities above one half}\label{sec:higher}
+
+This section proves Theorem~\ref{thm:table} and the second claim of Theorem~\ref{thm:main}. The structure is that of Sections~\ref{sec:trial} to~\ref{sec:large}; four things are added: a sum rule that costs nothing, trial operators between $c$ and $a$, a second trial vector for the modes with small $C_p$, and better trial states for the energy. We write the formulas for dimension $d\in\{2,3\}$, with $C_p=\frac1d\sum_j\cos p_j$, $\varrho V=N$ and $V=L^d$. Section~\ref{sec:fold} holds for all $d$, with $\frac d4G$ on the right side of \eqref{eq:tw}. As before, $c=\kb01$ and $\delta=a-c$. We assume $U<\infty$; $U=\infty$ is a limit as in Section~\ref{sec:large}.
+
+\subsection{One more sum rule}
+At a site $c^*\delta=0$. Hence
+\begin{equation}\label{eq:free}
+ \frac1V\sum_pX_p=\av{c_x^*\delta_x}=0,\qquad X_p:=\ip{c_p\psi_N}{\delta_p\psi_N}=Y_p-B_p .
+\end{equation}
+So for all real $t$ and $\sigma$ and all $\lambda,\nu\ge0$, by \eqref{eq:sums}, \eqref{eq:tw} and Lemma~\ref{lem:ids}(c),
+\begin{equation}\label{eq:start}
+ G\Bigl(1-\frac{d\lambda}4\Bigr)-t\varrho-2\nu k_2\le\frac1V\sum_p\bigl[(C_p-t)\gamma_p-2\sigma X_p-\nu\kappa_p-\lambda w_pQ_p\bigr].
+\end{equation}
+The modes with $C_p<t$ are kept, since $X_p$ may have either sign.
+
+\subsection{A family of trial operators}
+For $0\le\theta\le1$ let $c^\theta=c+\theta\delta$; this is $c$ for $\theta=0$ and $a$ for $\theta=1$. Let $B,Y$ stand for $\norm{c^\theta_p\psi_N}^2$ and $\ip{c^\theta_p\psi_N}{a_p\psi_N}$, and let $M$ be the number \eqref{eq:uv} for $c^\theta$. On a site $[c,\delta^*]=0$ and $[\delta,\delta^*]=1-D$ with $D=\kb00-\kb11$. So Lemma~\ref{lem:ids}(a) becomes
+\[
+ \norm{(c^\theta_p)^*\psi_N}^2=B+z_\theta,\quad\av{c^\theta_pa_p^*}=Y+d_\theta,\qquad z_\theta=z+\theta^2(1-z),\quad d_\theta=z+\theta(1-z).
+\]
+As in Lemma~\ref{lem:Q}, for every real $\tau$,
+\begin{equation}\label{eq:Qtheta}
+ Q_p\ge2\tau\,Y(Y+d_\theta)-\tau^2M\max(B,B+z_\theta),
+\end{equation}
+now without a condition on the sign of $z_\theta$.
+
+\begin{proposition}[one mode]\label{prop:modeh}
+Let $0\le\theta<1$, $\sigma=s(1-\theta)$ and $\nu=(1-\theta)^2n+2s\theta(1-\theta)$ with real $s$, $n$ such that $n>s$, $n>2s$, and let $e=C_p-t<n$. Then
+\begin{equation}\label{eq:h1}
+ e\gamma_p-2\sigma X_p-\nu\kappa_p\le2(n-s)Y-(n-2s)B-(n-e)\frac{Y^2}B .
+\end{equation}
+\textup{(a)} Let $\Mb\ge M$, $k>0$ and $\beta=k^2\Mb/(4\lambda w_p)<n-2s$. Then
+\begin{equation}\label{eq:h2}
+\begin{gathered}
+ e\gamma_p-2\sigma X_p-\nu\kappa_p-\lambda w_pQ_p\le\beta\max(z_\theta,0)+\frac{\bigl((l-kd_\theta)_+\bigr)^2}{4k},\\
+ l=2(n-s)-2\sqrt{(n-e)(n-2s-\beta)} .
+\end{gathered}
+\end{equation}
+\textup{(b)} If $z_\theta\le0$ and $s^2+e(n-2s)\le0$, then the left side of \eqref{eq:h2} is at most $|z_\theta|\,\dfrac{s^2+e(n-2s)}{n-e}\le0$.
+
+\noindent For $\theta=1$ \textup{(a)} holds with $\sigma=\nu=0$, $z_\theta=d_\theta=1$ and $l=e+\beta$.
+\end{proposition}
+\begin{proof}
+Let $\eta=(1-\theta)^2\kappa_p=\norm{(a_p-c_p^\theta)\psi_N}^2$. Then $\gamma_p=2Y-B+\eta$, and $(1-\theta)(X_p+\theta\kappa_p)=\ip{c_p^\theta\psi_N}{(a_p-c_p^\theta)\psi_N}=Y-B$. So the left side of \eqref{eq:h1} is $e(2Y-B)-2s(Y-B)-(n-e)\eta$, and $\eta\ge(Y-B)^2/B$ gives \eqref{eq:h1}. (If $B=0$, then $Y=0$ and the left side is $\le0$.)
+
+(a) Use \eqref{eq:Qtheta} with $\tau=k/(2\lambda w_p)$ and $\max(B,B+z_\theta)\le B+\max(z_\theta,0)$:
+\[
+ -\lambda w_pQ_p\le-kY(Y+d_\theta)+\beta B+\beta\max(z_\theta,0).
+\]
+With $-(n-2s-\beta)B-(n-e)Y^2/B\le-2Y\sqrt{(n-e)(n-2s-\beta)}$ the left side of \eqref{eq:h2} is at most $\beta\max(z_\theta,0)+(l-kd_\theta)Y-kY^2$ for $Y\ge0$, and we maximise over $Y$. For $Y<0$ take $\tau=0$; the right side of \eqref{eq:h1} is negative.
+
+(b) Take $\tau=0$. The maximum of \eqref{eq:h1} over $Y$ is $B\bigl(\frac{(n-s)^2}{n-e}-(n-2s)\bigr)=B\,\frac{s^2+e(n-2s)}{n-e}$, and $B\ge-z_\theta$ because $B+z_\theta$ is a squared norm. For $\theta=1$ see \eqref{eq:modea}.
+\end{proof}
+
+\subsection{The excitation energy}
+Let $x\sim y$ and
+\[
+ g_1=\av{c_x^*c_y},\quad g_2=\av{c_x^*\delta_y},\quad g_3=\av{\delta_x^*\delta_y},\quad\zt_0=\av{D_xD_y},\quad f=\av{F_xF_y^*}.
+\]
+All but $\zt_0$ are $\ge0$, and $G=g_1+2g_2+g_3$.
+
+\begin{lemma}\label{lem:Mtheta}
+With $\bar h=2g_1+3g_2+g_3$,
+\begin{equation}\label{eq:Mtheta}
+ M\le-\mu z_\theta+2\theta^2U\varrho+2d(1-\theta)^2\bar h-2dC_p\bigl[\theta^2+2\theta(1-\theta)z+(1-\theta)^2(\zt_0+f)\bigr].
+\end{equation}
+Moreover $\bar h\le2G$ and $\bar h\le\frac32G+\frac12\min(1-\varrho+k_2,\varrho)$; $f\ge0$; $\zt_0+f\le1$; $\zt_0\ge-1$ and
+\[
+ \zt_0\ge\max\bigl\{1-4\varrho,\ 1-4(1-\varrho+k_2)-2k_2,\ (1-2\varrho)^2-4G^2-9k_2\bigr\}.
+\]
+Finally $G\le\varrho$ and $G\le1-\varrho+3k_2+2\sqrt{2k_2\varrho}$.
+\end{lemma}
+\begin{proof}
+On a site $[a,(c^\theta)^*]=\theta+(1-\theta)D$ and $[a^*,(c^\theta)^*]=(1-\theta)F$, since $[a^*,a^*]=0$. Further $[\delta,F]=2\,\kb10$ and $[\delta,D]=\sqrt2\,\kb12$. Repeating the proof of Lemma~\ref{lem:M} one finds that the terms with $\theta$ in the first bracket combine to
+\[
+ (1-\theta)^2\bigl(2\av{c_x^*a_y}+\av{(\sqrt2\,\kb21)_xa_y}\bigr)\le(1-\theta)^2(2g_1+2g_2+g_2+g_3),
+\]
+and that the second bracket is the one in \eqref{eq:Mtheta}. The repulsion gives $\theta^2U\av{[\delta,\delta^*(a^*a)]}=2\theta^2U\varrho$.
+
+$\bar h=2G-g_2-g_3$ and $\bar h=\frac32G+\frac12g_1-\frac12g_3$. By the Cauchy--Schwarz inequality and symmetry $g_1$ is at most the probability of $n_x=0$, $n_y=1$, so $g_1\le\min(\pi_0,\pi_1)$, and $\pi_0=1-\varrho+\sum_{n\ge2}(n-1)\pi_n\le1-\varrho+k_2$, $\pi_1\le\varrho$. For the bounds on $\zt_0$ see Lemma~\ref{lem:zeta}; the new one follows from the pointwise inequality $D_xD_y\ge1-2\cdot\mathbf 1[n_x=0]-2\cdot\mathbf 1[n_y=0]-\mathbf 1[n_x\ge2]-\mathbf 1[n_y\ge2]$. The operator $D_xD_y$ lives on configurations with $n_x,n_y\le1$ and has norm $1$; the real part of $F_xF_y^*=2\,\kb20_x\kb02_y$ exchanges the configurations $(0,2)$ and $(2,0)$ and has norm $1$. So $\zt_0+f\le1$. For the last claim bound $g_1\le\pi_0$, $g_2\le(\pi_1\sum_{n\ge2}n\pi_n)^{1/2}\le\sqrt{2k_2\varrho}$ and $g_3\le2k_2$.
+\end{proof}
+
+\subsection{A second trial vector}
+Near one particle per site and for large $U$ the ground state is close to the Mott state with a few pairs of an empty and a doubly occupied site. Their contribution to $\gamma_p$ is of order $1/U$, for all $p$. The next bound takes it into account. It is used only for modes with $C_p<t$, in states with $z<0$.
+
+Let $M_c$ be the number \eqref{eq:uv} for $c$, and $M_\delta$ that for $\delta$. As above, $\norm{\delta_p^*\psi_N}^2=\kappa_p+1-z$, $\av{\delta_pa_p^*}=X_p+\kappa_p+1-z$, and
+\begin{equation}\label{eq:Mdelta}
+ M_\delta\le2U\varrho-\mu(1-z)+2d\bar h-2dC_p(1-2z+\zt_0+f).
+\end{equation}
+
+\begin{proposition}[second vector]\label{prop:second}
+Let $z<0$, $e=C_p-t<0$, $\nu\ge0$ and $\nu>\sigma$, $\nu>2\sigma$, $\tau\ge0$, $h=\lambda w_p\tau$ and
+\[
+ e+\frac{(e-\sigma-h)^2}{\nu-e}\le0,\qquad e+\frac{(e-\sigma)^2}{\nu-e}\le0,\qquad \lambda w_p\tau^2M_c\le(\nu-e)z^2 .
+\]
+Then $e\gamma_p-2\sigma X_p-\nu\kappa_p-\lambda w_pQ_p$ is at most the larger of $|z|(2\sigma-\nu)$ and
+\begin{multline*}
+ \sup_q\Bigl\{|z|\bigl[e+2(e-\sigma)q-(\nu-e)q^2-2hq\bigr]-2h(1-z)(1+q)\\
+ +\frac{\lambda w_p\tau^2}{|z|}\Bigl[M_c\Bigl(\frac{1-z}{|z|}+q^2\Bigr)+M_\delta\Bigr]\Bigr\}.
+\end{multline*}
+\end{proposition}
+\begin{proof}
+Let $B=B_p$. Then $B\ge|z|>0$, as $B+z$ is a squared norm. Put $q=X_p/B$; so $\kappa_p\ge q^2B$ by the Cauchy--Schwarz inequality. Consider $\chi=\frac\tau B(\delta_p^*\psi_N)\otimes(c_p\psi_N)$. Then
+\begin{gather*}
+ \ip\chi{\Phi_{p,p}}=\frac\tau B(X_p+\kappa_p+1-z)(B+X_p)=\tau(1+q)(X_p+\kappa_p+1-z),\\
+ \ip\chi{\cA\chi}\le\frac{\tau^2}{B^2}\bigl(M_\delta B+(\kappa_p+1-z)M_c\bigr),
+\end{gather*}
+and $Q_p\ge2\ip\chi{\Phi_{p,p}}-\ip\chi{\cA\chi}$. Let first $q\ge-1$. In the resulting upper bound the coefficient of $\kappa_p$ is at most $e-\nu+\lambda w_p\tau^2M_cB^{-2}\le0$, so we may insert $\kappa_p=q^2B$. Since $q(1+q)^2\ge q$ for $q\ge-1$, the bound becomes
+\[
+ B\bigl[e+2(e-\sigma)q-(\nu-e)q^2-2hq\bigr]-2h(1-z)(1+q)+\lambda w_p\tau^2\Bigl[\frac{M_\delta+q^2M_c}B+\frac{(1-z)M_c}{B^2}\Bigr].
+\]
+The first bracket is at most $e+(e-\sigma-h)^2/(\nu-e)\le0$, so the expression decreases in $B$, and $B\ge|z|$. For $q\le-1$ use $Q_p\ge0$. The bound $B[e+2(e-\sigma)q-(\nu-e)q^2]$ is $\le0$ by the second condition, and largest at $B=|z|$, $q=-1$, where it is $|z|(2\sigma-\nu)$.
+\end{proof}
+In $M_c(1-z)/|z|+M_\delta$ the chemical potential cancels. For large $U$ one takes $\tau$ of order $1/U$, and the contribution of order $1/U$ of the Mott state is recovered exactly.
+
+\subsection{Energies}
+We need upper bounds $E_{N'}/V\le\epsilon_U(\varrho')+o(1)$. By convexity of $E_N$, convex combinations of admissible functions $\epsilon_U$ are admissible. Three kinds of trial states are used.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Products over cubes with $2\times2\times2$ sites ($d=3$) or squares with $3\times3$ or $4\times4$ sites ($d=2$), with one vector for all cells, the lowest state of a mean-field operator on one cell; the programs contain its parameters. One such state has a density $\varrho_s$, a neighbour correlation $g_s$ and a number $k_s=\av{\frac12n(n-1)}$ of pairs, which do not depend on $U$, and gives $\epsilon_U(\varrho_s)=-2dg_s+Uk_s$ for every $U$. If $L$ is not a multiple of the side of the cells, a layer of bounded width is filled with a product state of single sites; this changes the energy per site by $O(1/L)$. In boxes that contain $U=\infty$ only states with $n_x\le1$ are used, so that this is uniform in $U$. If the particle number is not fixed, Jensen\textquoteright s inequality is used as in Lemma~\ref{lem:energy}.
+\item Coherent states: $(\varrho_s,g_s,k_s)=(\varrho,\varrho,\frac12\varrho^2)$.
+\item At one particle per site the \emph{dimer gas}
+\[
+ \sum_{\mathcal M}\alpha^{|\mathcal M|}\prod_{\{x,y\}\in\mathcal M}\tfrac1{\sqrt2}\bigl(\ket{2,0}_{xy}+\ket{0,2}_{xy}\bigr)\prod_{x\notin\cup\mathcal M}\ket1_x ,\qquad\alpha>0,
+\]
+summed over all sets $\mathcal M$ of bonds of which no two are equal, touch, or are joined by a bond. With $\varrho_2$ dimers per site the energy per site is at most $\varrho_2(U-4/\alpha)$, because all further matrix elements of the hopping are $\le0$. A bond is in conflict with $K$ bonds, itself included, where $K=57$ for $d=3$ and $K=23$ for $d=2$. So $\varrho_2\ge d\alpha^2/(1+K\alpha^2)$, and this value may be inserted: for $U\le4/\alpha$ it makes the bound larger, and for $U>4/\alpha$ the resulting bound is positive, while $E_V\le0$.
+\end{enumerate}
+From now on $10^{-5}$ is added to all trial energies; for $L\ge L_0$ this is more than the terms $o(1)$ above. Define $y$ by $E_N/V=\epsilon_U(\varrho)-y$. Then $y\ge0$, and $y\le2d\varrho$, because $E_N/V\ge-2dG\ge-2d\varrho$ and $\epsilon_U(\varrho)\le0$ in all boxes that we use, which program D checks. Then $G=(Uk_2-\epsilon_U(\varrho)+y)/(2d)$, and convexity gives for small $\eta,\eta'>0$
+\[
+ -\mu\le\frac{\epsilon_U(\varrho-\eta)-\epsilon_U(\varrho)+y}\eta,\qquad\mu\le\frac{\epsilon_U(\varrho+\eta')-\epsilon_U(\varrho)+y}{\eta'}\,,\qquad\text{up to }o(1).
+\]
+
+\subsection{The finite inequality}\label{sec:vertex}
+The state enters through the numbers $\varrho$, $U$, $y$, $k_2$ and $r=z-1+2\varrho\in[0,3k_2]$. Fix, for a box in these variables, the numbers $t,\lambda,n,s,\theta$, the trial states and $\eta,\eta'$, and for each mode the amplitude $k$ in \eqref{eq:h2} or $\tau$ in Proposition~\ref{prop:second}. Then $\varrho,G,k_2,z$ and the bounds for $\pm\mu$ are affine in each of the five variables separately. The right side of \eqref{eq:Mtheta} is convex in each of them if in the bound for $\zt_0$ the square $(1-2\varrho)^2$ is replaced by one of its tangents, which only makes the bound weaker, and if the products $\mu z_\theta$ are replaced by the upper bounds $\max$ of two affine functions that belong to the ranges of the factors in the box (and similarly for $\beta z_\theta$). The bounds of Propositions~\ref{prop:modeh} and~\ref{prop:second} are convex and increasing in $M$ and convex in the other quantities. So the difference
+\begin{equation}\label{eq:vertex}
+ \mathsf m\varrho-\Bigl[G\Bigl(1-\frac{d\lambda}4\Bigr)-t\varrho-2\nu k_2\Bigr]+\int\text{(bound for the mode }p)\,\frac{\dd^dp}{(2\pi)^d}
+\end{equation}
+is convex in each of the five variables separately, and its maximum over the box is attained at one of the $2^5$ vertices. It has to be $\le0$. No accuracy is lost by the size of the box, only by the choice of one set of parameters. For large $U$ the variables $1/U$ and $Uk_2$ replace $U$ and $k_2$, and $\theta=0$ if the box contains $U=\infty$.
+
+The integral over $p$ is divided into bins in the variables $C_p$ and $w_p^{-1/2}$ with certified volumes and means. In a bin the bound is convex in each variable, and its mean is at most the bilinear interpolation of its values at the corners, at the means, plus a covariance term. For the true distribution in the bin this is a combination of the four corner values with nonnegative weights, hence convex in the variables of the state too, and so the covariance term may be estimated at each vertex separately. In the bins that contain a zero of $w$ the bound is a positive quadratic form in $l_+$ and $(-d_\theta)_+$, both of which are convex.
+
+\begin{proposition}[certificate for higher densities]\label{prop:certh}
+For every row of Table~\ref{tab:regions}, with the margin $\mathsf m$ given there, finitely many boxes cover the set of all $(\varrho,U,y,k_2,r)$ that are allowed by the inequalities above, and in each box there are parameters for which \eqref{eq:vertex} is $\le0$.
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:table}]
+Let $p$ be a zero of $w$. If $s^2+(C_p-t)(n-2s)\le0$, then the bracket in \eqref{eq:start} is $\le0$, by the proof of Proposition~\ref{prop:modeh}(b). The parameters are chosen such that this is so for $C_p\le-\frac13$ if $d=3$ and for $C_p=-1$ if $d=2$; for $\theta=1$ it suffices that $C_p\le t$ there. The remaining zeros are $p=0$ and the three points $K$ with $C_K=\frac13$, for $d=2$ the two points with $C_K=0$. There the bracket is at most $l_p\max(Y_p,0)$, where $l_p$ is the number $l$ in \eqref{eq:h2} at $\beta=0$, by \eqref{eq:h1}, or $0$ if this number is negative. As $0\le c^\theta\le a$ for all matrix elements, $|Y_K|\le Y_0\le\gamma_0$. The other modes are bounded by the integral up to $o(1)$, as in Section~\ref{sec:riemann}. So \eqref{eq:start} and Proposition~\ref{prop:certh} give
+\[
+ \frac{\gamma_0}V\Bigl(l_0+\sum_Kl_K\Bigr)\ge\mathsf m\varrho-o(1).
+\]
+The programs evaluate $\mathsf m/(l_0+\sum_Kl_K)$; the smallest value in each row, rounded down, is the constant in Table~\ref{tab:regions}. The first six rows prove the second claim of Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:gap} in the rows of Table~\ref{tab:regions}]
+The argument just given shows more, namely $Y_0(l_0+\sum_Kl_K)\ge V(\mathsf m\varrho-o(1))$ for the operator $c^\theta$ of the box. So $Y_0\ge\delta V$ with $\delta>0$, and $B_0\ge Y_0^2/\gamma_0\ge\delta^2V/\varrho$. As in Section~\ref{sec:gap}, $M\ge\Delta_N\min(B_0,B_0+z_\theta)\ge\Delta_N(B_0-1)$ for $p=0$. The right side of \eqref{eq:Mtheta} is bounded in each of the finitely many boxes, since $\theta=0$ if $U$ is not bounded in the box. Hence $\Delta_N\le C/V$.
+\end{proof}
+
+\section{Every non-integer density at large repulsion}\label{sec:large-U}
+
+This section proves Theorem~\ref{thm:bigU}. Let $n\ge0$ be an integer, $\varrho=n+x$ with $x\in\mathcal K$, a compact subset of $(0,1)$. For large $U$ almost all sites hold $n$ or $n+1$ particles, and $\mathsf C=\kb n{n+1}$ acts like the annihilation operator of a hard-core boson with density $x$ and hopping amplitude $n+1$. We compare with the case of hard cores, where Proposition~\ref{prop:cert} applies with $k_2=0$. Two things need a proof: $a\psi_N$ also contains the step from $n$ to $n-1$, which is not small, and Lemma~\ref{lem:nn} has to be replaced by an inequality for the two levels alone.
+
+\begin{proposition}[correlations of two levels]\label{prop:two}
+Let $h=\kb{n+1}{n+1}$, $\ell=\kb nn$. For all $U>0$, $n\ge0$ and $x\ne y$,
+\begin{equation}\label{eq:two}
+ \av{h_xh_y}\av{\ell_x\ell_y}-\av{h_x\ell_y}\av{\ell_xh_y}\ge-\av{\mathsf C_x^*\mathsf C_y}^2 .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Take two copies. At one site let $u=\ket{n+1}\otimes\ket n$, $v=\ket n\otimes\ket{n+1}$, $\mathsf s=(u+v)/\sqrt2$, $\mathsf t=(u-v)/\sqrt2$. By \eqref{eq:PM}, $a_1^*a_2^*=\frac12(P^{*2}+M^{*2})$, $a_1^*+a_2^*=\sqrt2P^*$ and $a_1^*-a_2^*=-i\sqrt2M^*$. So $\mathsf s$ is a positive multiple of $(P^{*2}+M^{*2})^nP^*\ket0$, and $\mathsf t=-i\mathsf t'$ where $\mathsf t'$ is a positive multiple of $(P^{*2}+M^{*2})^nM^*\ket0$. Hence $\mathsf B=|\mathsf s\rangle\langle\mathsf t'|$ has matrix elements $\ge0$ in the occupation basis of $P$ and $M$. A short computation gives
+\[
+ \mathsf X:=h_1\ell_2-\ell_1h_2=i(\mathsf B-\mathsf B^*),\qquad\mathsf J:=i(\mathsf C_1^*\mathsf C_2-\mathsf C_2^*\mathsf C_1)=\mathsf B+\mathsf B^* .
+\]
+So $\mathsf X_x\mathsf X_y+\mathsf J_x\mathsf J_y=2(\mathsf B_x\mathsf B_y^*+\mathsf B_x^*\mathsf B_y)$ has matrix elements $\ge0$, and by Lemma~\ref{lem:convex} its expectation in $\psi_N\otimes\psi_N$ is $\ge0$. This expectation is twice the difference of the two sides of \eqref{eq:two}, because $\av{\mathsf C_x^*\mathsf C_y^*}=0$ at fixed $N$.
+\end{proof}
+For $n=0$ and hard cores \eqref{eq:two} is Misaki's inequality, Lemma~\ref{lem:nn}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:bigU}]
+Constants in $O(\cdot)$ depend on $n$ and $\mathcal K$ only. Put $g=\av{\mathsf C_x^*\mathsf C_y}$ for $x\sim y$, $B_p=\norm{\mathsf C_p\psi_N}^2$, $z=\av{\ell-h}$ and $B_p^+=\norm{\mathsf C_p^*\psi_N}^2=B_p+z$. Let first $x\le\frac12$.
+
+\emph{Few defects.} One has $\frac12m(m-1)=\frac12n(n-1)+n(m-n)+f(m)$ with $f(m)=\frac12(m-n)(m-n-1)\ge0$, and $f(m)\ge c_n(1+m^2)$ for $m\notin\{n,n+1\}$. States with $n_x\in\{n,n+1\}$ are admissible for the energy, and $G\le\varrho$. So $U\av{f(n_x)}\le6\varrho$, and $\eta:=\av{f(n_x)}=O(1/U)$. The probabilities of $n+1$ and $n$ particles are $x+O(\eta)$ and $1-x+O(\eta)$, and $z=1-2x+O(\eta)$.
+
+\emph{Splitting of $a$.} Write $a=\sqrt{n+1}\,\mathsf C+d^-+d^+$, where $d^-$ contains the steps $m+1\to m$ with $m<n$, and $d^+$ those with $m>n$. The vectors $d^-\psi_N$ are not small. But $(d^-)^*\psi_N$ and $d^+\psi_N$ only see sites with $m\notin\{n,n+1\}$: with $s_p=\norm{(d^-_p)^*\psi_N}+\norm{d^+_p\psi_N}$ we have $V^{-1}\sum_ps_p^2=O(\eta)$. On a site all products of $\mathsf C$ with $(d^-)^*$ and $(d^+)^*$ vanish, in both orders. Hence $\mathsf C_p$ commutes with $(d_p^\pm)^*$, and
+\[
+ \ip{\mathsf C_p\psi_N}{d^-_p\psi_N}=\ip{(d^-_p)^*\psi_N}{\mathsf C_p^*\psi_N},\qquad\ip{\mathsf C_p^*\psi_N}{(d_p^+)^*\psi_N}=\ip{d_p^+\psi_N}{\mathsf C_p\psi_N}.
+\]
+Therefore
+\begin{equation}\label{eq:XY}
+ \begin{gathered}
+ \ip{\mathsf C_p\psi_N}{a_p\psi_N}=\sqrt{n+1}\,B_p+\epsilon_p,\qquad\ip{\mathsf C_p^*\psi_N}{a_p^*\psi_N}=\sqrt{n+1}\,B^+_p+\epsilon_p',\\
+ |\epsilon_p|,|\epsilon'_p|\le\bigl(\sqrt{B_p}+\sqrt{B_p^+}\bigr)s_p .
+ \end{gathered}
+\end{equation}
+In the same way $G=(n+1)g+O(\sqrt\eta)$.
+
+\emph{Energy and excitation energy.} Write $\mu=Un+(n+1)m$. The energy per site is $U(\frac12n(n-1)+nx)-6(n+1)g+O(\sqrt\eta)$ from below, and from above it is bounded by the trial energies of hard cores at every density $x'\in[0,1]$, multiplied by $n+1$, plus $U(\frac12n(n-1)+nx')$. So $m$ satisfies the bounds of Lemma~\ref{lem:mu} for hard cores with density $x$, up to $O(\sqrt\eta)$. In the same way $y=(g-x(1-x))/x^2$ satisfies $-C\sqrt\eta\le y\le1+C\eta$ in place of $0\le y\le1$; since $\cR_W$ is continuous in $y$, this is absorbed by the margin in \eqref{eq:cert}. In the double commutator of $\mathsf C_p$ the repulsion contributes $Un\,z$, which cancels against $\mu$ except for $-(n+1)mz$. In the hopping terms every product other than the one of the hard-core model contains a transition to or from a level outside $\{n,n+1\}$, and its mean is $O(\sqrt\eta)$. So
+\[
+ M_p\le(n+1)\bigl(-mz+12g-6C_p\av{D'_xD'_y}\bigr)+O(\sqrt\eta),\quad D'=\ell-h,\quad C_p\ge0 .
+\]
+Let $q=\av{h_x\ell_y}$. The two diagonal terms in \eqref{eq:two} are $x-q+O(\eta)$ and $1-x-q+O(\eta)$. So \eqref{eq:two} gives $q\le x(1-x)+g^2+O(\eta)$, and
+\[
+ \av{D_x'D_y'}=1-4q+O(\eta)\ge(1-2x)^2-4g^2-O(\eta).
+\]
+After division by $n+1$ these are the inputs of hard cores with density $x$.
+
+\emph{Conclusion.} As in Lemma~\ref{lem:Q}, $Q_p\ge2\tau X^+_pX_p-\tau^2M_p(B_p+\max(z,0))$ for all $\tau$, where $X_p,X_p^+$ are the two scalar products in \eqref{eq:XY}. In place of $\gamma_p$ we sum $(n+1)B_p$, with $V^{-1}\sum_pB_p=x+O(\eta)$ and $V^{-1}\sum_pC_pB_p=g$. Without the errors Proposition~\ref{prop:cert} (scheme W, $k_2=\kappa_p=0$) gives, for the multipliers of the box that contains $x$ and $y=(g-x(1-x))/x^2$,
+\[
+ \frac1V\sum_{p\in\cR_0}(C_p-t)B_p\ge0.0105\,(1-t)\,x-o(1).
+\]
+We have to show that the errors change the sum of the bounds for the modes in $\cR_+$ by a quantity that tends to zero as $\eta\to0$, uniformly in $L$. For the modes with $s_p^2\le\sqrt\eta$, \eqref{eq:XY} gives $X_pX_p^+/(n+1)=B_pB^+_p+O((1+B_p)^{3/2}s_p+s_p^2)$, the error is at most $\xi B_p^2+C_\xi(s_p+s_p^{4})$ with small $\xi$, and the bound for the mode changes by at most $C(\xi)(1+w_p^{-1/2})$ with $C(\xi)\to0$. The modes with $s_p^2>\sqrt\eta$ are a fraction $O(\sqrt\eta)$ of all modes. For them either $B_p\le C(1+s_p^2)$; then one takes $\tau=0$, and these modes contribute at most $C$ times the mean of $1+s_p^2$ over them, which is $O(\sqrt\eta)$. Or $X_pX_p^+\ge c\,B_pB_p^+$ with $c>0$; then one takes the amplitude $\tau$ smaller by a constant factor, and the bound for the mode is at most $C(1+w_p^{-1/2})$. Since $w_p^{-1}$ is integrable for $d=3$, the Cauchy--Schwarz inequality bounds the contribution of the latter to the mean by $O(\eta^{1/4})$.
+
+So there are $U_1(n,\mathcal K)$ and $L_0(n,\mathcal K)$ such that for $U\ge U_1$, $L\ge L_0$ the sum over $\cR_0$ is at least half of the right side. As $\mathsf C$ has matrix elements $\ge0$, $B_K\le B_0$ for the corners, and $B_0\ge c\,V$ follows. Finally $a\ge\sqrt{n+1}\,\mathsf C$ for all matrix elements, so $\gamma_0\ge(n+1)B_0$.
+
+\emph{The case $x\ge\frac12$.} Exchange the roles of $\mathsf C$ and $\mathsf C^*$: $V^{-1}\sum_pB_p^+=1-x+O(\eta)$, $V^{-1}\sum_pC_pB_p^+=g$, $M_p$ and the trial vector are unchanged, and $z$ and $m$ change their signs. This is the problem at density $1-x$. For $U=\infty$ and $n=0$ take the limit in the fixed box.
+\end{proof}
+
+\section{The finite part}\label{sec:programs}
+
+The programs are at \PaperDataLink. They prove Propositions~\ref{prop:cert} and~\ref{prop:certh}, the number in the proof of Lemma~\ref{lem:energy}, and the energies of the trial states in Section~\ref{sec:higher}. The rest of the proof is in the text.
+
+\subsection{The certificate up to one half}
+In each box one choice of multipliers is fixed, and \eqref{eq:cert} is proved for all points of the box at once. Divide \eqref{eq:cert} by $(1-t)\varrho$. The part without the integral is
+\[
+ \frac1{1-t}\Bigl(1-t-(1-y)\varrho-\frac{3\lambda}4\bigl(1-\varrho(1-y)\bigr)-\frac{12\nu y\varrho}{\Us}\Bigr),
+\]
+which is affine in $\varrho$ and in $y$, so that its minimum is at a corner of the box. In the integral every quantity is replaced by its worst value in the box. For fixed $\beta(p)$ the integral is a convex function of $z$, so it suffices to look at both ends of the interval for $z$. Near the zeros of $w$, where $g_p$ is of order $|p|^{-1}$, one uses that the mean of $1/|x|$ over a cube of side $h$ with one corner at $x=0$ is at most $1.21/h$, which is the value for the octant of a ball around $0$ with the same volume.
+
+The boxes with $\varrho_1=0$ are treated in the variables $q=\varrho^{-1/3}p$. After division by $\varrho^{5/3}$ nothing is singular: $\varrho^{-2/3}\omega_p$ lies between its value at $\varrho=\varrho_2$ and $q^2/6$, and $\varrho^{-2/3}w_p$ is at least its value at $\varrho_2$, as long as all $|p_j|\le\pi$. The condition $1-t<\frac23$ takes care of this. So the constant in the theorem does not deteriorate as $\varrho\to0$, although the size of the box may.
+
+The multipliers come from a search in floating-point arithmetic. The search is no part of the proof; a bad choice can only make the proof fail.
+
+\begin{table}[ht]
+\centering
+\caption{Proposition~\ref{prop:cert}: the two programs. ``Value'' is a lower bound for $\cR/((1-t)\varrho)$ over all boxes; it has to be at least $0.0105$. It depends on how fine the boxes and the cells are.}\label{tab:cert}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{llrcrc}
+\toprule
+&&\multicolumn{2}{c}{program A}&\multicolumn{2}{c}{program B}\\
+scheme&region of $(\varrho,y)$&boxes&value&boxes&value\\
+\midrule
+W, $U\ge\Us$&$(0,\frac12]\times[0,1]$&429&0.01050&156&0.01050\\
+F, $U\le\Us$&$(0,\frac12]\times[\ys,1]$&48&0.01099&34&0.01079\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The programs}
+\emph{Program A} computes the constants of a box and the values of the one-coordinate functions at the nodes with the ball arithmetic of Arb~\cite{Arb}. The sums over the cells are done in double precision, every operation being widened outward. In a cell it uses the worst corner, or, if this is better, the mean of the square $(l-kz)^2$, estimated by the square of the mean and the variance.
+
+\emph{Program B} computes the constants with Arb on twelve pieces of the interval in $\varrho$, and it sums over cells with the midpoint rule and an interval bound for the second derivatives. It was written by an AI system that had been asked to look for errors in an earlier version of the proof. That system had read the proof and program A. Its program shares no code, no boxes, no multipliers and no method of summation with program A; but both follow the same reduction to boxes, as described in this section. We changed its names and its output, and we took over from it the remark that the affine part is best at the corners of a box.
+
+The checked version of the proof had $\Us=22$, $\ys=0.26$ and the constant $0.004$; the program of the second system reached $0.009$ with its own boxes. The present values of $\Us$ and $\ys$ and all boxes were found afterwards. They change numbers in the programs, not formulas.
+
+\subsection{The certificate for higher densities}
+Proposition~\ref{prop:certh} is proved by two programs. Both read the same list of witnesses: $317$ boxes in $(\varrho,U)$ with their bisections in $y$ and $k_2$, together $1447$ end boxes, the parameters $t,\lambda,n,s,\theta$ of each end box, and the numbers $(\varrho_s,g_s,k_s)$ of the trial states. The list was found by a search and is no part of the proof.
+
+\emph{Program C} evaluates \eqref{eq:vertex} at all vertices in double precision with outward rounding, with $602$ bins in momentum space for $d=3$. Cells of $(\varrho,U,y,k_2)$ that violate the inequalities of Lemma~\ref{lem:Mtheta} for $G$ are recognised and skipped.
+
+\emph{Program D} was written by an AI system that had been asked to look for errors in this part of the proof. It has its own formulas, its own bins ($3690$ for $d=3$), its own interval arithmetic and its own choice of the amplitudes $k$ and $\tau$. Only the witnesses are shared. Both programs accept all boxes with the same margins, with all trial energies raised by $10^{-5}$. In each row of Table~\ref{tab:regions} the constant $c$ is the smaller one of the two programs, rounded down. That the accepted boxes cover the rows of the table is checked in rational arithmetic.
+
+The trial states are shared by the two programs, so a third program certifies them. For each of the $871$ states for $d=3$ and $215$ states for $d=2$ that the boxes use it computes a vector on one cell in floating point and rounds it to integers; any vector is admissible. For the rounded vector the density and the number of pairs are rational numbers, and the hopping terms are integers times square roots of integers, which are evaluated in ball arithmetic. The state is then mixed with the empty state, or with a denser state, such that the density is exactly $\varrho_s$. In all cases the energy is at most $5\cdot10^{-6}$ above the value in the table, for all $U$ that occur. The other half of the $10^{-5}$ is left for the terms $o(1)$.
+
+\subsection{Controls}
+A proof by computer should fail when the statement is false or out of reach. We checked the following.
+\begin{itemize}[leftmargin=*]
+\item \emph{Constant raised.} In a very small box at $\varrho=\frac12$, $y=\frac14$ both programs accept $0.0105$ and refuse $0.02$. The best value that a search over the multipliers finds there is $0.017$. So the failure is not a matter of the size of the boxes.
+\item \emph{Large $U$ in the wrong scheme.} Scheme W started at $U=18$ in place of $\frac{43}2$ is refused in this small box. For scheme F up to $U=24$ the product state of Lemma~\ref{lem:energy} does not reach $\ys$.
+\item \emph{A gap in the boxes.} If one box is removed, the test that the boxes cover the region fails in both programs.
+\item \emph{Higher densities.} With the margin raised from $0.0005$ to $0.05$ programs C and D refuse. The range $U\le22$ at $\varrho\in[0.92,1]$ and all $U$ at $\varrho\in[0.915,0.93]$ are reported as not covered.
+\item \emph{One particle per site.} At $\varrho=1$ and large $U$ there is an insulator, so the method must fail. It does. With the values of $G$, $k_2$ and the energy of the Mott state to second order in $1/U$, the best value of the inequality of Section~\ref{sec:higher} that a search finds is negative at $U=26$, $30$, $40$, $60$ and $100$. For the schemes of Section~\ref{sec:mode}: scheme W needs $z\ge0$, but $z$ is close to $-1$ there. For scheme F at $\varrho=1$ the best value of \eqref{eq:finala} is positive for all admissible $G$ at $U=4$ and $9$, but negative for some admissible $G$ at $U=15$ and at all larger values that were tried, up to $80$.
+\item \emph{One dimension.} There $g_p$ is of order $|p|^{-1}$ and not integrable. For hard cores at half filling the best value of the right side of \eqref{eq:final} is $0.18$ for $L=10$ and falls like $-\log L$; it is $-1.75$ for $L=10^5$.
+\end{itemize}
+The last two controls are in floating point. The insulator at one particle per site is proved for $U>220$~\cite{Companion}.
+
+\subsection{Exact diagonalisation}
+As a protection against slips we evaluated the inequalities of Sections~\ref{sec:fold} to~\ref{sec:mode} in floating point on exactly solved systems without a cut-off in the occupation numbers: a ring with $6$ sites and tori with $3\times3$ and $2\times2\times2$ sites, up to $4$ particles, $U$ between $0.001$ and $10^5$, and hard cores. All hold, also \eqref{eq:final} and \eqref{eq:finala} as finite sums with random multipliers, and $M_0\ge\Delta_NB_0$. The two sides of \eqref{eq:Q} come as close as a factor $0.99$ on the torus with $2\times2\times2$ sites. The commutator formula \eqref{eq:M} agrees with the spectral sum to rounding accuracy. The inequalities of Sections~\ref{sec:higher} and~\ref{sec:large-U}, among them the complete inequality \eqref{eq:start} with the bounds for all modes, were tested in the same way on systems with up to $27$ sites and at densities up to $7/6$.
+
+\section{Remarks}\label{sec:remarks}
+
+\subsection{The open corner}\label{sec:range}
+For $\varrho\to1$ at fixed $U$ above the transition our inequality cannot work without a new idea. The density of holes $1-\varrho$ is the small quantity to be detected, but already the Mott state has fluctuations of order $1/U$ in every mode, and they have to be known better than the holes are dense. Proposition~\ref{prop:second} recovers their first order in $1/U$. A part of order $1/U^2$ remains, and with it the density of holes must exceed a bound that depends on $U$. There is also a limit of principle: in small systems the twist inequality \eqref{eq:tw} is strict in the insulator, so it does not determine the state there exactly. At $\varrho=0.95$ and $U=35$, for example, the best value that we found, in floating point, is negative, about $-0.011\,\varrho$.
+
+\subsection{The constant for small densities}
+Figure~\ref{fig:values} shows what the method gives at single densities. The values are computed in floating point and not certified. The constant $0.01$ is dictated by the point $\varrho=\frac12$ and by repulsions near $\Us$, where the two schemes meet. With finer boxes the same formulas would give about $0.017$ at best. For a fixed $U$ far from $\Us$ the result is better.
+The losses are in the inputs, which are elementary: product states for the energy, Lemma~\ref{lem:zeta} for the correlation of neighbours, and the pointwise bound for $n\ge2$ in Lemma~\ref{lem:ids}(c),(d).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.80\textwidth,height=6.6cm,xtick={0,0.1,0.2,0.3,0.4,0.5},xmin=0,xmax=0.5,ymin=0,ymax=0.72,xlabel={density $\varrho$},ylabel={lower bound for $n_0/\varrho$},legend style={at={(0.98,0.97)},anchor=north east,font=\footnotesize,draw=none},legend cell align=left,tick label style={font=\footnotesize,/pgf/number format/fixed},label style={font=\small}]
+\addplot[red!70!black,dash dot] coordinates {(0.01,0.6605) (0.05,0.5366) (0.1,0.4658) (0.15,0.4172) (0.2,0.3784) (0.25,0.3452) (0.3,0.3156) (0.35,0.2884) (0.4,0.2623) (0.45,0.2365) (0.5,0.2117)};\addlegendentry{$U\le10$, single densities}
+\addplot[blue!60!black,dashed] coordinates {(0.01,0.5949) (0.05,0.4473) (0.1,0.3641) (0.15,0.3082) (0.2,0.265) (0.25,0.2291) (0.3,0.1974) (0.35,0.1676) (0.4,0.1406) (0.45,0.1177) (0.5,0.0774)};\addlegendentry{$U=\infty$, single densities}
+\addplot[black] coordinates {(0.01,0.5763) (0.05,0.4157) (0.1,0.3252) (0.15,0.2638) (0.2,0.2156) (0.25,0.1753) (0.3,0.1381) (0.35,0.1038) (0.4,0.0719) (0.45,0.043) (0.5,0.0174)};\addlegendentry{all $U$, single densities}
+\addplot[black,very thick] coordinates {(0,0.01) (0.5,0.01)};\addlegendentry{all $U$, proved}
+\end{axis}
+\end{tikzpicture}
+\caption{Lower bounds for the condensed fraction $n_0/\varrho$ in large boxes. Thick line: Theorem~\ref{thm:main} for $\varrho\le\frac12$. The other lines show what the method gives at a single density with the best multipliers that a search has found, computed on a grid in $y$, in floating point, and not certified. For $U=\infty$ and for bounded $U$ there are better bounds by other means~\cite{Companion2,Companion}.}\label{fig:values}
+\end{figure}
+
+\subsection{Positive temperature and two dimensions}
+At $T>0$ the lower bound for the response gets an additional term, and with it the bound for one mode gets a term of order $T/w_p$; compare~\cite{Companion2} for hard cores. This is still integrable in three dimensions, so one can expect the theorem at small $T$ that depends on $r_0$. We have not carried this out. In two dimensions $g_p$ is integrable at $T=0$, and Theorem~\ref{thm:table} covers bounded $U$. For large $U$ the numbers are not good enough: for hard cores our inputs do not give a positive value, while Misaki~\cite{Misaki}, with better trial states for the energy, proves condensation at all densities.
+
+\subsection{What has been checked, and by whom}\label{sec:checked}
+\emph{Densities up to $\frac12$.} An AI system that had not taken part in the work derived all steps of the proof again, wrote program B, and looked for counterexamples by exact diagonalisation. It found no wrong step in the version with the constant $0.004$, and asked for the details on corners and on large boxes that are now in Section~\ref{sec:large}, and for the remark on the ensemble. The present constants and Corollary~\ref{cor:gap} were written after this check.
+
+\emph{Higher densities and large $U$.} A second AI system, which had not taken part in the work either, derived Sections~\ref{sec:higher} and~\ref{sec:large-U} again and wrote program D. It tested the inequalities on $45$ exactly solved systems with up to $27$ sites, and it checked that inside the insulator the final inequality gives no positive value for any multipliers that a search finds. It found no wrong step, and asked for some conditions and remarks that are now in the text. Corollary~\ref{cor:gap} for $\varrho>\frac12$ was written after this check.
+
+\emph{The text.} A third AI system, which had not taken part in the work, read the complete text with the present constants and with Corollary~\ref{cor:gap}, derived all steps again, compared the formulas with the programs, and wrote the program for the trial states, whose energies had been known only in floating point. It found no error in the theorems. It corrected the sentence on the mean of $1/|x|$ in Section~\ref{sec:programs}, and it asked for the remarks on convexity in Section~\ref{sec:vertex}, on the terms $o(1)$ in the energies, and on the errors at the end of Section~\ref{sec:large-U}.
+
+No human specialist has examined the paper yet.
+
+\subsection*{Use of AI tools}
+\PaperAIStatement
+
+\begin{thebibliography}{99}
+\bibitem{ALSSY} M. Aizenman, E. H. Lieb, R. Seiringer, J. P. Solovej and J. Yngvason, Bose--Einstein quantum phase transition in an optical lattice model, \emph{Phys. Rev. A} \textbf{70} (2004), 023612.
+\bibitem{BKU} C. Borgs, R. Koteck\'y and D. Ueltschi, Low temperature phase diagrams for quantum perturbations of classical spin systems, \emph{Commun. Math. Phys.} \textbf{181} (1996), 409--446.
+\bibitem{Companion} \PaperAuthor, Condensate and insulator in the Bose--Hubbard model at the same integer density, December 2026, \url{https://github.com/arhancanli/physics-papers}, folder \path{bose-hubbard-transition}.
+\bibitem{Companion2} \PaperAuthor, Bose--Einstein condensation of hard-core lattice bosons in three dimensions at every density, and order of XY magnets in a uniform field, December 2026, same address, folder \path{condensation-every-density}.
+\bibitem{CompanionLean} \PaperAuthor, Condensate and insulator in one Hamiltonian: a machine-checked proof for the Bose--Hubbard model, December 2026, same address, folder \path{bose-hubbard-two-phases}.
+\bibitem{CPS3} B. Capogrosso-Sansone, N. V. Prokof'ev and B. V. Svistunov, Phase diagram and thermodynamics of the three-dimensional Bose--Hubbard model, \emph{Phys. Rev. B} \textbf{75} (2007), 134302.
+\bibitem{CSPS2} B. Capogrosso-Sansone, \c S. G. S\"oyler, N. Prokof'ev and B. Svistunov, Monte Carlo study of the two-dimensional Bose--Hubbard model, \emph{Phys. Rev. A} \textbf{77} (2008), 015602.
+\bibitem{DAmbrosio} I. D'Ambrosio, Bose--Einstein condensation implies static superfluidity in the Bose--Hubbard model, preprint, version 2 (22 December 2026), \href{https://doi.org/10.5281/zenodo.25542902}{doi:10.5281/zenodo.25542902}; hexagonmath.org 2612.05908.
+\bibitem{DLS} F. J. Dyson, E. H. Lieb and B. Simon, Phase transitions in quantum spin systems with isotropic and nonisotropic interactions, \emph{J. Stat. Phys.} \textbf{18} (1978), 335--383.
+\bibitem{FFU} R. Fern\'andez, J. Fr\"ohlich and D. Ueltschi, Mott transition in lattice boson models, \emph{Commun. Math. Phys.} \textbf{266} (2006), 777--795.
+\bibitem{FWGF} M. P. A. Fisher, P. B. Weichman, G. Grinstein and D. S. Fisher, Boson localization and the superfluid-insulator transition, \emph{Phys. Rev. B} \textbf{40} (1989), 546--570.
+\bibitem{Goel} D. Goel, Bose--Einstein condensation proved in the 3D Bose--Hubbard model at low filling and temperature for every on-site repulsion, preprint, version 5 (23 December 2026), \href{https://doi.org/10.5281/zenodo.25550277}{doi:10.5281/zenodo.25550277}.
+\bibitem{Greiner} M. Greiner, O. Mandel, T. Esslinger, T. W. H\"ansch and I. Bloch, Quantum phase transition from a superfluid to a Mott insulator in a gas of ultracold atoms, \emph{Nature} \textbf{415} (2002), 39--44.
+\bibitem{Jaksch} D. Jaksch, C. Bruder, J. I. Cirac, C. W. Gardiner and P. Zoller, Cold bosonic atoms in optical lattices, \emph{Phys. Rev. Lett.} \textbf{81} (1998), 3108--3111.
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66} (2017), 1281--1292.
+\bibitem{KLS} T. Kennedy, E. H. Lieb and B. S. Shastry, The XY model has long-range order for all spins and all dimensions greater than one, \emph{Phys. Rev. Lett.} \textbf{61} (1988), 2582--2584.
+\bibitem{MS} A. Mishra and A. Senthilkumar, Bose--Einstein condensation away from half filling, preprint (16 December 2026), \href{https://doi.org/10.5281/zenodo.25267559}{doi:10.5281/zenodo.25267559}.
+\bibitem{Misaki} K. Misaki, Ground-state Bose--Einstein condensation and optical Drude weight at all densities in the square-lattice hard-core Bose gas, preprint (December 2026), hexagonmath.org 2612.04243; Lean~4 formalisation: \href{https://doi.org/10.5281/zenodo.25408317}{doi:10.5281/zenodo.25408317}.
+\bibitem{Sankovich} D. P. Sankovich, Proof of Bose condensation for weakly interacting lattice bosons, preprint (2018), \href{https://arxiv.org/abs/1806.01241}{arXiv:1806.01241}.
+\bibitem{Thermal} \PaperAuthor, Condensation of the weakly repulsive Bose--Hubbard gas close to the free critical temperature, with explicit constants, December 2026, \url{https://github.com/arhancanli/physics-papers}, folder \path{bose-hubbard-thermal}.
+\end{thebibliography}
+\end{document}

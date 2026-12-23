@@ -44,6 +44,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Jumps of the magnetisation and the energy in the three-dimensional Potts model with at least seven states | `potts3d-jump/` | complete |
 | Bose-Einstein condensation of hard-core lattice bosons in three dimensions at every density, and order of XY magnets in a uniform field | `condensation-every-density/` | complete |
 | Two-sided rigorous bounds for the critical field of the quantum Ising model on the square and cubic lattices | `quantum-ising-critical-field/` | complete |
+| Bose-Einstein condensation in the Bose-Hubbard model at every repulsion: ground states in three dimensions up to density 0.915 | `bose-hubbard-every-repulsion/` | complete |
 
 More papers are added when their last checks are done.
 
