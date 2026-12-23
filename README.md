@@ -41,6 +41,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Fractional Hall conductance, charge 1/2 and abelian braiding for lattice bosons with Kapit-Mueller hopping | `fractional-charge/` | complete |
 | A rigorous upper bound for the critical coupling of the three-dimensional Ising model | `ising3d-upper-bound/` | complete |
 | A comparison theorem for static relativistic stars and the largest mass allowed by causality | `neutron-star-mass/` | complete |
+| Jumps of the magnetisation and the energy in the three-dimensional Potts model with at least seven states | `potts3d-jump/` | complete |
 
 More papers are added when their last checks are done.
 

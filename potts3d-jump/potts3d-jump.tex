@@ -1,0 +1,432 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,microtype,geometry,tikz}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=27mm}
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\newcommand{\PaperDate}{23 December 2026}
+\newcommand{\FormRows}{%
+$18$ & $1.4222$ & $0.23332$ & $0.62847$ & $0.62917$ & $0.258$\\
+$19$ & $1.4344$ & $0.23281$ & $0.61038$ & $0.63113$ & $0.262$\\
+$20$ & $1.4458$ & $0.23231$ & $0.59334$ & $0.63303$ & $0.266$\\
+$21$ & $1.4566$ & $0.23180$ & $0.57732$ & $0.63494$ & $0.269$\\
+$22$ & $1.4669$ & $0.23127$ & $0.56226$ & $0.63686$ & $0.273$\\
+$23$ & $1.4768$ & $0.23073$ & $0.54811$ & $0.63883$ & $0.277$\\
+$24$ & $1.4862$ & $0.23020$ & $0.53471$ & $0.64073$ & $0.281$\\
+$\ge25$ & $1.55$ & $0.24458$ & $0.55375$ & $0.57363$ & $0.147$\\}
+\newcommand{\CertRows}{%
+$7$ & $1.1204239$ & $1.1251661$ & $21$ & $13$ & $1.2747433$ & $1.3061289$ & $7$\\
+$8$ & $1.1589440$ & $1.1642542$ & $14$ & $14$ & $1.2893317$ & $1.3747128$ & $7$\\
+$9$ & $1.1904384$ & $1.1950869$ & $11$ & $15$ & $1.3022387$ & $1.3147498$ & $6$\\
+$10$ & $1.2167094$ & $1.2573906$ & $10$ & $16$ & $1.3137421$ & $1.3658927$ & $6$\\
+$11$ & $1.2389807$ & $1.2982926$ & $9$ & $17$ & $1.3240612$ & $1.4154883$ & $6$\\
+$12$ & $1.2581160$ & $1.3149804$ & $8$ & & & & \\}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\la}{\langle}
+\newcommand{\ra}{\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}[1]{\mathbf 1[#1]}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\conn}{\leftrightarrow}
+\newcommand{\nconn}{\not\leftrightarrow}
+\newcommand{\gh}{\mathsf g}
+\DeclareMathOperator{\E}{E}
+\title[Jumps in the 3D Potts model with at least seven states]{Jumps of the magnetisation and the energy\\ in the three-dimensional Potts model\\ with at least seven states}
+\author{\PaperAuthor}
+\date{\PaperDate}
+\begin{document}
+\begin{abstract}
+We study the nearest-neighbour ferromagnetic $q$-state Potts model on $\Z^3$ without external field. For every integer $q\ge7$ we prove that at some inverse temperature $\beta_*$, not smaller than the critical one $\beta_c$, the spontaneous magnetisation and the energy density jump. We do not prove $\beta_*=\beta_c$. The idea: in the phase that favours one colour, the infrared bound for the indicator of this colour alone forbids the density $\frac12$. For $q\ge18$ a closed formula completes the proof. For $7\le q\le17$ we add an entropy bound on a cube of eight sites; two separately written programs with rigorous error control verify the certificates. The infrared bound for one colour appears already in preprints of Graham and of Pei (December 2026), and Pei proves a jump at $\beta_c$ itself for $q\ge170$. This paper has not been peer reviewed.
+\end{abstract}
+\maketitle
+
+\section{Question and result}
+
+\subsection*{The model}
+Give every point of the cubic lattice $\Z^3$ one of $q$ colours. Neighbouring points like to have the same colour: a colouring has a weight proportional to $e^{\beta N}$, where $N$ is the number of neighbouring pairs of equal colour. The number $\beta\ge0$ is the inverse temperature. This is the Potts model; for $q=2$ it is the Ising model.
+
+At high temperature (small $\beta$) no colour is preferred, and each has the share $1/q$. At low temperature one colour wins, and there are $q$ equally good ways to choose it. What happens in between? The share of the winning colour could grow continuously from $1/q$, or it could jump, as the density of water jumps when it boils. For $q=2$ it grows continuously~\cite{ADS}. For $q\ge3$ in three dimensions computer simulations show a jump, weak for $q=3$~\cite{JV}. A proof for all $q\ge3$ is an open problem~\cite[Conjecture~2]{DC}.
+
+To state what we prove, call one of the colours \emph{colour $1$}, and let $\theta(\beta)$ be its share in the phase that favours it. Precisely: give every point of colour $1$ an extra weight $e^{\zeta}$ with $\zeta>0$, compute the share of colour $1$ in the infinite system, and let $\zeta$ tend to $0$ (Section~\ref{sec:theta}). Then $\theta(\beta)=1/q$ if there is no order, and $\theta$ does not decrease in $\beta$. The usual normalised magnetisation is $(q\theta-1)/(q-1)$, and the critical point is $\beta_c=\inf\{\beta:\theta(\beta)>1/q\}$.
+
+\begin{theorem}\label{thm:main}
+Consider the nearest-neighbour ferromagnetic $q$-state Potts model on $\Z^3$ without external field, and let $q\ge7$ be an integer. There is an inverse temperature $\beta_*\in(0,\infty)$ with $\beta_*\ge\beta_c$ such that
+\begin{enumerate}
+\item the share of the favoured colour jumps over $\frac12$ at $\beta_*$: $\ \lim_{\beta\uparrow\beta_*}\theta(\beta)\le\frac12<\theta(\beta_*)$;
+\item the energy density jumps at $\beta_*$: the pressure (the limit of $\frac1V\log Z$, Section~\ref{sec:theta}) has different left and right derivatives with respect to $\beta$ at $\beta_*$.
+\end{enumerate}
+For $q\ge18$ the jump of $\theta$ at $\beta_*$ is at least $0.147$.
+\end{theorem}
+
+\subsection*{What the theorem does not say}
+It does not say that $\beta_*=\beta_c$. At $\beta_*$ two phases with different energies coexist, so $\beta_*$ is a point of first-order transition. But we cannot exclude a weakly ordered phase, with $1/q<\theta<\frac12$, between $\beta_c$ and $\beta_*$. So we do not prove that order \emph{first appears} with a jump, which is the question in~\cite[Conjecture~2]{DC}. No such intermediate phase is expected.
+
+\subsection*{Why it is true}
+Look at one colour only. In the phase that favours colour $1$ let $f_x=1$ if the point $x$ has colour $1$, and $f_x=0$ otherwise. The variance of $f_x$ is $\theta(1-\theta)$. If $\theta=\frac12$, it is $\frac14$, the largest possible value.
+
+On the other hand, fluctuations cost energy. The \emph{infrared bound} of Fr\"ohlich, Simon and Spencer~\cite{FSS} makes this quantitative in three dimensions. For our $f$ it gives
+\begin{equation}\label{eq:intro}
+\theta(1-\theta)\ \le\ K(w):=\frac32\,J(0)\,\frac{q-1}{w(w+q)},\qquad w=e^\beta-1,\quad J(0)=0.25273\ldots
+\end{equation}
+The right-hand side decreases in $w$. Beyond a certain value $w_0(q)$ it is below $\frac14$, and then $\theta$ cannot be near $\frac12$. But $\theta$ starts at $1/q$ and tends to $1$. If the density $\frac12$ is forbidden for \emph{all} $\beta$, then $\theta$ has to jump over it (Figure~\ref{fig}).
+
+So we must show that $\theta$ has not passed $\frac12$ before $w$ reaches $w_0(q)$. For this we count configurations. At small $w$ a state with $\theta=\frac12$ would have less entropy than its gain in energy can pay for. For $q\ge18$ a crude form of this argument suffices. For $q=7,\dots,17$ we use the exact entropy balance of one corner of a cube $\{0,1\}^3$ given the other seven, together with four infrared inequalities. The computer enters only here.
+
+The gain comes from looking at one colour; this idea is Graham's~\cite{Graham}. The usual infrared bound treats all $q$ colours together and loses a factor of order $q$.
+
+\begin{figure}[ht]
+\begin{tikzpicture}[x=46cm,y=4.6cm]
+\fill[black!15] plot coordinates {(1.1204,0.5000) (1.1206,0.5071) (1.1212,0.5142) (1.1222,0.5213) (1.1236,0.5284) (1.1254,0.5355) (1.1276,0.5426) (1.1302,0.5496) (1.1332,0.5566) (1.1366,0.5636) (1.1404,0.5705) (1.1446,0.5775) (1.1492,0.5843) (1.1541,0.5911) (1.1595,0.5979) (1.1653,0.6047) (1.1715,0.6113) (1.1781,0.6180) (1.1851,0.6245) (1.1925,0.6310) (1.2002,0.6375) (1.2084,0.6438) (1.2170,0.6501) (1.2260,0.6564) (1.2354,0.6626) (1.2354,0.3374) (1.2260,0.3436) (1.2170,0.3499) (1.2084,0.3562) (1.2002,0.3625) (1.1925,0.3690) (1.1851,0.3755) (1.1781,0.3820) (1.1715,0.3887) (1.1653,0.3953) (1.1595,0.4021) (1.1541,0.4089) (1.1492,0.4157) (1.1446,0.4225) (1.1404,0.4295) (1.1366,0.4364) (1.1332,0.4434) (1.1302,0.4504) (1.1276,0.4574) (1.1254,0.4645) (1.1236,0.4716) (1.1222,0.4787) (1.1212,0.4858) (1.1206,0.4929) (1.1204,0.5000)} -- cycle;
+\draw[thick] (1.0354,.5) -- (1.1204,.5);
+\draw[->] (1.0354,0) -- (1.2454,0) node[right] {$w$};
+\draw[->] (1.0354,0) -- (1.0354,1.08) node[left] {$\theta$};
+\foreach \x in {1.05,1.10,1.15,1.20} \draw (\x,0) -- (\x,-.025) node[below] {\small$\x$};
+\foreach \y/\t in {0/0,.142857/{1/7},.5/{1/2},1/1} \draw (1.0354,\y) -- (1.0329,\y) node[left] {\small$\t$};
+\draw[dotted] (1.0354,1) -- (1.2354,1);
+\foreach \x/\y in {1.1383/.1525,1.1815/.1540,1.2255/.1560} \fill (\x,\y) circle (1.8pt);
+\foreach \x/\y in {1.1383/.1528,1.1815/.8453,1.2255/.8865} \draw (\x,\y) circle (3pt);
+\node at (1.195,.5) {\small forbidden by \eqref{eq:intro}};
+\node[above] at (1.077,.5) {\small forbidden by the cube};
+\end{tikzpicture}
+\caption{The case $q=7$. Grey: densities excluded by \eqref{eq:intro}, which starts at $w_0(7)=1.1204\ldots$ The line at $\frac12$ for $w\le w_0(7)$ is excluded by the entropy bound. Points: the share of the most frequent colour in a simulation on $24^3$ sites, from a random start (dots) and from a one-coloured start (circles). The simulation is an illustration, not part of the proof.}\label{fig}
+\end{figure}
+
+\subsection*{What is known}
+Koteck\'y and Shlosman proved a first-order transition in $d\ge2$ for very large $q$~\cite{KS}. Biskup and Chayes~\cite[Theorem~2.1]{BC} proved that for every fixed $q\ge3$ there is a jump if the dimension $d$ is large enough. They add that their proof does not show that the magnetisation vanishes before the jump; our theorem has the same limitation. They also note that their bounds get worse as $q$ grows because the dimension of the spin space enters. Biskup, Chayes and Crawford~\cite[Theorem~3.4]{BCC} treat sufficiently spread-out interactions, among them examples with $q=3$ on $\Z^3$. In December 2026 two preprints appeared. Graham~\cite{Graham} applies the infrared bound to the indicator of a single colour, which removes the factor depending on $q$, and proves a jump at $\beta_c$ for all $q\ge3$ in dimension $d\ge10^9$. Pei~\cite{Pei} uses the same one-colour bound and proves that the magnetisation and the energy density jump at $\beta_c$, together with exponential decay of the critical free connectivities, for many pairs $(d,q)$; in $d=3$ for $q\ge170$.
+
+We found no earlier proof of a first-order transition point on $\Z^3$ with explicit $q$ below 170; Pei proves more for $q\ge170$. The two theorems answer different questions: for $7\le q<170$ the behaviour at $\beta_c$ itself remains open. Our search was short, and we did not find the following three points elsewhere: the use of the one-colour bound at the density $\frac12$, the constant in \eqref{eq:intro}, and the entropy certificates of Section~\ref{sec:cube}. (The constant in~\cite[Section~2.1]{Pei} would give $(1-\frac1q)J(0)/\beta$ in place of $K(w)$. For $q=7$ and $w=w_0(7)$ this is $0.288$ in place of $\frac14$; with it our closed formula would need $q\ge30$.)
+
+\section{The density of the favoured colour}\label{sec:theta}
+
+For a finite graph $G$ with vertex set $\Lambda$ and edge set $\mathcal E$ let
+\[Z_G(\beta,\zeta)=\sum_{s\in\{1,\dots,q\}^\Lambda}\exp\Big(\beta\sum_{xy\in\mathcal E}\ind{s_x=s_y}+\zeta\sum_{x\in\Lambda}f_x\Big),\qquad f_x=\ind{s_x=1}.\]
+Let $\T_L=(\Z/L\Z)^3$ with $L=2^k\ge4$, $V=L^3$, and let $\la\cdot\ra_L$ be the mean for $\T_L$ at $(\beta,\zeta)$. Put $p_L=\frac1V\log Z_{\T_L}$. Removing a bond changes $\log Z$ by at most $|\beta|$. So the limit $p(\beta,\zeta)=\lim_Lp_L(\beta,\zeta)$ exists for all real $\beta,\zeta$, and boxes with free boundary give the same limit. As a limit of convex functions, $p$ is convex in $(\beta,\zeta)$, hence continuous. We define
+\[\theta(\beta)=\lim_{\zeta\downarrow0}\frac{p(\beta,\zeta)-p(\beta,0)}{\zeta}.\]
+
+\subsection*{Random clusters}
+Add a vertex $\gh$ (``ghost'') of colour $1$ and join it to every $x\in\Lambda$. With $v=e^\zeta-1$ we have
+\[Z_G(\beta,\zeta)=\sum_{\omega}w^{\#\text{open edges in }\mathcal E}\,v^{\#\text{open ghost edges}}\,q^{\#\text{clusters without }\gh},\]
+where $\omega$ runs over the sets of open edges. This defines a random-cluster measure $\varphi$ with cluster weight $q\ge1$. Given $\omega$, the cluster of $\gh$ has colour $1$ and the other clusters have independent uniform colours. We use the standard facts~\cite[Section~1]{DC}, which hold with the same proofs when every edge has its own weight (as here and in Lemma~\ref{lem:lower}): $\varphi$ is positively associated (FKG), it increases stochastically in $w$, in $v$ and in the graph, and given all other edges an edge is open with probability at most $\frac w{1+w}=1-e^{-\beta}$, a ghost edge with probability at most $1-e^{-\zeta}$. In particular
+\begin{equation}\label{eq:fghost}
+\la f_x\ra=\tfrac1q+(1-\tfrac1q)\,\varphi(x\conn\gh).
+\end{equation}
+
+\begin{lemma}\label{lem:theta}
+$\theta$ is nondecreasing and right-continuous, $\theta(0)=1/q$. If $\zeta_n\downarrow0$ and $p(\beta,\cdot)$ is differentiable at each $\zeta_n$, then $\partial_\zeta p(\beta,\zeta_n)\to\theta(\beta)$.
+\end{lemma}
+\begin{proof}
+The last statement holds for every convex function. By convexity $\la f_0\ra_L=\partial_\zeta p_L\to\partial_\zeta p$ at every $\zeta$ where $p(\beta,\cdot)$ is differentiable, that is, for all but countably many $\zeta$. By \eqref{eq:fghost} $\la f_0\ra_L$ is nondecreasing in $\beta$; so $\theta$ is nondecreasing. By convexity $\theta(\beta)$ is the infimum over $\zeta>0$ of $(p(\beta,\zeta)-p(\beta,0))/\zeta$. An infimum of continuous functions is upper semicontinuous, and a nondecreasing upper semicontinuous function is right-continuous. Finally $p(0,\zeta)=\log(q-1+e^\zeta)$.
+\end{proof}
+
+\begin{lemma}\label{lem:zero}
+Let $\zeta>0$ be a point where $p(\beta,\cdot)$ is differentiable, and $M=\frac1V\sum_xf_x$. Then $\la M^2\ra_L\to(\partial_\zeta p(\beta,\zeta))^2$ as $L\to\infty$.
+\end{lemma}
+\begin{proof}
+Let $m=\partial_\zeta p(\beta,\zeta)$ and $\eps>0$. For $r>0$ we have $\la\ind{M\ge m+\eps}\ra_L\le\exp(-V[r(m+\eps)-p_L(\beta,\zeta+r)+p_L(\beta,\zeta)])$. As $L\to\infty$ the bracket tends to $r\eps-o(r)$, which is positive for small $r$. The same with $r<0$ bounds $M\le m-\eps$. So $M\to m$ in probability, and $0\le M\le1$.
+\end{proof}
+
+This lemma is the reason for the field: it makes $M$ sharp \emph{before} the field is removed.
+
+\section{The infrared bound for one colour}\label{sec:ir}
+
+\subsection*{Gaussian domination}
+Let $\one$ be the vector with all entries $1$ and $e_1$ the first unit vector in $\R^q$. The matrix $Q=\one\one^{\mathsf T}+wI$ has the entries $Q(a,b)=e^{\beta\ind{a=b}}$ and is positive definite. Let $P=e_1e_1^{\mathsf T}$ and
+\[X=PQ-QP=e_1\one^{\mathsf T}-\one e_1^{\mathsf T},\qquad B=Q^{-1/2}XQ^{-1/2},\qquad W_u=Q^{1/2}e^{uB}Q^{1/2}\quad(u\in\R).\]
+$B$ is real, antisymmetric and of rank $2$. So $e^{uB}$ is orthogonal and periodic in $u$. We have $W_0=Q$ and $W_u^{\mathsf T}=W_{-u}$. For $h:\T_L\to\R$ let
+\[Z(h)=\sum_s\ \prod_{xy}W_{h_x-h_y}(s_x,s_y)\ \prod_xe^{\zeta f_x},\]
+where the first product runs over the bonds of $\T_L$. The orientation of a bond does not matter, because $W_u^{\mathsf T}=W_{-u}$. The number $Z(h)$ may be negative.
+
+\begin{lemma}\label{lem:gd}
+$|Z(h)|\le Z(0)$ for all $h$.
+\end{lemma}
+\begin{proof}
+Take a pair of planes that are perpendicular to a coordinate axis, bisect bonds, and cut the torus into two halves $T_l,T_r$ that the reflection $\vartheta$ exchanges. A bond that crosses a plane joins some $x\in T_l$ to $\vartheta x$. Its weight is an inner product,
+\[W_{h_x-h_y}(a,b)=\big\la\xi_a(h_x),\xi_b(h_y)\big\ra,\qquad \xi_a(h)=e^{-hB}Q^{1/2}e_a .\]
+Expand all these inner products in coordinates. The remaining factors belong to one half each, so
+\begin{equation}\label{eq:rp}
+Z(h)=\sum_iL_i(h)\,R_i(h)
+\end{equation}
+with real numbers $L_i$ that depend on $h|_{T_l}$ only and $R_i$ that depend on $h|_{T_r}$ only. By symmetry $\sum_iL_i^2=Z(h^l)$ and $\sum_iR_i^2=Z(h^r)$, where $h^l$ equals $h$ on $T_l$ and $h\circ\vartheta$ on $T_r$, and $h^r$ is defined in the same way from the other half. By Cauchy and Schwarz $Z(h)^2\le Z(h^l)Z(h^r)$.
+
+$|Z|$ is continuous and periodic in every $h_x$, so it has a maximum $m\ge Z(0)>0$. Among the maximisers take one, $h$, with the smallest number of bonds with $e^{(h_x-h_y)B}\ne I$. If this number is not $0$, choose the planes so that such a bond crosses one of them. From $m^2\le Z(h^l)Z(h^r)\le m^2$ both $h^l$ and $h^r$ are maximisers. Together they have fewer than twice as many such bonds as $h$, since the crossing bonds have disappeared. So one of them has fewer than $h$, a contradiction. Hence the number is $0$ and $m=Z(0)$.
+\end{proof}
+
+\begin{lemma}\label{lem:psi}
+For $u\to0$ we have $W_u(a,b)/Q(a,b)=1+u\,g+\frac{u^2}2(g^2-\Psi)+O(u^3)$ with $g=\ind{a=1}-\ind{b=1}$. With
+\[c=c(w)=\frac{q-1}{w(w+q)},\qquad \kappa=Q^{-1}(1,1)=\frac{w+q-1}{w(w+q)}=\frac{1+c}{1+w}\]
+the function $\Psi=\Psi_w(a,b)$ has the values
+\[\begin{array}{c|c|c|c}
+a=b=1&\text{exactly one of }a,b\text{ is }1&a=b\ne1&a\ne b,\ a\ne1,\ b\ne1\\ \hline
+c&1+c&\kappa/(1+w)&\kappa\rule{0pt}{2.6ex}
+\end{array}\]
+All four values are nonnegative and decrease in $w$.
+\end{lemma}
+\begin{proof}
+$W_u=Q+uX+\frac{u^2}2XQ^{-1}X+O(u^3)$. Here $X(a,b)=g(a,b)$, and $g=gQ$ because $g=0$ for $a=b$. Since $P^2=P$,
+\[XQ^{-1}X=PQ+QP-PQP-QPQ^{-1}PQ .\]
+Division by $Q(a,b)$ gives $\ind{a=1}+\ind{b=1}-\ind{a=b=1}-\kappa\,Q(a,1)Q(1,b)/Q(a,b)$, and $g^2=\ind{a=1}+\ind{b=1}-2\,\ind{a=b=1}$. So
+\begin{equation}\label{eq:psi}
+\Psi(a,b)=\kappa\,\frac{Q(a,1)Q(1,b)}{Q(a,b)}-\ind{a=b=1}.
+\end{equation}
+The values follow with $Q^{-1}=\frac1w\big(I-\frac1{w+q}\one\one^{\mathsf T}\big)$ and $\kappa(1+w)=1+c$. Clearly $c$ and $\kappa=(1+c)/(1+w)$ decrease in $w$.
+\end{proof}
+
+Let $C_L=\la\Psi(s_x,s_y)\ra_L$ for a bond $xy$; all bonds are equivalent. For $k\in\frac{2\pi}L\{0,\dots,L-1\}^3$ let
+\[\lambda(k)=2\sum_{i=1}^3(1-\cos k_i),\qquad S(k)=\frac1V\Big\la\Big|\sum_xf_xe^{ik\cdot x}\Big|^2\Big\ra_L .\]
+
+\begin{proposition}\label{prop:ir}
+$S(k)\le C_L/\lambda(k)$ for $k\ne0$.
+\end{proposition}
+\begin{proof}
+Replace $h$ by $\eps h$ and expand $Z(\eps h)/Z(0)$ to second order. With $u_{xy}=h_x-h_y$ and $g_{xy}=f_x-f_y$ we get
+$1+\eps\la\sum ug\ra+\frac{\eps^2}2\big(\la(\sum ug)^2\ra-\sum u^2\la\Psi\ra\big)+O(\eps^3)\le1$, all sums over bonds. So the linear term vanishes and
+$\la(\sum_{xy}(h_x-h_y)(f_x-f_y))^2\ra\le C_L\sum_{xy}(h_x-h_y)^2$. For $h_x=\cos(k\cdot x)$ and for $h_x=\sin(k\cdot x)$ we have $\sum_{y\sim x}(h_x-h_y)=\lambda(k)h_x$. So the left side is $\lambda(k)^2\la(\sum_xf_xh_x)^2\ra$, and the right side is $C_L\lambda(k)\sum_xh_x^2$. Add the two cases.
+\end{proof}
+
+\subsection*{Infinite volume}
+Let
+\[J(x)=\int_{[-\pi,\pi]^3}\frac{\cos(k\cdot x)}{\lambda(k)}\,\frac{dk}{(2\pi)^3},\qquad J(0)=0.2527310\ldots,\qquad J(0)-J(1,0,0)=\tfrac16 .\]
+The last equation follows by averaging $1-\cos k_i$ over $i$. Fix $\beta>0$. Choose $\zeta_n\downarrow0$ where $p(\beta,\cdot)$ is differentiable. A diagonal argument gives a limit of the torus measures, first $L\to\infty$ along a subsequence and then $n\to\infty$, for the colours and the open edges together. Let $\nu$ be its distribution of colours. It is invariant under translations, under the $48$ symmetries of the lattice that fix $0$, and under permutations of the colours $2,\dots,q$. By Lemma~\ref{lem:theta} $\nu(s_0=1)=\theta(\beta)$. Let $C=\nu(\Psi(s_x,s_y))$ for a bond $xy$.
+
+\begin{proposition}\label{prop:irinf}
+Let $F(k)=\sum_xc_x\cos(k\cdot x)\ge0$ be a finite sum with real $c_x$. Then
+\[\sum_xc_x\,\nu(s_0=s_x=1)\ \le\ F(0)\,\theta(\beta)^2+C\sum_xc_xJ(x).\]
+\end{proposition}
+\begin{proof}
+On the torus $\sum_xc_x\la f_0f_x\ra_L=\frac1V\sum_kF(k)S(k)=F(0)\la M^2\ra_L+\frac1V\sum_{k\ne0}F(k)S(k)$. The last sum is at most $C_L\frac1V\sum_{k\ne0}F(k)/\lambda(k)$ by Proposition~\ref{prop:ir}. It converges to $C\int F/\lambda$, because $1/\lambda(k)\le\pi^2/(4|k|^2)$ on $[-\pi,\pi]^3$ and $|k|^{-2}$ is integrable in three dimensions. Use Lemma~\ref{lem:zero}, then $\zeta_n\downarrow0$ and Lemma~\ref{lem:theta}.
+\end{proof}
+
+\begin{proposition}\label{prop:gap}
+$C\le\frac32c(w)$. Hence $\theta(1-\theta)\le K(w)=\frac32J(0)\,c(w)$ for every $\beta>0$. In particular $\theta(\beta)\ne\frac12$ if
+\[w>w_0(q):=-\frac q2+\sqrt{\frac{q^2}4+6J(0)(q-1)} .\]
+\end{proposition}
+\begin{proof}
+Let $x,y$ be neighbours. Cut the torus as in Lemma~\ref{lem:gd} so that the bond $xy$ crosses a plane, and do not expand its weight. For $h=0$, \eqref{eq:rp} shows that the matrix $\la\ind{s_x=a,s_y=b}\ra_L/Q(a,b)$ is a positive multiple of a Gram matrix $\sum_iL_i^{(a)}L_i^{(b)}$. So $N(a,b)=\nu(s_x=a,s_y=b)/Q(a,b)$ is positive semidefinite. By colour symmetry its restriction to the colours $2,\dots,q$ has the form $\alpha I+\gamma\one\one^{\mathsf T}$; so $\alpha\ge0$, and $\gamma\ge0$ as a probability. (For $q=2$ there is only one such colour, and the inequality for $n_=$ below is trivial.) Let $n_==\nu(s_x=s_y\ne1)=(q-1)(1+w)(\alpha+\gamma)$ and $n_{\ne}=\nu(s_x\ne s_y,\,s_x\ne1,\,s_y\ne1)=(q-1)(q-2)\gamma$. Then $n_{\ne}\le\frac{q-2}{1+w}n_=$, that is, $n_=\ge\frac{1+w}{q-1+w}(n_=+n_{\ne})$.
+
+Let $\sigma=\nu(s_x=1,s_y\ne1)$. The colours $\ne1$ contribute to $C$
+\[\kappa\Big(\frac{n_=}{1+w}+n_{\ne}\Big)=\kappa\Big(n_=+n_{\ne}-\frac w{1+w}n_=\Big)\le\kappa\,\frac{q-1}{q-1+w}(n_=+n_{\ne})=c\,(n_=+n_{\ne}).\]
+So $C\le c\,\nu(s_x=s_y=1)+2\sigma(1+c)+c\,(n_=+n_{\ne})=c+2\sigma$. Proposition~\ref{prop:irinf} with $F=1-\cos k_1$ gives $\sigma\le C(J(0)-J(1,0,0))=C/6$. Hence $C\le\frac32c$. Now take $F=1$. The function $K$ decreases, and $K(w_0)=\frac14$.
+\end{proof}
+
+\section{From a forbidden density to a jump}\label{sec:jump}
+
+\begin{proposition}\label{prop:jump}
+Let $q\ge3$. If $\theta(\beta)\ne\frac12$ for every $\beta>0$, then part (1) of Theorem~\ref{thm:main} holds with $\beta_*=\sup\{\beta:\theta(\beta)<\frac12\}$, and $\beta_*\ge\beta_c$. The jump of $\theta$ is at least $2\sqrt{\frac14-K(w_*)}$ if $w_*=e^{\beta_*}-1\ge w_0(q)$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:theta} $\theta(\beta)<\frac12$ near $\beta=0$, so $\beta_*>0$. Always $\theta\ge1/q$. For large $w$ we have $K(w)<\frac1q(1-\frac1q)$; then Proposition~\ref{prop:gap} gives $\theta>1-\frac1q>\frac12$. So $\beta_*<\infty$. By monotonicity $\theta<\frac12$ below $\beta_*$, and by right-continuity $\theta(\beta_*)\ge\frac12$, hence $\theta(\beta_*)>\frac12$. As $\frac12>\frac1q$, $\beta_*\ge\beta_c$. The last statement follows from Proposition~\ref{prop:gap} at $\beta_*$ and in the limit $\beta\uparrow\beta_*$.
+\end{proof}
+
+\begin{proposition}\label{prop:formula}
+Let $T_q(w)=\dfrac{(1+w)^3}{q\,(1+w/q)^3}$. Suppose that some $w_q>0$ satisfies
+\begin{equation}\label{eq:formula}
+K(w_q)<\tfrac14\qquad\text{and}\qquad T_q(w_q)<\tfrac12+\delta,\quad\delta=\sqrt{\tfrac14-K(w_q)}.
+\end{equation}
+Then $\theta(\beta)\ne\frac12$ for all $\beta>0$, and the jump at $\beta_*$ is at least $2\delta$. Condition \eqref{eq:formula} holds for every $q\ge18$ with the $w_q$ of Table~\ref{tab:formula}.
+\end{proposition}
+\begin{proof}
+First, $\theta(\beta)\le e^{3\beta-p(\beta,0)}$. To see this, let $A\subset\T_L$ and $\pi(A)=\la\prod_{x\in A}f_x\ra_L$. If $A$ lies in one half $T_l$, then \eqref{eq:rp} with the factor $\prod_{x\in A}f_x$ inserted on the left and Cauchy--Schwarz give $\pi(A)^2\le\pi(A\cup\vartheta A)$. Start with $A=\{0\}$. Reflections in planes orthogonal to the first axis double the length of $A$ in this direction; the block fits into one half until its length is $L/2$, and the last reflection gives the full line. Do the same for the other two directions. After $3k$ steps ($L=2^k$) we get $\pi(\{0\})\le\pi(\T_L)^{1/V}=\big(e^{(3\beta+\zeta)V}/Z_{\T_L}\big)^{1/V}$. Let $L\to\infty$ and $\zeta\downarrow0$.
+
+Second, $Z_{\T_L}(\beta,0)=\sum_Aw^{|A|}q^{k(A)}$ over all sets $A$ of bonds, with $k(A)\ge V-|A|$ clusters. So $Z_{\T_L}\ge q^V(1+w/q)^{3V}$, and $p(\beta,0)\ge\log q+3\log(1+w/q)$. Together $\theta\le T_q(w)$.
+
+At $w=w_q$ Proposition~\ref{prop:gap} gives $\theta\le\frac12-\delta$ or $\theta\ge\frac12+\delta$. The second case is impossible, since $\theta\le T_q(w_q)$. So $\theta\le\frac12-\delta<\frac12$ there and, by monotonicity, for all smaller $w$. For larger $w$ we have $K(w)<\frac14$, so $\theta\ne\frac12$. Since $w_*\ge w_q$ and $K$ decreases, the jump is at least $2\delta$.
+
+For $q=18,\dots,24$ condition \eqref{eq:formula} is a comparison of explicit numbers. For $q\ge25$ take $w=1.55$ for all $q$ together: $K(w)<\frac32J(0)/w$, and $T_q(w)$ decreases in $q$ for $q>2w$, so the last line of the table (computed with this bound and with $T_{25}$) covers all of them.
+\end{proof}
+
+\begin{table}[ht]\small
+\begin{tabular}{cccccc}
+\toprule
+$q$ & $w_q$ & $K(w_q)\le$ & $T_q(w_q)\le$ & $\frac12+\delta\ge$ & jump of $\theta$ at least\\
+\midrule
+\FormRows
+\bottomrule
+\end{tabular}
+
+\smallskip
+\caption{The closed formula. For $q=18$ the margin is only $0.0007$. For $q=17$ we found no $w$ that works.}\label{tab:formula}
+\end{table}
+
+\section{The entropy of a cube: seven to seventeen colours}\label{sec:cube}
+
+By Proposition~\ref{prop:gap} it remains to exclude $\theta(\beta)=\frac12$ for $0<w\le w_0(q)$. We compare an upper and a lower bound for $p(\beta,0)$. Let $\mathcal Q=\{0,1\}^3$, with the corner $(1,1,1)$ as the last one. Write a colouring of $\mathcal Q$ as $s=(s',a)$, where $a$ is the colour of the last corner and $s'$ are the colours of the other seven.
+
+\begin{lemma}[upper bound]\label{lem:upper}
+Let $U$ be a real function on the $q^8$ colourings of $\mathcal Q$. If $\nu(U)\ge3\beta\,\nu(s_0=s_{(1,0,0)})$, then
+$p(\beta,0)\le\max_{s'}\log\sum_{a=1}^qe^{U(s',a)}$.
+\end{lemma}
+\begin{proof}
+On the torus $\log Z_{\T_L}=\mathcal S+3\beta V\la\ind{s_0=s_{(1,0,0)}}\ra_L+\zeta V\la f_0\ra_L$ with the entropy $\mathcal S$ of the torus measure. List the sites in lexicographic order. If all coordinates of $x$ are at least $1$, the seven sites $x-y$ with $0\ne y\in\{0,1\}^3$ come before $x$. So the entropy of $s_x$ given all earlier colours is at most the entropy $H_L$ of the colour of the last corner of a cube given the other seven. The at most $3L^2$ other sites contribute at most $\log q$ each. Divide by $V$ and take the limits: $p(\beta,0)\le H_\nu+3\beta\,\nu(s_0=s_{(1,0,0)})\le H_\nu+\nu(U)$. With the conditional probabilities $\nu(a|s')$ this is the $\nu$-mean of $\sum_a\nu(a|s')\big(U(s',a)-\log\nu(a|s')\big)\le\log\sum_ae^{U(s',a)}$.
+\end{proof}
+
+\begin{lemma}[lower bound]\label{lem:lower}
+$p(\beta,0)\ge\log r_q(w)$ with $r_q(w)=Z_{\mathcal Q}(\beta,0)/Z_{\mathcal Q\setminus\{(1,1,1)\}}(\beta,0)$, a quotient of polynomials in $w$. $r_q$ is nondecreasing in $w$.
+\end{lemma}
+\begin{proof}
+Give every edge $e$ of a finite graph its own coupling $\beta_e\ge0$, and let $E_e$ be the event that its ends have equal colours. Then $\partial^2\log Z/\partial\beta_e\partial\beta_{e'}$ is the covariance of $E_e$ and $E_{e'}$. It is nonnegative: given the open edges, $E_e$ has probability $1$ or $\frac1q$, an increasing function of $\omega$, and the conditional probability of $E_e\cap E_{e'}$ is at least the product (it is larger only if both edges join the same two clusters); now use FKG.
+
+Build the box $\{1,\dots,n\}^3$ with free boundary site by site in lexicographic order. Let $x$ have all coordinates at least $2$, let $\Lambda$ be the set of the earlier sites, and let $\mathcal Q_x$ be the cube with last corner $x$. The neighbours of $x$ in $\Lambda$ are $x-e_1,x-e_2,x-e_3\in\mathcal Q_x$. By the sign of the mixed derivatives the increase of $\log Z$ caused by the three edges at $x$ does not grow if we first set the couplings of all edges of $\Lambda$ outside $\mathcal Q_x$ to $0$. After this the other sites are isolated and cancel. So adding $x$ raises $\log Z$ by at least $\log r_q(w)$. The other sites raise it by at least $\log q>0$. Divide by $n^3$.
+
+For the last claim, $\frac d{d\beta}\log r_q$ is the mean number of edges with equal ends in $\mathcal Q$ minus the same for $\mathcal Q\setminus\{(1,1,1)\}$. It is $\ge0$, again by the sign of the mixed derivatives.
+\end{proof}
+
+\subsection*{The inequalities that go into $U$}
+For a colouring $s$ of $\mathcal Q$ let $E(s)$ be the share of the $12$ edges with equal ends, $D(s)$ the share of the $8$ corners with colour $1$, $G_r(s)$ for $r=1,2,3$ the share of pairs $\{x,y\}$ at distance $|x-y|_1=r$ with $s_x=s_y=1$, and $C_w(s)$ the average of $\Psi_w(s_x,s_y)$ over the $12$ edges. For $m=0,\dots,3$ let $F_m$ be the average over the permutations of the coordinates of
+\[\prod_{i\le3-m}(1+\cos k_i)\ \prod_{i>3-m}(1-\cos k_i)\ \ge0,\]
+and let $(\eps_0,\eps_1,\eps_2,\eps_3)=(1,3,3,1),\,(1,1,-1,-1),\,(1,-1,-1,1),\,(1,-3,3,-1)$ for $m=0,1,2,3$. By lattice symmetry Proposition~\ref{prop:irinf} for $F_m$ says that $\nu(D_m)\ge0$ for
+\begin{align*}
+D_m(s)&=J_m\,C_w(s)-D(s)-\sum_{r=1}^3\eps_rG_r(s)+F_m(0)\,\theta^2,\\
+J_m&=\eps_0J(0,0,0)+\eps_1J(1,0,0)+\eps_2J(1,1,0)+\eps_3J(1,1,1).
+\end{align*}
+Here $F_0(0)=8$ and $F_m(0)=0$ for $m\ge1$. Note that $J_m=\int F_m/\lambda\ge0$.
+
+\begin{proposition}\label{prop:cert}
+Let $0\le w_1<w_2$, let $\zeta',l_0,\dots,l_3$ be real with $l_m\ge0$ (and $l_m=0$ if $w_1=0$), and
+\[\overline U(s)=3\log(1+w_2)\,E(s)+\zeta'\big(D(s)-\tfrac12\big)+\sum_{m=0}^3l_m\Big(J_mC_{w_1}(s)-D(s)-\sum_{r=1}^3\eps_rG_r(s)+\tfrac14F_m(0)\Big).\]
+Let $y$ be a real function on the colourings that is invariant under the $48$ symmetries of the cube and under permutations of the colours $2,\dots,q$, let $n(s')=\sum_ae^{y(s',a)}$, and let $\Lambda(s)$ be the average of $\log n((gs)')$ over the $48$ symmetries $g$. If
+\begin{equation}\label{eq:cert}
+\sum_{a=1}^qe^{\overline U(s',a)+\Lambda(s',a)}<r_q(w_1)\,n(s')\qquad\text{for all }s',
+\end{equation}
+then $\theta(\beta)\ne\frac12$ whenever $w_1\le w\le w_2$ and $w>0$.
+\end{proposition}
+\begin{proof}
+Let $\theta(\beta)=\frac12$ with such a $w$. Put $\ell(s',a)=y(s',a)-\log n(s')$ and $U(s)=\overline U(s)+\ell(s)-\frac1{48}\sum_g\ell(gs)$. The last two terms have $\nu$-mean $0$ by symmetry. In $\overline U$ we have $\nu(D)=\frac12$, $\log(1+w_2)\ge\beta$ and $C_{w_1}\ge C_w$ (Lemma~\ref{lem:psi}). As $l_m,J_m\ge0$, $\nu(\overline U)\ge3\beta\,\nu(E)+\sum_ml_m\nu(D_m)\ge3\beta\,\nu(s_0=s_{(1,0,0)})$. So Lemma~\ref{lem:upper} applies. By invariance of $y$, $U(s)=\overline U(s)+\Lambda(s)-\log n(s')$, and \eqref{eq:cert} says that $\sum_ae^{U(s',a)}<r_q(w_1)\le r_q(w)$. With Lemma~\ref{lem:lower}, $p(\beta,0)<\log r_q(w)\le p(\beta,0)$, a contradiction.
+\end{proof}
+
+The numbers $\zeta',l_m,y$ may be chosen freely; every choice that satisfies \eqref{eq:cert} proves something. A certificate for $q$ is a list of intervals $[w_1,w_2]$ that begins at $0$, has no gaps and ends beyond $w_0(q)$, with the numbers $\zeta',l_0,\dots,l_3$ and the values of $y$ for each interval. There are $738$ classes of colourings under the symmetries (patterns that need more than $q$ colours are listed but not used). The numbers come from a concave maximisation in floating point; how they were found plays no role.
+
+\begin{proposition}\label{prop:cube}
+For $q=7,\dots,17$ condition \eqref{eq:cert} holds for all intervals of the certificates in Table~\ref{tab:cert}. Hence $\theta(\beta)\ne\frac12$ for every $\beta>0$.
+\end{proposition}
+
+\begin{table}[ht]\small
+\begin{tabular}{cccc@{\hspace{9mm}}cccc}
+\toprule
+$q$ & $w_0(q)<$ & covered up to $w=$ & intervals & $q$ & $w_0(q)<$ & covered up to $w=$ & intervals\\
+\midrule
+\CertRows
+\bottomrule
+\end{tabular}
+
+\smallskip
+\caption{The certificates. In both programs the difference of the logarithms of the two sides of \eqref{eq:cert} is at least $0.00019$ for every $q$, every interval and every $s'$.}\label{tab:cert}
+\end{table}
+
+This is the only computer-assisted step for $q\le17$. We also give certificates for $q=18,\dots,24$; they are a second proof for these $q$. Part (1) of Theorem~\ref{thm:main} now follows from Propositions~\ref{prop:jump}, \ref{prop:formula} and~\ref{prop:cube}.
+
+\section{The energy}\label{sec:energy}
+
+We prove part (2) of Theorem~\ref{thm:main}. Let $u(\beta)=(\theta(\beta)-\frac1q)/(1-\frac1q)$. By part (1)
+\[u_-:=\lim_{\beta\uparrow\beta_*}u(\beta)<u(\beta_*).\]
+Let $\varphi^0_\Lambda$ be the random-cluster measure on a finite box $\Lambda\subset\Z^3$ with free boundary and $\zeta=0$, and $\varphi^0$ its increasing limit as $\Lambda\uparrow\Z^3$, both at $\beta_*$ unless another $\beta$ is given.
+
+\begin{lemma}\label{lem:free}
+$\varphi^0(0\conn\infty)\le u_-$ at $\beta_*$.
+\end{lemma}
+\begin{proof}
+Let $\zeta>0$, and let $\varphi_L$ be the random-cluster measure on $\T_L$ with ghost. Write $x\conn y\nconn\gh$ if $x$ and $y$ are in the same cluster and this cluster does not contain $\gh$. Given the open edges, $f_xf_y$ has mean $1$ if both $x,y\conn\gh$, mean $\frac1q$ if exactly one of them is connected to $\gh$ or if $x\conn y\nconn\gh$, and mean $\frac1{q^2}$ otherwise. With \eqref{eq:fghost} a short calculation gives
+\begin{equation}\label{eq:ghost}
+\la f_xf_y\ra_L-\la f_0\ra_L^2=\big(1-\tfrac1q\big)^2\big[\varphi_L(x,y\conn\gh)-\varphi_L(0\conn\gh)^2\big]+\tfrac1q\big(1-\tfrac1q\big)\varphi_L(x\conn y\nconn\gh).
+\end{equation}
+The bracket is nonnegative by FKG. Let $\varphi_L(x\sim y)$ be the probability that $x$ and $y$ are connected by open edges of the torus. Then $\varphi_L(x\sim y)\le\varphi_L(x,y\conn\gh)+\varphi_L(x\conn y\nconn\gh)$. As $(1-\frac1q)^2\ge\frac1q(1-\frac1q)=\frac{q-1}{q^2}$,
+\[\varphi_L(x\sim y)-\varphi_L(0\conn\gh)^2\le\tfrac{q^2}{q-1}\big(\la f_xf_y\ra_L-\la f_0\ra_L^2\big).\]
+Average over $x,y$ in the box $B=\{1,\dots,n\}^3$. The function $F_B(k)=|B|^{-2}|\sum_{x\in B}e^{ik\cdot x}|^2=|B|^{-2}\sum_{x,y\in B}\cos(k\cdot(x-y))$ satisfies $0\le F_B\le1=F_B(0)$. As in the proof of Proposition~\ref{prop:irinf}, for $\zeta$ where $p(\beta,\cdot)$ is differentiable, the average of $\la f_xf_y\ra_L-\la f_0\ra_L^2$ is in the limit $L\to\infty$ at most $(1+c(w))\,r_n$ with $r_n=\int F_B/\lambda$; here we used $C_L\le1+c$. By dominated convergence $r_n\to0$.
+
+For a fixed box $\Lambda\supset B$ and $\beta<\beta_*$ the measure $\varphi^0_{\Lambda,\beta}$ is stochastically dominated by $\varphi_L$ restricted to $\Lambda$. Let $L\to\infty$ and $\zeta\downarrow0$; then $\varphi_L(0\conn\gh)\to u(\beta)$ by \eqref{eq:fghost} and Lemma~\ref{lem:theta}. So
+\[\frac1{|B|^2}\sum_{x,y\in B}\varphi^0_{\Lambda,\beta}(x\conn y)\le u(\beta)^2+\tfrac{q^2}{q-1}(1+c(w))\,r_n\qquad(\beta<\beta_*).\]
+The left side is continuous in $\beta$. Let $\beta\uparrow\beta_*$ and then $\Lambda\uparrow\Z^3$. The average of $\varphi^0(x\conn y)$ over $x,y\in B$ is at most $u_-^2+c'r_n$ with a constant $c'$. On the other hand $\varphi^0$ has at most one infinite cluster~\cite{BK}, \cite[Theorem~1.10]{DC}. So $\varphi^0(x\conn y)\ge\varphi^0(x\conn\infty,\,y\conn\infty)\ge\varphi^0(0\conn\infty)^2$ by FKG and translation invariance. Let $n\to\infty$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, part (2)]
+Let $\varphi^\nu$ be the distribution of the open lattice edges in the limit of Section~\ref{sec:ir} at $\beta=\beta_*$. If $0\conn\gh$, then $0$ is connected by lattice edges to the boundary of the box $B_n=\{-n,\dots,n\}^3$, or some ghost edge at $B_n$ is open. The second event has probability at most $|B_n|(1-e^{-\zeta})$. In the limits $L\to\infty$, $\zeta\downarrow0$ we get $\varphi^\nu(0\conn\partial B_n)\ge u(\beta_*)$ for all $n$. So
+\begin{equation}\label{eq:perc}
+\varphi^\nu(0\conn\infty)\ge u(\beta_*)>u_-\ge\varphi^0(0\conn\infty).
+\end{equation}
+Also, $\varphi^\nu$ dominates $\varphi^0$ stochastically, as in the last proof.
+
+Suppose that $p(\cdot,0)$ is differentiable at $\beta_*$ with derivative $p'$. Given the colours, an edge is open with probability $1-e^{-\beta_*}$ if its ends have equal colours, and closed otherwise. By convexity $p_L(\beta,\zeta)\ge p_L(\beta_*,\zeta)+3(\beta-\beta_*)\la\ind{s_0=s_{(1,0,0)}}\ra_L$ for all $\beta$. In the limits we get a supporting line of $p(\cdot,0)$ at $\beta_*$, so $3\nu(s_0=s_{(1,0,0)})=p'$ and every edge is open under $\varphi^\nu$ with probability $\frac13(1-e^{-\beta_*})p'$. The same argument in boxes with free boundary, where the mean of $\ind{\text{edge open}}$ tends to its value under $\varphi^0$ away from the boundary, gives the same number for $\varphi^0$. Couple $\varphi^0$ and $\varphi^\nu$ monotonically. Equal probabilities for all single edges force $\varphi^0=\varphi^\nu$. This contradicts \eqref{eq:perc}. So $p(\cdot,0)$ is not differentiable at $\beta_*$. As it is convex, its left derivative there is smaller than its right derivative.
+\end{proof}
+
+\section{The programs}\label{sec:prog}
+
+A certificate file has one header line ($q$, the level $\frac12$, the number of intervals), the list of the $738$ representatives, and two lines per interval: $w_1,w_2,\zeta',l_0,\dots,l_3$ and the values of $y$, all as decimal numbers with at most seven decimals. They are read as exact rational numbers. Both programs check that every colouring belongs to exactly one class, that the intervals begin at $0$, have no gaps and end beyond $w_0(q)$, that $l_m\ge0$, and \eqref{eq:cert} for every $s'$. Both also check Table~\ref{tab:formula}. The script that repeats the runs checks that each $q=7,\dots,24$ occurs, at the level $\frac12$.
+
+\emph{Program 1} (Python) uses the ball arithmetic of Arb~\cite{Arb} with $128$ bits. It computes $r_q$ from the $2^{12}$ sets of edges of the cube, and $J$ by rigorous numerical integration of \eqref{eq:J}. It comes from an internal check of the proof: it was first written from an earlier text of the proof only, without use of the programs that existed then (these used plain floating-point numbers and are not published). For this paper its functions were renamed, messages were added, and $J(0)$ is now integrated and no longer taken from the closed form~\cite{Watson}.
+
+\emph{Program 2} (C++) was written later, for this paper and with knowledge of Program 1. The two share no code. It uses intervals of double-precision numbers with outward rounding after every operation, its own exponential function with a bound for the remainder, logarithms that are proved with this exponential function, and $r_q$ from a count of the colourings. It computes $J$ by the following lemma. Let $\varrho_n(t)=\frac1{2\pi}\int_{-\pi}^\pi e^{-2t(1-\cos z)}\cos(nz)\,dz$. From $\lambda^{-1}=\int_0^\infty e^{-t\lambda}dt$ and $t=e^\tau$,
+\begin{equation}\label{eq:J}
+J(x)=\int_0^\infty\varrho_{x_1}(t)\varrho_{x_2}(t)\varrho_{x_3}(t)\,dt=\int_{-\infty}^\infty g(\tau)\,d\tau,\qquad g(\tau)=e^\tau\prod_{i=1}^3\varrho_{x_i}(e^\tau).
+\end{equation}
+
+\begin{lemma}\label{lem:J}
+Let $x\in\{0,1\}^3$ and $h=\frac18$.
+\begin{enumerate}
+\item $\big|h\sum_{j\in\Z}g(jh)-J(x)\big|<10^{-20}$, and $0\le h\sum_{j<-240}g(jh)\le e^{-30}$.
+\item For $0<t\le2^{16}$ and $n\in\{0,1\}$ the mean of $e^{-2t(1-\cos z)}\cos(nz)$ over $z=2\pi m/8192$, $0\le m<8192$, differs from $\varrho_n(t)$ by less than $10^{-80}$.
+\item For $t\ge20$ and $n\in\{0,1\}$ we have $\big|\sqrt{4\pi t}\,\varrho_n(t)-1\big|\le1/t$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) $g$ is entire, and for real $\eta$ with $|\eta|<\frac\pi3$ we have $|\varrho_n(e^{\tau+i\eta})|\le\varrho_0(e^\tau\cos\eta)$. So $\int|g(\tau+i\eta)|\,d\tau\le\int_0^\infty\varrho_0(t\cos\eta)^3dt=J(0)/\cos\eta\le2J(0)$. From $1-\cos z\ge2z^2/\pi^2$ we get $\varrho_0(t)\le\min(1,\sqrt{\pi/(16t)})$; this gives $J(0)<\frac65$, and $g\to0$ uniformly at both ends of the strip. Let $G(\xi)=\int g(\tau)e^{-i\xi\tau}d\tau$. We move the line of integration to $\operatorname{Im}\tau=\pm b$ and let $b\uparrow\frac\pi3$; this gives $|G(\xi)|\le2J(0)e^{-\pi|\xi|/3}$. The function $s\mapsto\sum_{j\in\Z}g(s+jh)$ has period $h$, is continuous because $0\le g(\tau)\le\min(e^\tau,e^{-\tau/2})$, and its Fourier coefficients $\frac1hG(2\pi m/h)$ are absolutely summable. So it is the sum of its Fourier series. At $s=0$ this reads $h\sum_jg(jh)-J(x)=\sum_{m\ne0}G(2\pi m/h)$, and the modulus of the right side is at most $2\cdot\frac{12}5/(e^{2\pi^2/(3h)}-1)<10^{-20}$. (This is the classical bound for the trapezoidal rule; see the survey~\cite{TW}.) The second claim follows from $g(\tau)\le e^\tau$.
+
+(2) The error is the sum of $\varrho_{|n+8192j|}(t)$ over $j\ne0$. Shifting the contour by $i/32$ gives $0\le\varrho_N(t)\le e^{-N/32+2t(\cosh(1/32)-1)}\le e^{-N/32+64.1}$, and $N\ge8191$.
+
+(3) With $v=2\sin(z/2)$ we have $\varrho_0(t)=\frac1\pi\int_0^2e^{-tv^2}(1-\frac{v^2}4)^{-1/2}dv$, and $\varrho_0-\varrho_1$ is the same integral with the additional factor $\frac{v^2}2$. For $v\le1$ the root factor lies between $1$ and $1+0.155v^2$ (convexity in $v^2$). The part $v\ge1$ of $\varrho_0$ is at most $\frac{e^{-t}}\pi\int_1^2(1-\frac{v^2}4)^{-1/2}dv=\frac23e^{-t}$. Since $\frac1\pi\int_0^\infty e^{-tv^2}dv=(4\pi t)^{-1/2}$ and the factor $v^2$ gives $\frac1{2t}$, we get $-e^{-4t}\le\sqrt{4\pi t}\,\varrho_0-1\le\frac{0.078}t+\sqrt{4\pi t}\,\frac23e^{-t}$ and $0\le\sqrt{4\pi t}(\varrho_0-\varrho_1)\le\frac{0.289}t+\sqrt{4\pi t}\,\frac43e^{-t}$. For $t\ge20$ all this is below $1/t$.
+\end{proof}
+
+Program 2 sums over $-240\le j\le88$ with (2) and uses (3) for $j>88$, where the sum is geometric up to the factors $1\pm1/t$. The enclosures of $J$ have width below $2\cdot10^{-8}$; those of Program 1 are narrower and contain the known closed forms, for example $J(0)=0.2527310098\ldots$~\cite{Watson}.
+
+\section{Checks and limits}\label{sec:limits}
+
+\subsection*{Checks}
+\begin{itemize}
+\item \emph{Ising model, $q=2$.} Here $\theta=\frac12$ for all $\beta\le\beta_c$, and there is no jump. The method must not prove one, and it does not: $\theta(0)=\frac12$, so Proposition~\ref{prop:jump} has no starting point. The infrared part must also respect the known critical point. It forbids $\theta=\frac12$ for $w>w_0(2)=0.58631\ldots$, and the numerical critical value~\cite{FXL} is $w=0.55785$, just below. Both programs refuse the certificates for $q=7$ and $q=8$ if $q$ is replaced by $2$: \eqref{eq:cert} is violated by $0.75$ and $0.87$.
+\item \emph{Two dimensions.} $J(0)$ is infinite, and \eqref{eq:intro} says nothing. This is as it should be: for $q=3,4$ the transition on $\Z^2$ is continuous~\cite{DST}.
+\item \emph{Altered input.} Both programs refuse $17$ altered files and three false instances of \eqref{eq:formula}, each for the expected reason: among them $q=6$ with the certificates for $q=7$ and $q=8$ (violation $0.07$ and $0.14$), other levels than $\frac12$, a removed interval, a negative or missing multiplier, a longer interval, and $q=17$ in the closed formula.
+\item \emph{Small systems.} On rings of $4$ and $6$ sites and on tori of $16$ and $24$ sites Lemma~\ref{lem:gd}, Proposition~\ref{prop:ir} (with separate constants for the two directions of the tori) and the Gram property in Proposition~\ref{prop:gap} hold in exact summations (floating point). A graph with a ghost confirms \eqref{eq:ghost}.
+\item \emph{Simulation.} For $q=7$ on $24^3$ sites at $\beta=0.78$ ($w=1.1815$) a Swendsen--Wang simulation started from random colours stays at the share $0.154$ of the most frequent colour; started from one colour it stays at $0.845$. The densities between $0.379$ and $0.621$ are forbidden there by \eqref{eq:intro}.
+\end{itemize}
+
+\subsection*{Where the method stops}
+For $q=6$ the cube with the four infrared inequalities is not enough. With further constraints on a star of seven sites, trial runs in floating point excluded a density near $\frac12$ at all values of $w$ that we tested, but the smallest margin was $10^{-4}$, and nothing is known between the tested values. We do not claim $q=6$. For $q=5$ the same constraints allow the density $\frac12$ at some $w$ (margin about $-0.015$). For $q=4$ and $q=3$ we tried only the cube; the margins are about $-0.025$ and $-0.027$. For $q=3$ the jump seen in simulations is weak~\cite{JV}, and we expect that much larger blocks than a cube would be needed. This case is open.
+
+The more important gap is the one between $\beta_c$ and $\beta_*$. To close it one has to exclude the densities $1/q<\theta<\frac12$ below $\beta_*$.
+
+\subsection*{Limits}
+The proof quotes the standard properties of the random-cluster model (Section~\ref{sec:theta}) and the uniqueness of the infinite cluster. For $7\le q\le17$ it depends on programs, compilers, libraries (Program 1 on Arb) and the processor. It is not formally verified. For $q\ge18$ it can be checked by hand from the value of $J(0)$.
+
+\subsection*{Sources}
+We opened \cite{BC,BCC,DC}, parts of~\cite{Graham} and the first five pages of~\cite{Pei}. We did not open the other works in the list. We cite them for background, from memory or second hand. The proof uses only one of their theorems, the uniqueness of the infinite cluster~\cite{BK}, which is also~\cite[Theorem~1.10]{DC}.
+
+\subsection*{Programs and data}
+The certificates, the programs, a script that repeats all runs in short parts (about two minutes in total) and reference logs: \PaperDataLink.
+
+\subsection*{Use of AI tools}
+\PaperAIStatement
+
+\begin{thebibliography}{99}\small
+\bibitem{ADS} M. Aizenman, H. Duminil-Copin, V. Sidoravicius, \emph{Random currents and continuity of Ising model's spontaneous magnetization}, Comm. Math. Phys. \textbf{334} (2015), 719--742.
+\bibitem{BC} M. Biskup, L. Chayes, \emph{Rigorous analysis of discontinuous phase transitions via mean-field bounds}, Comm. Math. Phys. \textbf{238} (2003), 53--93; arXiv:math/0207242.
+\bibitem{BCC} M. Biskup, L. Chayes, N. Crawford, \emph{Mean-field driven first-order phase transitions in systems with long-range interactions}, J. Stat. Phys. \textbf{122} (2006), 1139--1193; arXiv:math-ph/0501067.
+\bibitem{BK} R. M. Burton, M. Keane, \emph{Density and uniqueness in percolation}, Comm. Math. Phys. \textbf{121} (1989), 501--505.
+\bibitem{DC} H. Duminil-Copin, \emph{Lectures on the Ising and Potts models on the hypercubic lattice}, arXiv:1707.00520 (2017).
+\bibitem{DST} H. Duminil-Copin, V. Sidoravicius, V. Tassion, \emph{Continuity of the phase transition for planar random-cluster and Potts models with $1\le q\le4$}, Comm. Math. Phys. \textbf{349} (2017), 47--107.
+\bibitem{FXL} A. M. Ferrenberg, J. Xu, D. P. Landau, \emph{Pushing the limits of Monte Carlo simulations for the three-dimensional Ising model}, Phys. Rev. E \textbf{97} (2018), 043301.
+\bibitem{FSS} J. Fr\"ohlich, B. Simon, T. Spencer, \emph{Infrared bounds, phase transitions and continuous symmetry breaking}, Comm. Math. Phys. \textbf{50} (1976), 79--95.
+\bibitem{Graham} P. Graham, \emph{Potts models have a discontinuous transition in high dimensions uniformly in the number of colors}, preprint, Zenodo, doi:10.5281/zenodo.25306884 (version 2, 16 December 2026).
+\bibitem{JV} W. Janke, R. Villanova, \emph{Three-dimensional 3-state Potts model revisited with new techniques}, Nucl. Phys. B \textbf{489} (1997), 679--696.
+\bibitem{Arb} F. Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66} (2017), 1281--1292.
+\bibitem{KS} R. Koteck\'y, S. B. Shlosman, \emph{First-order phase transitions in large entropy lattice models}, Comm. Math. Phys. \textbf{83} (1982), 493--515.
+\bibitem{Pei} Y. R. Pei, \emph{Discontinuity of the Potts transition and decay of critical connectivities}, preprint, Zenodo, doi:10.5281/zenodo.25513787 (version 4, 21 December 2026).
+\bibitem{TW} L. N. Trefethen, J. A. C. Weideman, \emph{The exponentially convergent trapezoidal rule}, SIAM Rev. \textbf{56} (2014), 385--458.
+\bibitem{Watson} G. N. Watson, \emph{Three triple integrals}, Quart. J. Math. \textbf{10} (1939), 266--276.
+\end{thebibliography}
+\end{document}
