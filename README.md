@@ -56,6 +56,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Density correlations and excitation gaps of lattice bosons with on-site repulsion | `lattice-boson-laws/` | complete |
 | Order in three-colourings of the cubic lattice with a weak next-nearest-neighbour coupling | `three-colourings-order/` | complete |
 | Long-range d-wave pair order for repulsive electrons on weakly coupled plaquettes with one localised electron each | `dwave-pair-order/` | complete |
+| Convexity of the ground-state energy in the number of pairs for the attractive Hubbard model | `attractive-hubbard-convexity/` | complete |
 
 More papers are added when their last checks are done.
 
