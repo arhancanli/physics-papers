@@ -47,6 +47,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Bose-Einstein condensation in the Bose-Hubbard model at every repulsion: ground states in three dimensions up to density 0.915 | `bose-hubbard-every-repulsion/` | complete |
 | Explicit stability bounds for the interacting Kitaev chain at equal hopping and pairing | `interacting-kitaev-chain/` | complete |
 | One-dimensional states are not ground states of the chiral Landau-de Gennes energy near the cholesteric clearing line | `blue-phases/` | complete |
+| The toric code in a uniform field: fourfold degeneracy and gap up to the critical field of the dual Ising model | `toric-code-field/` | complete |
 
 More papers are added when their last checks are done.
 
