@@ -70,6 +70,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | The energy of a phase twist in the quantum rotor model of Josephson junction arrays | `rotor-twist/` | complete |
 | A field-uniform lower bound on the ground-state energy of Heisenberg antiferromagnets with bond rotations | `antiferromagnet-rotations/` | complete |
 | Binding of two holes in the t-Jz model on the square lattice: a computer-assisted proof for Jz/t >= 0.3, uniform in the volume | `two-holes-binding/` | complete |
+| Exponentially long-lived current states in rings of quantum rotors: lower bounds from the energy of a phase twist | `long-lived-currents/` | complete |
 
 More papers are added when their last checks are done.
 
