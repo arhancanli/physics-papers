@@ -1,0 +1,498 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\ka}{\kappa}
+\newcommand{\al}{\alpha}
+\newcommand{\Ga}{\Gamma}
+\newcommand{\LL}{\Lambda}
+\newcommand{\nneg}{n_-}
+\newcommand{\Ran}{\operatorname{Ran}}
+\newcommand{\meV}{\,\mathrm{meV}}
+\newcommand{\pol}{\operatorname{pol}}
+\newcommand{\rot}{\operatorname{rot}}
+\DeclareRobustCommand{\rationame}{w_{AA}/w_{AB}}
+
+\title[Isolation of the flat bands in the Bistritzer--MacDonald model]{Certified isolation of the flat bands in the Bistritzer--MacDonald model at \texorpdfstring{$\rationame=0.7$ and $0.8$}{wAA/wAB = 0.7 and 0.8}}
+\author{\PaperAuthor}
+\subjclass[2020]{Primary 81Q10; Secondary 35P15, 47A55, 65G30, 81V74}
+\keywords{twisted bilayer graphene, Bistritzer--MacDonald model, flat bands, spectral gap, Dirac points, Euler number, computer-assisted proof}
+\begin{document}
+\begin{abstract}The Bistritzer--MacDonald model describes electrons in two sheets of graphene with a small twist. Near $1.05$ degrees it has two very narrow bands, separated from all others. We prove this for realistic tunnelling, away from the chiral limit. At $1.05$ degrees with velocity $\hbar v=5.944$\,eV\,\AA, $w_{AB}=110\meV$ and $w_{AA}/w_{AB}=0.8$, two bands (per valley and spin) stay within $5.2\meV$ of zero at every quasi-momentum, and all others keep a distance of at least $22.2\meV$ from zero; at ratio $0.7$ the numbers are $4.6$ and $36.0$. In both cases the two bands touch at exactly two points, both Dirac cones, and carry Euler number $\pm1$. With the same $\hbar v$ and $w_{AB}$ the pair is isolated for all ratios from $0$ to $0.82$ and all angles from $1.03$ to $1.24$ degrees. The proof is computer-assisted: finite matrices with a proved bound for everything left out, checked by separately written programs.
+\end{abstract}
+\maketitle
+
+\section{The question and the results}
+
+\subsection{Two sheets of graphene}
+Graphene is a single layer of carbon atoms. Its electrons move as if they had no mass: near two points of momentum space, called valleys, their energy is proportional to the distance from the point, and the energy surface is a cone. This is a \emph{Dirac cone}.
+
+Now put a second sheet on the first and turn it by about one degree. The two atomic lattices no longer match, and a pattern with a very long period appears, about $13$ nanometres, some fifty times the period of a single sheet. Electrons can tunnel from one sheet to the other, and how easily they do so changes from place to place along this pattern. At certain angles, called \emph{magic}, the electrons almost come to a standstill: two of the energy bands become nearly flat. Around the first magic angle, close to $1.05$ degrees, experiments find a whole series of unusual phases. The model behind almost all of the theory is due to Bistritzer and MacDonald~\cite{BM}.
+
+A flat band is useful for theory only if it stands alone. If other bands come close in energy, one cannot treat its electrons separately. So the first question about the model is simple:
+\begin{quote}\itshape
+Are the two flat bands separated from all other bands, for every momentum, and by how much?
+\end{quote}
+For the couplings of relaxed samples, numerical calculations have answered yes for years; for the couplings of the original paper the answer is no (Section~\ref{sec:ratio}). But a calculation looks at finitely many momenta and at a finite matrix cut out of an infinite one. We turn it into a proof, with explicit numbers in millielectronvolts.
+
+\subsection{Why the ratio of the two couplings matters}\label{sec:ratio}
+Tunnelling is described by two numbers. $w_{AB}$ is the strength where atoms of different type lie on top of each other, $w_{AA}$ where atoms of the same type do. In a rigid sheet they would be about equal. In real samples the sheets relax and avoid the regions of the second kind, so $w_{AA}$ is smaller; values of $w_{AA}/w_{AB}$ between $0.7$ and $0.82$ are common in the literature.
+
+If $w_{AA}=0$, the \emph{chiral limit}, the model has an additional symmetry and can be solved to a large extent; the bands become exactly flat at the magic angles~\cite{TKV,BEWZ,WL}. For $w_{AA}\ne0$ this structure is lost. For $w_{AA}=w_{AB}$, the choice of the original paper, the separation is lost as well: at $1.05$ degrees other bands come as close to zero as the flat ones. Hence the ratio is part of our statement and of the title.
+
+\subsection{The results}\label{sec:results}
+The operator $H_k$ is defined in Section~\ref{sec:model}. It has the parameters $w_{AB}$, $w_{AA}$, the velocity $\hbar v$ and the twist angle $\theta$, and the Dirac matrices of the two sheets are rotated by $\pm\theta/2$. It describes one valley and one spin; the other three copies have the same bands up to $k\to-k$. \emph{Energy} means eigenvalue of $H_k$; energies are counted with multiplicity.
+
+\begin{theorem}\label{thm:points}
+For each line of Table~\ref{tab:rows} and every quasi-momentum $k$ the following holds.
+\begin{enumerate}[label=(\alph*),nosep]
+\item Exactly two energies lie in $[-A,A]$, and all others satisfy $|E|\ge B$.
+\item The two energies are equal at the two corners $K$, $K'$ of the Brillouin zone. The eigenspaces of the pair form an orientable real vector bundle of rank two over the Brillouin torus with Euler number $\pm1$.
+\item In all lines but the fourth, the two energies are equal only at $K$ and $K'$ (and their translates). There they form cones: $E_+-E_-=2v_0|k-K|+O(|k-K|^2)$ with $v_0>0$. Both cones have the same index $\pm1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{ccccccccccc}
+\toprule
+$\theta$ & $w_{AA}/w_{AB}$ & $w_{AB}$ & $\hbar v$ & $A$ & $B$ & \multicolumn{2}{c}{floating point} & \multicolumn{3}{c}{squares or triangles}\\
+degrees & & meV & eV\,\AA & meV & meV & pair & others & A & B & C\\
+\midrule
+1.05 & 0.7 & 110 & 5.944 & 4.6 & 36.0 & 4.39 & 36.36 & 2560 & 37352 & 788\\
+1.05 & 0.8 & 110 & 5.944 & 5.2 & 22.2 & 5.03 & 22.53 & 2475 & 23666 & 665\\
+1.08 & 0.7 & 110 & 5.944 & 2.6 & 40.2 & 2.04 & 40.51 & 3536 & 189602 & 2111\\
+1.08 & 0.8 & 110 & 5.944 & 2.9 & 26.3 & 2.29 & 26.68 & 1665 & 180842 & 2111\\
+1.10 & 0.7 & 110 & 5.944 & 4.4 & 42.8 & 4.14 & 43.25 & 1657 & 61874 & 1130\\
+1.10 & 0.8 & 110 & 5.944 & 3.9 & 28.9 & 3.69 & 29.32 & 1650 & 97580 & 1823\\
+1.05 & $79.7/97.5$ & 97.5 & 5.253 & 5.1 & 17.1 & 4.88 & 17.43 & 2258 & 17276 & 599\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The parameters and bounds of Theorem~\ref{thm:points}; $|K|=1.703$\,\AA$^{-1}$ in all lines. The columns ``floating point'' show the largest $|E|$ of the pair and the smallest $|E|$ of all other bands in an ordinary calculation; they are not part of the theorem. The last three columns give the number of pieces into which the programs of Section~\ref{sec:programs} divide the Brillouin zone (A: one sixth of it).}
+\label{tab:rows}
+\end{table}
+
+The angles and couplings of Table~\ref{tab:rows} are exact numbers. The last line is a second parameter set in wide use~\cite{Koshino}, $w_{AA}=79.7$ and $w_{AB}=97.5\meV$. The bounds cannot be improved much: in the second line, $5.2$ cannot be replaced by $5.0$, and $22.2$ cannot be replaced by $22.6$ (Section~\ref{sec:controls}).
+
+The separation is stable. Let $X$ be a bounded self-adjoint operator on the space $\ell^2(\text{sites};\C^2)$ of Section~\ref{sec:model}, the same for all $k$, that commutes with the shifts of the sites by $\LL$. Examples are a potential difference between the sheets, further harmonics of the tunnelling, or a bounded potential from strain that has the period of the pattern.
+
+\begin{corollary}\label{cor:robust}
+Let $\|X\|\le\eta<(B-A)/2$ in a line of Table~\ref{tab:rows}. Then $H_k+X$ has exactly two energies in $[-A-\eta,A+\eta]$ for every $k$, and all others satisfy $|E|\ge B-\eta$. If $X$ is also invariant under the symmetry $C_{2}T$ of Section~\ref{sec:sym}, then the Euler number is still $\pm1$, and the two bands touch at some $k$.
+\end{corollary}
+
+In the second line $(B-A)/2=8.5\meV$. So a potential difference of less than $17\meV$ between the two sheets does not close the gap.
+
+The last result is about a range of parameters. In units of $\hbar vk_\theta$, where $k_\theta=2|K|\sin(\theta/2)$, the model depends only on
+\begin{equation}\label{eq:pars}
+\al=\frac{w_{AB}}{\hbar vk_\theta},\qquad \ka=\frac{w_{AA}}{w_{AB}},\qquad \varphi=\frac\theta2 .
+\end{equation}
+
+\begin{theorem}\label{thm:range}
+Let $0.5\le\al\le0.61$, $0\le\ka\le0.82$ and $0\le\varphi\le0.011$, and let
+\[
+c=0.068\ \text{ if }\al\ge0.55,\ \ka\ge0.6;\qquad c=0.12\ \text{ if }\al\ge0.55,\ \ka\le0.6;\qquad c=0.136\ \text{ if }\al\le0.55 .
+\]
+Then for every $k$ exactly two energies lie in $(-c,c)$, in units of $\hbar vk_\theta$. They are equal at $K$ and $K'$, and the Euler number of the pair is $\pm1$.
+\end{theorem}
+
+Figure~\ref{fig:range} shows this set. For $w_{AB}=110\meV$ and $\hbar v=5.944$\,eV\,\AA{} it covers all angles from $1.03$ to $1.24$ degrees and all ratios $w_{AA}/w_{AB}$ from $0$ to $0.82$. For $\varphi$ we can take $\theta/2$, or $0$, which is the common simplification without rotation of the Dirac matrices.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.72\textwidth,height=6.2cm,xmin=0.485,xmax=0.625,ymin=-0.03,ymax=1.05,xtick={0.5,0.55,0.61},ytick={0,0.2,0.4,0.6,0.82,1},xlabel={$\al=w_{AB}/(\hbar vk_\theta)$},ylabel={$\ka=w_{AA}/w_{AB}$},tick label style={font=\footnotesize},label style={font=\footnotesize}]
+\draw[fill=blue!12] (axis cs:0.5,0) rectangle (axis cs:0.55,0.82);
+\draw[fill=green!14] (axis cs:0.55,0) rectangle (axis cs:0.61,0.6);
+\draw[fill=orange!28] (axis cs:0.55,0.6) rectangle (axis cs:0.61,0.82);
+\node[font=\footnotesize] at (axis cs:0.525,0.41) {$c=0.136$}; \node[font=\footnotesize] at (axis cs:0.572,0.3) {$c=0.12$}; \node[font=\footnotesize,fill=orange!28,inner sep=1pt] at (axis cs:0.5615,0.655) {$c=0.068$};
+\addplot[only marks,mark=*,mark size=1.6pt] coordinates {(0.592978,0.7) (0.592978,0.8) (0.576507,0.7) (0.576507,0.8) (0.566025,0.7) (0.566025,0.8) (0.594733,0.817436)};
+\addplot[only marks,mark=x,mark size=3pt,thick] coordinates {(0.585664,0)};
+\addplot[only marks,mark=o,mark size=2pt] coordinates {(0.592978,1)};
+\end{axis}
+\end{tikzpicture}
+\caption{The parameters of Theorem~\ref{thm:range} with the windows $(-c,c)$. Dots: the lines of Table~\ref{tab:rows}. Cross: the first magic angle of the chiral limit. Open circle: equal couplings at $1.05$ degrees, where there is no window. For $w_{AB}=110\meV$ and $\hbar v=5.944$\,eV\,\AA{} the values $\al=0.5$, $0.55$, $0.61$ belong to the angles $1.245$, $1.132$, $1.021$ degrees.}
+\label{fig:range}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[name=left,width=0.56\textwidth,height=7.4cm,xmin=0,xmax=2.366,ymin=-80,ymax=80,xtick={0,1,1.866,2.366},xticklabels={$K$,$\Ga$,$M$,$K'$},ylabel={energy (meV)},tick label style={font=\footnotesize},label style={font=\footnotesize},xmajorgrids]
+\fill[orange!25] (axis cs:0,5.2) rectangle (axis cs:2.366,22.2);
+\fill[orange!25] (axis cs:0,-22.2) rectangle (axis cs:2.366,-5.2);
+\addplot[blue!50!black] coordinates {(0.475,-88.47) (0.500,-84.92) (0.525,-81.39) (0.550,-77.88) (0.575,-74.39) (0.600,-70.91) (0.625,-67.46) (0.650,-64.03) (0.675,-60.62) (0.700,-57.24) (0.725,-53.90) (0.750,-50.59) (0.775,-47.33) (0.800,-44.14) (0.825,-41.01) (0.850,-37.99) (0.875,-35.09) (0.900,-32.34) (0.925,-29.80) (0.950,-27.53) (0.975,-25.60) (1.000,-24.09) (1.025,-25.65) (1.051,-27.67) (1.076,-30.03) (1.102,-32.64) (1.127,-35.44) (1.153,-38.36) (1.178,-41.36) (1.204,-44.42) (1.229,-47.51) (1.255,-50.60) (1.280,-53.69) (1.306,-56.76) (1.331,-59.80) (1.357,-62.78) (1.382,-65.70) (1.408,-68.55) (1.433,-71.31) (1.458,-73.97) (1.484,-76.51) (1.509,-78.92) (1.535,-81.17) (1.560,-83.27) (1.586,-85.18) (1.611,-86.89) (1.637,-88.58)};
+\addplot[blue!50!black] coordinates {(0.000,-86.06) (0.025,-86.06) (0.050,-86.02) (0.075,-85.94) (0.100,-85.80) (0.125,-85.58) (0.150,-85.25) (0.175,-84.81) (0.200,-84.22) (0.225,-83.49) (0.250,-82.60) (0.275,-81.53) (0.300,-80.29) (0.325,-78.86) (0.350,-77.26) (0.375,-75.48) (0.400,-73.53) (0.425,-71.42) (0.450,-69.16) (0.475,-66.77) (0.500,-64.25) (0.525,-61.63) (0.550,-58.92) (0.575,-56.13) (0.600,-53.28) (0.625,-50.40) (0.650,-47.49) (0.675,-44.58) (0.700,-41.68) (0.725,-38.84) (0.750,-36.06) (0.775,-33.40) (0.800,-30.89) (0.825,-28.58) (0.850,-26.55) (0.875,-24.86) (0.900,-23.60) (0.925,-22.85) (0.950,-22.68) (0.975,-23.10) (1.000,-24.09) (1.025,-23.06) (1.051,-22.56) (1.076,-22.64) (1.102,-23.30) (1.127,-24.49) (1.153,-26.18) (1.178,-28.27) (1.204,-30.70) (1.229,-33.39) (1.255,-36.30) (1.280,-39.37) (1.306,-42.57) (1.331,-45.87) (1.357,-49.25) (1.382,-52.69) (1.408,-56.19) (1.433,-59.72) (1.458,-63.28) (1.484,-66.86) (1.509,-70.47) (1.535,-74.08) (1.560,-77.70) (1.586,-81.33) (1.611,-84.96) (1.637,-88.39) (1.662,-89.66) (1.966,-89.97) (1.991,-89.56) (2.016,-89.12) (2.041,-88.66) (2.066,-88.22) (2.091,-87.80) (2.116,-87.41) (2.141,-87.07) (2.166,-86.78) (2.191,-86.54) (2.216,-86.36) (2.241,-86.22) (2.266,-86.13) (2.291,-86.08) (2.316,-86.06) (2.341,-86.06) (2.366,-86.06)};
+\addplot[red!75!black,thick] coordinates {(0.000,1.83) (0.025,1.81) (0.050,1.79) (0.075,1.77) (0.100,1.75) (0.125,1.73) (0.150,1.72) (0.175,1.70) (0.200,1.69) (0.225,1.68) (0.250,1.67) (0.275,1.65) (0.300,1.64) (0.325,1.63) (0.350,1.61) (0.375,1.60) (0.400,1.58) (0.425,1.56) (0.450,1.54) (0.475,1.52) (0.500,1.49) (0.525,1.46) (0.550,1.42) (0.575,1.37) (0.600,1.31) (0.625,1.25) (0.650,1.16) (0.675,1.07) (0.700,0.95) (0.725,0.81) (0.750,0.63) (0.775,0.42) (0.800,0.16) (0.825,-0.14) (0.850,-0.49) (0.875,-0.89) (0.900,-1.31) (0.925,-1.71) (0.950,-2.05) (0.975,-2.28) (1.000,-2.36) (1.025,-2.28) (1.051,-2.10) (1.076,-1.86) (1.102,-1.61) (1.127,-1.36) (1.153,-1.13) (1.178,-0.92) (1.204,-0.72) (1.229,-0.55) (1.255,-0.40) (1.280,-0.26) (1.306,-0.14) (1.331,-0.02) (1.357,0.09) (1.382,0.19) (1.408,0.28) (1.433,0.37) (1.458,0.45) (1.484,0.53) (1.509,0.60) (1.535,0.67) (1.560,0.74) (1.586,0.81) (1.611,0.88) (1.637,0.94) (1.662,1.00) (1.688,1.06) (1.713,1.12) (1.739,1.17) (1.764,1.23) (1.790,1.28) (1.815,1.33) (1.841,1.38) (1.866,1.42) (1.891,1.42) (1.916,1.43) (1.941,1.44) (1.966,1.45) (1.991,1.46) (2.016,1.48) (2.041,1.50) (2.066,1.52) (2.091,1.54) (2.116,1.57) (2.141,1.59) (2.166,1.62) (2.191,1.65) (2.216,1.68) (2.241,1.70) (2.266,1.73) (2.291,1.76) (2.316,1.78) (2.341,1.81) (2.366,1.83)};
+\addplot[red!75!black,thick] coordinates {(0.000,1.83) (0.025,1.85) (0.050,1.87) (0.075,1.89) (0.100,1.91) (0.125,1.93) (0.150,1.94) (0.175,1.96) (0.200,1.97) (0.225,1.99) (0.250,2.00) (0.275,2.01) (0.300,2.02) (0.325,2.03) (0.350,2.05) (0.375,2.06) (0.400,2.08) (0.425,2.09) (0.450,2.11) (0.475,2.13) (0.500,2.15) (0.525,2.18) (0.550,2.21) (0.575,2.25) (0.600,2.30) (0.625,2.35) (0.650,2.42) (0.675,2.49) (0.700,2.59) (0.725,2.70) (0.750,2.83) (0.775,3.00) (0.800,3.19) (0.825,3.42) (0.850,3.68) (0.875,3.97) (0.900,4.28) (0.925,4.57) (0.950,4.81) (0.975,4.98) (1.000,5.03) (1.025,4.97) (1.051,4.76) (1.076,4.43) (1.102,4.04) (1.127,3.63) (1.153,3.27) (1.178,2.97) (1.204,2.73) (1.229,2.55) (1.255,2.41) (1.280,2.31) (1.306,2.23) (1.331,2.17) (1.357,2.12) (1.382,2.09) (1.408,2.06) (1.433,2.04) (1.458,2.03) (1.484,2.02) (1.509,2.02) (1.535,2.02) (1.560,2.02) (1.586,2.02) (1.611,2.03) (1.637,2.04) (1.662,2.06) (1.688,2.07) (1.713,2.09) (1.739,2.11) (1.764,2.14) (1.790,2.17) (1.815,2.19) (1.841,2.23) (1.866,2.26) (1.891,2.26) (1.916,2.25) (1.941,2.24) (1.966,2.23) (1.991,2.22) (2.016,2.20) (2.041,2.18) (2.066,2.15) (2.091,2.13) (2.116,2.10) (2.141,2.08) (2.166,2.05) (2.191,2.02) (2.216,1.99) (2.241,1.96) (2.266,1.93) (2.291,1.91) (2.316,1.88) (2.341,1.85) (2.366,1.83)};
+\addplot[blue!50!black] coordinates {(0.000,87.52) (0.025,87.51) (0.050,87.48) (0.075,87.40) (0.100,87.25) (0.125,87.02) (0.150,86.69) (0.175,86.24) (0.200,85.64) (0.225,84.89) (0.250,83.98) (0.275,82.89) (0.300,81.62) (0.325,80.16) (0.350,78.52) (0.375,76.71) (0.400,74.72) (0.425,72.58) (0.450,70.28) (0.475,67.85) (0.500,65.30) (0.525,62.65) (0.550,59.90) (0.575,57.09) (0.600,54.22) (0.625,51.31) (0.650,48.38) (0.675,45.46) (0.700,42.56) (0.725,39.72) (0.750,36.96) (0.775,34.31) (0.800,31.83) (0.825,29.57) (0.850,27.59) (0.875,25.97) (0.900,24.79) (0.925,24.12) (0.950,24.01) (0.975,24.47) (1.000,25.48) (1.025,24.48) (1.051,24.12) (1.076,24.41) (1.102,25.30) (1.127,26.69) (1.153,28.48) (1.178,30.58) (1.204,32.91) (1.229,35.40) (1.255,38.02) (1.280,40.71) (1.306,43.47) (1.331,46.26) (1.357,49.07) (1.382,51.87) (1.408,54.67) (1.433,57.44) (1.458,60.18) (1.484,62.88) (1.509,65.53) (1.535,68.13) (1.560,70.66) (1.586,73.12) (1.611,75.49) (1.637,77.78) (1.662,79.96) (1.688,82.04) (1.713,84.00) (1.739,85.82) (1.764,87.49) (1.790,89.01) (2.066,89.74) (2.091,89.30) (2.116,88.90) (2.141,88.55) (2.166,88.25) (2.191,88.01) (2.216,87.82) (2.241,87.68) (2.266,87.59) (2.291,87.54) (2.316,87.52) (2.341,87.52) (2.366,87.52)};
+\addplot[blue!50!black] coordinates {(0.475,89.43) (0.500,85.90) (0.525,82.39) (0.550,78.90) (0.575,75.42) (0.600,71.96) (0.625,68.52) (0.650,65.11) (0.675,61.71) (0.700,58.35) (0.725,55.02) (0.750,51.73) (0.775,48.49) (0.800,45.31) (0.825,42.21) (0.850,39.21) (0.875,36.34) (0.900,33.63) (0.925,31.12) (0.950,28.88) (0.975,26.97) (1.000,25.48) (1.025,26.98) (1.051,28.89) (1.076,31.14) (1.102,33.68) (1.127,36.46) (1.153,39.44) (1.178,42.59) (1.204,45.87) (1.229,49.27) (1.255,52.76) (1.280,56.34) (1.306,59.99) (1.331,63.71) (1.357,67.47) (1.382,71.29) (1.408,75.14) (1.433,79.04) (1.458,82.96) (1.484,86.91)};
+\end{axis}
+\begin{axis}[at={(left.outer south east)},anchor=outer south west,xshift=2mm,width=0.45\textwidth,height=7.4cm,xmin=0,xmax=2.366,ymin=-6,ymax=6,xtick={0,1,1.866,2.366},xticklabels={$K$,$\Ga$,$M$,$K'$},tick label style={font=\footnotesize},label style={font=\footnotesize},xmajorgrids]
+\fill[orange!25] (axis cs:0,5.2) rectangle (axis cs:2.366,6);
+\fill[orange!25] (axis cs:0,-6) rectangle (axis cs:2.366,-5.2);
+\addplot[red!75!black,thick] coordinates {(0.000,1.83) (0.025,1.81) (0.050,1.79) (0.075,1.77) (0.100,1.75) (0.125,1.73) (0.150,1.72) (0.175,1.70) (0.200,1.69) (0.225,1.68) (0.250,1.67) (0.275,1.65) (0.300,1.64) (0.325,1.63) (0.350,1.61) (0.375,1.60) (0.400,1.58) (0.425,1.56) (0.450,1.54) (0.475,1.52) (0.500,1.49) (0.525,1.46) (0.550,1.42) (0.575,1.37) (0.600,1.31) (0.625,1.25) (0.650,1.16) (0.675,1.07) (0.700,0.95) (0.725,0.81) (0.750,0.63) (0.775,0.42) (0.800,0.16) (0.825,-0.14) (0.850,-0.49) (0.875,-0.89) (0.900,-1.31) (0.925,-1.71) (0.950,-2.05) (0.975,-2.28) (1.000,-2.36) (1.025,-2.28) (1.051,-2.10) (1.076,-1.86) (1.102,-1.61) (1.127,-1.36) (1.153,-1.13) (1.178,-0.92) (1.204,-0.72) (1.229,-0.55) (1.255,-0.40) (1.280,-0.26) (1.306,-0.14) (1.331,-0.02) (1.357,0.09) (1.382,0.19) (1.408,0.28) (1.433,0.37) (1.458,0.45) (1.484,0.53) (1.509,0.60) (1.535,0.67) (1.560,0.74) (1.586,0.81) (1.611,0.88) (1.637,0.94) (1.662,1.00) (1.688,1.06) (1.713,1.12) (1.739,1.17) (1.764,1.23) (1.790,1.28) (1.815,1.33) (1.841,1.38) (1.866,1.42) (1.891,1.42) (1.916,1.43) (1.941,1.44) (1.966,1.45) (1.991,1.46) (2.016,1.48) (2.041,1.50) (2.066,1.52) (2.091,1.54) (2.116,1.57) (2.141,1.59) (2.166,1.62) (2.191,1.65) (2.216,1.68) (2.241,1.70) (2.266,1.73) (2.291,1.76) (2.316,1.78) (2.341,1.81) (2.366,1.83)};
+\addplot[red!75!black,thick] coordinates {(0.000,1.83) (0.025,1.85) (0.050,1.87) (0.075,1.89) (0.100,1.91) (0.125,1.93) (0.150,1.94) (0.175,1.96) (0.200,1.97) (0.225,1.99) (0.250,2.00) (0.275,2.01) (0.300,2.02) (0.325,2.03) (0.350,2.05) (0.375,2.06) (0.400,2.08) (0.425,2.09) (0.450,2.11) (0.475,2.13) (0.500,2.15) (0.525,2.18) (0.550,2.21) (0.575,2.25) (0.600,2.30) (0.625,2.35) (0.650,2.42) (0.675,2.49) (0.700,2.59) (0.725,2.70) (0.750,2.83) (0.775,3.00) (0.800,3.19) (0.825,3.42) (0.850,3.68) (0.875,3.97) (0.900,4.28) (0.925,4.57) (0.950,4.81) (0.975,4.98) (1.000,5.03) (1.025,4.97) (1.051,4.76) (1.076,4.43) (1.102,4.04) (1.127,3.63) (1.153,3.27) (1.178,2.97) (1.204,2.73) (1.229,2.55) (1.255,2.41) (1.280,2.31) (1.306,2.23) (1.331,2.17) (1.357,2.12) (1.382,2.09) (1.408,2.06) (1.433,2.04) (1.458,2.03) (1.484,2.02) (1.509,2.02) (1.535,2.02) (1.560,2.02) (1.586,2.02) (1.611,2.03) (1.637,2.04) (1.662,2.06) (1.688,2.07) (1.713,2.09) (1.739,2.11) (1.764,2.14) (1.790,2.17) (1.815,2.19) (1.841,2.23) (1.866,2.26) (1.891,2.26) (1.916,2.25) (1.941,2.24) (1.966,2.23) (1.991,2.22) (2.016,2.20) (2.041,2.18) (2.066,2.15) (2.091,2.13) (2.116,2.10) (2.141,2.08) (2.166,2.05) (2.191,2.02) (2.216,1.99) (2.241,1.96) (2.266,1.93) (2.291,1.91) (2.316,1.88) (2.341,1.85) (2.366,1.83)};
+\end{axis}
+\end{tikzpicture}
+\caption{Energies at $1.05$ degrees with $w_{AB}=110\meV$, $w_{AA}/w_{AB}=0.8$ along a path through the Brillouin zone, in floating point. Shaded: energies that, by Theorem~\ref{thm:points}, do not occur at any $k$, on the path or off it. Right: the pair on a finer scale. It touches at $K$ and $K'$ and, by the theorem, nowhere else.}
+\label{fig:bands}
+\end{figure}
+
+\subsection{What was known}\label{sec:known}
+The model is due to Bistritzer and MacDonald~\cite{BM}. It was derived from microscopic models in~\cite{CGG}, with proved error bounds in~\cite{WKML}, and with strain and relaxation in~\cite{KLW}. The isolated pair, its Dirac points and its topology have been known from calculations and from symmetry arguments for years~\cite{Song,Po,Ahn}.
+
+\emph{Chiral limit.} Tarnopolsky, Kruchkov and Vishwanath~\cite{TKV} found the magic angles with exactly flat bands. Proofs were given by Becker, Embree, Wittsten and Zworski~\cite{BEWZ} and by Watson and Luskin~\cite{WL}; the survey~\cite{Zworski} describes this theory. Watson and Luskin combine a cut-off in momentum with a calculation whose errors are controlled, and in this respect their paper is a forerunner of ours. Recent work on the chiral limit is in~\cite{Ammari,LiSun,He}. Our results do not use any of it, and say nothing new about exactly flat bands.
+
+\emph{Full model.} Becker, Quinn, Tao, Watson and Yang~\cite{BQTWY} prove that for generic parameters the full model has Dirac cones at the corners of the zone. They define the Euler number of the pair, find it to be $-1$ at the first magic angle of the chiral limit, and show that it does not change along any path of parameters on which the pair stays isolated. So the topological part of our theorems is due to them once the pair is known to be isolated; that it is isolated is an assumption there, and this is what we prove. Near a simple magic angle of the chiral limit, that is for small $w_{AA}$, they take the separation from Becker, Humbert and Zworski~\cite{BHZ}; what Theorem~\ref{thm:range} adds there is an explicit range and an explicit window. Becker and Zworski~\cite{BZ} compute how the exactly flat bands split when a small $w_{AA}$ is switched on. Huang and Stubbs~\cite{HS} show that the standard model has no exactly flat bands away from the chiral limit, except possibly for a discrete set of couplings. Navarro-Labastida, Pantale\'on, Guinea and Naumis~\cite{NPGN} study the first magic angle at $w_{AA}\neq0$ by methods of theoretical physics.
+
+\subsection{What is new}
+We are not aware of an earlier proof that the central pair of the Bistritzer--MacDonald model is separated from all other bands at $w_{AA}/w_{AB}=0.7$ or $0.8$. The numerical fact is standard, and the topological consequences of such a separation are due to Becker, Quinn, Tao, Watson and Yang~\cite{BQTWY} and to the physics literature. We also do not know of an earlier proof that the Dirac points at $K$ and $K'$ are the only ones for given realistic parameters. These sentences rest on a search of titles and abstracts on arXiv and in the DataCite index on 23 December 2026, which can have missed something.
+
+\subsection{Comparison with printed numbers}\label{sec:compare}
+Song and Bernevig~\cite{SB} list, for $\theta=1.05^\circ$, $\hbar v=5.944$\,eV\,\AA, $|K|=1.703$\,\AA$^{-1}$, $w_{AB}=110\meV$ and Dirac matrices without rotation, two parameters $M$ and $|\gamma|$ of an effective model (Table S4 of the arXiv version). In that model they are the energies at the centre $\Ga$ of the zone: the pair is at $\pm M$, and the next energies, each of multiplicity two, are at $\pm|\gamma|$. They print $M=3.697$, $|\gamma|=24.75\meV$ for $w_{AA}/w_{AB}=0.8$ and $M=3.248$, $|\gamma|=39.11\meV$ for $0.7$. Programs A and B prove, for $\varphi=0$ at $\Ga$, that the energies of the model agree with all printed digits. With rotated Dirac matrices the largest $|E|$ of the pair is higher (floating point: $5.03$ in place of $3.70\meV$ at ratio $0.8$, Table~\ref{tab:rows}), and the other bands come closest not at $\Ga$ but near it.
+
+\subsection{What does not follow}
+The theorems concern one electron in a continuum model. They say nothing about the interaction between electrons, and nothing about superconductivity follows from them. They make rigorous one input of the models in which interactions are studied afterwards, namely an isolated pair of bands with non-zero Euler number. Further limits are listed in Section~\ref{sec:limits}.
+
+\section{The model}\label{sec:model}
+
+\subsection{Definition}
+Let
+\[
+q_0=(0,-1),\quad q_1=\bigl(\tfrac{\sqrt3}2,\tfrac12\bigr),\quad q_2=\bigl(-\tfrac{\sqrt3}2,\tfrac12\bigr),\qquad b_i=q_i-q_0\ (i=1,2),\qquad \LL=\Z b_1+\Z b_2 .
+\]
+Lengths in momentum space are measured in units of $k_\theta=2|K|\sin(\theta/2)$ and energies in units of $\hbar vk_\theta$. A plane wave in sheet $1$ has momentum $k-Q$ with $Q\in\LL$, in sheet $2$ with $Q\in\LL+q_0$. The set of all $Q$, which we call \emph{sites}, is a honeycomb lattice with edges of length one: the site $Q$ of sheet $1$ has the neighbours $Q+q_0$, $Q+q_1$, $Q+q_2$ in sheet $2$ (Figure~\ref{fig:zone}). On $\ell^2(\text{sites};\C^2)$ let
+\begin{equation}\label{eq:H}
+H_k=D_k+\al T,\qquad (D_ku)(Q)=\sigma\cdot(k-Q)\,u(Q),
+\end{equation}
+where $T$ has the $2\times2$ block
+\begin{equation}\label{eq:T}
+T_j=\ka\,e^{-i\varphi\sigma_z}+\cos\tfrac{2\pi j}3\,\sigma_x+\sin\tfrac{2\pi j}3\,\sigma_y
+\end{equation}
+from the site $Q+q_j$ of sheet $2$ to the site $Q$ of sheet $1$, the block $T_j^*$ in the opposite direction, and no others. $H_k$ is self-adjoint on the domain of $D_k$, and since $|k-Q|\to\infty$ it has compact resolvent. So its spectrum consists of eigenvalues of finite multiplicity that tend to $\pm\infty$. A shift of the sites by $G\in\LL$ shows that $H_{k+G}$ is unitarily equivalent to $H_k$. The torus $\R^2/\LL$ is the Brillouin zone. Its corners are $K=(0,0)$ and $K'=q_0$, its centre is $\Ga=-q_1$, and $M=\frac12(K+K')$ is the middle of an edge.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.75]
+\fill[orange!35] (-0.866,-0.5)--(0,-0.5)--(0,0)--(-0.433,0.25)--cycle;
+\draw[gray] (0,0)--(0,-1) (0,0)--(0.866,0.5) (0,0)--(-0.866,0.5) (0,-1)--(-0.866,-1.5) (0,-1)--(0.866,-1.5) (-0.866,0.5)--(-1.732,0) (-1.732,0)--(-1.732,-1) (-1.732,-1)--(-0.866,-1.5) (0.866,0.5)--(1.732,0) (1.732,0)--(1.732,-1) (1.732,-1)--(0.866,-1.5) (-0.866,0.5)--(-0.866,0.85) (0.866,0.5)--(0.866,0.85) (-0.866,-1.5)--(-0.866,-1.85) (0.866,-1.5)--(0.866,-1.85) (-1.732,0)--(-2.03,0.17) (1.732,0)--(2.03,0.17) (-1.732,-1)--(-2.03,-1.17) (1.732,-1)--(2.03,-1.17);
+\foreach \x/\y in {0/0,-1.732/0,1.732/0,-0.866/-1.5,0.866/-1.5} \fill (\x,\y) circle (0.045);
+\foreach \x/\y in {0/-1,-0.866/0.5,0.866/0.5,-1.732/-1,1.732/-1} \draw[fill=white] (\x,\y) circle (0.045);
+\node[above right] at (0.03,0.0) {$K$}; \node[below] at (0,-1.07) {$K'$}; \fill (-0.866,-0.5) circle (0.02); \node[below left] at (-0.866,-0.5) {$\Ga$}; \fill (0,-0.5) circle (0.02); \node[right] at (0,-0.5) {$M$};
+\node at (0.17,-0.22) {\footnotesize$q_0$}; \node at (0.5,0.17) {\footnotesize$q_1$}; \node at (-0.5,0.42) {\footnotesize$q_2$};
+\end{tikzpicture}
+\caption{The sites: full circles belong to sheet $1$, open circles to sheet $2$. Shaded: the kite with corners $\Ga$, $M$, $K$ and a second midpoint $M'$, one sixth of the Brillouin zone.}
+\label{fig:zone}
+\end{figure}
+
+\subsection{Relation to the usual form}\label{sec:usual}
+In position space the operator is
+\[
+\begin{pmatrix}\sigma_{+}\cdot(-i\nabla)&\al\,T(r)\\ \al\,T(r)^*&\sigma_{-}\cdot(-i\nabla)\end{pmatrix},\qquad T(r)=\sum_{j}\bigl(\ka+\cos\tfrac{2\pi j}3\sigma_x+\sin\tfrac{2\pi j}3\sigma_y\bigr)e^{\pm iq_j\cdot r},
+\]
+where $\sigma_\pm$ are the Dirac matrices rotated by $\pm\theta/2$. The unitary matrices $e^{\pm i\theta\sigma_z/4}$ in the two sheets remove the rotation from the first term and move it into the $w_{AA}$ term, which becomes $\ka e^{\mp i\varphi\sigma_z}$ with $\varphi=\theta/2$; the matrices $\sigma_x,\sigma_y$ in the tunnelling are not changed. The sign in $e^{\pm iq_j\cdot r}$ and the sense of the rotation differ from paper to paper. The map $u(Q)\mapsto\pm u(-Q)$, with the sign $+$ in one sheet and $-$ in the other, turns one sign of $q_j$ into the other and changes $(k,E)$ into $(-k,-E)$; by Lemma~\ref{lem:sym}(d) the same holds for the sign of $\varphi$. Statements about $|E|$ for all $k$ do not depend on these choices.
+
+\subsection{Numbers}
+For the first two lines of Table~\ref{tab:rows}, $\hbar vk_\theta=185.504\ldots\meV$, $\al=0.592978\ldots$ and $\varphi=0.009162\ldots$. The programs compute $\al$ and $\varphi$ from the exact decimal numbers in the table; the rounding errors are part of the error bounds.
+
+\section{Reduction to finite matrices}\label{sec:finite}
+
+A plane wave with momentum $k-Q$ costs the energy $|k-Q|$. The tunnelling can shift energies by at most $3\al<2$. So plane waves with $|k-Q|$ larger than about five play almost no role for energies near zero. The lemmas of this section turn this into exact inequalities.
+
+\begin{lemma}\label{lem:norm}
+For $|\ka|\le1$ and every $\varphi$, $\|T\|\le3$. Moreover $\|\partial_\ka T\|\le3$, $\|\partial_\varphi T\|\le3|\ka|$ and $\|T_j\|\le1+|\ka|$.
+\end{lemma}
+\begin{proof}
+By Fourier transformation $\|T\|$ is the supremum of $\|\sum_jz_jT_j\|$ over certain complex numbers with $|z_j|=1$. With $U=e^{-i\varphi\sigma_z/2}$ we have $T_j=U\,T_j|_{\varphi=0}\,U$, because $\sigma_x$ and $\sigma_y$ anticommute with $\sigma_z$. So let $\varphi=0$. If $\ka=1$, then $T_j=2P_j$ with projections $P_j$ of rank one, and $\sum_jP_j=\frac32$. For unit vectors $u,v$,
+\[
+\Bigl|\sum_jz_j\langle u,P_jv\rangle\Bigr|\le\Bigl(\sum_j\|P_ju\|^2\Bigr)^{1/2}\Bigl(\sum_j\|P_jv\|^2\Bigr)^{1/2}=\frac32 ,
+\]
+so $\|\sum z_jT_j\|\le3$. If $\ka=-1$, the same holds with $T_j=-2(1-P_j)$. Since $\sum z_jT_j$ is affine in $\ka$ and the norm is convex, the bound holds for $|\ka|\le1$. The derivatives are $\sum_jz_je^{-i\varphi\sigma_z}$ and $-i\ka\sum_jz_j\sigma_ze^{-i\varphi\sigma_z}$. The last inequality is clear.
+\end{proof}
+
+\begin{lemma}\label{lem:lip}
+Let $H$, $H'$ belong to $(k,\al,\ka,\varphi)$ and $(k',\al',\ka',\varphi')$ with $\ka,\ka'\in[0,\ka_1]$, $\ka_1\le1$. Then
+\[
+\|H-H'\|\le r:=|k-k'|+3|\al-\al'|+3\al|\ka-\ka'|+3\al\ka_1|\varphi-\varphi'| .
+\]
+If $H$ has exactly two energies in $(-b,b)$, both in $[-a,a]$, and $r<(b-a)/2$, then $H'$ has exactly two energies in $(-(b-r),b-r)$, both in $[-a-r,a+r]$.
+\end{lemma}
+\begin{proof}
+$\|\sigma\cdot(k-k')\|=|k-k'|$. Change first $\ka$ and $\varphi$ at fixed $\al$, then $\al$, and use Lemma~\ref{lem:norm}. The second part is Weyl's inequality along the path $H+s(H'-H)$, $0\le s\le1$.
+\end{proof}
+
+\subsection{The counting function}
+Fix $k$ and $E_0>0$, and let $R$ satisfy $\delta:=R-3\al-E_0>0$. A finite set $F$ of sites is \emph{admissible} if it contains all sites with $|k-Q|<R$. Let $P$ be the projection onto $\ell^2(F;\C^2)$ and $P'=1-P$. For $|E|\le E_0$ and $w=P'w$, Lemma~\ref{lem:norm} gives $\|(P'HP'-E)w\|\ge(R-3\al-E_0)\|w\|$, so $P'HP'-E$ has an inverse on the range of $P'$ of norm at most $1/\delta$. Define the matrix
+\begin{equation}\label{eq:S}
+S_F(E)=PHP-E-PHP'(P'HP'-E)^{-1}P'HP
+\end{equation}
+of size $2|F|$, and the integer
+\[
+N(E)=\nneg(S_F(E))-|F| ,
+\]
+where $\nneg$ is the number of negative eigenvalues.
+
+\begin{lemma}\label{lem:count}
+\begin{enumerate}[label=(\alph*),nosep]
+\item $N(E)$ does not depend on the admissible set $F$.
+\item For $-E_0\le E<E'\le E_0$, the number of energies of $H$ in $[E,E')$ is $N(E')-N(E)$.
+\item Let $W\ge0$ be a matrix with $PHP'HP\le\delta W$. Then
+\[
+\nneg(PHP+W-E)\le\nneg(S_F(E))\le\nneg(PHP-W-E).
+\]
+\item If $0<a<b\le E_0$ and $N(b)\le1$, $N(-b)\ge-1$, $N(-a)\le-1$, $N(a)\ge1$, then $H$ has exactly two energies in $[-b,b)$, and they lie in $[-a,a)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(b) $E$ is an energy if and only if $S_F(E)$ is singular, with the same multiplicity, because the component of an eigenvector outside $F$ is determined by the one inside. Moreover $S_F'(E)=-1-PHP'(P'HP'-E)^{-2}P'HP\le-1$. So the ordered eigenvalues of $S_F(E)$ are strictly decreasing in $E$, each of them changes its sign at most once, and the number of negative ones increases by the multiplicity just after every energy.
+
+(a) Two admissible sets can both be compared with their union, so let $F\subset F'$ and $G=F'\setminus F$. Let $X$ be the block of $S_{F'}(E)$ on $\ell^2(G;\C^2)$. The Schur complement of $X$ in $S_{F'}(E)$ is $S_F(E)$, and by the additivity of the inertia
+\[
+\nneg(S_{F'}(E))=\nneg(X)+\nneg(S_F(E)).
+\]
+$X$ is itself the Schur complement, onto $G$, of the operator $P'HP'-E$. In this operator replace the tunnelling $\al T$ by $s\al T$ with $0\le s\le1$. The lower bound $R-3s\al-E_0>0$ from above holds for the operator and for its part outside $F'$, so $X$ stays defined and invertible, and it depends continuously on $s$. Hence $\nneg(X)$ is constant. At $s=0$, $X$ is the direct sum of the matrices $\sigma\cdot(k-Q)-E$, $Q\in G$, each with one negative and one positive eigenvalue since $|k-Q|\ge R>E_0$. So $\nneg(X)=|G|$, which is the claim.
+
+(c) The inverse in~\eqref{eq:S} lies between $-1/\delta$ and $1/\delta$, so $PHP-W-E\le S_F(E)\le PHP+W-E$.
+
+(d) $N$ is non-decreasing by (b). So $N=-1$ on $[-b,-a]$ and $N=1$ on $[a,b]$, and (b) gives the claim.
+\end{proof}
+
+Because of (a), the four conditions in (d) may be checked with different sets $F$. Two choices of $W$ are used. Call a site of $F$ a \emph{boundary site} if one of its three neighbours is missing in $F$. By Lemma~\ref{lem:norm}, $W=9\al^2/\delta$ on the boundary sites and $0$ on the others is possible. For the second choice, let $m_Q$ be the number of neighbours in $F$ of a site $Q\notin F$. By the Cauchy--Schwarz inequality
+\[
+\|P'HPu\|^2\le\al^2(1+\ka)^2\sum_{Q\notin F}m_Q\sum_{Q'\in F,\ Q'\sim Q}\|u(Q')\|^2 ,
+\]
+so the diagonal matrix with entries $\frac{\al^2(1+\ka)^2}\delta\sum_{Q\notin F,\,Q\sim Q'}m_Q$ is possible, too.
+
+\subsection{How large must the cut-off be?}\label{sec:cutoff}
+Table~\ref{tab:cut} shows what Lemma~\ref{lem:count} gives at the point $\Ga$ for the second line of Table~\ref{tab:rows}, when $F$ consists of all sites with $|k-Q|\le R$. With $R=5$, that is with about sixty sites and matrices of size about $120$, the energies near zero are already known up to a few hundredths of a millielectronvolt. This is why the certificates are cheap.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{cccc}
+\toprule
+$R$ & sites in $F$ & interval for $E_+(\Ga)$ (meV) & interval for the next energy (meV)\\
+\midrule
+4.0 & 42 & $[4.4348,\,5.6476]$ & $[24.9625,\,25.9854]$\\
+4.5 & 54 & $[4.9880,\,5.0838]$ & $[25.4339,\,25.5155]$\\
+5.0 & 58 & $[5.0082,\,5.0629]$ & $[25.4473,\,25.4942]$\\
+6.0 & 84 & $[5.0337,\,5.0351]$ & $[25.4747,\,25.4759]$\\
+7.0 & 126 & $[5.0343,\,5.0345]$ & $[25.4752,\,25.4754]$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Certified intervals for two energies at $\Ga$, $\theta=1.05^\circ$, $w_{AB}=110\meV$, $w_{AA}/w_{AB}=0.8$, as a function of the cut-off (program A, second choice of $W$).}
+\label{tab:cut}
+\end{table}
+
+\subsection{Symmetries}\label{sec:sym}
+\begin{lemma}\label{lem:sym}
+\begin{enumerate}[label=(\alph*),nosep]
+\item $H_k$ commutes with the antiunitary operator $(C_2T\,u)(Q)=\sigma_x\overline{u(Q)}$, whose square is $1$.
+\item Let $\omega$ be the rotation by $120^\circ$ about $K$, about $K'$ or about $\Ga$. There is a unitary operator $C$ with $CH_kC^*=H_{\omega k}$. For the rotation about $K$, $(Cu)(\omega Q)=-e^{-i\pi\sigma_z/3}u(Q)$ and $C^3=1$.
+\item Let $\mu(x,y)=(x,-1-y)$. Then $H_{\mu k}$ is unitarily equivalent to $H_k$. The reflection $\mu$ exchanges $K$ and $K'$.
+\item $H_k|_\varphi$ is unitarily equivalent to $-H_{q_0-k}|_{-\varphi}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $\sigma_x\overline{\sigma_x}\sigma_x=\sigma_x$, $\sigma_x\overline{\sigma_y}\sigma_x=\sigma_y$ and $\sigma_x\overline{(i\sigma_z)}\sigma_x=i\sigma_z$, so $\sigma_x\overline{T_j}\sigma_x=T_j$.
+(b) Conjugation with $V=e^{-i\pi\sigma_z/3}$ turns the vector $(\sigma_x,\sigma_y)$ by $120^\circ$, so $V\,\sigma\cdot p\,V^*=\sigma\cdot(\omega p)$ and $VT_jV^*=T_{j+1}$, while $q_{j+1}=\omega q_j$. The sign makes $C^3=-V^3=1$. For the other centres combine this with a translation.
+(c) Exchange the sheets, $(Mu)(\mu Q)=\sigma_xu(Q)$. The linear part of $\mu$ maps $q_0,q_1,q_2$ to $-q_0,-q_2,-q_1$, and $\sigma_xT_0\sigma_x=T_0^*$, $\sigma_xT_1\sigma_x=T_2^*$, $\sigma_xT_2\sigma_x=T_1^*$.
+(d) Take $u(Q)\mapsto\pm u(q_0-Q)$ with the sign $+$ on sheet $1$ and $-$ on sheet $2$. The first term changes its sign because $(q_0-k)-(q_0-Q)=-(k-Q)$, the second because of the sign $\pm$; the block $T_j$ is replaced by $T_j^*$, which is $T_j$ with $-\varphi$.
+\end{proof}
+
+By (a) there is a basis in which $H_k$ is a real symmetric matrix: a unitary $2\times2$ matrix takes $\sigma_x$, $\sigma_y$, $-i\sigma_z$ into the real matrices $\begin{psmallmatrix}1&0\\0&-1\end{psmallmatrix}$, $\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$, $\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$. We use this basis from now on. The translations of the sites are real in it. By (b), applied to $\Ga$, and by (c), every $k$ can be moved into the shaded \emph{kite} of Figure~\ref{fig:zone}. By (d), bounds for $|E|$ that hold for all $k$ and some $\varphi$ also hold for $-\varphi$.
+
+\section{The certificates}\label{sec:cert}
+
+\subsection{Windows}\label{sec:window}
+To prove part (a) of Theorem~\ref{thm:points}, the zone or the kite is covered by squares. Let $k_0$ be the centre of a square and $r$ half of its diagonal. If the conditions of Lemma~\ref{lem:count}(d) hold at $k_0$ with $a=A-r$ and $b=B+r$, then by Lemma~\ref{lem:lip} the statement of the theorem holds in the whole square. Squares that fail are divided into four. The values $a$, $b$ that are needed at the centre get weaker as the squares shrink, and the procedure ends if the true numbers are strictly better than $A$ and $B$.
+
+For Theorem~\ref{thm:range} the squares are replaced by boxes in $(k,\al,\ka,\varphi)$, and $r$ is the sum in Lemma~\ref{lem:lip} for half the sides of the box; now $a=c-r$ and $b=c+r$. Boxes of parameters are divided when necessary. The programs use a value of $r$ that is slightly larger than the true one, so that the inequality $r<(b-a)/2$ of Lemma~\ref{lem:lip} is strict.
+
+\subsection{A test of second order}\label{sec:second}
+For the distance between the two energies of the pair, squares of the size of this distance would be needed in Section~\ref{sec:window}, and it is a fraction of a millielectronvolt. The following test allows much larger squares.
+
+At the centre $k_0$ let $H$ have exactly two energies in $[-a_0,a_0]$ and all others at $|E|\ge b_0$. Let $V$ be an orthonormal pair of vectors with finite support, written as a matrix with two columns. Put
+\[
+A_0=V^*HV,\qquad r\ge\|(1-VV^*)HV\| ,
+\]
+where $r$ includes the part of $HV$ outside the support. In the decomposition into $\Ran V$ and its complement
+\[
+H=\begin{pmatrix}A_0&C^*\\ C&D\end{pmatrix},\qquad\|C\|\le r .
+\]
+If $a_0+r<b_0-r$ and $\|A_0\|<b_0-r$, then by Weyl's inequality the operator $A_0\oplus D$ has exactly two eigenvalues in $(-(b_0-r),b_0-r)$; these are the eigenvalues of $A_0$, and therefore $|D|\ge b_0-r$. Now let $|x|\le\rho$. For $H_{k_0+x}=H+\sigma\cdot x$ the blocks satisfy
+\[
+A(x)=A_0+V^*(\sigma\cdot x)V,\qquad\|C(x)\|\le r+\rho,\qquad|D(x)|\ge\beta:=b_0-r-\rho .
+\]
+Let the pair of energies at $k_0+x$ lie in $[-A,A]$ with $A<\beta$. For $|E|\le A$ the Schur complement of $D(x)-E$ is $A(x)-E$ up to an error of norm at most
+\begin{equation}\label{eq:e2}
+\varepsilon=\frac{(r+\rho)^2}{\beta-A}.
+\end{equation}
+As in Lemma~\ref{lem:count}, its two eigenvalues decrease in $E$ and vanish at $E_-$ and $E_+$. So $E_\pm$ differ from the ordered eigenvalues of $A(x)$ by at most $\varepsilon$. For a real symmetric $2\times2$ matrix $M$ put $\operatorname{vec}M=(\frac12(M_{11}-M_{22}),M_{12})$; the difference of its eigenvalues is $2|\operatorname{vec}M|$. If $J$ is the matrix of the linear map $x\mapsto\operatorname{vec}V^*(\sigma\cdot x)V$, then
+\begin{equation}\label{eq:split}
+E_+-E_-\ge2\bigl(|\operatorname{vec}A_0|-\|J\|\rho-\varepsilon\bigr).
+\end{equation}
+In the same way $\max|E_\pm|$ is bounded by the trace part and the vector part of $A(x)$ plus $\varepsilon$; program A uses this for the window as well. There it need not be known beforehand that the pair lies in $[-A,A]$: if the bound is at most $A$, then the Schur complement is $\le0$ at $E=A$ and $\ge0$ at $E=-A$, so both of its eigenvalues vanish in $[-A,A]$, and these are the two energies of $H_{k_0+x}$ in $[-A,A]$. The others satisfy $|E|\ge b_0-\rho$ by Weyl's inequality.
+
+\section{The Dirac points}\label{sec:dirac}
+
+\subsection{The bands touch at \texorpdfstring{$K$}{K} and \texorpdfstring{$K'$}{K'}}\label{sec:touch}
+Let $V_K$ be the real two-dimensional eigenspace of the pair at $K$. The rotation $C$ of Lemma~\ref{lem:sym}(b) about $K$ is real, commutes with $H_K$ and satisfies $C^3=1$. So $C$ restricted to $V_K$ is an orthogonal $2\times2$ matrix whose third power is $1$. It is the identity, with trace $2$, or a rotation by $\pm120^\circ$, with trace $-1$. In the second case $H_K$ restricted to $V_K$ is a symmetric matrix that commutes with a rotation by $120^\circ$, hence a multiple of the identity, and $E_-(K)=E_+(K)$.
+
+The trace is computed from the trial pair $V$. The projections onto $\Ran V$ and $V_K$ differ by at most $d=r/(b_0-r-a_0)$, and the traces by at most $4d$. Both programs find $-1$ with an error below $10^{-3}$. The statement for $K'$ follows from the reflection $\mu$. The trace is an integer and depends continuously on the parameters as long as the pair stays isolated.
+
+\subsection{The cones}\label{sec:cone}
+At $k_0=K$ use Section~\ref{sec:second} with the exact eigenspace, so $r=0$ and $A_0$ is a multiple of the identity. The map $x\mapsto V^*(\sigma\cdot x)V$ commutes with the rotations by $120^\circ$, which act on $x$ and by conjugation with $C$. The trace part is an invariant linear form, so it is zero. Orient $V_K$ so that $C$ is the rotation by $240^\circ$ on it. On symmetric matrices without trace, conjugation with a rotation by $240^\circ$ acts on $\operatorname{vec}$ as a rotation by $480^\circ$, that is, by $120^\circ$. So $J$ commutes with the rotation by $120^\circ$, and $J=v_0$ times a rotation, with $v_0\ge0$. Equation~\eqref{eq:split} becomes
+\begin{equation}\label{eq:cone}
+E_+-E_-\ge2\Bigl(v_0|x|-\frac{|x|^2}{b_K-|x|-A}\Bigr),
+\end{equation}
+where $b_K$ is a lower bound for the other $|E|$ at $K$. This is positive for $0<|x|\le\rho_0$ if
+\begin{equation}\label{eq:need}
+v_0>\frac{\rho_0}{b_K-\rho_0-A}.
+\end{equation}
+The upper bound for $E_+-E_-$ is analogous, so the leading term is $2v_0|x|$. The programs verify~\eqref{eq:need} with $\rho_0$ between $0.001$ and $0.002$, and~\eqref{eq:split} with a positive right-hand side for squares that cover the rest of the kite. The kite contains no translate of $K'$ and only $K$ itself among the translates of $K$. Together with Lemma~\ref{lem:sym} this proves the first two sentences of Theorem~\ref{thm:points}(c). The certified lower bounds for $v_0$, in units of the velocity $v$ of a single sheet, lie between $0.0047$ and $0.0135$, and they are sharp up to about $10^{-4}$. So at $K$ the electrons of the flat bands are slower than those of a single sheet by about two orders of magnitude.
+
+\subsection{The line without a count}
+In the fourth line of Table~\ref{tab:rows}, at $1.08$ degrees with $w_{AA}/w_{AB}=0.8$, we do not claim that there are only two Dirac points. In floating point we find eight: $K$, $K'$ and two orbits of three points under the rotations. We have not studied for which angles and ratios such additional points exist. Parts (a) and (b) of the theorem hold there, too.
+
+\section{The Euler number}\label{sec:euler}
+
+\subsection{Definition}
+When the pair is isolated, the projections $P(k)$ onto its eigenspaces depend continuously on $k$. In the real basis they are real, and $P(k+G)$ is obtained from $P(k)$ by a translation of the sites, which is real. So the eigenspaces form a real vector bundle $\mathcal E$ of rank two over the torus. If it is orientable, it has an Euler number $e(\mathcal E)\in\Z$, whose sign depends on the orientation. This is the definition of~\cite{Ahn,BQTWY}; physically the reality comes from the symmetry $C_2T$. If $e(\mathcal E)\ne0$, there is no continuous periodic choice of a real basis of the pair.
+
+\subsection{A finite formula}
+For projections $P_1,P_2$ of rank two with $\|P_1-P_2\|<1$ let $\pol(P_1P_2)$ be the partial isometry from $\Ran P_2$ onto $\Ran P_1$ in the polar decomposition of $P_1P_2$. Take a triangulation of the torus and an orthonormal basis $f_i$ of $\Ran P(k_i)$ for each vertex, written as a matrix with two columns and chosen with the same orientation along all edges, $\det f_i^{T}f_j>0$. Let $U_{ij}\in SO(2)$ be the orthogonal part of $f_i^Tf_j$ and, for a triangle $t$ with vertices $1,2,3$, let $w_t\in(-\pi,\pi]$ be the angle of the rotation $U_{12}U_{23}U_{31}$.
+
+\begin{lemma}\label{lem:euler}
+Suppose $\|P(k)-P(k')\|\le0.7$ whenever $k,k'$ lie in the same triangle. Then $\sum_tw_t=\pm2\pi e(\mathcal E)$.
+\end{lemma}
+\begin{proof}
+On the edge from $k_i$ to $k_j$ consider the unit section
+\[
+s(k(\tau))=\pol\bigl(P(k(\tau))P(k_i)\bigr)f_i\rot(\tau\theta_{ij})e_1,\qquad0\le\tau\le1,
+\]
+where $\theta_{ij}\in(-\pi,\pi]$ is the angle of $U_{ij}$ and $e_1=(1,0)$. It starts at $f_ie_1$ and ends at $f_je_1$. So the sections on the edges fit together, and the Euler number is, up to a sign, the sum over all triangles of the winding number of $s$ along the boundary, measured in a trivialisation over the triangle. In the triangle with vertices $1,2,3$ we use the trivialisation $\pol(P(k_1)P(k))$ onto $\Ran P(k_1)$. On the edge from $i$ to $j$ the angle of $s$ then increases by $\theta_{ij}$ plus the increase of the angle of
+\begin{equation}\label{eq:holo}
+\pol(P_1P)\,\pol(PP_i)\,\pol(P_iP_1),\qquad P=P(k),
+\end{equation}
+a rotation of the plane $\Ran P(k_1)$. If three projections have mutual distances at most $d$, then
+\begin{gather*}
+\|P_1-P_1PP_iP_1\|\le\|P_1(1-P)P_1\|+\|P_1P(1-P_i)P_1\|\le2d^2,\\
+\|\pol(PP')-PP'\|\le1-\sqrt{1-d^2},
+\end{gather*}
+so the distance between~\eqref{eq:holo} and the identity on $\Ran P(k_1)$ is at most
+\[
+2d^2+3\bigl(1-\sqrt{1-d^2}\bigr)<1.84\qquad\text{for }d=0.7 .
+\] A rotation by $\pi$ has distance $2$ from the identity. So the angle of~\eqref{eq:holo}, which is $0$ at the start of each edge, never reaches $\pm\pi$. At the end of the edges $12$ and $31$ it is $0$ again, since two of the three projections coincide; at the end of the edge $23$ it is the angle of $\pol(P_1P_3)\pol(P_3P_2)\pol(P_2P_1)$, that is $\pm w_t$, with the same sign for all triangles of the same orientation. So the winding number in $t$, times $2\pi$, is $\theta_{12}+\theta_{23}+\theta_{31}\pm w_t$. In the sum over all triangles each edge occurs twice, with opposite signs, and the $\theta_{ij}$ cancel.
+\end{proof}
+
+\subsection{Verification}
+By the $\sin\Theta$ theorem of Davis and Kahan~\cite{DK}, $\|P(k)-P(k')\|\le|k-k'|/(B-A)$, because one of the two spectral sets lies in $[-A,A]$ and the complement of the other outside $(-B,B)$; in this position the constant is $1$. So a mesh with triangles of diameter at most $0.7(B-A)$ is fine enough. Program A uses $36\times36$ points and equilateral triangles, program B $60\times60$ points and triangles that are cut along the longer diagonal. The bases are computed with an error. If the computed projections differ from the exact ones by at most $d$, then each matrix $f_i^Tf_j$ changes by at most $4d+4d^2$, and $w_t$ changes by at most $3\arcsin((4d+4d^2)/s)$, where $s$ is the smallest singular value of all $f_i^Tf_j$. The sum of all $w_t$ is a multiple of $2\pi$ for the exact and for the computed bases, because the angles of the $U_{ij}$ cancel. Since no $w_t$ comes near $\pm\pi$, the two sums are equal. Consistent orientations are found by following the edges, which proves that $\mathcal E$ is orientable. In all lines of Table~\ref{tab:rows} both programs find $|e(\mathcal E)|=1$.
+
+\subsection{Consequences}
+\emph{End of the proof of Theorem~\ref{thm:points}.} The part of $H_k$ on the pair without its trace is a section of the bundle of symmetric traceless maps of $\mathcal E$. If $\mathcal E$ is rotated by an angle, this bundle is rotated by twice the angle, so its Euler number is $2e(\mathcal E)=\pm2$. The zeros of the section are the points where the bands touch. If they are finitely many, the sum of their indices is $\pm2$. In the lines with only two of them, both have $|{\rm index}|=1$ because $J$ is invertible, so the indices are equal.
+
+\emph{Proof of Theorem~\ref{thm:range}.} The first statement is the certificate of Section~\ref{sec:window}. On the common boundaries of the three sets of parameters both windows contain the same pair, because the smaller window contains exactly two energies and the larger one as well. So $P(k)$ is continuous in $k$ and in the parameters on the whole connected set $[0.5,0.61]\times[0,0.82]\times[0,0.011]$. The Euler number up to its sign, and the trace of $C$ on $V_K$, are constant on it. The set contains the parameters of all lines of Table~\ref{tab:rows}, where they are $\pm1$ and $-1$.
+
+\emph{Proof of Corollary~\ref{cor:robust}.} The first statement is Lemma~\ref{lem:lip} with $X$ in place of $H'-H$. The pair stays isolated for $H_k+\tau X$, $0\le\tau\le1$. If $X$ commutes with $C_2T$, the bundle stays real, and its Euler number is constant along this path. If the two bands never touched, $\mathcal E$ would be the sum of two real line bundles, and its Euler number would be $0$.\qed
+
+\section{The programs}\label{sec:programs}
+
+\subsection{What each program does}
+The programs are at \PaperDataLink. There are three, written separately; only the loop that prints the controls is common to A and C.
+
+\emph{Program A} (Python) works in double precision. It computes all eigenvalues $\lambda$ and eigenvectors of the matrices $PHP\pm W$, with the second choice of $W$. If $Y$ is the computed matrix of eigenvectors and $\Lambda$ the diagonal matrix of eigenvalues, the residuals $\|MY-Y\Lambda\|$ and $\|Y^TY-1\|$ give rigorous error bounds; an allowance for the rounding errors of the matrix products is added. It works on the kite, uses the test of Section~\ref{sec:second} for the window and for the splitting, and Lemma~\ref{lem:lip} for Theorem~\ref{thm:range}.
+
+\emph{Program B} (C++) proves the windows in interval arithmetic with outward rounding. It does not compute eigenvalues; it counts negative eigenvalues by a decomposition $LDL^T$ with $2\times2$ pivots, starting from the outermost sites, with the first choice of $W$. If a pivot cannot be decided, the count is repeated with another set $F$, another order of the sites and a slightly shifted energy, always in the direction that makes the condition stronger; Lemma~\ref{lem:count}(a) allows this. For part (a) of Theorem~\ref{thm:points} it covers a whole cell of the zone and uses no symmetry; the count of Dirac points and Theorem~\ref{thm:range} are done on the kite. The point $K$, the splitting and the Euler number are done in double precision with bounds for all residuals, with other cut-offs and another triangulation than in program A.
+
+\emph{Program C} (Python) proves only the windows of Theorem~\ref{thm:points}, by a third method. It writes the model with complex matrices and explicitly rotated Dirac matrices, covers the whole zone by triangles, and uses the test of Section~\ref{sec:second} with more than two trial vectors where other bands come close. It also compares its bounds with energies at random points.
+
+On one core of a laptop computer that was busy with other work, a line of Table~\ref{tab:rows} took programs A, B and C at most about $1$, $4$ and $4$ minutes. For Theorem~\ref{thm:range} program A used $319$ boxes of parameters and $18$ minutes, program B $305$ boxes and $6$ minutes.
+
+\subsection{Controls}\label{sec:controls}
+A program that accepts everything proves nothing. So all three programs are given five false statements: $A=5.2$ and $B=22.2\meV$, which are right for the second line of Table~\ref{tab:rows}, at the angle $1.5^\circ$, for $w_{AA}=w_{AB}$, and for $w_{AB}=125\meV$; and, with the right parameters, $A=5.0$ or $B=22.6\meV$. Each program must refuse, and must also name a point $k$ and prove that an energy there contradicts the statement. All of them do. Table~\ref{tab:controls} lists the energies found by programs A and C; program B proves the contradiction by counting and gives no value. For example, with the right parameters program A finds an energy of the pair of $5.031\meV$ and another energy of $-22.534\meV$. This is what is meant in Section~\ref{sec:results} by saying that $5.2$ and $22.2$ cannot be replaced by $5.0$ and $22.6$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lcclcc}
+\toprule
+false statement & $A$ & $B$ & contradiction & program A & program C\\
+\midrule
+$\theta=1.5^\circ$ & 5.2 & 22.2 & pair outside $[-A,A]$ & $-58.57$ & $-58.57$\\
+$w_{AA}=w_{AB}$ & 5.2 & 22.2 & another band in $(-B,B)$ & $-5.56$ & $-5.71$\\
+$w_{AB}=125\meV$ & 5.2 & 22.2 & another band in $(-B,B)$ & $-7.62$ & $-7.65$\\
+$A$ too small & 5.0 & 22.2 & pair outside $[-A,A]$ & $5.03$ & $5.03$\\
+$B$ too large & 5.2 & 22.6 & another band in $(-B,B)$ & $-22.53$ & $-22.53$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Controls. The last two columns show a certified energy, in meV, at a point $k$ chosen by the program.}
+\label{tab:controls}
+\end{table}
+
+There was also a control that was not planned. In a first version of Theorem~\ref{thm:range} we had chosen the window $c=0.155$ for $\al\le0.55$. This is too large: at $\al=0.55$, $\ka=0.82$ the other bands begin at about $0.154$. Programs A and B both refused the statement in this corner, and we replaced $0.155$ by $0.136$.
+
+In floating point we also checked that at $\ka=0$ the pair is flat to within $2\cdot10^{-7}$ at $\al=0.585663558$; the known value of the first magic $\al$ in the chiral limit is $0.586$~\cite{TKV}.
+
+\section{Remarks}\label{sec:remarks}
+
+\subsection{Limits}\label{sec:limits}
+\begin{itemize}[nosep]
+\item The theorems do not cover $w_{AA}/w_{AB}>0.82$. In floating point at $1.05$ degrees and ratio $0.9$ the other bands begin at $|E|=8.7\meV$ and are only about $4.4\meV$ away from the pair, and at ratio $1$ there is no window around zero at all.
+\item Strain that changes the vectors $q_j$ is not a bounded perturbation, and it is amplified by the small twist angle. Corollary~\ref{cor:robust} does not apply to it.
+\item The step from the atomic lattice to the continuum model is not treated here; see~\cite{CGG,WKML,KLW}.
+\item We count the Dirac points only for single parameter values, not in the range of Theorem~\ref{thm:range}.
+\item The set of parameters and the windows in Theorem~\ref{thm:range} are not optimal. They were chosen so that the certificate is short.
+\end{itemize}
+
+\subsection{What has been checked, and by whom}\label{sec:checked}
+An AI system that had not taken part in the work read an earlier version of the proof and of programs A and B, derived the steps again, and wrote program C before the last changes. It also computed the Euler number by a different method, Wilson loops in floating point, and gave false statements to the programs. It found no wrong step. It asked for exact angles in place of rounded values of $\al$ and $\varphi$, for the proof that $N(E)$ does not depend on the cut-off, for a certificate of the cones in the second program, and for full credit to~\cite{BQTWY}; it also found the eight touching points mentioned in Section~\ref{sec:dirac}. All of this has been added. The names, the table of parameters and the controls of program C were adapted later.
+
+The present text, the final versions of programs A and B, the certificates at $1.08$ degrees and Theorem~\ref{thm:range} were completed after this check. Another AI system, which had taken no part in the work either, then read them and derived the steps again. With a floating-point program of its own it computed the bands of all lines of Table~\ref{tab:rows}, the number of Dirac points and the Euler number, and it sampled the range of Theorem~\ref{thm:range}. It repeated a part of the certificates, not all of them, from a clean copy, and checked that altered programs and altered numbers are refused. It found no wrong step in the proofs. Its corrections concern the wording and one more reference; they have been made. No human specialist has reviewed the work.
+
+\subsection*{Use of AI tools}
+\PaperAIStatement
+
+\begin{thebibliography}{99}
+\bibitem{Ahn} J. Ahn, S. Park and B.-J. Yang, Failure of Nielsen--Ninomiya theorem and fragile topology in two-dimensional systems with space-time inversion symmetry: application to twisted bilayer graphene at magic angle, \emph{Phys. Rev. X} \textbf{9} (2019), 021013, arXiv:1808.05375.
+\bibitem{Ammari} H. Ammari and X. Fu, Asymptotic spacing in the chiral model of twisted bilayer graphene I: infinitely many real magic angles, arXiv:2612.06926 (2026).
+\bibitem{BEWZ} S. Becker, M. Embree, J. Wittsten and M. Zworski, Mathematics of magic angles in a model of twisted bilayer graphene, \emph{Probab. Math. Phys.} \textbf{3} (2022), 69--103, arXiv:2008.08489.
+\bibitem{BHZ} S. Becker, T. Humbert and M. Zworski, Fine structure of flat bands in a chiral model of magic angles, arXiv:2208.01628 (2022).
+\bibitem{BQTWY} S. Becker, S. Quinn, Z. Tao, A. Watson and M. Yang, Dirac cones and magic angles in the Bistritzer--MacDonald TBG Hamiltonian, arXiv:2407.06316 (2024).
+\bibitem{BZ} S. Becker and M. Zworski, From the chiral model of TBG to the Bistritzer--MacDonald model, arXiv:2308.11555 (2023).
+\bibitem{BM} R. Bistritzer and A. H. MacDonald, Moir\'e bands in twisted double-layer graphene, \emph{Proc. Natl. Acad. Sci. USA} \textbf{108} (2011), 12233--12237, arXiv:1009.4203.
+\bibitem{CGG} E. Canc\`es, L. Garrigue and D. Gontier, Simple derivation of moir\'e-scale continuous models for twisted bilayer graphene, \emph{Phys. Rev. B} \textbf{107} (2023), 155403, arXiv:2206.05685.
+\bibitem{DK} C. Davis and W. M. Kahan, The rotation of eigenvectors by a perturbation. III, \emph{SIAM J. Numer. Anal.} \textbf{7} (1970), 1--46.
+\bibitem{He} Z. He, Certified complex spectral isolation of the first chiral BM magic angle, Zenodo (December 2026), \href{https://doi.org/10.5281/zenodo.24699138}{doi:10.5281/zenodo.24699138}.
+\bibitem{HS} Z. Huang and K. D. Stubbs, Exactly flat bands beyond the chiral limit in Bistritzer--MacDonald Hamiltonians, arXiv:2608.31147 (2026).
+\bibitem{KLW} T. Kong, M. Luskin and A. B. Watson, Continuum limit for strained and relaxed twisted bilayer graphene, arXiv:2612.15626 (2026).
+\bibitem{Koshino} M. Koshino, N. F. Q. Yuan, T. Koretsune, M. Ochi, K. Kuroki and L. Fu, Maximally localized Wannier orbitals and the extended Hubbard model for twisted bilayer graphene, \emph{Phys. Rev. X} \textbf{8} (2018), 031087, arXiv:1805.06819.
+\bibitem{LiSun} K. Li and Z.-T. Sun, Quantization law for magic angles in chiral twisted bilayer graphene, arXiv:2612.22737 (2026).
+\bibitem{NPGN} L. A. Navarro-Labastida, P. A. Pantale\'on, F. Guinea and G. G. Naumis, The first magic angle beyond the chiral limit in twisted bilayer graphene, arXiv:2609.08347 (2026).
+\bibitem{Po} H. C. Po, L. Zou, T. Senthil and A. Vishwanath, Faithful tight-binding models and fragile topology of magic-angle bilayer graphene, \emph{Phys. Rev. B} \textbf{99} (2019), 195455, arXiv:1808.02482.
+\bibitem{SB} Z.-D. Song and B. A. Bernevig, Magic-angle twisted bilayer graphene as a topological heavy fermion problem, \emph{Phys. Rev. Lett.} \textbf{129} (2022), 047601, arXiv:2111.05865.
+\bibitem{Song} Z. Song, Z. Wang, W. Shi, G. Li, C. Fang and B. A. Bernevig, All magic angles in twisted bilayer graphene are topological, \emph{Phys. Rev. Lett.} \textbf{123} (2019), 036401, arXiv:1807.10676.
+\bibitem{TKV} G. Tarnopolsky, A. J. Kruchkov and A. Vishwanath, Origin of magic angles in twisted bilayer graphene, \emph{Phys. Rev. Lett.} \textbf{122} (2019), 106405, arXiv:1808.05250.
+\bibitem{WKML} A. B. Watson, T. Kong, A. H. MacDonald and M. Luskin, Bistritzer--MacDonald dynamics in twisted bilayer graphene, \emph{J. Math. Phys.} \textbf{64} (2023), 031502, arXiv:2207.13767.
+\bibitem{WL} A. B. Watson and M. Luskin, Existence of the first magic angle for the chiral model of bilayer graphene, \emph{J. Math. Phys.} \textbf{62} (2021), 091502, arXiv:2104.06499.
+\bibitem{Zworski} M. Zworski, Mathematical results on the chiral model of twisted bilayer graphene (with an appendix by M. Yang and Z. Tao), arXiv:2310.20642 (2023).
+\end{thebibliography}
+\end{document}
