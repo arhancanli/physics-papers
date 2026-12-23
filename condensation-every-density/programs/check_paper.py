@@ -19,5 +19,6 @@ m=[float(x) for n in ('A','B') for x in re.findall(r'^star: .*\|m\| >= (\S+) at'
 c=re.findall(r'^control, (.*?): at f=1(?:\.0)?, y=0(?:\.0)? the best.*? (-?\d\.\d+)$',log('A-controls')+log('B-controls'),re.M); v=lambda k:[float(x) for n,x in c if k in n]
 want('control values -0.13, -0.27, -0.27: %s'%c,len(v('raised'))==2 and all(abs(x+.13)<.006 for x in v('raised')) and all(abs(x+.27)<.006 for x in v('d=2 with S=1')+v('half filling')) and len(v('d=2 with S=1')+v('half filling'))==4)
 e=log('exact'); g=lambda k:max(float(x) for x in re.findall(k+r' ([\d.]+)',e)); want('exact diagonalisation: largest ratios %.3f, %.3f, %.4f; star %s'%(g('twist with condensate'),g('uniform twist'),g('convexity step'),re.findall(r'and ([\d.]+) with the coupling',e)),max(g('twist with condensate'),g('uniform twist'),g('convexity step'))<1)
-want('all logs end with OK',all(re.search(r'^RESULT .* OK$',log(n),re.M) for n in ('A','A-controls','A-all','B','B-controls','B-all','exact')))
+want('all logs end with OK',all(re.search(r'^RESULT .* OK$',log(n),re.M) for n in ('A','A-controls','A-all','B','B-controls','B-all','exact','exact2')))
+x=log('exact2'); want('version 2: strict convexity for spin 1/2, 1, 3/2, components of the fold, removed sites, electrons','violations 0;' in x and len(re.findall(r'part 1: .*smallest E\(N\+1\)\+E\(N-1\)-2E\(N\) = 0\.\d+; slopes',x))==5)
 print('RESULT check_paper '+('OK' if ok else 'FAIL')); sys.exit(0 if ok else 1)

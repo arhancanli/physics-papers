@@ -11,6 +11,7 @@ All programs use one thread and less than 500 MB.
 | `cert_b_all.py`, `cert_b_all.cpp`, `boxes_b_all.json` | program B for Certificate 1: Arb for constants and the last inequality, C++ with outward rounding for the sums |
 | `search_a.py` | floating-point search that produced `boxes_a.json`; no part of the proof |
 | `figure_data.py` | data of the figure, floating point, not certified (two minutes, not part of `verify_all.sh`) |
+| `exact_tests_v2.py` | version 2: strict convexity in the particle number, connectedness of the fold, and electrons that move as pairs, on small systems; floating point, illustration only |
 | `exact_tests.py` | the inequalities of the paper on exactly diagonalised small systems, in floating point; illustration only |
 | `check_paper.py` | compares the tables and quoted numbers of the paper with the logs |
 | `verify_all.sh` | runs everything, or single parts |
