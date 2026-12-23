@@ -49,6 +49,6 @@ To compile the paper: `tectonic main.tex`, or `pdflatex main.tex` three times.
 
 ## Author, licence, use of AI
 
-Arhan Canli, 22 December 2026. Paper, programs, logs and Lean files: CC BY 4.0, see `LICENSE`.
+Arhan Canli, version 2, 23 December 2026 (version 1: 22 December 2026). Paper, programs, logs and Lean files: CC BY 4.0, see `LICENSE`.
 
 The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction. No human specialist has reviewed the proof yet. Corrections are welcome.
