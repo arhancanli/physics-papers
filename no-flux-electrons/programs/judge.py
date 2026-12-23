@@ -1,0 +1,41 @@
+# Decides whether a finished piece has passed.  usage: python3 judge.py NAME LOGFILE EXITSTATUS ; exit status 0 = passed.
+# A program must end with status 0, print RESULT, contain no error word, and the numbers in its log must satisfy the conditions below.
+import re, sys
+name, log, code = sys.argv[1], open(sys.argv[2]).read(), int(sys.argv[3])
+F = r'([-+]?\d+\.?\d*(?:e[-+]?\d+)?)'
+def num(pat): return [float(x) for x in re.findall(pat, log)]
+def every(v, f, n=1): return len(v) >= n and all(map(f, v))
+def near(v, w, eps): return len(v) >= len(w) and all(abs(a-b) <= eps for a, b in zip(v, w))
+if name.startswith('control_'):
+    ok = code != 0 and len(re.findall(r'^REFUSED', log, re.M)) == 1 and 'RESULT refused' in log and 'Traceback' not in log
+    print('control refused' if ok else 'CONTROL NOT REFUSED'); sys.exit(0 if ok else 1)
+def flux_table():
+    r = [[float(x) for x in re.findall(F, q)] for q in re.findall(r'(?:crystal pi flux|all signs \+ +) \[(.*?)\]', log)]
+    return len(r) == 6 and all(min(x) > -1e-6 for x in r[::2]) and all(x[4] < -1e-3 for x in r[1::2])
+cond = {
+ 'certificate': lambda: len(re.findall(r'^CERTIFIED', log, re.M)) == 5 and 'REFUSED' not in log,
+ 'constants': lambda: len(re.findall(r'^CERTIFIED', log, re.M)) == 13 and 'REFUSED' not in log,
+ 'one_blocks': lambda: near(num(r'main example: \[' + F), [17.6318], 1e-3) and '9.77150e-01' in log and near(num(r'contact \(2,1,1\), U/t= 60.0: J0\*U= +' + F), [28.5428], 1e-3),
+ 'one_domination': lambda: every(num(r'largest value/bound of (?:\(4\.3\)|one reflection) = ' + F), lambda x: 0 < x <= 1.000001, 2) and every(num(r'imaginary part ' + F), lambda x: x < 1e-10) and max(num(r'value/bound \[' + F)) <= 1.00001 and every(num(r'wrong crystal sign, electron flux pi: ' + F), lambda x: x > 1.5),
+ 'one_two_blocks': lambda: every([abs(a-b) for a, b in zip(num(r'J_0 from levels ' + F), num(r'J_0 from levels \S+ \(formula ' + F))], lambda x: x < 1e-3, 4) and every([abs(a-b) for a, b in zip(num(r'Delta ' + F), num(r'Delta \S+ \(formula ' + F))], lambda x: x < .02, 4),
+ 'one_feedback': lambda: every(num(r'rounds 96: .*?difference ' + F), lambda x: abs(x) < 2e-6, 2) and every(num(r'control, time reversed: difference ' + F), lambda x: abs(x) > 5e-6, 2) and every(num(r'-> ' + F), lambda x: x < 1e-12, 4),
+ 'one_regain': lambda: every(num(r'(?:- U\| =|- Q/2\| =) ' + F), lambda x: x < 1e-10, 2) and num(r'w\^-1 T\*P w\^-1 = ' + F)[0] <= num(r'c0/\(2r\)\) = ' + F)[0] and num(r'phi Q_1 = ' + F)[0] <= num(r'<= bound ' + F)[0],
+ 'one_magnet': lambda: every(num(r'np\.float64\(' + F) or num(r'[\[ ](0\.\d+)[,\]]'), lambda x: x > 0, 28),
+ 'one_model_b_ring': lambda: every(num(r'violations (\d+)(?:;|, largest)'), lambda x: x == 0, 2) and every(num(r'without the reference sign: violations (\d+)'), lambda x: x > 0),
+ 'one_model_b_flux': flux_table,
+ 'two_chain': lambda: every(num(r'ident=' + F), lambda x: abs(x) < 1e-6, 10) and every(num(r'slack=' + F), lambda x: x > 0, 10),
+ 'two_operator': lambda: every(num(r'(?:random|twist pi|flat): ' + F), lambda x: x > -1e-6, 9) and every(num(r'WRONG phase: ' + F), lambda x: x < -.1, 3),
+ 'two_model_b': lambda: every(num(r'GD min\(lhs-E0\)=' + F), lambda x: x > -1e-8, 7) and every(num(r'ratio to bound ' + F), lambda x: x <= 1, 7) and any(x < 0 for x in num(r'all signs \+: ' + F)),
+ 'two_model_b_control': lambda: every(num(r"'right': " + F), lambda x: x > -1e-8, 2) and min(num(r"'wrong phase': " + F)) < -1 and min(num(r"'price x 0\.5': " + F)) < -1,
+ 'two_lattice': lambda: every(num(r'\(4\.3\) err ' + F), lambda x: x < 1e-10, 12) and every(num(r'\(4\.4\) ratio ' + F), lambda x: x <= 1, 12) and every(num(r'\|m\| ratio ' + F), lambda x: x <= 1.0001, 12),
+ 'two_block': lambda: near(num(r'U/t=20: .*?Dl=' + F), [.23188], 1e-4) and near(num(r'above ' + F), [11.78], .05),
+ 'three_block': lambda: every(num(r'1024 states=(\d+)'), lambda x: x == 2, 5) and every(num(r'\|numerics-\(formula\+const\)\| in units t\^2/U: ' + F), lambda x: x < .1),
+ 'three_dressing': lambda: near(num(r'lam/t=0\.020: .*?dressed rate/\(lam\^2J0/2\)=' + F), [1.23188, 1.13882], 1e-3) and every(num(r'bare rate/\(\.\.\)=' + F), lambda x: x > 2, 8),
+ 'three_scales': lambda: near(num(r'1/g\^2=' + F), [1345], 2),
+ 'four_blocks': lambda: '17.63179' in log and '0.977147' in log and near(num(r'J0\*\|U\|=' + F), [38.2688, 37.8495, 32.7955, 29.2988, 28.5428], 1e-3) and any(x > 1400 for x in num(r'a_dn\(l/2\)\| >= 10\^\{' + F)),
+ 'four_constants': lambda: every(num(r'own series bound \S+ <= ' + F), lambda x: x < .2519932) and every(num(r'2Y\^2/0\.88 = ' + F), lambda x: x > .0256),
+ 'four_rotation_a': lambda: every(num(r'A=0 all: dE-formula ' + F), lambda x: abs(x) < 1e-10, 3) and ':False' not in log and every(num(r'Dl=1\.300 .*?/\|Y\|=' + F), lambda x: x > .1, 5),
+ 'four_rotation_b': lambda: every(num(r'cost/l_1=' + F), lambda x: 0 < x < .0256, 4),
+}
+ok = code == 0 and 'RESULT' in log and not re.search(r'Traceback|FAILED|STOP', log) and cond[name]()
+print('passed' if ok else 'PROGRAM FAILED'); sys.exit(0 if ok else 1)

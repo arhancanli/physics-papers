@@ -1,0 +1,1130 @@
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperLink}{\url{https://github.com/arhancanli/physics-papers}}
+\newcommand{\PaperLean}{\emph{Machine check of one step.} Theorem~\ref{thm:flux} has also been proved in Lean~4 with Mathlib, by a different argument: \eqref{flux} for the maximum over admissible $W$ (which is attained), the duality of Lemma~\ref{lem:dual}, and \eqref{flux2}. The formal proofs use only the three standard axioms of Lean. A second, separate check, not by a human specialist, compared the formal definitions and statements with the ones printed here. This is the last and most elementary step. Nothing else in this paper has been checked by a proof assistant, in particular not Theorem~\ref{thm:all} and not Sections~\ref{sec:gd} to~\ref{sec:regain}.}
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,xcolor,microtype,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={No magnetic flux in the ground state below a positive applied field, for designed lattices of electrons with on-site repulsion or attraction}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\abs}[1]{\lvert #1\rvert}\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\av}[1]{\langle #1\rangle}\newcommand{\cc}[1]{\overline{#1}}
+\newcommand{\ii}{\mathrm i}\newcommand{\ee}{\mathrm e}\newcommand{\dd}{\mathrm d}
+\newcommand{\half}{\tfrac12}
+\newcommand{\up}{\uparrow}\newcommand{\dn}{\downarrow}
+\newcommand{\Lap}{\Delta_A}\newcommand{\Adj}{\mathcal A}
+\newcommand{\F}{\mathfrak F}\newcommand{\Pa}{\mathsf P}\newcommand{\dl}{\mathsf d}
+\newcommand{\TT}{\mathsf T}\newcommand{\KK}{\mathsf K}\newcommand{\cW}{\mathcal W}\newcommand{\cR}{\mathcal R}\newcommand{\cG}{\mathcal G}
+\newcommand{\sg}{\varsigma}\newcommand{\an}{\alpha}
+\newcommand{\Tz}[1]{[\![#1]\!]}
+\newcommand{\aaa}{\mathsf a}\newcommand{\CC}{\mathsf C}
+\newcommand{\DD}{\mathsf D}\newcommand{\GG}{\mathsf G}\newcommand{\RR}{\mathsf R}
+\newcommand{\gs}{\mathfrak g}
+\newcommand{\Th}{\widehat T}
+\DeclareMathOperator{\tr}{Tr}\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\curl}{curl}\DeclareMathOperator{\ad}{ad}\DeclareMathOperator{\dist}{dist}
+\emergencystretch=2.5em
+\title[No magnetic flux below a positive applied field]{No magnetic flux in the ground state\\ below a positive applied field,\\ for designed lattices of electrons\\ with on-site repulsion or attraction}
+\author{\PaperAuthor}
+\date{Version 1, December 2026}
+\begin{document}
+\begin{abstract}
+We study electrons with spin on a periodic cubic lattice of small blocks, at exact half filling and temperature zero. The blocks, the orbitals through which they touch, and the signs of the real hopping amplitudes are designed. Electrons hop inside a block, and with a much smaller amplitude $\lambda$ between neighbouring blocks. The only interaction is an on-site one. In the first example it is a repulsion in a narrow window of strength, and a block of two opposite triangles binds a pair by the motion of its electrons. In the other examples it is an attraction $U$, strong against the hopping in the block, which by itself binds two electrons on one orbital. In all examples the pairs exist before the blocks are coupled. A classical static magnetic field with its own energy acts on the hopping between blocks. We prove that no field lowers the energy of the electrons, and that for applied fields below some $H_0>0$, independent of the volume, the state of lowest total energy has no flux through any square of the block lattice, once the volume is large.
+
+This holds for every block with a certain mirror symmetry whose pairs hop more easily between blocks than they repel each other there, and for $\lambda$ below a threshold that we do not compute and that our proof makes astronomically small: by a rough count below $10^{-1400}$ for the block with repulsion, in units of the hopping inside a block, and at most about $10^{-7}U$ for the attractive ones. $H_0$ is of order $\lambda^2$, far below anything measurable: we prove only that a positive bound exists. The hopping of pairs between blocks is not put in; it arises in second order in $\lambda$. In a second model pair hopping is put in; there the condition on the couplings and the bound for the field are explicit. There is no surface. Currents, penetration depth, positive temperature, spin coupling and Coulomb repulsion between different sites are not treated. No specialist from outside has reviewed the proofs.
+\end{abstract}
+\maketitle
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{The question}\label{sec:question}
+\subsection{In plain words}
+Put a superconductor into a weak magnetic field and cool it. The field leaves the interior. Behind this stands a statement about energy: of all states of the matter \emph{and of the field}, the one with the lowest total energy has no field inside. The field costs energy, the applied field $H$ favours flux, and the electrons answer to the flux. Below a critical value of $H$ no flux enters.
+
+Can one prove such a statement about energy for \emph{electrons}, that is for particles with spin that obey the Pauli principle, whose pairs are not particles of their own but have to be formed, broken and moved by the electrons? And can one do it when the only interaction is a repulsion on the same site? In this paper we do so for designed lattice models, in the simplest form of the question: a periodic box, temperature zero, a classical static field, a hopping between blocks that our proof makes astronomically small, and the state of lowest total energy. This is the ground-state form of the Meissner effect, in a periodic box, for a classical static field, and nothing more. How a field leaves a sample is not treated.
+
+\subsection{Why this is not automatic}
+On a periodic box the flux through a plane section is quantised. Suppose that the electrons did not react. Then one unit of flux could spread evenly over the $L^2$ squares of the plane. It would cost a field energy of order $1/L^2$ per plane and enter at an applied field of order $1/L^2$, which goes to zero with growing size. The same happens if the electrons answer to a uniform field $B$ only with an energy of order $B^2$ per site, as an insulator does. What is needed is a price \emph{per unit length} of a flux line, the same for all sizes, however the flux is spread or squeezed. The content of the theorems below is this price.
+
+Three things make it hard. The minimisation chooses the field, so the energy of the electrons has to be bounded from below for \emph{every} field, also for one that is strong in a few places. No order may be assumed in the state with the field. And no error may be proportional to the volume, because the price of a flux line is not.
+
+\subsection{What was known}\label{sec:known}
+A proof of vanishing bulk induction in a microscopic lattice model of fermions is not new. Bru and de Siqueira Pedra \cite{BP} gave one in 2013, at positive temperature and with surface currents, for an attraction of infinite range and without hopping between sites. Sewell \cite{Sewell} showed that off-diagonal long-range order, if it is assumed in a state with a uniform magnetic field, excludes that field. Koma \cite{Koma} proved that the flux $\pi$ per square is the best classical field for a class of lattice fermions with a pairing interaction, and that order survives there; the flux $\pi$ goes back to Lieb \cite{Lieb94}. Without a field, order of pairs is known for several models of electrons, by now also for the attractive Hubbard model with one orbital per site, at half filling and strong attraction, without any design \cite{MS}. That a small cluster of electrons with on-site repulsion can bind a pair is known from work of Chakravarty, Kivelson and coworkers \cite{WCGK}. What we add is a price for a flux line that holds for every field and does not depend on the volume, for electrons that hop, feel the vector potential, and interact only on the same site. Section~\ref{sec:objections} lists what we do not have, Section~\ref{sec:earlier} compares in more detail.
+
+\section{Models and results}\label{sec:results}
+\subsection{Blocks on a lattice}\label{sec:model}
+Let $L\ge4$ be even, $\Lambda=(\Z/L\Z)^3$. At every point $x\in\Lambda$ there is a \emph{block} with $n_{\rm orb}$ sites or orbitals $i$; $c_{xi\sigma}$ annihilates an electron with spin $\sigma=\up,\dn$ there, and $n=c^*c$. All blocks are equal. The Hamiltonian of one block is
+\begin{equation}\label{k}
+k=\sum_{i<j}\sum_\sigma t_{ij}\bigl(c^*_{i\sigma}c_{j\sigma}+c^*_{j\sigma}c_{i\sigma}\bigr)+u\sum_i\bigl(n_{i\up}-\half\bigr)\bigl(n_{i\dn}-\half\bigr)-e_0,
+\end{equation}
+with real $t_{ij}$, an on-site interaction $u$ of either sign, equal on all sites, and $e_0$ such that the lowest eigenvalue of $k$ is $0$. Between blocks the electrons hop through one real \emph{contact orbital},
+\[a_{x\sigma}=\sum_iv_i\,c_{xi\sigma}.\]
+The bonds are $b=(x,y)$ with $y=x+e_\mu$, $\mu=1,2,3$. They carry the signs $\sg_b=(-1)^{x_1+\dots+x_{\mu-1}}$, times $(-1)^{L/2-1}$ if $x_\mu=L-1$. The product of the four signs around every unit square is $-1$, and around every straight closed line it is $(-1)^{L/2-1}$. With a gauge field $A$, a real function on oriented bonds with $A_{yx}=-A_{xy}$,
+\begin{equation}\label{HA}
+\boxed{\ H_A=\sum_xk_x-\lambda\sum_{b=(x,y)}\sg_b\sum_\sigma\bigl(\ee^{\ii A_b/2}a^*_{x\sigma}a_{y\sigma}+\ee^{-\ii A_b/2}a^*_{y\sigma}a_{x\sigma}\bigr),\qquad\lambda>0.\ }
+\end{equation}
+$E(A)$ is the lowest eigenvalue of $H_A$ on the whole Fock space, over all numbers of electrons. $E(0)$ is attained at half filling, $n_{\rm orb}L^3$ electrons (Lemma~\ref{lem:halffilling}); so all lower bounds on $E(A)-E(0)$ below hold also for the lowest energies at exactly half filling.
+
+\subsection{Which blocks are allowed}\label{sec:used}
+Let $\Pa=(-1)^N$, $N$ the number of electrons of a block. We use:
+\begin{enumerate}[label=\rm(P\arabic*),leftmargin=2.8em]
+\item \emph{Mirror symmetry.} There are a permutation $\pi$ of the sites of the block and signs $\vartheta_i$ such that $k$ is unchanged if every $c_{i\sigma}$ is replaced by $\vartheta_i\,c^*_{\pi(i)\sigma}\Pa$, and such that this replacement turns $a_\sigma$ into $a^*_\sigma\Pa$. For \eqref{k} this means: the renaming $\pi$ (with the signs) reverses the sign of every $t_{ij}$ and does not change the contact orbital.
+\item \emph{A pair.} The kernel of $k$ is spanned by two real unit vectors $f_-$, $f_+$, spin singlets with $n_0$ and $n_0+2$ electrons, $n_0$ even, and $k\ge\mathsf g>0$ on the orthogonal complement.
+\end{enumerate}
+By (P1) half filling is $n_{\rm orb}=n_0+1$ electrons per block, an odd number. (P2) says that a block prefers one electron more or one less: two half-filled blocks together have a lower energy with $n_0$ and $n_0+2$ electrons than with $n_0+1$ on each. In this sense a block binds a pair, and it does so before the blocks are coupled. ``Pair'' always means this difference of two electrons.
+
+Let $P$ be the projection onto the kernel, $Q=1-P$, and let $S^\pm=S^1\pm\ii S^2$, $S^3$ be the spin-$\half$ matrices on it with $S^-f_+=f_-$, extended by $0$ to the range of $Q$. Two numbers describe the motion of pairs between blocks:
+\begin{equation}\label{J0def}
+\begin{gathered}
+Pa_\sigma\ee^{-uk}a_{\sigma'}P=\rho_{\sigma\sigma'}(u)S^-,\qquad J_0=2\sum_{\sigma\sigma'}\int_0^\infty\rho_{\sigma\sigma'}(u)^2\dd u,\\
+Pa^*_\sigma\ee^{-uk}a_\sigma P=m(u)P+2\xi(u)S^3,\qquad\an=\frac{16}{J_0}\int_0^\infty\xi(u)^2\dd u.
+\end{gathered}
+\end{equation}
+In second order in $\lambda$ the pairs of neighbouring blocks have the energy $\lambda^2J_0(-S^1S^1-S^2S^2+\an S^3S^3)$, up to phases and a constant (Lemma~\ref{lem:second}): they hop with the amplitude $\half\lambda^2J_0$ and repel each other with the relative strength $\an$. We call a block with (P1), (P2), $J_0>0$ and
+\begin{equation}\label{easyplane}
+0\le\an<1
+\end{equation}
+an \emph{easy-plane block}. If $\an\ge1$, a density wave of pairs, which hardly feels a field, is at least as good as coherent hopping, and the statements below should fail.
+
+\subsection{Examples}\label{sec:examples}
+See Figure~\ref{fig}. The values of $t_{ij}$ not listed are zero.
+\begin{enumerate}[label=\rm(\Roman*),leftmargin=2.4em]
+\item \emph{A block with repulsion only.} Sites $0,\dots,4$, two triangles $0,1,3$ and $0,2,4$ that share the site $0$: $t_{01}=t_{03}=-1$, $t_{13}=-t'$, $t_{02}=t_{04}=1$, $t_{24}=t'$ with $t'=\frac{73}{200}$; $u=+\frac65$; $a=c_0+\half(c_1+c_2+c_3+c_4)$. The renaming is $1\leftrightarrow2$, $3\leftrightarrow4$. The unit of energy is the hopping at the site $0$.
+\item \emph{Three orbitals with attraction.} $t_{01}=-t$, $t_{02}=t$, $u=-U$, $t,U>0$, $a=2c_0+c_1+c_2$. The renaming is $1\leftrightarrow2$.
+\item \emph{Five orbitals with attraction.} $i\in\Z_5$, $t_{ij}=-t$ for $i-j=\pm1$, $t_{ij}=t$ for $i-j=\pm2$, $u=-U$, $a=\sum_ic_i$. The renaming is $i\mapsto2i$.
+\end{enumerate}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,thick,scale=.93]
+\begin{scope}
+\coordinate (o) at (0,0);\coordinate (p1) at (-1.15,.75);\coordinate (p3) at (-1.15,-.75);\coordinate (p2) at (1.15,.75);\coordinate (p4) at (1.15,-.75);
+\draw[blue!60!black] (p1)--(o)--(p3); \draw[blue!60!black,thin] (p1)--node[left]{$-t'$}(p3);
+\draw[red!70!black,dashed] (p2)--(o)--(p4); \draw[red!70!black,dashed,thin] (p2)--node[right]{$t'$}(p4);
+\foreach \p/\n/\a in {o/0/above,p1/1/above,p3/3/below,p2/2/above,p4/4/below} {\fill (\p) circle (2pt); \node[\a] at (\p) {\n};}
+\node[align=center] at (0,-1.75) {(I) repulsion $u=\frac65$ on\\ every site};
+\end{scope}
+\begin{scope}[shift={(4.6,0)}]
+\coordinate (o) at (0,-.45);\coordinate (p1) at (-1,.55);\coordinate (p2) at (1,.55);
+\draw[blue!60!black] (o)--node[left]{$-t$}(p1); \draw[red!70!black,dashed] (o)--node[right]{$t$}(p2);
+\foreach \p/\n/\a in {o/0/below,p1/1/above,p2/2/above} {\fill (\p) circle (2pt); \node[\a] at (\p) {\n};}
+\node[align=center] at (0,-1.75) {(II) attraction $U$ in\\ every orbital};
+\end{scope}
+\begin{scope}[shift={(8.6,-.05)}]
+\foreach \i in {0,...,4} \coordinate (a\i) at ({90+72*\i}:1);
+\foreach \i/\j in {0/1,1/2,2/3,3/4,4/0} \draw[blue!60!black] (a\i)--(a\j);
+\foreach \i/\j in {0/2,1/3,2/4,3/0,4/1} \draw[dashed,red!70!black] (a\i)--(a\j);
+\foreach \i in {0,...,4} \fill (a\i) circle (2pt);
+\node[align=center] at (0,-1.7) {(III) attraction $U$ in\\ every orbital};
+\end{scope}
+\begin{scope}[shift={(11.4,-1.05)}]
+\fill[blue!25] (.5,1) rectangle (1,1.5); \fill[blue!25] (1.5,.5) rectangle (2,1);
+\draw[step=.5,gray!60,thin] (0,0) grid (2,2);
+\node at (.75,1.25) {$2\pi$}; \node at (1.75,.75) {$2\pi$};
+\node[align=center] at (1,-.7) {a plane with two units\\ $h/2e$ of flux, $k=2$};
+\end{scope}
+\end{tikzpicture}
+\caption{The three blocks. Solid lines: $t_{ij}<0$, dashed lines: $t_{ij}>0$. In (I) thick lines have the absolute value $1$ and thin lines $t'=0.365$; in (II) and (III) all values are $\pm t$. A renaming of the sites exchanges solid and dashed lines. Right: flux may be squeezed through single squares of the block lattice. A unit $h/2e$ in one square is not felt by a pair; single electrons feel a sign.}\label{fig}
+\end{figure}
+
+\begin{proposition}\label{prop:examples}
+\textup{(I)} is an easy-plane block with $n_0=4$, $\mathsf g\ge0.0079$, $J_0=17.6317\ldots$ and $\an=0.97714\ldots$ \textup(computer-assisted, \cite{T}\textup).
+
+\textup{(II)}, \textup{(III)}: there is $\tau_0>0$ such that for $t/U\le\tau_0$ they are easy-plane blocks, with $n_0=2$ and $n_0=4$. As $t/U\to0$, $UJ_0\to\frac{256}9$ and $\an\to0$ for \textup{(II)}, and $UJ_0\to36$ and $\an\to\frac19$ for \textup{(III)}.
+\end{proposition}
+In (I) no two electrons attract each other. The binding is an effect of the frustrated motion inside the block, known from work on small Hubbard molecules by White, Chakravarty, Gelfand and Kivelson \cite{WCGK}, and it is weak: two half-filled blocks gain $2\mathsf g\approx0.0159$ by exchanging an electron. It needs $u$ in a narrow window, and the triangles exactly as they are. In (II) and (III) the pairs are electrons in the same orbital, bound with the energy $U$; (II) and (III) become easy-plane blocks because the pairs of a block move together. For one single orbital with attraction $\an=1$ exactly.
+
+\subsection{The field}\label{sec:field}
+We measure phases by the charge $2e$: $A_b=\frac{2e}\hbar\int_b\mathbf A\cdot\dd\mathbf l$ is the phase of a pair, $A_b/2$ that of an electron. The magnetic field is a real function $B$ on the squares $p$ of the block lattice with
+\begin{equation}\label{B}
+B_p\equiv(\curl A)_p\ (\mathrm{mod}\ 4\pi),\qquad\sum_{p\in\partial\text{cube}}\pm B_p=0\ \text{ for every cube.}
+\end{equation}
+The electrons feel only $\ee^{\ii B_p/2}$, the field energy depends on the real number $B_p$. In these units \emph{flux $2\pi$ is $h/2e$} and $4\pi$ is $h/e$. By \eqref{B} the flux through every plane orthogonal to direction $3$ is the same number $2\pi k$, and $k$ is even, because the phases of single electrons on a closed surface must be single valued. That $k$ is even is a rule of the closed torus, not of nature. Tubes with the flux $h/2e$ are allowed, in even number. For $g>0$ and $H\in\R$ the total energy is
+\begin{equation}\label{G}
+G_H(A,B)=E(A)+\frac1{2g^2}\sum_p(B_p-H_p)^2,
+\end{equation}
+$H_p=H$ on squares orthogonal to direction $3$ and $H_p=0$ on the others. As $\sum_pB_pH_p=2\pi kHL$,
+\begin{equation}\label{G2}
+G_H(A,B)-G_H(0,0)=E(A)-E(0)+\frac1{2g^2}\sum_pB_p^2-\frac{2\pi H}{g^2}kL.
+\end{equation}
+The field is \emph{classical and static}: for each field the electrons are in their exact ground state, and then one minimises over the field. Minimisers exist, since $A$ varies in a compact set modulo $4\pi$ and the field energy grows with $B$. \emph{The field acts on the hops between blocks only, with one phase for all hops of a bond.} There is no flux through the triangles inside a block, although block (I) has a spatial extent. For (II) and (III) one may think of orbitals at one place.
+
+\subsection{The signs of the crystal}\label{sec:signs}
+At $B=0$ the real signs $\sg_b$ already give an electron the phase $\pi$ around every square. This is a property of the hopping amplitudes, as it occurs with orbitals of different symmetry. It is not a magnetic field, and it does not break time reversal. We need it for the following reason. For half-filled lattice electrons the energy is lowest at flux $\pi$ per square (Lieb \cite{Lieb94}); Koma \cite{Koma} proved this for lattice fermions with a pairing interaction. If all $\sg_b$ were $+1$, the electrons could lower their energy by \emph{creating} a field. With the signs $\sg_b$ this best flux is built into the crystal, and $A=0$ is best (Theorem~\ref{thm:all}(i)). The signs are necessary for the inequality $E(A)\ge E(0)$, and so for this proof. Whether the final statement needs them is another matter: in second order in $\lambda$ the pairs do not see them.
+
+\subsection{What is put in, and what is not}\label{sec:putin}
+Table~\ref{tab:putin} is meant to be complete. In the second model (Section~\ref{sec:modelB}) the hopping of pairs is put in as well.
+\begin{table}[t]\small\centering
+\caption{What is put in by hand, and what is not.}\label{tab:putin}
+\begin{tabular}{@{}p{.47\textwidth}p{.47\textwidth}@{}}
+\toprule
+\textbf{put in by hand, block (I)}&\textbf{put in by hand, blocks (II), (III)}\\\midrule
+an on-site repulsion, equal on all sites, in a narrow window (certified at $t'=0.365$, $u=1.2$)&an on-site attraction $U$, and with it the binding of two electrons in one orbital, of size zero and energy $U$\\
+two exactly opposite triangles, and with them the binding of a pair in a block&the exact signs and equal amplitudes $t$ inside a block; $t/U$ small\\
+the contact orbital $(1,\half,\half,\half,\half)$&the contact orbital $(2,1,1)$ or $(1,1,1,1,1)$\\\midrule
+\multicolumn{2}{@{}p{.96\textwidth}@{}}{\textbf{for all blocks:} exact half filling, where the two charge states of a block are degenerate by the mirror symmetry; the crystal signs $\sg_b$, flux $\pi$ through the squares; $\lambda$ below a threshold that is not computed; one phase of the field per bond, no field inside a block, no coupling of the field to the spin; a neutral background, no Coulomb force, no interaction between different sites; a torus}\\\midrule
+\multicolumn{2}{@{}p{.96\textwidth}@{}}{\textbf{not put in:} hopping of pairs between blocks; coherence between blocks; order of any kind; a relation between flux and energy, or between flux and order; the unit $h/2e$, except through the pairs of a block. For block (I) also: any attraction between electrons}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main results}\label{sec:main}
+For $v:\Lambda\to\C$ let
+\begin{equation}\label{Lap}
+\av{v,\Lap v}=\sum_{b=(x,y)}\abs{v_x-\ee^{\ii A_b}v_y}^2,\qquad\Lap=6-\Adj,\quad\Adj_{xy}=\ee^{\ii A_b}=\cc{\Adj_{yx}}.
+\end{equation}
+This is the Laplacian of charge $2e$; $0\le\Lap\le12$. We call a real function $W$ on $\Lambda$, also regarded as a multiplication operator, \emph{admissible} if $0\le W\le\Lap$, and put
+\begin{equation}\label{M}
+M(A)=\sup\Bigl\{\sum_xW_x:\ W\text{ admissible}\Bigr\}.
+\end{equation}
+$M(A)$ measures the field locally; it vanishes if the pairs do not feel $A$. Let $l(p)=6-2\sum_{\mu=1}^3\cos p_\mu$ and
+\begin{equation}\label{astar}
+\begin{gathered}
+\mathcal Y(q)=\int_{[-\pi,\pi]^3}\Bigl[\half\Bigl(\frac1{l(p)}+\frac1{12-l(p)}\Bigr)-2q+6q^2\Bigr]^{1/2}\frac{\dd p}{(2\pi)^3},\\
+a_*(\an)=\max_{q>0}\Bigl\{\half-3q-(1+\an)\frac{\mathcal Y(q)^2}{8q}\Bigr\}.
+\end{gathered}
+\end{equation}
+The bracket in $\mathcal Y$ is the mean of $(1-ql)^2/l$ over $l(p)$ and $12-l(p)$. By an exact computation (Section~\ref{sec:numbers}) $\mathcal Y(0.11)\le0.2519932$, hence $a_*(\an)\ge0.0256$ for \emph{all} $0\le\an\le1$. In floating point
+\begin{center}\small\begin{tabular}{l|cccccc}
+$\an$&$0$&$1/9$&$0.232$&$0.568$&$0.977$&$1$\\\hline
+$a_*(\an)$&$0.118$&$0.105$&$0.092$&$0.062$&$0.0316$&$0.0301$
+\end{tabular}\end{center}
+
+\begin{theorem}[every gauge field]\label{thm:all}
+\textup{(i)} Let the block satisfy \textup{(P1)}; \textup{(P2)} is not needed here. Then $E(A)\ge E(0)$ for all $\lambda\ge0$, all even $L\ge4$ and every gauge field $A$.
+
+\textup{(ii)} Let the block be an easy-plane block. For every $a<a_*(\an)$ there are $\lambda_0(a)>0$ and $C(a)<\infty$ such that for all $0<\lambda<\lambda_0(a)$ and $\delta'>0$ there is $L_0$ with
+\begin{equation}\label{all}
+E(A)-E(0)\ \ge\ \half\lambda^2J_0\Bigl[a\,M(A)-C(a)\sum_pB_p^2-\delta'L\Bigr]
+\end{equation}
+for all even $L\ge L_0$ and \emph{every} pair $(A,B)$ as in \eqref{B}. $C(a)$ depends on $a$ and on the block, not on $\lambda$, $L$, $\delta'$ or the field.
+\end{theorem}
+We take $\lambda_0(a)$ non-increasing in $a$ and fix one function $C(a)$. This is no restriction, since \eqref{all} for one $a$ implies \eqref{all} with the same constant for all smaller ones: let $a_1<a_2<\dots$ tend to $a_*(\an)$, and for $a_{n-1}<a\le a_n$ (with $a_0=0$) use $C(a_n)$ and the smallest of $\lambda_0(a_1),\dots,\lambda_0(a_n)$. We write $K=\half\lambda^2J_0$, and put for $0<\lambda<\sup_a\lambda_0(a)$
+\begin{equation}\label{H0}
+H_0(g,\lambda)=\frac{g^2}{2\pi}\ \sup_{a,\tau}\ \Bigl[\frac1{2\tau aK}+\frac1{4\pi^2\bigl(\frac1{2g^2}-\tau C(a)K\bigr)}\Bigr]^{-1},
+\end{equation}
+where the supremum runs over $0<a<a_*(\an)$ with $\lambda<\lambda_0(a)$ and $0<\tau\le1$ with $\tau C(a)K<\frac1{2g^2}$. Taking $\tau$ small one sees that $H_0(g,\lambda)>0$ for every $g>0$.
+
+\begin{theorem}[no flux below $H_0$]\label{thm:main}
+Let the block be an easy-plane block, $g>0$, $0<\lambda<\sup_a\lambda_0(a)$.
+\begin{enumerate}[label=\rm(\roman*),leftmargin=2em]
+\item For every $\abs H<H_0(g,\lambda)$ there is $L_0$ such that for all even $L\ge L_0$ every minimiser of $G_H$ has $B=0$ on every square of the block lattice. $(A,B)=(0,0)$ is a minimiser.
+\item For every $a<a_*(\an)$: $\ H_0(g,\lambda)\ge\bigl(\frac a\pi-o(1)\bigr)g^2K$ as $g^2K\to0$ with $\lambda<\lambda_0(a)$, and each unit $h/2e$ of flux through the planes then costs at least $(2a-o(1))KL$.
+\item Another minimiser in \textup{(i)}, if there is one, has $B=0$ and differs from $A=0$ only by phases around the torus, which for pairs tend to $0$ modulo $2\pi$ as $L\to\infty$.
+\item For $\abs H>2\pi$ no minimiser has $B=0$.
+\end{enumerate}
+The same holds at exactly half filling.
+\end{theorem}
+$H_0$ is a lower bound for the lowest field at which flux enters. It is not the critical field. The numbers for the examples are as follows. For (I) the values of $J_0$, $\an$ and the bound for $a_*$ are certified; for (II) and (III) $J_0$ and $\an$ are the limits $t/U\to0$ and $a_*$ is a floating-point value. The last column is a rough count for the written proof, not a value of $\lambda_0$.
+\begin{center}\small\begin{tabular}{l|ccc|c}
+block&$J_0$&$\an$&$a_*(\an)$&rough count for $\lambda_0$ (Section~\ref{sec:size})\\\hline
+(I) repulsion&$17.63$&$0.977$&$\ge0.0256$&below $10^{-1400}$\\
+(II), $t\ll U$&$28.4/U$&$0$&$0.118$&at most $10^{-7}U$\\
+(III), $t\ll U$&$36/U$&$1/9$&$0.105$&at most $10^{-7}U$
+\end{tabular}\end{center}
+
+\emph{Where $\an<1$ is used.} $a_*(\an)$ stays positive at $\an=1$, but $C(a)$, $1/\lambda_0(a)$ and $L_0$ grow without bound as $\an\to1$, and for fixed $g$ our $H_0$ goes to $0$ there. Nothing is claimed at $\an=1$, and nothing should be: there a density wave of pairs has the same energy as the coherent state and hardly feels the field. $a_*$ is the slope of the bound for small $g^2K$, not a uniform size of the effect.
+
+\subsection{A more explicit form for small $\an$}\label{sec:explicitform}
+A shorter argument gives a much smaller constant, but without the term with $C(a)$. Let $\beta=\int l(p)^{-1}\dd p/(2\pi)^3=0.2527310\ldots$ (Watson's integral) and
+\begin{equation}\label{jdef}
+\begin{gathered}
+j(\an)=\max_{m=0,1,2}\Bigl\{\an+\bigl[\an^2(2m+1)^2+12-m(m+1)\bigr]^{1/2}\Bigr\},\qquad\nu(\an)=(\beta\,j(\an))^{1/2},\\
+a_1(\an)=\sup_{0\le Y\le1}\int_0^Y\Bigl[\frac{1-y}{1+(6/j(\an))^{1/2}y}-\nu(\an)\Bigr]\dd y .
+\end{gathered}
+\end{equation}
+$a_1(\an)>0$ if and only if $\nu(\an)<1$, which holds for $\an\le0.46$, so for (II) and (III) with small $t/U$, but not for (I). $a_1(0)\ge9.1\cdot10^{-4}$, $a_1(\frac19)\ge5.3\cdot10^{-4}$.
+\begin{theorem}\label{thm:explicit}
+Let the block be an easy-plane block with $\nu(\an)<1$. For every $\eta>0$ there is $\lambda_0>0$, and for $0<\lambda<\lambda_0$ there are $C,L_0$ such that for every even $L\ge L_0$ and every gauge field $A$
+\begin{equation}\label{all1}
+E(A)-E(0)\ \ge\ \half\lambda^2J_0\bigl[(a_1(\an)-\eta)\,M(A)-C\bigr].
+\end{equation}
+Theorem~\ref{thm:main}\textup{(i)} then holds for $\abs H<H_1$ with, for $a_E=\half\lambda^2J_0(a_1(\an)-\eta)$,
+\begin{equation}\label{H1}
+\frac1{H_1}=\frac1\pi+\frac\pi{g^2a_E}.
+\end{equation}
+\end{theorem}
+For (II) and (III) the order of limits is $\lambda\ll t\ll U$: first $t/U\le\tau_0$, then $\lambda\le\lambda_0$, and $\lambda_0\to0$ as $t/U\to0$, because the motion of pairs between blocks must not mix the levels of one block, whose distance is $4t^2/U$ and $8t^2/U$. The limit $t/U\to0$ at fixed $\lambda$ is not covered.
+
+\subsection{A second model, with pair hopping put in}\label{sec:modelB}
+\emph{Model B} has one orbital at every point, $b_x=c_{x\dn}c_{x\up}$, and
+\begin{equation}\label{HB}
+\begin{split}
+H_A=&-t\sum_b\sg_b\sum_\sigma\bigl(\ee^{\ii A_b/2}c^*_{x\sigma}c_{y\sigma}+\text{h.c.}\bigr)-J\sum_b\bigl(\ee^{\ii A_b}b^*_xb_y+\text{h.c.}\bigr)\\
+&-U\sum_x(n_{x\up}-\half)(n_{x\dn}-\half)+V\sum_b(n_x-1)(n_y-1),
+\end{split}
+\end{equation}
+$t\in\R$, $J,U>0$, $V\ge0$, $n_x=n_{x\up}+n_{x\dn}$. This is the Penson--Kolb--Hubbard model with flux $\pi$. \emph{The hopping $J$ of pairs is put in by hand here.} In return the condition on the couplings and the bound $H_1$ for the field are explicit; $C$ and $L_0$ are not computed.
+\begin{theorem}\label{thm:B}
+Let $j_*=j(2V/J)+96\,t^2/(UJ)$, $1-u_*=(1+384\,t^2/U^2)^{-1}$ and suppose that $\nu_*=(\beta j_*)^{1/2}/(1-u_*)<1$. Then \eqref{all1} and the statement after it hold for model B, for these couplings themselves, with $a_E=J[(1-u_*)a_{1*}-\eta]$ for every $\eta>0$, where $a_{1*}$ is \eqref{jdef} with $j_*$, $\nu_*$ in the place of $j$, $\nu$. Moreover $E(A)\ge E(0)$ for all $t,U\in\R$ and $J,V\ge0$.
+\end{theorem}
+\begin{center}\small\begin{tabular}{l|cccc}
+$(t,J,U,V)$&$(0,1,U,0)$&$(0.1,1,20,0)$&$(1,1,1000,0)$&$(1,1,400,0.02)$\\\hline
+$\nu_*$ (rounded up)&$0.9357$&$0.9512$&$0.9490$&$0.9752$\\
+$a_E/J$ for $\eta\to0$ (rounded down)&$9.1\cdot10^{-4}$&$5.2\cdot10^{-4}$&$5.7\cdot10^{-4}$&$1.3\cdot10^{-4}$
+\end{tabular}\end{center}
+The hopping $t$ of electrons is only a small correction here: by the condition $\nu_*<1$ the pair hopping $2t^2/U$ that it generates is at most about one per cent of $J$.
+
+\subsection{How small are $\lambda_0$ and $H_0$?}\label{sec:size}
+Astronomically small. We have not computed $\lambda_0$, but one of the conditions of Section~\ref{sec:op} can be counted roughly. The proof cuts the imaginary time into slots of a length $\ell$. To keep half of $a_*$ one needs $\ell\approx4/U$ for (II), and $\ell\ge650$ for (I), whose pairs are bound by $0.0079$ only. The norms of the operators in a slot grow exponentially with $\ell$. For (I) this gives norms above $10^{1400}$ (floating point, test program \texttt{four\_blocks}), so \emph{the proof as written cannot reach $\lambda$ above $10^{-1400}$, and $H_0$ is then below $10^{-2800}g^2$. For the block with repulsion the theorem is a statement of existence without any physical size.} For (II) and (III) the same condition excludes $\lambda$ above about $10^{-7}U$. These are upper limits for what the written proof can give, not values of $\lambda_0$; other conditions have not been counted.
+
+To see the scale of the formula alone: for a lattice spacing of $0.4$~nm one has $1/g^2=1345$~eV, and one unit of field is $2057$~T. \emph{Outside the proved range}, \eqref{H1} for (III) at $\lambda^2/U=1$~meV would give $5\cdot10^{-6}$~T, about $10^4$ times less than the usual London estimate. In the proved range $H_0$ is far below anything measurable. The content of the theorems is that a positive bound exists that does not depend on the volume.
+
+\subsection{What an expert will object to}\label{sec:objections}
+\begin{enumerate}[leftmargin=2em]
+\item \emph{``The pairs are bound before the blocks are coupled. These are charged hard-core bosons in disguise.''} The regime is indeed far on the Bose side: islands with two degenerate charge states, coupled weakly. What is new against a boson model is that the electrons are kept. Pairs move only by the virtual motion of single electrons, pairs can break, and both have to be controlled for every field, without an error that grows with the volume. Nothing is said about pairs larger than a block, a Fermi surface, or the theory of Bardeen, Cooper and Schrieffer.
+\item \emph{``Blocks and signs are designed.''} Yes. The crystal signs $\sg_b$ make $A=0$ the best field, the signs inside a block permit the reflection argument, the contact orbital makes the pairs hop better than they repel each other. With a contact through the site $0$ alone, block (I) has $\an>1$, and the theorem is empty. The Hubbard model with one orbital per site is not covered: with attraction $\an=1$, and with repulsion a single site does not satisfy (P2).
+\item \emph{``Exact half filling.''} It is used twice, in the reflection argument and for the degeneracy of the two charge states. We cannot move away from it.
+\item \emph{``The hopping $\lambda$ and the field $H_0$ are absurdly small.''} Yes, see Section~\ref{sec:size}. For model B the bound for the field is explicit, but there the pair hopping is put in.
+\item \emph{``No surface.''} The torus has none. In the state of lowest energy the field is zero and all currents vanish. In a real sample the field decays near the surface and is carried by currents there. Nothing is proved about this, nor about a penetration depth.
+\item \emph{``No temperature.''} Only the state of lowest total energy is treated. Nothing is said about cooling in a field, trapped flux, or resistance.
+\item \emph{``A classical field, no Coulomb force, no coupling to the spin.''} Yes. With a fluctuating field even the meaning of order changes, see Tada and Koma \cite{TK2}.
+\end{enumerate}
+No specialist from outside has reviewed the proofs.
+
+\subsection{Earlier work}\label{sec:earlier}
+\emph{Vanishing induction in a microscopic model.} Bru and de Siqueira Pedra \cite{BP} proved for lattice fermions with an attraction of infinite range and without hopping between sites, in a field with its own energy, that the total induction vanishes in the limit of a large box, at positive temperature, with currents at the boundary. There the field acts on the spins of the electrons. So a proof of vanishing bulk induction in a microscopic lattice model of fermions is not new. In the present paper the interactions are on-site, the field acts on the motion of the electrons, and $B=0$ holds on every square. On the other hand there is no temperature and no surface here, and the hopping between blocks is extremely weak.
+
+\emph{The best field for half-filled electrons} is the flux $\pi$ per square: Lieb \cite{Lieb94}, Macris and Nachtergaele \cite{MN}, and for lattice fermions with a pairing interaction in classical gauge fields Koma \cite{Koma}, who also proves that order survives there. There is no field energy and no applied field in \cite{Koma}. Koma's best field is the reason for our signs $\sg_b$; the reflection argument of Section~\ref{sec:gd} is in the tradition of \cite{DLS,FSS,Lieb94,MN}.
+
+\emph{Order implies the effect.} Sewell \cite{Sewell} showed that off-diagonal long-range order excludes a uniform magnetic field. Such theorems assume order in the state \emph{with} the field. We neither assume nor prove order with a field. Without a field, order was proved for the lattice of blocks (I) in \cite{T}, and for blocks (III) at $t=\frac74\lambda$, $\lambda\le U/800$ in \cite{EP}. Rens \cite{Rens} proved order at positive temperature for a model of the family of model B, with pair hopping, flux $\pi$ and phonons. Mishra and Senthilkumar \cite{MS} proved N\'eel order in the ground state of the half-filled repulsive Hubbard model for $d\ge3$ and large $U/t$; by the Shiba transformation this is pair order for the \emph{attractive} model with one orbital per site, without designed blocks or signs. A further preprint \cite{Goel} extends this to positive temperature. No field is treated there, and our theorems do not cover that model, because $\an=1$. For fluctuating gauge fields at positive temperature Tada and Koma \cite{TK2} proved that pair correlations decay, in three dimensions exponentially; surface currents and the breaking of the global phase symmetry are discussed in \cite{TK1}.
+
+\emph{Repulsion at half filling: no contradiction.} Fauseweh \cite{Fau} proved that the half-filled repulsive Hubbard model on a connected \emph{bipartite} graph of bounded degree has no order of pairs, for every $U>0$. The triangles make the lattice of blocks (I) non-bipartite, so that theorem does not apply to it. It shows that order of pairs from an equal on-site repulsion at half filling needs a lattice that is not bipartite.
+
+\emph{Stiffness and flux unit.} For the lattice of blocks (I) a companion paper \cite{PS} bounds the energy from below by a multiple of $l_1(A)L^3$, $l_1(A)$ the lowest eigenvalue of $\Lap$, for weak fields without net flux, and proves that the energy has the period $h/2e$ in the flux through the hole of the torus up to an exponentially small amount. For the half-filled Hubbard model with one orbital per site, at strong coupling and on any graph, Grover \cite{Grover} proved a lower bound for the charge gap, with repulsion, and for its counterpart with attraction, where unpaired electrons cost energy; and that a flux $\pi$ through a cycle of the torus changes the ground-state energy only by an exponentially small amount.
+
+\emph{Used in this paper.} The operator inequality of Section~\ref{sec:op} is the main tool of \cite{PS}. We give its proof in full and in a shorter form, for all fields. The repeated measurements of Section~\ref{sec:meas} and the flux inequality of Section~\ref{sec:flux} were used before for hard-core bosons \cite{XY} and for quantum rotors \cite{RM}. New here are a feedback that makes all errors of the electron problem local (Sections \ref{sec:feedback} and \ref{sec:regain}), the control of broken pairs in every field, and the rotation argument of Section~\ref{sec:rotation}, which removes the condition that $\an$ is small. \PaperLean
+
+Our search of the literature was limited (arXiv, DataCite, web search). Of the works marked $^*$ we have read the abstract or description only.
+
+\subsection{The idea of the proof}\label{sec:idea}
+\emph{Step 1: every field costs at least a classical gradient energy.} For half-filled electrons with the signs $\sg_b$, a reflection argument compares the system in a field $A$, with sources for pairs added, to the system without field. The outcome is an operator inequality (Theorem~\ref{thm:op}): for every function $f$ on the lattice,
+\[H_A-E(0)\ \gtrsim\ \half\lambda^2J_0\bigl[2\re\av{f,\Lap\DD}-\av{f,\Lap f}\bigr],\]
+where $\DD_x$ is a pair operator, close to $S^-_x$. If $\DD_x$ were a number of modulus one, the choice $f=\DD$ would give the energy of a classical field that cannot follow the winding of $A$. But $\DD_x$ is an operator with expectation zero.
+
+\emph{Step 2: measure the pairs.} We apply a completely positive map to the ground state, which can be read as many weak measurements of all $S^-_x$, and let $f$ depend on the outcomes. Because of $S^+S^-+S^-S^+=1$ on pair states, the outcome contains a signal of fixed strength in \emph{every} state. The measurement has noise, and it destroys energy: it damps the hopping of pairs, and their repulsion even faster. The feedback $f$ is chosen such that all terms are weighted with an admissible $W$: where $W=0$ nothing is measured, nothing is gained and nothing is lost.
+
+\emph{Step 3: the destroyed energy comes back.} The hopping energy that the measurement destroys is itself a gradient energy and can be regained by a better feedback. The repulsion energy cannot. But in the ground state it is small: rotate the pseudospins of all blocks in a large cube by $90$ degrees; this exchanges hopping energy and repulsion energy, and since the state had the lowest energy and $\an<1$, the repulsion energy was at most $\an$ times the hopping energy, in every region where the field is weak.
+
+\emph{Step 4: electrons.} $\DD_x$ is not exactly $S^-_x$, pairs are broken with a small probability, and the measurement disturbs the virtual motion of the electrons. We measure not the bare pairs but the pairs dressed with their virtual motion, and we show that broken pairs are rare in every block and for every field, by comparing the energies of two states that differ in one block. All errors are bounded by a small multiple of $\sum W_x$, by a multiple of $\sum B_p^2$, and by a small multiple of $L$; none is proportional to $L^3$.
+
+\emph{Step 5: flux.} An inequality for vector fields on a plane torus says that $M(A)$ and the field energy cannot both be small if there is flux (Theorem~\ref{thm:flux}).
+
+Sections \ref{sec:gd} to \ref{sec:dress} contain Step 1 and the dressing, Sections \ref{sec:meas} and \ref{sec:feedback} the measurements and the simpler Theorem~\ref{thm:explicit}, Sections \ref{sec:smooth} to \ref{sec:regain} the proof of Theorem~\ref{thm:all}, Sections \ref{sec:flux} and \ref{sec:proofmain} that of Theorem~\ref{thm:main}, Section~\ref{sec:proofB} model B, Section~\ref{sec:tests} the tests.
+
+\section{The blocks}\label{sec:point}
+In this section the operators of one block are meant. The operators $\vartheta_ic^*_{\pi(i)\sigma}\Pa$ satisfy the same anticommutation relations as the $c_{i\sigma}$. So the replacement in (P1) extends to an automorphism $\kappa$ of the operators of a block. It turns $c_i^*c_j$, $i\ne j$, into $-\vartheta_i\vartheta_jc^*_{\pi(j)}c_{\pi(i)}$, that is, it reverses the hopping and renames the sites; it turns $n_{i\sigma}$ into $1-n_{\pi(i)\sigma}$, which leaves the interaction in \eqref{k} unchanged. With $\vartheta_i=1$ and the renamings given in Section~\ref{sec:examples}, (P1) can be read off for (I), (II) and, because $\pm1\mapsto\pm2\mapsto\pm4=\mp1$ modulo $5$, for (III). $\kappa$ maps eigenvectors of $k$ with $N$ electrons to those with $2n_{\rm orb}-N$ electrons; hence $n_0+(n_0+2)=2n_{\rm orb}$ in (P2).
+
+\subsection{Proof of Proposition \ref{prop:examples}}
+(I) is \cite[Proposition 3.2]{T}, where $\mathsf g$ and $\an$ are called $\Gamma$ and $\Delta$ and (P2) is called (H1); $J_0$ is the same number. The certificate consists of two programs without common code, one in ball arithmetic and one in exact integer arithmetic; both give $\an=0.97714777\ldots$. Each of the two kernel vectors is the only one with its number of electrons, so it is a spin singlet, and it can be chosen real. Two separate programs of the present folder reproduce the numbers in floating point; the lowest levels with $N=0,\dots,5$ electrons lie at $6.2925$, $3.6594$, $1.3437$, $0.4576$, $0$, $0.0079$, and symmetrically for $N=6,\dots,10$.
+
+(II), (III). Let $n_{\rm orb}=3$ or $5$. At $t=0$ a state without singly occupied orbital has the energy $-\frac14Un_{\rm orb}$ (before $e_0$ is subtracted), and there are $2^{n_{\rm orb}}$ such states; each unpaired electron costs $\half U$. The hopping has a norm of at most $4\sqrt5\,t$, so for small $t/U$ all states with unpaired electrons, for every number of electrons, stay far above. Inside the pair states the hopping acts in second order: a pair of orbitals joined by $\pm t$ contributes $-\frac{4t^2}U$ times the projection onto $(\abs{2,0}+\abs{0,2})/\sqrt2$, which is $-\frac{4t^2}U(S_i^1S_j^1+S_i^2S_j^2-S_i^3S_j^3+\frac14)$ in the pseudospin language (doubly occupied $=$ up, empty $=$ down). Corrections are of order $t^3/U^2$.
+
+(III): the sum over the ten pairs is $-\frac{2t^2}U[S(S+1)-2(S^3)^2]+$const, $S\le\frac52$ the total pseudospin. The lowest levels are $S=\frac52$, $S^3=\pm\half$; the next lie $8t^2/U$ and $10t^2/U$ higher. (II): the sum runs over the pairs $01$ and $02$. Reverse $S^1_0$ and $S_0^2$; this gives $\frac{4t^2}U\mathbf S_0\cdot(\mathbf S_1+\mathbf S_2)=\frac{2t^2}U[S(S+1)-S'(S'+1)-\frac34]$, $S'$ the spin of $1,2$. Lowest is the doublet $S=\half$, $S'=1$, and the next level lies $4t^2/U$ higher. In both cases there are, for small $t/U$, one lowest state with $n_{\rm orb}+1$ and one with $n_{\rm orb}-1$ electrons. By $\kappa$ they have exactly the same energy; being unique for their number they are spin singlets, and they can be chosen real.
+
+$a_\sigma f_\pm$ has one unpaired electron, so $\ee^{-uk}$ acts on it as $\ee^{-(\frac U2+O(t))u}$, and in the limit only terms with twice the same orbital survive between $f_+$ and $f_-$. So $\abs{\rho_{\up\dn}(u)}\to\mathsf r\,\ee^{-Uu/2}$ with $\mathsf r=\abs{\av{f_-|\sum_iv_i^2b_i|f_+}}$, $b_i=c_{i\dn}c_{i\up}$, and $\xi(u)\to\half\mathsf z\,\ee^{-Uu/2}$, where $\mathsf zS^3$ is the compression of $\sum_iv_i^2S^3_i$; thus $J_0\to4\mathsf r^2/U$ and $\an\to\mathsf z^2/\mathsf r^2$. For (III) $\mathsf r=(\frac{35}4+\frac14)^{1/2}=3$ and $\mathsf z=1$. For (II), in the doublet $\mathbf S_0\to-\frac13\mathbf S$ and $\mathbf S_1+\mathbf S_2\to\frac43\mathbf S$ after the reversal, and $v_0^2=4$: $\mathsf r=4\cdot\frac13+\frac43=\frac83$ and $\mathsf z=-4\cdot\frac13+\frac43=0$.\qed
+
+The two terms in $\mathsf r$ add and those in $\mathsf z$ cancel: this is why the contact orbital has the weight $2$ on the site $0$. Exact diagonalisation (floating point, not part of the proof) gives
+\begin{center}\small\begin{tabular}{l|ccc|ccc}
+&\multicolumn{3}{c|}{(II)}&\multicolumn{3}{c}{(III)}\\
+$U/t$&$4$&$8$&$20$&$20$&$40$&$100$\\\hline
+$UJ_0$&$37.85$&$32.80$&$29.30$&$43.20$&$37.58$&$36.24$\\
+$\an$&$0.122$&$0.018$&$0.0007$&$0.232$&$0.139$&$0.115$
+\end{tabular}\end{center}
+and a two-dimensional kernel in all these cases.
+
+\subsection{Spin and particle--hole symmetry}\label{sec:symm}
+As $f_\pm$ are singlets, $\rho_{\sigma\sigma'}(u)=-\rho_{\sigma'\sigma}(u)$; it is real. Taking the adjoint,
+\begin{equation}\label{rhoplus}
+Pa^*_\sigma\ee^{-uk}a^*_{\sigma'}P=\bigl(Pa_{\sigma'}\ee^{-uk}a_\sigma P\bigr)^*=\rho_{\sigma'\sigma}(u)S^+=-\rho_{\sigma\sigma'}(u)S^+.
+\end{equation}
+Since $\kappa(k)=k$ and $\kappa$ exchanges $f_+$ and $f_-$ up to signs,
+\begin{equation}\label{mixed}
+Pa_\sigma\ee^{-uk}a_\sigma^*P=m(u)P-2\xi(u)S^3,\qquad Pa_\sigma\ee^{-uk}a^*_{\sigma'}P=0\ (\sigma\ne\sigma').
+\end{equation}
+\section{Gaussian domination with a gauge field}\label{sec:gd}
+This is the step on which everything rests, and we write out each part. \emph{In this section $H_0$ is the Hamiltonian $H_A$ with $A=0$}, not the field of Theorem~\ref{thm:main}. It holds for every $\lambda\ge0$, and of the block it uses only (P1) and that $k$ is real, even and commutes with $N$.
+
+\subsection{Words}
+Fix $\Theta>0$. For odd operators $q_1,\dots,q_m$ and different times $t_i\in[0,\Theta)$ let
+\[\Tz{q_1(t_1)\cdots q_m(t_m)}_A\]
+be $\pm\tr\bigl[\ee^{-(\Theta-t_{i_1})H_A}q_{i_1}\ee^{-(t_{i_1}-t_{i_2})H_A}q_{i_2}\cdots q_{i_m}\ee^{-t_{i_m}H_A}\bigr]$ with the times sorted, $t_{i_1}>t_{i_2}>\dots$, and the sign of the sorting permutation. It is antisymmetric in its arguments and is extended linearly to integrals over the times and to sums. Let $w_{\sigma\sigma'}(t,t')$ be real, bounded, and antisymmetric, $w_{\sigma\sigma'}(t,t')=-w_{\sigma'\sigma}(t',t)$. A \emph{word} is one of the two expressions
+\begin{equation}\label{words}
+\begin{gathered}
+D_x=\half\lambda\sum_{\sigma\sigma'}\iint w_{\sigma\sigma'}(t,t')\,a_{x\sigma}(t)a_{x\sigma'}(t')\,\dd t\,\dd t',\\
+D_x'=-\half\lambda\sum_{\sigma\sigma'}\iint w_{\sigma\sigma'}(t,t')\,a^*_{x\sigma}(t)a^*_{x\sigma'}(t')\,\dd t\,\dd t',
+\end{gathered}
+\end{equation}
+to be inserted in $\Tz{\cdot}_A$. Words commute there. For a complex function $h$ on the bonds put
+\begin{equation}\label{Kh}
+K_h=\sum_{b=(x,y)}\Bigl[\cc{h_b}\bigl(D_x-\ee^{\ii A_b}D_y\bigr)+h_b\bigl(D'_x-\ee^{-\ii A_b}D'_y\bigr)\Bigr],\qquad\abs h^2=\sum_b\abs{h_b}^2 .
+\end{equation}
+If $b$ is replaced by the reversed bond and $h_b$ by $-\ee^{-\ii A_b}h_b$, nothing changes; so the orientation of single bonds does not matter. Let $\omega=\sum_{\sigma\sigma'}\iint w_{\sigma\sigma'}(t,t')^2\dd t\,\dd t'$.
+
+\begin{proposition}\label{prop:gd}
+For every even $L\ge4$, all $\lambda\ge0$, every gauge field $A$ and every $h$,
+\begin{equation}\label{gd}
+\bigl|\Tz{\ee^{K_h}}_A\bigr|\ \le\ \ee^{\half\omega\abs h^2}\,\tr\ee^{-\Theta H_0}.
+\end{equation}
+\end{proposition}
+For $h=0$ and $\Theta\to\infty$ this is $E(A)\ge E(0)$, Theorem~\ref{thm:all}(i).
+
+\subsection{Reduction to step functions}
+For $\lambda=0$ all words vanish, $H_A$ does not depend on $A$, and \eqref{gd} is clear; let $\lambda>0$. There is a constant $C$ (dependent on $L$, $\Theta$, $h$) with $\abs{\Tz{K_h^m}_A}\le C^{m+1}\sup\abs w^m$, because a sorted product of $2m$ letters $a$, $a^*$ with the semigroups between them has at most the norm $\norm a^{2m}\ee^{-\Theta E(A)}$. So the exponential series converges, uniformly for bounded $w$, and if $w_n\to w$ almost everywhere with a common bound, both sides of \eqref{gd} converge. \emph{We may therefore assume that $w$ is a step function}: constant on the products $I_k\times I_l$ of finitely many intervals. Then a word is a finite sum of products $\eta\eta'$ of letters of the form $\eta=\int_{I_k}a_{x\sigma}(t)\dd t$. Under $\Tz{\cdot}$ all letters anticommute, so $\eta^2=0$, and products with more letters than there are different ones vanish. Hence $\Tz{\ee^{K_h}}_A$ is a \emph{polynomial} in the $h_b$, $\cc{h_b}$.
+
+\subsection{Cutting the torus}\label{sec:cut}
+Choose a direction $\mu$ and cut the torus by two planes through the middle of bonds in this direction into two halves of thickness $L/2$. By a translation of the labels the left half is $\Lambda_l=\{1\le x_\mu\le L/2\}$; the reflection $r$ maps $x_\mu$ to $1-x_\mu$ mod $L$. The cut bonds join $x$ to $rx$, for $x_\mu=1$ and $x_\mu=L/2$. Since $L\ge4$, a point of the left half lies on at most one cut bond. We orient cut bonds from left to right, $b=(x,rx)$, $x\in\Lambda_l$. Let $p$ be the set of cut bonds.
+
+\emph{The signs $\sg$.} Let $\hat\sg=\sg$ on the bonds inside $\Lambda_l$, $\hat\sg=1$ on cut bonds and $\hat\sg_{(rx,ry)}=-\sg_{(x,y)}$ on the mirror images. The product of $\hat\sg$ around a square is $-1$: inside a half this is clear, and for a square across the cut it is $\sg\cdot1\cdot(-\sg)\cdot1$. Around a straight line in direction $\mu$ it is $\prod\sg\cdot\prod(-\sg)$ over $L/2-1$ bonds each, which is $(-1)^{L/2-1}$; around other lines it is $(-1)^{L/2-1}$ as for $\sg$. Every closed path on the torus is composed of squares and straight lines. So $\sg$ and $\hat\sg$ have the same product around all closed paths, and there are signs $\eta_x$ with $\hat\sg_{(x,y)}=\eta_x\sg_{(x,y)}\eta_y$. The replacement $c_{xi\sigma}\to\eta_xc_{xi\sigma}$ turns $\sg$ into $\hat\sg$ and leaves $k_x$, all words, $A$ and $h$ unchanged. \emph{So for the given cut we may use $\hat\sg$ in the place of $\sg$.}
+
+\emph{The right half as a mirror image.} Let $\F$ be the Fock space of $\Lambda_l$ and $\Pa$ its parity operator. On $\F\otimes\F$ put, for $x\in\Lambda_l$,
+\begin{equation}\label{identify}
+c_{xi\sigma}=c_{xi\sigma}\otimes1,\qquad c_{rx,i\sigma}=\Pa\otimes\vartheta_i\,c^*_{x\pi(i)\sigma}\Pa .
+\end{equation}
+These are real matrices that satisfy the anticommutation relations of all orbitals, on a space of the right dimension; so \eqref{identify} is a unitary identification of the Fock space of $\Lambda$ with $\F\otimes\F$. In it
+\begin{equation}\label{right}
+k_{rx}=1\otimes k_x,\qquad a_{rx,\sigma}=\Pa\otimes a^*_{x\sigma}\Pa,\qquad a^*_{rx,\sigma}=\Pa\otimes\Pa a_{x\sigma},
+\end{equation}
+by (P1). For a bond $(rx,ry)$ inside the right half $a^*_{rx,\sigma}a_{ry,\sigma}=1\otimes\Pa a_{x\sigma}a^*_{y\sigma}\Pa=-1\otimes a^*_{y\sigma}a_{x\sigma}$. With $\hat\sg_{(rx,ry)}=-\sg_{(x,y)}$ the hopping term of this bond is therefore $1\otimes$ the hopping term of $(x,y)$ with the sign $\sg_{(x,y)}$ and the field
+\begin{equation}\label{sharp}
+A^\sharp_{(x,y)}=-A_{(rx,ry)} .
+\end{equation}
+For a cut bond $b=(x,rx)$ put $\dl_{b\sigma+}=a^*_{x\sigma}\Pa$ and $\dl_{b\sigma-}=\dl_{b\sigma+}^*=\Pa a_{x\sigma}$, real matrices. Then $a^*_{x\sigma}a_{rx,\sigma}=\dl_{b\sigma+}\otimes\dl_{b\sigma+}$, and its adjoint is $\dl_{b\sigma-}\otimes\dl_{b\sigma-}$. Altogether, with the Hamiltonian $H_l(A)$ of the left half with open cuts,
+\begin{equation}\label{split}
+H_A=H_l(A)\otimes1+1\otimes H_l(A^\sharp)-\lambda\sum_{b\in p}\sum_{\sigma,\tau=\pm}\ee^{\ii\tau A_b/2}\,\dl_{b\sigma\tau}\otimes\dl_{b\sigma\tau}.
+\end{equation}
+Three things have happened: the field on the right appears reflected and with the opposite sign, the crossing terms are products of twice the same real matrix with a \emph{negative} coefficient $-\lambda$, and the field on the cut appears only in the phases of these terms.
+
+\subsection{Expansion in the crossing terms}
+A \emph{place} is $u=(t,b,\sigma,\tau)$ with $t\in[0,\Theta)$, $b\in p$. Let $\nu$ be the measure $\lambda\,\dd t$ on places, summed over $b,\sigma,\tau$, and for a finite set $\zeta=\{u_1,\dots,u_n\}$ of places with different times write $\dd\nu(\zeta)$ for the product measure on sets, and $\phi(\zeta)=\prod_j\ee^{\ii\tau_jA_{b_j}/2}$. For a product $O$ of words at points of $\Lambda_l$ let
+\begin{equation}\label{z}
+z_{A}[O](\zeta)=\text{the trace over $\F$ of }\ee^{-\Theta H_l(A)}\text{ with $O$ inserted and $\dl_{u}$ at each place $u\in\zeta$,}
+\end{equation}
+where the letters of $O$ are sorted with their sign as before, the $\dl$ of the places stand at their times, and \emph{no} sign is attached to the $\dl$. Dyson's expansion in the last term of \eqref{split} gives, since the trace of a tensor product factorises, $\tr\ee^{-\Theta H_A}=\int\dd\nu(\zeta)\,\phi(\zeta)\,z_A[1](\zeta)\,z_{A^\sharp}[1](\zeta)$. With insertions:
+
+\begin{lemma}\label{lem:mirror}
+Let $O$, $O'$ be products of words at points of $\Lambda_l$, and let $rO'$ arise from $O'$ by replacing $D_x$ by $D'_{rx}$ and $D_x'$ by $D_{rx}$. Then
+\begin{equation}\label{dict}
+\Tz{O\cdot rO'}_A=\int\dd\nu(\zeta)\,\phi(\zeta)\,z_A[O](\zeta)\,z_{A^\sharp}[O'](\zeta).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Only signs have to be checked. By \eqref{right} a letter of the right half is $\Pa\otimes\Pa a_{x\sigma}$ for $a^*_{rx,\sigma}$ and $\Pa\otimes a^*_{x\sigma}\Pa=-\Pa\otimes\Pa a^*_{x\sigma}$ for $a_{rx,\sigma}$. Both letters of a word have the same type, so the minus signs cancel, and we may read $\Pa\otimes\Pa q$ with $q=a$, $a^*$. Sort all letters of the right half by time and group them into consecutive pairs. Between the two members of the $i$th pair let there be $m_i$ places and $l_i$ letters of the left half. In the first tensor factor the two $\Pa$ of the pair enclose $m_i+l_i$ odd operators and give the sign $(-1)^{m_i+l_i}$. In the second factor $\Pa q\cdots\Pa q'$, with $m_i$ odd operators $\dl$ between, equals $(-1)^{m_i+1}q\cdots q'$. If the letters of the right half are first moved behind all letters of the left half, the sorting sign changes by $(-1)^{\sum l_i}$. The product of all these signs is $-1$ for each pair, that is, for each word of the right half. So $D_{rx}=\half\lambda\sum\iint w\,a_{rx}a_{rx}$ becomes $-\half\lambda\sum\iint w\,a^*_xa^*_x=D_x'$ in the second factor, and $D'_{rx}$ becomes $D_x$.
+\end{proof}
+
+\subsection{Words at the cut remove places}
+Let $\mathcal H$ be the space $L^2(\dd\nu(\zeta))$. We identify a function $F$ on sets with the antisymmetric functions $F(u_1,\dots,u_n)$ that agree with it if the places are sorted by decreasing time. So $\mathcal H$ is the fermionic Fock space over $L^2(\nu)$, with annihilation operators $\psi(u)$, $(\psi(u)F)(u_1,\dots)=F(u,u_1,\dots)$. For $b\in p$ let
+\[(\aaa_bF)(v)=\half\lambda\sum_{\sigma\sigma'}\iint w_{\sigma\sigma'}(t,t')\,F\bigl((t,b,\sigma,-),(t',b,\sigma',-),v\bigr)\dd t\,\dd t',\]
+and let $\aaa_b'$ be the same with $+$ in the place of $-$. These are real operators, products of two annihilators, so they all commute. The functions $z[O]$ are in $\mathcal H$, because $\abs{z[O](\zeta)}\le C\norm a^{\abs\zeta}$ and $\int_{\abs\zeta=n}\dd\nu\le C^n/n!$.
+
+\begin{lemma}\label{lem:remove}
+For $b=(x,rx)\in p$: $\ z_A[D_xO]=-\aaa_b\,z_A[O]$ and $z_A[D_x'O]=+\aaa_b'\,z_A[O]$.
+\end{lemma}
+\begin{proof}
+Here $a_{x\sigma}=\Pa\dl_{b\sigma-}$ and $a^*_{x\sigma}=\dl_{b\sigma+}\Pa=-\Pa\dl_{b\sigma+}$. Take $t>t'$, and let there be $m$ places and $l$ letters of $O$ between $t$ and $t'$. For two letters of the same type $\Pa\dl\cdots\Pa\dl'=(-1)^{m+l+1}\dl\cdots\dl'$. Taking the two letters out of the sorted product changes its sign by $(-1)^l$. And $F(u,u',v)=(-1)^mF(\{u,u'\}\cup v)$ for $F=z[O]$. So the insertion of $a_{x\sigma}(t)a_{x\sigma'}(t')$ gives $-F(u,u',\cdot)$ with $u=(t,b,\sigma,-)$, $u'=(t',b,\sigma',-)$, and that of $a^*a^*$ gives the same with $+$. Both sides are antisymmetric under the exchange of the two letters, so this holds for all $t\ne t'$. With \eqref{words} the claim follows.
+\end{proof}
+
+\subsection{The phases disappear}
+Split $K_h=K_l+K_p+K_r$ into the bonds inside $\Lambda_l$, the cut bonds, and the bonds inside $r\Lambda_l$. By \eqref{sharp}, $K_r=r\bigl(K_{h^\sharp}\text{ in the field }A^\sharp\bigr)$ with $h^\sharp_{(x,y)}=\cc{h_{(rx,ry)}}$. The cut bonds give
+\[K_p=\sum_{b=(x,rx)\in p}\bigl[\cc{h_b}(D_x-\ee^{\ii A_b}rD_x')+h_b(D_x'-\ee^{-\ii A_b}rD_x)\bigr].\]
+Let $z_l=z_A[\ee^{K_{h}}]$ with $h$ restricted to $\Lambda_l$ and $z_r=z_{A^\sharp}[\ee^{K_{h^\sharp}}]$. By Lemmas \ref{lem:mirror} and \ref{lem:remove}
+\[\Tz{\ee^{K_h}}_A=\int\dd\nu\;\phi\;\Bigl(\ee^{\sum_b(-\cc{h_b}\aaa_b+h_b\aaa_b')}z_l\Bigr)\Bigl(\ee^{\sum_b(h_b\ee^{-\ii A_b}\aaa_b-\cc{h_b}\ee^{\ii A_b}\aaa_b')}z_r\Bigr).\]
+Let $\Phi$ be the unitary operator of multiplication by $\phi$. As $\aaa_b$ removes two places of type $-$, each of which carries the factor $\ee^{-\ii A_b/2}$, one has $\Phi\aaa_b=\ee^{\ii A_b}\aaa_b\Phi$, and in the same way $\Phi\aaa'_b=\ee^{-\ii A_b}\aaa_b'\Phi$. So $\Phi$ times the second exponential is $\ee^{\CC}\Phi$ with
+\begin{equation}\label{CC}
+\CC=\sum_{b\in p}\bigl(h_b\aaa_b-\cc{h_b}\aaa_b'\bigr).
+\end{equation}
+The exponent in the first factor is $-\cc\CC$, where the bar means complex conjugation of the coefficients. Since $\int\dd\nu\,(\ee^{-\cc\CC}z_l)\,F=\av{\ee^{-\CC}\cc{z_l},F}$,
+\begin{equation}\label{key}
+\Tz{\ee^{K_h}}_A=\bigl\langle\cc{z_l},\ \ee^{-\CC^*}\ee^{\CC}\,\Phi\,z_r\bigr\rangle .
+\end{equation}
+\emph{The phase $\ee^{\ii A_b}$ in $D_x-\ee^{\ii A_b}D_y$ is exactly what makes the two exponents adjoint to each other.} With any other phase the exponents are not adjoint to each other, and with $\ee^{-\ii A_b}$, $\ee^{\ii A_b/2}$ or $\ee^{2\ii A_b}$ in the place of $\ee^{\ii A_b}$ the inequality \eqref{gd} itself is false (Section~\ref{sec:tests}).
+
+\begin{lemma}\label{lem:norm}
+$\norm{\ee^{-\CC^*}\ee^{\CC}}\le\exp\bigl(\half\omega\abs{h_p}^2\bigr)$, $\ \abs{h_p}^2=\sum_{b\in p}\abs{h_b}^2$.
+\end{lemma}
+\begin{proof}
+$\CC=\half\iint\mathcal V(u,u')\,\psi(u')\psi(u)\,\dd\nu\,\dd\nu$ with the antisymmetric kernel $\mathcal V=h_bw/\lambda$ for two places of type $-$ at $b$, $-\cc{h_b}w/\lambda$ for two of type $+$ at $b$, and $0$ otherwise. Thus $\iint\abs{\mathcal V}^2\dd\nu\,\dd\nu=2\omega\abs{h_p}^2$. As $w$ is a step function, $\mathcal V$ has finite rank. By the normal form of antisymmetric matrices under unitary changes of basis, $\CC=\sum_js_j\beta_j\beta_j'$ with $s_j\ge0$ and annihilators $\beta_j,\beta_j'$ of orthonormal modes, and $2\sum_js_j^2=2\omega\abs{h_p}^2$. The factors for different $j$ commute. For one $j$, $\ee^{-s(\beta\beta')^*}\ee^{s\beta\beta'}$ is $1$ on states with exactly one of the two modes occupied, and on the other two states it is
+\[\begin{pmatrix}1&0\\-s&1\end{pmatrix}\begin{pmatrix}1&s\\0&1\end{pmatrix}=\begin{pmatrix}1&s\\-s&1-s^2\end{pmatrix}.\]
+Its determinant is $1$ and the sum of the squares of its entries is $2+s^4$. So its singular values are $q\ge1$ and $1/q$ with $q-1/q=s^2$, that is $\ln q=\operatorname{arsinh}(s^2/2)\le\half s^2$. The product over $j$ is at most $\exp(\half\sum s_j^2)$.
+\end{proof}
+
+\subsection{The two reflected systems, and the end}
+From \eqref{key}, $\abs{\Tz{\ee^{K_h}}_A}\le\ee^{\half\omega\abs{h_p}^2}\norm{z_l}\,\norm{z_r}$. All matrices are real except for the phases and the coefficients $h$. So $\cc{z_l}$ is the function $z$ for the data $(-A,\cc h)$ on $\Lambda_l$. Read \eqref{dict} backwards, with no field and no source on the cut and with $(A^\sharp,h^\sharp)=(-A,\cc h)$ on the right:
+\begin{equation}\label{refl}
+\norm{z_l}^2=\int\dd\nu\,z_l\,\cc{z_l}=\Tz{\ee^{K_{h^l}}}_{A^l},\qquad\norm{z_r}^2=\Tz{\ee^{K_{h^r}}}_{A^r},
+\end{equation}
+where $(A^l,h^l)$ equals $(A,h)$ on the left half, vanishes on the cut, and is the mirror image on the right, $A^l_{(rx,ry)}=A_{(x,y)}$, $h^l_{(rx,ry)}=h_{(x,y)}$; and $(A^r,h^r)$ is formed in the same way from the right half. Both numbers are therefore non-negative.
+
+\begin{proof}[Proof of Proposition \ref{prop:gd}]
+Let $\mathfrak r(A,h)=\abs{\Tz{\ee^{K_h}}_A}\,\ee^{-\half\omega\abs h^2}$. Since $\abs{h^l}^2+\abs{h^r}^2=2(\abs h^2-\abs{h_p}^2)$, the bounds above say
+\[\mathfrak r(A,h)^2\le\mathfrak r(A^l,h^l)\,\mathfrak r(A^r,h^r)\]
+for every cut. If $\omega=0$ there are no words, and we drop $h$. Otherwise $\mathfrak r$ is continuous, tends to $0$ as $\abs h\to\infty$ because $\Tz{\ee^{K_h}}_A$ is a polynomial in $h$, and has the period $4\pi$ in each $A_b$. So it has a maximum. If the maximum is $0$ there is nothing to prove. If not, for every maximiser and every cut $(A^l,h^l)$ and $(A^r,h^r)$ are maximisers again. Among all maximisers take one with the smallest number $n$ of bonds on which $(A_b\bmod4\pi,h_b)\ne(0,0)$. For a given cut let $n=n_l+n_p+n_r$ be the parts on the left, on the cut, and on the right. The two reflected maximisers have $2n_l$ and $2n_r$ such bonds, so $n\le2n_l$, $n\le2n_r$, and $2n\le2(n-n_p)$. Hence $n_p=0$, for every cut. Every bond lies on some cut. So $n=0$, and the maximum is $\mathfrak r(0,0)=\tr\ee^{-\Theta H_0}$.
+\end{proof}
+Nothing was assumed about the size of $A$, about its flux, or about $\lambda$. The net flux of $A$ through planes is not restricted: the reflections change it.
+
+\begin{lemma}\label{lem:halffilling}
+$E(0)$ is attained at half filling.
+\end{lemma}
+\begin{proof}
+Let $A=0$ and use \eqref{split} for one cut. Write a vector of $\F\otimes\F$ as a matrix $\Psi$, so that $X\otimes Y$ acts as $\Psi\mapsto X\Psi Y^{T}$. Let $\Psi$ be a normalised ground state with a fixed number of electrons and $R=(\Psi\Psi^*)^{1/2}$, $R'=(\Psi^*\Psi)^{1/2}$. The matrix $\bigl(\begin{smallmatrix}R&\Psi\\\Psi^*&R'\end{smallmatrix}\bigr)$ is non-negative, so for every matrix $X$, taking the trace of its product with $ZMZ^*$, $Z=\mathrm{diag}(X,-X)$,
+\begin{equation}\label{CS}
+2\re\tr\Psi^*X\Psi X^*\le\tr RXRX^*+\tr R'XR'X^* .
+\end{equation}
+For $X=\dl_{b\sigma\tau}$, real, the left side is $2\re\av{\Psi,\dl\otimes\dl\,\Psi}$, and the terms on the right are the values of the same operator in the vectors $R$ and $R'$. The energy of the left half in $\Psi$ is $\tr\Psi\Psi^*H_l$, the same as in $R$ for both halves, and that of the right half is the same as in $R'$ for both halves. So the energies satisfy $2\av{H_0}_\Psi\ge\av{H_0}_R+\av{H_0}_{R'}$, and $R$ is a ground state too. By \eqref{identify} the number operator of the right half is $1\otimes(\text{number of spin orbitals of a half}-N_l)$. As $\Psi$ has a fixed total number, $\Psi\Psi^*$ and $R$ commute with $N_l$, and in $R$ the total number is the number of spin orbitals of one half, which is half filling.
+\end{proof}
+
+\section{An inequality between operators}\label{sec:op}
+We now turn \eqref{gd} into a lower bound for $H_A$. $C$ denotes constants that depend on the block only, $C_\ell$ constants that also depend on the length $\ell$ below; energies are measured in a fixed unit. None depends on $L$, on $A$ or on a state.
+
+\subsection{One slot}
+Fix $\ell\ge1$. Let $\Theta=\mathsf m\ell$ with an even integer $\mathsf m$, divide $[0,\Theta)$ into $\mathsf m$ slots of length $\ell$, and let $w_{\sigma\sigma'}(t,t')=\rho_{\sigma\sigma'}(\abs{t-t'})$ if $t,t'$ lie in the same slot and $0$ otherwise. This is bounded, antisymmetric and almost everywhere continuous. In \eqref{gd} $\omega=\mathsf m\kappa$ with
+\begin{equation}\label{kappa}
+\kappa=2\sum_{\sigma\sigma'}\int_0^\ell(\ell-u)\rho_{\sigma\sigma'}(u)^2\dd u=\ell J_0(1-\eta_\ell),\qquad0\le\eta_\ell\le C/\ell.
+\end{equation}
+Measure the time in a slot from its centre and write $Y(t)=\ee^{tH_A}Y\ee^{-tH_A}$ for real $t$. In one slot the word $D_x$ is the operator
+\begin{equation}\label{Dx}
+D_x=\lambda\sum_{\sigma\sigma'}\ \iint\limits_{-\ell/2<t'<t<\ell/2}\rho_{\sigma\sigma'}(t-t')\,a_{x\sigma}(t)\,a_{x\sigma'}(t')\,\dd t'\,\dd t ,
+\end{equation}
+and $D_x'$ is its adjoint: $D_x^*=\lambda\sum\iint\rho_{\sigma\sigma'}(t-t')a^*_{x\sigma'}(-t')a^*_{x\sigma}(-t)$, and renaming the times gives $-\lambda\sum\iint_{t'<t}\rho_{\sigma\sigma'}(t-t')a^*_{x\sigma}(t)a^*_{x\sigma'}(t')$. The same holds for sorted products of words. So
+\[W_h:=\ee^{-\ell H_A/2}N_h\,\ee^{-\ell H_A/2},\qquad N_h:=\mathcal T\bigl[\ee^{K_h}\bigr]\quad\text{(sorted by time)},\]
+is self-adjoint, and $\Tz{\ee^{K_h}}_A=\tr W_h^{\mathsf m}$. By \eqref{gd} $\norm{W_h}^{\mathsf m}\le\tr W_h^{\mathsf m}\le\ee^{\half\mathsf m\kappa\abs h^2}\dim\cdot\ee^{-\mathsf m\ell E(0)}$. Take the $\mathsf m$th root and let $\mathsf m\to\infty$:
+\begin{equation}\label{slot}
+\norm{W_h}\ \le\ \exp\bigl(\half\kappa\abs h^2-\ell E(0)\bigr)\qquad\text{for all }A,h,\lambda,L.
+\end{equation}
+The energy on the right is that of the system \emph{without} field.
+
+\subsection{Locality}
+\begin{lemma}\label{lem:local}
+There are $C_\ell$ and $\lambda_\ell>0$ such that for $0<\lambda<\lambda_\ell$, every $L$ and every $A$: if $O$ is an even or odd operator of the block at $x$ and $\abs t\le\ell$, then $O(t)=\sum_ZO_Z(t)$, summed over connected sets $Z\ni x$ of points, $O_Z(t)$ is supported on $Z$ and has the parity of $O$, $O_{\{x\}}(t)=\ee^{tk_x}O\ee^{-tk_x}$, and
+\begin{equation}\label{local}
+\sum_{\abs Z=n}\ \sup_{\abs t\le\ell}\norm{O_Z(t)}\ \le\ C_\ell\,(C_\ell\lambda)^{n-1}\norm O .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $H_A=\KK+\lambda\TT$, $\KK=\sum k_x$, $\TT=\sum_b\TT_b$, and $\TT(s)=\ee^{s\KK}\TT\ee^{-s\KK}$. For $t>0$
+\[O(t)=\sum_{n\ge0}\lambda^n\int_{0<s_1<\dots<s_n<t}[\TT(s_1),[\TT(s_2),\dots[\TT(s_n),\ee^{t\KK}O\ee^{-t\KK}]\dots]]\,\dd s,\]
+and similarly for $t<0$. $\TT_b(s)$ is even, lives on the two points of $b$ and has norm at most $C_\ell$, whatever the phase. After $j-1$ commutators the support is a connected set of at most $j$ points, met by at most $6j$ bonds. So the $n$-fold commutator is a sum of at most $6^nn!$ terms of norm at most $(2C_\ell)^nC_\ell\norm O$, each on a connected set of at most $n+1$ points, and the simplex has the volume $\abs t^n/n!$. The factorials cancel. Collect the terms with support exactly $Z$.
+\end{proof}
+
+\subsection{A lower bound for the sorted exponential}
+Let $v_x=\sum_{b=(x\to y)}h_b$ be the sum over the six bonds at $x$, oriented away from $x$, with $h_{(y\to x)}=-\ee^{-\ii A_{xy}}h_{(x\to y)}$. Then $K_h=\sum_x(\cc{v_x}D_x+v_xD_x')$ under the time order. As an operator let
+\[X_h=\sum_x2\re\cc{v_x}D_x=\sum_b2\re\cc{h_b}(D_x-\ee^{\ii A_b}D_y),\qquad2\re Y:=Y+Y^*.\]
+\begin{lemma}\label{lem:lower}
+For given $\ell$ there are $\lambda_\ell>0$, $C_\ell$ such that for $0<\lambda<\lambda_\ell$, all $L$, $A$, and all $h$ with $\abs{h_b}\le1$
+\[N_h\ \ge\ \exp\Bigl(X_h-C_\ell\lambda^2\sum_x\abs{v_x}^2\Bigr).\]
+\end{lemma}
+The point is that the error is quadratic in $v$ and small with $\lambda$, and that no error of first order in $v$ occurs that is summed over the volume. $X_h$ itself has a norm of the order of the volume, so its exponential cannot be expanded; what is controlled is the logarithm, by a cluster expansion.
+\begin{proof}
+\emph{(a) Local symbols.} Insert Lemma \ref{lem:local} for the two letters of each word. $K_h=\sum_GK_G$ over connected sets $G$, where $K_G$ collects the products of two local parts $a_{x\sigma,Z}(t)a_{x\sigma',Z'}(t')$ with $Z\cup Z'=G$, and their counterparts in $D_x'$. Let $m_{G,x}$ be the sum of the norms of these terms for the point $x$, without the factor $v_x$. By \eqref{local}, and because a connected set $G\ni x'$ with $n$ points contains only points at a distance less than $n$ from $x'$,
+\begin{equation}\label{eps1}
+\varepsilon_1:=\sup_{x'}\sum_{G\ni x'}\ee^{4\abs G}\sum_{x\in G}m_{G,x}\ \le\ C_\ell\lambda .
+\end{equation}
+Here $\abs{v_x}\le v_*:=6$. Choose $\lambda_\ell$ so small that $y:=4\varepsilon_1v_*\le\frac1{16}$. The local parts of the letters are odd. So symbols $K_G$, $K_{G'}$ with disjoint $G$, $G'$ commute also as operators at different times, and the sorted product of all $K_{G_i}$, $K_{G'_j}$ with $\bigcup G_i\cap\bigcup G_j'=\emptyset$ is the product of the two sorted products.
+
+\emph{(b) Clusters.} In $\mathcal T[\ee^{sK_h}]=\sum_n\frac{s^n}{n!}\sum_{G_1,\dots,G_n}\mathcal T[K_{G_1}\cdots K_{G_n}]$, $s\in[0,1]$, join $i$ and $j$ if $G_i\cap G_j\ne\emptyset$ and sort by connected components:
+\begin{equation}\label{cluster}
+\begin{gathered}
+N_s:=\mathcal T[\ee^{sK_h}]=\sum_{\{X_1,\dots,X_m\}\text{ disjoint}}\ \prod_i\varphi_s(X_i),\qquad\varphi_s(X)=\sum_{n\ge1}s^n\varphi^{(n)}(X),\\
+\varphi^{(n)}(X)=\frac1{n!}\sum_{\substack{(G_1,\dots,G_n)\text{ connected}\\\bigcup G_i=X}}\mathcal T[K_{G_1}\cdots K_{G_n}].
+\end{gathered}
+\end{equation}
+$\varphi_s(X)$ is even and supported on the connected set $X$, and $\sum_X\varphi^{(1)}(X)=X_h$.
+
+\emph{Tree bound.} Consider $n$-tuples of pairs $(G_i,x_i)$, $x_i\in G_i$, with connected overlap graph, and restrict the first pair by one of the conditions ``$G_1$ contains a given point'' or ``$x_1$ is a given point''. Then
+\begin{equation}\label{tree}
+\frac1{n!}\sum\ \prod_{i=1}^nm_{G_i,x_i}\ee^{3\abs{G_i}}\ \le\ \frac1n(4\varepsilon_1)^n .
+\end{equation}
+Bound the condition of connectedness by the sum over spanning trees of $\{1,\dots,n\}$ with root $1$. If $j$ is a child of $i$, $G_j$ contains one of the $\abs{G_i}$ points of $G_i$. Summing from the leaves to the root, a vertex with $c_i$ children gives $\sum_{G\ni x'}\sum_xm_{G,x}\ee^{3\abs G}\abs G^{c_i}\le c_i!\,\varepsilon_1$. The number of trees with the degrees $d_i$ is $(n-2)!/\prod(d_i-1)!$, and $c_1=d_1$, $c_i=d_i-1$ otherwise. So $\sum_{\text{trees}}\prod c_i!=(n-2)!\sum_{(d_i)}d_1\le(n-1)!\binom{2n-3}{n-1}\le(n-1)!\,4^n$ for $n\ge2$; $n=1$ is clear.
+
+Three consequences; in all of them $\norm{\varphi^{(n)}(X)}\le\frac1{n!}\sum\prod_im_{G_i,x_i}\abs{v_{x_i}}$.
+
+(i) \emph{$\sum_{X\ni x}\sum_n\norm{\varphi^{(n)}(X)}\ee^{3\abs X}\le\sum_ny^n\le\frac18$ for every $x$.} One of the $n$ sets contains $x$; by symmetry let it be the first, at the cost of a factor $n$. Use $\abs v\le v_*$.
+
+(ii) \emph{$\sum_X\sum_{n\ge2}n\norm{\varphi^{(n)}(X)}\ee^{3\abs X}\le32\,\varepsilon_1^2\sum_x\abs{v_x}^2$.} For numbers $q_i\in[0,v_*]$ one has $\prod_iq_i\le v_*^{n-2}\frac1n\sum_iq_i^2$. By symmetry and \eqref{tree} with $x_1$ fixed the left side is at most $\sum_{n\ge2}v_*^{n-2}(4\varepsilon_1)^n\sum_x\abs{v_x}^2$, and $\sum_{n\ge2}y^{n-2}\le2$.
+
+(iii) \emph{Let $p(x)=\sum_{X\ni x}\sum_nn\norm{\varphi^{(n)}(X)}\ee^{2\abs X}$. Then $\sum_xp(x)^2\le(8\varepsilon_1)^2\sum_x\abs{v_x}^2$.} Use $\prod_i\abs{v_{x_i}}\le v_*^{n-1}\abs{v_{x_1}}$. So $p(x)\le\sum_{x'}\Pi(x,x')\abs{v_{x'}}$, where $\Pi(x,x')$ is $\sum_nnv_*^{n-1}\frac1{n!}$ times the sum of $\prod m_{G_i,x_i}\ee^{2\abs{G_i}}$ over the tuples with $x_1=x'$ and $x\in\bigcup G_i$. The sum over $x$ costs a factor $\abs{\bigcup G_i}\le\prod\ee^{\abs{G_i}}$, so by \eqref{tree} it is at most $\sum_nv_*^{n-1}(4\varepsilon_1)^n\le8\varepsilon_1$. For the sum over $x'$ choose the $i$ with $x\in G_i$, a factor $n$: at most $\sum_nn\,v_*^{n-1}(4\varepsilon_1)^n\le8\varepsilon_1$. A matrix with row and column sums at most $8\varepsilon_1$ has norm at most $8\varepsilon_1$.
+
+\emph{(c) Inverses.} $N_s$ may have very small eigenvalues, so we work first with formal sums. Let $\mathfrak B$ be the algebra of families $F=(F_Z)_{Z\subset\Lambda}$, $F_Z$ an even operator supported on $Z$, with the product $(FF')_Z=\sum_{Z_1\cup Z_2=Z}F_{Z_1}F'_{Z_2}$ and the norm $\norm F_1=\sum_Z\norm{F_Z}\ee^{\abs Z}$. It is a Banach algebra, and $F\mapsto\sum_ZF_Z$ is a homomorphism into the operators that does not increase the norm. For $Y\subset\Lambda$ let $N_Y\in\mathfrak B$ be the sum \eqref{cluster} restricted to $X_i\subset Y$. \emph{Claim: $N_Y$ is invertible in $\mathfrak B$, and $\norm{N_{Y\setminus x}N_Y^{-1}}_1\le2$ for all $x\in Y$.} Induction on $\abs Y$; $N_\emptyset=1$. Sort the terms by the set that contains $x$: $N_Y=N_{Y\setminus x}+\sum_{x\in X\subset Y}\varphi_s(X)N_{Y\setminus X}$. By induction $N_{Y\setminus x}$ is invertible, and
+\[N_YN_{Y\setminus x}^{-1}=1+\mathsf E,\qquad\mathsf E=\sum_{x\in X\subset Y}\varphi_s(X)\,N_{Y\setminus X}N_{Y\setminus x}^{-1}.\]
+$Y\setminus X$ arises from $Y\setminus x$ by removing $\abs X-1$ points one after the other, so the last quotient is a product of $\abs X-1$ quotients of norm at most $2$, and $\norm{\mathsf E}_1\le\sum_{X\ni x}\norm{\varphi_s(X)}\ee^{\abs X}2^{\abs X-1}\le\frac18$ by (i). Thus $1+\mathsf E$ is invertible with an inverse of norm at most $2$, which proves the claim. Moreover
+\begin{equation}\label{uu}
+\norm{N_{Y\setminus x}N_Y^{-1}-1}_1\le2\norm{\mathsf E}_1\le2s\,p(x).
+\end{equation}
+
+\emph{(d) The derivative.} In \eqref{cluster} the derivative with respect to $s$ falls on one of the $X_i$: $N_s'=\sum_X\varphi_s'(X)N_{\Lambda\setminus X}=\mathsf Y_sN_s$ with $\mathsf Y_s=\sum_X\varphi_s'(X)N_{\Lambda\setminus X}N_\Lambda^{-1}$. Write
+\[\mathsf Y_s-X_h=\sum_X\bigl(\varphi_s'(X)-\varphi^{(1)}(X)\bigr)+\sum_X\varphi'_s(X)\bigl(N_{\Lambda\setminus X}N_\Lambda^{-1}-1\bigr).\]
+The first sum has norm at most $32\varepsilon_1^2s\sum\abs{v_x}^2$ by (ii). In the second remove the points $x_1,x_2,\dots$ of $X$ one after the other and use $\prod u_j-1=\sum_ju_1\cdots u_{j-1}(u_j-1)$ with \eqref{uu}: $\norm{N_{\Lambda\setminus X}N_\Lambda^{-1}-1}_1\le2^{\abs X}s\sum_{x\in X}p(x)$. So it has norm at most $s\sum_x\sum_{X\ni x}\norm{\varphi_s'(X)}\ee^{\abs X}2^{\abs X}p(x)\le s\sum_xp(x)^2\le64\varepsilon_1^2s\sum\abs{v_x}^2$ by (iii). Together
+\begin{equation}\label{Ys}
+\norm{\mathsf Y_s-X_h}_1\le100\,\varepsilon_1^2\,s\sum_x\abs{v_x}^2 .
+\end{equation}
+
+\emph{(e) Conjugation.} For $0\le s\le1$ and $F$ supported on $Z$: $\norm{\ee^{-sX_h/2}F\ee^{sX_h/2}}\le2\ee^{\abs Z}\norm F$. Indeed $X_h$ is a sum of terms on connected sets $G$ with $\sup_{x'}\sum_{G\ni x'}\ee^{\abs G}\norm\cdot\le v_*\varepsilon_1$. In an $n$-fold commutator with $F$ the $j$th set meets the union of $Z$ and the earlier ones. Choose for each $j$ one earlier set that it meets; this gives a recursive tree with root $Z$. As in the tree bound the sum over the sets is at most $\norm F(2v_*\varepsilon_1)^n\ee^{\abs Z}\sum\prod c_i!$, and $\sum\prod c_i!$ over recursive trees with $n+1$ vertices is $(2n-1)!!\le2^nn!$. The exponential series contributes $(s/2)^n/n!$, so the total is at most $\norm F\ee^{\abs Z}\sum_n(2v_*\varepsilon_1)^n\le2\ee^{\abs Z}\norm F$.
+
+\emph{(f) End.} Now regard $N_s$ and $X_h$ as operators. They are self-adjoint, so $N_s'=\half(\mathsf Y_sN_s+N_s\mathsf Y_s^*)$. For $\mathsf Q_s=\ee^{-sX_h/2}N_s\ee^{-sX_h/2}$ this gives
+\[\mathsf Q_s'=\half(\mathsf R_s\mathsf Q_s+\mathsf Q_s\mathsf R_s^*),\qquad\mathsf R_s=\ee^{-sX_h/2}(\mathsf Y_s-X_h)\ee^{sX_h/2},\qquad\norm{\mathsf R_s}\le200\,\varepsilon_1^2s\sum_x\abs{v_x}^2,\]
+by (e) and \eqref{Ys}. The solution with $\mathsf Q_0=1$ is $\mathsf Q_s=\mathsf S_s\mathsf S_s^*$ with $\mathsf S_s'=\half\mathsf R_s\mathsf S_s$, $\mathsf S_0=1$, and $\norm{\mathsf S_1^{-1}}\le\exp(\half\int_0^1\norm{\mathsf R_s}\dd s)$. So $\mathsf Q_1\ge\norm{\mathsf S_1^{-1}}^{-2}\ge\exp(-100\,\varepsilon_1^2\sum\abs{v_x}^2)$, and $N_h=\ee^{X_h/2}\mathsf Q_1\ee^{X_h/2}\ge\ee^{X_h}\exp(-100\,\varepsilon_1^2\sum\abs{v_x}^2)$. With \eqref{eps1} this is the lemma.
+\end{proof}
+
+\subsection{The operator inequality}
+\begin{theorem}\label{thm:op}
+For given $\ell$ there are $\lambda_\ell>0$ and $C_\ell$ such that for $0<\lambda<\lambda_\ell$, all even $L\ge4$, \emph{all} gauge fields $A$ and \emph{all} complex $h$ on the bonds
+\begin{equation}\label{op}
+\ell\bigl(H_A-E(0)\bigr)\ \ge\ \sum_{b=(x,y)}\Bigl[2\re\cc{h_b}\bigl(D_x-\ee^{\ii A_b}D_y\bigr)-\half\kappa'\abs{h_b}^2\Bigr],\qquad\kappa'=\kappa(1+C_\ell\lambda^2).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Let first $\abs{h_b}\le1$. By \eqref{slot}, $N_h=\ee^{\ell H_A/2}W_h\ee^{\ell H_A/2}\le\norm{W_h}\ee^{\ell H_A}$. With Lemma \ref{lem:lower}
+\[\exp\Bigl(X_h-C_\ell\lambda^2\sum_x\abs{v_x}^2\Bigr)\ \le\ \exp\Bigl(\half\kappa\abs h^2-\ell E(0)+\ell H_A\Bigr).\]
+Both sides are exponentials of self-adjoint operators, and the logarithm is operator monotone, so the exponents satisfy the same inequality. Finally $\sum_x\abs{v_x}^2\le12\abs h^2$, because $v$ is the image of $h$ under the adjoint of the map $f\mapsto(f_x-\ee^{\ii A_b}f_y)_b$, whose square is $\Lap\le12$; and $\kappa\ge\half\ell J_0$ for $\ell\ge C$.
+
+For general $h$ note $\norm{D_x}\le C_\ell\lambda$. If $\abs{h_b}>1$, the term of the bond $b$ in \eqref{op} is at most $4C_\ell\lambda\abs{h_b}-\half\kappa\abs{h_b}^2\le0$ for small $\lambda$. Put $h_b=0$ on these bonds; the right side does not decrease, and the first case applies.
+\end{proof}
+Now let $f:\Lambda\to\C$ and take $h_b=\lambda(f_x-\ee^{\ii A_b}f_y)$. With $\DD_x=\frac2{\lambda\kappa}D_x$, \eqref{op} becomes
+\begin{equation}\label{op2}
+\begin{gathered}
+H_A-E(0)\ \ge\ J_\ell\Bigl[2\re\av{f,\Lap\DD}-(1+C_\ell\lambda^2)\av{f,\Lap f}\Bigr]\quad\text{for all }f,\\
+J_\ell=\frac{\lambda^2\kappa}{2\ell}=\half\lambda^2J_0(1-\eta_\ell),
+\end{gathered}
+\end{equation}
+where $\av{f,\Lap\DD}=\sum_{xy}\cc{f_x}(\Lap)_{xy}\DD_y$. By \eqref{Dx}, Lemma~\ref{lem:local} and $kP=0$,
+\begin{equation}\label{DDform}
+\DD_x=\DD_x^{(0)}+O(C_\ell\lambda),\qquad P_x\DD_x^{(0)}P_x=\frac2\kappa\sum_{\sigma\sigma'}\iint_{t'<t}\rho_{\sigma\sigma'}(t-t')^2\dd t'\dd t\;S^-_x=S_x^-,
+\end{equation}
+where $\DD_x^{(0)}$ acts at the point $x$ only and has norm at most $C_\ell$, and $O(C_\ell\lambda)$ is an operator of at most this norm.
+
+\section{Dressed pairs}\label{sec:dress}
+\subsection{The second order}
+From here on (P1) and (P2) are used. Write $H_A=\KK+\lambda\TT$ with $\TT=\sum_b\TT_b$, $\TT_b=-\sg_b\sum_\sigma(\ee^{\ii A_b/2}a^*_{x\sigma}a_{y\sigma}+\text{h.c.})$. For $b=(x,y)$ let $P_b=P_xP_y$, $Q_b=1-P_b$, $k_b=k_x+k_y$. Since $\TT_b$ changes the parity of both blocks and all states in the range of $P$ are even, $P_x\TT_bP_x=0$. So
+\[y_b=-k_b^{-1}\TT_bP_b,\qquad\cW=\sum_b(y_b-y_b^*),\qquad\mathcal U=\ee^{\lambda\cW}\]
+are well defined, $\cW$ is even, conserves the number of electrons and is anti-selfadjoint, and $\mathcal U$ is unitary. $[\KK,y_b]=k_by_b=-\TT_bP_b$, hence $[\KK,\cW]=-(\TT-\GG)$ with $\GG=\sum_b\GG_b$, $\GG_b=Q_b\TT_bQ_b$.
+
+\begin{lemma}\label{lem:second}
+For $\lambda\le C^{-1}$, all even $L\ge4$ and all $A$
+\begin{equation}\label{Htilde}
+\tilde H:=\mathcal U^{-1}H_A\,\mathcal U=\KK+\lambda\GG+\half\lambda^2[\TT+\GG,\cW]+\lambda^3\cR .
+\end{equation}
+Here $\cR=\sum_Z\cR_Z$ with connected sets $Z$ and $\sup_x\sum_{Z\ni x}\abs Z^2\norm{\cR_Z}\le C$. The term of second order is a sum of terms on at most three blocks. Compressed with the product of all $P_x$ it is $\sum_bh_b$ with
+\begin{equation}\label{hb}
+h_b=-\half J_0\bigl(\ee^{\ii A_b}S^+_xS^-_y+\ee^{-\ii A_b}S^-_xS^+_y\bigr)+J_0\an\,S^3_xS^3_y+c_0P_b ,\qquad c_0\in\R.
+\end{equation}
+\end{lemma}
+\begin{proof}
+$[H_A,\cW]=-(\TT-\GG)+\lambda[\TT,\cW]$. Expand $\ee^{-\lambda\cW}H_A\ee^{\lambda\cW}=\sum_n\frac{\lambda^n}{n!}[\dots[H_A,\cW],\dots,\cW]$. The terms up to $\lambda^2$ are those in \eqref{Htilde}. The $n$-fold commutator is a sum over connected sets that grow by at most one block in each step; there are at most $C^nn!$ terms of norm at most $C^n$ that contain a given block, and the factorials cancel as in Lemma~\ref{lem:local}. No norm depends on the phases.
+
+Second order. Consider $[\TT_b+\GG_b,y_{b'}-y_{b'}^*]$, compressed. If $b\ne b'$, then, as $L\ge4$, some block belongs to exactly one of the two bonds; there the term contains one odd operator, and its compression vanishes. For $b=b'$ use $P_b\GG_b=0$, $P_by_b=0$, $y_b^*P_b=0$: what remains is $\half(P_b\TT_by_bP_b+P_by_b^*\TT_bP_b)=-P_b\TT_bk_b^{-1}\TT_bP_b=-\int_0^\infty P_b\TT_b\ee^{-uk_b}\TT_bP_b\dd u$. In the product of two hops collect the operators at $x$ and at $y$. The two terms in which two electrons go from $y$ to $x$ or back give, with one sign from the exchange of odd operators,
+\[-\ee^{\ii A_b}\sum_{\sigma\sigma'}\bigl(Pa^*_\sigma\ee^{-uk}a^*_{\sigma'}P\bigr)_x\bigl(Pa_\sigma\ee^{-uk}a_{\sigma'}P\bigr)_y=\ee^{\ii A_b}\sum_{\sigma\sigma'}\rho_{\sigma\sigma'}(u)^2S_x^+S_y^-\]
+by \eqref{J0def}, \eqref{rhoplus}, and the adjoint. The two terms in which an electron goes and returns give $\sum_\sigma[(m+2\xi S^3_x)(m-2\xi S^3_y)+(m-2\xi S^3_x)(m+2\xi S^3_y)]=4m^2-16\,\xi^2S^3_xS^3_y$ by \eqref{J0def}, \eqref{mixed}; the phases cancel. Integrate over $u$ with the sign $-$ and compare with the definitions of $J_0$ and $\an$.
+\end{proof}
+So in second order the pairs form a magnet on the lattice of blocks, with an easy plane if $\an<1$. \emph{Its hopping term feels the charge $2e$, and the crystal signs $\sg_b$ have dropped out.}
+
+\subsection{Broken pairs are rare, in every block and for every field}
+\begin{lemma}\label{lem:rare}
+Let $\psi$ be a ground state of $H_A$ with a fixed number of electrons, for any $A$, and $\tilde\psi=\mathcal U^{-1}\psi$. For every block $x$ and $\lambda\le C^{-1}$: $\ \norm{Q_x\psi}\le C\lambda$ and $\norm{Q_x\tilde\psi}\le C\lambda$.
+\end{lemma}
+\begin{proof}
+Compare $\psi$ with the state $\omega'$ defined by $\omega'(XY)=\av{f_+,Xf_+}\av{\psi,Y\psi}$ for $X$ in the block $x$ and $Y$ in the other blocks. Because $f_+$ is even, this is a state. It has no fixed number of electrons; that is allowed, since $E(A)$ is the minimum over the whole Fock space. In $\omega'$ the energy $k_x$ is $0$, and each hop that touches $x$ has the expectation $0$, being odd at $x$. All other terms are unchanged. So
+\[E(A)\le\omega'(H_A)=E(A)-\av{k_x}_\psi-\lambda\av{\TT_{\partial x}}_\psi,\]
+where $\TT_{\partial x}$ is the sum of the six $\TT_b$ at $x$. As $P_x\TT_{\partial x}P_x=0$, $\abs{\av{\TT_{\partial x}}_\psi}\le C\norm{Q_x\psi}$. With (P2), $\mathsf g\norm{Q_x\psi}^2\le\av{k_x}_\psi\le C\lambda\norm{Q_x\psi}$. For $\tilde\psi$ note $\norm{\mathcal UQ_x\mathcal U^{-1}-Q_x}\le C\lambda$, because $\cW$ is a sum of local terms.
+\end{proof}
+The constant contains $1/\mathsf g$. Near a flux line pairs could be expected to break. The lemma excludes this for the ground state in the field, whatever the field is, because the comparison is made in each block separately.
+
+\subsection{Everything in the dressed frame}
+Conjugate \eqref{op2} with $\mathcal U$. As $\DD_x$ is quasi-local, $\mathcal U^{-1}\DD_x\mathcal U=\DD_x+O(C_\ell\lambda)$, and with \eqref{DDform}
+\begin{equation}\label{op3}
+\begin{gathered}
+\tilde H-E(0)\ \ge\ J_\ell\Bigl[2\re\av{f,\Lap(S^-+\RR)}-(1+C_\ell\lambda^2)\av{f,\Lap f}\Bigr]\quad\text{for all }f:\Lambda\to\C,\\
+\RR_x=\RR_x'+\RR_x'',\qquad\RR_x'=Q_x\DD^{(0)}_x+P_x\DD^{(0)}_xQ_x,\quad\norm{\RR'_x}\le C_\ell,\qquad\norm{\RR_x''}\le C_\ell\lambda .
+\end{gathered}
+\end{equation}
+$\RR_x'$ acts in the block $x$ only and needs an excited block on the left or on the right.
+
+\section{Weak repeated measurements}\label{sec:meas}
+Nobody measures anything here. Measurements are a way to construct completely positive maps for which \eqref{op3} can be used with a function $f$ that is correlated with the state. The setting: a finite-dimensional space, on which for every $x\in\Lambda$ there are operators $S^\pm_x$, $S^3_x$ that act as spin $\half$ on the range of $P_x$ and as $0$ on that of $Q_x=1-P_x$, and that commute for different $x$.
+
+\subsection{One weak measurement}
+Let $\gs(z)=(2\pi)^{-1/2}\ee^{-z^2/2}$, $X$ Hermitian and $\delta>0$. The Hermitian operators $K_z=\gs(z-\sqrt\delta X)^{1/2}$ satisfy $\int K_z^2\dd z=1$. As $\gs(z-a)^{1/2}\gs(z-a')^{1/2}=\gs(z-\frac{a+a'}2)\ee^{-(a-a')^2/8}$,
+\begin{equation}\label{one}
+\begin{gathered}
+\int K_zOK_z\dd z=\exp\bigl(-\tfrac\delta8\ad_X^2\bigr)O,\qquad\int zK_zOK_z\dd z=\sqrt\delta\,\half\{X,O\}+O(\delta^{3/2}),\\
+\int z^2K_z^2\dd z=1+\delta X^2 .
+\end{gathered}
+\end{equation}
+
+\subsection{One round}
+Let $\epsilon$ be the diagonal matrix with $\epsilon_x=(-1)^{x_1+x_2+x_3}$. A matrix that commutes with $\epsilon$ is called \emph{even}; its entries between the two sublattices vanish. Let $\Gamma>0$ be an even Hermitian matrix on $\C^\Lambda$, in general complex, $\gamma_x=\Gamma_{xx}$. Put
+\[L_u=\sum_x(\Gamma^{1/2})_{ux}S_x^-,\qquad X_{u1}=L_u+L_u^*,\qquad X_{u2}=-\ii(L_u-L_u^*)\qquad(u\in\Lambda).\]
+In one round these $2L^3$ operators are measured weakly, one after the other in a fixed order. Let $K_z$ be the product of the Kraus operators, the one that acts first on the right. The outcomes are combined to
+\begin{equation}\label{w}
+w_x=\half\sqrt\delta\sum_u(\Gamma^{-1/2})_{xu}(z_{u1}+\ii z_{u2}).
+\end{equation}
+\begin{lemma}\label{lem:round}
+As $\delta\to0$, uniformly for $\Gamma$ in a compact set and $\norm O\le1$,
+\begin{equation}\label{r1}
+\begin{gathered}
+\int K_z^*OK_z\dd z=O+\delta\,\cG O+O(\delta^2),\qquad\int\cc{w_x}K_z^*OK_z\dd z=\delta\,\half\{S_x^+,O\}+O(\delta^2),\\
+\int w_x K_z^*OK_z\dd z=\delta\,\half\{S_x^-,O\}+O(\delta^2),\qquad\int w_y\cc{w_x}K_z^*K_z\dd z=\half\delta(\Gamma^{-1})_{yx}+O(\delta^2),\\
+\cG O=-\tfrac14\sum_{x,y}\Gamma_{xy}\bigl([S^-_y,[S^+_x,O]]+[S^+_x,[S^-_y,O]]\bigr).
+\end{gathered}
+\end{equation}
+Moreover
+\begin{enumerate}[label=\rm(\alph*),leftmargin=2em]
+\item $\cG S_x^-=-\half\gamma_xS^-_x$, and for neighbours $x,y$: $\cG(S^+_xS^-_y)=-\half(\gamma_x+\gamma_y)S^+_xS^-_y$, $\cG(S^3_xS^3_y)=-(\gamma_x+\gamma_y)S_x^3S^3_y$;
+\item $\cG$ commutes with the multiplication by $Q_x$, or $P_x$, from the left and from the right, and $\cG Q_x=0$;
+\item if $O$ is an even operator supported on a set $Z$, so is $\cG O$, and $\norm{\cG O}\le2\abs Z\sum_{x\in Z}\gamma_x\norm O$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By \eqref{one} the round gives $\cG=-\frac18\sum_u(\ad_{X_{u1}}^2+\ad_{X_{u2}}^2)$; the order inside the round matters only at order $\delta^2$. Now $\ad^2_{L+L^*}+\ad^2_{-\ii(L-L^*)}=2(\ad_L\ad_{L^*}+\ad_{L^*}\ad_L)$ and $\sum_uL_u\otimes L_u^*=\sum_{xy}\Gamma_{xy}S^-_y\otimes S^+_x$. The first moments follow from \eqref{one} with $X_{u1}+\ii X_{u2}=2L_u$, $X_{u1}-\ii X_{u2}=2L^*_u$. In the last moment products of outcomes of different measurements are $O(\delta)$ and carry the factor $\frac\delta4$, and the squares have expectation $1+O(\delta)$.
+
+(a) On the range of $P_x$, $[S^+,S^-]=2S^3$, $[S^3,S^\pm]=\pm S^\pm$. So $[S^-_x,[S^+_x,S^-_x]]=2S^-_x$, $[S^+_x,[S^-_x,S^-_x]]=0$, which gives the first statement; $[S^-,[S^+,S^3]]=2S^3=[S^+,[S^-,S^3]]$ gives $\cG S^3_x=-\gamma_xS^3_x$. For products of operators at neighbours the terms with $\Gamma_{xx}$ and $\Gamma_{yy}$ add, and the terms with $\Gamma_{xy}$ vanish because neighbours lie on different sublattices. (b) $S^\pm_xQ_x=Q_xS^\pm_x=0$. (c) A double commutator with $x$ or $y$ outside $Z$ vanishes, each has norm at most $4\norm O$, and $\abs{\Gamma_{xy}}\le(\gamma_x\gamma_y)^{1/2}$.
+\end{proof}
+
+\subsection{Many rounds}\label{sec:rounds}
+Fix $0<\theta_1<1$, a smooth family $\Gamma_\theta$, $0\le\theta\le\theta_1$, as above with diagonals $\gamma_x(\theta)$, and a smooth family $T_\theta$ of complex matrices on $\C^\Lambda$. Put
+\begin{equation}\label{mu}
+\mu_\theta(x)=\half\int_0^\theta\gamma_x(\theta')\dd\theta' ,
+\end{equation}
+also as a diagonal matrix. Perform $n$ rounds with $\delta=\theta_1/n$, the round $m$ with $\Gamma=\Gamma_{m\delta}$. \emph{The round $n$ comes first and the round $1$ last}: $\theta$ runs downwards, and $\mu_\theta$ is the damping still to come. Let
+\[f=\sum_{m=1}^nT_{m\delta}\,w^{(m)}\in\C^\Lambda .\]
+Start in a state $\rho$, let $\rho_\theta$ be the averaged state after the rounds with $m\delta>\theta$, as $n\to\infty$, and let $\Phi_\theta$ be the map on operators given by the remaining rounds, those with $m\delta\le\theta$. It is completely positive and unital, so $\norm{\Phi_\theta O}\le\norm O$, and it has the properties (b) and (c) of Lemma~\ref{lem:round} in the sense that it commutes with multiplication by $Q_x$ and does not enlarge supports. Let
+\begin{equation}\label{Cth}
+C_\theta(x,y)=\tr\rho_\theta\half\{S_x^-,S_y^+\},\qquad C_\theta(x,x)=\half\bigl(1-\tr\rho\,Q_x\bigr).
+\end{equation}
+The second equation holds for all $\theta$ and is the source of everything: $S^-S^++S^+S^-=P=1-Q$, and $\cG Q_x=0$.
+\begin{lemma}\label{lem:limits}
+As $n\to\infty$, for every operator $O$,
+\begin{align}
+\int\tr[\rho K_z^*OK_z]\dd z&\to\tr\rho\,\Phi_{\theta_1}(O),\label{l1}\\
+\int\cc{f_x}\,\tr[\rho K_z^*OK_z]\dd z&\to\int_0^{\theta_1}\sum_u\cc{(T_\theta)_{xu}}\,\tr\rho_\theta\half\{S^+_u,\Phi_\theta(O)\}\,\dd\theta,\label{l2}\\
+\int f_y\cc{f_x}\,\tr[\rho K_z^*K_z]\dd z&\to\half\int_0^{\theta_1}\bigl[T_\theta\Gamma_\theta^{-1}T_\theta^*\bigr]_{yx}\dd\theta+\bigl[F+F^*\bigr]_{yx},\label{l3}
+\end{align}
+with $F=\int_0^{\theta_1}\int_0^\theta T_{\theta'}\,\ee^{\mu_{\theta'}-\mu_\theta}C_\theta T_\theta^*\,\dd\theta'\dd\theta$. For $O=S^-_y$ one has $\Phi_\theta(S^-_y)=\ee^{-\mu_\theta(y)}S_y^-$.
+\end{lemma}
+\begin{proof}
+Lemma \ref{lem:round} gives each round up to $O(\delta^2)$, with constants that may depend on $L$ but not on $n$; so the errors add up to $O(\delta)$. In the Heisenberg picture the last round acts first on the operator. The rounds after the round $m$ turn $O$ into $\Phi_{m\delta}(O)+O(\delta)$; the factor $\cc{w_u^{(m)}}$ gives $\delta\half\{S_u^+,\cdot\}$; the expectation is taken in the state before this round. This is a Riemann sum for \eqref{l2}. In \eqref{l3} let first $m'<m$, so that $m'$ is the later round. Its factor $w_{u'}$ gives $\delta S^-_{u'}$, the rounds between turn this into $\delta\ee^{(\mu_{m'\delta}-\mu_{m\delta})(u')}S^-_{u'}$ by (a), and the factor $\cc{w_u}$ of the round $m$ gives $\delta^2\ee^{(\mu_{m'\delta}-\mu_{m\delta})(u')}C_{m\delta}(u',u)$. The sum over $m'<m$ is $F$, that over $m'>m$ its adjoint, and the terms $m'=m$ give the first integral.
+\end{proof}
+The limit $n\to\infty$ is taken first, for one fixed $L$ and one fixed $A$. The result is an inequality without $n$. Only afterwards $L\to\infty$.
+
+\subsection{The basic inequality}
+Let $\Delta'$ be $\Lap$ or, later, $\Lap$ plus a multiplication operator. Suppose that $\tilde H-E(0)\ge J_\ell[2\re\av{f,\Delta'(S^-+\RR)}-(1+e)\av{f,\Delta'f}]$ holds for all $f$ in the sense needed below. For each outcome insert the number $f=f(z)$, multiply by $K_z^*$ and $K_z$, take the expectation in $\rho$ and integrate. (The state may become a superposition of different numbers of electrons; \eqref{op3} holds on the whole space.) Let
+\begin{equation}\label{VV}
+\Th_\theta=T_\theta\,\ee^{\mu_\theta},\qquad V_\theta=1-\int_0^\theta\Th_{\theta'}\dd\theta',\qquad C'_\theta=\ee^{-\mu_\theta}C_\theta\ee^{-\mu_\theta}.
+\end{equation}
+In the limit
+\begin{equation}\label{basic}
+\begin{split}
+\tr\rho\,\Phi_{\theta_1}(\tilde H)-E(0)\ \ge\ J_\ell\Bigl\{&\int_0^{\theta_1}\tr C'_\theta\bigl[\Th_\theta^*\Delta'V_\theta+V_\theta^*\Delta'\Th_\theta\bigr]\dd\theta+\mathcal E_1\\
+&-\half\int_0^{\theta_1}\tr\Th_\theta^*\Delta'\Th_\theta\bigl(\ee^{\mu_\theta}\Gamma_\theta\ee^{\mu_\theta}\bigr)^{-1}\dd\theta-e\,\mathbb E\av{f,\Delta'f}\Bigr\},
+\end{split}
+\end{equation}
+\begin{equation}\label{E1}
+\mathcal E_1=2\re\int_0^{\theta_1}\sum_{x,y}\bigl(\ee^{-\mu_\theta}\Th_\theta^*\Delta'\bigr)_{yx}\,\tr\rho_\theta\half\{S^+_y,\Phi_\theta(\RR_x)\}\,\dd\theta .
+\end{equation}
+Indeed \eqref{l2} with $O=S_y^-$ contributes $2\re\int\tr C'_\theta\Th^*_\theta\Delta'$, and $F+F^*$ contributes $-2\re\int\tr C'_\theta\Th_\theta^*\Delta'(1-V_\theta)$.
+
+\section{A feedback with local errors, and the explicit form}\label{sec:feedback}
+In this section $\Delta'=\Lap$. It ends with the proof of Theorem~\ref{thm:explicit}; Lemma~\ref{lem:errors} and Section~\ref{sec:disturb} are used again later.
+\subsection{The choice}
+Let $W$ be admissible, $W\le\Lap$. If the lowest eigenvalue of $\Lap$ is $0$, there is a vector $v$ with $\abs{v_x}$ constant and $\Lap v=0$, so $\sum_xW_x\abs{v_x}^2\le0$, $W=0$ and $M(A)=0$, and all claims follow from $E(A)\ge E(0)$. Otherwise $\Lap$ is invertible, and by continuity we may assume $W_x>0$ for all $x$. Then
+\[\mathsf W:=W^{1/2}\Lap^{-1}W^{1/2}\le1 .\]
+Choose
+\begin{equation}\label{choice}
+\Th_\theta=\half\Lap^{-1}W^{1/2}(1-\theta\mathsf W)^{-1/2}W^{1/2},\qquad V_\theta=W^{-1/2}(1-\theta\mathsf W)^{1/2}W^{1/2}.
+\end{equation}
+Then $-\frac\dd{\dd\theta}V_\theta=\half W^{-1/2}\mathsf W(1-\theta\mathsf W)^{-1/2}W^{1/2}=\Th_\theta$ and $V_0=1$, as required by \eqref{VV}, and
+\begin{equation}\label{diag}
+\boxed{\ \Th_\theta^*\Lap V_\theta=\half W\ }\qquad\qquad\Th_\theta^*\Lap=\half W^{1/2}(1-\theta\mathsf W)^{-1/2}W^{1/2}.
+\end{equation}
+\emph{The first integrand in \eqref{basic} contains only the diagonal of $C$}, which is known in every state. And the second formula says that the matrix which multiplies the errors $\RR$ in \eqref{E1} is $W^{1/2}$ times a bounded matrix times $W^{1/2}$: errors are weighted with $W$ on both sides.
+
+\subsection{Errors}
+\begin{lemma}\label{lem:errors}
+Let $\mathsf Y=W^{1/2}\mathsf mW^{1/2}$ with a matrix $\mathsf m$, let $X_x$ be even operators and $\av\cdot$ a state.
+\begin{enumerate}[label=\rm(\alph*),leftmargin=2em]
+\item If $\norm{X_x}\le r$ for all $x$, then $\bigl|\sum_{xy}\mathsf Y_{yx}\av{\half\{S_y^+,X_x\}}\bigr|\le r\norm{\mathsf m}\sum_xW_x$.
+\item If $X_x$ acts in the block $x$ only, $P_xX_xP_x=0$, $\norm{X_x}\le c$ and $\av{Q_x}\le r^2$ for all $x$, the sum is at most $6\,cr\norm{\mathsf m}\sum_xW_x$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We may take a vector state $\psi$. (a) $\av{S_y^+X_x}=\av{S_y^-\psi,X_x\psi}$ and $\av{X_xS_y^+}=\av{X_x^*\psi,S_y^+\psi}$ are inner products of vectors of norm at most $1$ and $r$, and $\abs{\sum\mathsf Y_{yx}\av{\alpha_y,\beta_x}}\le\norm{\mathsf m}(\sum W_y\abs{\alpha_y}^2)^{1/2}(\sum W_x\abs{\beta_x}^2)^{1/2}$.
+
+(b) $X=QXP+PXQ+QXQ$ in each block. $S_y^+$ commutes with $X_x$ for $y\ne x$, and $S_x^\pm Q_x=Q_xS^\pm_x=0$. Consider $X=QXP$. Then $\sum_{y}\mathsf Y_{yx}\av{X_xS_y^+}=\av{Q_x\psi,X_xF_x\psi}$, $F_x=\sum_y\mathsf Y_{yx}S_y^+$, so the sum over $x$ is at most
+\[rc\sum_x\norm{F_x\psi}\le rc\Bigl(\sum_xW_x\Bigr)^{1/2}\Bigl(\sum_xW_x^{-1}\norm{F_x\psi}^2\Bigr)^{1/2},\quad W_x^{-1}\norm{F_x\psi}^2=\Bigl\|\sum_y\mathsf m_{yx}W_y^{1/2}S_y^+\psi\Bigr\|^2 .\]
+The sum over $x$ of the last expression is at most $\norm{\mathsf m}^2\sum_yW_y$. In the other order $S_y^+X_x$, the terms with $y\ne x$ are the same and the term $y=x$ is $0$; this changes the sum by at most $\sum_x\abs{\mathsf Y_{xx}}cr\le cr\norm{\mathsf m}\sum W_x$. $PXQ$ and $QXQ$ are treated in the same way, with $Q_x\psi$ on the right side.
+\end{proof}
+
+\subsection{Noise and damping}\label{sec:noise}
+Let
+\begin{equation}\label{N}
+\mathsf N_\theta=\half W\bigl((\Lap-\theta W)^{-1}+\epsilon(\Lap-\theta W)^{-1}\epsilon\bigr)W,\qquad\ee^{\mu_\theta}\Gamma_\theta\ee^{\mu_\theta}=\frac1{2\sqrt j}\,\mathsf N_\theta^{1/2},
+\end{equation}
+with a number $j>0$ to be chosen. $\Lap-\theta W\ge(1-\theta)\Lap>0$. $\mathsf N_\theta$ is even, and so is $\Gamma_\theta$. By \eqref{choice} $\Th^*\Lap\Th=\frac14W^{1/2}\mathsf W(1-\theta\mathsf W)^{-1}W^{1/2}=\frac14W(\Lap-\theta W)^{-1}W$. Under the trace with an even matrix only the even part counts, so the noise term in \eqref{basic} is
+\begin{equation}\label{noise}
+\half\tr\Th^*\Lap\Th\,(\ee^\mu\Gamma\ee^\mu)^{-1}=\tfrac18\cdot2\sqrt j\,\tr\mathsf N_\theta\mathsf N_\theta^{-1/2}=\tfrac14\sqrt j\,\tr\mathsf N_\theta^{1/2}.
+\end{equation}
+$\mathsf N_\theta^{1/2}$ is the absolute value of $\bigl(\half((\Lap-\theta W)^{-1}+\epsilon(\Lap-\theta W)^{-1}\epsilon)\bigr)^{1/2}W$. So its trace is a trace norm, which is at most the sum over the columns:
+\begin{equation}\label{trN}
+\tr\mathsf N_\theta^{1/2}\le(1-\theta)^{-1/2}\sum_xW_xR_{xx}^{1/2},\qquad R=\half\bigl(\Lap^{-1}+\epsilon\Lap^{-1}\epsilon\bigr).
+\end{equation}
+The damping: $\mu'_\theta=\half\gamma(\theta)$ and \eqref{N} give $\frac\dd{\dd\theta}\ee^{2\mu_\theta(x)}=\frac1{2\sqrt j}(\mathsf N_\theta^{1/2})_{xx}\le\frac1{2\sqrt j}(\mathsf N_\theta)_{xx}^{1/2}$. Since $W$ is diagonal and $W\le\Lap$, also $W\le\epsilon\Lap\epsilon$, so $R\le W^{-1}$ and $(\mathsf N_\theta)_{xx}\le(1-\theta)^{-1}W_x^2R_{xx}\le(1-\theta)^{-1}W_x\le6(1-\theta)^{-1}$. Hence
+\begin{equation}\label{damping}
+\ee^{2\mu_\theta(x)}\le1+\sqrt{6/j}\;y,\qquad y=1-\sqrt{1-\theta}.
+\end{equation}
+With $\dd\theta=2(1-y)\dd y$ and $Y=1-\sqrt{1-\theta_1}$ the gain is, by \eqref{diag} and \eqref{Cth},
+\begin{equation}\label{gain}
+\int_0^{\theta_1}\tr C'_\theta W\dd\theta=\sum_xW_x\half(1-\av{Q_x})\int_0^{\theta_1}\ee^{-2\mu_\theta(x)}\dd\theta\ \ge\ \sum_xW_x(1-\av{Q_x})\int_0^Y\frac{1-y}{1+\sqrt{6/j}\,y}\dd y .
+\end{equation}
+
+\subsection{Lattice sums}
+\begin{lemma}\label{lem:sums}
+For every $\eta>0$ there are $C,L_0$ with $\sum_xW_xR_{xx}^{1/2}\le(\sqrt\beta+\eta)\sum_xW_x+C$ for all even $L\ge L_0$, all $A$ and all admissible $W$.
+\end{lemma}
+\begin{proof}
+$\Lap=6-\Adj$ and $\epsilon\Adj\epsilon=-\Adj$, so $R=6(36-\Adj^2)^{-1}=\frac16\sum_{n\ge0}(\Adj/6)^{2n}$. A diagonal entry of $\Adj^{2n}$ is a sum over closed paths of numbers of modulus one, so it is at most the number of closed paths, $6^{2n}p^L_{2n}$ with the return probability $p^L_{2n}$ of the simple random walk on $\Lambda$. The terms with $n<L^2$ contribute at most $\frac16\sum_{n<L^2}p^L_{2n}\le\beta+C/L$: the walk on $\Z^3$ gives $\beta$, and $p_{2n}^L-p_{2n}\le C L^{-3}+Cn^{-3/2}\ee^{-cL^2/n}$. Let $R'=R(\Adj/6)^{2L^2}$ be the rest. As $W\le R^{-1}$, $\sum_xW_xR'_{xx}=\tr WR'\le\tr(\Adj/6)^{2L^2}\le L^3p^L_{2L^2}\le C$. So $\sum W_xR_{xx}^{1/2}\le(\beta+C/L)^{1/2}\sum W_x+(C\sum W_x)^{1/2}$ by Schwarz's inequality, and $(C\sum W_x)^{1/2}\le\eta\sum W_x+C/4\eta$.
+\end{proof}
+
+\subsection{Size of the pointer}
+By \eqref{l3} $\mathbb E\av{f,\Lap f}$ is a signal plus the noise. The signal is $2\re\int\tr C'\Th^*\Lap-\int\tr C'W\le2Y\sum W_x$ by Lemma~\ref{lem:errors}(a), \eqref{diag} and $\int_0^{\theta_1}(1-\theta)^{-1/2}\dd\theta=2Y$. The noise is at most $\half\sqrt j\,Y\sum W_xR_{xx}^{1/2}$. With Lemma~\ref{lem:sums}
+\begin{equation}\label{size}
+\mathbb E\av{f,\Lap f}\le C\Bigl(\sum_xW_x+1\Bigr),\qquad\int_0^{\theta_1}\tr\Gamma_\theta\,\dd\theta\le C\Bigl(\sum_xW_x+1\Bigr).
+\end{equation}
+The additive $1$ cannot be dropped: for a very weak field $\sum W_x$ is small, but the noise is not.
+
+\subsection{The energy that the measurement destroys}\label{sec:disturb}
+Let $\psi$ be a ground state of $H_A$ with a fixed number of electrons, $\tilde\psi=\mathcal U^{-1}\psi$ and $\rho$ the state of $\tilde\psi$. We measure the kernel spins $S_x$ in the dressed frame. (Seen from the original frame these are $\mathcal US_x\mathcal U^{-1}$, the pairs together with their virtual motion. Measuring the bare $S_x$ would destroy the virtual motion too and cost a multiple of the large constant $c_0$ in \eqref{hb}.) Then $\tr\rho\tilde H=E(A)$, and the energy changes at the rate $\av{\cG_\theta\tilde H}_\theta$, $\av\cdot_\theta=\tr\rho_\theta\,\cdot\,$.
+\begin{enumerate}[leftmargin=2em]
+\item $\KK$ does not change, because $S_x^\pm k_x=k_xS_x^\pm=0$.
+\item $\lambda\GG_b=\lambda Q_b\TT_bQ_b$. By Lemma~\ref{lem:round}(b), $\cG(Q_b\TT_bQ_b)=Q_b\cG(\TT_b)Q_b$, and $\av{Q_b}_\theta$ does not depend on $\theta$. So the rate is at most $C\lambda(\gamma_x+\gamma_y)\av{Q_b}\le C\lambda^3(\gamma_x+\gamma_y)$ by Lemma~\ref{lem:rare}: two factors $Q_b$.
+\item The terms of order $\lambda^2$ with at least one factor $Q$ on the left or on the right change by at most $C\lambda^2\cdot\lambda$ times the $\gamma_x$ of their blocks: one factor $Q$. The terms $\lambda^3\cR_Z$ change by at most $\lambda^3\,2\abs Z\sum_{x\in Z}\gamma_x\norm{\cR_Z}$, by Lemma~\ref{lem:round}(c), which sums to $C\lambda^3\sum_x\gamma_x$.
+\item The compressed terms $\lambda^2h_b$. $c_0P_b$ does not change. Put
+\begin{equation}\label{hr}
+\mathsf h_x(\theta)=\half\sum_{y\sim x}\bigl\langle\ee^{\ii A_{xy}}S_x^+S_y^-+\text{h.c.}\bigr\rangle_\theta,\qquad\mathsf r_x(\theta)=-2\an\sum_{y\sim x}\av{S_x^3S^3_y}_\theta .
+\end{equation}
+By Lemma~\ref{lem:round}(a) the energy rises at the rate $\half\lambda^2J_0\sum_x\gamma_x\bigl(\mathsf h_x+\mathsf r_x\bigr)$.
+\end{enumerate}
+Together
+\begin{equation}\label{dist}
+\tr\rho\,\Phi_{\theta_1}(\tilde H)\le E(A)+\half\lambda^2J_0\int_0^{\theta_1}\sum_x\gamma_x(\theta)\bigl[\mathsf h_x(\theta)+\mathsf r_x(\theta)+C\lambda\bigr]\dd\theta .
+\end{equation}
+\emph{A bound for one star.} $2(\mathsf h_x+\mathsf r_x)$ is the expectation of $S_x^+J^-+S_x^-J^+-4\an S_x^3J^3$, where the phases are absorbed in the spins of the neighbours and $J$ is their total spin, $J\le3$. This operator acts on pairs of states with fixed $S^3_x+J^3$, and its eigenvalues are $\an\pm[\an^2(2m+1)^2+J(J+1)-m(m+1)]^{1/2}$ or $-2\an J$. So
+\begin{equation}\label{star}
+\mathsf h_x+\mathsf r_x\le\half j(\an)\qquad\text{in every state.}
+\end{equation}
+
+\subsection{Proof of Theorem \ref{thm:explicit}}
+Let $j=j(\an)$. By \eqref{dist}, \eqref{star} and $\tr\Gamma_\theta\le\tr\ee^\mu\Gamma_\theta\ee^\mu$ the destroyed energy is at most $\half\lambda^2J_0$ times $\frac j2\cdot\frac1{2\sqrt j}\int\tr\mathsf N_\theta^{1/2}$, the same amount as the noise \eqref{noise}. Together they are at most $\sqrt j\,Y\sum_xW_xR_{xx}^{1/2}$.
+
+\emph{Errors.} In \eqref{E1} $\ee^{-\mu}\Th^*\Lap=W^{1/2}\mathsf mW^{1/2}$ with $\norm{\mathsf m}\le\half(1-\theta)^{-1/2}$ by \eqref{diag}. $\Phi_\theta(\RR'_x)$ still acts in the block $x$ only and has the property $P_x\,\cdot\,P_x=0$, $\norm{\Phi_\theta\RR'_x}\le C_\ell$, and $\av{Q_x}_\theta=\av{Q_x}\le C\lambda^2$. $\norm{\Phi_\theta(\RR_x'')}\le C_\ell\lambda$. So Lemma~\ref{lem:errors} gives $\abs{\mathcal E_1}\le C_\ell\lambda\sum W_x$. By \eqref{size} the last term in \eqref{basic} is at most $C_\ell\lambda^2(\sum W_x+1)$ and the error in \eqref{dist} at most $C\lambda(\sum W_x+1)$.
+
+\emph{Sum.} With \eqref{gain}, Lemma~\ref{lem:sums} and $J_\ell=(1-\eta_\ell)\half\lambda^2J_0$,
+\begin{align*}
+E(A)-E(0)\ \ge\ \half\lambda^2J_0\Bigl\{&\Bigl[(1-\eta_\ell-C\lambda^2)\int_0^Y\frac{1-y}{1+\sqrt{6/j}\,y}\dd y-\sqrt j(\sqrt\beta+\eta)Y-C_\ell\lambda\Bigr]\sum_xW_x\\
+&-C-C_\ell\lambda\Bigr\}.
+\end{align*}
+Choose $\ell$ large, then $\lambda_0$ small, then $L_0$, take the supremum over $Y$ and then over the admissible $W$. This is \eqref{all1}. The statement on $H_1$ is proved in Section~\ref{sec:proofmain}. \qed
+
+\emph{Where the volume could have entered, and does not.} $\psi$ is the exact ground state in the field and \eqref{op} contains the exact $E(0)$. Everything else is created by the measurement and the feedback, which are functions of $W$. If $W$ is zero in a region, nothing happens there.
+
+\emph{Why block (I) needs more.} Its pairs form an almost isotropic magnet, $j(0.977)=6.44$ and $\nu=1.28>1$: the star bound \eqref{star} charges the measurement with more energy than the signal can give. The next three sections show that most of the destroyed energy is not lost.
+
+\section{Slowly varying weights}\label{sec:smooth}
+A better feedback needs weights $W$ that vary slowly. This is no restriction: a field that is strong somewhere already pays in $\sum B_p^2$, and elsewhere the best weight can be averaged. $\dist$ is the graph distance on the torus.
+\begin{proposition}\label{prop:smooth}
+Let $0<\varepsilon,\delta<1$ and $L\ge L_0(\varepsilon)$. For every $(A,B)$ there are functions $W>0$ or $W=0$, and $\mathsf V\ge0$, on $\Lambda$ with
+\begin{enumerate}[label=\rm(\alph*),leftmargin=2em]
+\item $W\le\Lap+\mathsf V$, $\ W\le C_1\varepsilon^2$, $\ \mathsf V\le C_\delta\varepsilon^2$, $\ W_x\le(1+\varepsilon\dist(x,y))^{12}W_y$;
+\item $\sum_x\mathsf V_x\le C_{\varepsilon,\delta}\sum_pB_p^2$ and $\ \sum_xW_x\ge(1-2\delta)M(A)-C_{\varepsilon,\delta}\sum_pB_p^2$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Let $W^*$ attain the supremum in \eqref{M}. If $W^*=0$, take $W=\mathsf V=0$. Let $(T_\mu v)_x=\ee^{\ii A_{x,x+e_\mu}}v_{x+e_\mu}$ be the covariant shifts, so $\Lap=\sum_\mu(1-T_\mu)^*(1-T_\mu)$, and $T_a=T_1^{a_1}T_2^{a_2}T_3^{a_3}$ for $a\in\Z^3$.
+
+\emph{(i) Averaging.} $T_\mu T_a$ and $T_aT_\mu$ transport from $x+a+e_\mu$ to $x$ along two paths. They differ by a phase, the flux through a strip of at most $\abs a_1$ squares. So $\norm{[T_\mu,T_a]v}^2=\av{v,\mathsf V_{\mu,a}v}$ with a multiplication operator, $\sum_x\mathsf V_{\mu,a}\le\abs a_1^2\sum_pB_p^2$. From $(1-T_\mu)T_av=T_a(1-T_\mu)v-[T_\mu,T_a]v$ we get $T_a^*\Lap T_a\le(1+\delta)\Lap+(1+\frac1\delta)\mathsf V_a$, $\mathsf V_a=\sum_\mu\mathsf V_{\mu,a}$. $T_a^*W^*T_a$ is the multiplication operator $W^*(\cdot-a)$. Let $\mathsf k(a)=c(1+\varepsilon\abs a)^{-6}$, $\sum_{\Z^3}\mathsf k=1$; note $\sum\mathsf k(a)\abs a^2<\infty$. Then
+\[W_1(y)=\frac1{1+\delta}\sum_a\mathsf k(a)W^*(y-a)\ \le\ \Lap+\mathsf V_0,\qquad\mathsf V_0=\tfrac1\delta\sum_a\mathsf k(a)\mathsf V_a,\quad\sum_x\mathsf V_0\le C_{\varepsilon,\delta}\sum_pB_p^2,\]
+$\sum W_1=M(A)/(1+\delta)$, and $W_1(x)\le(1+\varepsilon\dist(x,y))^6W_1(y)$ because $\mathsf k(a)\le(1+\varepsilon\abs{a-a'})^6\mathsf k(a')$.
+
+\emph{(ii) Cut in height.} Test $W_1\le\Lap+\mathsf V_0$ with $v$ = a tent of radius $1/\varepsilon$ around $x_0$ times the parallel transport from $x_0$ along paths first in direction $1$, then $2$, then $3$. Then $\sum\abs v^2\ge c\varepsilon^{-3}$, and the phase left on a bond is the flux through at most $C/\varepsilon$ squares, so $\av{v,\Lap v}\le C\varepsilon^{-1}+C_\varepsilon\sum_{\rm box}B_p^2$. Hence $W_1(x_0)\le C_1\varepsilon^2+C_\varepsilon\sum_{\rm box}(B_p^2+\mathsf V_0)$. So $W_2=\min(W_1,C_1\varepsilon^2)$ has the same ratio bound, and $\sum W_2\ge\sum W_1-C_{\varepsilon,\delta}\sum B_p^2$.
+
+\emph{(iii) Cut where the field is strong.} Let $\tilde{\mathsf V}(x)=\sum_y(1+\varepsilon\dist(x,y))^{-6}\mathsf V_0(y)\ge\mathsf V_0(x)$, $X=\tilde{\mathsf V}/\varepsilon^2$ and $\tau=(1+X)^{-1/2}$. For neighbours $\abs{\tau_x-\tau_y}\le C\varepsilon\min(1,X_x)$, so $\abs{\tau_x-\tau_y}^2\le C\min(\varepsilon^2,\tilde{\mathsf V}_x)$, and $\tau^2\mathsf V_0\le\min(\varepsilon^2,\mathsf V_0)$. Therefore
+\[\av{v,\tau^2W_2v}\le\av{\tau v,(\Lap+\mathsf V_0)\tau v}\le(1+\delta)\av{v,\Lap v}+\bigl(1+\tfrac1\delta\bigr)C\av{v,\min(\varepsilon^2,\tilde{\mathsf V})v}+\av{v,\min(\varepsilon^2,\mathsf V_0)v}.\]
+Put $W=\tau^2W_2/(1+\delta)$ and let $\mathsf V$ be the last two terms divided by $1+\delta$. $\sum\tilde{\mathsf V}\le C_\varepsilon\sum\mathsf V_0$. The function $\tau^2$ has the ratio bound with exponent $6$. Finally $\sum(1-\tau^2)W_2\le C_1\varepsilon^2\sum X=C_1\sum\tilde{\mathsf V}$.
+\end{proof}
+From now on $w=W^{1/2}>0$, $w_x\le(1+\varepsilon\dist(x,y))^6w_y$. A function $f(\Adj)$ is defined by the spectral theorem, $-6\le\Adj\le6$.
+\begin{lemma}\label{lem:kernels}
+Let $f,f_1,\dots,f_n$ be smooth on $[-6,6]$.
+\begin{enumerate}[label=\rm(\alph*),leftmargin=2em]
+\item $\abs{f(\Adj)_{xy}}\le\varrho_f(\dist(x,y))$ with a function $\varrho_f$ that decreases faster than every power and does not depend on $A$ and $L$.
+\item Take a product $w^{e_0}f_1(\Adj)w^{e_1}\cdots f_n(\Adj)w^{e_n}$ with integers $e_i$ of sum $2$, and the same product with other integers of sum $2$. Their difference $\mathsf E$ satisfies $\sum_y\abs{\mathsf E_{xy}}\le\varkappa(\varepsilon)W_x$ and the same for $\mathsf E^*$, where $\varkappa(\varepsilon)\to0$ as $\varepsilon\to0$, uniformly in $A,L,W$. Consequently $\norm{w^{-1}\mathsf Ew^{-1}}\le C\varkappa$, $\abs{\tr C'\mathsf E}\le\varkappa\sum W_x$ if $\abs{C'_{xy}}\le1$, and $w^{-1}(\text{product})w^{-1}$ has a norm of at most $C$.
+\item For $\delta>0$ and $L\ge L_0(f,\delta)$: $\abs{f(\Adj)_{xx}-\bar f}\le\delta+C(f,\delta)\sum_{p\text{ near }x}B_p^2$, $\ \bar f=\int f\bigl(2\sum\cos p_\mu\bigr)\frac{\dd p}{(2\pi)^3}$. If $f$ is odd, $f(\Adj)_{xx}=0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Expand $f$ in Chebyshev polynomials $T_n(\cdot/6)$: $T_n(\Adj/6)$ has norm at most $1$ and range $n$, and the coefficients decrease faster than every power. (b) Each $w_{x_i}$ is $w_x$ times a factor between $(1+\varepsilon r)^{-6}$ and $(1+\varepsilon r)^6$, $r$ the distance; the difference of the two products of factors tends to $0$ with $\varepsilon$ at fixed distances and is dominated by a power; use (a). For the norm apply Schur's test with the positive vector $w$ to $w^{-1}\mathsf Ew^{-1}$. (c) Cut the Chebyshev series. A closed walk shorter than $L$ is contractible and has the phase $\ee^{\ii\sum n_pB_p}$ with bounded integers $n_p$ and squares near $x$. Use $\abs z\le\delta+z^2/4\delta$. For odd $f$ note $\epsilon f(\Adj)\epsilon=-f(\Adj)$.
+\end{proof}
+
+\section{Repulsion energy is less than hopping energy}\label{sec:rotation}
+Let $\mathsf h_x$, $\mathsf r_x$ be the quantities \eqref{hr} in the ground state itself, before any measurement. This is the only place where $\an<1$ enters.
+\begin{lemma}\label{lem:rotation}
+Let $0\le\an<1$. For every $\eta>0$ there are $\varepsilon_0,\lambda_0,C$ such that for $\varepsilon\le\varepsilon_0$, $\lambda\le\lambda_0$, every $(A,B)$, $L\ge L_0$ and every $W$ as in Proposition~\ref{prop:smooth}
+\begin{equation}\label{rot}
+\sum_xW_x\bigl(\mathsf r_x-\an\,\mathsf h_x\bigr)\ \le\ \eta\sum_xW_x+C\sum_pB_p^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $\mathsf Q\subset\Lambda$ be a cube of side $R<L/2$. We show
+\begin{equation}\label{cube}
+\sum_{x\in\mathsf Q}(\mathsf r_x-\an\mathsf h_x)\le\eta'R^3+C_R\sum_{p\in\mathsf Q}B_p^2+\frac C{1-\an}\bigl(R^2+\lambda R^3\bigr).
+\end{equation}
+By \eqref{B}, $(B-\curl A)/4\pi$ is an integer on each square, and its sum over the faces of each cube is $0$. On $\mathsf Q$, which contains no closed line around the torus, it is therefore the curl of an integer function on the bonds. Changing $A$ by $4\pi$ times this function changes nothing, not even for single electrons. So we may assume $\curl A=B$ on $\mathsf Q$, and choose a gauge with $\abs{A_b}\le C_R(\sum_{p\in\mathsf Q}B_p^2)^{1/2}$.
+
+Let $\mathsf u$ be the product over $x\in\mathsf Q$ of the rotations of the kernel spin $S_x$ by $90$ degrees about the axis $2$, with alternating sense on the two sublattices, and the identity on the range of $Q_x$. For neighbours in $\mathsf Q$
+\begin{equation}\label{rotrule}
+S^1_xS^1_y\mapsto-S^3_xS^3_y,\qquad S^3_xS^3_y\mapsto-S^1_xS^1_y,\qquad S^2_xS^2_y\mapsto S^2_xS^2_y .
+\end{equation}
+$\tilde\psi$ has the lowest energy of $\tilde H$ on the whole Fock space, so $\av{\mathsf u^*\tilde H\mathsf u}-\av{\tilde H}\ge0$ in $\tilde\psi$. Now go through \eqref{Htilde}. $\KK$ is unchanged. $\lambda\GG_b=\lambda Q_b\TT_bQ_b$ contributes at most $C\lambda\av{Q_b}\le C\lambda^3$, because $\mathsf u$ commutes with $Q_b$. The terms of second order with an excited block and $\lambda^3\cR$ contribute at most $C\lambda^3$ per block. The bonds through the surface of $\mathsf Q$ contribute at most $C\lambda^2R^2$. For the bonds inside, remove the phases in \eqref{hb} at the price $C\lambda^2\abs{A_b}$, and put $p_b=\av{S^1_xS^1_y}$, $r_b=-\av{S_x^3S_y^3}$. Then
+\[\lambda^2J_0\sum_{b\subset\mathsf Q}\Bigl[\bigl(-r_b-\av{S^2_xS^2_y}-\an p_b\bigr)-\bigl(-p_b-\av{S^2_xS^2_y}-\an r_b\bigr)\Bigr]=\lambda^2J_0(1-\an)\sum_{b\subset\mathsf Q}(p_b-r_b).\]
+So $\sum_{b\subset\mathsf Q}(r_b-p_b)\le\frac C{1-\an}\bigl(R^2+\lambda R^3+\sum_{b\subset\mathsf Q}\abs{A_b}\bigr)$. Since $\tilde\psi$ has a fixed number of electrons, $\av{S^-_xS^-_y}=0$ and $\av{S^1_xS^1_y}=\av{S_x^2S_y^2}$, so $\av{\ee^{\ii A_b}S^+_xS^-_y+\text{h.c.}}=4p_b+O(\abs{A_b})$. Summed over $\mathsf Q$, up to the surface, $\sum\mathsf h_x=4\sum p_b$ and $\sum\mathsf r_x=4\an\sum r_b$. With $\abs{A_b}\le\eta''+A_b^2/4\eta''$ this is \eqref{cube}.
+
+Choose $R$ large, then $\lambda_0$ and $\varepsilon_0$ small. On a cube $W$ is constant up to the factor $(1+3\varepsilon R)^{12}$, and $W\le C_1$. Multiply \eqref{cube} by the mean of $W$ over the cube and average over all cubes.
+\end{proof}
+In words: turning the coherent state of the pairs into a density wave exchanges the two energies. If the repulsion energy were larger than $\an$ times the hopping energy, the turned state would have a lower energy. At $\an=1$ the lemma fails, as it must, because then the two states have the same energy.
+
+\section{The destroyed energy comes back: proof of Theorem \ref{thm:all}}\label{sec:regain}
+(i) is \eqref{gd} with $h=0$, $\Theta\to\infty$. For (ii) let $W$, $\mathsf V$, $w$ be as in Proposition~\ref{prop:smooth}, $W>0$.
+\subsection{Parameters and functions}
+``Small'' means: as small as we like if the parameters are chosen in the order $\delta$, $r$, $m$, $\vartheta$, $\ell$, $R$, $\varepsilon$, $\lambda_0$, and finally $\delta'$, $L_0$. Let $q>0$ and $s=q/(1+\an)$, the strength of the measurement. Let $\chi$ be a smooth even function on $[-6,6]$ with values in $[0,1]$, $\chi=1$ for $\abs\cdot\ge6-m$ and $\chi=0$ for $\abs\cdot\le6-2m$, such that $\check\chi=(1-\chi^2)^{1/2}$ is smooth. We write $\chi$ for $\chi(\Adj)$. It selects the modes near the two ends of the spectrum. Let
+\begin{gather*}
+\varpi=\delta'L^{-2},\qquad\Delta'=\Lap+\mathsf V+\varpi,\qquad\phi^2=\frac{6+\varpi}{(6+\varpi)^2-\Adj^2}=\text{even part of }(\Lap+\varpi)^{-1},\\
+\Psi=\text{even part of }\check\chi^4\,\frac{(1-q\Lap)^2}{\Lap},\qquad n=\overline{(\Psi+\vartheta)^{1/2}},\qquad G=\frac{(\Psi+\vartheta)^{1/2}}n .
+\end{gather*}
+Here $\Psi$ and $G$ are smooth even functions of $\Adj$, $G>0$, $\overline G=1$, and $n\le\mathcal Y(q)+\vartheta^{1/2}$ by \eqref{astar}. Put
+\[\mathsf Z_1=\chi W\chi,\qquad\mathsf Z_2=\check\chi\,w(1-q\Lap)w\,\check\chi,\qquad\mathsf Z=\mathsf Z_1+\mathsf Z_2 .\]
+By Lemma~\ref{lem:kernels}(b), $\mathsf Z=w\bigl(\chi^2+\check\chi^2(1-q\Lap)\bigr)w+\mathsf E$, so $\mathsf Z\le(1+\varkappa)W$ and $\norm{w^{-1}\mathsf Zw^{-1}}\le c_0$. ($\mathsf Z$ need not be positive.) Let $\theta_1=1-2r$ and $\mathsf U_\theta=\Delta'-\theta\mathsf Z$. For $\varkappa\le r$ and $\theta\le\theta_1$
+\begin{equation}\label{U1}
+\mathsf U_\theta\ge r\Delta'\ge rW .
+\end{equation}
+\emph{High modes.} Let $\Pi$ be the spectral projection of $\Lap$ on $[m,\infty)$. For small $\varepsilon$
+\begin{equation}\label{U2}
+\mathsf U_\theta\ge(1-\delta)\Lap\Pi,\qquad\text{hence}\quad\check\chi\,\mathsf U_\theta^{-1}\check\chi\le\frac1{1-\delta}\,\frac{\check\chi^2}{\Lap}.
+\end{equation}
+Write $\psi=\psi_0+\psi_1$, $\psi_1=\Pi\psi$. Then $\av{\psi,\mathsf U\psi}=\av{\psi_0,\mathsf U\psi_0}+\av{\psi_1,\mathsf U\psi_1}+2\re\av{\psi_0,(\mathsf V-\theta\mathsf Z)\psi_1}$. By \eqref{U1} the first term is at least $\frac r2\av{\psi_0,(\mathsf V+W)\psi_0}$. The mixed term is at most $2\norm{\mathsf V^{1/2}\psi_0}\norm{\mathsf V^{1/2}\psi_1}+2c_0\norm{w\psi_0}\norm{w\psi_1}$, which is at most $\frac r2\av{\psi_0,(\mathsf V+W)\psi_0}+C_{r,\delta}\varepsilon^2\norm{\psi_1}^2$. The second term is at least $\av{\psi_1,\Lap\psi_1}-C\varepsilon^2\norm{\psi_1}^2$. As $\Lap\ge m$ on $\psi_1$, the first claim follows for small $\varepsilon$. The second follows from $\av{\eta,\mathsf U^{-1}\eta}=\sup_\zeta\{2\re\av{\zeta,\eta}-\av{\zeta,\mathsf U\zeta}\}$ with $\eta=\check\chi\psi=\Pi\check\chi\psi$.
+
+\subsection{Feedback and errors}
+Let $\mathsf K_\theta=\half\mathsf U_\theta^{-1}\mathsf Z$, let $V_\theta$ solve $\frac\dd{\dd\theta}V=-V\mathsf K$, $V_0=1$, and $\Th=V\mathsf K$. Since $\mathsf K^*\mathsf U+\mathsf U\mathsf K=\mathsf Z$, both $V^*\Delta'V$ and $\mathsf U$ solve $X'=-(\mathsf K^*X+X\mathsf K)$ with $X_0=\Delta'$. So they are equal, and
+\begin{equation}\label{fb}
+V^*\Delta'V=\mathsf U,\qquad\Th^*\Delta'V=\half\mathsf Z,\qquad\Th^*\Delta'\Th=\tfrac14\mathsf Z\mathsf U^{-1}\mathsf Z,\qquad\Th^*\Delta'=\half\mathsf ZV^{-1}.
+\end{equation}
+For $\mathsf Z=W$, $\Delta'=\Lap$ this is the feedback of Section~\ref{sec:feedback}. The errors are again weighted with $W$ on both sides: $w^{-1}\Th^*\Delta'w^{-1}=\half(w^{-1}\mathsf Zw^{-1})X$ with $X=wV^{-1}w^{-1}$, and $X'=\half(w\mathsf U^{-1}w)(w^{-1}\mathsf Zw^{-1})X$, where $w\mathsf U^{-1}w\le\frac1r$ by \eqref{U1}. So
+\begin{equation}\label{mbound}
+\norm{w^{-1}\Th_\theta^*\Delta'w^{-1}}\le\half c_0\,\ee^{c_0/2r}\qquad\text{for all }L,A,W,\theta\le\theta_1 .
+\end{equation}
+Now \eqref{op3} has to be used with $\Delta'$. For each outcome, in the state after it, add $\sum_x(\mathsf V_x+\varpi)\bigl(\abs{f_x}^2-2\re\cc{f_x}\av{S^-_x+\RR_x}\bigr)\ge-\sum_x(\mathsf V_x+\varpi)\abs{\av{S_x^-+\RR_x}}^2$. One has $\abs{\av{S_x^-}}\le\half$ and $\abs{\av{\RR_x}}\le2C_\ell\av{Q_x}^{1/2}+C_\ell\lambda$ in this state; averaged over the outcomes $\av{Q_x}$ is at most $C\lambda^2$, so the averaged square is at most $1$ for small $\lambda$. So \eqref{basic} holds with $\Delta'$ up to the price
+\begin{equation}\label{price}
+J_\ell\Bigl(\sum_x\mathsf V_x+\varpi L^3\Bigr)\le J_\ell\Bigl(C\sum_pB_p^2+\delta'L\Bigr).
+\end{equation}
+By \eqref{mbound} and Lemma~\ref{lem:errors}, as in Section~\ref{sec:feedback}, $\abs{\mathcal E_1}\le C_{\ell,r}\lambda\sum W_x$. The signal part of $\mathbb E\av{f,\Delta'f}$ is at most $C\sum W_x$ in the same way.
+
+\subsection{Noise}
+Let the measurement be given by $\ee^{\mu_\theta}\Gamma_\theta\ee^{\mu_\theta}=\mathsf N$, independent of $\theta$, with
+\begin{equation}\label{NN}
+\mathsf N=\mathsf N_1+s\,wGw,\qquad\mathsf N_1=(\mathsf Z_1\phi^2\mathsf Z_1)^{1/2} .
+\end{equation}
+All factors commute with $\epsilon$, so $\mathsf N$ is even. $\ee^{2\mu_\theta(x)}=1+\theta\mathsf N_{xx}$. By \eqref{fb} the noise in \eqref{basic} is $\frac18\int\tr\mathsf Z\mathsf U^{-1}\mathsf Z\mathsf N^{-1}\dd\theta$. The function $(X,N)\mapsto\tr X^*N^{-1}X$ is jointly convex and homogeneous, hence subadditive, and
+\[\tfrac18\tr\mathsf Z\mathsf U^{-1}\mathsf Z\mathsf N^{-1}\le\tfrac18\tr\mathsf Z_1\mathsf U^{-1}\mathsf Z_1\mathsf N_1^{-1}+\tfrac1{8s}\tr\mathsf Z_2\mathsf U^{-1}\mathsf Z_2(wGw)^{-1}.\]
+(If $\mathsf N_1$ is singular add a small multiple of $1$ and remove it at the end.) \emph{Low modes.} $\mathsf U^{-1}\le\frac1r(\Lap+\varpi)^{-1}$, and as $\mathsf N_1^{-1}$ is even only the even part $\mathsf Z_1\phi^2\mathsf Z_1$ counts: the first term is at most $\frac1{8r}\tr\mathsf N_1$. \emph{High modes.} By \eqref{U2} and Lemma~\ref{lem:kernels}(b), the exponents of $w$ being $1,1,1,1,-1,-1$, the second term is at most
+\[\frac1{8s(1-\delta)}\Bigl(\sum_xW_x\bigl(G^{-1}\Psi\bigr)_{xx}+\varkappa\sum_xW_x\Bigr)\le\Bigl(\frac{n^2}{8s}+\text{small}\Bigr)\sum_xW_x+C\sum_pB_p^2,\]
+because only even functions have a diagonal, $G^{-1}\Psi\le n^2G$, and by Lemma~\ref{lem:kernels}(c). There is no factor $1/(1-\theta)$: this is what \eqref{U2} is for.
+
+\emph{The trace of $\mathsf N_1$.} It is the trace norm of $\phi\chi W\chi$, and $W$ is a sum of multiples of projections on single sites, so
+\begin{equation}\label{trN1}
+\tr\mathsf N_1\le\sum_xW_x\norm{\phi\chi\delta_x}\,\norm{\chi\delta_x}=\sum_xW_x\bigl[(\chi^2\phi^2)_{xx}(\chi^2)_{xx}\bigr]^{1/2}.
+\end{equation}
+On the support of $\chi$, $\phi^{-2}\le5m$ for large $L$, so $\chi^2\le\ee^5\ee^{-\phi^{-2}/m}$. Now $\phi^{-2}=6+\varpi-\frac{\Adj^2}{6+\varpi}$, so $\ee^{-u\phi^{-2}}$ and $\phi^2\ee^{-\phi^{-2}/m}=\int_{1/m}^\infty\ee^{-u\phi^{-2}}\dd u$ are power series in $\Adj$ with non-negative coefficients. Their diagonals are therefore largest at $A=0$, where they are sums over momenta: $(\chi^2\phi^2)_{xx}\le Cm^{1/2}+\frac C{L^3\varpi}$ and $(\chi^2)_{xx}\le Cm^{3/2}+\frac C{L^3}$; the second terms come from the momenta $0$ and $(\pi,\pi,\pi)$. As $L^3\varpi=\delta'L$,
+\[\tr\mathsf N_1\le C\,m\sum_xW_x\qquad\text{for }L\ge L_0(m,\delta').\]
+Moreover $(\mathsf N_1)_{xx}\le\norm{\phi\mathsf Z_1\delta_x}\le\sum_yW_y\abs{\chi_{yx}}\norm{\phi\chi\delta_y}\le C_m\varepsilon^2$. So $\mathsf N_{xx}\le C_m\varepsilon^2$, and all $\mu_\theta$ are small. Finally $\tr\mathsf N\le C(\sum W_x+\sum B_p^2)$, and with the bound for the noise $\mathbb E\av{f,\Delta'f}\le C(\sum W_x+\sum B_p^2)$.
+
+\subsection{Gain and loss}
+\emph{Gain.} By Lemma~\ref{lem:kernels}(b) and $\chi^2+\check\chi^2(1-q\Lap)=1-q\Lap+q\chi^2\Lap$,
+\[\mathsf Z=W-\tfrac q2(W\Lap+\Lap W)+q\,w\chi^2\Lap w+\mathsf E .\]
+The third term is non-negative, and $C'_\theta\ge0$. $W\Lap+\Lap W=12W-(W\Adj+\Adj W)$, and $\half\tr C_\theta(W\Adj+\Adj W)=\sum_xW_x\mathsf h_x(\theta)$, because $C_\theta(y,x)=\av{S_x^+S_y^-}_\theta$ for $x\ne y$. With $C_\theta(x,x)=\half(1-\av{Q_x})$, $\av{Q_x}\le C\lambda^2$ and small $\mu_\theta$
+\begin{equation}\label{gain2}
+\tr C'_\theta\mathsf Z\ \ge\ \bigl(\half-3q\bigr)\sum_xW_x+q\sum_xW_x\mathsf h_x(\theta)-\text{small}\cdot\sum_xW_x .
+\end{equation}
+\emph{This is the regained energy}: the feedback uses the form $\Lap-q\Lap^2$ instead of $\Lap$, and the difference is hopping energy.
+
+\emph{Loss.} By \eqref{dist} the measurement destroys the energy $\half\lambda^2J_0\sum_x\gamma_x(\mathsf h_x+\mathsf r_x+C\lambda)$ per unit of $\theta$, with $\gamma_x=\ee^{-2\mu_\theta(x)}\mathsf N_{xx}$, $\mathsf N_{xx}=(\mathsf N_1)_{xx}+sW_xG_{xx}$. By the bound for $\tr\mathsf N_1$, Lemma~\ref{lem:kernels}(c) with $\overline G=1$, and since $\mathsf h_x,\mathsf r_x$ are bounded, $\gamma_x$ may be replaced by $sW_x$ at the price of small$\,\cdot\sum W_x+C\sum B_p^2$. The expectations $\mathsf h_x(\theta)$, $\mathsf r_x(\theta)$ differ from those in the ground state by at most $C_m\varepsilon^2$, because $\int\gamma_x\dd\theta\le C_m\varepsilon^2$.
+
+\emph{Balance.} Gain minus loss contains
+\[\sum_xW_x\bigl[q\,\mathsf h_x-s(\mathsf h_x+\mathsf r_x)\bigr]=s\sum_xW_x\bigl(\an\,\mathsf h_x-\mathsf r_x\bigr)\ \ge\ -\text{small}\cdot\sum_xW_x-C\sum_pB_p^2\]
+by $q=s(1+\an)$ and Lemma~\ref{lem:rotation}. So \emph{all} the energy that the measurement destroys is given back or was not there.
+
+\subsection{End of the proof}
+Collect \eqref{basic}, \eqref{price}, the noise, \eqref{gain2} and the balance, with $J_\ell=(1-\eta_\ell)\half\lambda^2J_0$ and $\frac1{8s}=\frac{1+\an}{8q}$. Per unit of $\theta$ one has at least
+\[\Bigl[\half-3q-(1+\an)\frac{\mathcal Y(q)^2}{8q}-\text{small}\Bigr]\sum_xW_x-C\sum_pB_p^2 .\]
+Integrate over $\theta\in[0,1-2r]$, choose $q$ as in \eqref{astar}, and insert $\sum W_x\ge(1-2\delta)M(A)-C\sum B_p^2$. This is \eqref{all}. $C(a)$ depends on $\delta,r,m,\vartheta,\ell,R,\varepsilon$, hence on $a$; no negative power of $\lambda$ occurs in it, and it does not depend on $\delta'$, which enters only through $\varpi$ and $L_0$. If $W^*=0$, then $M(A)=0$ and \eqref{all} is $E(A)\ge E(0)$. \qed
+
+\section{The flux inequality}\label{sec:flux}
+In this section $\mathcal P=(\Z/L\Z)^2$ is a plane torus, $L\ge3$, $A$ a gauge field on its bonds and $B$ a real function on its squares with $B_p\equiv(\curl A)_p$ mod $2\pi$. The sum of $\curl A$ over $\mathcal P$ is zero, so $\sum_pB_p=2\pi k$ with an integer $k$. Let $\Delta_{A,\mathcal P}$ and $M_{\mathcal P}(A)$ be defined as in \eqref{Lap}, \eqref{M} for this torus.
+\begin{theorem}[flux inequality]\label{thm:flux}
+\begin{equation}\label{flux}
+\sqrt{\abs k}\ \le\ \sqrt{\half M_{\mathcal P}(A)}+\frac1{2\pi}\Bigl(\sum_pB_p^2\Bigr)^{1/2}.
+\end{equation}
+Consequently, for all $a,\varkappa>0$,
+\begin{equation}\label{flux2}
+a\,M_{\mathcal P}(A)+\varkappa\sum_pB_p^2\ \ge\ \frac{\abs k}{\frac1{2a}+\frac1{4\pi^2\varkappa}} .
+\end{equation}
+\end{theorem}
+There is equality in \eqref{flux} for $A=0$ and $B=2\pi$ on one square: a unit $h/2e$ squeezed through one square, which pairs do not feel.
+
+\begin{lemma}\label{lem:dual}
+There are $m\ge1$ and unit vectors $\psi_x\in\C^m$, $x\in\mathcal P$, with $\sum_{b=(x,y)}\abs{\psi_x-\ee^{\ii A_b}\psi_y}^2\le M_{\mathcal P}(A)$.
+\end{lemma}
+\begin{proof}
+If $\Delta_{A,\mathcal P}$ has the eigenvalue $0$, there is $v$ with $\abs{v_x}=1$ and $v_x=\ee^{\ii A_b}v_y$, and $\psi=v$ will do. Otherwise the linear functional $\sum W_x$ on the convex set $0\le W\le\Delta_{A,\mathcal P}$ has an interior point and is bounded. By duality for semidefinite programs its supremum equals $\min\{\tr\Delta_{A,\mathcal P}K:K\ge0,\ K_{xx}\ge1\}$, and the minimum is attained. Write $K$ as the Gram matrix of vectors $r_x\psi_x$ with $\abs{\psi_x}=1$, $r_x\ge1$, so that $\tr\Delta_{A,\mathcal P}K=\sum_b\abs{r_x\psi_x-\ee^{\ii A_b}r_y\psi_y}^2$. For each bond this is $(r_x-r_y)^2+r_xr_y\abs{\psi_x-\ee^{\ii A_b}\psi_y}^2\ge\abs{\psi_x-\ee^{\ii A_b}\psi_y}^2$.
+\end{proof}
+Put $e_b=\abs{\psi_x-\ee^{\ii A_b}\psi_y}^2$. Call a path $\psi(t)$ of unit vectors \emph{horizontal} if $\av{\psi,\psi'}=0$.
+
+\begin{lemma}\label{lem:lift}
+For each oriented bond $b=(x,y)$ there are real numbers $\beta_b=-\beta_{-b}$, $d_b\ge0$ and a horizontal path of length $d_b$ from $\psi_x$ to $\ee^{-\ii\beta_b}\ee^{\ii A_b}\psi_y$, with $d_b^2+\beta_b^2\le\frac{\pi^2}4e_b$.
+\end{lemma}
+\begin{proof}
+Let $\alpha=\psi_x$, $\alpha'=\ee^{\ii A_b}\psi_y$, and let $\zeta(t)=\alpha\cos t+e\sin t$, $0\le t\le\theta\le\pi$, be a great circle of unit speed from $\alpha$ to $\alpha'$, $\re\av{\alpha,e}=0$. (If $\alpha'=-\alpha$ choose one, and for the reversed bond the reversed path.) Then $\av{\alpha,e}=\ii v$ with $v$ real, $\abs v\le1$, and $\av{\zeta,\zeta'}=\ii v$ for all $t$. So $\ee^{-\ii vt}\zeta(t)$ is horizontal; its speed is $\sqrt{1-v^2}$, and it ends at $\ee^{-\ii v\theta}\alpha'$. Put $\beta_b=v\theta$, $d_b=\theta\sqrt{1-v^2}$. Then $d_b^2+\beta_b^2=\theta^2$, and $\abs{\alpha-\alpha'}=2\sin\frac\theta2\ge\frac{2\theta}\pi$. For the reversed bond $v$ changes its sign.
+\end{proof}
+
+\begin{lemma}[holonomy]\label{lem:hol}
+Let $\psi(t)$, $0\le t\le1$, be a horizontal, piecewise smooth path of length $\ell$ in the unit sphere of $\C^m$ with $\psi(1)=\ee^{\ii X}\psi(0)$, $X\in\R$. Then $2\pi\abs X\le\ell^2+X^2$.
+\end{lemma}
+\begin{proof}
+Let the speed be constant. The path $\ee^{-\ii Xt}\psi(t)$ is closed, so $\psi(t)=\sum_{q\in\Z}f_q\ee^{\ii(X+2\pi q)t}$ with $\sum\abs{f_q}^2=1$. Let $\mathsf y$ be a random variable with the value $X+2\pi q$ with probability $\abs{f_q}^2$. Then $\mathbb E\mathsf y=\int\av{\psi,-\ii\psi'}\dd t=0$ and $\mathbb E\mathsf y^2=\int\abs{\psi'}^2\dd t=\ell^2$. No value of $\mathsf y$ lies strictly between $X$ and $X\pm2\pi$, so $(\mathsf y-X)(\mathsf y-X\pm2\pi)\ge0$. The expectation is $\ell^2+X^2\mp2\pi X\ge0$.
+\end{proof}
+Here $X$ is a real number and is not reduced modulo $2\pi$. This is how the integer $k$ enters.
+
+\begin{proof}[Proof of Theorem \ref{thm:flux}]
+Go around a square $p$ with the corners $x_1,x_2,x_3,x_4$. Join the four horizontal paths of Lemma~\ref{lem:lift}, each multiplied by the phase collected before. The path begins at $\psi_{x_1}$ and ends at $\ee^{\ii X_p}\psi_{x_1}$ with the real number $X_p:=B_p-(\curl\beta)_p$. Its length is $\ell_p=\sum_{b\in p}d_b$. By Lemma~\ref{lem:hol}, $\abs{X_p}\le\abs{B_p}+\sum_{b\in p}\abs{\beta_b}$ and Schwarz's inequality, for every $\tau>0$
+\[2\pi\abs{X_p}\le\ell_p^2+X_p^2\le4\sum_{b\in p}d_b^2+(1+\tau)4\sum_{b\in p}\beta_b^2+\bigl(1+\tfrac1\tau\bigr)B_p^2\le(1+\tau)\pi^2\sum_{b\in p}e_b+\bigl(1+\tfrac1\tau\bigr)B_p^2 .\]
+Sum over all squares. The sum of $\curl\beta$ is zero, so $\sum_pX_p=2\pi k$, and each bond belongs to two squares: $4\pi^2\abs k\le2\pi^2(1+\tau)M_{\mathcal P}(A)+(1+\frac1\tau)\sum_pB_p^2$. The minimum over $\tau$ of the right side is $\bigl(\pi\sqrt{2M_{\mathcal P}(A)}+(\sum B_p^2)^{1/2}\bigr)^2$. This is \eqref{flux}, and \eqref{flux2} follows with Schwarz's inequality.
+\end{proof}
+
+\section{Proof of Theorem \ref{thm:main}}\label{sec:proofmain}
+By \eqref{B}, $B_p\equiv(\curl A)_p$ also modulo $2\pi$, so Theorem~\ref{thm:flux} applies to $(A,B)$ in every plane $\mathcal P_1,\dots,\mathcal P_L$ orthogonal to direction $3$, with the same $k$. Drop the bonds in direction $3$ from \eqref{Lap}: $\Lap\ge\bigoplus_i\Delta_{A,\mathcal P_i}$. If $W^{(i)}$ is admissible in $\mathcal P_i$ for each $i$, then $\bigoplus_iW^{(i)}$ is admissible, so $M(A)\ge\sum_iM_{\mathcal P_i}(A)$.
+
+\emph{The price of flux.} Let $a$, $\tau$ be as in \eqref{H0}, and let $c=c(a,\tau)$ be the bracket there to the power $-1$, so that $H_0=\sup\frac{g^2c}{2\pi}$. By Theorem~\ref{thm:all}(i) we may multiply \eqref{all} by $\tau\le1$. With \eqref{flux2} in every plane, for $k\ne0$,
+\begin{align}
+E(A)-E(0)+\frac1{2g^2}\sum_pB_p^2\ &\ge\ \sum_{i=1}^L\Bigl[\tau aK\,M_{\mathcal P_i}(A)+\Bigl(\frac1{2g^2}-\tau C(a)K\Bigr)\sum_{p\in\mathcal P_i}B_p^2\Bigr]-\tau K\delta'L\notag\\
+&\ge\ c\,\abs k\,L-K\delta'L .\label{pricek}
+\end{align}
+
+(i) Let $\abs H<H_0(g,\lambda)$. Choose $a$, $\tau$ with $\frac{g^2c}{2\pi}>\abs H$, then $\delta'>0$ with $K\delta'<c-\frac{2\pi\abs H}{g^2}$, then $L_0$. With \eqref{G2}, for $k\ne0$ and $L\ge L_0$, $G_H(A,B)-G_H(0,0)\ge(c-\frac{2\pi\abs H}{g^2})\abs kL-K\delta'L>0$. For $k=0$ it is $E(A)-E(0)+\frac1{2g^2}\sum B_p^2\ge\frac1{2g^2}\sum B_p^2$. So a minimiser has $k=0$ and $B=0$, and $(0,0)$ is one.
+
+(ii) Fix $a<a_*(\an)$ and $\tau=1$. The right side of \eqref{H0} depends on $g$ and $K$ only through $g^2K$, apart from the factor $g^2$, because $C(a)$ does not depend on $\lambda$: $c\ge K\bigl[\frac1{2a}+\frac{g^2K}{2\pi^2(1-2C(a)g^2K)}\bigr]^{-1}=(2a-o(1))K$ as $g^2K\to0$.
+
+(iii) $B=0$ means that $A$ is, up to a gauge transformation, a phase around each direction, for pairs $A_b=\varphi_\mu/L$ on the bonds in direction $\mu$, $\abs{\varphi_\mu}\le\pi$ after a shift by a multiple of $2\pi$, to which $\Lap$ is insensitive. The lowest eigenvalue of $\Lap$ is $\sum_\mu(2-2\cos\frac{\varphi_\mu}L)\ge\frac4{\pi^2}\abs\varphi^2/L^2$, a constant $W$ of this size is admissible, and $E(A)=E(0)$ with \eqref{all} gives $\frac{4a}{\pi^2}\abs\varphi^2L\le\delta'L$ for $L\ge L_0(\delta')$, where $\delta'>0$ is arbitrary.
+
+(iv) Let $A=0$ and $B_p=\pm4\pi$, with the sign of $H$, on the $L$ squares along one straight line in direction $3$, and $B_p=0$ elsewhere. This satisfies \eqref{B}, and $G_H-G_H(0,0)=\frac{8\pi^2L}{g^2}-\frac{4\pi\abs HL}{g^2}<0$ for $\abs H>2\pi$, while fields with $B=0$ have $G_H\ge G_H(0,0)$.
+
+\emph{Half filling.} The lowest energy at half filling is at least $E(A)$, and equal to $E(0)$ for $A=0$ (Lemma~\ref{lem:halffilling}). \qed
+
+\emph{Theorem \ref{thm:explicit}, second part.} With \eqref{all1} the same argument gives $c\abs kL-C'$ with $\frac1c=\frac1{2a_E}+\frac{g^2}{2\pi^2}$ and $C'$ independent of $L$. So \eqref{H1} is $H_1=\frac{g^2c}{2\pi}$.\qed
+
+\emph{Two remarks.} If the flux through every square is $2\pi$, a unit $h/2e$ in each, then $\Lap$ is gauge equivalent to $\Delta_0$ and $M(A)=0$. The pairs do not feel this field, and it is the energy of the field alone that excludes it. The state in (iv) is not the best one for large $\abs H$: two tubes of $2\pi$ would have a negative energy already for $\abs H$ a little above $\pi$ if single electrons did not feel them much; we do not prove this.
+
+\section{The second model}\label{sec:proofB}
+\subsection{Gaussian domination}
+In model B the pair hopping is present in $H_A$, and an inequality like \eqref{op2} holds without errors and without a restriction on the couplings.
+\begin{proposition}\label{prop:gdB}
+Let $t,U\in\R$, $J,V\ge0$, $L\ge4$ even. For every $A$ and all complex $h_b$, with $D_b=b_x-\ee^{\ii A_b}b_y$ for $b=(x,y)$,
+\begin{equation}\label{gdB}
+H_A-J\sum_b\bigl(\cc{h_b}D_b+h_bD_b^*-\abs{h_b}^2\bigr)\ \ge\ E(0).
+\end{equation}
+\end{proposition}
+\begin{proof}
+A change of sign of $c_{x\sigma}$ on one sublattice changes the sign of $t$; let $t\ge0$. Cut the torus as in Section~\ref{sec:cut}, replace $\sg$ by $\hat\sg$, and use \eqref{identify} with one orbital, $\vartheta=1$. In matrix language, as in the proof of Lemma~\ref{lem:halffilling}, let $\Psi$ be normalised, $R=(\Psi\Psi^*)^{1/2}$, $R'=(\Psi^*\Psi)^{1/2}$. The generalisation of \eqref{CS} to two matrices, with $Z=\mathrm{diag}(X,-X')$, is
+\begin{equation}\label{CS2}
+2\re\tr\Psi^*X\Psi X'^*\le\tr RXRX^*+\tr R'X'R'X'^* .
+\end{equation}
+On the right half $b_{rx}=1\otimes b_x^*$, because $c^*_\dn\Pa c^*_\up\Pa=c^*_\up c^*_\dn$, and $n_{rx}-1=-1\otimes(n_x-1)$. For a cut bond $b=(x,rx)$ use \eqref{CS2} with
+\begin{enumerate}[leftmargin=2em]
+\item $X=\dl_{b\sigma+}$, $X'=\ee^{-\ii A_b/2}X$, weight $t$;
+\item $X=b_x^*-\cc{h_b}$, $X'=\ee^{-\ii A_b}b_x^*$, weight $J$;
+\item $X=X'=n_x-1$, weight $\half V$.
+\end{enumerate}
+In (2) $\tr\Psi^*(b_x^*-\cc{h_b})\Psi\,\ee^{\ii A_b}b_x$ is $\av{\ee^{\ii A_b}b^*_xb_{rx}}_\Psi-\cc{h_b}\av{\ee^{\ii A_b}b_{rx}}_\Psi$, and $\tr RXRX^*=\tr Rb_x^*Rb_x-2\re\cc{h_b}\av{b_x}_\Psi+\abs{h_b}^2$. Adding the term $-J(\cc{h_b}b_x+h_bb_x^*-\abs{h_b}^2)$, all terms with $h_b$ on the right side cancel. So the energies of the cut bond satisfy $2\,\av{\,\cdot\,}_\Psi\ge$ the sum of the energies in $R$ and in $R'$ with $A_b=0$, $h_b=0$. The terms inside the left half depend on $\Psi$ only through $\Psi\Psi^*=R^2$. In the vector $R$ the right half has the mirror image of the data $(A,h)$ of the left half: an operator $X$ of the left half that is not real becomes $\cc X$ on the right, and with \eqref{identify} the bond $(rx,ry)$ gets $A_{(x,y)}$ and $h_{(x,y)}$. The same holds for $R'$ and the right half.
+
+Let $F(A,h)$ be the lowest eigenvalue of the left side of \eqref{gdB}. We have shown $2F(A,h)\ge F(A^l,h^l)+F(A^r,h^r)$. The data on a bond stay in the finite set $(0,0)$, $(A_b,h_b)$, $(-A_b,-\ee^{-\ii A_b}h_b)$, taken from all bonds, so there is a minimiser among all data of this kind, and one with the fewest bonds on which the data are not zero. As in the proof of Proposition~\ref{prop:gd} this number is $0$. Hence $F(A,h)\ge F(0,0)=E(0)$. With $A=h=0$ the argument of Lemma~\ref{lem:halffilling} shows that $E(0)$ is attained at half filling.
+\end{proof}
+With $h_b=f_x-\ee^{\ii A_b}f_y$ this is \eqref{op3} with $J$ for $J_\ell$, $S_x^-=b_x$, $P_x$ the projection onto empty or doubly occupied sites, $\RR=0$ and without the term $C_\ell\lambda^2$.
+
+\subsection{Unpaired electrons}
+Let $\psi$ be a ground state of $H_A$ and $u_x=\av{Q_x}$ the probability that $x$ is singly occupied. Apply at $x$ the operators $P_x$ and, with probability $\half$ each, the maps of a singly occupied site to an empty or to a doubly occupied one. The hops at $x$ change its occupation, so the expectation of their sum $T_x$ becomes $0$; the pair terms are not changed (they vanish if $x$ is singly occupied); the terms with $V$ at $x$ vanish on singly occupied sites before, and in the mean after; the attraction gains $\half Uu_x$. The energy cannot fall, so $\half Uu_x\le-\av{T_x}$. As $T_x$ changes $Q_x$ and $\norm{T_x}\le2\sqrt6\,\abs t=:\mathsf t$,
+\begin{equation}\label{ux}
+\half Uu_x\le2\mathsf t\,\bigl(u_x(1-u_x)\bigr)^{1/2},\qquad\text{so}\quad\frac{u_x}{1-u_x}\le\frac{16\mathsf t^2}{U^2}=\frac{384\,t^2}{U^2},\quad u_x\le u_*,
+\end{equation}
+at every site and for every $A$.
+
+\subsection{End of the proof of Theorem \ref{thm:B}}
+A direct computation gives $\cG c^*_{x\sigma}=-\frac14\gamma_xc^*_{x\sigma}$, so for neighbours $c^*_{x\sigma}c_{y\sigma}$ decays with the rate $\frac14(\gamma_x+\gamma_y)$. The other terms decay as in Lemma~\ref{lem:round}(a), with $n_x-1=2S^3_x$. So the energy rises at the rate $\sum_x\gamma_x\bigl[J(\mathsf h_x+\mathsf r_x)-\frac14\av{T_x}_\theta\bigr]$ with \eqref{hr} for $\an=2V/J$. By \eqref{star} $\mathsf h_x+\mathsf r_x\le\half j(2V/J)$. Since $\av{Q_x}_\theta=u_x$, $-\av{T_x}_\theta\le2\mathsf t\,u_*^{1/2}\le8\mathsf t^2/U=192\,t^2/U$. The rate is at most $\frac J2j_*\sum\gamma_x$. Section~\ref{sec:feedback} with $j=j_*$ and $\av{Q_x}\le u_*$ in \eqref{gain} gives
+\[E(A)-E(0)\ge J\Bigl\{\Bigl[(1-u_*)\int_0^Y\frac{1-y}{1+\sqrt{6/j_*}\,y}\dd y-\sqrt{j_*}(\sqrt\beta+\eta)Y\Bigr]\sum_xW_x-C\Bigr\}.\]
+This is \eqref{all1} for model B, and Section~\ref{sec:proofmain} applies. \qed
+
+\begin{remark}\label{rem:tzero}
+Let $t=0$, $V=0$, $U\ge0$. Then unpaired electrons do not move, and the bonds that touch them carry no energy. If the singly occupied sites are made empty, the pair energy does not change, and $\half U$ is gained for each of them. So on the space without unpaired electrons $H_A$ is $J$ times the Hamiltonian of hard-core bosons of charge $2e$ minus the constant $\frac14UL^3$, and every unpaired electron costs at least $\half U$ more, for every field. The results of \cite{XY} for hard-core bosons then hold for these electrons.
+\end{remark}
+
+\section{Numbers and tests}\label{sec:tests}
+\subsection{What the proof takes from a computer}\label{sec:numbers}
+Three things, all of them certified in exact, interval or ball arithmetic. (1) Proposition~\ref{prop:examples} for block (I), from \cite{T}. (For (II) and (III) with small $t/U$ the proof is by hand; their values at finite $t/U$ in Section~\ref{sec:point} are floating point and are not used.) (2) $\mathcal Y(0.11)\le0.2519932$, hence with $q=0.11$ in \eqref{astar} $a_*(\an)\ge0.17-0.1444=0.0256$ for $\an\le1$. The program \texttt{certificate} bounds the square root in \eqref{astar} from above by a polynomial in $u=(\frac13\sum\cos p_\mu)^2$ plus a multiple of $1/(1-u)$, with rational coefficients; the inequality is verified in exact rational arithmetic with Bernstein polynomials, the means of the powers of $u$ are exact numbers of closed walks, and the mean of $1/(1-u)$ is $6\beta$ with $\beta<0.2527311$. By hand, Schwarz's inequality gives $\mathcal Y(q)^2\le\beta-2q+6q^2$, and with $q=0.1$ $a_*(\an)\ge0.2-0.141\,(1+\an)$, which is enough for blocks (II) and (III). (3) The values of $j$, $\nu$, $a_1$ in Section~\ref{sec:explicitform}, by interval arithmetic (\texttt{constants}).
+
+\subsection{Tests}
+All other programs are tests in floating point. They support the text but are not part of the proof. There are four sets, written separately and without common code. The first, second and fourth contain controls that must fail; in the third the bare spins play this role. The program \texttt{three\_scales} only converts units and is an estimate, not a test.
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{The blocks.} Exact diagonalisation of all three blocks by up to three programs; $J_0$ and $\an$ also from the exact lowest levels of two coupled blocks. For (III) at $U/t=20$ and $\lambda/t=0.08$, $0.04$: $\an=0.2141$, $0.2275$ against $0.2319$ from \eqref{J0def}, with an error of order $\lambda^2$.
+\item \emph{Section~\ref{sec:gd}} on a ring of four sites without spin, where the sorted exponential can be computed exactly for a step function $w$ with two cells: \eqref{gd} and the inequality for one reflection hold in $4000$ random cases (largest ratio $0.994$), and in a pure gauge \eqref{gd} is attained. With the wrong crystal sign \eqref{gd} fails by a factor $3$. The wrong phase is not detected by this small system. It is detected by the next test, and for \eqref{gd} itself by hand. Take free electrons with spin on this ring (one orbital, $u=0$), $w_{\up\dn}=1$, $w_{\dn\up}=-1$, so $\omega=2\Theta^2$, a pure gauge $A_b=\chi_x-\chi_y$, and $K=s\sum_x(\ee^{-\ii\chi_x}D_x+\ee^{\ii\chi_x}D_x')$. The square of the hopping matrix is $2\lambda^2$, so by Wick's theorem $\Tz{\ee^K}_A=(1+\half s^2\Theta^2)^4\tr\ee^{-\Theta H_0}$ to leading order as $\Theta\to\infty$ with $s\Theta$ fixed. With the right phase $K$ is not of the form $K_h$. With the phase $\ee^{-\ii A_b}$ and $\chi=(0,\frac\pi2,0,\frac\pi2)$, or $\ee^{\ii A_b/2}$ and $\chi=(0,2\pi,0,2\pi)$, or $\ee^{2\ii A_b}$ and $\chi=(0,\pi,0,\pi)$, it is, with $\abs h^2=s^2$, and at $s^2\Theta^2=2$ the left side of \eqref{gd} is $16\,\ee^{-2}=2.16$ times the right side.
+\item \emph{The operator inequality} \eqref{op}, with $D_x$ computed exactly, on a ring of four sites with one attractive orbital each (the smallest case of (P1), (P2)), for adversarial $h$, random fields and twists: never violated. With the phase $\ee^{-\ii A_b}$ in the place of $\ee^{\ii A_b}$ it fails.
+\item \emph{The complete chain of Sections \ref{sec:dress} to \ref{sec:feedback}} on this ring, with exact matrices: the identity \eqref{basic} holds up to $1.4\cdot10^{-7}$ (reversed order of the rounds: $4\cdot10^{-3}$); the errors $\mathcal E_1$ go to zero with $\lambda$ and stay proportional to $\sum W_x$ for very weak fields; the star bound \eqref{star} is attained.
+\item \emph{The dressing}: two blocks (III), $20$ modes, exact ground state: the rate at which the measurement destroys energy tends to $1+\an$ as it should; for bare spins it is about twice as large.
+\item \emph{The feedback} \eqref{choice} on tori with $L=4,6$ with flux, tubes and random fields, and \eqref{fb}, \eqref{mbound}, \eqref{trN1} for $L=4$. The earlier feedback of \cite{XY} has unbounded errors for a flux tube.
+\item \emph{The rotation} \eqref{rotrule} for the pair magnet on $4\times4$ with random fields: the energy of the rotated state agrees with the formula to $3\cdot10^{-13}$, and at $\an=1.3$ Lemma~\ref{lem:rotation} fails, as it must.
+\item \emph{Model B}: \eqref{gdB} for $400$ random cases on a ring of four and on $2\times2\times2$ sites: never violated. If all hopping signs are $+$, it fails: on $4\times2$ sites with $t=1$, $J=V=0$, $U=4$ the uniform electron flux $\pi$ then \emph{lowers} the energy by $2.37$; with the signs $\sg_b$ it raises it by $2.66$.
+\end{itemize}
+\emph{Not tested by anybody}: Theorems \ref{thm:all} and \ref{thm:explicit} as a whole; blocks (I), (II) or (III) coupled in three dimensions (two blocks (I) or (III) have $2^{20}$ states, three have $2^{30}$; for (II) it is $2^{12}$ and $2^{18}$; the smallest torus has $64$ blocks); several bonds at one block in the dressed frame; the size of $\lambda_0$. A test on $4\times4$ sites of the pair magnet cannot distinguish $\an=0.977$ from $\an=1$, so it says nothing about the step that matters there.
+
+\section{What is open}\label{sec:open}
+\begin{itemize}[leftmargin=1.5em]
+\item An explicit $\lambda_0$. The natural first case is block (II), where $\an$ is almost $0$. For block (I) one would first need a block with repulsion that binds a pair more strongly.
+\item One orbital per site with attraction, $\an=1$, where order without a field is known \cite{MS}: an arbitrarily weak pair hopping or another small term that favours coherence should be enough. The operator inequality of Section~\ref{sec:op} would have to be proved with both kinds of hopping on the same bond.
+\item Two dimensions, with the field and its energy in the plane. For model B the argument of Section~\ref{sec:regain} can be adapted. For blocks the error terms of the electrons cost a logarithm of the size that we cannot remove.
+\item Other fillings, positive temperature, a surface, a fluctuating field, the Coulomb force: nothing of this is touched here.
+\end{itemize}
+
+\section*{Remarks}
+\emph{Use of AI tools.} \PaperAIStatement
+
+\emph{Programs.} \PaperLink. The folder contains the programs named in Section~\ref{sec:tests}, their logs, and a script that runs them and fails if one of them fails.
+
+\begin{thebibliography}{99}\small
+\bibitem{BP} J.-B. Bru and W. de Siqueira Pedra, \emph{Microscopic foundations of the Mei{\ss}ner effect -- thermodynamic aspects}, Rev. Math. Phys. \textbf{25}, 1350011 (2013), arXiv:1610.02993.$^*$
+\bibitem{DLS} F. J. Dyson, E. H. Lieb and B. Simon, \emph{Phase transitions in quantum spin systems with isotropic and nonisotropic interactions}, J. Stat. Phys. \textbf{18}, 335--383 (1978).
+\bibitem{Fau} B. Fauseweh, \emph{Absence of superconductivity in the half-filled Hubbard model}, preprint, arXiv:2612.34872 (2026).$^*$
+\bibitem{FSS} J. Fr\"ohlich, B. Simon and T. Spencer, \emph{Infrared bounds, phase transitions and continuous symmetry breaking}, Commun. Math. Phys. \textbf{50}, 79--95 (1976).
+\bibitem{Goel} D. Goel, \emph{N\'eel and superconducting pair order survive above absolute zero in the strong-coupling Hubbard model}, preprint, version 2, December 2026, doi:10.5281/zenodo.25550684.$^*$
+\bibitem{Grover} T. Grover, \emph{Rigorous lower bound on the Mott gap in the Hubbard model on arbitrary graphs}, preprint, arXiv:2612.19847 (2026).$^*$
+\bibitem{Koma} T. Koma, \emph{$\pi$ flux phase and superconductivity for lattice fermions coupled to classical gauge fields}, preprint, arXiv:2205.00835 (2022).$^*$
+\bibitem{Lieb94} E. H. Lieb, \emph{Flux phase of the half-filled band}, Phys. Rev. Lett. \textbf{73}, 2158--2161 (1994), arXiv:cond-mat/9410025.
+\bibitem{MN} N. Macris and B. Nachtergaele, \emph{On the flux phase conjecture at half-filling: an improved proof}, J. Stat. Phys. \textbf{85}, 745--761 (1996).
+\bibitem{MS} A. Mishra and A. Senthilkumar, \emph{N\'eel order at strong coupling in the half-filled Hubbard model}, preprint, arXiv:2612.23527 (2026).$^*$
+\bibitem{Rens} D. Rens, \emph{Positive-temperature pair long-range order in the three-dimensional pi-flux Penson--Kolb--Hubbard--Holstein model with unbounded phonons}, preprint, version 1.0.0, 22 November 2026, doi:10.5281/zenodo.24433374.$^*$
+\bibitem{Sewell} G. L. Sewell, \emph{Off-diagonal long-range order and the Meissner effect}, J. Stat. Phys. \textbf{61}, 415--422 (1990).$^*$
+\bibitem{TK1} Y. Tada and T. Koma, \emph{Two no-go theorems on superconductivity}, J. Stat. Phys. \textbf{165}, 455--470 (2016), arXiv:1605.06586.$^*$
+\bibitem{TK2} Y. Tada and T. Koma, \emph{Decay of superconducting correlations for gauged electrons in dimensions $D\le4$}, J. Math. Phys. \textbf{59}, 031905 (2018), arXiv:1612.00619.$^*$
+\bibitem{WCGK} S. R. White, S. Chakravarty, M. P. Gelfand and S. A. Kivelson, \emph{Pair binding in small Hubbard-model molecules}, Phys. Rev. B \textbf{45}, 5062--5065 (1992).$^*$
+\bibitem{EP} \PaperAuthor, \emph{Long-range order of on-site electron pairs at explicit couplings on a lattice of five-site blocks}, December 2026, folder \texttt{explicit-pair-order} at \PaperLink.
+\bibitem{PS} \PaperAuthor, \emph{Superfluid stiffness and the flux period $h/2e$ in a lattice model of electrons with repulsion only}, version 2, 23 December 2026, folder \texttt{pair-stiffness} at \PaperLink.
+\bibitem{RM} \PaperAuthor, \emph{A positive lower critical field for quantum rotors coupled to a classical magnetic field}, December 2026, folder \texttt{rotor-critical-field} at \PaperLink.
+\bibitem{T} \PaperAuthor, \emph{Pair long-range order in a half-filled repulsive Hubbard model on a non-bipartite lattice}, December 2026, folder \texttt{pair-order-triangles} at \PaperLink.
+\bibitem{XY} \PaperAuthor, \emph{A positive lower critical field for hard-core lattice bosons at half filling}, companion paper, December 2026, at \PaperLink.
+\end{thebibliography}
+\end{document}

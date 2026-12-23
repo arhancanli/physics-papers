@@ -75,6 +75,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | The logarithm in the lower critical field of quantum rotors coupled to a classical magnetic field | `log-critical-field/` | complete |
 | A positive lower critical field for hard-core lattice bosons at half filling | `hard-core-critical-field/` | complete |
 | Counterflow rigidity and a gap for net charge in one ground state: two coupled quantum rotor lattices | `counterflow-rigidity/` | complete |
+| No magnetic flux in the ground state below a positive applied field, for designed lattices of electrons with on-site repulsion or attraction | `no-flux-electrons/` | complete |
 
 More papers are added when their last checks are done.
 
