@@ -57,3 +57,5 @@ The mathematics that connects the runs with the theorem is in Sections 2 to 6 an
 ## Versions
 
 Version 2, 23 December 2026: the theorem now includes q = 6 (Appendix A, programs 3 and 4, `cert_q6.txt`); the folder `lean/` (a formal proof of Theorem 1.1 for q >= 7) and Section 8 of the paper (with another proof of part (2)) are new; the lower bound for the jump of the magnetisation for q >= 18 is 0.258 in place of 0.147 (w = 1.63 in place of 1.55 for q >= 25 in the closed formula, checked by both programs). Certificates for q >= 7 unchanged. Version 1: 23 December 2026.
+
+Correction, 23 December 2026, 22:15: `lean/lakefile.toml` now lists all 60 modules. Before, it listed 6, and `lake build` stopped with the message "unknown module prefix". `sh build.sh`, which was used for the results in this folder, does not use that list. No Lean file, program or statement was changed.
