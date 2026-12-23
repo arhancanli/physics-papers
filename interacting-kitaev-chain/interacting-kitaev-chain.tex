@@ -1,0 +1,531 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\abs}[1]{|#1|}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\even}{\mathrm{even}}
+\newcommand{\odd}{\mathrm{odd}}
+\newcommand{\arcosh}{\operatorname{arccosh}}
+\newcommand{\arsinh}{\operatorname{arcsinh}}
+
+\title[Stability bounds for the interacting Kitaev chain]{Explicit stability bounds for the interacting Kitaev chain at equal hopping and pairing}
+\author{\PaperAuthor}
+\subjclass[2020]{Primary 82B10; Secondary 82B20, 81V74, 60K35, 65G30}
+\keywords{Kitaev chain, interacting fermions, spectral gap, edge operator, correlation inequalities, transverse-field Ising chain, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+The Kitaev chain is a model of a one-dimensional superconductor whose two lowest energies almost coincide. We add an interaction $U$ of either sign between neighbouring particles, at equal hopping and pairing $t$, and give numbers for the allowed $U$ and chemical potential $\mu$. For example, if $|U|\le t$ and $|\mu|\le0.97\,t$, every open chain, also with disorder, has a unique ground state and a gap of at least $0.05\,t$ in each parity sector. The two ground energies approach each other exponentially fast as the chain grows, and an operator near one end maps one ground state to the other up to an exponentially small error. We also treat rings. The proof uses a dual Ising chain in a transverse field, which is frustrated for repulsion, and the correlation inequality of Ding, Song and Sun in an extension to couplings of any sign. Two programs verify the remaining finite inequalities rigorously.
+\end{abstract}
+\maketitle
+
+\section{The question}
+
+\subsection{A chain with two ground states}
+Take a row of sites. Each site is empty or holds one particle. The particles are \emph{fermions}: no two of them share a site. They can hop to a neighbouring site, and pairs of neighbours can appear and disappear, as they do in a superconductor. The number of particles is then not fixed, but it stays even or stays odd. This is the \emph{Kitaev chain}~\cite{Kitaev}. If the \emph{chemical potential} $\mu$, which controls how many particles there are, is not too large, a long chain has two ground states whose energies almost coincide. One has an even number of particles, the other an odd number, and nothing in the middle of the chain shows which of the two is present. The difference sits at the ends.
+
+This is the simplest example of a \emph{topological} phase with edge states, and one reason for the interest in such chains as a place to store quantum information. Without a force between the particles the model can be solved by hand. Real particles repel or attract each other. How strong may such a force be before the two ground states are lost?
+
+\subsection{What is proved}
+We study one line of the model, on which hopping and pairing have the same strength $t$, and let neighbouring particles interact with strength $U$, repulsive or attractive.
+\begin{quote}\itshape
+If $|U|\le t$ and $|\mu|\le 0.97\,t$, then every open chain has exactly one ground state with an even and one with an odd number of particles, and within each of these two classes all other states lie at least $0.05\,t$ higher. The two ground energies approach each other exponentially fast as the chain grows. An operator that acts only on the sites near one end leads from one ground state to the other, up to an error that is exponentially small in the number of these sites.
+\end{quote}
+\noindent For $|\mu|\le0.48\,t$ the gap is at least $0.86\,t$. Table~\ref{tab:rows} has such numbers for interactions up to $|U|=2.8\,t$. Hopping, chemical potential and interaction may vary from place to place. So in this model an interaction as strong as the hopping does not remove the two ground states. We say below what the words mean precisely, and what is \emph{not} shown.
+
+\subsection{What is not proved}\label{sec:not}
+This is a theorem about a model at one special ratio of hopping and pairing, not about a device. A real wire has pairing and hopping of different size, several channels, a long-range Coulomb force, leads and a temperature. None of this is treated.
+The operator at the end connects the two ground states, and we claim nothing more: it is in general neither Hermitian nor does it commute with the Hamiltonian, and nothing follows for excited states. In the literature an operator that commutes with the Hamiltonian up to exponentially small errors is called a \emph{strong zero mode}~\cite{Fendley}. We do not construct one, and we do not use the words ``a Majorana mode exists'' for what we prove.
+Finally, our region is smaller than the whole phase: see Figure~\ref{fig:region}.
+
+\subsection{Earlier results}
+At $\mu=0$ and equal hopping and pairing the interacting chain is exactly solvable (Miao, Jin, Zhang and Zhou~\cite{Miao}); the two ground states persist for $|U|<4t$.
+Katsura, Schuricht and Takahashi~\cite{KST} found explicit ground states on a line in the plane of $U>0$ and $\mu$, for any strength of the repulsion, proved a gap there, and gave operators at the ends that map one ground state to the other. More chains with explicit ground states are in~\cite{WKS}.
+For weak interactions the stability of gapped fermion systems is known in great generality. Koma~\cite{Koma} proves that for the open chain in the whole free phase both the gap and an edge mode survive every sufficiently weak even interaction. Fr\"ohlich and Pizzo~\cite{FP} treat small perturbations of the chain at $\mu=0$ and equal hopping and pairing, and Moon and Nachtergaele~\cite{MN} prove the stability of the gap for spin and fermion chains with open ends under general conditions on the unperturbed model; see also~\cite{Hastings,DRS} for free fermions. In~\cite{Koma,FP,MN} the allowed strength is a positive constant, or an expression in constants of the method, and no numerical value is given for this chain.
+The phase diagram has been studied by field theory and numerically, among others in~\cite{GBSL,SAR,HS}.
+We know~\cite{KST,Koma} only from abstracts and extracts, and~\cite{Miao,WKS,Hastings,DRS,GBSL,SAR,HS} only from abstracts or bibliographic data.
+
+\subsection{What is new}
+For the Kitaev chain at equal hopping and pairing with nearest-neighbour interaction of either sign we prove, with explicit numbers, a gap in each parity sector, an exponentially small splitting and a localised edge operator in a stated region of $\mu$ and $U$, also with disorder. Earlier rigorous results that we know of treat special lines~\cite{KST,Miao} or weak interactions without a stated numerical strength~\cite{Koma,FP,MN}.
+
+The tool behind this is an inequality for Ising models. Ding, Song and Sun~\cite{DSS} proved in 2021 that the influence of the boundary on a spin in a ferromagnet is largest when there is no external field. We need it for couplings of any sign (Proposition~\ref{prop:dss}): the influence is at most that in the ferromagnet with couplings $|J|$ and without field. The proof follows theirs, with additional cases for the signs. We do not claim this tool as new. On 13 December 2026 Cao and Xiao~\cite{CX} published a preprint whose abstract announces a signed extension of the inequality of Ding, Song and Sun and, as a consequence, that among all signs of the couplings and all longitudinal fields the ferromagnet without field has the smallest gap. The latter contains our Lemma~\ref{lem:gap}. We found this preprint after our proofs had been written, know it only from its abstract, and have not compared the two forms of the inequality. We keep our proofs so that the paper can be read alone. Other recent works are close to the inequality. Aizenman~\cite{Aizenman} gives another proof of the ferromagnetic inequality with random currents, and in the same paper a calculus for couplings of both signs. Athaide, G\l uchowski, K\"oppl and Menz~\cite{AGKM} compare covariances for signed couplings and fields with those for their moduli, with a ratio of partition functions as an additional factor. Abdelghani, Bauerschmidt, Bodineau and Dagallier~\cite{ABBD} extend the inequality to other ferromagnets. Our literature search was short.
+
+\section{Model and results}\label{sec:results}
+
+\subsection{The model}
+Let $c_1,\dots,c_L$ be fermion operators, $n_j=c_j^*c_j$, and
+\begin{equation}\label{eq:H}
+\begin{split}
+H=&\sum_{j=1}^{L-1}\bigl[-t_j(c_j^*c_{j+1}+c_{j+1}^*c_j)+\Delta_j(c_jc_{j+1}+c_{j+1}^*c_j^*)\bigr]\\
+&-\sum_{j=1}^L\mu_j\bigl(n_j-\tfrac12\bigr)+\sum_{j=1}^{L-1}U_j\bigl(n_j-\tfrac12\bigr)\bigl(n_{j+1}-\tfrac12\bigr).
+\end{split}
+\end{equation}
+$H$ commutes with the parity $(-1)^{\sum n_j}$. By a \emph{parity sector} we mean the space of states with an even, or with an odd, number of particles. With the convention $U n_jn_{j+1}$ for the interaction, $\mu_j$ is replaced by $\mu_j-U$ in the bulk and by $\mu_j-U/2$ at the ends. Without interaction, and with constant $t=\Delta$ and $\mu$, the chain has two almost degenerate ground states for $|\mu|<2t$.
+
+We fix an energy $t>0$ and use the dimensionless numbers
+\[ g=\frac{|\mu|}{2t},\qquad \lambda=\frac{|U|}{4t}. \]
+
+\subsection{Open chains}
+\begin{theorem}\label{thm:open}
+Let $(\lambda,g,m,\varphi,\theta)$ be a row of Table~\ref{tab:rows}, and let
+\[ t_j=\Delta_j\ge t,\qquad |\mu_j|\le 2gt,\qquad |U_j|\le4\lambda t \]
+for all $j$; otherwise the numbers $t_j,\mu_j,U_j$ are arbitrary, also in their signs. Then for every $L\ge2$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item In each parity sector the ground state is unique, and all other energies of the sector are at least $m\,t$ higher.
+\item The ground energies of the two sectors satisfy
+\[ |E_\even-E_\odd|\le 2t\,(g+\lambda e^{\theta})\,e^{-\theta(L-9)}. \]
+\item Let $\Psi_\even,\Psi_\odd$ be the normalised ground states of the sectors, with suitable phases. For $1\le\ell<L$ there is a positive function $F_\ell$ of $n_1,\dots,n_\ell$ such that $\Gamma_\ell=F_\ell(n_1,\dots,n_\ell)\,(c_1+c_1^*)$ satisfies
+\[ \norm{\Gamma_\ell\Psi_\even-\Psi_\odd}\le e^{\eta_\ell}-1,\qquad \eta_\ell=\frac{2\bigl(1+\sqrt{1+4(g+\lambda)^2}\bigr)}{1-e^{-\theta}}\,e^{-\theta(\ell-7)} . \]
+The norm of $\Gamma_\ell$ is at most $e^{D}$, where $D$ depends on $g,\lambda,\theta$ but not on $L$ and $\ell$. The same holds with the roles of $\Psi_\even$ and $\Psi_\odd$ exchanged, with another function $F_\ell$, and at the right end with $i(c_L-c_L^*)$ in place of $c_1+c_1^*$ and a function of $n_{L-\ell+1},\dots,n_L$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$|U|/t=4\lambda$ & $|\mu|/2t=g$ & $m$ & $\varphi$ & $\theta$ & $L_0$ & $\ell_0$ & $M_0$\\
+\midrule
+$0.0$ & $0.870$ & $0.030$ & $0.9511$ & $0.0319$ & $137$ & $246$ & $138$ \\
+$0.1$ & $0.820$ & $0.020$ & $0.8608$ & $0.0561$ & $89$ & $133$ & $90$ \\
+$0.2$ & $0.785$ & $0.050$ & $0.9310$ & $0.0382$ & $101$ & $201$ & $104$ \\
+$0.4$ & $0.705$ & $0.055$ & $0.9382$ & $0.0360$ & $103$ & $214$ & $108$ \\
+$0.6$ & $0.630$ & $0.030$ & $0.9683$ & $0.0255$ & $165$ & $312$ & $173$ \\
+$0.8$ & $0.555$ & $0.050$ & $0.9618$ & $0.0280$ & $131$ & $281$ & $141$ \\
+$1.0$ & $0.485$ & $0.050$ & $0.9723$ & $0.0238$ & $152$ & $336$ & $165$ \\
+$1.2$ & $0.415$ & $0.090$ & $0.9407$ & $0.0353$ & $88$ & $218$ & $99$ \\
+$1.4$ & $0.355$ & $0.050$ & $0.9759$ & $0.0221$ & $161$ & $364$ & $180$ \\
+$1.6$ & $0.295$ & $0.075$ & $0.9631$ & $0.0275$ & $116$ & $286$ & $134$ \\
+$2.0$ & $0.190$ & $0.090$ & $0.9527$ & $0.0313$ & $97$ & $248$ & $116$ \\
+$2.4$ & $0.105$ & $0.105$ & $0.9471$ & $0.0332$ & $89$ & $232$ & $108$ \\
+$2.8$ & $0.040$ & $0.140$ & $0.9213$ & $0.0410$ & $68$ & $185$ & $85$ \\
+\midrule
+$0.0$ & $0.435$ & $1.115$ & $0.0013$ & $0.7338$ & $9$ & $14$ & $20$ \\
+$0.2$ & $0.390$ & $1.075$ & $0.0043$ & $0.6142$ & $9$ & $15$ & $20$ \\
+$0.4$ & $0.350$ & $1.020$ & $0.0104$ & $0.5259$ & $10$ & $17$ & $20$ \\
+$0.6$ & $0.315$ & $0.960$ & $0.0215$ & $0.4532$ & $10$ & $18$ & $20$ \\
+$0.8$ & $0.275$ & $0.910$ & $0.0359$ & $0.4019$ & $10$ & $20$ & $20$ \\
+$1.0$ & $0.240$ & $0.865$ & $0.0571$ & $0.3555$ & $10$ & $22$ & $20$ \\
+$1.2$ & $0.205$ & $0.820$ & $0.0833$ & $0.3176$ & $11$ & $24$ & $20$ \\
+$1.6$ & $0.145$ & $0.710$ & $0.1620$ & $0.2506$ & $12$ & $29$ & $20$ \\
+$2.0$ & $0.095$ & $0.600$ & $0.2821$ & $0.1938$ & $14$ & $37$ & $20$ \\
+$2.4$ & $0.050$ & $0.500$ & $0.4231$ & $0.1505$ & $17$ & $47$ & $22$ \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\caption{The constants in Theorems~\ref{thm:open} and~\ref{thm:ring}. $m$: gap in units of $t$. $\varphi$: certified bound from Section~\ref{sec:exit}. $\theta$: rate of decay per site, $\varphi\cosh(10\,\theta)\le1$, rounded down. $L_0$: smallest length for which the bound in Theorem~\ref{thm:open}(b) is below $m\,t$. $\ell_0$: smallest $\ell$ for which the bound in (c) is at most $1/10$. $M_0$: see Theorem~\ref{thm:ring}(b). Upper block: edge of the region; lower block: well inside.}\label{tab:rows}
+\end{table}
+
+The rows with the larger values of $|\mu|/2t$ trace the edge of the region, the others show what the method gives well inside. Each row covers all smaller $|\mu_j|$ and $|U_j|$.
+
+\begin{remark}[What the numbers mean]\label{rem:lengths}
+Part (a) holds for every length. Parts (b) and (c) say something only for long chains, and the constants are far from optimal. At the edge of the region the bound in (b) is smaller than the gap $m\,t$ only from $L_0$ sites on, where $L_0$ lies between $68$ and $165$; only then do we know that exactly two energies lie below the rest. The error in (c) is proved to be at most $1/10$ only from $\ell_0$ sites on, between $133$ and $364$ at the edge of the region. In the rows well inside, $L_0$ is between $9$ and $17$ and $\ell_0$ between $14$ and $47$. The true errors are much smaller: for a homogeneous chain of $11$ sites with $|U|=t$ and $\mu=0.97\,t$, numerical diagonalisation gives an error of $0.13$ (attraction) and $0.006$ (repulsion) in (c) for $\ell=5$. From $\Psi_\odd$ to $\Psi_\even$ the errors are $0.17$ and $0.006$.
+The number $1/\theta$ is an upper bound for the length over which the edge operator is localised, not the length itself.
+\end{remark}
+
+\begin{remark}[What the edge operator is]\label{rem:weak}
+$\Gamma_\ell$ changes the parity, acts on the first $\ell$ sites only, and maps one ground state to the other up to a small error. This is a statement about the two ground states only, a \emph{weak} property in contrast to a strong zero mode. In general $\Gamma_\ell$ is not Hermitian and does not commute with $H$: for the homogeneous chains of $11$ sites with $\mu>0$ that we diagonalised, with $\ell=5$, the norm of the commutator is between $2t$ and $9t$, and up to $11t$ for the operator from $\Psi_\odd$ to $\Psi_\even$. We do not prove that one and the same operator also leads back, although this is what we see numerically, with errors of similar size.
+\end{remark}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.9\textwidth,height=7.6cm,xmin=-3.3,xmax=3.3,ymin=0,ymax=2.45,xtick={-3,-2,-1,0,1,2,3},xlabel={interaction $U/t$ \quad (left: attraction, right: repulsion)},ylabel={$|\mu|/2t$},legend style={at={(0.02,0.97)},anchor=north west,font=\footnotesize,draw=none},legend cell align=left,tick label style={font=\footnotesize},label style={font=\small},axis on top]
+\addplot[draw=blue!60!black,thick,fill=blue!18] coordinates {(-2.8,0) (-2.8,0.04) (-2.4,0.04) (-2.4,0.105) (-2,0.105) (-2,0.19) (-1.6,0.19) (-1.6,0.295) (-1.4,0.295) (-1.4,0.355) (-1.2,0.355) (-1.2,0.415) (-1,0.415) (-1,0.485) (-0.8,0.485) (-0.8,0.555) (-0.6,0.555) (-0.6,0.63) (-0.4,0.63) (-0.4,0.705) (-0.2,0.705) (-0.2,0.785) (-0.1,0.785) (-0.1,0.82) (-0,0.82) (0,0.82) (0.1,0.82) (0.1,0.785) (0.2,0.785) (0.2,0.705) (0.4,0.705) (0.4,0.63) (0.6,0.63) (0.6,0.555) (0.8,0.555) (0.8,0.485) (1,0.485) (1,0.415) (1.2,0.415) (1.2,0.355) (1.4,0.355) (1.4,0.295) (1.6,0.295) (1.6,0.19) (2,0.19) (2,0.105) (2.4,0.105) (2.4,0.04) (2.8,0.04) (2.8,0)} \closedcycle;\addlegendentry{open chains and rings, Theorems~\ref{thm:open} and~\ref{thm:ring}}
+\addplot[draw=red!70!black,thick,dashed] coordinates {(0,0.54) (0.625,0.8213) (0.625,0) (0,0)} \closedcycle;\addlegendentry{homogeneous rings, Theorem~\ref{thm:rep}(a)}
+\addplot[black,mark=*,mark size=1.3pt,thin] coordinates {(-3.2,0.0517) (-2.8,0.1159) (-2.4,0.1975) (-2,0.2947) (-1.6,0.4079) (-1.2,0.5365) (-0.8,0.6791) (-0.4,0.8341) (0,0.9995) (0.4,1.1735) (0.8,1.3544) (1.2,1.5407) (1.6,1.7311) (2,1.9247) (2.4,2.1207) (2.8,2.3184)};\addlegendentry{phase boundary, numerical (not proved)}
+\addplot[black!60,dash dot] coordinates {(0,0) (0.001,0.0316) (0.004,0.0633) (0.009,0.095) (0.016,0.1267) (0.025,0.1586) (0.036,0.1906) (0.049,0.2227) (0.064,0.255) (0.081,0.2875) (0.1,0.3202) (0.121,0.3531) (0.144,0.3862) (0.169,0.4197) (0.196,0.4534) (0.225,0.4875) (0.256,0.5219) (0.289,0.5567) (0.324,0.5918) (0.361,0.6274) (0.4,0.6633) (0.441,0.6997) (0.484,0.7366) (0.529,0.7739) (0.576,0.8118) (0.625,0.8501) (0.676,0.889) (0.729,0.9284) (0.784,0.9683) (0.841,1.0089) (0.9,1.05) (0.961,1.0917) (1.024,1.1341) (1.089,1.1771) (1.156,1.2207) (1.225,1.265) (1.296,1.3099) (1.369,1.3556) (1.444,1.4019) (1.521,1.4489) (1.6,1.4967) (1.681,1.5451) (1.764,1.5943) (1.849,1.6443) (1.936,1.695) (2.025,1.7465) (2.116,1.7987) (2.209,1.8517) (2.304,1.9055) (2.401,1.9602) (2.5,2.0156) (2.601,2.0718) (2.704,2.1288) (2.809,2.1867)};\addlegendentry{explicit ground states of~\cite{KST}}
+\end{axis}
+\end{tikzpicture}
+\caption{The region of the theorems and the phase boundary of the homogeneous chain. The topological phase is below the points. The points are our own numerics: crossings of the scaled lowest excitation energy of dual rings with $10$ and $12$ spins; their first-order slope agrees with $|\mu|/2t=1+4U/(3\pi t)$. The line $|\mu|/2t=2\sqrt{\lambda(1+\lambda)}$, $U>0$, is due to Katsura, Schuricht and Takahashi, who prove a gap on it for the open chain with half the chemical potential at the ends.}\label{fig:region}
+\end{figure}
+
+\subsection{Rings}
+Now close the chain: $M$ sites, a bond between site $M$ and site $1$ with $c_{M+1}=\eps c_1$, where $\eps=1$ is the \emph{periodic} and $\eps=-1$ the \emph{antiperiodic} boundary condition. In \eqref{eq:H} the two sums over bonds then run from $1$ to $M$.
+
+\begin{theorem}\label{thm:ring}
+Let $(\lambda,g,m,\varphi,\theta)$ be a row of Table~\ref{tab:rows}, let $M\ge20$, and let $t_j=\Delta_j\ge t$, $|\mu_j|\le2gt$, $|U_j|\le4\lambda t$ for $1\le j\le M$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item Fix the parity and consider all energies of states with this parity on the periodic and on the antiperiodic ring together. The lowest of them is simple. It belongs to the periodic ring if the parity is odd and to the antiperiodic ring if it is even. All others are at least $m\,t$ higher.
+\item Let $\delta_M=2\bigl[(g+\lambda)e^{-\theta(M-10)}+\lambda e^{-\theta(M-11)}\bigr]$. If $M\ge M_0$, then $\delta_M<m$. In this case the periodic ring has a unique ground state, its parity is odd, and all other energies of the ring, with either parity, are at least $(m-\delta_M)\,t$ higher. The same holds for the antiperiodic ring with even parity.
+\end{enumerate}
+\end{theorem}
+
+For repulsion and equal parameters on all sites a second method reaches larger values of $\mu$. It also allows a small difference between hopping and pairing.
+
+\begin{theorem}\label{thm:rep}
+Let $M\ge24$, and let $t_j=t>0$, $\Delta_j=\Delta>0$, $\mu_j=\mu$ and $U_j=U\ge0$ be constant. Then the statement of Theorem~\ref{thm:ring}\textup{(a)} holds with the following gaps in place of $m\,t$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item for $t=\Delta$, $U\le0.625\,t$ and $|\mu|\le1.08\,t+0.9\,U$, with gap $0.03\,t$, and with gap $0.58\,t$ if $U\le t/2$ and $|\mu|\le t/2$;
+\item for $|t-\Delta|\le(t+\Delta)/32$, $U\le(t+\Delta)/4$ and $|\mu|\le(t+\Delta)/2$, with gap $0.036\,(t+\Delta)$.
+\end{enumerate}
+\end{theorem}
+\noindent We do not claim part (b) of Theorem~\ref{thm:ring} in the situation of Theorem~\ref{thm:rep}.
+
+\subsection{Idea of the proof}
+A change of variables turns each parity sector of the open chain into an Ising chain in a transverse field, with fixed spins at both ends. The strength $\mu$ becomes a coupling between neighbours, $U$ a coupling between next neighbours, and the parity is the relative sign of the two fixed ends. The two ground states become the two choices of boundary conditions, and the statement that the ends of the Kitaev chain hold the information becomes the statement that the Ising chain forgets its boundary: it is in its disordered phase. For $U>0$ the couplings compete with each other, the chain is \emph{frustrated}, and the usual correlation inequalities do not apply. The extended inequality of Ding, Song and Sun (Section~\ref{sec:dss}) compares every such chain with the ferromagnetic one that has the couplings $|\mu|$ and $-|U|$. For the latter a classical argument of Simon and Lieb reduces everything to one inequality for a cluster of $17$ spins (Section~\ref{sec:exit}), which computers can check. The second method, for Theorem~\ref{thm:rep}, writes the ground state as the exponential of a sum of local terms, following Kirkwood and Thomas~\cite{KT}, and finds these terms by a fixed-point argument (Section~\ref{sec:kt}).
+
+\section{The dual Ising chain}\label{sec:dual}
+We divide all energies by $t$. So $t=1$ in the proofs, and $t_j\ge1$.
+Let $X_j,Y_j,Z_j$ be Pauli matrices, $\sigma^-_j=(X_j-iY_j)/2$ and $c_j=\prod_{k<j}(-Z_k)\,\sigma_j^-$. Then $n_j=(1+Z_j)/2$, $c_1+c_1^*=X_1$, and with $t_j=\Delta_j$
+\begin{equation}\label{eq:spin}
+H=-\sum_{j<L}t_jX_jX_{j+1}-\sum_{j\le L}g_jZ_j+\sum_{j<L}\lambda_jZ_jZ_{j+1},\qquad g_j=\frac{\mu_j}2,\quad\lambda_j=\frac{U_j}4 .
+\end{equation}
+$P=\prod_jZ_j$ commutes with $H$, and $(-1)^{\sum n_j}=(-1)^LP$. On the sector with a given value of $P$ put $\tau_j=\prod_{k\le j}Z_k$ for $0\le j\le L$. Then $\tau_0=1$ and $\tau_L=P$ are fixed, $\tau_1,\dots,\tau_{L-1}\in\{1,-1\}$ label the basis vectors of the sector, $Z_j=\tau_{j-1}\tau_j$, and $X_jX_{j+1}$ flips $\tau_j$ and nothing else. So the sector is the Ising chain
+\begin{equation}\label{eq:dual}
+H_P=-\sum_{j=1}^{L-1}t_j\tau^x_j-\sum_{j=1}^{L}g_j\tau_{j-1}\tau_j+\sum_{j=1}^{L-1}\lambda_j\tau_{j-1}\tau_{j+1},\qquad\tau_0=1,\ \tau_L=P .
+\end{equation}
+A global flip shows that only the product $\tau_0\tau_L=P$ matters. The off-diagonal entries of $H_P$ are $\le0$ and connect all configurations. By the Perron--Frobenius theorem its lowest eigenvalue is simple, with a positive eigenvector.
+
+\section{An inequality for couplings of any sign}\label{sec:dss}
+
+\subsection{Statement}
+Let $V$ be a finite set, $J=(J_{uv})$ real symmetric couplings \emph{of any sign} and $f\in[-\infty,\infty]^V$ a field. $\av\cdot_{J,f}$ is the expectation over $s\in\{1,-1\}^V$ with weight proportional to $\exp\bigl(\sum_{u<v}J_{uv}s_us_v+\sum_uf_us_u\bigr)$; an infinite field fixes the spin. Expectations are continuous in $f$, because the weight of $s_u$ in the field $f_u$ is proportional to $1+s_u\tanh f_u$. For nonnegative couplings and fields, expectations of products of spins are nonnegative and nondecreasing in all couplings and fields~\cite{Griffiths,KS}; we call this \emph{Griffiths' inequalities}.
+
+\begin{proposition}\label{prop:dss}
+Let $g,h\in[-\infty,\infty]^V$ with $\min(|g_v|,|h_v|)<\infty$ for all $v$. Then for every $o\in V$
+\begin{equation}\label{eq:dss}
+\bigl|\av{s_o}_{J,g+h}-\av{s_o}_{J,g-h}\bigr|\le2\,\av{s_o}_{|J|,|h|} .
+\end{equation}
+\end{proposition}
+\noindent For $J\ge0$ and $h\ge0$ this is the theorem of Ding, Song and Sun~\cite[Theorem 1.1]{DSS}; the right side is $\av{s_o}_{J,h}-\av{s_o}_{J,-h}$. The proof follows their induction. Added are the cases in which conditional influences are negative or have opposite signs, which do not occur for $J\ge0$, and the lower bound in Case~2. For another signed extension see~\cite{CX}. If $h$ is small and lives on one site, \eqref{eq:dss} gives the bound $|\av{s_u;s_v}_{J,g}|\le\av{s_us_v}_{|J|,0}$ for the covariance, for couplings of any sign and any field $g$.
+
+\subsection{Proof}
+By continuity we may assume that $g$ and $h$ are finite. Flipping the spins with $h_v<0$ changes signs of $J$ and $g$ and at most the sign of the difference on the left. So let $h\ge0$. We use induction on $|V|$ and, for fixed $|V|$, on the number of $v$ with $h_v>0$. If $h=0$, both sides vanish. If $h_v=0$ for all $v\ne o$, then $\av{s_o}_{J,g\pm h}=\tanh(z\pm h_o)$ with the same $z$, and with $c=\tanh h_o$, $a=\tanh z$
+\[ \tanh(z+h_o)-\tanh(z-h_o)=\frac{2c(1-a^2)}{1-a^2c^2}\in[0,2c],\qquad2c=2\av{s_o}_{|J|,h}. \]
+This contains the case $|V|=1$. Otherwise choose $v\ne o$ with $h_v>0$, and write $\av\cdot_\pm$ for $\av\cdot_{J,g\pm h}$. The conditional expectations $\av{s_o\mid s_v=\pm1}_+$ and $\av{s_o\mid s_v=\pm1}_-$ do not depend on the fields at $v$. With
+\[ T_\pm=\av{s_v}_\pm,\qquad c_\pm=\tfrac12\bigl(\av{s_o\mid s_v=1}_\pm-\av{s_o\mid s_v=-1}_\pm\bigr) \]
+and $A$ half the difference of $\av{s_o\mid s_v=1}_\pm+\av{s_o\mid s_v=-1}_\pm$ for the signs $+$ and $-$, the difference on the left of \eqref{eq:dss} is $I(T_+,T_-)$, where
+\[ I(x,y)=A+c_+x-c_-y . \]
+Let $h'$ be $h$ with $h_v$ replaced by $0$, and let
+\[ R_0=2\av{s_o}_{|J|,h'},\qquad R_\infty=2\av{s_o\mid s_v=1}_{|J|,h},\qquad R=2\av{s_o}_{|J|,h}. \]
+Let $a$ and $b$ be the values of $\av{s_v}_{J,g+h'}$ and $\av{s_v}_{J,g-h'}$, and for real $H$ let $a_H,b_H$ be the same with an additional field $H$ at $v$: $a_H=(a+d)/(1+ad)$, $b_H=(b+d)/(1+bd)$ with $d=\tanh H$. The induction hypothesis gives three facts.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item $|I(a_H,b_H)|\le R_0$ for all $H$: this is \eqref{eq:dss} for the fields $g+H\mathbf 1_v$ and $h'$.
+\item $|I(1,-1)|\le R_\infty$ and $|I(-1,1)|\le R_\infty$. Here $s_v$ is fixed to opposite values. Removing $v$ changes $h_u$ into $h_u\pm J_{uv}$ on $V\setminus v$. The modulus of this is at most $h_u+|J_{uv}|$; use \eqref{eq:dss} on $V\setminus v$ and Griffiths.
+\item $|I(1,1)|\le R_0$ and $|I(-1,-1)|\le R_0$. Now $s_v$ is fixed to the same value, removing $v$ changes only $g$, and $2\av{s_o}_{|J|,h}$ on $V\setminus v$ is at most $R_0$ by Griffiths.
+\end{enumerate}
+Moreover $R_0\le R$. Let $T=\av{s_v}_{|J|,h'}\ge0$, $c=\tanh h_v\in(0,1)$ and $\alpha=(1-c)/(1+cT)\in(0,1)$. In the system $(|J|,h)$ we have $\av{s_v}=(T+c)/(1+cT)=\alpha T+1-\alpha$, and $\av{s_o}$ is an affine function of $\av{s_v}$ when only the field at $v$ varies. Hence
+\begin{equation}\label{eq:R}
+R=\alpha R_0+(1-\alpha)R_\infty .
+\end{equation}
+The induction hypothesis with $v$ in place of $o$ gives $|a-b|\le2T$. Finally $T_+=(a+c)/(1+ac)$ and $T_-=(b-c)/(1-bc)$, and $a,b\in(-1,1)$.
+
+\emph{Case 1: $c_+c_-\le0$.} Then $|c_+|+|c_-|=|c_+-c_-|$, so
+\[ |I(T_+,T_-)|\le|A|+|c_+-c_-|=\max\bigl(|I(1,1)|,|I(-1,-1)|\bigr)\le R_0\le R. \]
+
+\emph{Case 2: $c_+,c_-\ge0$.} \emph{Upper bound.} We look for $H$ with
+\begin{equation}\label{eq:conv}
+I(T_+,T_-)\le\alpha I(a_H,b_H)+(1-\alpha)I(1,-1),
+\end{equation}
+because then (i), (ii) and \eqref{eq:R} give $I\le R$. Since $c_\pm\ge0$, it suffices that $1-T_+\ge\alpha(1-a_H)$ and $1+T_-\ge\alpha(1+b_H)$. Inserting the formulas, these two conditions become
+\[ \frac{1+ad}{1-d}\ge r_1:=\frac{1+ac}{1+cT},\qquad\frac{1+bd}{1+d}\ge r_2:=\frac{1-bc}{1+cT}. \]
+The pair is invariant under $(a,b,d)\mapsto(-b,-a,-d)$, so let $a+b\ge0$. From $T\ge|a-b|/2$ we get $r_1+r_2=(2+(a-b)c)/(1+cT)\le2$.
+If $r_1\le1$, take $d=0$. The first condition holds. The second says $r_2\le1$, that is $-b\le T$; this is clear for $b\ge0$, and for $b<0$ we have $a\ge-b$ and $T\ge(a-b)/2\ge-b$.
+If $r_1>1$, choose $d\in(0,1)$ with equality in the first condition; this is possible because its left side grows continuously from $1$ to $\infty$. The two left sides satisfy
+\[ \frac{1+ad}{1-d}+\frac{1+bd}{1+d}-2=\frac{(a+b)d+(2+a-b)d^2}{1-d^2}\ge0, \]
+so the second one is at least $2-r_1\ge r_2$.
+
+\emph{Lower bound.} Here $H=0$ is enough: we claim
+\[ -I(T_+,T_-)\le-\alpha I(a,b)-(1-\alpha)I(-1,1), \]
+and again (i), (ii) and \eqref{eq:R} finish the proof. It suffices that $1+T_+\ge\alpha(1+a)$ and $1-T_-\ge\alpha(1-b)$. Indeed $1+T_+=(1+a)(1+c)/(1+ac)\ge1+a$ and $1-T_-=(1-b)(1+c)/(1-bc)\ge1-b$.
+
+\emph{Case 3: $c_+,c_-\le0$.} Replace $(A,c_+,c_-)$ by its negative. This changes $I$ into $-I$, facts (i) to (iii) concern moduli only, and we are in Case~2.\qed
+
+\subsection{Transverse fields}\label{sec:trotter}
+Let $H=-\sum_ia_i\sigma^x_i-\sum_{i<j}J_{ij}s_is_j-\sum_if_is_i$ with $a_i>0$, where $s_i$ is the diagonal Pauli matrix. By Trotter's formula $e^{-\beta H}$ is a limit of partition functions of Ising models on $V\times\{\text{time slices}\}$. The bonds in the time direction are ferromagnetic, and get weaker when $a_i$ grows; the bonds in space have the signs of $J_{ij}$, and the fields those of $f_i$. All inequalities for finite Ising models therefore hold in the limit, with fields that depend on time and with spins fixed at chosen points of space-time. We use Proposition~\ref{prop:dss} and Griffiths' inequalities in this form and speak of the \emph{space-time model} of $H$. To $H$ belongs the \emph{ferromagnetic comparison system}
+\[ H^{f}=-\sum_ia_i\sigma^x_i-\sum_{i<j}|J_{ij}|s_is_j . \]
+
+\section{Three comparisons}
+
+\begin{lemma}[gap]\label{lem:gap}
+Let $E_0<E_1$ be the two lowest eigenvalues of $H$. Then $E_1-E_0\ge\Delta^{f}$, the difference of the lowest eigenvalues of $H^{f}$ on odd and on even functions of the spins.
+\end{lemma}
+\begin{proof}
+Let $\psi>0$ be the ground vector, $H\chi=E_1\chi$, $\chi\ne0$, and
+\[ r_\beta(s)=\frac{(e^{-\beta H}\chi)(s)}{(e^{-\beta H}1)(s)} . \]
+This is the expectation of $\chi(s(\beta))$ in the space-time model on $[0,\beta]$ with $s(0)=s$ and free end at $\beta$. For $\beta\to\infty$ it equals $e^{-(E_1-E_0)\beta}\bigl(\chi(s)/(\psi(s)\av{\psi,1})+o(1)\bigr)$. As $\chi$ is orthogonal to $\psi$, the function $\chi/\psi$ is not constant, so $|r_\beta(s)-r_\beta(s')|\ge Ce^{-(E_1-E_0)\beta}$ for some $s,s'$, some $C>0$ and large $\beta$.
+
+For an upper bound couple the two laws of $s(\beta)$, for the starting points $s$ and $s'$, one spin after the other. Suppose that the spins at the sites $1,\dots,k-1$ have been drawn and agree. Given them, the two conditional expectations of $s_k(\beta)$ belong to the same couplings, to fields $g$ that contain $f_i$, the agreeing spins of the starting points and the spins already drawn, and to fields $\pm h$, where $h$ is infinite at those points $(i,0)$ where $s_i\ne s'_i$ and zero elsewhere. By Proposition~\ref{prop:dss} and Griffiths they differ by at most twice the expectation of $s_k(\beta)$ in the space-time model of $H^{f}$ with all spins at time $0$ equal to $+$. So the $k$-th spins can be drawn such that they differ with at most this probability, which is
+\[ \frac{\av{+|e^{-\beta H^{f}}s_k|1}}{\av{+|e^{-\beta H^{f}}|1}}=O(e^{-\Delta^{f}\beta}), \]
+because $s_k\cdot1$ is odd and the ground vector of $H^{f}$ is even and positive. Hence $|r_\beta(s)-r_\beta(s')|=O(e^{-\Delta^{f}\beta})$, and the two bounds give the claim.
+\end{proof}
+\noindent By its abstract, the work of Cao and Xiao~\cite{CX} contains this comparison of gaps for every finite graph.
+
+Now consider a chain of spins $\tau_1,\dots,\tau_n$ with couplings of any sign and with two fixed end spins $\tau_{\mathrm L},\tau_{\mathrm R}\in\{1,-1\}$. Let $E_{ab}$ be its ground energy for $\tau_{\mathrm L}=a$, $\tau_{\mathrm R}=b$, so $E_{ab}=E_{-a,-b}$, and let $-\tau_{\mathrm R}B$ be the sum of the terms that contain $\tau_{\mathrm R}$. The index $f$ again means that all couplings are replaced by their moduli; $B^{f}$ is the corresponding operator.
+
+\begin{lemma}[splitting]\label{lem:split}
+$|E_{+-}-E_{++}|\le2\av{B^{f}}$, where the expectation is taken in the ground state of the ferromagnetic chain with $\tau_{\mathrm L}=+$ and without coupling to $\tau_{\mathrm R}$.
+\end{lemma}
+\begin{proof}
+For $s\in[-1,1]$ and $a=\pm$ let $H(a,s)$ be the Hamiltonian with $\tau_{\mathrm L}=a$ and with $-sB$ in place of the terms that contain $\tau_{\mathrm R}$, and let $\av\cdot_{a,s}$ be its ground state. Then
+\[ E_{+-}-E_{++}=\int_{-1}^1\av B_{+,s}\,ds=\int_0^1\bigl(\av B_{+,s}-\av B_{-,s}\bigr)ds, \]
+since the global flip gives $\av B_{+,-s}=-\av B_{-,s}$. If $B$ contains a constant because $\tau_{\mathrm L}$ and $\tau_{\mathrm R}$ are coupled directly, the same formula holds with $\av{\tau_{\mathrm L}}_{a,s}=a$. In the difference only the sign of the field of the left end changes. Apply Proposition~\ref{prop:dss} with this field as $h$ and the field of the right end as $g$.
+\end{proof}
+
+\begin{lemma}[the ferromagnet has the largest splitting]\label{lem:ferro}
+$|E_{+-}-E_{++}|\le E^{f}_{+-}-E^{f}_{++}$.
+\end{lemma}
+\begin{proof}
+Write the partition functions $Z_{ab}$ of the space-time model, with a finite number of time slices, as sums over sets $\omega$ of open bonds~\cite{ES,Newman}: a bond with coupling $J$ is open with weight $p=1-e^{-2|J|}$ and closed with weight $1-p$, and a set $\omega$ counts as many times as there are spin configurations that satisfy $Js s'>0$ on all open bonds. This number is $2^k$, with $k$ the number of clusters not joined to the ends, or $0$. If no cluster of $\omega$ joins both ends, it is the same for $\tau_{\mathrm R}=1$ and $\tau_{\mathrm R}=-1$: flip all clusters joined to the right end. Let $N$ be this event. So $Z_{+-}\ge Z_{++}\Pr_{++}(N)$, where $\Pr_{++}$ is the measure on sets $\omega$ that belongs to $Z_{++}$.
+Given all other bonds, a bond is open under $\Pr_{++}$ with probability $p$ or $0$ if its end points are already joined to each other, or both to the ends, and with probability $p/(2-p)\le p$ otherwise. In the ferromagnet with $\tau_{\mathrm L}=\tau_{\mathrm R}=+$ the first two values are both $p$. Therefore, by Holley's criterion~\cite{Holley} (run the heat-bath dynamics of both measures from the empty set, which is allowed in both), $\Pr_{++}$ is dominated by the measure $\Pr^{f}_{++}$ of the ferromagnet. The event $N$ is decreasing, and in the ferromagnet only sets in $N$ are compatible with opposite ends. So
+\[ \frac{Z_{+-}}{Z_{++}}\ge\Pr\nolimits_{++}^{f}(N)=\frac{Z^{f}_{+-}}{Z^{f}_{++}} . \]
+Take $-\beta^{-1}\log$ and let the number of slices and then $\beta$ go to infinity: $E_{+-}-E_{++}\le E^{f}_{+-}-E^{f}_{++}$. The argument with the roles of $++$ and $+-$ exchanged gives the other sign.
+\end{proof}
+\noindent In particular, at given $t_j$, $|\mu_j|$ and $|U_j|$ the splitting $|E_\even-E_\odd|$ is largest when all $\mu_j\ge0$ and all $U_j\le0$: for the splitting, attraction is the worst case.
+
+\section{A finite criterion for the ferromagnetic chain}\label{sec:exit}
+
+\subsection{The cluster}
+In this section all couplings are ferromagnetic. Let $\Lambda$ be a finite interval of $\mathbb Z$ or a ring of at least $19$ sites, and
+\begin{equation}\label{eq:fchain}
+H_\Lambda=-\sum_ja_j\sigma^x_j-\sum_jK_js_js_{j+1}-\sum_jK'_js_js_{j+2},\qquad a_j\ge1,\quad0\le K_j\le g,\quad0\le K'_j\le\lambda .
+\end{equation}
+Let $C=\{0,1,\dots,16\}$ and let $H_C$ be the homogeneous chain on $C$ with $a_j=1$, $K_j=g$, $K_j'=\lambda$ and free ends. Let $E_0$ be its ground energy, $\psi$ its normalised ground vector, $s_8$ the spin in the centre, and
+\[ B=(g+\lambda)(s_0+s_{16})+\lambda(s_1+s_{15}) . \]
+$B$ collects the bonds that leave the cluster when it is a part of a longer chain: two leave from each end site and one from each second site. For $m\ge0$ below the lowest excitation energy of $H_C$ on odd functions put
+\begin{equation}\label{eq:phi}
+\varphi_m=\Bigl\langle s_8\psi,\Bigl[\frac1{H_C-E_0-m}+\frac1{H_C-E_0+m}\Bigr]B\,\psi\Bigr\rangle .
+\end{equation}
+
+\begin{proposition}[Certificate 1]\label{prop:cert1}
+For every row $(\lambda,g,m,\varphi,\theta)$ of Table~\ref{tab:rows} the lowest energy of $H_C$ on odd functions is larger than $E_0+m$, and $\varphi_m<1$, $\varphi_0\le\varphi$, and $\varphi\cosh(10\,\theta)\le1$.
+\end{proposition}
+\noindent This is the only place where computers enter the proof of Theorems~\ref{thm:open} and~\ref{thm:ring}; see Section~\ref{sec:programs}.
+
+\subsection{Leaving the cluster}
+The next lemma is due to Simon~\cite{Simon} and, in this form, to Lieb~\cite{Lieb}; see also \cite[Appendix B]{Aizenman}. We include a proof that covers the case $y\in D$, for a reader who knows random currents.
+
+\begin{lemma}\label{lem:SL}
+Consider an Ising model with couplings $J\ge0$ on a finite set $\Lambda$, a set $D\subset\Lambda$ and points $x\in D$, $y\in\Lambda$, $y\neq x$. Then
+\[ \av{s_xs_y}_\Lambda\le\mathbf 1_{y\in D}\av{s_xs_y}_D+\sum_{w\in D,\,w'\notin D}J_{ww'}\av{s_xs_w}_D\av{s_{w'}s_y}_\Lambda . \]
+\end{lemma}
+\begin{proof}
+For currents $n:\{\text{bonds}\}\to\{0,1,2,\dots\}$ let $W(n)=\prod J_b^{n_b}/n_b!$, and let $\partial n$ be the set of sites with odd degree. Let $n_1$ run over currents on $\Lambda$ and $n_2$ over currents on $D$. By the switching lemma~\cite{GHS,Aiz82} (for $y\in D$; for $y\notin D$ put $\av{s_xs_y}_D=0$, and the event below always happens)
+\[ Z_\Lambda Z_D\bigl(\av{s_xs_y}_\Lambda-\av{s_xs_y}_D\bigr)=\sum_{\partial n_1=\{x,y\},\,\partial n_2=\emptyset}W(n_1)W(n_2)\,\mathbf 1[x\text{ is not joined to }y\text{ in }D] , \]
+where joined means: by bonds inside $D$ with $n_1+n_2>0$. On this event let $S\ni x$ be the cluster of $x$ in $D$. The sum of the degrees of $n_1$ over $S$ is odd, since $S$ contains $x$ and not $y$. So $n_1$ is odd on some bond $b$ that leaves $S$, and this bond leaves $D$. Say $b=ww'$ with $w\in S$, $w'\notin D$. Put $n_1=n_1'+\delta_b$; then $W(n_1)\le J_bW(n_1')$ and $\partial n_1'=\{x,y\}\triangle\{w,w'\}$. As $x$ is joined to $w$ in $D$, the switching lemma moves the pair $\{x,w\}$ to $n_2$, and the sum for this $b$ is at most $J_b\,Z_\Lambda\av{s_{w'}s_y}_\Lambda\,Z_D\av{s_xs_w}_D$.
+\end{proof}
+
+For a system $\Lambda$ as in \eqref{eq:fchain} with ground energy $E_\Lambda$ and normalised ground vector $\psi_\Lambda$ let
+\[ G^\Lambda_{xy}(u)=\bigl\langle\psi_\Lambda,s_xe^{-|u|(H_\Lambda-E_\Lambda)}s_y\psi_\Lambda\bigr\rangle . \]
+Apply Lemma~\ref{lem:SL} to the space-time model on $\Lambda$ times a circle of length $\beta$ and to $D$ times the same circle, refine the time slices, and let $\beta\to\infty$. With $K_{ww'}$ for the coupling between $w$ and $w'$ this gives
+\begin{equation}\label{eq:exit}
+G^\Lambda_{xy}(u)\le\mathbf 1_{y\in D}G^D_{xy}(u)+\sum_{w\in D,\,w'\notin D}K_{ww'}\int_{-\infty}^{\infty}G^D_{xw}(u')\,G^\Lambda_{w'y}(u-u')\,du' .
+\end{equation}
+For $x\in\Lambda$ we take $C_x=\{x-8,\dots,x+8\}$ and $D=C_x\cap\Lambda$. On a ring of at least $19$ sites no bond joins the two ends of $C_x$. By Griffiths' inequalities $G^D_{xw}\le G^{C}_{8,w-x+8}$, because $D$ has smaller couplings and larger $a_j$ than the homogeneous cluster, and possibly fewer sites. The bonds that leave $D$ inside $\Lambda$ are among those collected in $B$.
+
+\begin{lemma}\label{lem:fgap}
+For each row of Table~\ref{tab:rows} and each $\Lambda$ as in \eqref{eq:fchain}, the lowest eigenvalues of $H_\Lambda$ on odd and on even functions differ by at least $m$.
+\end{lemma}
+\begin{proof}
+Eigenvalues depend continuously on the couplings, so let all $K_j>0$. Let $G(u)=\max_{x,y}G^\Lambda_{xy}(u)\le1$, let $G_C(u)$ be the same for the homogeneous cluster, and $k(u)=\av{s_8\psi,e^{-|u|(H_C-E_0)}B\psi}$. By \eqref{eq:exit}, $G\le G_C+k*G$. By \eqref{eq:phi},
+\[ \int k(u)e^{\pm mu}\,du=\varphi_m<1,\qquad\int k(u)\,du=\varphi_0\le\varphi_m . \]
+Iteration gives $G\le\sum_{i\ge0}k^{*i}*G_C$. Since $m$ is below the odd excitation energy of $H_C$, $e^{mu}G_C(u)\le C'$ for all real $u$, and therefore $e^{mu}G(u)\le C'/(1-\varphi_m)$. Now expand in eigenvectors of the operators $\sigma^x_j$. There $H_\Lambda$ has nonpositive off-diagonal entries, the odd functions are spanned by the sets of odd size, and the pair flips $s_js_{j+1}$ connect all of them. So the lowest odd eigenvector is positive in this basis, $\psi_\Lambda$ is nonnegative, and $s_x\psi_\Lambda$ has a positive overlap with the former. Hence $G(u)\ge c\,e^{-\Delta u}$ for $u>0$, with $c>0$ and $\Delta$ the difference in the statement, and $\Delta\ge m$.
+\end{proof}
+
+\begin{lemma}\label{lem:mag}
+Let $\Lambda=\{1,\dots,n\}$ with a free right end, and let the spins at $0$ and $-1$ be fixed to $+$, all couplings being bounded as in \eqref{eq:fchain}. Let $M_x$ be the expectation of $s_x$ in the ground state for $x\ge1$, and $M_x=1$ for $x\le0$. Then for each row of Table~\ref{tab:rows}
+\[ M_x\le e^{-\theta(x-8)} . \]
+\end{lemma}
+\begin{proof}
+For $x\le8$ there is nothing to prove. Let $x\ge9$. Then $C_x$ does not contain $0$. Treat the fixed spins as one additional site $y$ in Lemma~\ref{lem:SL}; as in \eqref{eq:exit} we get $M_x\le\sum_{w'}\alpha_{w'}M_{w'}$, where $w'$ runs over $x\pm9$ and $x\pm10$, the $\alpha_{w'}\ge0$ do not depend on $x$, and by the reflection symmetry of the cluster $\alpha_{x+9}+\alpha_{x+10}=\alpha_{x-9}+\alpha_{x-10}=\varphi_0/2$, with $\alpha_{x+i}=\alpha_{x-i}$. (Sites to the right of $n$ do not occur, and we may put $M=0$ there.) For $0<\theta'<\theta$ let $\rho$ be the maximum of $M_xe^{\theta'(x-8)}$ over $-1\le x\le n$. If it is attained at some $x\ge9$, then
+\[ \rho\le\rho\sum_{w'}\alpha_{w'}e^{-\theta'(w'-x)}\le\rho\,\varphi\cosh(10\,\theta'), \]
+which is impossible since the last factor is less than $1$ by Proposition~\ref{prop:cert1}. So $\rho\le1$. Let $\theta'\to\theta$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:open}}\label{sec:proofopen}
+\emph{(a)} The sector is the chain \eqref{eq:dual}. Its fixed ends act as fields on $\tau_1,\tau_2,\tau_{L-2},\tau_{L-1}$. The ferromagnetic comparison system is therefore the chain on $\{1,\dots,L-1\}$ with free ends and couplings $|g_j|\le g$, $|\lambda_j|\le\lambda$, which has the form \eqref{eq:fchain}. Lemmas~\ref{lem:gap} and~\ref{lem:fgap} give (a).
+
+\emph{(b)} $E_\even$ and $E_\odd$ are, in some order, the energies $E_{++}$ and $E_{+-}$ of \eqref{eq:dual}. Here $B^{f}=|g_L|\tau_{L-1}+|\lambda_{L-1}|\tau_{L-2}$. By Lemmas~\ref{lem:split} and~\ref{lem:mag} the difference is at most $2(gM_{L-1}+\lambda M_{L-2})\le2(g\,e^{-\theta(L-9)}+\lambda\,e^{-\theta(L-10)})$.
+
+\emph{(c)} \emph{A gauge in which the right end is fixed.} Let $\Psi_P\ge0$ be the ground vector of the sector $P=\pm1$ in the basis of the $Z_j$, which is positive by Section~\ref{sec:dual}. Put $\tau'_j=\prod_{k>j}Z_k$. On the sector $P$ this is $P\tau_j$. So $\Psi_P=\psi_P(\tau'_1,\dots,\tau'_{L-1})$, where $\psi_P$ is the ground vector of the Ising chain with right end $\tau'_L=1$ and left end $\tau'_0=P$. The operator $X_1$ flips $Z_1$, hence only $\tau'_0$. It maps the sector $P$ to the sector $-P$, and
+\[ \Psi_{-P}=\rho\,X_1\Psi_P,\qquad\rho=\frac{\psi_{-P}(\tau'_1,\dots,\tau'_{L-1})}{\psi_{P}(\tau'_1,\dots,\tau'_{L-1})} . \]
+
+\emph{$\rho$ hardly depends on $\tau'_x$ if $x$ is far from the left end.} Fix all $\tau'_y$ with $y\ne x$. In the space-time model on $(-\infty,0]$ with free end at time $0$ the configuration at time $0$ has a law proportional to $\psi_a$, for the left end $a=\pm$. So, given the other spins at time $0$, the mean of $\tau'_x$ is $\tanh q_a$ with $q_a=\frac12\log\bigl(\psi_a|_{\tau'_x=1}/\psi_a|_{\tau'_x=-1}\bigr)$. Proposition~\ref{prop:dss}, with the field of the left end as $h$, and Griffiths' inequalities give
+\[ |\tanh q_+-\tanh q_-|\le2M_x . \]
+We also need a bound for $|q_a|$. Fix the space-time paths of all other spins. The spin $x$ then sees a time-dependent field $b(u)$ with $|b|\le w=2(g+\lambda)$. The ratio $r$ of the weights of its two final values satisfies $r'=2br+t_x(1-r^2)$, with $t_x\ge1$, so in the long run $|\log r|\le\arsinh w$. This remains true after averaging over the other paths, because both weights are averages of positive numbers. Thus $|2q_a|\le\arsinh w$. Since $q\mapsto\tanh q$ has the derivative $\cosh^{-2}q$, and $2\cosh^2q\le1+\sqrt{1+w^2}$ for $|2q|\le\arsinh w$,
+\[ |q_+-q_-|\le\bigl(1+\sqrt{1+w^2}\bigr)M_x . \]
+Therefore a flip of $\tau'_x$ changes $\log\rho$ by at most $2(1+\sqrt{1+w^2})M_x$.
+
+\emph{The operator.} Let $F(\tau'_1,\dots,\tau'_\ell)$ be the value of $\rho$ at the configuration in which $\tau'_j$ is replaced by $1$ for all $j>\ell$. By Lemma~\ref{lem:mag}
+\[ \Bigl|\log\frac\rho F\Bigr|\le2\bigl(1+\sqrt{1+w^2}\bigr)\sum_{x>\ell}e^{-\theta(x-8)}=\eta_\ell , \]
+and so $\norm{F\,X_1\Psi_P-\Psi_{-P}}=\norm{(F/\rho-1)\Psi_{-P}}\le e^{\eta_\ell}-1$.
+On the sector $-P$, in which $X_1\Psi_P$ lies, $\tau'_j=-P\prod_{k\le j}Z_k$. So there $F$ equals a function $F_\ell$ of $Z_1,\dots,Z_\ell$, that is of $n_1,\dots,n_\ell$. We define $\Gamma_\ell=F_\ell X_1$ with this function on the whole space; $X_1=c_1+c_1^*$.
+Finally, $\rho$ is not larger than $1$ everywhere and not smaller than $1$ everywhere, since $\Psi_{-P}$ and $X_1\Psi_P$ are normalised. So $|\log\rho|\le D=2(1+\sqrt{1+w^2})\sum_{x\ge1}\min(1,e^{-\theta(x-8)})$, and $\norm{\Gamma_\ell}\le e^D$.
+
+The two choices $P=\pm1$ give the two directions. For the right end reverse the order of the sites. This changes the sign of the pairing terms in \eqref{eq:H}, which the substitution $c_j\mapsto ic_j$ repairs, and $c_1+c_1^*$ becomes $i(c_L-c_L^*)$ in the old operators.\qed
+
+\section{Rings: proof of Theorem~\ref{thm:ring}}\label{sec:rings}
+
+\subsection{The dual ring}
+We allow $\Delta\neq t$ here, for later use. On the ring the Jordan--Wigner transformation gives the Hamiltonian \eqref{eq:spin} with an additional bond between the sites $M$ and $1$, in which $X_MX_1$ is multiplied by $\sigma=-\eps(-1)^{\sum n_j}$. If hopping and pairing differ, $t_jX_jX_{j+1}$ is replaced by $\frac{t_j+\Delta_j}2X_jX_{j+1}+\frac{t_j-\Delta_j}2Y_jY_{j+1}$, and we note that $Y_jY_{j+1}=-X_jX_{j+1}Z_jZ_{j+1}$.
+Fix the parity and with it $p=\prod_jZ_j=(-1)^{M}(-1)^{\sum n_j}$. Let $\tau_1,\dots,\tau_M$ be spins with $Z_j=\tau_{j-1}\tau_j$, where $\tau_{j+M}=p\,\tau_j$. Configurations of the $Z_j$ with product $p$ correspond to pairs $\pm\tau$. Let $H_p$ be the dual ring
+\begin{equation}\label{eq:dualring}
+H_p=-\sum_{j=1}^M\Bigl(\frac{t_j+\Delta_j}2-\frac{t_j-\Delta_j}2\,\tau_{j-1}\tau_{j+1}\Bigr)\tau^x_j-\sum_{j=1}^Mg_j\tau_{j-1}\tau_j+\sum_{j=1}^M\lambda_j\tau_{j-1}\tau_{j+1},\quad\tau_{j+M}=p\,\tau_j .
+\end{equation}
+$\tau^x_j$ corresponds to $X_jX_{j+1}$ for $j<M$ and to $\sigma X_MX_1$ for $j=M$. As $\prod_{j<M}X_jX_{j+1}=X_1X_M$, the product $\prod_j\tau^x_j$ corresponds to $\sigma$. So the fermion ring with the given parity and boundary condition $\eps$ is unitarily equivalent to $H_p$ restricted to functions with $\prod_j\tau^x_j=\sigma$, that is, to the even functions of $\tau$ for $\sigma=1$ and the odd ones for $\sigma=-1$. In other words: \emph{the spectrum of $H_p$ is the union of the spectra of the periodic and the antiperiodic ring in the sector of this parity.} The ground vector of $H_p$ is positive, hence even, $\sigma=1$. This means $\eps=-(-1)^{\sum n_j}$: periodic for odd, antiperiodic for even parity.
+
+\emph{Part (a) of Theorem~\ref{thm:ring}} is thus the statement that $H_p$ has a gap of at least $m$ for $p=\pm1$. This follows from Lemma~\ref{lem:gap}, since the comparison system of $H_p$ is a ferromagnetic ring of the form \eqref{eq:fchain}, and Lemma~\ref{lem:fgap}.
+
+\subsection{Both parities}
+Let $E(p)$ be the ground energy of $H_p$ with $t_j=\Delta_j$.
+
+\begin{lemma}\label{lem:twist}
+$|E(1)-E(-1)|\le\delta_M$, with $\delta_M$ as in Theorem~\ref{thm:ring}\textup{(b)}.
+\end{lemma}
+\begin{proof}
+Call the sites $M-1$ and $M$ the \emph{wall} and the other $M-2$ sites the \emph{chain}. The rings with $p=1$ and $p=-1$ differ by the sign of the three bonds that join the wall to the sites $1$ and $2$: no bond is longer than two. Use the representation by sets $\omega$ of open bonds as in Lemma~\ref{lem:ferro}. Let $N$ be the event that no cluster of $\omega$ \emph{in the chain} (after removing all bonds that touch the wall) has open bonds to the wall on both sides, at the sites $1,2$ and at the sites $M-3,M-2$. For $\omega\in N$ the number of compatible spin configurations is the same for $p=1$ and $p=-1$: flip all clusters of the chain that have an open bond to the wall at the sites $1,2$. So $Z_{-}\ge Z_{+}\Pr_+(N)$, where $Z_\pm$ and $\Pr_\pm$ belong to $p=\pm1$. As in Lemma~\ref{lem:ferro}, $\Pr_+$ is dominated by the measure of the ferromagnetic ring, and this by the measure of the ferromagnetic ring in which all spins of the wall are fixed to $+$. For the latter, the probability of $N$ is $Z^{f}_{+-}/Z^{f}_{++}$, where $Z^{f}_{ab}$ belongs to the ferromagnetic chain on $\{1,\dots,M-2\}$ whose neighbours on the left are fixed to $a$ and those on the right to $b$. Take logarithms as before, and exchange the roles of $p=1$ and $p=-1$. The result is
+\[ |E(1)-E(-1)|\le E^{f}_{+-}-E^{f}_{++} . \]
+By Lemma~\ref{lem:split} the right side is at most $2\av{B^{f}}$, with $\av{B^{f}}\le(g+\lambda)M_{M-2}+\lambda M_{M-3}$ and the $M_x$ of Lemma~\ref{lem:mag}, since the last site of the chain has bonds to both sites of the wall and the last but one to one of them.
+\end{proof}
+
+\emph{Part (b) of Theorem~\ref{thm:ring}.} Let $\eps=1$; the other case is the same. By part (a) the lowest energy with odd parity is $E(p)$ for the $p$ that belongs to odd parity, it is simple, and the other energies with odd parity are at least $m$ higher. The states with even parity on the periodic ring have $\sigma=-1$, so they are not the ground state of $H_{-p}$, and their energies are at least $E(-p)+m\ge E(p)+m-\delta_M$. The numbers $M_0$ in Table~\ref{tab:rows} are the smallest $M\ge20$ with $\delta_M<m$, and $\delta_M$ decreases in $M$.\qed
+
+\section{Repulsion on homogeneous rings: proof of Theorem~\ref{thm:rep}}\label{sec:kt}
+
+\subsection{Reduction}
+Divide \eqref{eq:dualring} by $(t+\Delta)/2$. With
+\[ \kappa=\frac{t-\Delta}{t+\Delta},\qquad\gamma=\frac{\mu}{t+\Delta},\qquad\nu=\frac{U}{2(t+\Delta)}, \]
+the dual ring becomes
+\begin{equation}\label{eq:hom}
+H_p=-\sum_k(1-\kappa\,\tau_{k-1}\tau_{k+1})\,\tau^x_k-\gamma\sum_k\tau_k\tau_{k+1}+\nu\sum_k\tau_k\tau_{k+2},\qquad\tau_{k+M}=p\,\tau_k .
+\end{equation}
+For $t=\Delta$ we have $\gamma=\mu/2t$ and $\nu=U/4t$, and the region in part (a) is $0\le\nu\le\frac5{32}$, $|\gamma|\le0.54+1.8\,\nu$. In part (b) it is $|\kappa|\le\frac1{32}$, $0\le\nu\le\frac18$, $|\gamma|\le\frac12$. A flip of every second spin changes $\gamma$ into $-\gamma$; for odd $M$ it also exchanges $p$ and $-p$. As we treat both values of $p$, we may assume $\gamma\ge0$. By Section~\ref{sec:rings} we have to bound the gap of $H_p$ from below; since $|\kappa|<1$, its ground vector is again positive and even.
+
+\subsection{The equation for the ground state}
+For $A\subset\{1,\dots,M\}$ let $\tau_A=\prod_{k\in A}\tau_k$, and for a function $f=\sum_Af_A\tau_A$ let $\norm f=\sum_A|f_A|$. Then $\norm{ff'}\le\norm f\norm{f'}$. For a function $u$ let $(D_ku)(\tau)=u(\tau^{(k)})-u(\tau)$, where $\tau^{(k)}$ is $\tau$ with $\tau_k$ flipped. So $D_k\tau_A=-2\tau_A$ if $k\in A$, and $0$ otherwise. We look for the ground vector in the form $\psi=e^u$ with $u=\sum u_A\tau_A$ over nonempty sets $A$ of even size, invariant under the translation $\tau_k\mapsto\tau_{k+1}$ (with the sign $p$ at the end of the ring). With $V=-\gamma\sum\tau_k\tau_{k+1}+\nu\sum\tau_k\tau_{k+2}$, the equation $H_p\psi=E\psi$ says
+\begin{equation}\label{eq:kt}
+\sum_k(1-\kappa\,\tau_{k-1}\tau_{k+1})\,e^{D_ku}=V-E .
+\end{equation}
+
+Let $\tilde u$ be a trial function of the same kind, whose sets $A$ have diameter at most $5$, and
+\[ C_k=(1-\kappa\,\tau_{k-1}\tau_{k+1})\,e^{D_k\tilde u}=r+q_k, \]
+where $r>0$ is the constant term. $r$, $\norm{C_k}$ and $\norm{q_k}$ do not depend on $k$, on $p$ and on $M\ge24$, because $C_k$ depends on the spins at distance at most $5$ from $k$. Let $W$ be the sum of the moduli of the coefficients of $\sum_kC_k-V$ at nonempty sets, one set for each class of translates.
+
+\begin{lemma}\label{lem:kt}
+If a number $y>0$ satisfies
+\begin{equation}\label{eq:box}
+y\,(r-\norm q)\ge W+\norm C\,(e^y-1-y)\qquad\text{and}\qquad r-\norm q-\norm C(e^y-1)>0,
+\end{equation}
+then the gap of $H_p$ is at least $2\bigl(r-\norm q-\norm C(e^y-1)\bigr)$.
+\end{lemma}
+\begin{proof}
+\emph{Solution.} Put $u=\tilde u+v$. Since $\sum_kD_kv=-2\sum_A|A|v_A\tau_A$, equation \eqref{eq:kt} says $v=\mathcal T(v)$, where for nonempty $A$
+\[ \mathcal T(v)_A=\frac1{2r|A|}\Bigl[\sum_kC_k-V+\sum_kq_kD_kv+\sum_kC_k\bigl(e^{D_kv}-1-D_kv\bigr)\Bigr]_A . \]
+On the finite-dimensional space of translation-invariant $v$ with nonempty sets of even size use the norm $|v|=\norm{D_kv}=2\sum_{A\ni k}|v_A|=\frac2M\sum_A|A||v_A|$, which does not depend on $k$. If $p_k$ are translates of one function, the coefficients of $\sum_kp_k$ satisfy $\frac1M\sum_A|(\sum_kp_k)_A|\le\norm{p_k}$. Therefore
+\[ |\mathcal T(v)|\le\frac1r\Bigl(W+\norm q|v|+\norm C\bigl(e^{|v|}-1-|v|\bigr)\Bigr), \]
+and on the ball $|v|\le y$ the map $\mathcal T$ has the Lipschitz constant $(\norm q+\norm C(e^y-1))/r$. By \eqref{eq:box} it maps the ball into itself and is a contraction. The fixed point gives a positive eigenvector $\psi=e^{\tilde u+v}$ of $H_p$, which is the ground vector.
+
+\emph{Gap.} For a function $f$ a direct calculation gives $\psi^{-1}(H_p-E)\psi f=-\sum_k\hat C_kD_kf$ with $\hat C_k=C_ke^{D_kv}=\hat r+\hat q_k$, where $\hat r$ is the constant term. If $f$ is an eigenfunction with eigenvalue $\zeta>0$, comparison of the coefficients at $A\ne\emptyset$ gives
+\[ (2|A|\hat r-\zeta)f_A=-2\Bigl[\sum_B\sum_{k\in B}\hat q_k\,f_B\tau_B\Bigr]_A,\qquad\text{so}\qquad\sum_{A\ne\emptyset}\bigl(2|A|\hat r-\zeta-2|A|\norm{\hat q}\bigr)|f_A|\le0 . \]
+Since $f$ is not constant, $\zeta\ge2(\hat r-\norm{\hat q})$. Finally $\hat r-\norm{\hat q}\ge r-\norm q-\norm{C(e^{D_kv}-1)}\ge r-\norm q-\norm C(e^y-1)$.
+\end{proof}
+
+\subsection{Boxes}
+Let the trial function and $y$ be fixed, and let the parameters vary: $|\gamma-\gamma_0|\le d_\gamma$, $|\nu-\nu_0|\le d_\nu$, $|\kappa-\kappa_0|\le d_\kappa$. With $e=d_\kappa\norm{e^{D_k\tilde u}}$, the quantity $W$ grows by at most $d_\gamma+d_\nu+e$, $r-\norm q$ drops by at most $e$, and $\norm C$ grows by at most $e$. So one check of \eqref{eq:box}, with these changes, covers the box.
+
+\begin{proposition}[Certificate 2]\label{prop:cert2}
+There are $538$ boxes with trial functions that cover the region $\kappa=0$, $0\le\nu\le\frac5{32}$, $0\le\gamma\le0.54+1.8\nu$, and $281$ boxes that cover the region $|\kappa|\le\frac1{32}$, $0\le\nu\le\frac18$, $0\le\gamma\le\frac12$, such that \eqref{eq:box} holds in every box. The bound for the gap in Lemma~\ref{lem:kt} is at least $0.0306$ in the first region, at least $0.582$ in the boxes that meet the set $0\le\gamma<\frac14$, $0\le\nu<\frac18$, and at least $0.0724$ in the second region.
+\end{proposition}
+\noindent The boxes are closed and finite in number, so those that meet the set $0\le\gamma<\frac14$, $0\le\nu<\frac18$ also cover its closure. In the original units the numbers are multiplied by $(t+\Delta)/2$. Theorem~\ref{thm:rep} follows.\qed
+
+\section{The finite part}\label{sec:programs}
+The programs are at \PaperDataLink. Each certificate was verified by two programs that share no code. Both follow the same reduction of the proof to finitely many inequalities. Floating-point arithmetic is only used to propose vectors and trial functions.
+
+\subsection{Certificate 1}
+In the basis of eigenvectors of the $\sigma^x_j$, $H_C$ has the diagonal entries $-(17-2|S|)$, $S\subset C$, and the off-diagonal entries $-g$ or $-\lambda$ between sets that differ by a pair of neighbours or next neighbours. There are $2^{16}$ even and $2^{16}$ odd sets. Everything rests on one fact on matrices.
+
+\begin{lemma}\label{lem:Mmat}
+Let $A$ be a real symmetric irreducible matrix with nonpositive off-diagonal entries. If $x>0$, $Ax\ge b\ge0$ and $b\ne0$ (entry by entry), then $A$ is positive definite, $A^{-1}$ has nonnegative entries, and $|A^{-1}b'|\le x$ for all $b'$ with $|b'|\le b$. If $x>0$, the lowest eigenvalue of $A$ lies between the smallest and the largest entry of the vector $(Ax)_i/x_i$.
+\end{lemma}
+\begin{proof}
+Test $Ax$ with the lowest eigenvector of $A$, which is positive. If the lowest eigenvalue is positive, the Neumann series shows that $A^{-1}$ has nonnegative entries. For the last claim about $A^{-1}$ note that $x\pm A^{-1}b'=A^{-1}(Ax\pm b')\ge0$.
+\end{proof}
+
+\emph{Program A} (C++) works with exact $128$-bit integers. It bounds $E_0$ from above by a Rayleigh quotient, $E_{\mathrm{up}}$. Then it encloses the ground vector $\psi'$ with entry $1$ at the empty set between two integer vectors, $z\le\psi'\le y$, by Lemma~\ref{lem:Mmat} for the matrix $H_C-E$ on the nonempty even sets, with $E=E_{\mathrm{up}}$ for $y$ and with a lower bound of $E_0$ computed from $y$ for $z$. Last it verifies $X_\pm>0$ and $(H_C-E_{\mathrm{up}}\mp m)X_\pm\ge By$ on the odd sets. This proves at once that $m$ lies below the odd excitation energy and that $X_\pm\ge(H_C-E_0\mp m)^{-1}B\psi'$. So $\varphi_m\le\av{s_8y,X_++X_-}/\av{z,z}$.
+
+\emph{Program B} (Python) stores the vectors in another way, finds its trial vectors by other means and uses integers of unlimited length. It encloses $E_0$ by the quotients in Lemma~\ref{lem:Mmat}, in an interval of width at most $10^{-11}$, and bounds the error of the ground vector by $|\psi'-x|\le(E_{\mathrm{up}}-E_{\mathrm{lo}})\,o$, where $o>0$ satisfies $(H_C-E_{\mathrm{up}})\,o\ge x$ on the nonempty even sets. The last step is as in program A.
+
+The two bounds for $\varphi_m$ agree to $10^{-5}$ in all rows; the largest one is $0.99378$. The column $\varphi$ of Table~\ref{tab:rows} is the larger bound for $\varphi_0$, rounded up. The numbers $\theta,L_0,\ell_0,M_0$ follow from it by elementary functions, which were evaluated in ball arithmetic~\cite{Arb} and, by a second program, in rational arithmetic.
+
+\subsection{Certificate 2}
+The boxes, the trial functions (integer multiples of $2^{-24}$ as coefficients) and the numbers $y$ are stored in a file, which was made with floating-point arithmetic. \emph{Program A} expands $e^{D_k\tilde u}$ as a product of factors $\cosh a-\tau_A\sinh a$ in the ball arithmetic of Arb and tests the covering by exact bisection. \emph{Program B} evaluates $e^{D_k\tilde u}$ on all $2^{11}$ configurations of the window in fixed-point integers with a bound for the rounding errors, expands it by an integer Walsh transform, and tests the covering interval by interval. Their bounds agree to $10^{-5}$.
+
+\subsection{Controls}
+A proof by computer should fail when the statement is false or out of reach. We checked the following.
+\begin{itemize}[leftmargin=*]
+\item \emph{Beyond the phase boundary.} At $|U|=t$, $|\mu|=1.4\,t$, which for attraction is outside the topological phase according to our numerics, both programs of Certificate 1 find $\varphi_0\le13.5$ and refuse, because the value is not below $1$.
+\item \emph{Gap too large.} At $|U|=t$, $|\mu|=0.97\,t$ with $m=0.5$, which is above the odd excitation energy of the cluster, both programs refuse, because there is no positive solution on the odd sets.
+\item \emph{Cluster too small.} For the same point with $m=0$ and a cluster of $9$ sites both programs refuse.
+\item \emph{Certificate 2.} A box with four times its width, the opposite sign of the interaction, an interaction larger by $0.05$ in $\nu$, and half the value of $y$ are refused, each with the unchanged trial function. If one box is removed, both programs report that the region is not covered.
+\end{itemize}
+
+\subsection{Exact diagonalisation}
+As an illustration, and as a protection against slips, we compared the theorems with small systems in floating point. The Hamiltonians were built from fermion matrices, without the formulas of Section~\ref{sec:dual}. For open chains of $9$ sites with both signs of $\mu$ and $U$, with and without disorder, the gaps exceed $m\,t$ and the splitting is below the bound, in all rows. For rings of $8$ to $10$ sites the statement on the parity in Theorem~\ref{thm:ring}(b) is true in all cases that we tried, although our proof needs longer rings at the edge of the region. Inequality \eqref{eq:dss} was tested on $12000$ random systems with up to $6$ spins; with $J$ in place of $|J|$ on the right side it fails in many of them.
+
+\section{Remarks}\label{sec:remarks}
+
+\subsection{Limits of the method}
+The cluster of $17$ spins reaches about $80$ percent of the critical $|\mu|$ at $U=-t$ and $64$ percent at $U=-2t$; longer clusters would reach further, at a cost that doubles with every site. For repulsion the comparison with the ferromagnet is wasteful, since the true phase grows with $U$; Theorem~\ref{thm:rep} recovers a part of this. We do not know how to reach the numerical boundary on that side, or how to prove (b) and (c) of Theorem~\ref{thm:open} there.
+The theorems need $t_j=\Delta_j$ on every bond, with the exception of the thin strip in Theorem~\ref{thm:rep}(b).
+
+\subsection{What ``topological'' means here}
+In the region of Theorem~\ref{thm:open} the interacting chain is joined to the free chain at $\mu=0$ by a path along which the gap in each parity sector stays open. It has two ground states of opposite parity whose energies approach each other, and an operator at the end that leads from one to the other; the parity of the ground state of the ring depends on the boundary condition as in Kitaev's work. We have not proved that no local operator of even parity can distinguish the two ground states of the open chain. For the relation between such properties and the protection of quantum information see~\cite{Samuelson}.
+
+\subsection{What has been checked, and by whom}\label{sec:checked}
+An AI system that had not taken part in the work derived the proof of Proposition~\ref{prop:dss}, Section~\ref{sec:exit} and all theorems of an earlier version again, and looked for counterexamples with its own programs. It found one gap: the statement on the parity of the ground state of rings had been derived from the gap of the dual ring alone. Lemma~\ref{lem:twist}, which closes the gap for long rings, is due to that check. It computed $\varphi_m$ for seven rows in another basis, in floating point, and tested \eqref{eq:box} for all $819$ boxes with its own program; the values agree with ours.
+The present text, program B of each certificate and the two programs for the lengths were written after that check. In a second check an AI system that had not taken part in the work went through the printed text line by line, tested every lemma of Sections~\ref{sec:dss} to~\ref{sec:rings} on small systems with its own programs, recomputed $\varphi_m$ for two more rows and all values of $L_0,\ell_0,M_0$, evaluated \eqref{eq:box} in all boxes and at further points inside them, and read and ran the programs, also with altered input. It found no error in the proofs. It found the preprint~\cite{CX} and a few inaccurate sentences, which have been corrected. Program A of Certificate 1 and program A of Certificate 2 are earlier programs with a clearer output. No human specialist has examined the paper yet.
+
+\subsection*{Use of AI tools}
+\PaperAIStatement
+
+\begin{thebibliography}{99}
+\bibitem{ABBD} O. Abdelghani, R. Bauerschmidt, T. Bodineau and B. Dagallier, The Ding--Song--Sun inequality for a class of even ferromagnets, preprint (2026), \href{https://arxiv.org/abs/2609.08980}{arXiv:2609.08980}.
+\bibitem{Aiz82} M. Aizenman, Geometric analysis of $\varphi^4$ fields and Ising models. Parts I and II, \emph{Comm. Math. Phys.} \textbf{86} (1982), 1--48.
+\bibitem{Aizenman} M. Aizenman, Geometric analysis of Ising models, Part III, \emph{Math. Phys. Anal. Geom.} \textbf{28} (2025), 32, \href{https://arxiv.org/abs/2509.02850}{arXiv:2509.02850}.
+\bibitem{AGKM} E. Athaide, M. G\l uchowski, J. K\"oppl and G. Menz, A correlation bound for the one-dimensional heterogeneous Ising model, preprint (2025), \href{https://arxiv.org/abs/2505.06209}{arXiv:2505.06209}.
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66} (2017), 1281--1292.
+\bibitem{CX} X. Cao and W. Xiao, Ferromagnets minimize the transverse-field Ising gap, preprint (13 December 2026), \href{https://doi.org/10.5281/zenodo.25156188}{doi:10.5281/zenodo.25156188}; new version under the title Minimizers and stability of the transverse-field Ising gap (20 December 2026), \href{https://doi.org/10.5281/zenodo.25458430}{doi:10.5281/zenodo.25458430}.
+\bibitem{DRS} W. De Roeck and M. Salmhofer, Persistence of exponential decay and spectral gaps for interacting fermions, \emph{Comm. Math. Phys.}, \href{https://doi.org/10.1007/s00220-018-3211-z}{doi:10.1007/s00220-018-3211-z}, \href{https://arxiv.org/abs/1712.00977}{arXiv:1712.00977}.
+\bibitem{DSS} J. Ding, J. Song and R. Sun, A new correlation inequality for Ising models with external fields, \emph{Probab. Theory Related Fields} \textbf{186} (2023), 477--492, \href{https://arxiv.org/abs/2107.09243}{arXiv:2107.09243}.
+\bibitem{ES} R. G. Edwards and A. D. Sokal, Generalization of the Fortuin--Kasteleyn--Swendsen--Wang representation and Monte Carlo algorithm, \emph{Phys. Rev. D} \textbf{38} (1988), 2009--2012.
+\bibitem{Fendley} P. Fendley, Strong zero modes and eigenstate phase transitions in the XYZ/interacting Majorana chain, \emph{J. Phys. A} \textbf{49} (2016), 30LT01.
+\bibitem{FP} J. Fr\"ohlich and A. Pizzo, Lie--Schwinger block-diagonalization and gapped quantum chains, \emph{Comm. Math. Phys.} \textbf{375} (2020), 2039--2069, \href{https://arxiv.org/abs/1812.02457}{arXiv:1812.02457}.
+\bibitem{GBSL} S. Gangadharaiah, B. Braunecker, P. Simon and D. Loss, Majorana edge states in interacting one-dimensional systems, \emph{Phys. Rev. Lett.} \textbf{107} (2011), 036801.
+\bibitem{Griffiths} R. B. Griffiths, Correlations in Ising ferromagnets. I, \emph{J. Math. Phys.} \textbf{8} (1967), 478--483.
+\bibitem{GHS} R. B. Griffiths, C. A. Hurst and S. Sherman, Concavity of magnetization of an Ising ferromagnet in a positive external field, \emph{J. Math. Phys.} \textbf{11} (1970), 790--795.
+\bibitem{HS} F. Hassler and D. Schuricht, Strongly interacting Majorana modes in an array of Josephson junctions, \emph{New J. Phys.} \textbf{14} (2012), 125018.
+\bibitem{Hastings} M. B. Hastings, The stability of free Fermi Hamiltonians, preprint (2017), \href{https://arxiv.org/abs/1706.02270}{arXiv:1706.02270}.
+\bibitem{Holley} R. Holley, Remarks on the FKG inequalities, \emph{Comm. Math. Phys.} \textbf{36} (1974), 227--231.
+\bibitem{KST} H. Katsura, D. Schuricht and M. Takahashi, Exact ground states and topological order in interacting Kitaev/Majorana chains, \emph{Phys. Rev. B} \textbf{92} (2015), 115137, \href{https://arxiv.org/abs/1507.04444}{arXiv:1507.04444}.
+\bibitem{KS} D. G. Kelly and S. Sherman, General Griffiths' inequalities on correlations in Ising ferromagnets, \emph{J. Math. Phys.} \textbf{9} (1968), 466--484.
+\bibitem{KT} J. R. Kirkwood and L. E. Thomas, Expansions and phase transitions for the ground state of quantum Ising lattice systems, \emph{Comm. Math. Phys.} \textbf{88} (1983), 569--580.
+\bibitem{Kitaev} A. Yu. Kitaev, Unpaired Majorana fermions in quantum wires, \emph{Phys.-Usp.} \textbf{44} (2001), 131--136.
+\bibitem{Koma} T. Koma, Stability of Majorana edge zero modes against interactions, preprint (2022), \href{https://arxiv.org/abs/2205.11222}{arXiv:2205.11222}.
+\bibitem{Lieb} E. H. Lieb, A refinement of Simon's correlation inequality, \emph{Comm. Math. Phys.} \textbf{77} (1980), 127--135.
+\bibitem{Miao} J.-J. Miao, H.-K. Jin, F.-C. Zhang and Y. Zhou, Exact solution for the interacting Kitaev chain at the symmetric point, \emph{Phys. Rev. Lett.} \textbf{118} (2017), 267701.
+\bibitem{MN} A. Moon and B. Nachtergaele, Stability of gapped ground state phases of spins and fermions in one dimension, \emph{J. Math. Phys.} \textbf{59} (2018), 091415, \href{https://arxiv.org/abs/1804.04750}{arXiv:1804.04750}.
+\bibitem{Newman} C. M. Newman, Disordered Ising systems and random cluster representations, in \emph{Probability and phase transition}, Springer, 1994, 247--260.
+\bibitem{Samuelson} W. Samuelson, J. D. Torres Luna, S. Miles, A. M. Bozkurt, M. Leijnse, M. Wimmer and V. Svensson, Quantifying robustness and locality of Majorana bound states in interacting systems, \emph{PRX Quantum} \textbf{7} (2026), 020341, \href{https://arxiv.org/abs/2510.20538}{arXiv:2510.20538}.
+\bibitem{SAR} E. Sela, A. Altland and A. Rosch, Majorana fermions in strongly interacting helical liquids, \emph{Phys. Rev. B} \textbf{84} (2011), 085114.
+\bibitem{Simon} B. Simon, Correlation inequalities and the decay of correlations in ferromagnets, \emph{Comm. Math. Phys.} \textbf{77} (1980), 111--126.
+\bibitem{WKS} J. Wouters, H. Katsura and D. Schuricht, Exact ground states for interacting Kitaev chains, \emph{Phys. Rev. B} \textbf{98} (2018), 155119.
+\end{thebibliography}
+\end{document}
