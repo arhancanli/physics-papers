@@ -1,0 +1,625 @@
+\documentclass[10pt,a4paper]{amsart}
+\usepackage[left=27mm,right=27mm,top=25mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,xcolor,tikz}
+\usetikzlibrary{calc}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\paperauthor}{Arhan Canli}
+\newcommand{\aistatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\datalink}{\url{https://github.com/arhancanli/physics-papers}}
+\newcommand{\up}{{\uparrow}}\newcommand{\dn}{{\downarrow}}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\nor}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cE}{\mathcal E}\newcommand{\cX}{\mathcal X}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\e}{\mathrm e}\newcommand{\dd}{\mathrm d}
+\newcommand{\vr}{\varrho}
+\setlength{\emergencystretch}{2.5em}
+\raggedbottom
+\title[Pair order at explicit couplings]{Long-range order of on-site electron pairs\\ at explicit couplings on a lattice of five-site blocks}
+\author{\paperauthor}
+\date{23 December 2026}
+\begin{document}
+\begin{abstract}
+We prove off-diagonal long-range order of electron pairs, uniformly in the volume, for explicit values of the coupling in two lattice models. The lattice has a block of five sites at every point of $\Z^3$; each site is joined to $34$ others. Model A is the attractive Hubbard model with on-site attraction $\abs U$, hopping $\lambda$ between blocks and $\frac74\lambda$ inside a block, at half filling. The average over its ground states with one electron per site (there is only one, by a theorem of Lieb) has pair order for every $0<\lambda\le\abs U/800$, and its Gibbs states for every $0<\lambda\le\abs U/1250$ and every temperature $0<T\le2\lambda^2/\abs U$. In model B every interaction between electrons is repulsive, but each site carries a localised electron that moves between two places with amplitude $t_p$; its polarisation acts as an attraction. There the bounds are $\lambda\le t_p/1000$ in the average over the ground states with one mobile electron per site, for a repulsion of $\frac72t_p$, and $\lambda\le t_p/2000$, $T\le0.289\,\lambda^2/t_p$ at positive temperature, for a repulsion of $3t_p$. In both models the pairs sit on one site ($s$ wave) and are tightly bound, and the Hamiltonian contains no hopping of pairs.
+Limits: the lattices are designed; the hopping amplitudes are real, with signs that give flux $\pi$ through the squares of blocks and a fixed pattern inside a block; several amplitudes, and in model B one potential, must have exact values; the density is one electron per site; the hopping is small against the attraction; the volume from which on the bounds hold is not computed; nothing is shown about stiffness or a Meissner effect. Nothing is shown for $\Z^3$ with one site per point, where at half filling pair order and charge order are related by a symmetry that our lattice does not have. The proof quotes one inequality, Gaussian domination, from earlier papers of ours; the susceptibility bound that follows from it is proved in an appendix. The numbers are evaluated by two separately written programs in interval arithmetic. No human specialist has examined the proof.
+\end{abstract}
+\maketitle
+
+\enlargethispage{6pt}\section{Introduction}
+\subsection{The question}
+Proofs of long-range order for interacting electrons at strong coupling usually end with the words ``for sufficiently small hopping''. How small is often unknown, and in our own earlier papers \cite{T,Pl} the number would be of no use: below $10^{-4000}$ by a rough count in \cite{T}. This paper asks for a number. It gives one for the simplest kind of pair order, pairs of electrons on one site.
+
+``Order'' is meant in the sense of Yang \cite{Yang62}: the two-particle density matrix has an eigenvalue proportional to the volume. This is the only property we prove.
+
+\subsection{Model A: the attractive Hubbard model on a lattice of blocks}\label{sec:A}
+Let $\Lambda=(\Z/L\Z)^3$ with $L\ge4$ even. At every $B\in\Lambda$ sits a \emph{block} of five sites $(B,x)$, $x\in\Z_5$, so there are $\mathcal V=5L^3$ sites. Electrons with spin $s\in\{\up,\dn\}$ have the operators $c_{Bxs}$, $n_{Bxs}=c^*_{Bxs}c_{Bxs}$, $N_{Bx}=n_{Bx\up}+n_{Bx\dn}$. For $t,\lambda>0$ let
+\begin{equation}\label{eq:T}
+ \mathsf T=-t\sum_B\sum_{x<y}\sigma_{xy}\sum_s(c^*_{Bxs}c_{Bys}+c^*_{Bys}c_{Bxs})-\lambda\sum_{b=(B,\mu)}s_b\sum_{x,y}\sum_s(c^*_{Bxs}c_{B+\hat\mu,ys}+c^*_{B+\hat\mu,ys}c_{Bxs}),
+\end{equation}
+where $\mu=1,2,3$; $\sigma_{xy}=+1$ if $x-y=\pm1$ and $\sigma_{xy}=-1$ if $x-y=\pm2$ modulo $5$ (sides and diagonals of a pentagon, Figure \ref{fig}), $\sigma_{xx}=0$; and
+\begin{equation}\label{eq:s}
+ s_{(B,\mu)}=(-1)^{B_1+\dots+B_{\mu-1}}\cdot\bigl((-1)^{L/2-1}\text{ if }B_\mu=L-1,\ 1\text{ otherwise}\bigr).
+\end{equation}
+The product of the $s_b$ around every unit square of $\Lambda$ is $-1$: flux $\pi$. All amplitudes are real and the same for both spins; there is no magnetic field. Every site is joined to the $4$ others of its block and to all $30$ sites of the six neighbouring blocks. As a graph this is the lexicographic product $\Z^3[K_5]$, of degree $34$; it is not bipartite. The model is
+\begin{equation}\label{eq:HA} H_A=\mathsf T-\abs U\sum_{B,x}\bigl(n_{Bx\up}n_{Bx\dn}-\tfrac12N_{Bx}\bigr).\end{equation}
+For a fixed number of electrons the last term is a constant.
+
+A reader may prefer to think of one ion with five orbitals at every point of $\Z^3$. The hopping between neighbouring ions joins only the uniform combinations $5^{-1/2}\sum_xc_{Bxs}$, with the amplitude $5\lambda$. Without interaction these form bands with the energies $\pm10\lambda(\cos^2k_1+\cos^2k_2+\cos^2k_3)^{1/2}$, and the other four levels of a block, at $\pm\sqrt5\,t$, form flat bands. The proof uses no property of these bands. At the couplings of Theorem A the attraction is more than twenty times the total band width, which is less than $35\lambda$.
+
+The pair field of a site is
+\[ \Phi_{Bx}=b_{Bx}+b^*_{Bx},\qquad b_{Bx}=c_{Bx\dn}c_{Bx\up} .\]
+
+\begin{theoremA}
+Let $t=\frac74\lambda$.
+\begin{enumerate}[label=\rm(\roman*),leftmargin=2em]
+\item For every $0<\lambda\le\abs U/800$ there is $L_0$ such that for all even $L\ge L_0$, in the average over the ground states of $H_A$ with $5L^3$ electrons,
+\[ L^{-6}\Bigl\langle\Bigl(\sum_{B,x}\Phi_{Bx}\Bigr)^2\Bigr\rangle\ \ge\ m,\qquad m=0.0047 .\]
+These states have the lowest energy among all numbers of electrons.
+\item For every $0<\lambda\le\abs U/1250$ and every $0<T\le2\lambda^2/\abs U$ the same holds with $m=6\cdot10^{-5}$ in the Gibbs state $\e^{-H_A/T}/\Tr\e^{-H_A/T}$ on the Fock space of all particle numbers. The mean number of electrons is $5L^3$. $L_0$ does not depend on $T$.
+\end{enumerate}
+\end{theoremA}
+The bound $m$ does not depend on $\lambda$: it does not vanish as $\lambda\to0$. For $\lambda\le\abs U/2000$ one can take $m=4.4$ in (i); a fully ordered classical state, averaged over the direction of the order, has $12.5$. Table \ref{tab:A} has other values, for the square root $\mathsf m$ of $m$.
+
+By a theorem of Lieb \cite{Lieb89} the ground state in (i) is unique and has total spin $0$: the attraction is the same on all sites, the hopping is real, the graph is connected and the number $5L^3$ is even. So the average in (i) is over one state.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=.92]
+\begin{scope}
+\foreach \i in {0,...,4} \coordinate (a\i) at ({90+72*\i}:1.05);
+\foreach \i/\j in {0/1,1/2,2/3,3/4,4/0} \draw[very thick,blue!60!black] (a\i)--(a\j);
+\foreach \i/\j in {0/2,1/3,2/4,3/0,4/1} \draw[thick,dashed,red!70!black] (a\i)--(a\j);
+\foreach \i in {0,...,4} \fill (a\i) circle (2.3pt);
+\node at (0,-1.55) {\small $+t$ (solid), $-t$ (dashed)};
+\end{scope}
+\begin{scope}[xshift=5.1cm]
+\foreach \i in {0,...,4} {\coordinate (u\i) at ($({90+72*\i}:.62)+(0,0)$); \coordinate (w\i) at ($({90+72*\i}:.62)+(3.1,0)$);}
+\foreach \i in {0,...,4} \foreach \j in {0,...,4} \draw[gray!60] (u\i)--(w\j);
+\foreach \i in {0,...,4} {\fill (u\i) circle (2pt); \fill (w\i) circle (2pt);}
+\node at (1.55,-1.55) {\small neighbouring blocks: all $25$ pairs, $s_b\lambda$};
+\end{scope}
+\begin{scope}[xshift=11.2cm]
+\draw[thick] (0,0) circle (3pt) node[left=3pt] {\small$N$};
+\fill (1.1,.45) circle (2pt) node[right=2pt] {\small$p$}; \fill (1.1,-.45) circle (2pt) node[right=2pt] {\small$p'$};
+\draw[thick] (1.1,.45)--(1.1,-.45) node[midway,right] {\small$t_p$}; \draw[densely dotted,thick] (.12,.06)--(1.02,.42) node[midway,above] {\small$V$};
+\node at (.8,-1.55) {\small one site, model B};
+\end{scope}
+\end{tikzpicture}
+\caption{Left: a block and the signs of its ten bonds. Middle: two neighbouring blocks; all $25$ bonds have the same amplitude. Right: one site of model B, with $N$ mobile electrons and one localised electron on $p$ or $p^{\prime}$.}\label{fig}
+\end{figure}
+
+\subsection{Relation to the attractive Hubbard model on \texorpdfstring{$\Z^3$}{Z3}}\label{sec:Z3}
+On a bipartite lattice with real hopping the attractive Hubbard model at half filling has a second $SU(2)$ symmetry, the pseudospin \cite{YZ}. It rotates the pair field into the staggered charge density. Pair order and charge order are then degenerate, and both are images of the N\'eel order of the repulsive model. This is the situation on $\Z^3$ with one site per point, with or without flux $\pi$.
+
+Our lattice does not have this symmetry, because a block contains closed loops of three bonds. For real hopping $\sum_ia_ib_i^*$ commutes with $\mathsf T$ only if $a_i+a_j=0$ on every bond, and with an odd loop this forces $a=0$. The consequence is seen at second order in the hopping, see \eqref{eq:hb}: two neighbouring sites prefer equal phases of the pair field and opposite charges, whatever the sign of the amplitude between them. Five sites that are all joined can have equal phases, but not all opposite charges. So pair order wins. The signs $\sigma$ have another purpose. They make the model equivalent to its image under the exchange of particles and holes, and reflection positivity needs this (Section \ref{sec:mirror}).
+
+Nothing is proved here about $\Z^3$ with one site per point (Section \ref{sec:other}).
+
+\subsection{Model B: repulsive interactions and one localised electron per site}\label{sec:B}
+Every site $(B,x)$ now has two further places $p,p'$ that hold exactly one electron, whose spin plays no role. Let $\tau=+1$ if it is on $p$ and $-1$ if it is on $p'$, let $\tau^x$ exchange the two places, and $n_p=\frac12(1+\tau)$. The mobile electrons hop with \eqref{eq:T} and
+\begin{equation}\label{eq:HB}
+ H_B=\mathsf T+\sum_{B,x}k_{Bx},\qquad k=V\,n_pN+U\,n_\up n_\dn-V\,n_p-\tfrac{V+U}2N-t_p\,\tau^x+\mathrm{const},\qquad V>0,\ U\ge0 .
+\end{equation}
+The only interactions are the repulsions $V$, between the mobile electrons of a site and the localised electron on $p$, and $U$. The other terms are one-body terms, equal on all sites. The constant makes the lowest eigenvalue of $k$ zero.
+
+\begin{theoremB}
+Let $t=2\lambda$ and $U=0$, and keep one localised electron on every site.
+\begin{enumerate}[label=\rm(\roman*),leftmargin=2em]
+\item Let $V=\frac72t_p$ and $0<\lambda\le t_p/1000$. Then the average over the ground states with $5L^3$ mobile electrons has order as in Theorem A\,{\rm(i)}, with $m=0.046$, and these states have the lowest energy among all numbers of mobile electrons.
+\item Let $V=3t_p$, $0<\lambda\le t_p/2000$ and $0<T\le0.289\,\lambda^2/t_p$. Then the Gibbs states have order as in Theorem A\,{\rm(ii)}, with $m=1.4\cdot10^{-4}$.
+\end{enumerate}
+\end{theoremB}
+Table \ref{tab:B} has other values of $V$, $U$. The attraction is built in: if a site has $N=0$ or $N=2$ mobile electrons, the localised electron shifts towards $p$ or away from it and gains energy; with $N=1$ it does not. Eliminating it leaves $E(2)+E(0)-2E(1)=U-2(w-1)t_p$ with $w=(1+V^2/4t_p^2)^{1/2}$, which is $-2.03\,t_p$ for (i). So each site is a centre with a net attraction. That a polarisable environment can turn repulsion into attraction is an old idea \cite{Little,HS}. Model B is a model of that mechanism, not evidence that repulsion between the mobile electrons alone produces order.
+
+\subsection{What is not shown}\label{sec:not}
+\begin{itemize}[leftmargin=1.5em]
+\item The lattices are made for the proof. They have $34$ neighbours per site, flux $\pi$ through the squares of blocks, and a sign pattern inside the blocks. The proof does not close for one site per point of $\Z^3$ (Sections \ref{sec:Z3} and \ref{sec:other}), and nothing is claimed there.
+\item The proof uses the exact conditions of Section \ref{sec:exact}. What happens if they are violated by a small amount is open. In particular there is no repulsion between electrons on different sites, which every material has.
+\item The number of electrons is one per site, exactly or on average. Nothing is said about other densities.
+\item The pairs are on-site $s$-wave pairs, with the same sign on all sites. Their binding energy is at least $800$ times $\lambda$: this is the regime of tightly bound pairs, far from that of Bardeen, Cooper and Schrieffer. The temperatures are low. At $\lambda=\abs U/1250$ the bound $2\lambda^2/\abs U$ is $1.3\cdot10^{-6}\abs U$; for $\abs U=1$ eV this would be $15$ mK. The absence of charge order is not shown. Nothing is said about extended pairs, $d$ waves, or weak coupling.
+\item $L_0$ is not computed. At the largest couplings the bounds $m$ show that there is order, not how large it is: $m$ is $4\cdot10^{-4}$ of the classical value $12.5$ in Theorem A(i) and $5\cdot10^{-6}$ of it in (ii). The thresholds are what the proof gives; exact small systems (Section \ref{sec:numbers}) suggest that the estimates are far from sharp.
+\item No stiffness, no Meissner effect, no uniqueness of the ground state in model B, no statement about a material.
+\item No human specialist has examined the proof.
+\end{itemize}
+
+\subsection{The idea}\label{sec:idea}
+Sites with one electron cost $\abs U/2$; call them \emph{broken}. On the other sites there is either no electron or a pair, that is a pseudospin $\frac12$. At second order in the hopping the pseudospins form a magnet with the coupling $J'=4\lambda^2/\abs U$. The five pseudospins of a block align to a spin $\frac52$. Since every site of a block is joined to every other, a direction in the plane $1,2$, that is pair order, is favoured over the direction $3$, charge order (Section \ref{sec:Z3}); the signs of the amplitudes do not matter for this. For a spin $\frac52$ the classical order is so large, compared with the infrared fluctuations in three dimensions, that all estimates may be crude. This is why blocks help: for one pseudospin $\frac12$ per point the margin is a few per cent or negative.
+
+The infrared bound comes from reflection positivity for the electrons themselves. It concerns two-electron operators that are smeared over an imaginary time of order $1/\abs U$. In \cite{T} operators were moved in imaginary time by factors $\e^{sk}$, $s>0$; that is where the number $10^{-4000}$ came from. As in \cite{Ph} only $\e^{-sH}$ with $s\ge0$ occurs here. What remains are ratios (hopping)/$\abs U$, and there are four sources of them: the energy of the trial state, the motion of broken sites, clusters of broken sites, and the difference between the smeared operator and the pair field. The second would be the largest. A broken site can move to about $34$ places, but unless the new place is again next to its broken partner, the state is one of higher order; Lemma \ref{lem:energy} turns this into an operator inequality. For model A one more simplification occurs: the pair field generates rotations of the electrons, so the double commutator with the Hamiltonian is proportional to the hopping energy itself.
+
+\subsection{Relation to earlier work}\label{sec:related}
+\emph{Natural lattices.} Mishra and Senthilkumar \cite{MS} prove N\'eel order in the ground state of the half-filled repulsive Hubbard model on $\Z^d$, $d\ge3$, for $U/t\ge U_0(d)$, and pair order of the attractive model as a consequence; their third version adds small positive temperatures for $d\ge4$. Goel \cite{Goel} announces such order for $d\ge3$ at temperatures up to $c_dt^2/U$. In \cite{MS} the constant $U_0(d)$ is finite but not evaluated; the description of \cite{Goel} says ``sufficiently large $U/t$''. (We read the statements of the theorems of \cite{MS} and the public description of \cite{Goel}, not the proofs.) These works treat the lattice one would like to have, without flux; we do not. We have a number; they do not print one. Their lattice is bipartite and ours is not, so neither result contains the other. On their lattice pair order comes together with charge order; ours does not have the symmetry that relates the two (Section \ref{sec:Z3}).
+
+\emph{Lieb lattices.} For bipartite lattices whose two sublattices differ in size by a fixed fraction, the attractive model at half filling has pair order in the ground state for \emph{every} attraction, so no threshold is needed there \cite{ShenQiu,GKY}, see also \cite{Tian}. The pseudospin of the ground state is then of the order of the volume. This argument has no counterpart on our lattice, where the pseudospin is not conserved, and it does not treat positive temperature.
+
+\emph{Explicit constants.} For models whose Hamiltonian contains a pair-hopping term, Rens \cite{Rens,Rens2} has explicit ratios. In the present models pair hopping is not in the Hamiltonian; it is generated by the hopping of single electrons. For electrons whose pair hopping is generated in this way we found no printed threshold for order at positive temperature or on a lattice without pseudospin symmetry.
+
+\emph{Effective spin models.} Low-temperature phases have been derived rigorously from an effective model at strong coupling in \cite{DFF,BKU}, for wide classes of lattice models. There the ordered states come from a classical model with finitely many ground states. Pair order breaks a continuous symmetry; here it comes from an infrared bound for the electrons, and no effective model is split off.
+
+\emph{Our own papers.} \cite{T} has pair order in a Hubbard model with repulsion only on a non-bipartite lattice, and \cite{Pl} for blocks of plaquettes with a tuned alternating potential; there the attraction comes from the structure of a block. In \cite{Ph} phonons bind the pairs. In \cite{Dw} one localised electron per plaquette turns repulsion into attraction, and the pairs are $d$-wave; model B uses this mechanism on single sites, for $s$-wave pairs. The thresholds in these four papers exist but are not computed. \cite{Pl} also has N\'eel order in the repulsive model on $\Z^3$ with flux $\pi$ and very large $U/t$; for the attractive model this is pair order degenerate with charge order, again without a number. \cite{Cx} shows for every finite graph with real hopping that the ground-state energy of the attractive model is convex in the number of pairs; this is not a statement about order. We take Gaussian domination, Theorem \ref{thm:F}, from \cite{T,Ph}. New here are the printed couplings, Lemmas \ref{lem:energy}, \ref{lem:local}(ii), \ref{lem:double} and Proposition \ref{prop:overlap}.
+
+\emph{Method.} Infrared bounds go back to \cite{FSS,DLS}; for spin $\frac12$ and ground states see \cite{KLS1,KLS2,KK}. Flux $\pi$ as the partner of reflection positivity for electrons is due to Lieb \cite{Lieb94} and to Macris and Nachtergaele \cite{MN}. The inequality behind Lemma \ref{lem:local}(ii) is known in the theory of Gibbs states \cite{Roep,AS}.
+
+\section{Preparations}\label{sec:prep}
+\subsection{Units and notation for model A}
+From here to Section \ref{sec:end} the model is A and $\abs U=2$. Then, up to a constant, $n_\up n_\dn-\frac12N$ contributes $M_{i}$, the projection onto $N_i=1$, and
+\begin{equation}\label{eq:H} H=K+\mathsf T-E_0,\qquad K=\sum_iM_i,\qquad P_i=1-M_i .\end{equation}
+$i=(B,x)$ runs over the sites; the subtraction $E_0$ is explained below. A site is \emph{broken} in the range of $M_i$. Write $\mathsf T=\sum_bT_b$ over the pairs $b=\{i,j\}$ of neighbouring sites, $\tau_b=\tau_{ij}\in\{t,\lambda\}$ for the modulus of the amplitude, and
+\[ \tau^2=\sum_j\tau_{ij}^2=4t^2+30\lambda^2,\qquad\tau_1=\sum_j\tau_{ij}=4t+30\lambda,\qquad r=t^2/\lambda^2,\qquad J'=2\lambda^2 .\]
+Every $T_b$ changes the parity of $N_i$ and of $N_j$. Its norm is $2\tau_b$, and the sum $T_{\partial i}$ of all hops at $i$ has norm $2\tau$, because for each spin $c^*_{is}\alpha_s+\alpha^*_sc_{is}$ with $\{\alpha_s,\alpha_s^*\}=\tau^2$ has norm $\tau$.
+
+\emph{States.} \emph{Case 0} is the average over the ground states with $5L^3$ electrons; $E_0$ is the lowest eigenvalue of $K+\mathsf T$ on the space of \emph{all} particle numbers. By \eqref{eq:EN} below it is attained with $5L^3$ electrons, so $H\ge0$ and $H\Omega=0$ for the vectors $\Omega$ in the average. \emph{Case T} is the Gibbs state at temperature $T>0$ on the space of all particle numbers; there $E_0=0$ and $\Theta=1/T$. In both cases $\av Y=\Tr Y\mathsf d$ with a density matrix that commutes with $H$, and $\nor Y=\av{Y^*Y}^{1/2}$. The operator norm is $\abs Y$. In case 0 we write $Y\Omega$ for $Y\mathsf d^{1/2}$.
+
+\emph{Symmetries.} $H$ is invariant under translations of the blocks combined with signs, permutations of the axes combined with signs, $x\mapsto x+1$ in all blocks, spin rotations and $c\mapsto\e^{\mathrm i\alpha}c$ \cite[Lemma 7.3]{T}. So $p:=\av{M_i}$ is the same for all sites, and averages over pairs of neighbouring blocks do not depend on the pair. Put $q=\sqrt p$.
+
+\subsection{Pseudospin}
+On the range of $P_i$ let $S^+_i=b_i^*$, $S^-_i=b_i$, $S^1_i=\frac12(b_i+b_i^*)$, $S^2_i=\frac1{2\mathrm i}(b_i^*-b_i)$, $S^3_i=\frac12(N_i-1)P_i$. These are the matrices of a spin $\frac12$, they vanish on broken sites and commute with $K$, and
+\begin{equation}\label{eq:Phi} \Phi_i=2S^1_i .\end{equation}
+Put $S^a_B=\sum_xS^a_{Bx}$, $S=\frac52$. In the average over the state $\av{S^1_BS^1_{B'}}=\av{S^2_BS^2_{B'}}$.
+
+\subsection{Exact conditions}\label{sec:exact}
+The proof uses the following equalities exactly.
+\begin{enumerate}[label=(E\arabic*),leftmargin=2.8em]
+\item The signs $s_b$: flux $\pi$ through every square of $\Lambda$, and the closing sign in \eqref{eq:s}.
+\item Inside a block the ten amplitudes have equal modulus and the signs $\sigma_{xy}$.
+\item All $25$ amplitudes between two neighbouring blocks are equal, and $\lambda$ is the same in all three directions.
+\item The one-body potential is the same on all sites. In case T the chemical potential is $-\abs U/2$ in model A and $\frac12(V+U)$ in model B, the values at which particles and holes are equivalent.
+\item (Model B.) The localised electron has the potential $-V$ on $p$, exactly minus the repulsion of one mobile electron; one may think of the charge of an ion. The number of mobile electrons cannot replace this condition. $V$, $U$, $t_p$ are the same on all sites, and every site has exactly one localised electron, which never leaves its site.
+\item In model A the attraction $\abs U$ is the same on all sites. In both models the hopping is real and the same for both spins, there is no magnetic field, there is no interaction between electrons on different sites, and no hopping other than \eqref{eq:T}.
+\end{enumerate}
+No condition ties $U$, $V$, $t$, $\lambda$ to each other by an equation: they may vary in open sets, with $t^2\ge3\lambda^2$ in model A and \eqref{eq:DB} in model B.
+
+\subsection{Particles and holes, renaming of sites}\label{sec:mirror}
+By (E2) the map $x\mapsto2x$ modulo $5$ reverses all signs, $\sigma_{2x,2y}=-\sigma_{xy}$. Rename $c_{Bxs}\to c_{B,2x,s}$ on all blocks with odd $B_1+B_2+B_3$. The hopping between blocks does not change, and on odd blocks the block operator $k_{\rm block}$ (interaction and hopping inside) becomes its image under the exchange of particles and holes. This is the form of the Hamiltonian that reflection positivity needs \cite[Section 2.5]{T}. The two spin orbitals $a_{Bs}=\sum_xc_{Bxs}$ that hop between blocks, and all $S^a_B$ with $a=1$, are not affected. Only Appendix \ref{app:GD} uses this form.
+
+\subsection{Three vanishing sums}
+$\sum_y\sigma_{xy}=0$ for every $x$, hence $\sum_{x,y}\sigma_{xy}=0$; and $\Tr\sigma^3=0$, because $\sigma\mapsto-\sigma$ is a renaming.
+
+\section{The energy from above}\label{sec:above}
+\begin{lemma}\label{lem:second} For $b=\{i,j\}$ put $-h_b=\frac12P_iP_jT_b^2P_iP_j$. Then $-h_b=2\tau_b^2\,\Pi^+_b$, where $\Pi_b^+$ is the projection onto $(\abs{0,2}+\abs{2,0})/\sqrt2$ \textup(with $\abs2=b^*\abs0$\textup), and
+\begin{equation}\label{eq:hb} -h_b=2\tau_b^2\bigl(S^1_iS^1_j+S^2_iS^2_j-S^3_iS^3_j+\tfrac14P_iP_j\bigr).\end{equation}
+\end{lemma}
+\begin{proof} $T_b$ annihilates $\abs{0,0}$ and $\abs{2,2}$. On $\abs{0,2}$ each spin can hop, so $T_b^2\abs{0,2}=2\tau_b^2\abs{0,2}+2\tau_b^2\,b_i^*b_j\abs{0,2}$, because $c^*_{i\up}c_{j\up}c^*_{i\dn}c_{j\dn}=b_i^*b_j$ on such states, and the same for the other order. The sign of the amplitude drops out.\end{proof}
+Energies per block will be given in units of $J'$. Let $\Sigma:=L^{-3}\sum_b\av{-h_b}/J'$.
+\begin{lemma}\label{lem:largest} Let $s_3=\frac14(1-5p)$ and $r\ge3$. Then
+\begin{equation}\label{eq:e2} \Sigma\le e_{\rm in}+e_{\rm ex},\qquad e_{\rm in}=\tfrac{25}4r-r\,s_3,\qquad e_{\rm ex}=20+\tfrac{75}4 ,\end{equation}
+where $e_{\rm in}$ bounds the pairs inside blocks and $e_{\rm ex}$ the others. With $\vr:=\av{S^1_BS^1_{B'}}$ for neighbouring blocks,
+\begin{equation}\label{eq:rho1} \Sigma\le\tfrac{25}4r+\tfrac{75}4+6\vr-(r-3)\,s_3 .\end{equation}
+\end{lemma}
+\begin{proof} In a block with $n$ unbroken sites $\sum_{x<y}(S^1S^1+S^2S^2-S^3S^3+\frac14)=\frac12\vec S_B^2-(S^3_B)^2-\frac n8+\frac{n(n-1)}8\le\frac{n^2}4-(S_B^3)^2$, since $\vec S_B^2\le\frac n2(\frac n2+1)$. If no site of the block is broken, $(S^3_B)^2\ge\frac14$; this has probability at least $1-5p$. There are three neighbours per block, with constants $\frac{25}4$ each. Turn the pseudospins of the odd blocks by $\pi$ about the axis $3$; the remaining terms become $-\vec S_B\cdot\vec S_{B'}$. For a spin $s\le\frac52$ surrounded by six spins of total spin at most $15$, $-\vec S_B\cdot\sum\vec S_{B'}\le s\cdot16\le40$ \cite{Anderson}, and every bond belongs to two such stars. This gives \eqref{eq:e2}. For \eqref{eq:rho1} use $-S^3_BS^3_{B'}\le\frac12(S^3_B)^2+\frac12(S^3_{B'})^2$ instead.\end{proof}
+\begin{proposition}\label{prop:trial} Let $\chi$ be a real unit vector of spin $\frac52$ with $\av{S^3}_\chi=0$, and
+\[ e_1=\tfrac{25}4r+\tfrac{75}4+3\av{S^1}_\chi^2-r\,\av{(S^3)^2}_\chi,\qquad\nu=12\,e_1J' .\]
+If $\nu<1$, the lowest eigenvalue of $K+\mathsf T$ is at most $-L^3J'e_1(1-\nu)$.
+\end{proposition}
+\begin{proof} Let $\phi$ be the product over all blocks of $\chi$ in the five pseudospins. By \eqref{eq:hb} $\sum_b\av{-h_b}_\phi=L^3J'e_1$. Put $y_b=-\frac12T_bP_iP_j$. Consider sets $D$ of pairs $b$ such that no two members share a site or are joined by an edge of the graph; $b$ is \emph{compatible} with $D$ if $D\cup\{b\}$ is again of this kind. Let $\Psi=\sum_D\prod_{b\in D}y_b\,\phi$. The broken sites of the term $D$ are the ends of its pairs, and they determine $D$. So different terms are orthogonal. With $y_b^*y_b=\frac12(-h_b)$ and $\mathsf w(D)=\av{\prod_{b\in D}y_b^*y_b}_\phi\ge0$ one has $\ip\Psi\Psi=\sum_D\mathsf w(D)$.
+
+\emph{Creation and annihilation of pairs, and $K$.} For $b\notin D$ compatible with $D$ the vectors $T_b\prod_Dy\phi$ and $\prod_{D\cup b}y\phi$ have the product $-\av{\prod_Dy^*y\,(-h_b)}_\phi$, which occurs twice in $\ip\Psi{\mathsf T\Psi}$, while $\ip\Psi{K\Psi}$ contains $+\av{\prod_Dy^*y\,(-h_b)}_\phi$ once. If $b$ is not compatible with $D$, the result of $T_b$ is orthogonal to $\Psi$. Broken sites of two different pairs of $D$ are not neighbours, so no hop joins them.
+
+\emph{Motion of a broken site.} Let $T_{ij}$ move the broken end $j$ of the pair $\{j,k\}\in D$ to $i$. The result can overlap with $\Psi$ only if $i$ is a neighbour of $k$. The contribution is $\ip{y_{ik}\phi'}{T_{ij}y_{jk}\phi'}$ in the presence of the other members of $D$. Whether these are compatible with $\{j,k\}$ and $\{i,k\}$ depends only on the blocks of $i,j,k$, and $\chi$ is invariant under permutations of the sites of its block. So for given blocks the sum over the positions is proportional to $\sum\sigma_{ij}\sigma_{jk}\sigma_{ki}=\Tr\sigma^3=0$ if the three sites are in one block, and to $\sum_{x,y}\sigma_{xy}=0$ if two are in one block and the third is in a neighbouring block. Three mutually neighbouring blocks do not exist.
+
+\emph{Factorisation.} A set $D$ compatible with $b$ does not touch the blocks of $b$, so $\av{\prod_Dy^*y\,(-h_b)}_\phi=\mathsf w(D)\av{-h_b}_\phi$. Hence $\ip\Psi{(K+\mathsf T)\Psi}/\ip\Psi\Psi=-\sum_b\av{-h_b}_\phi\,\mathsf p_b$, where $\mathsf p_b$ is the probability, with weights $\mathsf w$, that $D\not\ni b$ is compatible with $b$. If it is not, $D$ contains a $b'$ with an end in one of the at most $12$ blocks that contain an end of $b$ or are neighbours of such a block. The probability of $b'\in D$ is at most $\av{y^*_{b'}y_{b'}}_\phi=\frac12\av{-h_{b'}}_\phi$. The sum of this over the pairs at one site is $\frac12\cdot\frac25J'e_1$, and there are $60$ sites. So $1-\mathsf p_b\le\nu$.\end{proof}
+
+\section{Broken sites}\label{sec:broken}
+\subsection{An operator inequality}
+Two different sites are at \emph{distance} $1$ if they are neighbours, and $2$ if they have a common neighbour but are not neighbours. Each site has $34$ others at distance $1$ and at most $124$ at distance at most $2$. For $\alpha>0$ let
+\begin{equation}\label{eq:cstar} c_*=\max\{3t+30\alpha\lambda,\ 4t+4\lambda/\alpha\}.\end{equation}
+\begin{lemma}\label{lem:energy} Let $x>0$, $\varepsilon=c_*+\tau_1^2/x$, $x>\varepsilon+\tau_1$, and
+\[ g_0=\frac1{x-\varepsilon},\qquad g_1=\frac1{x-\varepsilon-\tau_1}-g_0 .\]
+In every state that has the same value $p$ of $\av{M_i}$ for all sites,
+\begin{equation}\label{eq:energy} \av{xK+\mathsf T}\ \ge\ -g_0\sum_b\av{-h_b}-L^3J'\,\mathsf r(x)\,p,\qquad J'\,\mathsf r(x)=5\tau^2\,[33(g_0+g_1)+123\,g_1] .\end{equation}
+If $\mathsf T$ is replaced by $\sum_bw_bT_b$ with $0\le w_b\le1$, the same holds with $w_b^2(-h_b)$ instead of $-h_b$.
+\end{lemma}
+\begin{proof} It is enough to consider a vector $\Omega$. Decompose $\Omega=\sum_D\Omega_D$, where now $D$ is the set of all broken sites. A hop between two unbroken sites makes both broken, a hop between two broken sites makes both unbroken or gives zero, and a hop between a broken and an unbroken site exchanges the two. For $D\ni j$ write $S=D\setminus\{j\}$ and call $j$ \emph{isolated} if it has no neighbour in $S$, and \emph{crowded} if it has a neighbour in $S$ and $S$ contains at least two sites at distance at most $2$ from $j$.
+
+\emph{Step 1: moves.} $T_{ij}$ maps $\Omega_D$, $D=S\cup\{j\}$, into the subspace of $D'=S\cup\{i\}$ with norm $\tau_{ij}$. So $-2\operatorname{Re}\ip{\Omega_{D'}}{T_{ij}\Omega_D}\le\tau_{ij}(\beta\abs{\Omega_D}^2+\beta^{-1}\abs{\Omega_{D'}}^2)$ for every $\beta>0$. Let $A$ be the set of sites of $S$ that are neighbours of $i$ or of $j$. If neither $i$ nor $j$ has a neighbour in $S$, take $\beta=1$. If only $j$ has one, take $\beta=\tau_1/x<1$, and its inverse if only $i$ has one. If both have one and $\abs A\ge2$, take $\beta=1$. If both have one and $A=\{k\}$, then $k$ is a neighbour of both; take $\beta=\alpha$ if $j,k$ are in one block and $i$ in another, $\beta=1/\alpha$ if $i,k$ are in one block and $j$ in another, and $\beta=1$ otherwise. These choices are consistent under exchange of $i$ and $j$. Now collect the terms at given $D$, $j$ and sum over $i$. If $j$ is isolated, they are at most $\tau_1\cdot x/\tau_1=x$. If $j$ is not isolated, the moves to places where it is isolated give at most $\tau_1^2/x$. The moves with $\abs A=1$ all have the same $k$. If $j,k$ are in one block, $i$ is one of $3$ sites of this block or of $30$ sites of the neighbouring blocks: $3t+30\lambda\alpha$. If they are in neighbouring blocks, $i$ is one of $4$ sites in the block of $j$ or of $4$ sites in the block of $k$: $4t+4\lambda/\alpha$. Moves with $\abs A\ge2$ occur only if $j$ is crowded, and give at most $\tau_1$. Together
+\[ x\ip\Omega{K\Omega}+\ip\Omega{\mathsf T_{\rm move}\Omega}\ \ge\ \sum_D\abs{\Omega_D}^2\sum_{j\in D\text{ not isolated}}\vartheta_j,\qquad\vartheta_j=x-\varepsilon-\tau_1\,1[j\text{ crowded}] .\]
+
+\emph{Step 2: pairs.} Let $n_j$ be the number of broken neighbours of $j$. Distribute $\vartheta_j$ equally over these: the right side is $\sum_{b=\{i,j\}}\av{M_iM_j\gamma_b}$ with $\gamma_b=\vartheta_i/n_i+\vartheta_j/n_j$. If $i$ and $j$ are both broken, then $n_i=1+n_i'$, where $n'_i$ counts broken neighbours of $i$ other than $j$, and $i$ is crowded exactly if a site other than $i,j$ at distance at most $2$ from $i$ is broken. So $\gamma_b$ is a function of the other sites; as such it is defined on the whole space and commutes with $M_i,M_j,T_b$. With $A_b=M_iM_jT_bP_iP_j$
+\[ M_iM_j\gamma_b+A_b+A_b^*+A_b^*\gamma_b^{-1}A_b=\bigl(\gamma_b^{1/2}M_iM_j+\gamma_b^{-1/2}A_b\bigr)^*\bigl(\gamma_b^{1/2}M_iM_j+\gamma_b^{-1/2}A_b\bigr)\ge0,\]
+and $A_b^*A_b=2(-h_b)$. Hence $\av{xK+\mathsf T}\ge-\sum_b\av{(-h_b)\,2\gamma_b^{-1}}$.
+
+\emph{Step 3: clusters.} The harmonic mean is at most the arithmetic mean, so $2\gamma_b^{-1}\le\frac12\sum_{i\in b}(1+n_i')/\vartheta_i$. Moreover $1/\vartheta_i=g_0+g_1\kappa_i$ with $\kappa_i=1$ if $i$ is crowded and $0$ otherwise, and $(1+n_i')\kappa_i=\kappa_i+n_i'$. So $(1+n'_i)/\vartheta_i\le g_0+(g_0+g_1)n_i'+g_1\kappa_i$, where $n_i'$ is a sum of $33$ and $\kappa_i$ at most a sum of $123$ projections $M_k$ with $k\notin b$. Finally $\av{(-h_b)M_k}\le2\tau_b^2p$, and $\sum_b\tau_b^2=\frac52\tau^2$ per block. With weights $w_b$ all bounds on moves remain valid and $A_b$ gets the factor $w_b$.\end{proof}
+
+\subsection{Consequences}
+In case 0 let $\eta_T=a=0$. In case T fix $a\in(0,1)$ and put $\eta_T=\frac{5T}{J'}\ln(2+2\e^{-a/T})$.
+\begin{lemma}\label{lem:p} For every $0<\theta<1-a$, with $\mathsf r$ and $g_0$ taken at $x=\theta$,
+\begin{equation}\label{eq:p} \frac{5p}{J'}\ \le\ k_B:=\frac{g_0(\theta)(e_{\rm in}+e_{\rm ex})+\mathsf r(\theta)p+\eta_T-e_1(1-\nu)}{1-\theta-a} .\end{equation}
+With $x=1-a$,
+\begin{equation}\label{eq:rho} 6\vr\ \ge\ \frac{e_1(1-\nu)-\eta_T-\mathsf r(1-a)\,p}{g_0(1-a)}-\tfrac{25}4r-\tfrac{75}4+(r-3)s_3 .\end{equation}
+\end{lemma}
+\begin{proof} Case 0: $-L^3J'e_1(1-\nu)\ge\av{K+\mathsf T}=(1-\theta)\av K+\av{\theta K+\mathsf T}$; use \eqref{eq:energy}, \eqref{eq:e2} and $\av K=5pL^3$. For \eqref{eq:rho} use \eqref{eq:energy} with $x=1$ and \eqref{eq:rho1}. Case T: $\Tr\e^{-(K+\mathsf T)/T}\ge\e^{-E/T}$ for the lowest eigenvalue $E$, so $\av{K+\mathsf T}-T\,\mathsf S\le-L^3J'e_1(1-\nu)$ with the entropy $\mathsf S$, and by Gibbs' variational principle $T\,\mathsf S\le a\av K+T\ln\Tr\e^{-aK/T}=a\av K+L^3J'\eta_T$. So $a\av K$ is added on one side, and the rest is as before with $1-a$ in place of $1$.\end{proof}
+The right side of \eqref{eq:p} increases with $p$. Starting from the bound of Lemma \ref{lem:local}, each insertion of a valid bound gives another one.
+
+\subsection{Local inequalities}
+\begin{lemma}\label{lem:local} Let $A$ be a set of $n\le2$ sites, $\Pi=\prod_{i\in A}M_i$, and $T_{\partial A}$ the sum of all hops that touch $A$.
+\begin{enumerate}[label=\rm(\roman*),leftmargin=2em]
+\item In case 0, $\ n\nor\Pi\le\nor{\Pi T_{\partial A}}$.
+\item In case T let $T\le\delta<n$. Then $\ (n-\delta)\nor\Pi\le\nor{\Pi T_{\partial A}}+4(n\delta)^{1/2}\e^{-\delta/2T}$.
+\end{enumerate}
+In case T let $T\le T_0$, $\delta_T=230.3\,T_0<\frac12$ and $\epsilon=16\,\e^{-\delta_T/2T}\le10^{-40}$; in case 0 let $\delta_T=\epsilon=0$. Then
+\begin{equation}\label{eq:q} q\le\frac{2\tau}{1-\delta_T}+\epsilon,\qquad\nor{M_iM_j}\le q_2(\tau_{ij}):=\min\Bigl\{q,\ \frac{\tau_{ij}+2\tau q}{1-\delta_T/2}+\epsilon\Bigr\}\quad(i\ne j).\end{equation}
+\end{lemma}
+\begin{proof} (i) Write $K+\mathsf T=H_{A^c}+K_A+T_{\partial A}$. A ground vector of the even operator $H_{A^c}$ with definite parity, times a vector with $N_i=0$ on $A$, has the energy $\min H_{A^c}$, since every hop in $T_{\partial A}$ changes a parity on $A$. So $E_0\le\min H_{A^c}$. For the same reason $\Pi T_{\partial A}\Pi=0$. Hence $\Pi H\Pi\ge n\Pi$ and, as $\Pi$ commutes with $H_{A^c}$ and $K_A$, $0=\Pi H\Omega=\Pi H\Pi\Omega+\Pi T_{\partial A}\Omega$. Take the product with $\Pi\Omega$.
+
+(ii) \emph{Let $Y$ be a matrix, $u=\av{Y^*Y}>0$, $u'=\av{YY^*}$. Then $\av{Y^*[H,Y]}\ge T\,u\ln(u/u')$.} Indeed, in an eigenbasis of $H$ the numbers $\mu_{nm}=\abs{Y_{nm}}^2\e^{-E_m/T}/(Zu)$ are probabilities, $\av{Y^*[H,Y]}=u\sum\mu_{nm}(E_n-E_m)$, and by Jensen's inequality $u'/u=\sum\mu_{nm}\e^{-(E_n-E_m)/T}\ge\exp\bigl(-\av{Y^*[H,Y]}/(Tu)\bigr)$.
+
+Let $f$ be the state of the electrons on $A$ with $N_i=0$, let $m_\beta$ be an orthonormal basis of the range of $\Pi$ in the Fock space of $A$, $Y_\beta=\abs f\langle m_\beta|$ as an element of the algebra generated by the operators on $A$, and $u_\beta=\av{Y_\beta^*Y_\beta}$. Then $Y_\beta Y_\beta^*$ is a projection, so $u'_\beta\le1$. $H_{A^c}$ is even and contains no operator of $A$, so it commutes with $Y_\beta$. Further $K_Af=0$ and $K_Am_\beta=nm_\beta$, so $Y_\beta^*[K_A,Y_\beta]=-nY_\beta^*Y_\beta$; and $Y_\beta^*T_{\partial A}Y_\beta=0$, because every hop in $T_{\partial A}$ changes a parity on $A$ and $f$ has definite parities. So $-nu_\beta-\av{Y_\beta^*Y_\beta T_{\partial A}}\ge Tu_\beta\ln u_\beta$. Sum over $\beta$ (four values for $n=2$ in model A, at most sixteen in model B), with $\sum_\beta Y_\beta^*Y_\beta=\Pi$:
+\[ n\av\Pi\le\abs{\av{\Pi T_{\partial A}}}+T\sum_\beta u_\beta\ln(1/u_\beta).\]
+Terms with $u_\beta\ge\e^{-\delta/T}$ give at most $\delta\av\Pi$. As $u\ln(1/u)$ increases for $u\le\e^{-1}$, each of the others gives at most $\delta\e^{-\delta/T}$. Since $\abs{\av{\Pi T_{\partial A}}}\le\nor\Pi\nor{\Pi T_{\partial A}}$, this is $(n-\delta)\nor\Pi^2\le\nor\Pi\nor{\Pi T_{\partial A}}+16\,\delta\e^{-\delta/T}$, and the claim follows.
+
+For \eqref{eq:q}: $\delta_T/2T\ge115$, and $\nor{M_iT_{\partial i}}\le2\tau$. For $A=\{i,j\}$ the hop $T_{ij}$ contributes at most $2\tau_{ij}$, and a hop from $i$ to a site outside $A$ commutes with $M_j$, so together these contribute at most $2\tau\nor{M_j}$; the same for $j$. And $\nor{M_iM_j}\le\nor{M_i}$.\end{proof}
+
+\section{The infrared bound}\label{sec:quoted}
+\subsection{The susceptibility bound}
+Fix $\ell>0$, in case T with $\ell\le\Theta/4$, and put $\rho(s)=\e^{-s}$,
+\begin{equation}\label{eq:kappa} \kappa=4\int_0^\ell\rho(s)^2\dd s,\qquad\mathsf i=\int_0^\ell\rho(s)\,\dd s .\end{equation}
+Let $\mathsf w$ run over the four words $(i,j)=(a^*_\up,a^*_\dn),(a^*_\dn,a^*_\up),(a_\dn,a_\up),(a_\up,a_\dn)$ with the signs $\eta_{\mathsf w}=+,-,+,-$, where $a_s=\sum_xc_{Bxs}$, and let
+\begin{equation}\label{eq:W} W_B=\lambda\int_0^\ell\rho(s)\sum_{\mathsf w}\eta_{\mathsf w}\,\e^{-\frac{\ell-s}2H}\,i\,\e^{-sH}\,j\,\e^{-\frac{\ell-s}2H}\,\dd s .\end{equation}
+$W_B$ is real and symmetric. Let $\phi^{(1)}_B,\phi^{(2)}_B=L^{-3/2}\cos(q\cdot B),L^{-3/2}\sin(q\cdot B)$ for $q\in(2\pi/L)\Z^3$, $W^{(j)}=\sum_B\phi^{(j)}_BW_B$, and $\gamma=\gamma(q)=\frac13(\cos q_1+\cos q_2+\cos q_3)$. Put $\cX_q=\sum_j2\int_\ell^\infty\av{W^{(j)}\e^{-(u-\ell)H}W^{(j)}}\dd u$ in case 0, and $\cX_q=\sum_j\int_\ell^{\Theta-\ell}Z^{-1}\Tr[W^{(j)}\e^{-(u-\ell)H}W^{(j)}\e^{-(\Theta-u-\ell)H}]\dd u$ in case T.
+\begin{theorem}\label{thm:GD} The lowest eigenvalue $E(N)$ of $K+\mathsf T$ with $N$ electrons satisfies
+\begin{equation}\label{eq:EN} E(N)\ge E(5L^3).\end{equation}
+There are real numbers $a_{BB'}$, independent of $q$, with $\abs{a_{BB'}}\le2\ell\lambda^2(20\,\mathsf i)^2$, such that for $q\ne0$
+\begin{equation}\label{eq:X} \cX_q\le\frac\kappa{6(1-\gamma(q))}-a(q),\qquad a(q)=L^{-3}\sum_{B,B'}\cos(q\cdot(B-B'))\,a_{BB'} .\end{equation}
+\end{theorem}
+The proof is in Appendix \ref{app:GD}. It starts from Gaussian domination for finite products of matrices, Theorem \ref{thm:F}, which is quoted from \cite{T,Ph}. The passage from there to \eqref{eq:X} is similar to \cite[Proposition 5.1]{Ph}; but the hypotheses made there, a block with a two-dimensional kernel and $\ell\ge1$, do not hold here, so the proof is written out. No new constant appears. The numbers in \eqref{eq:X} come from $\sum_{\mathsf w}\int_0^\ell\rho^2=\kappa$ and from the norm $\sqrt5$ of each of the letters $a_s$, $a_s^*$, which gives $\abs{W_B}\le\lambda\cdot4\cdot5\,\mathsf i$.
+
+\emph{What has been checked formally.} Gaussian domination for the trace over all particle numbers, with letters that belong to orthonormal modes, has a proof in Lean 4, see \cite{T}. The version for the trace with exactly $5L^3$ electrons, which also gives \eqref{eq:EN}, is proved on paper, and so is the version with localised electrons. The step from Gaussian domination to \eqref{eq:X}, Lemma \ref{lem:CS} and everything else in this paper are proved on paper only. So Theorem A(ii) rests on the formal statement and on these paper steps; Theorems A(i), B(i) and B(ii) rest in addition on the paper proofs of Gaussian domination in \cite{T,Ph}.
+
+\begin{lemma}\label{lem:CS} Let $O$ be a real symmetric matrix. In case 0, with $W=W^{(j)}$ and $q\ne0$, $\ \av{OW}^2\le\frac14\av{[O,[H,O]]}\cdot2\int_\ell^\infty\av{W\e^{-(u-\ell)H}W}\dd u$. In case T, with $T'=T/(1-2\ell T)$,
+\[ \bigl(Z^{-1}\Tr O\,W\e^{-(\Theta-\ell)H}\bigr)^2\le\bigl(T'\av{O^2}+\tfrac14\av{[O,[H,O]]}\bigr)\int_\ell^{\Theta-\ell}Z^{-1}\Tr[W\e^{-(u-\ell)H}W\e^{-(\Theta-u-\ell)H}]\dd u .\]
+In both cases $\av{[O,[H,O]]}\ge0$.\end{lemma}
+This is \cite[Lemma 6.1]{Ph}; the short proof is repeated in Appendix \ref{app:GD}.
+
+\subsection{The double commutator}
+Let $O_B=S^1_B$, $O^{(j)}=\sum_B\phi_B^{(j)}O_B$, and
+\[ M_q=\sum_j\av{(O^{(j)})^2},\qquad C_q=\sum_j\av{[O^{(j)},[H,O^{(j)}]]} .\]
+\begin{lemma}\label{lem:double} For real numbers $a_i$ and $O=\sum_ia_iS^1_i$ one has $[O,[T_b,O]]=-\frac14(a_i+a_j)^2\,T_b$ for $b=\{i,j\}$. Hence, for every $x>0$ as in Lemma \ref{lem:energy} and $u=\frac12(1+\gamma(q))$,
+\begin{equation}\label{eq:C} 0\le C_q/J'\le x\,k_B+g_0(x)\bigl(e_{\rm in}+u^2e_{\rm ex}\bigr)+\mathsf r(x)\,p .\end{equation}
+\end{lemma}
+\begin{proof} $S^1$ is quadratic in the electron operators: $[S^1,c_\up]=-\frac12c^*_\dn$, $[S^1,c_\dn]=\frac12c_\up^*$, $[S^1,c^*_\up]=\frac12c_\dn$, $[S^1,c^*_\dn]=-\frac12c_\up$. So a double commutator with $S^1_i$ multiplies each operator of site $i$ by $\frac14$, and the mixed one gives $[S^1_i,[S^1_j,T_b]]=\frac14T_b$: for example $c^*_{i\up}c_{j\up}\mapsto-\frac14c_{i\dn}c^*_{j\dn}=\frac14c^*_{j\dn}c_{i\dn}$. The sum is $\frac14(a_i^2+a_j^2+2a_ia_j)T_b$. With $\sum_j\phi^{(j)}_B\phi^{(j)}_{B'}=L^{-3}\cos(q\cdot(B-B'))$ and since $[M_i,S^1_i]=0$, $C_q$ is $-L^{-3}\sum_bw_b\av{T_b}$, where $w_b=1$ inside blocks and $w_b=\frac12(1+\cos q_\mu)$ between blocks in direction $\mu$. By symmetry the average hopping energy does not depend on $\mu$, so $w_b$ may be replaced by its mean $u\in[0,1]$. Apply Lemma \ref{lem:energy} with these weights, and \eqref{eq:e2} for the two kinds of pairs.\end{proof}
+
+\section{The smeared operator is the pair field}\label{sec:overlap}
+Let $\cE_{BB'}=\av{O_BW_{B'}}$ in case 0 and $Z^{-1}\Tr O_BW_{B'}\e^{-(\Theta-\ell)H}$ in case T.
+\begin{proposition}\label{prop:overlap} For all $B,B'$, including $B=B'$, $\ \cE_{BB'}=\lambda\kappa\,\bigl(\av{S^1_BS^1_{B'}}+e_{BB'}\bigr)$ with $\abs{e_{BB'}}\le\mathsf e:=\kappa^{-1}(\mathsf a+\mathsf b+\mathsf c+\mathsf d)$,
+\begin{align*}
+ \mathsf a&=\mathsf i\,\sqrt{10}\,s_O\,\sqrt{30p},&\mathsf b&=\int_0^\ell\rho(s)(1-\e^{-s})\dd s\ \sqrt{10}\,s_O\cdot5\sqrt2\,\tau(1+2q),\\
+ \mathsf c&=\int_0^\ell\rho(s)\e^{-s}\,\tfrac{\ell-s}2\,\dd s\ \sqrt{5(20+40p)}\;c_T,&\mathsf d&=\int_0^\ell\rho(s)\e^{-s}\dd s\ \bigl(20\sqrt2\,S\,q_2(t)+20\,S\,p\bigr),
+\end{align*}
+where $s_O=\sqrt{35/8}$ in case 0, $s_O=S=\frac52$ in case T, and
+\begin{equation}\label{eq:cT} c_T=(150\lambda^2+40t^2)^{1/2}+\bigl(1+\sqrt{3/2}\,\bigr)\,q\,(150\lambda+20t).\end{equation}
+In case T it is assumed that $4\sqrt{35/8}+40q\le\sqrt{5(20+40p)}$.
+\end{proposition}
+\begin{proof} We begin with case 0. Put $\varphi=O_B\Omega$, $x=\frac12(\ell-s)$. Since $\e^{-xH}\Omega=\Omega$,
+\[ \cE_{BB'}=\lambda\int_0^\ell\rho(s)\sum_{\mathsf w}\eta_{\mathsf w}\ip{\e^{-xH}\varphi}{i\,\e^{-sH}j\,\Omega}\dd s .\]
+By rotation symmetry $\abs\varphi^2=\av{(S^1_B)^2}=\frac12\av{(S^1_B)^2+(S_B^2)^2}\le\frac12S(S+1)=\frac{35}8$. Let $c_y^{\mathsf w}$ be the operator with $j=\sum_yc^{\mathsf w}_y$; over the four words it is $c^*_{y\dn},c^*_{y\up},c_{y\up},c_{y\dn}$. We shall use twice that for every vector $\varphi'$
+\begin{equation}\label{eq:column} \sum_{\mathsf w}\abs{i_{\mathsf w}^*\varphi'}^2=\sum_s\av{a_s^*a_s+a_sa_s^*}_{\varphi'}=10\abs{\varphi'}^2,\quad\text{so}\quad\Bigl|\sum_{\mathsf w}\eta_{\mathsf w}\ip{i_{\mathsf w}^*\varphi'}{\xi_{\mathsf w}}\Bigr|\le\sqrt{10}\,\abs{\varphi'}\Bigl(\sum_{\mathsf w}\abs{\xi_{\mathsf w}}^2\Bigr)^{1/2}.\end{equation}
+
+\emph{Step $\mathsf a$: the letter $j$ meets a broken site.} Write $j\Omega=\sum_yc_y^{\mathsf w}P_y\Omega+\xi_{\mathsf w}$, $\xi_{\mathsf w}=\sum_yc^{\mathsf w}_yM_y\Omega$. Then $\sum_{\mathsf w}\abs{\xi_{\mathsf w}}^2\le30p$: the diagonal terms give $\sum_y2\av{M_y}=10p$. For $y\ne y'$, $\ip{c_{ys}M_y\Omega}{c_{y's}M_{y'}\Omega}$ is a product of the component of $\Omega$ with ($y$ broken with spin $s$, $N_{y'}=0$) and that with ($N_y=0$, $y'$ broken with spin $s$); for creators replace $N=0$ by $N=2$. The sum over the four operators is at most $\frac12\av{M_yP_{y'}}+\frac12\av{P_yM_{y'}}\le p$, and there are $20$ ordered pairs. By \eqref{eq:column} with $\varphi'=\e^{-xH}\varphi$ the error is at most $\lambda\mathsf a$.
+
+\emph{Step $\mathsf b$: hops during the time $s$.} Since $H\Omega=0$ and $c_yP_y$ raises $M_y$ from $0$ to $1$, the derivative of $v\mapsto\e^{-(s-v)H}\e^{-v}c_yP_y\Omega$ is $\e^{-(s-v)H}\e^{-v}[T_{\partial y},c_yP_y]\Omega$. So
+\begin{equation}\label{eq:duh} \e^{-sH}c_yP_y\Omega=\e^{-s}c_yP_y\Omega-\int_0^s\e^{-(s-v)H}\e^{-v}[T_{\partial y},c_yP_y]\,\Omega\,\dd v .\end{equation}
+We claim $\sum_{\mathsf w}\abs{T_{\partial y}c^{\mathsf w}_yP_y\Omega}^2\le2\tau^2$. The word with $c^*_{y\dn}$ acts on the component $\Omega_0$ with $N_y=0$; the site then has one electron $\dn$, and $T_{\partial y}$ either brings an electron $\up$ or takes the electron away: $\abs{\alpha_\up\Omega_0}^2+\abs{\alpha_\dn^*\Omega_0}^2$. Together with the word with $c^*_{y\up}$ this is $\sum_s\av{\alpha_s^*\alpha_s+\alpha_s\alpha_s^*}_{\Omega_0}=2\tau^2\abs{\Omega_0}^2$. The two words with $c_y$ give $2\tau^2$ times the weight of $N_y=2$. Moreover $P_yT_{\partial y}\Omega=P_yT_{\partial y}M_y\Omega$ and $\sum_{\mathsf w}\abs{c^{\mathsf w}_yP_y\psi}^2\le2\abs{P_y\psi}^2$, so $\sum_{\mathsf w}\abs{c_y^{\mathsf w}P_yT_{\partial y}\Omega}^2\le2(2\tau q)^2$. With \eqref{eq:column} and the triangle inequality for the five $y$ the integral in \eqref{eq:duh} contributes at most $\lambda\mathsf b$.
+
+\emph{Step $\mathsf c$: $\e^{-xH}$ passes $O_B$.} What is left is $\e^{-s}\ip{\e^{-xH}\varphi}{Y\Omega}$ with $Y=\sum_{\mathsf w}\eta_{\mathsf w}i_{\mathsf w}\sum_yc_y^{\mathsf w}P_y$. Here $\e^{-xH}\varphi=\varphi-\int_0^x\e^{-vH}[\mathsf T,O_B]\Omega\,\dd v$, because $O_B$ commutes with $K$. As in step $\mathsf a$, $\sum_{\mathsf w}\abs{\sum_yc_y^{\mathsf w}P_y\Omega}^2\le10+20p$. The two words with creators and the two with annihilators lead to different particle numbers, and $\abs i=\sqrt5$, so $\abs{Y\Omega}^2\le2\cdot5\,(10+20p)=5(20+40p)$.
+
+$\nor{[\mathsf T,O_B]}\le c_T$: write $[\mathsf T,O_B]=\sum_bV_b$ over the $150$ pairs with one site in $B$ and the $10$ pairs in $B$; put $\beta_b=\lambda$ and $\beta_b=2t$, respectively. $S^1_i$ and $S^1_i+S^1_j$ have norms $\frac12$ and $1$ on unbroken sites, so $\abs{V_bP_iP_j}\le\beta_b$, $\abs{V_bM_iM_j}\le\beta_b$. On states with one broken site $\abs{V_b}\le\frac12\beta_b$, because then only one of the two products $T_bS^1$, $S^1T_b$ is present at each site; for pairs in $B$ the two sites add up. The vectors $V_bP_iP_j\Omega$ and $V_{b'}P_{i'}P_{j'}\Omega$, $b\ne b'$, overlap only in the part of the first where the sites of $b'\setminus b$ are broken in $\Omega$, and in the part of the second where those of $b\setminus b'$ are; so the overlap is at most $\beta_b\beta_{b'}q^2$. Hence $\abs{\sum_bV_bP_iP_j\Omega}\le(\sum\beta_b^2)^{1/2}+q\sum\beta_b$. The remaining part of $V_b\Omega$ has a square norm at most $\beta_b^2(\av{M_iM_j}+\frac14\cdot2p)\le\frac32\beta_b^2p$. The sums are $\sum\beta_b^2=150\lambda^2+40t^2$ and $\sum\beta_b=150\lambda+20t$.
+
+\emph{Step $\mathsf d$: two different sites.} In $\ip\varphi{Y\Omega}$ let $z$ be the site of the letter $i$. If $z=y$, then $c^*_{y\up}c^*_{y\dn}-c^*_{y\dn}c^*_{y\up}+c_{y\dn}c_{y\up}-c_{y\up}c_{y\dn}=2(b_y^*+b_y)=4S^1_y$, and the sum over $y$ is $4\ip\varphi{S^1_{B'}\Omega}$. Together with $\lambda\int\rho(s)\e^{-s}\dd s$ this is the main term $\lambda\kappa\av{S^1_BS^1_{B'}}$. Let $z\ne y$ and both unbroken in $\Omega$. For the unordered pair $\{y,z\}$ the four words give $2\sqrt2$ times a normalised singlet on $y,z$ in place of $\abs{0,0}$ or, up to sign, of $\abs{2,2}$. The two components lead to orthogonal vectors, so the norm is at most $2\sqrt2$. The vector has $y$ and $z$ broken, and $\nor{M_yM_zO_B}\le S\nor{M_yM_z}\le Sq_2(t)$. There are $10$ pairs. If $z$ is broken in $\Omega$ and $y$ is not, the four words lead to orthogonal vectors with total weight at most $\av{M_z}$; the result has $y$ broken and $z$ unbroken, and $\nor{M_yP_zO_B}\le Sq$. There are $20$ ordered pairs. This gives $\mathsf d$.
+
+\emph{Case T.} Write $\varrho=\mathsf d$ for the Gibbs matrix. The four operators $\eta_{\mathsf w}i_{\mathsf w}$ form a row, an operator from $\mathcal H\otimes\mathbb C^4$ to $\mathcal H$ of norm $\abs{\sum_{\mathsf w}i_{\mathsf w}i_{\mathsf w}^*}^{1/2}=\sqrt{10}$; this replaces \eqref{eq:column}. In steps $\mathsf a$ and $\mathsf b$ the trace is $\Tr[\varrho^{u_1}O_B\varrho^{u_2}(i_{\mathsf w})\varrho^{u_3}\cdot\xi_{\mathsf w}\varrho^{1/2}]$ with $u_1+u_2+u_3=\frac12$ and $u_i\ge0$, because $\frac12(\ell+s)\le\ell\le\Theta/4$. By the Schwarz inequality it is at most $\mathsf n(u)\,(\sum_{\mathsf w}\nor{\xi_{\mathsf w}}^2)^{1/2}$, where $\mathsf n(u)$ is the Hilbert--Schmidt norm of $\varrho^{u_1}O_B\varrho^{u_2}(\eta_{\mathsf w}i_{\mathsf w})(\varrho^{u_3}\otimes1)$. Let $\mathsf N(u)\ge\mathsf n(u)$ be the supremum of this norm over all imaginary parts added to $u_1,u_2,u_3$. By the three lines theorem $\ln\mathsf N$ is convex on the triangle $u_1+u_2+u_3=\frac12$, so $\mathsf N$ is at most its largest value at the corners. Imaginary powers of $\varrho$ are unitary and commute with $\varrho$. So $\mathsf N^2\le\abs{O_B}^2\abs{\sum_{\mathsf w}i_{\mathsf w}i^*_{\mathsf w}}$ at the corners $u_1=\frac12$ and $u_2=\frac12$, and $\mathsf N^2\le\abs{O_B}^2\av{\sum_{\mathsf w}i_{\mathsf w}^*i_{\mathsf w}}$ at $u_3=\frac12$. All three are $10\abs{O_B}^2$. (H\"older's inequality alone would give an additional factor $4^{u_3}$, since the exponential on the right acts on $\mathcal H\otimes\mathbb C^4$.) Hence the trace is at most $\abs{O_B}\sqrt{10}\,(\sum_{\mathsf w}\nor{\xi_{\mathsf w}}^2)^{1/2}$, with $\abs{O_B}\le S$; the sums over words are those above with $\nor\cdot$, and \eqref{eq:duh} holds for operators with $\e^{-sH}$ on the right of all terms, $\e^{-sH}c_yP_y=\e^{-s}c_yP_y\e^{-sH}-\int_0^s\e^{-(s-v)H}\e^{-v}[T_{\partial y},c_yP_y]\e^{-vH}\dd v$. After step $\mathsf b$ the trace is $\e^{-s}\Tr[O_B\e^{-xH}Y\e^{-(\Theta-x)H}]/Z$. Its derivative in $x$ is $\Tr[[\mathsf T,O_B]\e^{-xH}Y\e^{-(\Theta-x)H}]/Z$. By the Schwarz inequality this is at most $(f_1(x)f_2(x))^{1/2}$ with $f_1(v)=Z^{-1}\Tr[\mathsf V^*\e^{-(\Theta-v)H}\mathsf V\e^{-vH}]$ for $\mathsf V=[\mathsf T,O_B]$ and the corresponding $f_2$ for $Y$. In an eigenbasis these are sums of exponentials in $v$ with positive coefficients, hence convex, hence at most the larger of their values at $v=0$ and $v=\Theta$. For $\mathsf V$, which is antisymmetric, both are $\nor{\mathsf V}^2\le c_T^2$. For $Y$ they are $\nor Y^2\le5(20+40p)$ and $\nor{Y^*}^2$. In $Y^*=\sum_{\mathsf w}\eta_{\mathsf w}\sum_{y,z}P_yc^{\mathsf w*}_yi^*_{\mathsf w,z}$ the terms $z=y$ give $4S^1_{B'}$, of norm at most $4\sqrt{35/8}$, and a term with $z\ne y$ requires that $y$ is broken before, so that its norm, summed over the words, is at most $2q$; there are $20$ of them. By assumption $\nor{Y^*}\le\sqrt{5(20+40p)}$. Step $\mathsf d$ is unchanged.\end{proof}
+
+\section{End of the proof of Theorem A}\label{sec:end}
+\subsection{A bound for each wave vector}
+Let $e(q)=L^{-3}\sum_{B,B'}\cos(q\cdot(B-B'))e_{BB'}$. Sum Proposition \ref{prop:overlap} against $\phi^{(j)}_B\phi^{(j)}_{B'}$. With Lemma \ref{lem:CS}, the Schwarz inequality for the sum over $j$, and \eqref{eq:X}, for every $\vartheta>0$ and $T'=0$ in case 0,
+\[ \lambda\kappa(M_q+e(q))\le\bigl[\cX_q(T'M_q+\tfrac14C_q)\bigr]^{1/2}\le\tfrac12\Bigl[\lambda\vartheta\Bigl(\frac\kappa{6(1-\gamma)}-a(q)\Bigr)+\frac{T'M_q+\frac14C_q}{\lambda\vartheta}\Bigr].\]
+Fix a constant $C_*>0$. Put $\mathsf j=\lambda^2\kappa$, $\Omega_0=(6\mathsf jC_*J'(1-\gamma))^{1/2}$, $\Omega'=(T'^2+\Omega_0^2)^{1/2}$ and choose $\vartheta=(T'+\Omega')/(2\mathsf j)$. Solving for $M_q$ gives
+\begin{equation}\label{eq:Mq} M_q\le\frac{T'}{6\mathsf j(1-\gamma)}+\frac{\Omega_0}{24\,\mathsf j(1-\gamma)}+\frac{C_q}{4\Omega_0}-\Bigl(1+\frac{T'}{\Omega'}\Bigr)e(q)-\frac1{4\mathsf j\kappa}\Bigl(\frac{T'^2}{\Omega'}+2T'+\Omega'\Bigr)a(q).\end{equation}
+Indeed, before simplification the terms without $e,a$ are $\frac{(T'+\Omega')^2}{24\mathsf j(1-\gamma)\Omega'}+\frac{C_q}{4\Omega'}$. Now $(T'+\Omega')^2/\Omega'=2T'+\Omega'+T'^2/\Omega'\le4T'+\Omega_0$, because $\Omega'\le T'+\Omega_0$ and $T'\le\Omega'$; and $C_q\ge0$, $\Omega'\ge\Omega_0$. In case 0 all terms with $T'$ vanish.
+
+$C_*$ is a number, in units of $J'$. With $J_0:=J'/\lambda^2=2$ the second and third terms are
+\[ \Bigl(\frac{J_0}{6\kappa}\Bigr)^{1/2}\frac1{4\sqrt{1-\gamma}}\Bigl(\sqrt{C_*}+\frac{C_q/J'}{\sqrt{C_*}}\Bigr).\]
+
+\subsection{The sum}
+Let $v(\gamma)=\frac1{16}(1+\gamma)^3(3-\gamma)=\frac1{16}(3+8\gamma+6\gamma^2-\gamma^4)$. Then $v\ge0$ and $v(\gamma)-\gamma=\frac1{16}(1-\gamma)^3(3+\gamma)\ge0$ on $[-1,1]$, $v(1)=1$, and the moduli of the coefficients add up to $\frac98$. So
+\begin{equation}\label{eq:sumrule} \vr=L^{-3}\sum_q\gamma(q)M_q\le L^{-3}M_0+L^{-3}\sum_{q\ne0}v(\gamma(q))M_q .\end{equation}
+For a power series $\Psi$ in $\gamma$ with coefficients of absolute sum $\nor\Psi_1$ one has $\abs{L^{-3}\sum_q\Psi(\gamma(q))a(q)}\le\nor\Psi_1\sup\abs{a_{BB'}}$, where the sum includes $q=0$. Indeed $L^{-3}\sum_q\gamma(q)^n\cos(q\cdot(B-B'))$ is the probability that the simple random walk on $\Lambda$ goes from $B$ to $B'$ in $n$ steps, and these probabilities add up to $1$ over $B'$ \cite[Lemma 8.2]{Ph}. Here $\Omega'=(T'^2+\omega)^{1/2}(1-z\gamma)^{1/2}$ with $\omega=6\mathsf jC_*J'$, $z=\omega/(T'^2+\omega)$. The series of $(1-z\gamma)^{1/2}$ has the absolute sum at most $2$, and that of $T'(T'^2+\omega)^{-1/2}(1-z\gamma)^{-1/2}$ has positive coefficients and the sum $1$. So $\nor{\Omega'}_1\le2(T'^2+\omega)^{1/2}$, $\nor{T'/\Omega'}_1=1$.
+
+Insert \eqref{eq:Mq} in \eqref{eq:sumrule}. The terms $q=0$ of $e$ and $a$ are added and subtracted; at $q=0$ the factor of $e(0)$ is $1$ in case 0 and $2$ in case T, and that of $a(0)$ is $0$ and $T'/(\mathsf j\kappa)$, respectively. The functions $v(\gamma)(1-\gamma)^{-1/2}$ and $v(\gamma)/(1-\gamma)$ are at most $C/\abs q^2$, so the lattice sums converge to integrals as $L\to\infty$, uniformly in $T'$. With $\EE$ the average over $q\in[-\pi,\pi]^3$ and \eqref{eq:C} the result is
+\begin{gather} L^{-3}\bigl(M_0+\varsigma e(0)\bigr)\ge F-o_L(1),\qquad\varsigma=1\text{ (case 0)},\ 2\text{ (case T)},\notag\\
+ F=\vr_{\min}-\mathsf A-\tfrac{T'}{6\mathsf j}\EE\Bigl[\frac v{1-\gamma}\Bigr]-\tfrac98\varsigma\,\mathsf e-\mathsf e_a,\label{eq:F}\\
+ \mathsf A=\Bigl(\frac{J_0}{6\kappa}\Bigr)^{1/2}\frac14\Bigl\{\Bigl(\sqrt{C_*}+\frac{xk_B+g_0(x)e_{\rm in}+\mathsf r(x)p}{\sqrt{C_*}}\Bigr)\EE\Bigl[\frac v{\sqrt{1-\gamma}}\Bigr]+\frac{g_0(x)e_{\rm ex}}{4\sqrt{C_*}}\EE\Bigl[\frac{v\,(1+\gamma)^2}{\sqrt{1-\gamma}}\Bigr]\Bigr\},\notag\end{gather}
+where $\vr_{\min}$ is the right side of \eqref{eq:rho} divided by $6$ and, with $\sup\abs a:=2\ell\lambda^2(20\,\mathsf i)^2$,
+\[ \mathsf e_a=\sup\abs a\cdot\begin{cases}\frac98\cdot2\sqrt\omega/(4\mathsf j\kappa)&\text{case 0,}\\\bigl[\frac98\bigl(3T'+2(T'^2+\omega)^{1/2}\bigr)+4T'\bigr]/(4\mathsf j\kappa)&\text{case T.}\end{cases}\]
+
+\subsection{From \texorpdfstring{$F>0$}{F>0} to order}
+In case T, $M_0\ge0$ gives $M_0+e(0)\ge\frac12(M_0+2e(0))$. So with $F'=F/\varsigma$ the sum of Proposition \ref{prop:overlap} over all $B,B'$ is at least $\lambda\kappa L^6(F'-o_L(1))$. By the Schwarz or H\"older inequality it is at most $\nor{\sum_BO_B}\cdot L^3\cdot20\,\lambda\,\mathsf i$. By \eqref{eq:Phi}, $\sum_i\Phi_i=2\sum_BO_B$, hence
+\begin{equation}\label{eq:amp} L^{-3}\Bigl\|\sum_{B,x}\Phi_{Bx}\Bigr\|\ \ge\ \mathsf m-o_L(1),\qquad\mathsf m=2\max\Bigl\{\frac{\kappa F'}{20\,\mathsf i},\ (F-\varsigma\,\mathsf e)_+^{1/2}\Bigr\} .\end{equation}
+The second bound is direct: $\abs{e(0)}\le L^3\mathsf e$, so $L^{-6}\nor{\sum_BO_B}^2=L^{-3}M_0\ge F-\varsigma\,\mathsf e-o_L(1)$. It is the better one for small $\lambda$, the other one near the largest coupling.
+
+\subsection{All smaller \texorpdfstring{$\lambda$}{lambda} and \texorpdfstring{$T$}{T}}\label{sec:mono}
+$F$ contains the free numbers $\ell,\alpha,\theta,a,x,C_*$ and $\chi$. Fix them at their values for $\lambda_0$ and $T_0=\tau_0J'(\lambda_0)$. Let $\lambda\le\lambda_0$ and $T\le\tau_0J'(\lambda)$, $r$ fixed. Keep $\delta_T=230.3\,T_0$ fixed. Then $\tau$, $\tau_1$, $\varepsilon$, $\nu$, $g_0$, $g_1$ do not increase when $\lambda$ and $T$ decrease, nor does the bound $16\,\lambda^{-1}\exp(-\delta_T/2\tau_0J'(\lambda))$ of $\epsilon/\lambda$; by induction over the iteration of \eqref{eq:p} the same holds for $k_B$, hence for $p/\lambda^2$; so it holds for $\mathsf r p$, $\eta_T$, $\mathsf a$ to $\mathsf d$ (each is a sum of products of such quantities), $T'/\mathsf j$ and $\mathsf e_a$, and $\vr_{\min}$ does not decrease. So $F(\lambda,T)\ge F(\lambda_0,T_0)$: \emph{one evaluation at the end point is enough}. The same holds for $\mathsf m$, since $\kappa$ and $\mathsf i$ do not depend on $\lambda$ and $\mathsf e$ does not increase.
+
+The coefficients of all lattice sums are bounded by their values at the end point, so one $L_0$ serves for all $\lambda$ and $T$ of a range.
+
+\begin{proof}[Proof of Theorem A] With $\abs U=2$ the end points are $\lambda_0=\frac1{400}$ in (i), and $\lambda_0=\frac1{625}$, $T_0=\frac12J'=\lambda_0^2$ in (ii); indeed $2\lambda^2/\abs U=\lambda^2$. We take $\ell=1$, $\alpha=\frac25$, $\theta=\frac34$, $a=\frac1{100}$. Both programs of Section \ref{sec:numbers} give $F>0$ and $\mathsf m\ge0.0690$ in (i), $\mathsf m\ge0.0079$ in (ii). The squares are $0.00476$ and $6.2\cdot10^{-5}$. For $\lambda_0=\frac1{1000}$ in case 0 they give $\mathsf m\ge2.11$, and $2.11^2>4.4$. $L_0$ is chosen such that $o_L(1)$ is smaller than the difference to the printed $m$; the sums over $q$ converge uniformly in $T$. The statement on the energy is \eqref{eq:EN}. The mean number of electrons in case T is $5L^3$ by the exchange of particles and holes combined with $x\mapsto2x$.\end{proof}
+
+\begin{corollary}\label{cor:yang} In the states of Theorem A the largest eigenvalue of the two-particle density matrix is at least $\frac m{25}\mathcal V-O(1)$.\end{corollary}
+\begin{proof} Let $\mathsf D=\sum_ib_i$. Since the number of electrons is conserved and $[b_i,b_i^*]=1-N_i$ has mean zero after summation, $\av{(\mathsf D+\mathsf D^*)^2}=2\av{\mathsf D^*\mathsf D}$. In the notation $\mathsf D=\sum g_{\alpha\beta}c_\beta c_\alpha$ with antisymmetric $g$ one has $\sum\abs g^2=\frac12\mathcal V$. So $\lambda_{\max}\ge2\av{\mathsf D^*\mathsf D}/\mathcal V\ge mL^6/\mathcal V$, and $L^3=\mathcal V/5$.\end{proof}
+The same proof gives this bound for Theorem B and the density matrix of the mobile electrons, since their number is conserved and $\av{1-N_i}=0$ on average there too.
+
+\section{Model B}\label{sec:modelB}
+Now $t_p=1$. We list what changes in Sections \ref{sec:prep} to \ref{sec:end}.
+
+\subsection{One site}
+Let $w=(1+V^2/4)^{1/2}$, $\Gamma=w-1-U/2$, $\Gamma'=\Gamma+2$, and assume $\Gamma>0$. Up to a constant, $k=\frac V2\tau(N-1)-\tau^x+\frac U2(N-1)^2$. For $N=1$ its eigenvalues, measured from the lowest, are $\Gamma$ and $\Gamma'$, with the symmetric and the antisymmetric state of the localised electron. For $N=0$ and $N=2$ they are $0$ and $2w$; the kernel is spanned by $f_-=\abs0g_0$ and $f_+=\abs2g_2$ with $\ip{g_0}{g_2}=1/w$. Let $M$, $P$, $G$ project onto $N=1$, the kernel, and the excited states with even $N$; $P+M+G=1$. The pseudospin acts on the kernel, and vanishes on $M$ and $G$. With $c^2=\frac12(1+\frac1w)$, $s^2=1-c^2$, replace $\rho(s)=\e^{-s}$ by
+\[ \rho(s)=\ip{g_2}{\e^{-sk}g_0}=c^2\e^{-\Gamma s}-s^2\e^{-\Gamma's},\qquad d(s)=\ip{g_0}{\e^{-sk}g_0}=c^2\e^{-\Gamma s}+s^2\e^{-\Gamma's}\]
+(both taken with one mobile electron). One has $0<\rho(s)\le\e^{-\Gamma s}$. (For $U=0$ the function $\rho$ decreases; for $U>0$ it first increases, since $\rho'(0)=U/2w$. This is not used.) Put $J_0=4\int_0^\infty\rho^2$, $\Delta=\int_0^\infty d^2/\int_0^\infty\rho^2\ge1$, $J'=\lambda^2J_0$. With $-h_b=P_iP_jT_b(k_i+k_j)^{-1}T_bP_iP_j$ the computation of Lemma \ref{lem:second} gives the eigenvalues $\frac12J_0\tau_b^2(\Delta\pm1)$ on $(\abs{0,2}\pm\abs{2,0})/\sqrt2$ and $0$ on $\abs{0,0},\abs{2,2}$:
+\begin{equation}\label{eq:hbB} -h_b=\tau_b^2J_0\bigl(S^1_iS^1_j+S^2_iS^2_j-\Delta S_i^3S_j^3+\tfrac\Delta4P_iP_j\bigr).\end{equation}
+Condition (E5) makes the exchange $N\to2-N$, $p\leftrightarrow p'$ a symmetry of $k$. So on odd blocks the renaming $x\mapsto2x$ and the exchange $\tau^x$ on all five sites give the particle-hole image. This is hypothesis (H) of Appendix \ref{app:GD}, and Theorem \ref{thm:GD} holds with the new $\rho$ in \eqref{eq:kappa} and \eqref{eq:W}.
+
+\subsection{Energies}
+In Lemma \ref{lem:largest}, $s_3=\frac14(1-5p-5p_g)$ with $p_g=\av{G_i}$, and
+\begin{gather*} e_{\rm in}=\tfrac{25}8r(1+\Delta)-\bigl(\tfrac r2(1+\Delta)-3(\Delta-1)\bigr)s_3,\qquad e_{\rm ex}=20+\tfrac{75}4\Delta,\\
+ 6\vr\ge\Sigma-\tfrac{25}8r(1+\Delta)-\tfrac{75}4\Delta+\bigl(\tfrac r2(1+\Delta)-3\Delta\bigr)s_3 .\end{gather*}
+Here the part $-(\Delta-1)S^3_BS^3_{B'}\le\frac12(\Delta-1)[(S^3_B)^2+(S^3_{B'})^2]$ of the pairs between blocks has been combined with the term $-\frac r2(1+\Delta)(S^3_B)^2$ of the block. The bound $e_{\rm in}+u'e_{\rm ex}$ holds also if the pairs between blocks have a weight $u'\in[0,1]$. The condition $r\ge3$ becomes
+\begin{equation}\label{eq:DB} t^2/\lambda^2\ge6\Delta/(1+\Delta).\end{equation}
+In Proposition \ref{prop:trial}, $e_1=\frac{25}8r(1+\Delta)+\frac{75}4\Delta+3\av{S^1}^2_\chi-\frac r2(1+\Delta)\av{(S^3)^2}_\chi$ and $\nu=12e_1J'/\Gamma$, with $y_b=-(k_i+k_j)^{-1}T_bP_iP_j$ and $y_b^*y_b\le(2\Gamma)^{-1}(-h_b)$; the rest of the proof is the same.
+
+\emph{Lemma \ref{lem:energy}.} Sites in $G$ count as unbroken. As $k\ge\Gamma$ on $M$, the lemma holds with
+\[ \varepsilon=c_*+\frac{\tau_1^2}{x\Gamma},\quad g_0=\frac1{x-\varepsilon/\Gamma},\quad g_1=\frac1{x-(\varepsilon+\tau_1)/\Gamma}-g_0,\quad J'\mathsf r(x)=5\tau^2\cdot\tfrac12J_0(1+\Delta)[33(g_0+g_1)+123g_1]\]
+and one more error term $-L^3J'\mathsf E_3$. In step 2 use $\vartheta_j=x-(\varepsilon+\tau_11[j\text{ crowded}])/\Gamma$, $\gamma_b=\min(\vartheta_i/n_i,\vartheta_j/n_j)$ and complete the square with $\gamma_b(k_i+k_j)$. In step 3 the harmonic mean is replaced by $\gamma_b^{-1}\le\max_{i\in b}(1+n'_i)/\vartheta_i\le g_0+\sum_{i\in b}[(g_0+g_1)n_i'+g_1\kappa_i]$; this is the factor $2$ against model A. The square contains only the part of $T_b$ that acts on $P_iP_j$. The rest, on states with $i$ or $j$ in $G$, is bounded by $2\nor{M_iM_j}\cdot2\tau_b(2p_g)^{1/2}$, hence
+\[ J'\mathsf E_3=\bigl(40\,t\,q_2(t)+300\,\lambda\,q_2(\lambda)\bigr)(2p_g)^{1/2}.\]
+\emph{Lemma \ref{lem:p}.} The proof bounds $\av K/(L^3J')$ by $k_B$, and $\av K\ge5\Gamma pL^3$; the first bound is used for the double commutator, the second for $p$. Here $\eta_T=\frac{5T}{J'}\ln(2+6\e^{-a\Gamma/T})$, $\mathsf r p$ is replaced by $\mathsf rp+\mathsf E_3$, and $5p/J'$ by $5\Gamma p/J'$. \emph{Lemma \ref{lem:local}} holds for products of $M_i$ and $G_i$, with $n$ replaced by the sum of the lowest energies, $\Gamma$ for $M$ and $2w$ for $G$ (and $\delta_T<\frac12\Gamma$); $f$ is the vector with $f_-$ on each site of $A$. Since $\abs{T_{\partial i}}=2\tau$ and $G_iT_{\partial i}$ needs a broken site $i$,
+\[ q\le\frac{2\tau}{\Gamma-\delta_T}+\epsilon,\qquad\nor{M_iM_j}\le\min\Bigl\{q,\frac{\tau_{ij}+2\tau q}{\Gamma-\delta_T/2}+\epsilon\Bigr\},\qquad\sqrt{p_g}\le\frac{2\tau q}{2w-\delta_T}+\epsilon .\]
+
+\subsection{The double commutator}
+The pseudospin is no longer quadratic in the electrons. For $b=\{i,j\}$ and $\mathsf u=1$ inside blocks, $\mathsf u=\cos q_\mu$ between blocks, the operator is $-T_bZ_b-Z_bT_b$ between $M_iM_j$ and unbroken sites, $Z_b=\frac14(P_i+P_j)+2\mathsf uS^1_iS^1_j$. Here $\abs{Z_b}\le1$, and $Z_b=\frac12(1\pm\mathsf u)$ on $(\abs{0,2}\pm\abs{2,0})/\sqrt2$. On states with one broken site its norm is at most $\tau_b$. So the proof of Lemma \ref{lem:energy} applies with $T_bZ_b$ in place of $T_b$ for pairs, and
+\[ C_q/J'\le x\,k_B+g_0(x)\Bigl(e_{\rm in}+\tfrac{1+\gamma}2e_{\rm ex}+\tfrac{75}8(\Delta-1)(1-\gamma)^2\Bigr)+\mathsf r(x)p+\mathsf E_3 .\]
+Indeed the mean over $\mu$ of $\frac14(1+\cos q_\mu)^2$ is at most $\frac12(1+\gamma)$. On $(\abs{0,2}-\abs{2,0})/\sqrt2$, where $-h_b\le\frac12J_0\tau_b^2(\Delta-1)$, the mean of $\frac14(1-\cos q_\mu)^2$ is at most $\frac12(1-\gamma)$, which exceeds $\frac12(1+\gamma)$ by $-\gamma\le\frac14(1-\gamma)^2$ if $\gamma<0$; there are $75$ such pairs per block. In $\mathsf A$ the averages of $v(1+\gamma)/\sqrt{1-\gamma}$ and $v(1-\gamma)^2/\sqrt{1-\gamma}$ appear instead of the last one.
+
+\subsection{The smeared operator}
+Replace $\e^{-s}c_yP_y$ by $\e^{-sk_y}c_yP_y$; its norm is at most $\e^{-\Gamma s}$. In step $\mathsf b$ the derivative identity holds because $kP=0$ and $H_{\{y\}^c}$ commutes with $c_y$. The bounds become
+\begin{align*}
+ \mathsf a&=\mathsf i\sqrt{10}\,s_O\bigl(\sqrt{30p}+5\sqrt{2p_g}\bigr),\qquad\mathsf b=\int_0^\ell\rho(s)\frac{1-\e^{-\Gamma s}}\Gamma\dd s\,\sqrt{10}\,s_O\,5\sqrt2\,\tau(1+2q),\\
+ \mathsf c&=\int_0^\ell\rho(s)\e^{-\Gamma s}\tfrac{\ell-s}2\dd s\,\sqrt{5(20+40p)}\,c_T,\qquad\mathsf d=\int_0^\ell\rho(s)\e^{-\Gamma s}\dd s\,\bigl(20\sqrt2\,Sq_2(t)+20S(p+q_2(t)\sqrt{2p_g})\bigr),\\
+ \mathsf g&=\int_0^\ell\rho(s)\e^{-\Gamma s}\dd s\cdot10\,S\sqrt{p_g}.
+\end{align*}
+The new terms: in $\mathsf a$ the letter $j$ may meet a site in $G$, with $\sum_{\mathsf w}\abs{\sum_yc_y^{\mathsf w}G_y\Omega}^2\le25\cdot2p_g$. In $\mathsf d$ the second letter may meet a site in $G$, with total weight $2p_g$. In $\mathsf g$ both letters are on the same site and leave it in $G$: the four words have norm at most $2\e^{-\Gamma s}$, and $\nor{G_yO_B}\le S\sqrt{p_g}$; the part that returns to the kernel is $4\rho(s)S^1_y$ by the definition of $\rho$. The operators $V_b$ in \eqref{eq:cT} have the same bounds, since $S^1$ vanishes on $G$. The condition in case T is $4\sqrt{35/8}+10\sqrt{p_g}+40q\le\sqrt{5(20+40p)}$.
+
+\subsection{The pair field}
+$P\Phi P=\frac2wS^1$. For different sites the factors $G$ commute with the operators of the other site, so
+$\nor{\sum_iP_i\Phi_iG_i+G_i\Phi_iG_i}\le5L^3\sqrt{p_g}$ and $\nor{\sum_iG_i\Phi_iP_i}\le5L^3\sqrt{p_g}+O(L^{3/2})$. Hence \eqref{eq:amp} becomes
+\begin{equation}\label{eq:ampB} \mathsf m=\frac2w\max\Bigl\{\frac{\kappa F'}{20\,\mathsf i},\ (F-\varsigma\,\mathsf e)_+^{1/2}\Bigr\}-10\sqrt{p_g} .\end{equation}
+Because of the subtraction, $F>0$ alone is not enough in model B; the programs check $\mathsf m>0$. $p_g$ is of order $\lambda^4$, so $\sqrt{p_g}$ is of order $\lambda^2$. This uses Lemma \ref{lem:local}(ii) at $T>0$.
+
+\begin{proof}[Proof of Theorem B] The end points are $\lambda_0=\frac1{1000}$ in (i) and $\lambda_0=\frac1{2000}$, $T_0=\frac14J_0\lambda_0^2=0.2892\,\lambda_0^2$ in (ii), with $r=4$, $\ell=1/\Gamma$, $\alpha=\frac25$, $\theta=\frac34$, $a=\frac1{100}$. Both programs give $\mathsf m\ge0.215$ and $\mathsf m\ge0.0119$; the squares are $0.0462$ and $1.41\cdot10^{-4}$. Smaller $\lambda$ and $T$ are covered as in Section \ref{sec:mono}: the additional quantities $\mathsf E_3$, $p_g/\lambda^2$, $\mathsf g$ do not increase when $\lambda$, $T$ decrease.\end{proof}
+
+\section{Numbers}\label{sec:numbers}
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lllll}
+\toprule
+$\lambda/\abs U\le$ & $T\le$ & $t/\lambda$ & $F\ge$ & $\mathsf m\ge$\\
+\midrule
+$1/800$ & ground states & $7/4$ & $0.25$ & $0.069$\\
+$1/2000$ & ground states & $7/4$ & $1.29$ & $2.11$\\
+$1/20000$ & ground states & $7/4$ & $1.67$ & $2.57$\\
+$1/900$ & ground states & $2$ & $0.19$ & $0.052$\\
+$1/1100$ & $\lambda^2/\abs U$ & $7/4$ & $0.037$ & $0.0051$\\
+$1/1250$ & $2\lambda^2/\abs U$ & $7/4$ & $0.058$ & $0.0079$\\
+$1/1700$ & $4\lambda^2/\abs U$ & $7/4$ & $0.053$ & $0.0072$\\
+\bottomrule
+\end{tabular}
+\vspace{5pt}\caption{Model A. $L^{-6}\av{(\sum\Phi)^2}\ge\mathsf m^2-o_L(1)$ for all $\lambda$, $T$ up to the values given. ``Ground states'' stands for the average over the ground states with $5L^3$ electrons. The classical value of $\mathsf m$ is $\sqrt{12.5}=3.54$.}\label{tab:A}
+\end{table}
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llllll}
+\toprule
+$V/t_p$ & $U/t_p$ & $\lambda/t_p\le$ & $T\le$ & $F\ge$ & $\mathsf m\ge$\\
+\midrule
+$7/2$ & $0$ & $1/1000$ & ground states & $0.30$ & $0.215$\\
+$7/2$ & $0$ & $1/4000$ & ground states & $0.84$ & $0.87$\\
+$3$ & $0$ & $1/1000$ & ground states & $0.31$ & $0.105$\\
+$2$ & $0$ & $1/1500$ & ground states & $0.37$ & $0.22$\\
+$7/2$ & $1/2$ & $1/1500$ & ground states & $0.52$ & $0.54$\\
+$4$ & $1$ & $1/2000$ & ground states & $0.58$ & $0.57$\\
+$3$ & $0$ & $1/2000$ & $0.289\,\lambda^2/t_p$ & $0.24$ & $0.0119$\\
+\bottomrule
+\end{tabular}
+\vspace{5pt}\caption{Model B, $t=2\lambda$; $\mathsf m$ as in Table \ref{tab:A}. The classical value of $\mathsf m$ is $3.54/w$, for example $1.75$ at $V=\frac72t_p$.}\label{tab:B}
+\end{table}
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+ & A(i) & A(ii) & B(i) & B(ii)\\
+\midrule
+$e_1$ & $53.41$ & $53.41$ & $87.30$ & $78.15$\\
+$k_B$ & $127.7$ & $120.6$ & $164.3$ & $151.2$\\
+$p$ & $3.2\cdot10^{-4}$ & $1.3\cdot10^{-4}$ & $2.5\cdot10^{-5}$ & $1.1\cdot10^{-5}$\\
+$\vr_{\min}$ (lower) & $1.782$ & $1.824$ & $1.853$ & $1.839$\\
+$\mathsf A$ & $0.981$ & $0.952$ & $1.247$ & $1.173$\\
+term with $T'$ & $0$ & $0.069$ & $0$ & $0.036$\\
+$\frac98\varsigma\,\mathsf e$ & $0.527$ & $0.737$ & $0.295$ & $0.388$\\
+$\mathsf e_a$ & $0.023$ & $0.010$ & $0.005$ & $0.002$\\
+\bottomrule
+\end{tabular}
+\vspace{5pt}\caption{The terms of \eqref{eq:F} at the end points (rounded; $\vr_{\min}$ down, errors up).}\label{tab:budget}
+\end{table}
+\subsection{Programs}
+All numbers above are rigorous bounds, computed twice. One program uses ball arithmetic (\texttt{chain\_ball.py}, python-flint, $128$ bits), the other interval arithmetic (\texttt{chain\_interval.py}, mpmath, $50$ digits). They were written separately, but both evaluate the inequalities of this paper; neither imports the other. The second one counts the combinatorial constants ($34$, $123$, $12$ blocks, the common neighbours in \eqref{eq:cstar}) on the graph itself for $L=4$ and $L=6$, finds the largest values of Lemma \ref{lem:largest} by enumeration of spins, encloses the integrals over $s$ at the end points by Riemann sums as a check, and uses its own $\chi$, $x$ and $C_*$. The averages $\EE$ are computed from the numbers of closed walks on $\Z^3$, up to $1800$ and $1500$ steps. The remainder is bounded with Watson's integral $\EE[(1-\gamma)^{-1}]=1.5163860\ldots$ \cite{Watson} in its closed form. The tables contain the smaller of the two results, rounded down.
+
+The programs refuse altered data: a coupling that is too large ($\lambda=\abs U/600$ in A; $t_p/500$, and $t_p/1000$ at $T>0$, in B), too small a hopping inside blocks ($t^2=2.9\lambda^2$), too high a temperature ($12\lambda^2/\abs U$), $\theta$ too small, and a site without attraction ($V=U=t_p$).
+
+A third program tests the lemmas in floating point on clusters of three to five sites, with exact matrices, and is not part of the proof: the inequality of Lemma \ref{lem:energy} as an operator inequality, with a control that fails when the correction terms are left out; the identity of Lemma \ref{lem:double}; every step of Proposition \ref{prop:overlap} in ground states and Gibbs states, with and without localised electrons; Lemma \ref{lem:local}. No violation was found. In these tests the errors in Proposition \ref{prop:overlap} are at most a tenth of their bounds, often a hundredth. A fourth program tests the bound of Theorem \ref{thm:GD}, see Appendix \ref{app:test}. The third and the fourth program need about $0.5$ GB of memory, the two rigorous ones $0.12$ GB; the whole run takes about five minutes.
+
+\subsection{Which terms limit the coupling}
+Table \ref{tab:budget} shows the terms. As $\lambda\to0$, $F$ tends to about $1.72$ in A(i). At $\lambda=\abs U/800$ about $0.81$ of this is lost in $\vr_{\min}$, mostly through $c_*$ and $\mathsf r$, $0.53$ in Proposition \ref{prop:overlap}, half of it in step $\mathsf a$, and $0.11$ in $\mathsf A$, through the growth of $k_B$. The bounds in Proposition \ref{prop:overlap} are of order $\lambda$, while the true error seems to be of order $\lambda^2$; there is room for improvement.
+
+\section{Other lattices}\label{sec:other}
+\emph{One site per point of $\Z^3$.} This is the natural lattice. There pair order and charge order are degenerate at half filling (Section \ref{sec:Z3}), and our proof does not close. In the limit $\lambda\to0$ all errors vanish, and what is left is a comparison of two numbers. The energy of the product state gives $\vr\ge\frac1{12}=0.0833$. With the operator $S^1$ used here the infrared term is at least $0.087$ (floating point), so $F<0$ for every $\lambda$. The reason is that the bare $S^1$ also creates broken pairs; its double commutator contains the constant $\frac14$ of \eqref{eq:hb}, which for spin $\frac12$ is as large as the correlation, and for spin $\frac52$ is small against it. With a pair operator that is corrected to order $\lambda$, as in \cite{Ph}, the infrared term becomes about $0.071$ and the limit is positive \cite[Lemma 2.2]{Ph}. But the margin is about one hundredth, and additional errors of order $\lambda$ appear. So order follows for sufficiently small $\lambda$ with flux $\pi$, and an explicit number from this method would be far smaller than those above. For $\Z^3$ without flux see \cite{MS,Goel}.
+
+\emph{Other blocks.} The proof needs signs on the complete graph $K_n$ that a permutation of the sites reverses. The positive pairs then form a graph that is isomorphic to its complement, which exists only if $n$ or $n-1$ is divisible by $4$. So $n=7$ is excluded, while $n=4,5,8,9$ are possible. A scan in floating point with the inequalities of this paper gives, for the ground states and $t=\sqrt3\lambda$, the thresholds $\lambda/\abs U\approx1/680$, $1/720$, $1/1000$, $1/1100$ for $n=4,5,8,9$: larger blocks have more order but also more neighbours. For $n=4$ sites are equivalent only up to exchange of particles and holes; we have not written out this case.
+
+\emph{Fewer connections.} If a site is joined only to its counterpart in the neighbouring blocks, the graph is the Cartesian product of $\Z^3$ and $K_5$, of degree $10$. We tried this with cruder estimates than those given here and did not get it to close.
+
+\section*{Status and use of AI tools}
+Programs, reference logs and a script that runs everything are at \datalink. No human specialist has examined this paper. The steps that most deserve a second look are the weights in step 1 of Lemma \ref{lem:energy}, Appendix \ref{app:GD}, and case T of Proposition \ref{prop:overlap}. Corrections are welcome.
+
+\medskip\noindent\aistatement
+
+\appendix
+\section{Proof of Theorem \ref{thm:GD} and of Lemma \ref{lem:CS}}\label{app:GD}
+The bound \eqref{eq:X} was proved in \cite{Ph} for blocks with a two-dimensional kernel. The blocks here are not of this kind: the block operator contains hopping between five sites, and nothing is known or needed about its spectrum. This appendix gives the proof for the present models, with all constants. It starts from one inequality for finite products of matrices, Theorem \ref{thm:F}, whose hypotheses are satisfied here literally.
+
+\subsection{The class of models}\label{app:class}
+A block has the ten modes $c_{xs}$, $x\in\Z_5$, and a finite-dimensional real space $\mathcal K$ of localised degrees of freedom: $\mathcal K=\mathbb R$ in model A, $\mathcal K=(\mathbb R^2)^{\otimes5}$ in model B. The block operator $k$, that is all terms of $H$ on one block including the hopping inside it, is real, symmetric, even, and commutes with the number $N$ of mobile electrons of the block. Let $\beta$ be the automorphism of the operators of a block with
+\[ \beta(c_{xs})=c^*_{xs}(-1)^N,\qquad\beta(c^*_{xs})=(-1)^Nc_{xs},\qquad\beta=\text{identity on operators of }\mathcal K .\]
+We use one hypothesis:
+\begin{itemize}[leftmargin=2.8em]
+\item[(H)] There is a real orthogonal operator $R$ of a block that commutes with $N$, $a_\up$, $a_\dn$, with $\beta(k)=RkR^{-1}$.
+\end{itemize}
+In model A, $R$ renames $x\to2x$, because $\beta$ reverses the hopping, $\beta(c_x^*c_y)=c_xc_y^*$, and fixes $M_x$. In model B, $R$ also contains $\tau^x$ on all five sites. $R^2=1$ is not needed, and is false. No use is made of the size of $\lambda$, of a gap, or of $\ell$ beyond $\ell\le\Theta/4$.
+
+Let $\hat a_s=5^{-1/2}a_s$. This is a normalised mode: $\hat a_\up,\hat a_\dn$ belong to a basis of modes that is obtained from $c_{xs}$ by a real orthogonal change of the five orbitals, and $\beta$ commutes with such changes. The remaining modes do not hop between blocks.
+
+\emph{Mirror form.} Let $\epsilon_B=(-1)^{B_1+B_2+B_3}$. Conjugation of $H$ with $R$ on all blocks with $\epsilon_B=-1$ gives
+\[ \widetilde H=\sum_B\widetilde k_B-\lambda\sum_{b=(B,\mu)}s_b\sum_s(a^*_{Bs}a_{B+\hat\mu,s}+a^*_{B+\hat\mu,s}a_{Bs})-E_0,\qquad\widetilde k_B=\begin{cases}k&\epsilon_B=1,\\\beta(k)&\epsilon_B=-1.\end{cases}\]
+The operators $a_{Bs}$ and the particle number are not changed. So traces and averages of products of $a_{Bs}$, $a^*_{Bs}$ and exponentials of $H$ are the same for $\widetilde H$. We write $H$ for $\widetilde H$ in this appendix.
+
+\emph{Letters.} A letter is $\iota=(s,\pm)$. Put
+\[ \epsilon_B=1:\ \hat\psi_B(s,+)=\hat a^*_{Bs},\ \hat\psi_B(s,-)=\hat a_{Bs};\qquad\epsilon_B=-1:\ \hat\psi_B(s,+)=\hat a_{Bs},\ \hat\psi_B(s,-)=-\hat a_{Bs}^* .\]
+For a bond $b$ between $B$ with $\epsilon_B=1$ and $B'$ with $\epsilon_{B'}=-1$
+\begin{equation}\label{eq:hopletters} -\lambda s_b\sum_s(a_{Bs}^*a_{B's}+a_{B's}^*a_{Bs})=-5\lambda\,s_b\sum_\iota\hat\psi_B(\iota)\hat\psi_{B'}(\iota).\end{equation}
+Let $\eta(\iota,\iota')=1$ for $((\up,+),(\dn,+))$ and $((\dn,-),(\up,-))$, $\eta(\iota,\iota')=-1$ for $((\dn,+),(\up,+))$ and $((\up,-),(\dn,-))$, and $0$ otherwise. Then for every operator $Y$ and \emph{for both kinds of blocks}, with the four words $(i,j)$ and signs $\eta_{\mathsf w}$ of \eqref{eq:W},
+\begin{equation}\label{eq:samewords} 5\,\epsilon_B\sum_{\iota,\iota'}\eta(\iota,\iota')\,\hat\psi_B(\iota)\,Y\,\hat\psi_B(\iota')=\sum_{\mathsf w}\eta_{\mathsf w}\,i\,Y\,j .\end{equation}
+For $\epsilon_B=1$ this is the definition. For $\epsilon_B=-1$ the four terms are, in the order above, $-a_\up Ya_\dn$, $-a^*_\dn Ya^*_\up$, $+a_\dn Ya_\up$, $+a_\up^*Ya_\dn^*$: the same four words.
+
+\subsection{The inequality for products of matrices}
+There are steps $\nu=1,\dots,n$. Step $\nu$ has a letter $\iota_\nu$, a weight $g_\nu>0$ and a real even operator $G_\nu$ of a block. Write $\hat\psi_B(\nu)=\hat\psi_B(\iota_\nu)$ and
+\begin{gather*} \mathcal G_\nu=\prod_{\epsilon_B=1}(G_\nu)_B\prod_{\epsilon_B=-1}(\beta(G_\nu))_B,\qquad V_\nu=\exp\Bigl(g_\nu\sum_bs_b\,\hat\psi_B(\nu)\hat\psi_{B'}(\nu)\Bigr),\\ Z=\Tr P_\star V_n\mathcal G_n\cdots V_1\mathcal G_1,\end{gather*}
+with $\epsilon_B=1$, $\epsilon_{B'}=-1$ for $b=\{B,B'\}$. $P_\star$ is the identity or the projection onto $N_{\rm tot}=5L^3$. For letters $\hat\psi_{B_1}(\nu_1),\dots,\hat\psi_{B_r}(\nu_r)$ let $\mathcal T[\cdots]$ be the sign of the permutation that sorts the steps in decreasing order, times $Z$ with every letter inserted next to $V_\nu$ at its step. For a real antisymmetric function $w(\nu,\nu')$ and a real function $h$ on the oriented bonds with $h(B'\to B)=-h(B\to B')$ put
+\[ X_B=\epsilon_B\sum_{\nu>\nu'}g_\nu g_{\nu'}w(\nu,\nu')\hat\psi_B(\nu)\hat\psi_B(\nu'),\qquad\abs w^2=\sum_{\nu,\nu'}g_\nu g_{\nu'}w(\nu,\nu')^2 .\]
+\begin{theorem}[Gaussian domination; {\cite[Theorem 4.1]{T}}, {\cite[Theorem A.1 and Lemma A.2]{Ph}}]\label{thm:F}
+$Z\ge0$, and
+\begin{equation}\label{eq:F1} \mathcal T\Bigl[\Bigl(\sum_{b=(B\to B')}h(b)(X_B-X_{B'})\Bigr)^2\Bigr]\le\tfrac12\abs w^2\sum_bh(b)^2\ Z .\end{equation}
+If $Z^{(r)}$ is $Z$ with $P_\star$ replaced by the projection onto $N_{\rm tot}=5L^3+r$, then $\abs{Z^{(r)}}\le Z^{(0)}$.
+\end{theorem}
+This is the only statement that we quote. It holds for every list of steps, letters and weights and for all real even $G_\nu$; the signs $s_b$ enter through flux $\pi$. Modes whose letters do not occur in the list need no hypothesis; they are part of the $G_\nu$. For model B the version of \cite{Ph} is needed, which contains the space $\mathcal K$. Both versions of $P_\star$ are proved on paper in the papers quoted.
+
+\subsection{Continuous time}
+Let $\Theta>0$, and let $w$ be a real bounded function of two pairs (time in $[0,\Theta)$, letter), antisymmetric, and continuous off finitely many lines as a function of the times. Let $\hat\psi_B(\iota,u)$ stand for $\hat\psi_B(\iota)$ inserted at time $u$ into $P_\star\e^{-\Theta H}$, later times on the left, and let $\mathrm T$ sort with the sign of the permutation. $\av\cdot_\star$ is the trace with insertions divided by $\Tr P_\star\e^{-\Theta H}$. Then with
+\[ \mathbb X_B=\tfrac12\epsilon_B\sum_{\iota,\iota'}\iint(5\lambda)^2\,w\,\mathrm T[\hat\psi_B(\iota,u)\hat\psi_B(\iota',u')]\,\dd u\,\dd u',\qquad\abs w^2=\sum_{\iota,\iota'}\iint(5\lambda)^2w^2\,\dd u\,\dd u'\]
+one has
+\begin{equation}\label{eq:F2} \Bigl\langle\mathrm T\Bigl(\sum_bh(b)(\mathbb X_B-\mathbb X_{B'})\Bigr)^2\Bigr\rangle_{\!\star}\le\tfrac12\abs w^2\sum_bh(b)^2,\qquad E(N)\ge E(5L^3)\ \text{ for all }N .\end{equation}
+\emph{Proof.} Divide $[0,\Theta)$ into $\bar n$ slices of length $\delta$. In each slice take one step for each of the four letters, with weight $5\lambda\delta$, with $G=\e^{-\delta k}$ in its earliest step and $G=1$ in the others. By \eqref{eq:hopletters} the product over a slice is $\e^{-\delta H}+O(\delta^2)$ up to the constant $\e^{-\delta E_0}$, with an error that may depend on $L$ and $\lambda$; so a product of at most $\bar n$ slices has an error $O(\delta)$. With $w$ evaluated at the times of the slices the sums are Riemann sums. Pairs of letters in one slice contribute $O(\delta)$, the integrands are bounded and converge off a set of measure zero. This is \eqref{eq:F2}. The last statement of Theorem \ref{thm:F} becomes $\Tr P_{(r)}\e^{-\Theta H}\le\Tr P_{(0)}\e^{-\Theta H}$; let $\Theta\to\infty$. \qed
+
+\emph{Choice of $h$.} Let $\phi$ be $\phi^{(1)}$ or $\phi^{(2)}$ with $q\ne0$, and $\mathcal E=6(1-\gamma(q))$. Since $L\ge4$, a block has six different neighbours, and $\sum_{B'\sim B}(\phi_B-\phi_{B'})=\mathcal E\phi_B$. With $h(B\to B')=(\phi_B-\phi_{B'})/\mathcal E$, summation by parts gives
+\begin{equation}\label{eq:parts} \sum_bh(b)(\mathbb X_B-\mathbb X_{B'})=\sum_B\phi_B\mathbb X_B,\qquad\sum_bh(b)^2=\mathcal E^{-1}\sum_B\phi_B^2 .\end{equation}
+
+\subsection{Case T}
+Here $P_\star=1$ and $\ell\le\Theta/4$. Regard $[0,\Theta)$ as a circle. For $0\le u,u'<\Theta$ let
+\begin{equation}\label{eq:wT} 5\lambda\,w\bigl((u,\iota),(u',\iota')\bigr)=\eta(\iota,\iota')\cdot\begin{cases}\rho(u-u')&0<u-u'\le\ell,\\-\rho(u-u'+\Theta)&0<u-u'+\Theta\le\ell,\end{cases}\end{equation}
+extended antisymmetrically under exchange of the two pairs, and $w=0$ otherwise. The two rules exclude each other, also after the exchange, because $\ell<\Theta/2$. In the first case we say that the word is uncut; in the second the word contains the point $0\equiv\Theta$ and is cut. In both cases $s\in(0,\ell]$ is the length of the arc from the letter $\iota'$ to the letter $\iota$.
+
+\emph{The norm.} The four pairs with $\eta\ne0$, the factor $2$ from antisymmetry, and the measure $\Theta$ of the positions for each $s$ give
+\begin{equation}\label{eq:normT} \tfrac12\abs w^2=\tfrac12\cdot2\cdot4\,\Theta\int_0^\ell\rho(s)^2\dd s=\Theta\kappa .\end{equation}
+
+\emph{Cut words.} Consider two words, on $B$ and $B'$, with the letters at given places on the circle, and
+\[ g=(-1)^{\#\text{cut words}}\bigl\langle\mathrm T\,\hat\psi_B(\iota_1,u_1)\hat\psi_B(\iota_1',u_1')\hat\psi_{B'}(\iota_2,u_2)\hat\psi_{B'}(\iota_2',u_2')\bigr\rangle_\star .\]
+$g$ does not change when all four times are shifted by the same amount on the circle. This is the cyclicity of the trace as long as no letter passes $0\equiv\Theta$. When one letter passes, it moves from one end of the ordered product to the other; the trace is the same by cyclicity, the sign of $\mathrm T$ changes by $(-1)^3$, and exactly one word changes between cut and uncut. So the signs cancel.
+
+\emph{Disjoint words.} Let $s_1,s_2$ be the lengths of the arcs and $\tau\in[0,\Theta)$ the distance on the circle from the centre of the second to the centre of the first. If $\ell\le\tau\le\Theta-\ell$, the arcs are disjoint, since $\frac12(s_1+s_2)\le\ell$. Rotate such that no word is cut and the first word is the later one. Then the letters are in the written order and
+\[ g=Z^{-1}\Tr\bigl[\hat\psi_B(\iota_1)\e^{-s_1H}\hat\psi_B(\iota_1')\,\e^{-(\tau-\frac{s_1+s_2}2)H}\,\hat\psi_{B'}(\iota_2)\e^{-s_2H}\hat\psi_{B'}(\iota_2')\,\e^{-(\Theta-\tau-\frac{s_1+s_2}2)H}\bigr].\]
+The weights are $\epsilon_B(5\lambda)^2w=\epsilon_B\,5\lambda\,\eta\,\rho(s_1)$ and the same for $B'$. By \eqref{eq:samewords} each word becomes $\lambda\rho(s)\sum_{\mathsf w}\eta_{\mathsf w}i\,\e^{-sH}j$ with the letters $a_s$, $a_s^*$, for both kinds of blocks. As $\tau-\frac{s_1+s_2}2=\frac{\ell-s_1}2+(\tau-\ell)+\frac{\ell-s_2}2$ and $\Theta-\tau-\frac{s_1+s_2}2=\frac{\ell-s_2}2+(\Theta-\tau-\ell)+\frac{\ell-s_1}2$, the integral over $s_1,s_2$ is $Z^{-1}\Tr[W_B\e^{-(\tau-\ell)H}W_{B'}\e^{-(\Theta-\tau-\ell)H}]$ with \eqref{eq:W}.
+
+\emph{Overlapping words.} The remaining $\tau$ have the measure $2\ell$. By H\"older's inequality for Schatten norms a trace with four letters $a$ or $a^*$ and exponentials of total length $\Theta$ is at most $Z(\sqrt5)^4$. The weights are $\lambda\rho(s)$ for each of the four words. Let $a_{BB'}$ be the integral over these $\tau$ and over $s_1,s_2$ with all weights and signs. Then
+\begin{equation}\label{eq:aBB} \abs{a_{BB'}}\le2\ell\cdot\Bigl(4\cdot5\,\lambda\int_0^\ell\rho(s)\dd s\Bigr)^2=2\ell\lambda^2(20\,\mathsf i)^2,\end{equation}
+and $a_{BB'}$ does not depend on $\phi$ or $q$.
+
+\emph{Result.} By rotation invariance the integral over the position of one word gives the factor $\Theta$. With $W_\phi=\sum_B\phi_BW_B$, \eqref{eq:F2} and \eqref{eq:parts} give
+\[ \Theta\Bigl[\int_\ell^{\Theta-\ell}Z^{-1}\Tr[W_\phi\e^{-(\tau-\ell)H}W_\phi\e^{-(\Theta-\tau-\ell)H}]\dd\tau+\sum_{B,B'}\phi_B\phi_{B'}a_{BB'}\Bigr]\le\Theta\,\frac\kappa{\mathcal E}\sum_B\phi_B^2 .\]
+Divide by $\Theta$ and add the inequalities for $\phi^{(1)}$ and $\phi^{(2)}$. Since $\sum_j\phi^{(j)}_B\phi^{(j)}_{B'}=L^{-3}\cos(q\cdot(B-B'))$ and $\sum_j\sum_B(\phi^{(j)}_B)^2=1$, this is \eqref{eq:X}.
+
+\subsection{Case 0}
+Let $P_\star$ be the projection onto $N_{\rm tot}=5L^3$ and $\Theta$ large. By \eqref{eq:F2} the lowest eigenvalue of $H$ on all particle numbers is $0$ and is attained in the range of $P_\star$. A single letter does not commute with $P_\star$, so no word may be cut. Therefore let
+\begin{equation}\label{eq:w0} 5\lambda\,w\bigl((u,\iota),(u',\iota')\bigr)=\eta(\iota,\iota')\rho(u-u')\quad\text{if}\quad0<u-u'\le\ell,\quad\tfrac\ell2\le\tfrac{u+u'}2\le\Theta-\tfrac\ell2,\end{equation}
+extended antisymmetrically, and $w=0$ otherwise. For each $s$ the centre of a word runs over an interval of length $\Theta-\ell$, hence
+\begin{equation}\label{eq:norm0} \tfrac12\abs w^2=(\Theta-\ell)\,\kappa .\end{equation}
+
+\emph{Disjoint words.} If the centres have the distance $\tau\ge\ell$, the words are disjoint. The exponentials before the later and after the earlier word combine to $P_\star\e^{-(\Theta-\tau-\frac{s_1+s_2}2)H}$, because $P_\star$ commutes with $H$. As in case T the sum over letters and lengths gives
+\[ f^\Theta(\tau)=\frac{\Tr\bigl[P_\star\e^{-(\Theta-\tau-\ell)H}\,W_\phi\,\e^{-(\tau-\ell)H}W_\phi\bigr]}{\Tr P_\star\e^{-\Theta H}}\ge0 .\]
+Ordered pairs of centres with a distance in $[\tau,\tau+\dd\tau]$ have the measure $2(\Theta-\ell-\tau)\dd\tau$.
+
+\emph{Overlapping words.} Pairs of centres with a distance less than $\ell$ have a measure of at most $2\ell(\Theta-\ell)$. All four letters then lie in a time interval of length at most $2\ell$. Inside it there are only operators $\e^{-uH}$, $u\ge0$, on spaces with other particle numbers; they are contractions because $H\ge0$ there. Outside it there is $P_\star\e^{-uH}$ with $u\ge\Theta-2\ell$. So the normalised trace with four letters is at most $25\,\Tr P_\star\e^{-(\Theta-2\ell)H}/\Tr P_\star\e^{-\Theta H}$, which tends to $25$ as $\Theta\to\infty$. After division by $\Theta-\ell$ the overlapping words define $a^\Theta_{BB'}$, independent of $\phi$ and $q$, with $\abs{a^\Theta_{BB'}}\le2\ell\lambda^2(20\,\mathsf i)^2(1+o_\Theta(1))$.
+
+\emph{Limit.} \eqref{eq:F2} divided by $\Theta-\ell$ reads
+\[ 2\int_\ell^{\Theta-\ell}\Bigl(1-\frac\tau{\Theta-\ell}\Bigr)f^\Theta(\tau)\,\dd\tau+\sum_{B,B'}\phi_B\phi_{B'}a^\Theta_{BB'}\le\frac\kappa{\mathcal E}\sum_B\phi_B^2 .\]
+Since $f^\Theta\ge0$, the integral may be restricted to $\tau\le\tau_m$. Let $\Theta\to\infty$ along a sequence for which the finitely many numbers $a^\Theta_{BB'}$ converge, to $a_{BB'}$; the sequence does not depend on $\phi$ or $q$. $P_\star\e^{-(\Theta-\tau-\ell)H}/\Tr P_\star\e^{-\Theta H}$ converges, uniformly for $\tau\le\tau_m$, to the projection onto the ground vectors with $5L^3$ electrons divided by their number. So $f^\Theta(\tau)\to\av{W_\phi\e^{-(\tau-\ell)H}W_\phi}$. Then let $\tau_m\to\infty$, and add the inequalities for $\phi^{(1)}$ and $\phi^{(2)}$. This is \eqref{eq:X} in case 0. \qed
+
+\subsection{Proof of Lemma \ref{lem:CS}}
+\emph{Case T.} Let $m,n$ label an eigenbasis of $H$ with eigenvalues $E_m,E_n$; put $e=E_n-E_m$, $\bar E=\frac12(E_n+E_m)$, $\mathsf p=\frac12\Theta-\ell$, $\mathsf q=\frac12\Theta$. Symmetrisation in $m,n$ gives
+\begin{align*}
+ \int_\ell^{\Theta-\ell}Z^{-1}\Tr[W\e^{-(u-\ell)H}W\e^{-(\Theta-u-\ell)H}]\dd u&=Z^{-1}\sum_{mn}W_{mn}^2\,\e^{-2\mathsf p\bar E}\,\frac{2\sinh(\mathsf p\abs e)}{\abs e},\\
+ Z^{-1}\Tr OW\e^{-(\Theta-\ell)H}&=Z^{-1}\sum_{mn}O_{mn}W_{mn}\,\e^{-(\mathsf p+\mathsf q)\bar E}\cosh\tfrac{(\mathsf p+\mathsf q)e}2,\\
+ \av{O^2}&=Z^{-1}\sum_{mn}O_{mn}^2\,\e^{-2\mathsf q\bar E}\cosh(\mathsf qe),\\
+ \tfrac14\av{[O,[H,O]]}&=Z^{-1}\sum_{mn}O_{mn}^2\,\e^{-2\mathsf q\bar E}\,\tfrac12e\sinh(\mathsf qe)\ \ge0 .
+\end{align*}
+Since $T'=1/(2\mathsf p)$, by the Schwarz inequality it is enough that for all real $e$
+\[ \frac{\abs e}{2\sinh(\mathsf p\abs e)}\cosh^2\tfrac{(\mathsf p+\mathsf q)e}2\le\frac{\cosh(\mathsf qe)}{2\mathsf p}+\tfrac12\abs e\sinh(\mathsf q\abs e).\]
+Multiply by $\sinh(\mathsf p\abs e)/\abs e$ and use $2\cosh^2\frac x2=1+\cosh x$, $2\sinh(\mathsf pe)\sinh(\mathsf qe)=\cosh((\mathsf p+\mathsf q)e)-\cosh(\ell e)$. What is left is $\frac14(1+\cosh(\ell e))\le\frac12\cosh(\mathsf qe)\frac{\sinh(\mathsf pe)}{\mathsf pe}$, which is true because $\ell\le\mathsf q$ and $\sinh x\ge x$ for $x\ge0$.
+
+\emph{Case 0.} Let $m$ run over the $r$ vectors of a basis of the ground vectors with $5L^3$ electrons and $n$ over an eigenbasis on all particle numbers. Then $2\int_\ell^\infty\av{W\e^{-(u-\ell)H}W}\dd u=\frac2r\sum_{mn}W_{mn}^2/E_n$. It is finite by \eqref{eq:X}, so $W_{mn}=0$ if $E_n=0$. Moreover $\frac1r\sum_{mn}O_{mn}^2E_n=\av{OHO}=\frac12\av{[O,[H,O]]}\ge0$ and $\av{OW}=\frac1r\sum_{E_n>0}O_{mn}W_{mn}$. Apply the Schwarz inequality. \qed
+
+\subsection{Limits and a test}\label{app:test}
+\emph{The constant.} Let $\lambda\to0$ at fixed $T/J'$ in model A. Then $\lambda^{-1}W_B$ tends to $\kappa S^1_B$ on unbroken sites, and $\cX_q/(\lambda\kappa)^2\chi_q\to1$ with the static susceptibility $\chi_q$ of $S^1$ in the magnet $\sum_bh_b$. As $\ell\to\infty$, $\kappa\to J_0=J'/\lambda^2$, and \eqref{eq:X} becomes $\chi_q\le1/(6J'(1-\gamma))$. This is the bound of Dyson, Lieb and Simon \cite{DLS} for this magnet.
+
+\emph{Numbers.} Both rigorous programs of Section \ref{sec:numbers} use \eqref{eq:X}, so neither would see an error in it. \texttt{ring\_test.py} therefore compares it with exact values in floating point, on rings of four blocks and on two blocks joined by two bonds, with one to three sites per block, $\mathcal E=2(1-\cos q)$ and the letters $a_s=\sum_xc_{xs}$. (a) In all cases, in ground states with fixed particle number and in Gibbs states, $\cX_q<\frac12\kappa/\mathcal E$, and $E(N)\ge E(5L^3)$ holds with the corresponding numbers of sites. The program does not compute $a(q)$. (b) For small $\lambda$ the computed $\cX_q$ agrees with $(\lambda\kappa)^2\chi_q$ of the magnet, up to a relative error below $10^{-4}$ for one site per block and up to about one per cent, the size of the other parameters in that test, for two and three sites. This confirms the normalisation, including that of $a_s$. (c) The bound $\chi_q\le1/(J'\mathcal E)$ of the limit is nearly attained for large spins: on a ring of four spins $S$ in a staggered field the largest value of $J'\mathcal E\chi_q$ found is $0.49$, $0.77$, $0.90$, $0.94$ for $S=\frac12,\frac52,10,20$. The constant in \eqref{eq:X} does not depend on the size of the blocks; if it were smaller by the $14$ per cent by which Theorem A(ii) could tolerate an error, the values for $S=10$ and $S=20$ would refute it.
+
+
+\begin{thebibliography}{99}\small
+\bibitem{Anderson} P. W. Anderson, \emph{Limits on the energy of the antiferromagnetic ground state}, Phys. Rev. \textbf{83}, 1260 (1951).
+\bibitem{AS} H. Araki and G. L. Sewell, \emph{KMS conditions and local thermodynamical stability of quantum lattice systems}, Commun. Math. Phys. \textbf{52}, 103--109 (1977).
+\bibitem{BKU} C. Borgs, R. Koteck\'y and D. Ueltschi, \emph{Low temperature phase diagrams for quantum perturbations of classical spin systems}, Commun. Math. Phys. \textbf{181}, 409--446 (1996).
+\bibitem{DFF} N. Datta, R. Fern\'andez and J. Fr\"ohlich, \emph{Low-temperature phase diagrams of quantum lattice systems. I. Stability for quantum perturbations of classical systems with finitely-many ground states}, J. Stat. Phys. \textbf{84}, 455--534 (1996).
+\bibitem{DLS} F. J. Dyson, E. H. Lieb and B. Simon, \emph{Phase transitions in quantum spin systems with isotropic and nonisotropic interactions}, J. Stat. Phys. \textbf{18}, 335--383 (1978).
+\bibitem{FSS} J. Fr\"ohlich, B. Simon and T. Spencer, \emph{Infrared bounds, phase transitions and continuous symmetry breaking}, Commun. Math. Phys. \textbf{50}, 79--95 (1976).
+\bibitem{Goel} D. Goel, \emph{N\'eel and superconducting pair order survive above absolute zero in the strong-coupling Hubbard model}, preprint, doi:10.5281/zenodo.25550684 (23 December 2026). (Public description read.)
+\bibitem{GKY} Y. Goto, T. Koma and H. Yoshida, \emph{Superconductivity and low energy excitations in an attractive Hubbard model}, Phys. Scr. \textbf{101}, 325218 (2026), arXiv:2509.19780.
+\bibitem{HS} J. E. Hirsch and D. J. Scalapino, \emph{Excitonic mechanism for superconductivity in a quasi-one-dimensional system}, Phys. Rev. B \textbf{32}, 117 (1985). (Abstract read.)
+\bibitem{KLS1} T. Kennedy, E. H. Lieb and B. S. Shastry, \emph{Existence of N\'eel order in some spin-1/2 Heisenberg antiferromagnets}, J. Stat. Phys. \textbf{53}, 1019--1030 (1988).
+\bibitem{KLS2} T. Kennedy, E. H. Lieb and B. S. Shastry, \emph{The XY model has long-range order for all spins and all dimensions greater than one}, Phys. Rev. Lett. \textbf{61}, 2582--2584 (1988).
+\bibitem{KK} K. Kubo and T. Kishi, \emph{Existence of long-range order in the XXZ model}, Phys. Rev. Lett. \textbf{61}, 2585--2587 (1988).
+\bibitem{Lieb89} E. H. Lieb, \emph{Two theorems on the Hubbard model}, Phys. Rev. Lett. \textbf{62}, 1201--1204 (1989).
+\bibitem{Lieb94} E. H. Lieb, \emph{Flux phase of the half-filled band}, Phys. Rev. Lett. \textbf{73}, 2158--2161 (1994).
+\bibitem{Little} W. A. Little, \emph{Possibility of synthesizing an organic superconductor}, Phys. Rev. \textbf{134}, A1416--A1424 (1964). (Abstract read.)
+\bibitem{MN} N. Macris and B. Nachtergaele, \emph{On the flux phase conjecture at half-filling: an improved proof}, J. Stat. Phys. \textbf{85}, 745--761 (1996).
+\bibitem{MS} A. Mishra and A. Senthilkumar, \emph{N\'eel order at strong coupling in the half-filled Hubbard model}, preprint, arXiv:2612.23527v3 (19 December 2026). (Statements of the theorems read.)
+\bibitem{T} \paperauthor, \emph{Pair long-range order in a half-filled repulsive Hubbard model on a non-bipartite lattice}, preprint (2026), folder \texttt{pair-order-triangles} at \datalink.
+\bibitem{Pl} \paperauthor, \emph{Pair order in plaquette Hubbard models with an alternating block potential, and N\'eel order at flux $\pi$}, preprint (2026), folder \texttt{pair-order-plaquettes} at \datalink.
+\bibitem{Ph} \paperauthor, \emph{Long-range order of phonon-bound electron pairs in a lattice model of Jahn--Teller molecules}, preprint (2026), folder \texttt{phonon-pair-order} at \datalink.
+\bibitem{Dw} \paperauthor, \emph{Long-range $d$-wave pair order for repulsive electrons on weakly coupled plaquettes with one localised electron each}, preprint (2026), folder \texttt{dwave-pair-order} at \datalink.
+\bibitem{Cx} \paperauthor, \emph{Convexity of the ground-state energy in the number of pairs for the attractive Hubbard model}, preprint (2026), folder \texttt{attractive-hubbard-convexity} at \datalink.
+\bibitem{Rens} D. Rens, \emph{Thermal $\eta$-pair order at exact half filling with on-site repulsion}, preprint, doi:10.5281/zenodo.24364883 (2026).
+\bibitem{Rens2} D. Rens, \emph{Explicit positive-temperature pair long-range order in Penson--Kolb--Hubbard models}, preprint, doi:10.5281/zenodo.24428099 (2026). (Public description read.)
+\bibitem{Roep} G. Roepstorff, \emph{Correlation inequalities in quantum statistical mechanics and their application in the Kondo problem}, Commun. Math. Phys. \textbf{46}, 253--262 (1976).
+\bibitem{ShenQiu} S.-Q. Shen and Z.-M. Qiu, \emph{Exact demonstration of off-diagonal long-range order in the ground state of a Hubbard model}, Phys. Rev. Lett. \textbf{71}, 4238--4240 (1993).
+\bibitem{Tian} G.-S. Tian, \emph{Rigorous theorems on off-diagonal long-range order in the negative-$U$ Hubbard model}, Phys. Rev. B \textbf{45}, 3145--3148 (1992).
+\bibitem{Watson} G. N. Watson, \emph{Three triple integrals}, Quart. J. Math. \textbf{10}, 266--276 (1939).
+\bibitem{Yang62} C. N. Yang, \emph{Concept of off-diagonal long-range order and the quantum phases of liquid He and of superconductors}, Rev. Mod. Phys. \textbf{34}, 694--704 (1962).
+\bibitem{YZ} C. N. Yang and S. C. Zhang, \emph{$SO_4$ symmetry in a Hubbard model}, Mod. Phys. Lett. B \textbf{4}, 759--766 (1990).
+\end{thebibliography}
+\end{document}

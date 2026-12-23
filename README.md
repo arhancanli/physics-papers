@@ -60,6 +60,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Certified growth rates of the l = m = 1 bound state of a massive scalar field on Kerr | `black-hole-bomb/` | complete |
 | Three-dimensional crystals below every layered and planar pattern in the Landau-Brazovskii model | `three-dimensional-crystals/` | complete |
 | Certified isolation of the flat bands in the Bistritzer-MacDonald model at w_AA/w_AB = 0.7 and 0.8 | `magic-angle-flat-bands/` | complete |
+| Long-range order of on-site electron pairs at explicit couplings on a lattice of five-site blocks | `explicit-pair-order/` | complete |
 
 More papers are added when their last checks are done.
 
