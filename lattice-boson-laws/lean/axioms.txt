@@ -1,0 +1,268 @@
+def Occupation.ann.{u_1} : {V : Type u_1} → [DecidableEq V] → V → Occupation.Wave V → Occupation.Wave V :=
+fun {V} [DecidableEq V] x ψ n => ↑√(↑(n x) + 1) * ψ (n + Pi.single x 1)
+def Occupation.cre.{u_1} : {V : Type u_1} → [DecidableEq V] → V → Occupation.Wave V → Occupation.Wave V :=
+fun {V} [DecidableEq V] x ψ n => if n x = 0 then 0 else ↑√↑(n x) * ψ (n - Pi.single x 1)
+def Occupation.nop.{u_1} : {V : Type u_1} → [DecidableEq V] → V → Occupation.Wave V → Occupation.Wave V :=
+fun {V} [DecidableEq V] x ψ => Occupation.cre x (Occupation.ann x ψ)
+def Occupation.hamil.{u_1} : {V : Type u_1} →
+  [Fintype V] → [DecidableEq V] → (V → V → ℝ) → (V → ℝ) → (V → ℝ) → Occupation.Wave V → Occupation.Wave V :=
+fun {V} [Fintype V] [DecidableEq V] t v U ψ n =>
+  (-∑ x, ∑ y, if x ≠ y then ↑(t x y) * Occupation.cre x (Occupation.ann y ψ) n else 0) +
+      ∑ x, ↑(v x) * Occupation.nop x ψ n +
+    ∑ x, ↑(U x / 2) * Occupation.nop x (fun k => Occupation.nop x ψ k - ψ k) n
+def Occupation.InSec.{u_1} : {V : Type u_1} → [Fintype V] → ℕ → Occupation.Wave V → Prop :=
+fun {V} [Fintype V] N ψ => ∀ (n : V → ℕ), ∑ x, n x ≠ N → ψ n = 0
+def Occupation.ipr.{u_1} : {V : Type u_1} →
+  [Fintype V] → [DecidableEq V] → ℕ → Occupation.Wave V → Occupation.Wave V → ℂ :=
+fun {V} [Fintype V] [DecidableEq V] N φ ψ => ∑ n ∈ Finset.univ.piAntidiag N, (starRingEnd ℂ) (φ n) * ψ n
+def Occupation.EigSet.{u_1} : {V : Type u_1} →
+  [Fintype V] → [DecidableEq V] → (V → V → ℝ) → (V → ℝ) → (V → ℝ) → ℕ → Set ℝ :=
+fun {V} [Fintype V] [DecidableEq V] t v U N =>
+  {e | ∃ ψ, ψ ≠ 0 ∧ Occupation.InSec N ψ ∧ Occupation.hamil t v U ψ = fun n => ↑e * ψ n}
+def Occupation.IsGround.{u_1} : {V : Type u_1} →
+  [Fintype V] → [DecidableEq V] → (V → V → ℝ) → (V → ℝ) → (V → ℝ) → ℕ → ℝ → Occupation.Wave V → Prop :=
+fun {V} [Fintype V] [DecidableEq V] t v U N E ψ =>
+  IsLeast (Occupation.EigSet t v U N) E ∧
+    Occupation.InSec N ψ ∧ Occupation.ipr N ψ ψ = 1 ∧ Occupation.hamil t v U ψ = fun n => ↑E * ψ n
+structure Occupation.Hyp.{u_1} {V : Type u_1} (t : V → V → ℝ) (U : V → ℝ) : Prop
+number of parameters: 3
+fields:
+  Occupation.Hyp.symm : ∀ (x y : V), t x y = t y x
+  Occupation.Hyp.nonneg : ∀ (x y : V), 0 ≤ t x y
+  Occupation.Hyp.conn : (SimpleGraph.fromRel fun x y => 0 < t x y).Connected
+  Occupation.Hyp.rep : ∀ (x : V), 0 ≤ U x
+constructor:
+  Occupation.Hyp.mk.{u_1} {V : Type u_1} {t : V → V → ℝ} {U : V → ℝ} (symm : ∀ (x y : V), t x y = t y x)
+    (nonneg : ∀ (x y : V), 0 ≤ t x y) (conn : (SimpleGraph.fromRel fun x y => 0 < t x y).Connected)
+    (rep : ∀ (x : V), 0 ≤ U x) : Occupation.Hyp t U
+def Occupation.rho.{u_1} : {V : Type u_1} → [Fintype V] → [DecidableEq V] → ℕ → Occupation.Wave V → V → ℝ :=
+fun {V} [Fintype V] [DecidableEq V] N ψ x => ∑ n ∈ Finset.univ.piAntidiag N, ↑(n x) * ‖ψ n‖ ^ 2
+def Occupation.rho2.{u_1} : {V : Type u_1} → [Fintype V] → [DecidableEq V] → ℕ → Occupation.Wave V → V → V → ℝ :=
+fun {V} [Fintype V] [DecidableEq V] N ψ x y => ∑ n ∈ Finset.univ.piAntidiag N, ↑(n x) * ↑(n y) * ‖ψ n‖ ^ 2
+def Occupation.gma.{u_1} : {V : Type u_1} → [Fintype V] → [DecidableEq V] → ℕ → Occupation.Wave V → V → V → ℂ :=
+fun {V} [Fintype V] [DecidableEq V] N ψ x y => Occupation.ipr N ψ (Occupation.cre x (Occupation.ann y ψ))
+def Occupation.gma4.{u_1} : {V : Type u_1} →
+  [Fintype V] → [DecidableEq V] → ℕ → Occupation.Wave V → V → V → V → V → ℂ :=
+fun {V} [Fintype V] [DecidableEq V] N ψ x x' y y' =>
+  Occupation.ipr N ψ (Occupation.cre x (Occupation.cre x' (Occupation.ann y (Occupation.ann y' ψ))))
+def Laws.IP.{u_1} : {V : Type u_1} → [Fintype V] → MvPolynomial V ℂ → MvPolynomial V ℂ → ℂ :=
+fun {V} [Fintype V] f g => ∑ m ∈ f.support, (starRingEnd ℂ) (f.coeff m) * g.coeff m * ↑(∏ x, (m x).factorial)
+def Laws.Ham.{u_1} : {V : Type u_1} →
+  [Fintype V] → (V → V → ℝ) → (V → ℝ) → (V → ℝ) → MvPolynomial V ℂ → MvPolynomial V ℂ :=
+fun {V} [Fintype V] t μ U f =>
+  -∑ x, ∑ y, MvPolynomial.C ↑(t x y) * (MvPolynomial.X x * (MvPolynomial.pderiv y) f) +
+      ∑ x, MvPolynomial.C ↑(μ x) * (MvPolynomial.X x * (MvPolynomial.pderiv x) f) +
+    ∑ x,
+      MvPolynomial.C ↑(U x / 2) *
+        (MvPolynomial.X x * (MvPolynomial.X x * (MvPolynomial.pderiv x) ((MvPolynomial.pderiv x) f)))
+def Laws.Has.{u_1} : {V : Type u_1} → [Fintype V] → ℕ → MvPolynomial V ℂ → Prop :=
+fun {V} [Fintype V] N f => ∀ (m : V →₀ ℕ), f.coeff m ≠ 0 → ∑ x, m x = N
+def Laws.Eigen.{u_1} : {V : Type u_1} → [Fintype V] → (V → V → ℝ) → (V → ℝ) → (V → ℝ) → ℕ → Set ℝ :=
+fun {V} [Fintype V] t μ U N => {e | ∃ f, f ≠ 0 ∧ Laws.Has N f ∧ Laws.Ham t μ U f = MvPolynomial.C ↑e * f}
+def Laws.num.{u_1} : {V : Type u_1} → [Fintype V] → V → MvPolynomial V ℂ → ℝ :=
+fun {V} [Fintype V] x ψ => (Laws.IP ψ (MvPolynomial.X x * (MvPolynomial.pderiv x) ψ)).re
+def Laws.num2.{u_1} : {V : Type u_1} → [Fintype V] → V → V → MvPolynomial V ℂ → ℝ :=
+fun {V} [Fintype V] x y ψ =>
+  (Laws.IP ψ (MvPolynomial.X x * (MvPolynomial.pderiv x) (MvPolynomial.X y * (MvPolynomial.pderiv y) ψ))).re
+def Laws.gam.{u_1} : {V : Type u_1} → [Fintype V] → V → V → MvPolynomial V ℂ → ℂ :=
+fun {V} [Fintype V] x y ψ => Laws.IP ψ (MvPolynomial.X x * (MvPolynomial.pderiv y) ψ)
+def Laws.gam4.{u_1} : {V : Type u_1} → [Fintype V] → V → V → V → V → MvPolynomial V ℂ → ℂ :=
+fun {V} [Fintype V] x x' y y' ψ =>
+  Laws.IP ψ (MvPolynomial.X x * (MvPolynomial.X x' * (MvPolynomial.pderiv y) ((MvPolynomial.pderiv y') ψ)))
+structure Laws.Model.{u_1} {V : Type u_1} (t : V → V → ℝ) (U : V → ℝ) : Prop
+number of parameters: 3
+fields:
+  Laws.Model.symm : ∀ (x y : V), t x y = t y x
+  Laws.Model.nonneg : ∀ (x y : V), 0 ≤ t x y
+  Laws.Model.connected : ∀ (x y : V), Relation.ReflTransGen (fun a b => 0 < t a b) x y
+  Laws.Model.repulsive : ∀ (x : V), 0 ≤ U x
+constructor:
+  Laws.Model.mk.{u_1} {V : Type u_1} {t : V → V → ℝ} {U : V → ℝ} (symm : ∀ (x y : V), t x y = t y x)
+    (nonneg : ∀ (x y : V), 0 ≤ t x y) (connected : ∀ (x y : V), Relation.ReflTransGen (fun a b => 0 < t a b) x y)
+    (repulsive : ∀ (x : V), 0 ≤ U x) : Laws.Model t U
+def Laws.Law1 : Prop :=
+∀ (V : Type) [inst : Fintype V] (t : V → V → ℝ) (μ U : V → ℝ),
+  Laws.Model t U →
+    ∀ (N : ℕ) (E : ℝ),
+      IsLeast (Laws.Eigen t μ U N) E →
+        ∀ (ψ : MvPolynomial V ℂ),
+          Laws.Has N ψ →
+            Laws.IP ψ ψ = 1 →
+              Laws.Ham t μ U ψ = MvPolynomial.C ↑E * ψ →
+                ∀ (x y : V), x ≠ y → |Laws.num2 x y ψ - Laws.num x ψ * Laws.num y ψ| ≤ ‖Laws.gam x y ψ‖ ^ 2
+def Laws.Law2 : Prop :=
+∀ (V : Type) [inst : Fintype V] [Nonempty V] (t : V → V → ℝ) (μ U : V → ℝ),
+  Laws.Model t U →
+    ∀ (N : ℕ),
+      1 ≤ N →
+        ∀ (Em E Ep : ℝ),
+          IsLeast (Laws.Eigen t μ U (N - 1)) Em →
+            IsLeast (Laws.Eigen t μ U N) E →
+              IsLeast (Laws.Eigen t μ U (N + 1)) Ep →
+                ∀ e ∈ Laws.Eigen t μ U N, e ≠ E → Ep + Em - 2 * E ≤ e - E ∧ ((∃ x, 0 < U x) → Ep + Em - 2 * E < e - E)
+def Laws.FourPoint : Prop :=
+∀ (V : Type) [inst : Fintype V] (t : V → V → ℝ) (μ U : V → ℝ),
+  Laws.Model t U →
+    ∀ (N : ℕ) (E : ℝ),
+      IsLeast (Laws.Eigen t μ U N) E →
+        ∀ (ψ : MvPolynomial V ℂ),
+          Laws.Has N ψ →
+            Laws.IP ψ ψ = 1 →
+              Laws.Ham t μ U ψ = MvPolynomial.C ↑E * ψ →
+                ∀ (x x' y y' : V),
+                  ((Laws.gam x y ψ).im = 0 ∧ 0 ≤ (Laws.gam x y ψ).re ∧ (Laws.gam4 x x' y y' ψ).im = 0) ∧
+                    |(Laws.gam x y ψ).re * (Laws.gam x' y' ψ).re - (Laws.gam x y' ψ).re * (Laws.gam x' y ψ).re| ≤
+                        (Laws.gam4 x x' y y' ψ).re ∧
+                      (Laws.gam4 x x' y y' ψ).re ≤
+                        (Laws.gam x y ψ).re * (Laws.gam x' y' ψ).re + (Laws.gam x y' ψ).re * (Laws.gam x' y ψ).re
+def Laws.t2 : Fin 2 → Fin 2 → ℝ :=
+fun x y => if x = y then 0 else 1
+def Laws.HamW : ℝ → ℝ → MvPolynomial (Fin 2) ℂ → MvPolynomial (Fin 2) ℂ :=
+fun u w f =>
+  Laws.Ham Laws.t2 (fun x => 0) (fun x => u) f +
+    MvPolynomial.C ↑w * (MvPolynomial.X 0 * (MvPolynomial.pderiv 0) (MvPolynomial.X 1 * (MvPolynomial.pderiv 1) f))
+@[reducible] def BoseHubbard.Conf.{u_2} : (V : Type u_2) → [Fintype V] → ℕ → Type u_2 :=
+fun V [Fintype V] N => { n // ∑ x, n x = N }
+def BoseHubbard.ham.{u_1} : {V : Type u_1} →
+  [inst : Fintype V] →
+    [DecidableEq V] →
+      (V → V → ℝ) → (V → ℝ) → (V → ℝ) → (N : ℕ) → Matrix (BoseHubbard.Conf V N) (BoseHubbard.Conf V N) ℝ :=
+fun {V} [Fintype V] [DecidableEq V] t μ U N n m =>
+  (if n = m then ∑ x, (μ x * ↑(↑n x) + U x * ↑(↑n x) * (↑(↑n x) - 1) / 2) else 0) -
+    ∑ x, ∑ y, if x ≠ y ∧ ↑n + Pi.single y 1 = ↑m + Pi.single x 1 then t x y * √(↑(↑m y) * (↑(↑m x) + 1)) else 0
+def BoseHubbard.energy.{u_1} : {V : Type u_1} →
+  [Fintype V] → [DecidableEq V] → (V → V → ℝ) → (V → ℝ) → (V → ℝ) → ℕ → ℝ :=
+fun {V} [Fintype V] [DecidableEq V] t μ U N => ⨅ ψ, ∑ n, ∑ m, ↑ψ n * BoseHubbard.ham t μ U N n m * ↑ψ m
+@Laws.law1 : ∀ {V : Type u_1} [inst : Fintype V] (t : V → V → ℝ) (μ U : V → ℝ),
+  Laws.Model t U →
+    ∀ (N : ℕ) (E : ℝ),
+      IsLeast (Laws.Eigen t μ U N) E →
+        ∀ (ψ : MvPolynomial V ℂ),
+          Laws.Has N ψ →
+            Laws.IP ψ ψ = 1 →
+              Laws.Ham t μ U ψ = MvPolynomial.C ↑E * ψ →
+                ∀ (x y : V), x ≠ y → |Laws.num2 x y ψ - Laws.num x ψ * Laws.num y ψ| ≤ ‖Laws.gam x y ψ‖ ^ 2
+@Laws.law2 : ∀ {V : Type u_1} [inst : Fintype V] [Nonempty V] (t : V → V → ℝ) (μ U : V → ℝ),
+  Laws.Model t U →
+    ∀ (N : ℕ),
+      1 ≤ N →
+        ∀ (Em E Ep : ℝ),
+          IsLeast (Laws.Eigen t μ U (N - 1)) Em →
+            IsLeast (Laws.Eigen t μ U N) E →
+              IsLeast (Laws.Eigen t μ U (N + 1)) Ep →
+                ∀ e ∈ Laws.Eigen t μ U N, e ≠ E → Ep + Em - 2 * E ≤ e - E ∧ ((∃ x, 0 < U x) → Ep + Em - 2 * E < e - E)
+@Laws.four_point : ∀ {V : Type u_1} [inst : Fintype V] (t : V → V → ℝ) (μ U : V → ℝ),
+  Laws.Model t U →
+    ∀ (N : ℕ) (E : ℝ),
+      IsLeast (Laws.Eigen t μ U N) E →
+        ∀ (ψ : MvPolynomial V ℂ),
+          Laws.Has N ψ →
+            Laws.IP ψ ψ = 1 →
+              Laws.Ham t μ U ψ = MvPolynomial.C ↑E * ψ →
+                ∀ (x x' y y' : V),
+                  ((Laws.gam x y ψ).im = 0 ∧ 0 ≤ (Laws.gam x y ψ).re ∧ (Laws.gam4 x x' y y' ψ).im = 0) ∧
+                    |(Laws.gam x y ψ).re * (Laws.gam x' y' ψ).re - (Laws.gam x y' ψ).re * (Laws.gam x' y ψ).re| ≤
+                        (Laws.gam4 x x' y y' ψ).re ∧
+                      (Laws.gam4 x x' y y' ψ).re ≤
+                        (Laws.gam x y ψ).re * (Laws.gam x' y' ψ).re + (Laws.gam x y' ψ).re * (Laws.gam x' y ψ).re
+@Occupation.density : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] (t : V → V → ℝ) (v U : V → ℝ),
+  Occupation.Hyp t U →
+    ∀ (N : ℕ) (E : ℝ) (ψ : Occupation.Wave V),
+      Occupation.IsGround t v U N E ψ →
+        ∀ (x y : V),
+          x ≠ y →
+            (Occupation.gma N ψ x y).im = 0 ∧
+              0 ≤ (Occupation.gma N ψ x y).re ∧
+                |Occupation.rho2 N ψ x y - Occupation.rho N ψ x * Occupation.rho N ψ y| ≤
+                  (Occupation.gma N ψ x y).re ^ 2
+@Occupation.gaps : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] [Nonempty V] (t : V → V → ℝ)
+  (v U : V → ℝ),
+  Occupation.Hyp t U →
+    ∀ (N : ℕ),
+      1 ≤ N →
+        ∀ (Em E Ep : ℝ),
+          IsLeast (Occupation.EigSet t v U (N - 1)) Em →
+            IsLeast (Occupation.EigSet t v U N) E →
+              IsLeast (Occupation.EigSet t v U (N + 1)) Ep →
+                ∀ e ∈ Occupation.EigSet t v U N, e ≠ E → Ep + Em - 2 * E < e - E
+@Occupation.gaps_mult : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] [Nonempty V] (t : V → V → ℝ)
+  (v U : V → ℝ) (h : Occupation.Hyp t U) (N : ℕ),
+  1 ≤ N →
+    ∀ (i j : BoseHubbard.Conf V N),
+      i ≠ j → BoseHubbard.energy t v U (N + 1) + BoseHubbard.energy t v U (N - 1) < ⋯.eigenvalues i + ⋯.eigenvalues j
+@Occupation.convex : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] [Nonempty V] (t : V → V → ℝ)
+  (v U : V → ℝ),
+  (∀ (x y : V), t x y = t y x) →
+    (∀ (x y : V), 0 ≤ t x y) →
+      (∀ (x : V), 0 ≤ U x) →
+        ∀ (N : ℕ),
+          1 ≤ N →
+            ∀ (Em E Ep : ℝ),
+              IsLeast (Occupation.EigSet t v U (N - 1)) Em →
+                IsLeast (Occupation.EigSet t v U N) E → IsLeast (Occupation.EigSet t v U (N + 1)) Ep → 2 * E ≤ Ep + Em
+@Occupation.wick : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] (t : V → V → ℝ) (v U : V → ℝ),
+  Occupation.Hyp t U →
+    ∀ (N : ℕ) (E : ℝ) (ψ : Occupation.Wave V),
+      Occupation.IsGround t v U N E ψ →
+        ∀ (x x' y y' : V),
+          (Occupation.gma4 N ψ x x' y y').im = 0 ∧
+            |(Occupation.gma N ψ x y).re * (Occupation.gma N ψ x' y').re -
+                    (Occupation.gma N ψ x y').re * (Occupation.gma N ψ x' y).re| ≤
+                (Occupation.gma4 N ψ x x' y y').re ∧
+              (Occupation.gma4 N ψ x x' y y').re ≤
+                (Occupation.gma N ψ x y).re * (Occupation.gma N ψ x' y').re +
+                  (Occupation.gma N ψ x y').re * (Occupation.gma N ψ x' y).re
+@Occupation.simple : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] [Nonempty V] (t : V → V → ℝ)
+  (v U : V → ℝ),
+  Occupation.Hyp t U →
+    ∀ (N : ℕ) (E : ℝ),
+      IsLeast (Occupation.EigSet t v U N) E →
+        ∀ (φ ψ : Occupation.Wave V),
+          Occupation.InSec N φ →
+            Occupation.InSec N ψ →
+              ψ ≠ 0 →
+                (Occupation.hamil t v U φ = fun n => ↑E * φ n) →
+                  (Occupation.hamil t v U ψ = fun n => ↑E * ψ n) → ∃ r, φ = fun n => r * ψ n
+@Occupation.energy_eq : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] [Nonempty V] (t : V → V → ℝ)
+  (v U : V → ℝ),
+  (∀ (x y : V), t x y = t y x) →
+    (∀ (x y : V), 0 ≤ t x y) → ∀ (N : ℕ), IsLeast (Occupation.EigSet t v U N) (BoseHubbard.energy t v U N)
+@Occupation.ground_ex : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] [Nonempty V] (t : V → V → ℝ)
+  (v U : V → ℝ), Occupation.Hyp t U → ∀ (N : ℕ), ∃ E ψ, Occupation.IsGround t v U N E ψ
+@Occupation.eig_eq : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] (t : V → V → ℝ) (v U : V → ℝ) (N : ℕ),
+  Occupation.EigSet t v U N = Laws.Eigen (Occupation.td t) v U N
+@Occupation.wv_ham : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] (t : V → V → ℝ) (v U : V → ℝ)
+  (f : MvPolynomial V ℂ), Occupation.wv (Laws.Ham (Occupation.td t) v U f) = Occupation.hamil t v U (Occupation.wv f)
+@Occupation.ip_eq : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] (N : ℕ) (f g : MvPolynomial V ℂ),
+  Laws.Has N f → Laws.IP f g = Occupation.ipr N (Occupation.wv f) (Occupation.wv g)
+Laws.two_sites : Laws.Eigen Laws.t2 (fun x => 0) (fun x => 3) 2 = {-1, 3, 4}
+Laws.fails_with_neighbour_repulsion : IsLeast {e | ∃ f, f ≠ 0 ∧ Laws.Has 2 f ∧ Laws.HamW 1 4 f = MvPolynomial.C ↑e * f}
+    0 ∧
+  ∃ ψ,
+    Laws.Has 2 ψ ∧
+      Laws.IP ψ ψ = 1 ∧
+        Laws.HamW 1 4 ψ = MvPolynomial.C ↑0 * ψ ∧ ‖Laws.gam 0 1 ψ‖ ^ 2 < |Laws.num2 0 1 ψ - Laws.num 0 ψ * Laws.num 1 ψ|
+@BoseHubbard.energy_convex : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] [Nonempty V] (t : V → V → ℝ)
+  (μ U : V → ℝ),
+  (∀ (x y : V), t x y = t y x) →
+    (∀ (x y : V), 0 ≤ t x y) →
+      (∀ (x : V), 0 ≤ U x) →
+        ∀ (N : ℕ),
+          1 ≤ N → 2 * BoseHubbard.energy t μ U N ≤ BoseHubbard.energy t μ U (N + 1) + BoseHubbard.energy t μ U (N - 1)
+'Laws.law1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laws.law2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laws.four_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.gaps_mult' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.wick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.energy_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.ground_ex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.eig_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.wv_ham' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.ip_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laws.two_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laws.fails_with_neighbour_repulsion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.energy_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
