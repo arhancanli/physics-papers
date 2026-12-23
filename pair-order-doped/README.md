@@ -2,7 +2,7 @@
 
 | file | content |
 |---|---|
-| `pair-order-doped.pdf`, `pair-order-doped.tex` | the paper (version 1.2) and its source |
+| `pair-order-doped.pdf`, `pair-order-doped.tex` | the paper (version 1.3) and its source |
 | `programs/` | the programs for the computer-assisted steps, tests, reference logs and a README of its own |
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
@@ -43,6 +43,8 @@ The paper compiles with `tectonic pair-order-doped.tex` or any recent LaTeX.
 
 ## Author, licence, use of AI
 
-Arhan Canli, version 1.2, 23 December 2026. Paper and programs: CC BY 4.0, see `LICENSE`.
+Arhan Canli, version 1.3, 23 December 2026. Paper and programs: CC BY 4.0, see `LICENSE`.
+
+Version 1.3 (23 December 2026): the earlier work of C. Kremer on two-hole binding on a chain of four-site Hubbard rings (doi:10.5281/zenodo.25159312) is cited. No theorem, proof, constant or program has changed.
 
 The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.
