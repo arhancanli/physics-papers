@@ -1,0 +1,154 @@
+def HardCore.ip.{u_1} : {V : Type u_1} → [Fintype V] → (Finset V → ℂ) → (Finset V → ℂ) → ℂ :=
+fun {V} [Fintype V] f g => ∑ s, (starRingEnd ℂ) (f s) * g s
+def HardCore.ann.{u_1} : {V : Type u_1} → [DecidableEq V] → V → (Finset V → ℂ) → Finset V → ℂ :=
+fun {V} [DecidableEq V] x f s => if x ∈ s then 0 else f (insert x s)
+def HardCore.cre.{u_1} : {V : Type u_1} → [DecidableEq V] → V → (Finset V → ℂ) → Finset V → ℂ :=
+fun {V} [DecidableEq V] x f s => if x ∈ s then f (Finset.erase s x) else 0
+def HardCore.Has.{u_1} : {V : Type u_1} → ℕ → (Finset V → ℂ) → Prop :=
+fun {V} N f => ∀ (s : Finset V), f s ≠ 0 → Finset.card s = N
+@[reducible] def HardCore.Site : ℕ → Type :=
+fun L => Fin 3 → ZMod L
+def HardCore.Nbr : {L : ℕ} → HardCore.Site L → HardCore.Site L → Prop :=
+fun {L} x y => ∃ j, y = x + Pi.single j 1 ∨ x = y + Pi.single j 1
+def HardCore.Ham : {L : ℕ} → [NeZero L] → (Finset (HardCore.Site L) → ℂ) → Finset (HardCore.Site L) → ℂ :=
+fun {L} [NeZero L] f s => -∑ x, ∑ y, if HardCore.Nbr x y then HardCore.cre x (HardCore.ann y f) s else 0
+structure HardCore.IsGround {L : ℕ} [NeZero L] (N : ℕ) (ψ : Finset (HardCore.Site L) → ℂ) : Prop
+number of parameters: 4
+fields:
+  HardCore.IsGround.has : HardCore.Has N ψ
+  HardCore.IsGround.norm : HardCore.ip ψ ψ = 1
+  HardCore.IsGround.least : ∀ (f : Finset (HardCore.Site L) → ℂ),
+      HardCore.Has N f →
+        HardCore.ip f f = 1 → Complex.re (HardCore.ip ψ (HardCore.Ham ψ)) ≤ Complex.re (HardCore.ip f (HardCore.Ham f))
+constructor:
+  HardCore.IsGround.mk {L : ℕ} [NeZero L] {N : ℕ} {ψ : Finset (HardCore.Site L) → ℂ} (has : HardCore.Has N ψ)
+    (norm : HardCore.ip ψ ψ = 1)
+    (least :
+      ∀ (f : Finset (HardCore.Site L) → ℂ),
+        HardCore.Has N f →
+          HardCore.ip f f = 1 →
+            Complex.re (HardCore.ip ψ (HardCore.Ham ψ)) ≤ Complex.re (HardCore.ip f (HardCore.Ham f))) :
+    HardCore.IsGround N ψ
+def HardCore.cond : {L : ℕ} → [NeZero L] → (Finset (HardCore.Site L) → ℂ) → ℝ :=
+fun {L} [NeZero L] ψ => Complex.re (∑ x, ∑ y, HardCore.ip ψ (HardCore.cre x (HardCore.ann y ψ))) / (↑L ^ 3) ^ 2
+def HardCore.EveryDensity : ℝ → Prop :=
+fun c =>
+  ∀ (δ : ℝ),
+    0 < δ →
+      ∃ L₀,
+        ∀ (L : ℕ) [inst : NeZero L],
+          L₀ ≤ L →
+            ∀ (N : ℕ),
+              δ ≤ ↑N / ↑L ^ 3 * (1 - ↑N / ↑L ^ 3) →
+                ∀ (ψ : Finset (HardCore.Site L) → ℂ),
+                  HardCore.IsGround N ψ → c * (↑N / ↑L ^ 3 * (1 - ↑N / ↑L ^ 3)) ≤ HardCore.cond ψ
+HardCore.condensation : ∀ (L : ℕ) [inst : NeZero L] (N : ℕ),
+  10 ^ 10 ≤ ↑L ^ 2 * (↑N / ↑L ^ 3 * (1 - ↑N / ↑L ^ 3)) →
+    ∀ (ψ : Finset (HardCore.Site L) → ℂ),
+      HardCore.IsGround N ψ → 1 / 100 * (↑N / ↑L ^ 3 * (1 - ↑N / ↑L ^ 3)) ≤ HardCore.cond ψ
+HardCore.dilute : ∀ (L : ℕ) [inst : NeZero L] (N : ℕ),
+  2 * 10 ^ 10 * L ≤ N →
+    2 * N ≤ L ^ 3 →
+      ∀ (ψ : Finset (HardCore.Site L) → ℂ), HardCore.IsGround N ψ → 1 / 200 * (↑N / ↑L ^ 3) ≤ HardCore.cond ψ
+HardCore.everyDensity : HardCore.EveryDensity (1 / 100)
+def Textbook.b.{u_1} : {Λ : Type u_1} → [Fintype Λ] → [DecidableEq Λ] → Λ → Matrix (Λ → Bool) (Λ → Bool) ℂ :=
+fun {Λ} [Fintype Λ] [DecidableEq Λ] x =>
+  Matrix.of fun m n => if n x = true ∧ m = Function.update n x false then 1 else 0
+def Textbook.Num.{u_1} : {Λ : Type u_1} → [Fintype Λ] → [DecidableEq Λ] → Matrix (Λ → Bool) (Λ → Bool) ℂ :=
+fun {Λ} [Fintype Λ] [DecidableEq Λ] => ∑ x, Matrix.conjTranspose (Textbook.b x) * Textbook.b x
+def Textbook.Hop.{u_1} : {Λ : Type u_1} →
+  [Fintype Λ] →
+    [DecidableEq Λ] → (G : SimpleGraph Λ) → [Fintype ↑(SimpleGraph.edgeSet G)] → Matrix (Λ → Bool) (Λ → Bool) ℂ :=
+fun {Λ} [Fintype Λ] [DecidableEq Λ] G [Fintype ↑(SimpleGraph.edgeSet G)] =>
+  -∑ e ∈ SimpleGraph.edgeFinset G,
+      Sym2.lift
+        ⟨fun x y =>
+          Matrix.conjTranspose (Textbook.b x) * Textbook.b y + Matrix.conjTranspose (Textbook.b y) * Textbook.b x, ⋯⟩
+        e
+def Textbook.cubic : (L : ℕ) → SimpleGraph (Fin 3 → ZMod L) :=
+fun L => SimpleGraph.fromRel fun x y => ∃ j, y j - x j = 1 ∧ ∀ (i : Fin 3), i ≠ j → x i = y i
+structure Textbook.GroundState.{u_1} {Λ : Type u_1} [Fintype Λ] [DecidableEq Λ] (H : Matrix (Λ → Bool) (Λ → Bool) ℂ)
+  (N : ℕ) (ψ : (Λ → Bool) → ℂ) : Prop
+number of parameters: 6
+fields:
+  Textbook.GroundState.normalised : star ψ ⬝ᵥ ψ = 1
+  Textbook.GroundState.number : Matrix.mulVec Textbook.Num ψ = ↑N • ψ
+  Textbook.GroundState.lowest : ∃ E,
+      Matrix.mulVec H ψ = ↑E • ψ ∧
+        ∀ (e : ℝ) (φ : (Λ → Bool) → ℂ),
+          φ ≠ 0 → Matrix.mulVec Textbook.Num φ = ↑N • φ → Matrix.mulVec H φ = ↑e • φ → E ≤ e
+constructor:
+  Textbook.GroundState.mk.{u_1} {Λ : Type u_1} [Fintype Λ] [DecidableEq Λ] {H : Matrix (Λ → Bool) (Λ → Bool) ℂ} {N : ℕ}
+    {ψ : (Λ → Bool) → ℂ} (normalised : star ψ ⬝ᵥ ψ = 1) (number : Matrix.mulVec Textbook.Num ψ = ↑N • ψ)
+    (lowest :
+      ∃ E,
+        Matrix.mulVec H ψ = ↑E • ψ ∧
+          ∀ (e : ℝ) (φ : (Λ → Bool) → ℂ),
+            φ ≠ 0 → Matrix.mulVec Textbook.Num φ = ↑N • φ → Matrix.mulVec H φ = ↑e • φ → E ≤ e) :
+    Textbook.GroundState H N ψ
+def Textbook.dm.{u_1} : {Λ : Type u_1} → [Fintype Λ] → [DecidableEq Λ] → ((Λ → Bool) → ℂ) → Matrix Λ Λ ℂ :=
+fun {Λ} [Fintype Λ] [DecidableEq Λ] ψ =>
+  Matrix.of fun x y => star ψ ⬝ᵥ Matrix.mulVec (Matrix.conjTranspose (Textbook.b x) * Textbook.b y) ψ
+def Textbook.IsLargest.{u_1} : {Λ : Type u_1} → [Fintype Λ] → Matrix Λ Λ ℂ → ℝ → Prop :=
+fun {Λ} [Fintype Λ] A l => IsGreatest {e | ∃ v, v ≠ 0 ∧ Matrix.mulVec A v = ↑e • v} l
+@Textbook.ground_iff : ∀ {L : ℕ} [inst : NeZero L],
+  3 ≤ L →
+    ∀ {N : ℕ},
+      N ≤ L ^ 3 →
+        ∀ (ψ : (HardCore.Site L → Bool) → ℂ),
+          Textbook.GroundState (Textbook.Hop (Textbook.cubic L)) N ψ ↔ HardCore.IsGround N (Textbook.T ψ)
+@Textbook.cond_largest : ∀ {L : ℕ} [inst : NeZero L],
+  3 ≤ L →
+    ∀ {N : ℕ},
+      N ≤ L ^ 3 →
+        ∀ {ψ : (HardCore.Site L → Bool) → ℂ},
+          Textbook.GroundState (Textbook.Hop (Textbook.cubic L)) N ψ →
+            Textbook.IsLargest (Textbook.dm ψ) (↑L ^ 3 * HardCore.cond (Textbook.T ψ))
+Textbook.condensation : ∀ (L N : ℕ) [inst : NeZero L],
+  10 ^ 10 ≤ ↑L ^ 2 * (↑N / ↑L ^ 3 * (1 - ↑N / ↑L ^ 3)) →
+    ∀ (ψ : (HardCore.Site L → Bool) → ℂ),
+      Textbook.GroundState (Textbook.Hop (Textbook.cubic L)) N ψ →
+        ∃ l, Textbook.IsLargest (Textbook.dm ψ) l ∧ 1 / 100 * (↑N / ↑L ^ 3 * (1 - ↑N / ↑L ^ 3)) ≤ l / ↑L ^ 3
+Textbook.dilute : ∀ (L N : ℕ) [inst : NeZero L],
+  2 * 10 ^ 10 * L ≤ N →
+    2 * N ≤ L ^ 3 →
+      ∀ (ψ : (HardCore.Site L → Bool) → ℂ),
+        Textbook.GroundState (Textbook.Hop (Textbook.cubic L)) N ψ →
+          ∃ l, Textbook.IsLargest (Textbook.dm ψ) l ∧ 1 / 200 * (↑N / ↑L ^ 3) ≤ l / ↑L ^ 3
+Textbook.thermodynamic : ∀ (L N : ℕ → ℕ) [inst : ∀ (n : ℕ), NeZero (L n)]
+  (ψ : (n : ℕ) → (HardCore.Site (L n) → Bool) → ℂ),
+  (∀ (n : ℕ), Textbook.GroundState (Textbook.Hop (Textbook.cubic (L n))) (N n) (ψ n)) →
+    Filter.Tendsto L Filter.atTop Filter.atTop →
+      ∀ {ρ : ℝ},
+        0 < ρ →
+          ρ < 1 →
+            Filter.Tendsto (fun n => ↑(N n) / ↑(L n) ^ 3) Filter.atTop (nhds ρ) →
+              ∀ {c : ℝ},
+                c < ρ * (1 - ρ) / 100 →
+                  ∀ᶠ (n : ℕ) in Filter.atTop, ∃ l, Textbook.IsLargest (Textbook.dm (ψ n)) l ∧ c ≤ l / ↑(L n) ^ 3
+Textbook.not_empty : ∃ L N,
+  ∃ (x : NeZero L),
+    10 ^ 10 ≤ ↑L ^ 2 * (↑N / ↑L ^ 3 * (1 - ↑N / ↑L ^ 3)) ∧
+      ∃ ψ, Textbook.GroundState (Textbook.Hop (Textbook.cubic L)) N ψ
+Textbook.three_false : ¬∀ (L : ℕ) [inst : NeZero L] (N : ℕ),
+    10 ^ 10 ≤ ↑L ^ 2 * (↑N / ↑L ^ 3 * (1 - ↑N / ↑L ^ 3)) →
+      ∀ (ψ : Finset (HardCore.Site L) → ℂ),
+        HardCore.IsGround N ψ → 3 * (↑N / ↑L ^ 3 * (1 - ↑N / ↑L ^ 3)) ≤ HardCore.cond ψ
+Textbook.no_hopping_false : ¬∀ (L N : ℕ) [inst : NeZero L],
+    10 ^ 10 ≤ ↑L ^ 2 * (↑N / ↑L ^ 3 * (1 - ↑N / ↑L ^ 3)) →
+      ∀ (ψ : (HardCore.Site L → Bool) → ℂ),
+        Textbook.GroundState 0 N ψ →
+          ∀ (l : ℝ), Textbook.IsLargest (Textbook.dm ψ) l → 1 / 100 * (↑N / ↑L ^ 3 * (1 - ↑N / ↑L ^ 3)) ≤ l / ↑L ^ 3
+'HardCore.condensation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardCore.dilute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HardCore.everyDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.ground_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.cond_largest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.condensation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.dilute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.thermodynamic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.not_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.three_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Textbook.no_hopping_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.cert_low' does not depend on any axioms
+'BoseHubbard.cert_high' does not depend on any axioms
