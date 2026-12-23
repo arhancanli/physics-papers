@@ -63,6 +63,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Long-range order of on-site electron pairs at explicit couplings on a lattice of five-site blocks | `explicit-pair-order/` | complete |
 | Long-range order of d-wave electron pairs at explicit couplings in a designed, finely tuned lattice of plaquettes with localised electrons | `explicit-dwave-order/` | complete |
 | Saturated ferromagnetism with mobile carriers in Hubbard models at finite repulsion, uniformly in the volume | `ferromagnet-mobile-carriers/` | complete |
+| Positive superfluid stiffness in the ground state of a lattice model of electrons with repulsion only | `pair-stiffness/` | complete |
 
 More papers are added when their last checks are done.
 
