@@ -49,6 +49,8 @@ To compile the paper: `tectonic main.tex`, or `pdflatex main.tex` three times.
 
 ## Author, licence, use of AI
 
-Arhan Canli, version 2, 23 December 2026 (version 1: 22 December 2026). Paper, programs, logs and Lean files: CC BY 4.0, see `LICENSE`.
+Arhan Canli, version 3, 23 December 2026 (version 1: 22 December 2026). Paper, programs, logs and Lean files: CC BY 4.0, see `LICENSE`.
+
+Version 3 (23 December 2026): the work of C. Kremer on two-hole binding on a chain of four-site Hubbard rings (doi:10.5281/zenodo.25159312) is cited. No theorem, proof, constant or program has changed.
 
 The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction. No human specialist has reviewed the proof yet. Corrections are welcome.
