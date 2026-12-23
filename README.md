@@ -72,6 +72,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Binding of two holes in the t-Jz model on the square lattice: a computer-assisted proof for Jz/t >= 0.3, uniform in the volume | `two-holes-binding/` | complete |
 | Exponentially long-lived current states in rings of quantum rotors: lower bounds from the energy of a phase twist | `long-lived-currents/` | complete |
 | Hard-core bosons on the cubic lattice at zero temperature: at every density a fixed phase twist costs energy of order L | `twist-every-density/` | complete |
+| The logarithm in the lower critical field of quantum rotors coupled to a classical magnetic field | `log-critical-field/` | complete |
 
 More papers are added when their last checks are done.
 
