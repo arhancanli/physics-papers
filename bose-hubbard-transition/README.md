@@ -2,7 +2,7 @@
 
 | file | content |
 |---|---|
-| `bose-hubbard-transition.pdf`, `bose-hubbard-transition.tex` | the paper (version 2) and its source |
+| `bose-hubbard-transition.pdf`, `bose-hubbard-transition.tex` | the paper (version 2.2) and its source |
 | `programs/` | the programs for the computer-assisted steps, tests, controls, reference logs and a README of its own |
 | `lean/` | a formal proof in Lean 4 of one case of the condensate theorem, with a README of its own |
 | `LICENSE` | CC BY 4.0; for `lean/` Apache 2.0 |
@@ -38,6 +38,7 @@ another proof), and with it both phases of one model, has been checked since: se
 Changes in version 2: this formal proof, the section of the paper that describes it, one sentence in the abstract, and a paragraph on
 the gas in the continuum in the discussion of earlier work. The theorems, the proofs, the constants and the programs are those of version 1.
 Version 2.1 only brings the sentences about Lean and the insulator up to date.
+Version 2.2 cites two works of 22 December 2026: S. Farhat, M. Lemm, D. Périce and S. Petrat on the mean-field functional, and S. Zhang on the dilute gas.
 
 ## Limits
 
