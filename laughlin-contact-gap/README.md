@@ -5,7 +5,8 @@
 | `v0-gap.pdf`, `v0-gap.tex` | the paper and its source |
 | `certificate/` | the two certificates (torus, plane) and a description of their format |
 | `programs/` | three verifying programs, altered certificates that must be refused, floating-point tests and illustrations, reference logs, and a README of its own |
-| `LICENSE` | CC BY 4.0 |
+| `lean/` | a formal proof in Lean 4 of the weaker bound with 1/3 in the plane, with a README and a licence (Apache 2.0) of its own |
+| `LICENSE` | CC BY 4.0, for everything except `lean/` |
 | `SHA256SUMS` | checksums of all other files in this folder |
 
 ## What the paper proves
@@ -17,13 +18,15 @@ Bosons in the lowest Landau level repel each other when they meet (contact inter
 
 So no energy lies strictly between 0 and these constants. The proof is computer-assisted: the text reduces the theorem to finitely many inequalities between explicit matrices, and the programs check these.
 
+3. Checked in Lean 4: the weaker bound H^2 >= (1/3) H in the plane, for symmetric polynomials and every number of particles. This is the method of the paper with a smaller certificate. It covers neither the constants 0.4725 and 0.4716 nor tori. The step from polynomials to the whole N-particle space is short and is written out in Appendix B, but it is not part of the Lean text.
+
 ## Limits
 
 - Nothing is shown for tori with a shorter period, in particular for thin tori. The certificate fails at 8.5 sqrt(2) magnetic lengths.
 - Only the interaction V_0 is treated. The Coulomb interaction, other repulsions of positive range, and fermions are not covered.
 - Stability under perturbations, disorder or mixing with higher Landau levels is not shown.
 - Nothing is claimed on the sphere, the number of zero-energy states, the Hall conductance or quasiparticles.
-- The constant in the plane is smaller than the constant 0.53475 stated by A. Seidel and X. Tang (version 0.7-draft, 17 December 2026). For the torus, X.-J. Hou, with advice from Y.-H. Wu (October 2026), states 1/3 for shortest period at least 20 sqrt(2) magnetic lengths; for the sphere, X. Shen (7 October 2026) states 1/3. The paper has a table and the credits. We have not checked these works and do not use them.
+- The constant in the plane is smaller than the constant 0.53475 stated by A. Seidel and X. Tang (version 0.7-draft, 17 December 2026). For the torus, X.-J. Hou, with advice from Y.-H. Wu (October 2026), states 1/3 for shortest period at least 20 sqrt(2) magnetic lengths; for the sphere, X. Shen (7 October 2026) states 1/3. An earlier Lean formalisation by spqlife (13 December 2026, https://doi.org/10.5281/zenodo.25147274) states a uniform gap on the square torus, with an explicit constant for at least 16 particles. The paper has a table and the credits. We have not checked these works and do not use them.
 - The proof is computer-assisted and reviewed internally (twice, by AI systems with their own programs). There has been no external human review. The programs check the finite inequalities and small examples only; that the lemmas imply the theorem is proved in the text, and this part has to be read.
 
 ## How to verify
@@ -36,11 +39,11 @@ Python 3.10 or newer. In this folder:
     sh programs/verify_all.sh python3 proof           # programs A, B, C on both certificates: about two minutes
     sh programs/verify_all.sh python3                 # everything: about five minutes
 
-The last line must be `RESULT verify_all PASS`. `programs/README.md` describes the parts.
+The last line must be `RESULT verify_all PASS`. `programs/README.md` describes the parts. The Lean proof is independent of these programs; `lean/README.md` says how to compile it.
 
 ## Author, licence, use of AI
 
-Arhan Canli, 23 December 2026. Paper, certificates and programs: CC BY 4.0, see `LICENSE`. Programs: https://github.com/arhancanli/physics-papers
+Arhan Canli. Version 2, 23 December 2026; version 1: 23 December 2026. Version 2 adds the folder `lean`, Section 11 and Appendix B of the paper, and the reference to the work of spqlife; theorem, proof, constants, certificates and programs are unchanged. Paper, certificates and programs: CC BY 4.0, see `LICENSE`; Lean files: Apache 2.0, see `lean/LICENSE`. Programs: https://github.com/arhancanli/physics-papers
 
 The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.
 

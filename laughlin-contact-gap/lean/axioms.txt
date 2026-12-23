@@ -1,0 +1,139 @@
+def VZero.Fock.{u_2} : Type u_2 → Type (max 0 u_2) :=
+fun ι => MvPolynomial ι ℂ
+def VZero.ip.{u_1} : {ι : Type u_1} → [Fintype ι] → MvPolynomial ι ℂ → MvPolynomial ι ℂ → ℂ :=
+fun {ι} [Fintype ι] f g => ∑ m ∈ f.support, (starRingEnd ℂ) (f.coeff m) * g.coeff m * ↑(VZero.wt m)
+def VZero.wt.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι →₀ ℕ) → ℝ :=
+fun {ι} [Fintype ι] m => ∏ i, ↑(m i).factorial
+def VZero.co.{u_1} : {ι : Type u_1} → (ι →₀ ℕ) → VZero.Fock ι →ₗ[ℂ] ℂ :=
+fun {ι} m =>
+  {
+    toFun := fun f =>
+      (have this := f;
+          this).coeff
+        m,
+    map_add' := ⋯, map_smul' := ⋯ }
+def VZero.prH.{u_1} : {ι : Type u_1} → [DecidableEq ι] → ι → ι → MvPolynomial ι ℂ →ₐ[ℂ] MvPolynomial ι ℂ :=
+fun {ι} [DecidableEq ι] i j =>
+  MvPolynomial.aeval fun x =>
+    if x = i ∨ x = j then MvPolynomial.C (1 / 2) * (MvPolynomial.X i + MvPolynomial.X j) else MvPolynomial.X x
+def VZero.Pr.{u_1} : {ι : Type u_1} → [DecidableEq ι] → ι → ι → Module.End ℂ (VZero.Fock ι) :=
+fun {ι} [DecidableEq ι] i j => (VZero.prH i j).toLinearMap
+def VZero.Ham : (N : ℕ) → Module.End ℂ (VZero.Fock (Fin N)) :=
+fun N => ∑ p with p.1 < p.2, VZero.Pr p.1 p.2
+def VZero.Boson : {N : ℕ} → VZero.Fock (Fin N) → Prop :=
+fun {N} ψ =>
+  (have this := ψ;
+    this).IsSymmetric
+def VZero.Gap : ℝ → Prop :=
+fun Δ =>
+  ∀ (N : ℕ) (ψ : VZero.Fock (Fin N)), VZero.Boson ψ → Δ * (inner ℂ ψ ((VZero.Ham N) ψ)).re ≤ ‖(VZero.Ham N) ψ‖ ^ 2
+VZero.gap_third : VZero.Gap (1 / 3)
+@VZero.no_eigenvalue : ∀ {N : ℕ} {ψ : VZero.Fock (Fin N)},
+  VZero.Boson ψ → ψ ≠ 0 → ∀ {E : ℝ}, (VZero.Ham N) ψ = ↑E • ψ → E = 0 ∨ 1 / 3 ≤ E
+Plain.bare : ∀ (N : ℕ) (f Hf : MvPolynomial (Fin N) ℂ),
+  (∀ (σ : Equiv.Perm (Fin N)), (MvPolynomial.rename ⇑σ) f = f) →
+    (∀ (z : Fin N → ℂ),
+        (MvPolynomial.eval z) Hf =
+          ∑ i,
+            ∑ j, if i < j then (MvPolynomial.eval fun x => if x = i ∨ x = j then (z i + z j) / 2 else z x) f else 0) →
+      1 / 3 * ∑ m ∈ f.support, ((starRingEnd ℂ) (f.coeff m) * Hf.coeff m).re * ∏ i, ↑(m i).factorial ≤
+        ∑ m ∈ Hf.support, ‖Hf.coeff m‖ ^ 2 * ∏ i, ↑(m i).factorial
+Plain.bare_eigenvalue : ∀ (N : ℕ) (f : MvPolynomial (Fin N) ℂ),
+  (∀ (σ : Equiv.Perm (Fin N)), (MvPolynomial.rename ⇑σ) f = f) →
+    f ≠ 0 →
+      ∀ (E : ℂ),
+        (∀ (z : Fin N → ℂ),
+            (∑ i,
+                ∑ j,
+                  if i < j then (MvPolynomial.eval fun x => if x = i ∨ x = j then (z i + z j) / 2 else z x) f else 0) =
+              E * (MvPolynomial.eval z) f) →
+          E = 0 ∨ E.im = 0 ∧ 1 / 3 ≤ E.re
+@VZero.Boson.one : ∀ {N : ℕ} {i j k : Fin N} {ψ : VZero.Fock (Fin N)},
+  VZero.Boson ψ →
+    i ≠ j → k ≠ i → k ≠ j → (VZero.P0 (VZero.Rv i j k)) ((VZero.cV (VZero.Rv i j k)) ((VZero.Pr i j) ψ)) = 0
+@VZero.gram_F : ∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι] {i j : ι},
+  i ≠ j →
+    ∀ {Φ : VZero.Fock ι} {N : ℕ},
+      VZero.Deg N Φ →
+        (∀ (k l : ι), VZero.Dist4 i j k l → (VZero.Sc (VZero.Ev k l) (-1)) Φ = Φ) →
+          ∀ {a D b D' : ℕ},
+            D + b = D' + a →
+              (inner ℂ (VZero.FF i j Φ a D) (VZero.FF i j Φ b D')).re =
+                (if a = b then ↑a.factorial * 6 ^ a * VZero.S3 i j Φ D else 0) +
+                  ∑ k ∈ VZero.rest i j,
+                    ∑ l ∈ (VZero.rest i j).erase k,
+                      ∑ n ∈ Finset.range N, VZero.tc a D b D' n * VZero.gg i j Φ k l n D D'
+@VZero.price3 : ∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι] {i j : ι},
+  i ≠ j →
+    ∀ {Φ : VZero.Fock ι} {N : ℕ},
+      VZero.Deg N Φ →
+        ∀ {q : ℝ},
+          0 < q →
+            q < 1 →
+              ∑ D ∈ Finset.range N, (1 - q) * q ^ D / (↑D.factorial * 6 ^ D) * VZero.S3 i j Φ D ≤
+                3 / 2 * (‖Φ‖ ^ 2 + VZero.cc i j Φ)
+@VZero.price4 : ∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι] {i j : ι},
+  i ≠ j →
+    ∀ {Φ : VZero.Fock ι} {N : ℕ},
+      VZero.Deg N Φ →
+        ∀ {q : ℝ},
+          0 < q →
+            q < 1 →
+              ∑ k ∈ VZero.rest i j,
+                  ∑ l ∈ (VZero.rest i j).erase k,
+                    ∑ e ∈ Finset.range N,
+                      ∑ d ∈ Finset.range N,
+                        (1 - q) ^ 2 * q ^ (d + e) / (↑d.factorial * 6 ^ d * (↑e.factorial * 12 ^ e)) *
+                          ‖VZero.vv i j Φ k l d e‖ ^ 2 ≤
+                4 * ‖Φ‖ ^ 2 + 6 * VZero.cc i j Φ
+@VZero.Tg_all : VZero.FourBody
+VZero.gap_of_fourBody : VZero.FourBody → VZero.Gap (1 / 3)
+@Sanity.inner_monomial : ∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι] (a b : ι →₀ ℕ),
+  inner ℂ
+      (have this := (MvPolynomial.monomial a) 1;
+      this)
+      (have this := (MvPolynomial.monomial b) 1;
+      this) =
+    if a = b then ↑(∏ i, (a i).factorial) else 0
+@Sanity.Pr_eq_self_iff : ∀ {ι : Type u_1} [Fintype ι] [inst : DecidableEq ι] {i j : ι},
+  i ≠ j → ∀ (f : VZero.Fock ι), (VZero.Pr i j) f = f ↔ (VZero.cF i) f - (VZero.cF j) f = 0
+@Sanity.Pr_rel : ∀ {ι : Type u_1} [Fintype ι] [inst : DecidableEq ι] (i j : ι) (f : VZero.Fock ι) (m : ℂ),
+  m ≠ 0 →
+    (1 / 2) • ((VZero.dF i) ((VZero.cF i) f - (VZero.cF j) f) - (VZero.dF j) ((VZero.cF i) f - (VZero.cF j) f)) =
+        m • f →
+      (VZero.Pr i j) f = 0
+@Sanity.Pr_eq_zero_iff : ∀ {ι : Type u_1} [Fintype ι] [inst : DecidableEq ι] (i j : ι) (f : VZero.Fock ι),
+  (VZero.Pr i j) f = 0 ↔ ∃ g, f = (VZero.dF i) g - (VZero.dF j) g
+Sanity.lau_boson : ∀ (N : ℕ),
+  VZero.Boson
+    (have this := Sanity.lau N;
+    this)
+Sanity.lau_ne_zero : ∀ (N : ℕ), Sanity.lau N ≠ 0
+Sanity.lau_zero : ∀ (N : ℕ),
+  (VZero.Ham N)
+      (have this := Sanity.lau N;
+      this) =
+    0
+@Sanity.not_gap_one : ∀ {c : ℝ}, 1 < c → ¬VZero.Gap c
+@Sanity.not_gap_three : ∀ {c : ℝ}, 3 / 4 < c → ¬VZero.Gap c
+Sanity.ham_zero : VZero.Ham 0 = 0 ∧ VZero.Ham 1 = 0
+'VZero.gap_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VZero.no_eigenvalue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Plain.bare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Plain.bare_eigenvalue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VZero.Boson.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VZero.gram_F' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VZero.price3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VZero.price4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VZero.Tg_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'VZero.gap_of_fourBody' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sanity.inner_monomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sanity.Pr_eq_self_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sanity.Pr_rel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sanity.Pr_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sanity.lau_boson' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sanity.lau_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sanity.lau_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sanity.not_gap_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sanity.not_gap_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sanity.ham_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
