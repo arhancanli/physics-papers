@@ -2,7 +2,7 @@
 
 | file | content |
 |---|---|
-| `stable-bosons.pdf`, `stable-bosons.tex` | the paper (version 1) and its source |
+| `stable-bosons.pdf`, `stable-bosons.tex` | the paper (version 2) and its source |
 | `programs/` | two test programs, `verify_all.sh`, reference logs and a README of its own |
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
@@ -38,6 +38,8 @@ The theorems are proved on paper; the programs test them and enclose the example
 
 ## Author, licence, use of AI
 
-Arhan Canli, version 1, 23 December 2026. Paper and programs: CC BY 4.0, see `LICENSE`.
+Arhan Canli, version 2, 23 December 2026. Paper and programs: CC BY 4.0, see `LICENSE`.
+
+Version 2 (23 December 2026): the Lee-Yang theorem for fermions of C. Rayudu, T. Misawa, A. Zhao and J. Takahashi (arXiv:2609.23942) is cited. No theorem, proof, constant or program has changed.
 
 The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.
