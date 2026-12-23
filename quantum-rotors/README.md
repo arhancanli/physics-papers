@@ -1,11 +1,11 @@
 # Quasi-long-range order in two-dimensional quantum rotors and oscillators at positive temperature and finite charge density
 
-Arhan Canli, version 2, 23 December 2026 (version 1: 22 December 2026). Paper and programs: CC BY 4.0, see `LICENSE`.
+Arhan Canli, version 3, 23 December 2026 (version 1: 22 December 2026). Paper and programs: CC BY 4.0, see `LICENSE`.
 The proofs, programs and internal checks were produced by AI systems under the author's direction. No human specialist has reviewed them.
 
 | file | content |
 |---|---|
-| `quantum-rotor-qlro.pdf`, `quantum-rotor-qlro.tex` | the paper (version 2; the last section before the references lists the changes) and its source |
+| `quantum-rotor-qlro.pdf`, `quantum-rotor-qlro.tex` | the paper (version 3; the last sections before the references list the changes, which concern credits only) and its source |
 | `programs/` | the programs for the constants, their output, and a README of its own |
 | `SHA256SUMS` | checksums of all other files in this folder |
 
