@@ -1,0 +1,621 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\zb}{\bar z}
+\newcommand{\mf}{\mathsf m}
+\newcommand{\dd}{\,d}
+\newcommand{\Z}{\mathbb Z}
+
+\title[Condensation at every density and XY magnets in a field]{Bose--Einstein condensation of hard-core lattice bosons in three dimensions at every density, and order of XY magnets in a uniform field}
+\author{\PaperAuthor}
+\subjclass[2020]{Primary 82B10; Secondary 82B20, 82B26, 65G30}
+\keywords{quantum XY model, magnetic field, long-range order, hard-core bosons, Bose--Einstein condensation, infrared bounds, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+We prove that hard-core bosons with nearest-neighbour hopping on the cubic lattice form a Bose--Einstein condensate at every density $\varrho$ between $0$ and $1$, in the ground state and at explicit low temperatures. In the ground state the density of the condensate is at least $0.09\,\varrho(1-\varrho)$ in large periodic boxes; the state is grand canonical and $\varrho$ is the mean density. Equivalently, the spin-$1/2$ quantum XY model has long-range order in the plane in every uniform field along $z$ below saturation. In the ground state the same holds for all higher spins in three dimensions, and for spins $S\ge1$ in two. A field destroys reflection positivity, on which the classical proofs rest. We use Misaki's two-copy method, in which the field is diagonal. A finite inequality remains; two programs prove it with rigorous error bounds. Couplings of the $z$ components, and so the Heisenberg antiferromagnet, are not covered.
+\end{abstract}
+\maketitle
+
+\section{The question}
+
+\subsection{Magnets in a field}
+In many magnetic crystals the spins prefer to lie in a plane. At low temperature they line up inside the plane, all in the same direction or, in an antiferromagnet, alternating between two opposite directions. Nothing in the material singles out the direction; the spins agree on one over arbitrarily large distances. This is \emph{long-range order}.
+
+Now put the crystal in a magnetic field that points out of the plane. The spins tilt towards the field. The stronger the field, the more they tilt, and at a certain field strength, the \emph{saturation field}, all of them point along it and nothing of the order in the plane is left. What happens before that? One expects that the parts of the spins that still lie in the plane stay ordered, for every field below saturation.
+
+The same mathematics describes particles. For spin $1/2$ one can read ``spin up'' as ``there is a particle at this site'' and ``spin down'' as ``the site is empty''. The spins then become particles that hop on a lattice and never sit on the same site, the field controls how many particles there are, and order in the plane becomes Bose--Einstein condensation: a fixed fraction of all particles is in one and the same quantum state. The question is then whether such a gas condenses at every density. Magnetic crystals such as TlCuCl$_3$ are often described in this language~\cite{NOOT}; our theorems are about the model and say nothing about a particular material.
+
+\subsection{What is proved}
+We study the simplest quantum model with this behaviour, the XY model with nearest-neighbour coupling on a square or cubic lattice. We prove that the expected answer is right:
+\begin{quote}\itshape
+At zero temperature the XY model in a uniform field has long-range order in the plane at every field strength below saturation: in three dimensions for every spin, and in two dimensions for every spin $S\ge1$. In particular, hard-core bosons on the cubic lattice form a condensate at every density.
+\end{quote}
+\noindent In three dimensions the order persists at positive temperatures that we give explicitly. The amount of order is at least a fixed percentage of its classical value, all the way to saturation. For the bosons in their ground state this means: at mean density $\varrho$ the density of the condensate is at least $0.09\,\varrho(1-\varrho)$, so at least $9(1-\varrho)$ percent of the particles belong to it. Section~\ref{sec:results} has the exact statements. They concern large finite boxes; how large the box has to be is not computed.
+
+\subsection{Why this was open}
+Without a field, long-range order of the XY model was proved by Dyson, Lieb and Simon~\cite{DLS} (three dimensions, positive temperature) and by Kennedy, Lieb and Shastry~\cite{KLSxy} (ground state, all spins, all dimensions above one). Their proofs use \emph{reflection positivity}: the model looks the same from both sides of a mirror, and this gives an upper bound for fluctuations of long wavelength. A uniform field spoils the mirror symmetry in the form that is needed, and with it the bound. For spin $1/2$ this means that the proofs work only at density exactly $1/2$; see~\cite{ALSSY} for the same restriction in optical-lattice models.
+
+\subsection{Whose ideas we use}\label{sec:credit}
+A way around reflection positivity was found in December 2026.
+
+\emph{Misaki}~\cite{Misaki,MisakiLean} proves condensation of hard-core bosons on the square lattice (spin $1/2$, two dimensions) in the ground state at all densities, with a formal verification in Lean. The proof takes two copies of the system and rotates them into each other at every site; in the rotated basis the field is diagonal, and opposite phases on the two rotated species can only raise the free energy. The two-copy fold and the opposite phases are due to Misaki. So are the two inputs that make our Theorem~\ref{thm:all} possible at intermediate densities: the \emph{uniform} opposite twist, which pairs every mode with itself (the ``cubic infrared bound'' of~\cite{Misaki}), and the inequality $\av{S^z_xS^z_y}\ge m^2-\av{S^+_xS^-_y}^2$ for spin $1/2$. We extend the first to all spins, positive temperature and three dimensions, and give a short proof of the second in finite volume.
+In a second work Misaki treats the spin-$1/2$ XXZ model on the square lattice in a field~\cite{MisakiXXZ}; according to its public record it contains order of the ground state in an open region of coupling and field around every point of the XY line below saturation. We know this work only by its record.
+
+\emph{D'Ambrosio}~\cite{DAmbrosio} shows that the fold works for bosons with any on-site repulsion and for Gibbs states, and derives from condensation, as a hypothesis, a superfluid stiffness.
+
+\emph{Goel}~\cite{Goel} and \emph{Mishra and Senthilkumar}~\cite{MS} prove, by other methods, condensation in three dimensions at small density and low temperature; the first states the consequence for the spin-$1/2$ XY model near saturation, the second allows a nearest-neighbour repulsion and so includes the Heisenberg antiferromagnet slightly below its saturation field. The use of the condensate as a partner of all other modes, and the continuity argument in Section~\ref{sec:second}, come from our paper on the Bose--Hubbard model~\cite{Companion}.
+
+These works are preprints of the last weeks. We have not checked their proofs, and no step below relies on them.
+
+\subsection{What is new}
+\emph{Theorem~\ref{thm:all}.} Using Misaki's folded two-copy method, we prove Bose--Einstein condensation of hard-core bosons on the cubic lattice at every density $0<\varrho<1$, at $T=0$ and for $0<T\le0.09\min(2\varrho,2-2\varrho)^{5/3}$ (hopping $1$, grand-canonical state, large periodic boxes); before, as far as we know, this was proved at half filling and at sufficiently small density. The case $S=1$, $d=2$ in a field is also new as far as we know.
+
+\emph{Theorem~\ref{thm:const}.} For spins $S\ge1$ ($d=3$) and $S\ge3/2$ ($d=2$) we know of no earlier proof of transverse long-range order of the nearest-neighbour XY magnet in a uniform field along $z$ at every field below saturation; for $S=1/2$, $d=3$ we extend the known low-density results to densities up to $1/4$ with explicit constants; the two-copy fold and the opposite phases are due to Misaki and D'Ambrosio.
+
+The words ``as far as we know'' refer to a search of titles and abstracts in the DataCite index, which includes the records of arXiv, on 23 December 2026. The closest results found are~\cite{MS,Goel}, both for sufficiently small density.
+
+\subsection{What is not proved}\label{sec:not}
+\begin{itemize}[leftmargin=*]
+\item Nothing is shown for models with a coupling $S^z_xS^z_y$ between different sites, in particular nothing for the Heisenberg antiferromagnet in a field. For fields slightly below saturation, order of the isotropic spin-$1/2$ Heisenberg antiferromagnet in three dimensions is a theorem of Mishra and Senthilkumar~\cite{MS}. Section~\ref{sec:zz} explains where our method stops.
+\item For $S=1/2$ in two dimensions our estimates are not good enough; this case is Misaki's theorem~\cite{Misaki}.
+\item The states are grand canonical. Nothing is proved for a fixed number of particles at positive temperature; for $T=0$ see the end of Section~\ref{sec:thms}.
+\item The size of the box above which the bounds hold is not computed; our proof gives no value that is uniform in the field, and what it needs grows without limit as the field approaches saturation. In two dimensions there is no long-range order at positive temperature~\cite{MW,Hohenberg}.
+\item The constants are far from optimal. Linear spin-wave theory, which is not rigorous, suggests that $n_0/(S^2-m^2)$ is at least about $0.85$ in all cases of our theorems at $T=0$.
+\end{itemize}
+
+\section{Setting and results}\label{sec:results}
+
+Let $\Lambda=(\Z/L)^d$ with $L\ge3$, $V=L^d$ and $d\in\{2,3\}$. At every site $x$ there is a spin $S\in\{\frac12,1,\frac32,\dots\}$ with $S_x^\pm=S^x_x\pm iS^y_x$ and $[S^+_x,S^-_x]=2S^z_x$. The Hamiltonian is
+\begin{equation}\label{eq:H}
+ H=-\sum_{\{x,y\}}\bigl(S^+_xS^-_y+S^-_xS^+_y\bigr)-h\sum_xS^z_x
+  =-2\sum_{\{x,y\}}\bigl(S^x_xS^x_y+S^y_xS^y_y\bigr)-h\sum_xS^z_x ,
+\end{equation}
+summed over pairs of nearest neighbours. For even $L$, a rotation by $\pi$ about the $z$ axis on one sublattice changes the sign of the first sum. So all results hold for the XY antiferromagnet as well, with staggered order: the spins are canted.
+
+For $T=1/\beta>0$ let $\av{A}=\Tr(e^{-\beta H}A)/\Tr e^{-\beta H}$. By ``$T=0$'' we mean the limit $T\to0$ of $\av{\,\cdot\,}$ in the fixed box, the equal mixture of all ground states. The magnetisation is $m=\av{S^z_x}$. We measure the distance to saturation by
+\[
+ r=S-|m|,\qquad f=\frac rS\in(0,1],
+\]
+and transverse order by
+\begin{equation}\label{eq:n0}
+ n_0=\frac1{V^2}\sum_{x,y}\av{S^+_xS^-_y},\qquad\text{so that}\qquad
+ \frac1{V^2}\sum_{x,y}\av{S^x_xS^x_y+S^y_xS^y_y}=n_0-\frac mV .
+\end{equation}
+Long-range order means that $n_0$ stays above a positive number as $L\to\infty$. For spins of length $S$ with $z$ component $m$, all parallel in the plane, one would have $n_0=S^2-m^2$; this is the classical value, and $n_0\le S^2-m^2+2S/V$ always (Lemma~\ref{lem:inputs}). The ground state is fully polarised for $|h|\ge4dS$, the \emph{saturation field}; one reversed spin has energy $|h|-4dS$ relative to it.
+
+For $S=\frac12$ write $S^+_x=b_x^*$. Then $H$ describes bosons with hopping amplitude $1$ and hard cores, with density $\varrho=\frac12+m$ and chemical potential $h$ (up to a constant), $n_0$ is the density of the condensate, $S^2-m^2=\varrho(1-\varrho)$ and $f=2\min(\varrho,1-\varrho)$.
+
+\subsection{The theorems}\label{sec:thms}
+\begin{theorem}[Condensation and order at every density]\label{thm:all}
+There is a number $L_0$, depending on $S$ and $h$ (at prescribed density and at $T>0$: on $S$ and a lower bound for $f$), such that for all $L\ge L_0$ the following holds.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item $d=3$, $S=\frac12$, $T=0$, every field $|h|<6$ and every density $0<\varrho<1$: \ $n_0\ge0.09\,\varrho(1-\varrho)$.
+\item $d=2$, every $S\ge1$, $T=0$, every field $|h|<8S$: \quad $n_0\ge0.12\,(S^2-m^2)$.
+\item $d=3$, $S=\frac12$, $T>0$, every density:
+\[
+ n_0\ge0.02\,\varrho(1-\varrho)\ \text{ if }\ T\le0.0721\,f^{5/3},\qquad
+ n_0\ge0.008\,\varrho(1-\varrho)\ \text{ if }\ T\le0.0901\,f^{5/3}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Better constants, and higher spins at positive temperature]\label{thm:const}
+There is a number $L_0$, depending on the same quantities, such that for all $L\ge L_0$ the following holds.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*]
+\item $T=0$, every field $|h|<4dS$, with $S\ge1$ if $d=3$ and $S\ge\frac32$ if $d=2$: \quad $n_0\ge\frac12(S^2-m^2)$.
+\item $d=3$, $S\ge1$, $0<T\le 0.2\,S^2f^{5/3}/\ln(2S+1)$: \quad $n_0\ge0.35\,(S^2-m^2)$.
+\item $d=3$, $S=\frac12$, $|m|\ge\frac14$, that is, density $\varrho\le\frac14$ or $\varrho\ge\frac34$:
+\[ n_0\ge0.35\,\varrho(1-\varrho)\ \text{ at }T=0,\qquad n_0\ge0.30\,\varrho(1-\varrho)\ \text{ if }\ 0<T\le0.0072\,f^{5/3}. \]
+At $T=0$ the condition $|m|\ge\frac14$ holds for every field $|h|\ge5.05$.
+\end{enumerate}
+\end{theorem}
+
+In both theorems $m$, $\varrho$ and $f$ belong to the Gibbs state at the temperature and field in question, not to the ground state. A condition on $T$ in terms of the field alone follows from Lemma~\ref{lem:field}. The numbers $0.0721$, $0.0901$ and $0.0072$ are $\theta/(4\ln2)$, rounded down, for $\theta=0.2$, $0.25$ and $0.02$.
+
+Note that $n_0$ is the \emph{density} of the condensate. The condensed \emph{fraction} of the particles is $n_0/\varrho$; by Theorem~\ref{thm:all}(a) it is at least $0.09\,(1-\varrho)$.
+
+\emph{What ``every density'' means.} The states are grand canonical: the field $h$, which is the chemical potential, is fixed, and $\varrho$ is the mean density. In a finite box at $T>0$, $\varrho$ is a continuous and strictly increasing function of $h$ with range $(0,1)$. So every prescribed $\varrho\in(0,1)$ belongs to exactly one $h$, and the theorems hold for this state if $L\ge L_0(\varrho)$. At $T=0$ the theorems hold for every field $|h|<4dS$. They also hold at every prescribed density if $T\to0$ is taken in the fixed box with $h$ adjusted so that the mean density remains $\varrho$; the limit is a mixture of ground states for one value of $h$. We do not show that the density of the infinite system is a continuous function of $h$; for the square lattice this is a theorem of Misaki~\cite{Misaki}. If it had a jump, a density inside the jump would not be reached at any fixed field as $L\to\infty$. The states with this prescribed mean density exist in every finite box and satisfy our bounds also then, but they could be mixtures of two phases.
+
+\emph{Fixed particle number.} Suppose that the ground state with $N$ particles is, for some $h$, the only ground state of $H$ in the box. Then the limit $T\to0$ at this $h$ is this state, and the theorems apply to it. We do not know that every $N$ is of this kind; the ground state with $N$ particles is unique by the Perron--Frobenius theorem, so this would follow if its energy were a strictly convex function of $N$. Canonical states at $T>0$ are not treated, and the proof does not carry over: Lemma~\ref{lem:zz}, for example, fails for them in finite boxes at high temperature.
+
+\emph{Comparison.} At half filling ($h=0$) the results of~\cite{DLS,KLSxy} are stronger than ours, in the constant and in temperature. At small density and $T>0$, Goel's range $T\le\varrho/\ln(1/\varrho)$, for a canonical state~\cite{Goel}, is larger than ours.
+
+\subsection{Idea of the proof}
+Let $a_p\ge0$ be the occupation of the mode with wave vector $p$ (Section~\ref{sec:ir}); then $n_0=a_0/V$, and sum rules fix $V^{-1}\sum_pa_p$ and the correlation of neighbours. If the modes $p\ne0$ carry too little to satisfy the sum rules, the mode $p=0$ must carry the rest. So one needs an upper bound for $a_p$, $p\neq0$, that is integrable in $p$. We obtain it from two copies of the system. In the folded basis a twist of the two species by opposite phases cannot raise the partition function; to second order in the phases this bounds the correlation of the operator that moves a quantum from one copy to the other. There are two useful choices.
+If the phases are uniform, every mode is paired with itself, and one gets one inequality for a weighted sum over all modes. It does not contain $n_0$. This is Misaki's choice, and it gives Theorem~\ref{thm:all}.
+If the phases vary like a plane wave, each mode is paired with the condensate, and one gets a bound for each mode, with $n_0$ in the denominator. It is sharper when $n_0$ is not small, but it is a bound under a hypothesis. The hypothesis is removed by continuity: we add a weak hopping between all pairs of sites, which makes the condensate large, show that $n_0$ can never take one particular value, and remove the extra hopping. This gives Theorem~\ref{thm:const}. In both cases a finite inequality in few real parameters remains, which is proved by computer.
+
+\section{Two copies}\label{sec:fold}
+
+Let $t_{xy}=t_{yx}\ge0$, $t_{xx}=0$, let $h_x$ be real, and
+\begin{equation}\label{eq:Hgen}
+ H=-\sum_{x\ne y}t_{xy}S^+_xS^-_y-\sum_xh_xS^z_x ,
+\end{equation}
+summed over \emph{ordered} pairs. For \eqref{eq:H} one has $t_{xy}=1$ for neighbours. Put $G_{xy}=\av{S_x^+S_y^-}$. In the product basis of the $S^z_x$ the off-diagonal elements of $H$ are $\le0$ and $S^\pm_x$ has elements $\ge0$. Hence $e^{-\beta H}$ has entries $\ge0$ and
+\begin{equation}\label{eq:Gpos}
+ G_{xy}=G_{yx}\ge0 .
+\end{equation}
+
+Take two copies, $K_0=H\otimes1+1\otimes H$, with spins $S_{1x},S_{2x}$, and let $\av{\,\cdot\,}$ also denote the state $e^{-\beta K_0}/\Tr e^{-\beta K_0}$. At each site put $J=S_1+S_2$, $N=S_1-S_2$ and
+\begin{equation}\label{eq:PQ}
+ P^+=\tfrac1{\sqrt2}J^+,\qquad Q^+=\tfrac i{\sqrt2}N^+,\qquad P^-=(P^+)^*,\quad Q^-=(Q^+)^* .
+\end{equation}
+
+\begin{lemma}[Fold]\label{lem:fold}
+At every site there is an orthonormal basis, the same for all sites, in which $J^z$ is diagonal and all matrix elements of $P^\pm$ and $Q^\pm$ are real and $\ge0$. For $x\ne y$,
+\begin{equation}\label{eq:foldid}
+\begin{aligned}
+ S_{1x}^+S_{1y}^-+S_{2x}^+S_{2y}^-&=P_x^+P_y^-+Q_x^+Q_y^- ,\\
+ S_{1x}^+S_{2y}^-+S_{2x}^+S_{1y}^-&=P_x^+P_y^--Q_x^+Q_y^- .
+\end{aligned}
+\end{equation}
+In the product basis therefore $K_0=-\sum_{x\ne y}t_{xy}(P^+_xP^-_y+Q^+_xQ^-_y)-\sum_xh_xJ_x^z$, where the last sum is diagonal and all other terms have elements $\le0$.
+\end{lemma}
+\begin{proof}
+The identities follow by multiplying out, since $Q_x^+Q_y^-=\frac12N_x^+N_y^-$. Let $|J,M\rangle$, $0\le J\le2S$, be the coupled basis with real coefficients and the usual phases. Then $J^z$ is diagonal and $J^+$ has elements $\ge0$. $N$ is a vector operator which is odd under the exchange of the two spins, and $|J,M\rangle$ has parity $(-1)^{2S-J}$ under this exchange; hence $N$ connects $J$ only with $J\pm1$. By the Wigner--Eckart theorem~\cite{Edmonds} there are real numbers $c_1,\dots,c_{2S}$ with
+\begin{align*}
+ \langle J+1,M+1|N^+|J,M\rangle&=-c_{J+1}\sqrt{(J+M+1)(J+M+2)},\\
+ \langle J-1,M+1|N^+|J,M\rangle&=c_J\sqrt{(J-M)(J-M-1)} .
+\end{align*}
+Changing the sign of all vectors of some multiplets, one after the other, we may assume $c_J\ge0$. In the basis $(-i)^J|J,M\rangle$ the elements of $iN^+$ are
+\[
+ i^{J+1}(-i)^J\,i\,(-c_{J+1})\sqrt{\cdots}=c_{J+1}\sqrt{\cdots}\,,\qquad
+ i^{J-1}(-i)^J\,i\,c_J\sqrt{\cdots}=c_J\sqrt{\cdots}\,,
+\]
+both $\ge0$, and those of $J^+$ and $J^z$ have not changed.
+\end{proof}
+
+The decisive point is that a field along $z$, uniform or not, is diagonal in this basis for every spin. No reflection is used. For $S=\frac12$ the lemma is Misaki's~\cite{Misaki}; for bosons with on-site repulsion it is in~\cite{DAmbrosio}.
+
+\begin{lemma}[Opposite phases]\label{lem:phase}
+Let $\varphi_{xy}=-\varphi_{yx}$ be complex numbers and
+\[
+ W_\varphi=\sum_{x\ne y}t_{xy}\varphi_{xy}\bigl(S^+_{1x}S^-_{2y}+S^+_{2x}S^-_{1y}\bigr),\qquad A(\tau)=e^{\tau K_0}Ae^{-\tau K_0}\ \text{ for operators }A.
+\]
+Then
+\begin{equation}\label{eq:second}
+ \int_0^\beta\av{W_\varphi^*(\tau)\,W_\varphi}\dd\tau\le2\sum_{x\ne y}t_{xy}|\varphi_{xy}|^2G_{xy} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $\varphi$ be real first. For real $\zeta$ let $K(\zeta)$ arise from $K_0$ by multiplying $P^+_xP^-_y$ by $e^{i\zeta\varphi_{xy}}$ and $Q_x^+Q_y^-$ by $e^{-i\zeta\varphi_{xy}}$. This is self-adjoint. Its diagonal is that of $K_0$, and its off-diagonal elements are bounded in modulus by those of $-K_0$. So for large $n$ the elements of $(1-\beta K(\zeta)/n)^n$ are bounded in modulus by those of $(1-\beta K_0/n)^n$; hence $\Tr e^{-\beta K(\zeta)}\le\Tr e^{-\beta K_0}$, with equality at $\zeta=0$. By \eqref{eq:foldid}, $K(\zeta)=K_0-i\zeta W_\varphi+\zeta^2R+O(\zeta^3)$ with $R=\frac12\sum_{x\neq y}t_{xy}\varphi_{xy}^2(S^+_{1x}S^-_{1y}+S^+_{2x}S^-_{2y})$. Since $W_\varphi$ changes the total $S^z$ of the first copy, $\av{W_\varphi}=0$, and the second-order term of $\Tr e^{-\beta K(\zeta)}$ gives
+\[
+ \int_0^\beta\av{(-iW_\varphi)(\tau)(-iW_\varphi)}\dd\tau\le2\av R=2\sum_{x\ne y}t_{xy}\varphi_{xy}^2G_{xy} .
+\]
+For real $\varphi$ one has $(-iW_\varphi)^*=-iW_\varphi$, which is \eqref{eq:second}. For $\varphi=\varphi'+i\varphi''$ note that $W^*_\varphi=-W_{\bar\varphi}$ and that the form $(A,B)\mapsto\int_0^\beta\av{A(\tau)B}\dd\tau$ is symmetric, by cyclicity of the trace. The mixed terms in $\int\av{W_{\bar\varphi}(\tau)W_\varphi}\dd\tau$ cancel, and the two inequalities for $\varphi'$ and $\varphi''$ add up.
+\end{proof}
+
+\begin{lemma}\label{lem:zz}
+Let $S=\frac12$ and $x\ne y$. Then $\av{S^z_xS^z_y}\ge\av{S^z_x}\av{S^z_y}-\av{S^+_xS^-_y}^2$.
+\end{lemma}
+\begin{proof}
+At one site let $\mathsf t,\mathsf s$ be the vectors with $J=1,M=0$ and $J=0$ of the basis of Lemma~\ref{lem:fold}. A direct computation gives, with one sign $\sigma=\pm1$ common to all sites,
+\[
+ N^z=\sigma\,i\bigl(|\mathsf t\rangle\langle\mathsf s|-|\mathsf s\rangle\langle\mathsf t|\bigr),\qquad
+ I:=i\bigl(S_1^+S_2^--S_2^+S_1^-\bigr)=\sigma\bigl(|\mathsf t\rangle\langle\mathsf s|+|\mathsf s\rangle\langle\mathsf t|\bigr).
+\]
+Hence $N^z_xN^z_y+I_xI_y=2\bigl(|\mathsf t\rangle\langle\mathsf s|_x\,|\mathsf s\rangle\langle\mathsf t|_y+|\mathsf s\rangle\langle\mathsf t|_x\,|\mathsf t\rangle\langle\mathsf s|_y\bigr)$ has elements $\ge0$. So has $e^{-\beta K_0}$, by Lemma~\ref{lem:fold}. Therefore $\av{N^z_xN^z_y+I_xI_y}\ge0$. Since the copies are independent and $\av{S_x^+S_y^+}=0$, one has $\av{N^z_xN^z_y}=2\av{S^z_xS^z_y}-2\av{S^z_x}\av{S^z_y}$ and $\av{I_xI_y}=2G_{xy}^2$.
+\end{proof}
+The inequality is due to Misaki~\cite{Misaki}, who proves it for infinite-volume ground states on the square lattice.
+
+\section{Two infrared bounds}\label{sec:ir}
+
+From now on the field is uniform and $t_{xy}=t_{x-y}$ is even and invariant under the symmetries of the cubic lattice. We allow
+\begin{equation}\label{eq:kappa}
+ t_{xy}=\mathbf 1[x,y\text{ neighbours}]+\frac\kappa V\quad(x\ne y),\qquad \kappa\ge0;
+\end{equation}
+$\kappa=0$ is the model \eqref{eq:H}. The added term is $-\frac\kappa V\sum_{x\ne y}S_x^+S_y^-$.
+
+\subsection*{Reduction to $h\le0$, $m\le0$}
+A rotation by $\pi$ about the $x$ axis exchanges $S^+$ and $S^-$ and changes the signs of $h$ and $m$. It changes $n_0$ into $n_0-2m/V$. If $m\geq 0$ this is a decrease, so it suffices to prove lower bounds for $h\le0$. As $m$ increases with $h$ and vanishes at $h=0$, we then have $m\le0$. \emph{We assume $h\le0$ and $m\le0$ until the end of Section~\ref{sec:second}} and write
+\[
+ \zb=2|m|=-2m=2(S-r).
+\]
+
+\subsection*{Modes}
+For $p\in\Lambda^*=(\frac{2\pi}L\Z/2\pi\Z)^d$ let $S_p^-=V^{-1/2}\sum_xe^{-ip\cdot x}S_x^-$ and $S_p^+=(S_p^-)^*$, and
+\begin{equation}\label{eq:F}
+\begin{gathered}
+ a_p=\av{S_p^+S_p^-},\qquad c_p=\av{S_p^-S_p^+}=a_p+\zb,\\
+ F_p(\tau)=\frac{\Tr e^{-(\beta-\tau)H}S_p^-e^{-\tau H}S_p^+}{\Tr e^{-\beta H}}\qquad(0\le\tau\le\beta).
+\end{gathered}
+\end{equation}
+The relation between $c_p$ and $a_p$ is the commutator $[S_p^+,S_p^-]=2V^{-1}\sum_xS^z_x$. Let $G_x=G_{0x}$. Then $a_p=\sum_xe^{ip\cdot x}G_x$, $a_0=Vn_0$, and \eqref{eq:Gpos} gives $0\le a_p\le a_0$. Let $G$ be the value of $G_x$ at a neighbour $x$ of $0$. Put
+\[
+ C_p=\frac1d\sum_{j=1}^d\cos p_j,\qquad \omega_p=1-C_p,\qquad \eps_p=2d\,\omega_p,\qquad w_p=\sum_{j=1}^d\sin^2p_j .
+\]
+
+\begin{lemma}\label{lem:FB}
+$F_p$ is convex and $\ge0$, $F_p(0)=c_p$, $F_p(\beta)=a_p$, $F_{-p}=F_p$, and $F_p'(0)\le0$. Let $M_p=F_p'(\beta)-F_p'(0)\geq 0$ and $B_{pq}=\int_0^\beta F_p(\tau)F_q(\beta-\tau)\dd\tau$. Then for all $p,q$
+\begin{equation}\label{eq:FB}
+ c_pa_q+a_pc_q\le\bigl[B_{pq}\,(M_pc_q+M_qc_p)\bigr]^{1/2}+2T\,B_{pq} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+In an eigenbasis of $H$ one sees $F_p(\tau)=\int e^{-\tau E}\dd\nu(E)$ with a positive measure, so $F_p$ is convex; the values at $0$ and $\beta$ are clear and $F_p(\beta)\le F_p(0)$ because $\zb\ge0$; so $F'_p(0)\le0$. The function $f(\tau)=F_p(\tau)F_q(\beta-\tau)$ is again of the form $\int e^{-\tau E}\dd\nu(E)$. With $\dd\lambda=E^{-1}(1-e^{-\beta E})\dd\nu\ge0$ we get
+\[
+ \int_0^\beta f=\int\dd\lambda,\qquad f(0)+f(\beta)=\int E\coth\tfrac{\beta E}2\dd\lambda,\qquad f'(\beta)-f'(0)=\int E^2\dd\lambda .
+\]
+As $E\coth(\beta E/2)\le|E|+2T$, the Cauchy--Schwarz inequality gives $f(0)+f(\beta)\le[\,(f'(\beta)-f'(0))\int f\,]^{1/2}+2T\int f$; compare~\cite{FB,DLS}. The left side of \eqref{eq:FB} is $f(0)+f(\beta)$. Put $u_p=-F'_p(0)\ge0$ and $v_p=F'_p(\beta)=M_p-u_p\le M_p$. Then
+\[
+ f'(\beta)-f'(0)=\bigl(u_pa_q+v_pc_q\bigr)+\bigl(u_qa_p+v_qc_p\bigr),
+\]
+and $u_pa_q+v_pc_q=M_pa_q+v_p\zb\le M_pc_q$, likewise for the second bracket.
+\end{proof}
+
+\begin{proposition}[Uniform twist; after Misaki]\label{prop:tw}
+Let $\kappa=0$. Then
+\begin{equation}\label{eq:tw}
+ \frac1V\sum_pw_p\,B_{pp}\le\frac d2\,G ,
+\end{equation}
+and $B_{pp}\ge(a_p+\zb)\,\sigma_p(a_p)$, where
+\begin{equation}\label{eq:sigma}
+ \sigma_p(a)=\frac{8a^2}{\bigl(\sqrt{M_p}+\sqrt{M_p+8Ta}\,\bigr)^2}\qquad\Bigl(=\frac{2a^2}{M_p}\text{ at }T=0\Bigr).
+\end{equation}
+The function $a\mapsto(a+\zb)\sigma_p(a)$ is convex and increasing on $[0,\infty)$; it decreases when $M_p$ or $T$ increases and increases with $\zb$.
+\end{proposition}
+\begin{proof}
+For a coordinate direction $e$ take $\varphi_{x,x+e}=1$, $\varphi_{x+e,x}=-1$ and $\varphi=0$ otherwise. Then $W_\varphi=2i\sum_p\sin(p_e)(X_p+X_p^*)$ with $X_p=S_{1p}^+S_{2p}^-$. By conservation of the momentum and of $S^z$ in each copy only the terms $\av{X_p^*(\tau)X_p}$ and $\av{X_p(\tau)X_p^*}$ survive; both are equal to $F_p(\tau)F_p(\beta-\tau)$. So the left side of \eqref{eq:second} is $8\sum_p\sin^2(p_e)B_{pp}$; the right side is $4VG$. Sum over $e$.
+
+For the lower bound take $q=p$ in \eqref{eq:FB}: $2a_pc_p\le(2M_pc_pB_{pp})^{1/2}+2TB_{pp}$. With $B_{pp}=c_p\sigma$ this reads $a_p\le(M_p\sigma/2)^{1/2}+T\sigma$. The right side is a concave increasing function of $\sigma$ with value $0$ at $0$, and $\sigma_p$ is its inverse. So $\sigma\ge\sigma_p(a_p)$, and $\sigma_p$ is convex, increasing and $\ge0$. The product with $a+\zb$ is then convex and increasing too. The last statement is clear from \eqref{eq:sigma}.
+\end{proof}
+
+\begin{proposition}[Twist with the condensate]\label{prop:cond}
+Let $\kappa\ge0$, $q\ne0$ and $n_0>0$. Then $B_{q0}\le V\,(\eps_qG+\kappa n_0)/(\eps_q+\kappa)^2$, and
+\begin{equation}\label{eq:ir}
+ 2a_q+\zb\le\Bigl[D_q\Bigl(M_q\frac{c_0}{a_0}+M_0\frac{c_q}{a_0}\Bigr)\Bigr]^{1/2}+2T D_q,\qquad D_q=\frac{\eps_qG+\kappa n_0}{n_0(\eps_q+\kappa)^2} .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Take $\varphi_{xy}=e^{iq\cdot x}-e^{iq\cdot y}$. With $\hat t(p)=\sum_xt_x\cos p\cdot x$ one finds
+\[
+ W_\varphi=\sum_p\bigl(\hat t(p)-\hat t(p+q)\bigr)\bigl(S^+_{1,p+q}S^-_{2,p}+S^+_{2,p+q}S^-_{1,p}\bigr),
+\]
+and as before the left side of \eqref{eq:second} is $2\sum_p(\hat t(p)-\hat t(p+q))^2B_{p+q,p}$. All terms are $\ge0$; we keep $p=0$ and $p=-q$, which are different and give the same value, $(\hat t(0)-\hat t(q))^2B_{q0}$ with $\hat t(0)-\hat t(q)=\eps_q+\kappa$. The right side is $4V\sum_xt_x(1-\cos q\cdot x)G_x\le4V(\eps_qG+\kappa n_0)$, because $\frac1V\sum_x(1-\cos q\cdot x)G_x=n_0-a_q/V\le n_0$. This proves the first claim. For the second divide \eqref{eq:FB} with $p=q$, $q=0$ by $a_0$ and use $c_qa_0+a_qc_0\ge(2a_q+\zb)a_0$.
+\end{proof}
+
+At $h=0$ reflection positivity gives a bound of the type \eqref{eq:ir} with $1/\eps_q$ in place of $G/(n_0\eps_q)$~\cite{DLS,KLSxy}. The factor $G/n_0$ is the price for allowing a field; at $T=0$ and $\kappa=0$ it is at least $1-O(1/V)$ by Lemma~\ref{lem:inputs}.
+
+\section{Elementary inputs}\label{sec:inputs}
+
+Let $z_x=-2S^z_x$, so $\av{z_x}=\zb\ge0$, and let $\zeta=\av{z_xz_y}$ for neighbours $x,y$.
+
+\begin{lemma}\label{lem:M}
+$\displaystyle M_p=\av{[S_p^+,[H,S_p^-]]}=2\sum_xt_xG_x-\sum_xt_x\cos(p\cdot x)\av{z_0z_x}+|h|\zb$. In particular
+\begin{equation}\label{eq:M}
+ M_p\le4dG+2\kappa n_0-2dC_p\,\zeta+|h|\zb+\frac{4\kappa S^2}V ,
+\end{equation}
+with equality for $\kappa=0$.
+\end{lemma}
+\begin{proof}
+By cyclicity $F'_p(0)=\av{[H,S_p^-]S_p^+}$ and $F'_p(\beta)=\av{S_p^+[H,S_p^-]}$, which gives the first equality. From $[S^+_x,S^-_x]=2S_x^z$ and $[S^z_x,S^\pm_x]=\pm S^\pm_x$ one gets $[H,S^-_x]=\sum_yt_{xy}z_xS^-_y+hS_x^-$ and
+\[
+ [S^+_u,[H,S^-_x]]=\delta_{ux}\Bigl(2\sum_yt_{xy}S^+_xS^-_y-hz_x\Bigr)-t_{xu}z_xz_u .
+\]
+Here $-h\zb=|h|\zb$ because $h\le0$. For the $\kappa$ terms use $\frac{2\kappa}V\sum_{x\ne0}G_x\le2\kappa n_0$ and $\sum_x\cos(p\cdot x)\av{z_0z_x}\ge0$.
+\end{proof}
+
+\begin{lemma}\label{lem:inputs}
+Let $\mf=S^2-m^2=r(2S-r)$ and $\tau=T\ln(2S+1)+\kappa S^2/V$. Then
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item $\zeta\ge4S^2-8Sr$;
+\item $\zeta\ge4G-4S(S+1)+8m^2$;
+\item for $S=\frac12$: $\zeta\ge\zb^2-4G^2$;
+\item $\frac1V\sum_pa_p\le2Sr$, \quad $\frac1V\sum_pC_pa_p=G$, \quad $G\le2Sr$, \quad $n_0\le\mf+2S/V$;
+\item for $-S\le m'\le S$: \ $2dG+\kappa n_0+hm+\tau\ge(2d+\kappa)(S^2-m'^2)+hm'$. In particular
+\begin{align}
+ 2d(G-\mf)+\tau&\ge\kappa(\mf-n_0),\label{eq:var1}\\
+ |h|&\le(2d+\kappa)(\zb+t)+\frac{2d(G-\mf)-\kappa(\mf-n_0)+\tau}t\qquad(0<t\le r).\label{eq:var2}
+\end{align}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $n_x=S+S^z_x\ge0$; it has integer values and mean $r$. (i) $z_xz_y=4S^2-4S(n_x+n_y)+4n_xn_y$. (ii) Rotate the spin at $y$ by $\pi$ about $z$, call the result $S_y'$, and take the mean of $(S_x+S'_y-2m\,e_z)^2\ge0$; note $\av{S_x^xS_y^x+S_x^yS_y^y}=G$.
+(iii) is Lemma~\ref{lem:zz}.
+(iv) $V^{-1}\sum_pa_p=\av{S^+_xS^-_x}=\av{n_x(2S+1-n_x)}\le2S\av{n_x}$, as $n_x^2\ge n_x$. The second identity is Fourier inversion; the third follows from the Cauchy--Schwarz inequality. For the last, $\av{(S^z_{\rm tot})^2}\ge(mV)^2$ and $S_{\rm tot}^2\le SV(SV+1)$. (v) The Gibbs state minimises the free energy. Compare with the product state in which all spins are parallel, of length $S$, with $z$ component $m'$: its energy per site is $-(2d+\kappa(1-\frac1V))(S^2-m'^2)-hm'$. The entropy per site of the Gibbs state is at most $\ln(2S+1)$, and $\frac\kappa V\sum_{x\ne0}G_x\le\kappa n_0$. For \eqref{eq:var1} take $m'=m$, for \eqref{eq:var2} take $m'=m-t$.
+\end{proof}
+
+\begin{lemma}\label{lem:field}
+Let $\kappa=0$ and $|h|<4dS$. Then
+\begin{equation}\label{eq:rfield}
+ r\ge\frac{4dS-|h|}{8d}-\frac{T\ln(2S+1)}{4dS-|h|} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take $m'=h/(4d)$ in Lemma~\ref{lem:inputs}(v). With $G\le2Sr$ and $hm=|h|(S-r)$ this gives $4dSr+|h|(S-r)+\tau\ge2dS^2+h^2/(8d)$, that is, $(4dS-|h|)\,r\ge(4dS-|h|)^2/(8d)-\tau$.
+\end{proof}
+
+So at $T=0$ the state is never fully polarised below the saturation field, and $f\ge f_1(h)=\frac12(1-\frac{|h|}{4dS})$ in every box. At positive temperature let $g=1-\frac{|h|}{4dS}$; if $T\ln(2S+1)\le dS^2g^2$ then \eqref{eq:rfield} gives $f\ge g/4$. Hence the conditions $T\ln(2S+1)\le\theta S^2f^{5/3}$ in our theorems hold as soon as $T\ln(2S+1)\le S^2\min\{\theta(g/4)^{5/3},\,3g^2\}$, a condition on temperature and field alone.
+
+\section{Proof of Theorem~\ref{thm:all}}\label{sec:all}
+
+Here $\kappa=0$. The sum rules in Lemma~\ref{lem:inputs}(iv) and the bound \eqref{eq:tw} are linear constraints on the occupations; we combine them with multipliers.
+
+\subsection{The inequality for \texorpdfstring{$n_0$}{n0}}
+Let $0<\eta\le1$, $0<\lambda<2/d$, and
+\begin{equation}\label{eq:g}
+ g_p=\sup_{a\ge0}\bigl[(\eta-\omega_p)a-\lambda w_p(a+\zb)\sigma_p(a)\bigr]\qquad\text{if }\omega_p<\eta,\ w_p>0 ,
+\end{equation}
+and $g_p=0$ otherwise. In $\sigma_p$ we replace $M_p$ by an upper bound, as we may by Proposition~\ref{prop:tw}. Then
+\begin{equation}\label{eq:dual}
+ \eta\,n_0+\frac1V\sum_{\substack{Q\ne0,\ w_Q=0\\ \omega_Q<\eta}}(\eta-\omega_Q)a_Q
+ \ \ge\ G-(1-\eta)2Sr-\frac{\lambda d}2G-\frac1V\sum_pg_p .
+\end{equation}
+Indeed $\frac1V\sum_p(\eta-\omega_p)a_p=G-(1-\eta)\frac1V\sum_pa_p\ge G-(1-\eta)2Sr$. On the left, the term $p=0$ is $\eta n_0$; terms with $\omega_p\ge\eta$ are $\le0$; and if $\omega_p<\eta$, $w_p>0$, then $(\eta-\omega_p)a_p\le g_p+\lambda w_pB_{pp}$ by Proposition~\ref{prop:tw}. Summing and using \eqref{eq:tw} gives \eqref{eq:dual}. All quantities are finite sums, so \eqref{eq:dual} passes to the limit $T\to0$ in a fixed box and holds at $T=0$ with $\sigma_p(a)=2a^2/M_p$.
+
+\subsection{The size of \texorpdfstring{$g_p$}{g}}
+For $\omega_p<\eta\le1$ we have $C_p>0$. So \eqref{eq:M}, a lower bound for $\zeta$ and \eqref{eq:var2} with $t=\nu r$, $0<\nu\le1$, give an upper bound for $M_p$ that depends only on $S,m,G,T,\nu$ and $\omega_p$. We use (iii) of Lemma~\ref{lem:inputs} for $S=\frac12$ and (i) for $S\ge1$. Dropping $\zb$ in \eqref{eq:g} and using $\sigma=\sigma_p(a)$ as variable, $a=(M_p\sigma/2)^{1/2}+T\sigma$, one finds with $A=\eta-\omega_p$, $k=\lambda w_p$
+\begin{equation}\label{eq:gbound}
+ g_p\le\frac{2A}3\Bigl(\frac{AM_p}{6k}\Bigr)^{1/2}+\frac{A^2T}{4k} .
+\end{equation}
+Near the zeros of $w_p$, the points of $\{0,\pi\}^d$, this is of order $w_p^{-1/2}+Tw_p^{-1}$. It is integrable for $d=3$, and for $d=2$ if $T=0$. It is not integrable for $d=2$, $T>0$ or for $d=1$, where long-range order is absent. So for $V\to\infty$ the right side of \eqref{eq:dual} converges to
+\begin{equation}\label{eq:B}
+ \mathcal B=G\Bigl(1-\frac{\lambda d}2\Bigr)-(1-\eta)2Sr-\int_{[-\pi,\pi]^d}g_p\,\frac{\dd p}{(2\pi)^d},
+\end{equation}
+uniformly in all parameters as long as $f\ge f_1>0$ and $\nu\geq \nu_1>0$: the sums over a small ball around a zero of $w_p$ are uniformly small, and outside $g_p$ is equicontinuous.
+
+\subsection{Corners of the zone}
+If $L$ is even and $d=3$, the points $Q$ with one component $\pi$ and two components $0$ have $w_Q=0$ and $\omega_Q=\frac23$, and \eqref{eq:tw} says nothing about them. (For $d=2$ all $Q\neq0$ have $\omega_Q\ge1$.) Suppose $\mathcal B\ge b>0$. Since $a_Q\le a_0$, \eqref{eq:dual} first gives $n_0\ge b/8$ for large $L$. Then Proposition~\ref{prop:cond} with $\kappa=0$ yields $a_Q\leq C$ with $C$ independent of $L$: $D_Q$, $M_Q$, $M_0$ are bounded, and so are $c_0/a_0$ and $c_Q/a_0\le c_0/a_0$. So the sum over $Q$ in \eqref{eq:dual} is $O(1/V)$, and $\eta n_0\ge\mathcal B-o(1)$.
+
+\subsection{Reduction to finitely many boxes}
+Let $G=S^2(f(2-f)+yf^2)$, that is, $G-\mf=yr^2$. By Lemma~\ref{lem:inputs}(iv) and \eqref{eq:var1}, $y\le1$ and $y\ge-\tau/(2dr^2)$; so $0\le y\le1$ at $T=0$. The bound for $M_p$ reads
+\begin{gather}\label{eq:Mall}
+ M_p\le2dS^2(A_0+A_1\omega_p),\\
+\begin{aligned}
+ A_0&=2\gamma+2f(1-f)\Bigl(\nu+\frac y\nu\Bigr)+\frac{(1-f)\theta f^{2/3}}{d\,\nu}+A_2,\qquad \gamma=\frac G{S^2},\\
+ (A_2,A_1)&=\bigl(\gamma^2,\ 4(1-f)^2-\gamma^2\bigr)\ \text{ for }S=\tfrac12,\qquad(A_2,A_1)=\bigl(4f^2,\ 4-8f\bigr)\ \text{ for }S\ge1,\notag
+\end{aligned}
+\end{gather}
+where $T\ln(2S+1)=\theta S^2f^{5/3}$ and $\theta=0$ if $d=2$.
+
+\begin{proposition}[Certificate 1]\label{prop:cert1}
+Let $(d,S,\theta,s)$ be one of the rows of Table~\ref{tab:all}. For every $f\in(0,1]$ and every admissible $y$ there are $\eta,\lambda,\nu$, taken from a finite list if $\eta$ and $\lambda$ are measured in units of $f^{2/d}$ for small $f$, such that $\mathcal B>s\,\eta\,\mf$. The ratio $(\mathcal B-s\,\eta\,\mf)/(\eta\,\mf)$ is bounded below by a positive constant.
+\end{proposition}
+
+This is proved by the programs of Section~\ref{sec:programs}. In scaled variables $p=f^{1/d}\xi$, $\eta=f^{2/d}\eta'$, $\lambda=f^{2/d}\lambda'$ all terms of $\mathcal B$ are $S^2f^{1+2/d}$ times functions that have limits as $f\to0$. So the parameter region is compact and contains $f=0$. For fixed $\xi$, the functions $\omega_p/f^{2/d}$ and $w_p/f^{2/d}$ of $p=f^{1/d}\xi$ decrease in $f$. In a box $f_1\le f\le f_2$ the weight $\eta-\omega_p$ and $w_p$ are therefore bounded with their values at $f_2$, but $\omega_p$ in the bound \eqref{eq:Mall} with its value at $f_1$.
+
+\subsection{End of the proof}
+For $T=0$ and $|h|<4dS$, Lemma~\ref{lem:field} gives $f\ge f_1(h)>0$. For $S=\frac12$, $d=3$ and for $S=1$, $d=2$, Proposition~\ref{prop:cert1} and the last two subsections give $n_0\ge s\,\mf$ for $L\ge L_0$. This proves (a), and (b) for $S=1$. If the density is prescribed and $h=h(T)$ is adjusted, then $h(T)$ is bounded by \eqref{eq:var2}, and \eqref{eq:dual}, a relation between finite sums, holds for every limit of the states as $T\to0$. As $f$ is fixed, the conclusion is the same. For $T>0$ all bounds are monotone in $T$: a smaller $T$ makes the admissible range of $y$ smaller and decreases $M_p$ and $g_p$. So the certificates for $\theta=0.2$ and $0.25$ cover all smaller temperatures. This proves (c).
+
+Let $d=2$, $T=0$ and $S>1$. Substitute $a=Sa'$ in \eqref{eq:g}. By \eqref{eq:Mall}, $M_p/S^2$, $\zb/S$, $\mf/S^2$, $G/S^2$ and $r/S$ depend only on $f,y,\nu$ and $\omega_p$. So $g_p=S\,g_p'$ with $g'_p$ independent of $S$, and
+\[
+ \frac{\mathcal B}{S^2}=\frac{G}{S^2}\Bigl(1-\frac{\lambda d}2\Bigr)-2(1-\eta)f-\frac1S\int g_p'\,\frac{\dd p}{(2\pi)^d}
+\]
+increases with $S$ at fixed $f,y,\eta,\lambda,\nu$. The certificate for $S=1$ therefore covers all $S\ge1$, and (b) follows.\qed
+
+\begin{remark}
+The same argument with the row $d=3$, $S=1$ of Table~\ref{tab:all} gives $n_0\ge0.26(S^2-m^2)$ for $d=3$, $T=0$ and all $S\ge1$: a second proof of Theorem~\ref{thm:const}(a) for $d=3$, with a smaller constant but without the hopping $\kappa$ and without continuity.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:const}}\label{sec:second}
+
+Now $\kappa\ge0$ in \eqref{eq:kappa}. We fix the magnetisation $m\le0$, vary $\kappa$, and show that $n_0$ cannot take the value $s\,\mf$, where $s\in(0,\frac12]$ is the constant of the theorem. Throughout
+\[
+ G=\mf+yr^2,\qquad t=\nu r,\ 0<\nu\le1,\qquad T\ln(2S+1)=\theta S^2f^{5/3}\quad(\theta=0\text{ for }T=0).
+\]
+
+\subsection{Continuity}\label{sec:cont}
+Fix $L$, $T>0$ and $m\in(-S,0]$. For every $\kappa\ge0$ there is exactly one field $h(\kappa)$ for which the Gibbs state has magnetisation $m$: the total $S^z$ commutes with $H$, so $\partial m/\partial h=\beta V^{-1}\operatorname{Var}(S^z_{\rm tot})>0$, and $m\to\pm S$ as $h\to\pm\infty$. By the implicit function theorem $h(\kappa)$ is continuous, and so is $n_0$ as a function of $\kappa$ along this path. By \eqref{eq:var1} and $G-\mf\le r^2$,
+\begin{equation}\label{eq:start}
+ \mf-n_0\le\frac{2dr^2+T\ln(2S+1)}\kappa+\frac{S^2}V .
+\end{equation}
+So $n_0>s\,\mf$ at some $\kappa_1$ that depends only on $S$, $T$ and a lower bound $f_1$ for $f$, if $L$ is large. If $n_0\ne s\,\mf$ for all $\kappa\in[0,\kappa_1]$, then $n_0>s\,\mf$ at $\kappa=0$. Note that the conditions on $T$ in Theorem~\ref{thm:const} contain only $f$, which is constant on the path.
+
+\subsection{The case \texorpdfstring{$\kappa=0$}{kappa=0} is the worst}\label{sec:worst}
+Suppose $n_0=s\,\mf$. By \eqref{eq:var1}, $G\ge\mf-\tau/(2d)$, and for the temperatures in question this gives $G\ge n_0$ since $s\le\frac12$. Let $\hat\zeta$ be one of the lower bounds (i), (ii) of Lemma~\ref{lem:inputs}, and consider $q$ with $C_q\ge0$. By \eqref{eq:M} and \eqref{eq:var2}, up to an error $O(1/V)$, $M_q\le b_0+\kappa b_1$ with
+\begin{align*}
+ b_0&=4dG-2dC_q\hat\zeta+2d\zb(\zb+t)+\frac{\zb}t\bigl(2d(G-\mf)+\tau\bigr),\\
+ b_1&=2n_0+\zb(\zb+t)-\frac{\zb}t(\mf-n_0).
+\end{align*}
+Since $n_0\le G$, $D_q\le G/(n_0(\eps_q+\kappa))$. We claim $(b_0+\kappa b_1)/(\eps_q+\kappa)\le b_0/\eps_q$, that is, $\eps_qb_1\le b_0$. With $\eps_q=2d(1-C_q)$,
+\begin{multline*}
+ b_0-\eps_qb_1=4dG-4d(1-C_q)n_0+2dC_q\bigl(\zb(\zb+t)-\hat\zeta\bigr)\\+\frac{\zb}t\bigl(2d(G-\mf)+\tau\bigr)+2d(1-C_q)\frac{\zb}t(\mf-n_0).
+\end{multline*}
+The last two terms are $\ge0$ by \eqref{eq:var1} and $n_0=s\,\mf\le\mf$, and the first two are $\ge4dC_qG$. It remains to see that $\hat\zeta-\zb^2\le2G$. For (i), $\hat\zeta-\zb^2=-4r^2$. For (ii), $\hat\zeta-\zb^2=4(G-\mf-S)$, and $2G-4(G-\mf-S)=2\mf-2(G-\mf)+4S\ge2r(2S-r)-2r^2+4S=4r(S-r)+4S>0$. So for every $\kappa\ge0$ both terms in \eqref{eq:ir} are at most what one gets with $\kappa=0$:
+\begin{equation}\label{eq:product}
+ D_q(b_0+\kappa b_1)\le\frac{G}{n_0\eps_q}\,b_0,\qquad D_q\le\frac G{n_0\eps_q} .
+\end{equation}
+
+\subsection{Exclusion of one value}\label{sec:excl}
+Let $0<\eta\le1$. Since $C_qa_q\le(1-\eta)a_q+(\eta-\omega_q)_+a_q$, Lemma~\ref{lem:inputs}(iv) gives
+\begin{equation}\label{eq:excl}
+ \eta(2Sr-n_0)-(2Sr-G)\le\frac1V\sum_{q\ne0}(\eta-\omega_q)_+\,a_q .
+\end{equation}
+Only $q$ with $\omega_q<\eta\le1$ occur, so $C_q>0$ and \eqref{eq:ir}, \eqref{eq:product} bound $a_q$. Let $n_0=s\,\mf$ and, with a new meaning of the letter $\gamma$,
+\[
+ \gamma=\frac G{n_0}=\frac1s\Bigl(1+\frac{yf}{2-f}\Bigr),\qquad e=\Bigl(4f^2(1+y)-\frac4S\Bigr)_+ .
+\]
+The number $e$ is what (ii) adds to (i), in units of $S^2$, when it is the better bound. A short computation gives $b_0=2dS^2\mu(\omega_q)$ with
+\begin{multline}\label{eq:mu}
+ \mu(\omega)=(4-8f)\,\omega+f\Bigl(4+2\nu+\frac{2y}\nu\Bigr)+f^2\Bigl(2+2y-2\nu-\frac{2y}\nu\Bigr)\\+\frac{(1-f)\theta f^{2/3}}{d\,\nu}-e(1-\omega),
+\end{multline}
+where $\theta=0$ if $d=2$. Let $N_d(\omega)$ be the fraction of the $q\in[-\pi,\pi]^d$ with $\omega_q\le\omega$. In the limit $V\to\infty$ insert $\eta=\alpha f^{2/d}$, $\omega=f^{2/d}x$ in \eqref{eq:excl} and divide by $S^2f^{1+2/d}$. The result is $\mathcal L\le\mathcal R$ with
+\begin{align}
+ \mathcal L&=\alpha\bigl(2-s(2-f)\bigr)-f^{1-2/d}(1-y),\notag\\
+ \mathcal R&=\int_0^\alpha(\alpha-x)\Bigl[\frac1S\Bigl(\frac12\sqrt{\frac{\gamma\,\mu(f^{2/d}x)}{f^{2/d}x}}-(1-f)\Bigr)+\frac{\theta f\gamma}{2d\,x\ln(2S+1)}\Bigr]_+\dd\widetilde N(x),\label{eq:R}
+\end{align}
+and $\widetilde N(x)=N_d(f^{2/d}x)/f$.
+
+\begin{proposition}[Certificate 2]\label{prop:cert2}
+Let $(d,S,s,\theta,f_{\max})$ be one of the rows of Table~\ref{tab:const}. For every $f\in(0,f_{\max}]$ and every $y$ with $-\theta f^{-1/3}/(2d)\le y\le1$ there are $\alpha\in(0,f^{-2/d}]$ and $\nu\in(0,1]$, taken from a finite list, such that $\mathcal L-\mathcal R\ge\delta$, with a constant $\delta>0$.
+\end{proposition}
+
+This is proved by the programs of Section~\ref{sec:programs}.
+
+\subsection{Larger spins}\label{sec:largeS}
+\emph{For fixed $f,y,\theta,\alpha,\nu$ the number $\mathcal R$ does not increase with $S$}, for the rows of Table~\ref{tab:const} with $S\ge1$. So these rows cover all larger spins. For $T=0$ this is simple: $\mu$ does not increase with $S$, because $e$ does not decrease. For $T>0$ the second term in the bracket of \eqref{eq:R} decreases with $S$, and so does the first as long as it is $\ge0$. We show that it is, i.e.
+\begin{equation}\label{eq:pos}
+ \gamma\,\frac{\mu(\omega)}{\omega}\ge4(1-f)^2\qquad(0<\omega\le1).
+\end{equation}
+The function $\mu$ is affine, and $\mu(0)\ge0$: if $e=0$ this is clear for $y\ge0$; if $e>0$ and $y\ge 0$ then $\mu(0)\ge4f+2f^2(1+y)-4f^2(1+y)+\frac4S\ge4f-4f^2+\frac4S>0$; and for $y<0$ the bound $y\ge-\theta f^{-1/3}/(2d)$ makes the $\theta$ term compensate the terms $\frac{2f(1-f)y}\nu$. Hence $\mu(\omega)/\omega\ge\mu(1)$, which does not contain $e$, and by the same bound for $y$
+\[
+ \mu(1)\ge4-4f+2f^2-\frac{\theta f^{5/3}}d=2(1-f)^2+2-\frac{\theta f^{5/3}}d .
+\]
+Moreover $\gamma\ge\frac1s\bigl(1-\frac\theta{2d}\bigr)$. For $d=3$, $s=0.35$, $\theta\le0.2$ we get $\gamma\ge2.76$, and $2.76\,(2(1-f)^2+1.93)>4(1-f)^2$.
+
+\subsection{Large boxes}\label{sec:large}
+Let $f\ge f_1>0$, $0\le\kappa\le\kappa_1$ and $n_0=s\,\mf$. We estimate the difference between \eqref{eq:excl} and its limit. All constants depend only on $S$, $f_1$ and $\kappa_1$.
+
+By $\sqrt{u+v}\le\sqrt u+\sqrt v$, \eqref{eq:ir} implies
+\[
+ 2a_q\le\Bigl[\sqrt{D_qM_q}+2TD_q-\zb\Bigr]_++\bigl(D_qM_q\,\zb/a_0\bigr)^{1/2}+\bigl(D_qM_0c_q/a_0\bigr)^{1/2}.
+\]
+Here $a_0=sV\mf$. By the Cauchy--Schwarz inequality the average over $q\ne0$ of the last term is at most
+\[
+ \Bigl(\frac{M_0}{a_0}\Bigr)^{1/2}\Bigl(\frac1V\sum_{q\ne0}D_q\Bigr)^{1/2}\Bigl(\frac1V\sum_qc_q\Bigr)^{1/2}=O\bigl(V^{-1/2}\ln L\bigr),
+\]
+since $V^{-1}\sum_{q\ne0}\eps_q^{-1}$ is $O(1)$ for $d=3$ and $O(\ln L)$ for $d=2$; the middle term is smaller. The terms $\kappa S^2/V$ in $\tau$ and $4\kappa S^2/V$ in \eqref{eq:M} change $M_q$ by $O(1/V)$. For $T>0$ the first of them also lowers the smallest admissible $y$ by $O(1/V)$, so that $y$ can lie slightly below the range in Proposition~\ref{prop:cert2}; since $\mathcal L-\mathcal R$ is continuous in $y$, uniformly for $f\ge f_1$ and the finitely many $(\alpha,\nu)$, it is still at least $\delta/2$ there for large $L$. The remaining sums over $q\ne0$ have summands bounded by $C(|q|^{-1}+T|q|^{-2})$ and converge to the integrals, uniformly in the parameters. For $\theta>0$ we have $d=3$, and $|q|^{-2}$ is integrable. For the statements at $T=0$ we first take $0<T\le L^{-3}$; then $V^{-1}\sum_{q\ne0}TD_q=O(L^{-3}\cdot L^2)\to0$, $\tau\to0$, and if $G<\mf$ we may replace $G$ by $\mf$ with an error $O(T+1/V)$, so that $0\le y\le1$. As $\mathcal L-\mathcal R\ge\delta$ and there are finitely many pairs $(\alpha,\nu)$, \eqref{eq:excl} is violated for $L\ge L_0(S,f_1)$. So $n_0\ne s\,\mf$ on $[0,\kappa_1]$, and $n_0>s\,\mf$ at $\kappa=0$ by Section~\ref{sec:cont}.
+
+\subsection{End of the proof}
+A smaller $\theta$ makes the range of $y$ in Proposition~\ref{prop:cert2} smaller; at fixed $f,y,\alpha,\nu$ it does not change $\mathcal L$ and does not increase $\mu$ and $\mathcal R$. So the certificate for one $\theta$ covers all lower temperatures. This proves (b), and (c) for $T>0$. At $T=0$ let $|h|<4dS$, and in (c) also $|m|\ge\frac14$ for the state at $T=0$. By Lemma~\ref{lem:field} $f$ stays above a positive number as $T\to0$. We have shown $n_0>s\,\mf$ for $L\ge L_0$ and $0<T\le L^{-3}$, and let $T\to0$ in the fixed box, at fixed field or at fixed magnetisation. In (c) it can happen that $|m|=\frac14$ at $T=0$ and that $f$ is slightly larger than $\frac12$ for small $T>0$. This does no harm: $\mathcal L$ and $\mathcal R$ are continuous in $f$, so the certificates remain valid for $f\le\frac12+\epsilon$ with a small $\epsilon>0$.
+
+It remains to show that $|m|\ge\frac14$ if $d=3$, $S=\frac12$, $T=0$ and $|h|\ge5.05$. Let now $h>0$ and let $P(h)$ be the largest eigenvalue of $-H/V$. $P$ is convex, and the magnetisation at $T=0$ lies between its one-sided derivatives. So for $h'<h$
+\begin{equation}\label{eq:star}
+ m\ge\frac{P(h)-P(h')}{h-h'},\qquad P(h)\ge\frac32+\frac{h^2}{24},\qquad P(h')\le P^*(h').
+\end{equation}
+The lower bound comes from the product state with $m'=h/12$. For the upper bound we divide $-H$ into stars: each star has a centre $x$ and its six neighbours, half of each bond, and the parts $\chi h'$ and $(1-\chi)h'/6$ of the field at the centre and at each neighbour. $P^*(h')$ is the largest eigenvalue of one star. For $h=5.05$, $h'=3.96$, $\chi=0.55$ both programs find that the quotient is at least $0.2531$. Since $m$ increases with $h$, this suffices.\qed
+
+\section{The finite part}\label{sec:programs}
+
+The programs are at \PaperDataLink. They prove Propositions~\ref{prop:cert2}
+and~\ref{prop:cert1}
+and the number in \eqref{eq:star}. The rest of the proof is in the text.
+
+\subsection{What the programs do}
+The region of $(f,y)$ is covered by boxes. In each box one choice of the multipliers is fixed, and the inequality is proved for all points of the box at once: every quantity is replaced by its worst value in the box, with rounding errors enclosed. The box that contains $f=0$ is treated in the scaled variables, where nothing is singular. For $T>0$ and $y<0$ the bounds are uniform in $y$, so there boxes in $f$ suffice. The multipliers come from a search in floating-point arithmetic. The search is no part of the proof; a bad choice can only make the proof fail.
+
+For Proposition~\ref{prop:cert2} one needs upper bounds for $N_d$. Near $0$ we use that $N_d(\omega)\,\omega^{-d/2}$ is nondecreasing for $\omega\le2/d$. To see this put $q=\sqrt\omega\,u$: for fixed $u$, $(1-\cos(\sqrt\omega u_j))/\omega$ decreases in $\omega$ as long as $\sqrt\omega|u_j|\le\pi$, and the condition $\sum_j(1-\cos q_j)\le d\omega\le2$ keeps all $|q_j|\le\pi$. Hence for $f\in[f_1,f_2]$ and $f_2^{2/d}x\le2/d$ we have $\widetilde N(x)\le N_d(f_2^{2/d}x)/f_2$. The bracket in \eqref{eq:R} decreases in $x$, so $\mathcal R$ can be bounded with upper bounds for $\widetilde N$ only.
+
+\begin{table}[ht]
+\centering
+\caption{Certificate 2, for Theorem~\ref{thm:const}. The rows with $S\ge1$ cover all larger spins. ``Margin'' is a lower bound for $\mathcal L-\mathcal R$ over all boxes; it depends on how fine the boxes are.}\label{tab:const}
+\begin{tabular}{cccccrcrc}
+\toprule
+&&&&&\multicolumn{2}{c}{program A}&\multicolumn{2}{c}{program B}\\
+$d$&$S$&$s$&$\theta$&$f_{\max}$&boxes&margin&boxes&margin\\
+\midrule
+3&$1$&$1/2$&$0$&$1$&264&0.0356&140&0.0178\\
+2&$3/2$&$1/2$&$0$&$1$&288&0.0178&158&0.0013\\
+3&$1$&$0.35$&$0.2$&$1$&297&0.0239&160&0.0102\\
+3&$1/2$&$0.35$&$0$&$1/2$&289&0.0199&102&0.0013\\
+3&$1/2$&$0.30$&$0.02$&$1/2$&278&0.0214&107&0.0020\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Certificate 1, for Theorem~\ref{thm:all}. The rows with $S=1$ cover all larger spins. ``Ratio'' is a lower bound for $\mathcal B/(\eta\,\mf)$ over all boxes; it has to be larger than $s$.}\label{tab:all}
+\begin{tabular}{ccccrcrc}
+\toprule
+&&&&\multicolumn{2}{c}{program A}&\multicolumn{2}{c}{program B}\\
+$d$&$S$&$\theta$&$s$&boxes&ratio&boxes&ratio\\
+\midrule
+3&$1/2$&$0$&$0.09$&24&0.0903&34&0.0924\\
+2&$1$&$0$&$0.12$&30&0.1235&31&0.1215\\
+3&$1/2$&$0.2$&$0.02$&23&0.0271&30&0.0254\\
+3&$1/2$&$0.25$&$0.008$&23&0.0087&31&0.0147\\
+3&$1$&$0$&$0.26$&24&0.2617&23&0.2675\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The programs}
+\emph{Program A} uses interval arithmetic in double precision: only the four basic operations and square roots occur, and every result is widened by one unit in the last place (long sums of nonnegative terms by a relative amount $10^{-9}$ instead). For Proposition~\ref{prop:cert2} it computes $N_d$ by iterated one-dimensional sums, and it bounds the star by the Collatz--Wielandt quotient of a rational vector, in exact arithmetic.
+For Proposition~\ref{prop:cert1} it uses a uniform grid of cells in $p$, bounds the integrand by its values at the corners of the cells, and bounds the supremum in \eqref{eq:g} by one tangent of the convex function $(a+\zb)\sigma_p(a)$.
+
+\emph{Program B} uses the ball arithmetic of Arb~\cite{Arb}. For Proposition~\ref{prop:cert2} it counts cells of the zone in exact integers, integrates by parts, and bounds the star by its blocks of size two. It was written by an AI system that had been asked to check an earlier version of the proof. That system had read the proof and the description of the first program, but its program shares no code, no boxes and no multipliers with program A. We changed its names and its output, and we made it divide boxes further whose margin is below $0.001$. Program A in its present form was written afterwards; it replaced a version without rigorous rounding.
+For Proposition~\ref{prop:cert1} program B refines the cells adaptively; constants, the table of nodes and the last inequality are computed with Arb, and the sums over the cells by a C++ program with outward rounding.
+
+\subsection{Controls}
+A proof by computer should fail when the statement is false or out of reach. In program A and program B we checked the following.
+\begin{itemize}[leftmargin=*]
+\item \emph{Constant raised.} For $d=3$, $S=1$, $T=0$ and $s=0.8$ instead of $0.5$, at the single point $f=1$, $y=0$ no pair $(\alpha,\nu)$ of a fine grid gives $\mathcal L>\mathcal R$; the best value of $\mathcal L-\mathcal R$ is about $-0.13$. So the failure is not a matter of the size of the boxes.
+\item \emph{Cases outside Theorem~\ref{thm:const}.} At $f=1$, $y=0$ the best value is about $-0.27$ both for $d=2$, $S=1$, $s=\frac12$ and for $d=3$, $S=\frac12$, $s=0.35$.
+\item \emph{No order in low dimension.} For $d=1$, and for $d=2$ at $T>0$, the integral in \eqref{eq:R} diverges logarithmically at $x=0$, as it must. Program A shows how the partial integrals grow, and both programs refuse $d=2$, $T>0$.
+\item \emph{Certificate 1.} Program B refuses the constant $\frac12$ in place of $s$ in every row, and in both programs the test that the boxes cover the region fails when one box is removed.
+\item \emph{Wrong sign of the field term.} With $-|h|\zb$ in place of $+|h|\zb$ in Lemma~\ref{lem:M} the double commutator would be negative for a simple product state, which is impossible.
+\end{itemize}
+
+\subsection{Exact diagonalisation}
+As an illustration, and as a protection against slips, we evaluated the inequalities of Sections~\ref{sec:fold} to~\ref{sec:inputs} in floating point on exactly solved systems: rings and small tori with $3$ to $9$ sites, spins $\frac12$ to $2$, fields from $0$ to saturation, several temperatures and values of $\kappa$. All hold. The ratio of the two sides reaches $0.88$ in \eqref{eq:second} for the twist with the condensate and $0.997$ in \eqref{eq:FB}.
+In \eqref{eq:tw} it reaches $0.95$.
+The commutator formula agrees with the spectral sum to rounding accuracy, and fails with the wrong sign of the field term.
+
+\section{Remarks}\label{sec:remarks}
+
+\subsection{Why couplings of the \texorpdfstring{$z$}{z} components are not covered}\label{sec:zz}
+A coupling $\Delta_{xy}S^z_xS^z_y$ becomes $\frac12\Delta_{xy}(J^z_xJ^z_y+N^z_xN^z_y)$ on two copies. The first part is diagonal in the folded basis. The second has off-diagonal elements of both signs, so the comparison in Lemma~\ref{lem:phase} is lost. This is not only a gap in the proof. For a star of four spins $\frac12$ in zero field, with hoppings $20.1$, $1.32$, $20.1$ and couplings $2t_{xy}S^z_xS^z_y$ (the Heisenberg antiferromagnet with unequal bonds, after a rotation), the left side of \eqref{eq:second} is $1.18$ times the right side at low temperature for suitable phases; in a field that is $1.44$ at the centre and $0.05$, $0.44$, $0.05$ at the other sites the factor is $1.6$ at $T=1/24$. For equal bonds we found no violation on graphs with at most five sites, but we have no proof. For small coupling, $S=\frac12$ and $d=2$ see~\cite{MisakiXXZ}; for the Heisenberg antiferromagnet close to saturation, $d=3$, see~\cite{MS}.
+
+\subsection{Limits of the constants}
+In \eqref{eq:ir} the factor $G/n_0$, about $1/s$, multiplies fluctuations whose relative size is of order $1/S$. This is why Theorem~\ref{thm:const} needs $S\ge\frac32$ in two dimensions and low or high density for $S=\frac12$ in three.
+The uniform twist does not have this factor, but it bounds only a weighted sum over the modes, with a weight that vanishes also at the corners of the zone; its constants are smaller. For $d=2$, $S=\frac12$ the elementary inputs of Section~\ref{sec:inputs} are not sufficient. Misaki~\cite{Misaki} uses better trial states for the energy there.
+Figure~\ref{fig:const} shows what both methods give at single densities.
+
+The temperatures in our theorems are low. At half filling the numerical value of the transition temperature is $2.0169(5)$ in our units~\cite{CR}, and by an estimate that we have not certified, reflection positivity gives order up to about $T=1.0$; our bound is $0.09$. As $\varrho\to0$ our range shrinks like $\varrho^{5/3}$, while the transition temperature of the free gas is of order $\varrho^{2/3}$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\textwidth,height=7.2cm,xtick={0,0.1,0.2,0.3,0.4,0.5},xmin=0,xmax=0.5,ymin=0,ymax=1.02,xlabel={mean density $\varrho$},ylabel={$n_0/(\varrho(1-\varrho))$},legend style={at={(0.98,0.875)},anchor=north east,font=\footnotesize,draw=none},legend cell align=left,tick label style={font=\footnotesize},label style={font=\small}]
+\addplot[black,dotted,thick] coordinates {(0.01,0.963) (0.025,0.95) (0.05,0.939) (0.075,0.933) (0.1,0.929) (0.125,0.926) (0.15,0.924) (0.175,0.922) (0.2,0.92) (0.225,0.919) (0.25,0.917) (0.26,0.917) (0.27,0.917) (0.3,0.915) (0.35,0.914) (0.4,0.913) (0.45,0.912) (0.5,0.912)};\addlegendentry{linear spin waves (not rigorous)}
+\addplot[blue!60!black,dashed] coordinates {(0.01,0.5) (0.025,0.5) (0.05,0.5) (0.075,0.5) (0.1,0.5) (0.125,0.5) (0.15,0.5) (0.175,0.5) (0.2,0.5) (0.225,0.46) (0.25,0.4) (0.26,0.38) (0.27,0.34)};\addlegendentry{twist with the condensate, single densities}
+\addplot[red!70!black,dash dot] coordinates {(0.01,0.589) (0.025,0.511) (0.05,0.448) (0.075,0.422) (0.1,0.395) (0.125,0.372) (0.15,0.352) (0.175,0.334) (0.2,0.318) (0.225,0.303) (0.25,0.289) (0.26,0.284) (0.27,0.278) (0.3,0.259) (0.35,0.219) (0.4,0.18) (0.45,0.145) (0.5,0.114)};\addlegendentry{uniform twist, single densities}
+\addplot[black,very thick] coordinates {(0,0.35) (0.25,0.35)};\addlegendentry{proved}
+\addplot[black,very thick,forget plot] coordinates {(0.25,0.09) (0.5,0.09)};
+\end{axis}
+\end{tikzpicture}
+\caption{Hard-core bosons on the cubic lattice at $T=0$: density $n_0$ of the condensate, divided by $\varrho(1-\varrho)$. Thick lines: the constants proved in Theorems~\ref{thm:all}(a) and~\ref{thm:const}(c). The two broken lines show the constants that our programs reach at a single density; they are computed in floating point and not certified. For the uniform twist the programs replace $A_1$ in \eqref{eq:Mall} by $\max(A_1,0)$, which loses something for $\varrho>0.29$; without this step the value at $\varrho=\frac12$ is $0.155$ instead of $0.114$. For the twist with the condensate only constants up to $\frac12$ were tried. The picture is symmetric about $\varrho=\frac12$.}\label{fig:const}
+\end{figure}
+
+
+\subsection{A consequence for the superfluid stiffness}
+D'Ambrosio~\cite{DAmbrosio} considers hard-core bosons with nearest-neighbour hopping on the same periodic boxes, in the same grand-canonical states at $T>0$ and with the same limit $T\to0$. The preprint states that if the density $n_0$ of the condensate is larger than $1/L$, then the static transverse stiffness, normalised as defined there, is at least $2\exp[-8/(n_0-1/L)]$. Together with Theorem~\ref{thm:all} this would give a positive stiffness, bounded below uniformly in $L\ge L_0$, for $d=3$ at every density and at all temperatures of Theorem~\ref{thm:all}(a) and~(c). The numerical bound is extremely small. We have not checked that preprint, and we do not count this statement among our results.
+
+\subsection{What has been checked, and by whom}\label{sec:checked}
+An AI system that had not taken part in the work derived all steps of the proof of Theorem~\ref{thm:const} again, wrote program B, and looked for counterexamples by exact diagonalisation. It found one false sentence, on the dependence on $S$ at positive temperature, which is now Section~\ref{sec:largeS} in corrected form, and asked for the details on large boxes that are given above.
+A second AI system of the same kind derived the proof of Theorem~\ref{thm:all} again, and wrote a program for Proposition~\ref{prop:cert1} with its own boxes, in floating point, before it had seen any of ours. It read program B line by line and tested the inequalities on systems with up to $16$ sites. It confirmed all parts of the theorem. An earlier version of program B took $\omega_p$ in \eqref{eq:Mall} at the wrong end of a box; this was noticed while the paper was written, and corrected before the check was finished. No constant changed.
+The present text and programs A were written after these checks. A third AI system of the same kind then read the text as printed and the programs of both certificates, derived every step again from the page, evaluated the final inequality of Theorem~\ref{thm:all} with its own program at $25$ points, and compared the bounds of all boxes of Certificate 1, and of a sample of the boxes of Certificate 2, with its own values inside the boxes. It found no false step. The remarks on jumps of the density, on lower temperatures in the proof of Theorem~\ref{thm:const}, and on the fields in the example of Section~\ref{sec:zz} were added at its request. No human specialist has examined the paper yet.
+
+\subsection*{Use of AI tools}
+\PaperAIStatement
+
+\begin{thebibliography}{99}
+\bibitem{ALSSY} M. Aizenman, E. H. Lieb, R. Seiringer, J. P. Solovej and J. Yngvason, Bose--Einstein quantum phase transition in an optical lattice model, \emph{Phys. Rev. A} \textbf{70} (2004), 023612.
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66} (2017), 1281--1292.
+\bibitem{Companion} \PaperAuthor, Condensate and insulator in the Bose--Hubbard model at the same integer density, version 1 (22 December 2026), \url{https://github.com/arhancanli/physics-papers}, folder \texttt{bose-hubbard-transition}.
+\bibitem{CR} J. Carrasquilla and M. Rigol, Superfluid to normal phase transition in strongly correlated bosons in two and three dimensions, \emph{Phys. Rev. A} \textbf{86} (2012), 043629, arXiv:1205.6484.
+\bibitem{DAmbrosio} I. D'Ambrosio, Bose--Einstein condensation implies static superfluidity in the Bose--Hubbard model, preprint, version 2 (22 December 2026), \href{https://doi.org/10.5281/zenodo.25542902}{doi:10.5281/zenodo.25542902}; hexagonmath.org 2612.05908.
+\bibitem{DLS} F. J. Dyson, E. H. Lieb and B. Simon, Phase transitions in quantum spin systems with isotropic and nonisotropic interactions, \emph{J. Stat. Phys.} \textbf{18} (1978), 335--383.
+\bibitem{Edmonds} A. R. Edmonds, \emph{Angular momentum in quantum mechanics}, Princeton University Press, 1957.
+\bibitem{FB} H. Falk and L. W. Bruch, Susceptibility and fluctuation, \emph{Phys. Rev.} \textbf{180} (1969), 442--444.
+\bibitem{Goel} D. Goel, Bose--Einstein condensation proved in the 3D Bose--Hubbard model at low filling and temperature for every on-site repulsion, preprint, version 1 (18 December 2026), \href{https://doi.org/10.5281/zenodo.25382749}{doi:10.5281/zenodo.25382749}; version 5 (23 December 2026), \href{https://doi.org/10.5281/zenodo.25550277}{doi:10.5281/zenodo.25550277}.
+\bibitem{Hohenberg} P. C. Hohenberg, Existence of long-range order in one and two dimensions, \emph{Phys. Rev.} \textbf{158} (1967), 383--386.
+\bibitem{KLSxy} T. Kennedy, E. H. Lieb and B. S. Shastry, The XY model has long-range order for all spins and all dimensions greater than one, \emph{Phys. Rev. Lett.} \textbf{61} (1988), 2582--2584.
+\bibitem{MW} N. D. Mermin and H. Wagner, Absence of ferromagnetism or antiferromagnetism in one- or two-dimensional isotropic Heisenberg models, \emph{Phys. Rev. Lett.} \textbf{17} (1966), 1133--1136.
+\bibitem{Misaki} K. Misaki, Ground-state Bose--Einstein condensation and optical Drude weight at all densities in the square-lattice hard-core Bose gas, preprint (December 2026), hexagonmath.org 2612.04243.
+\bibitem{MisakiLean} K. Misaki, Lean 4 formalization of~\cite{Misaki}, version 1.0.0 (19 December 2026), \href{https://doi.org/10.5281/zenodo.25408317}{doi:10.5281/zenodo.25408317}.
+\bibitem{MisakiXXZ} K. Misaki, Ground-state phases, optical Drude weight, and the zero-magnetization plateau in the square-lattice spin-$1/2$ XXZ model (Lean 4 formalization), version 1.0.0 (December 2026), \href{https://doi.org/10.5281/zenodo.25539690}{doi:10.5281/zenodo.25539690}.
+\bibitem{MS} A. Mishra and A. Senthilkumar, Bose--Einstein condensation away from half filling, preprint (16 December 2026), \href{https://doi.org/10.5281/zenodo.25267559}{doi:10.5281/zenodo.25267559}.
+\bibitem{NOOT} T. Nikuni, M. Oshikawa, A. Oosawa and H. Tanaka, Bose--Einstein condensation of dilute magnons in TlCuCl$_3$, \emph{Phys. Rev. Lett.} \textbf{84} (2000), 5868--5871.
+\end{thebibliography}
+\end{document}
