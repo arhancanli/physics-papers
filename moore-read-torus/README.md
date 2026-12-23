@@ -19,7 +19,7 @@
 - Thin tori are not covered. A minimal size is necessary: at the shortest period 1.94 a numerical gap is 0.016.
 - No braiding statistics, and no proof that local measurements cannot distinguish the ground states.
 - No stability under any perturbation.
-- The proof rests on a finite certificate for the plane (63 matrix inequalities, checked by two programs) from the paper https://github.com/arhancanli/moore-read-gap. This finite part of the certificate, condition (F1), is also checked in Lean 4, as one theorem about 4, 5 and 6 bosons in the plane that uses only the three standard axioms of Lean. The steps from (F1) to the gap for every particle number are not checked in Lean. The Lean files are not part of this folder.
+- The proof rests on a finite certificate for the plane (63 matrix inequalities, checked by two programs) from the paper https://github.com/arhancanli/moore-read-gap. This finite part of the certificate, condition (F1), is also checked in Lean 4, as one theorem about 4, 5 and 6 bosons in the plane that uses only the three standard axioms of Lean. In the plane, the gap for every particle number is also proved in Lean, with the constant 1/25. The passage to the torus and to the lattice, the remaining scalar estimates of this paper and its theorems are not checked in Lean. The Lean files are in the folder `lean` of https://github.com/arhancanli/moore-read-gap.
 - The number of ground states and the Chern numbers are proved in the companion paper, folder `torus-degeneracy` of https://github.com/arhancanli/physics-papers.
 - The paper was reviewed internally by AI systems only; no external human review.
 
@@ -40,7 +40,7 @@ The last line must begin with `RESULT verify_all PASS`. The programs check numbe
 
 ## Author, licence, use of AI
 
-Arhan Canli. Version 2, 23 December 2026; version 1: 23 December 2026. Version 2 adds one sentence and one reference on a Lean formalisation by spqlife. Paper, certificate and programs: CC BY 4.0, see `LICENSE`. Programs: https://github.com/arhancanli/physics-papers
+Arhan Canli. Version 3, 23 December 2026; versions 1 and 2: 23 December 2026. Version 2 added one sentence and one reference on a Lean formalisation by spqlife. Version 3 brings two statements on what has been checked in Lean up to date; nothing else has changed. Paper, certificate and programs: CC BY 4.0, see `LICENSE`. Programs: https://github.com/arhancanli/physics-papers
 
 The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.
 
