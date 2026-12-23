@@ -1,0 +1,530 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\Om}{\Omega_{\mathrm H}}
+\newcommand{\muc}{\mu_{\mathrm c}}
+\newcommand{\nur}{\nu_{\mathrm{ref}}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Rin}{R_{\infty}}
+\newcommand{\Rho}{R_{\mathrm{hor}}}
+
+\title[Certified growth rates on Kerr]{Certified growth rates of the $l=m=1$ bound state of a massive scalar field on Kerr}
+\author{\PaperAuthor}
+\subjclass[2020]{Primary 83C57; Secondary 35B35, 34L16, 65G30}
+\keywords{Kerr black hole, superradiance, black-hole bomb, massive scalar field, growing modes, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+A massive scalar field around a rotating black hole can grow by extracting rotational energy. Growing modes are known to exist, by a theorem of Shlapentokh-Rothman; their rates have been known from floating-point computations. We prove enclosures. At nine pairs of spin and mass we locate a growing mode of the Klein--Gordon equation on Kerr within $10^{-33}$; the largest certified rate is $\Im(M\omega)=1.72275\ldots\cdot10^{-7}$ at $a/M=0.997$, $M\mu=0.4505$. For the branch $l=m=1$ we follow one mode over an explicit region of spins and masses: it grows below a critical mass $\muc(a)$, is purely oscillating there with $\omega=\Om$, and decays above. We enclose $\muc(a)$ for eight spins and the largest rate for five. Error bounds for every arithmetic operation carry the finite part of the proofs. Most statements rest on two or three separately written programs, the largest region on one. The field is a linear test field.
+\end{abstract}
+\maketitle
+
+\section{The question}
+
+\subsection{A rotating black hole as an amplifier}
+Send a wave towards a rotating black hole. Part of it falls in, part of it comes back. If the wave turns around the axis more slowly than the hole itself, something surprising happens: more comes back than was sent in. The extra energy is taken from the rotation of the hole. This is \emph{superradiance}.
+
+In 1972 Press and Teukolsky~\cite{PT} imagined a mirror around the hole. The wave would be amplified, reflected, amplified again, and would grow without limit: a ``black-hole bomb''. No mirror is needed if the particles of the field have a mass. Gravity then holds the wave near the hole, as an atomic nucleus holds an electron, and the wave feeds itself. How fast does it grow? The answer matters because new light particles, if they exist, would form such clouds, and searches with gravitational waves and with measured spins of black holes rest on computed rates~\cite{ADDKMR,ABH,BCP}.
+
+The growth is extremely slow, and this makes the numbers delicate. In units in which the hole has mass one, the wave oscillates with a frequency of about $0.4$, while its amplitude grows at a rate of about $10^{-7}$. One needs the seventh decimal of a complex number to see that there is growth at all.
+
+\subsection{What is proved}
+\begin{quote}\itshape
+For a massive scalar field on a fixed rotating black hole we prove growth rates with error bounds. The largest certified rate is $1.7227\cdot10^{-7}\,c^3/(GM)$. For all spins between $0.1981$ and $0.9989$ of the maximal spin, one mode grows for every mass of the field between five percent of the angular velocity of the horizon and a critical mass (in natural units), and decays just above it.
+\end{quote}
+\noindent For a hole of ten solar masses the rate means that the amplitude grows by a factor $\ee$ in about $286$ seconds. The statement for all these spins and masses rests on one program; for a smaller region there are three. Section~\ref{sec:results} has the exact statements.
+
+\subsection{Limits}\label{sec:limits}
+We treat one linear test field on a fixed Kerr background. The field does not act back on the hole and does not interact with itself. Nothing is said about real black holes or about the existence of such particles. The followed mode is one of infinitely many; we do not prove that no other mode grows faster, nor that the rate is largest at one of the spins we treat, nor that a general solution is a sum of modes. The numbers are reference values for this one mathematical problem.
+
+\subsection{What was known, and what is new}\label{sec:credit}
+Damour, Deruelle and Ruffini~\cite{DDR}, Zouros and Eardley~\cite{ZE} and Detweiler~\cite{Det} found the instability of the massive field and estimated its rate for large and small masses. Dolan~\cite{Dolan} computed the frequencies numerically with the continued fraction of Leaver~\cite{Leaver}; the value $1.72\cdot10^{-7}$ for the largest rate of a massive scalar field is also known from floating-point computations, see~\cite{DolanTD}. Growing modes were \emph{proved} to exist by Shlapentokh-Rothman~\cite{SR}: for every spin $0<|a|<M$ and every $l\ge|m|\ge1$ there is a mass with a real mode, and for masses slightly below it there are growing modes. The same paper proves that a real bound mode must have $\omega=m\Om$. It states that no estimate is obtained for the length of these intervals of masses. The real modes are the ``stationary clouds'' studied by Hod~\cite{Hod12} and by Herdeiro and Radu~\cite{HR}, and by Chodosh and Shlapentokh-Rothman~\cite{CSR} in the nonlinear theory. Richartz, Rosa and Berti~\cite{RRB} computed the critical mass $\muc(a)$ numerically and gave a fit. For a fixed ratio $\mu^2/\omega^2\ge2$ Chen~\cite{Chen} recently gave a criterion for the existence of such clouds at some spin; at the critical masses below the ratio is less than $1.11$.
+
+New here are the error bounds: rates to $10^{-33}$ at nine points, critical masses to $10^{-28}$ at eight spins, and the existence, the growth, the single change of sign and the decay of one followed mode over an explicit region of spin and mass. In a limited search we found no earlier certified rates. Certified frequencies of \emph{massless} fields on Kerr, which all decay, were given recently by Singh and Singh Parmar~\cite{SSP}.
+
+\section{Modes}\label{sec:modes}
+
+\subsection{Equations}
+From here on $G=c=M=1$. The spin is $0\le a<1$, and
+\[ b=\sqrt{1-a^2},\qquad r_\pm=1\pm b,\qquad \Delta=(r-r_+)(r-r_-),\qquad \Om=\frac{a}{2r_+}. \]
+The Klein--Gordon equation $\Box\Phi=\mu^2\Phi$ separates~\cite{BCMFI}. With $\Phi=\ee^{-\ii\omega t+\ii m\varphi}S(\theta)R(r)$ it becomes
+\begin{gather}
+\frac1{\sin\theta}\bigl(\sin\theta\, S'\bigr)'+\Bigl[a^2(\omega^2-\mu^2)\cos^2\theta-\frac{m^2}{\sin^2\theta}+\Lambda\Bigr]S=0,\label{ang}\\
+\Delta(\Delta R')'+UR=0,\qquad U=K^2-\Delta\bigl(\mu^2r^2+\Lambda+a^2\omega^2-2am\omega\bigr),\label{rad}
+\end{gather}
+with $K=(r^2+a^2)\omega-am$. We use throughout
+\begin{equation}\label{not}
+k=\sqrt{\mu^2-\omega^2}\ \ (\Re k>0),\qquad \nu=\frac{2\omega^2-\mu^2}{k},\qquad \sigma=\frac{K(r_+)}{2b}=\frac{r_+(\omega-m\Om)}{b}.
+\end{equation}
+In the limit of small mass the bound states are those of a hydrogen atom and $\nu\to n+l+1$; so $\nu$ is an effective quantum number. Given $\mu$ and $\nu$ one recovers $k=2\mu^2/(\nu+\sqrt{\nu^2+8\mu^2})$ and $\omega^2=k(\nu+k)$.
+
+\begin{lemma}[angular eigenvalue]\label{lem:ang}
+Let $m\ge1$ and $C=a^2k^2$, $|C|<1$. On functions $\ee^{\ii m\varphi}S$ that are even under reflection at the equatorial plane, exactly one eigenvalue $\Lambda$ of~\eqref{ang} satisfies $|\Lambda-m(m+1)|\le|C|$. It is simple and analytic in $C$. We call it the branch $l=m$.
+\end{lemma}
+\begin{proof}
+The operator is $A_0+C\cos^2\theta$, where $A_0$ is self-adjoint with eigenvalues $l(l+1)$, $l=m,m+2,\dots$ on these functions, and $\|C\cos^2\theta\|\le|C|$. The spectrum lies in the $|C|$-neighbourhood of that of $A_0$, the second eigenvalue is $4m+6\ge10$ away from the first, and the rank of the Riesz projection does not change along $sC$, $0\le s\le1$.
+\end{proof}
+
+\begin{definition}\label{def:mode}
+A \emph{mode} of the branch $l=m$ is a number $\omega$ with $\Re k>0$ for which~\eqref{rad} has a solution $R\ne0$ with
+\[ R=(r-r_+)^{-\ii\sigma}g(r),\ g\text{ analytic at }r_+,\qquad\text{and}\qquad R\to0\ \text{ as }r\to\infty . \]
+\end{definition}
+
+\begin{lemma}\label{lem:reg}
+If $\omega$ is a mode, then $\Phi$ is smooth up to and beyond the future event horizon and decays exponentially in space. If $\Im\omega>0$, then $\Phi$ is a solution of finite energy whose amplitude grows like $\ee^{\Im\omega\,t}$.
+\end{lemma}
+\begin{proof}
+Let $v=t+r_*$ and $\tilde\varphi=\varphi+r_\sharp$ with $r_*'=(r^2+a^2)/\Delta$ and $r_\sharp'=a/\Delta$. These coordinates are regular at the future horizon. Then
+$\ee^{-\ii\omega t+\ii m\varphi}=\ee^{-\ii\omega v+\ii m\tilde\varphi}\exp\bigl(\ii\int K/\Delta\dd r\bigr)$, and $\int K/\Delta\dd r=\sigma\ln(r-r_+)$ plus a function analytic at $r_+$. The factor $(r-r_+)^{\ii\sigma}$ cancels $(r-r_+)^{-\ii\sigma}$. The solutions of~\eqref{rad} behave like $\ee^{\mp kr}r^{-1\pm\nu}$ at infinity, so $R\to0$ implies exponential decay. Finally $\ee^{\ii m\varphi}S$ is an eigenfunction of an elliptic operator on the sphere, hence smooth.
+\end{proof}
+
+\begin{theorem}[Shlapentokh-Rothman {\cite[Theorem 1.3(1)]{SR}}]\label{thm:SR}
+Let $m\ge1$. A mode with real $\omega$ and $|\omega|<\mu$ has $\omega=m\Om$.
+\end{theorem}
+\begin{proof}
+For real $\omega$ the numbers $\Lambda$, $k$ and the function $U$ are real, and the decaying solution is a multiple of a real function. So $\Im(\Delta R'\bar R)$, which is constant in $r$ by~\eqref{rad}, vanishes. At $r_+$ it equals $-2b\sigma|g(r_+)|^2$, and $g(r_+)\ne0$, since otherwise the recursion for the power series of $g$ gives $g=0$. Hence $\sigma=0$.
+\end{proof}
+
+\section{Results}\label{sec:results}
+
+\begin{theorem}[points]\label{thm:points}
+For each line of Table~\ref{tab:points} there is exactly one mode of the branch $l=m$ in the disc of radius $10^{-33}$ around the centre that is stored in \texttt{programs/data/points.json}. Its imaginary part is positive. The table shows the centres, rounded.
+\end{theorem}
+
+\begin{table}[ht]
+\caption{Certified growing modes. $M=1$. The last digit is rounded.}\label{tab:points}
+\small
+\begin{tabular}{lllll}
+\toprule
+$a$ & $\mu$ & $l=m$ & $\Re\omega$ & $\Im\omega$\\
+\midrule
+$0.6$ & $0.15$ & $1$ & $0.1495680921799068808493718$ & $4.7741537443659702937\cdot10^{-11}$\\
+$0.7$ & $0.187$ & $1$ & $0.1861523550813673819077635$ & $3.3347562801007938841\cdot10^{-10}$\\
+$0.8$ & $0.24$ & $1$ & $0.2381657187832159048492061$ & $1.8836023624778643508\cdot10^{-9}$\\
+$0.9$ & $0.293$ & $1$ & $0.2895645347728998333570712$ & $1.5525747181105905447\cdot10^{-8}$\\
+$0.95$ & $0.3427$ & $1$ & $0.3370158771971348420263754$ & $4.8780446365879159823\cdot10^{-8}$\\
+$0.99$ & $0.42$ & $1$ & $0.4088055649682572393160392$ & $1.5038646925499087717\cdot10^{-7}$\\
+$0.997$ & $0.4505$ & $1$ & $0.4362100763131742288282436$ & $1.7227542681190702834\cdot10^{-7}$\\
+$0.9975$ & $0.4522$ & $1$ & $0.4377187427033606377802738$ & $1.7148211652553017422\cdot10^{-7}$\\
+$0.99$ & $0.84$ & $2$ & $0.7978658672042879121777806$ & $2.9378000983115324668\cdot10^{-8}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[critical masses]\label{thm:clouds}
+Let $l=m=1$. For each spin of Table~\ref{tab:clouds} there is a mass $\muc$ within $10^{-28}$ of the number in the table for which $\omega=\Om$ is a mode. The radial function of this mode has no zero outside the horizon.
+\end{theorem}
+
+\begin{table}[ht]
+\caption{Certified critical masses, $l=m=1$.}\label{tab:clouds}
+\small
+\begin{tabular}{llll}
+\toprule
+$a$ & $\Om$ & $\muc$ & $\muc/\Om$\\
+\midrule
+$0.3$ & $0.0767679976384239$ & $0.07682503139058979734635607154$ & $1.0007429366$\\
+$0.5$ & $0.1339745962155614$ & $0.1342830665536035057184808036$ & $1.0023024540$\\
+$0.6$ & $0.1666666666666667$ & $0.1672690752289748056802260962$ & $1.0036144514$\\
+$0.7$ & $0.2041836836755107$ & $0.2053141931092117496273198497$ & $1.0055367276$\\
+$0.8$ & $0.2500000000000000$ & $0.2521407711161582326624358821$ & $1.0085630845$\\
+$0.9$ & $0.3133945031366292$ & $0.3178551540315803807505096154$ & $1.0142333412$\\
+$0.95$ & $0.3619737368842527$ & $0.3692412431863044400521596827$ & $1.0200774409$\\
+$0.99$ & $0.4338043637390612$ & $0.4478125490122981122558942846$ & $1.0322914808$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The next two theorems follow one mode through a region. Put $t=a/r_+=2\Om$ and
+\begin{equation}\label{nuref}
+\nur(a,\mu)=\sum_{i=0}^{3}\sum_{j=0}^{4}c_{ij}\,\mu^{2i}t^{j},\qquad c_{ij}\text{ as in Table~\ref{tab:nuref}}.
+\end{equation}
+
+\begin{theorem}[a region, two methods]\label{thm:region}
+Let $l=m=1$, $0.5275\le a\le0.9950$ and $0.7\,\Om\le\mu\le1.05\,\Om$. There is a mode $\omega_*(a,\mu)$ that depends real-analytically on $(a,\mu)$ and has the following property. For every such $a$ there is exactly one mass $\muc(a)$ in the interval, and
+\begin{align*}
+\Im\omega_*(a,\mu)&>0 &&\text{for }0.7\,\Om\le\mu<\muc(a),\\
+\omega_*(a,\mu)&=\Om &&\text{for }\mu=\muc(a),\\
+\Im\omega_*(a,\mu)&<0 &&\text{for }\muc(a)<\mu\le1.05\,\Om .
+\end{align*}
+Moreover $\Om<\muc(a)<1.05\,\Om$.
+\end{theorem}
+
+\begin{theorem}[a larger region, one program]\label{thm:large}
+Let $l=m=1$, $0.1981\le a\le0.9989$ and $0.05\,\Om\le\mu\le1.05\,\Om$. There is exactly one mode with $|\nu-\nur(a,\mu)|<0.05$. It depends real-analytically on $(a,\mu)$, and it coincides with $\omega_*$ in the region of Theorem~\ref{thm:region}. For every such $a$ there is exactly one critical mass $\muc(a)$ in the interval, and $\Om<\muc(a)<1.05\,\Om$; the mode grows for all masses of the interval below $\muc(a)$ and decays for all masses of the interval above it.
+\end{theorem}
+
+\begin{theorem}[largest rate of the followed mode]\label{thm:max}
+Let $l=m=1$ and let $a$ be one of the five spins of Table~\ref{tab:max}. The largest value of $\Im\omega_*(a,\mu)$ for $0.8\,\Om\le\mu\le1.05\,\Om$ lies in the interval given in the table and is attained only for masses in the last column.
+\end{theorem}
+\noindent For $a=0.997$, which is outside the region of Theorem~\ref{thm:region}, $\omega_*$ is the mode of Theorem~\ref{thm:large}.
+
+\begin{table}[ht]
+\caption{The largest rate over $0.8\,\Om\le\mu\le1.05\,\Om$. Two pairs of programs give the two enclosures. The value of Dolan~\cite[Table I]{Dolan} is from floating-point arithmetic.}\label{tab:max}
+\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lllll}
+\toprule
+$a$ & enclosure 1 & enclosure 2 & Dolan & attained for $\mu$ in\\
+\midrule
+$0.7$ & $[3.334753872,\,3.334759517]\cdot10^{-10}$ & $[3.334754199,\,3.334759286]\cdot10^{-10}$ & $3.33\cdot10^{-10}$ & $[0.18695,\,0.18704]$\\
+$0.9$ & $[1.552578183,\,1.552581494]\cdot10^{-8}$ & $[1.552579831,\,1.552580041]\cdot10^{-8}$ & $1.55\cdot10^{-8}$ & $[0.29286,\,0.29303]$\\
+$0.95$ & $[4.878042867,\,4.878053476]\cdot10^{-8}$ & $[4.878048380,\,4.878048712]\cdot10^{-8}$ & $4.88\cdot10^{-8}$ & $[0.34256,\,0.34275]$\\
+$0.99$ & $[1.504349123,\,1.504350797]\cdot10^{-7}$ & $[1.504350006,\,1.504350090]\cdot10^{-7}$ & $1.50\cdot10^{-7}$ & $[0.42076,\,0.42090]$\\
+$0.997$ & $[1.722754080,\,1.722754439]\cdot10^{-7}$ & $[1.722754218,\,1.722754315]\cdot10^{-7}$ & -- & $[0.45045,\,0.45054]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[units]\label{rem:units}
+For a black hole of mass $M$ the unit of time is $GM/c^3=4.93\cdot10^{-6}\,\mathrm s\cdot M/M_\odot$, and $M\mu=0.4505$ corresponds to a particle with rest energy $6.0\cdot10^{-11}\,\mathrm{eV}\cdot M_\odot/M$. For $M=10M_\odot$ and $a/M=0.997$ the amplitude of the test field grows by a factor $\ee$ in $286$ seconds, its energy density in $143$ seconds. At $a/M=0.7$ the largest rate is about $500$ times smaller. These numbers describe the linear model and nothing else.
+\end{remark}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=7.7cm,height=6.2cm,xlabel={$M\mu$},ylabel={$10^7\,M\,\Im\omega_*$},xmin=0.24,xmax=0.49,ymin=-0.9,ymax=1.95,legend style={font=\scriptsize,at={(0.03,0.97)},anchor=north west,draw=none},tick label style={font=\scriptsize},label style={font=\small},extra y ticks={0},extra y tick labels={},extra y tick style={grid=major}]
+\addplot[densely dotted,blue!60!black] coordinates {(0.2507,0.0768)(0.2527,0.0807)(0.2546,0.0847)(0.2565,0.0888)(0.2585,0.0930)(0.2604,0.0973)(0.2624,0.1017)(0.2643,0.1061)(0.2663,0.1105)(0.2682,0.1149)(0.2701,0.1194)(0.2721,0.1238)(0.2740,0.1281)(0.2760,0.1323)(0.2779,0.1364)(0.2799,0.1402)(0.2818,0.1438)(0.2837,0.1471)(0.2857,0.1499)(0.2876,0.1522)(0.2896,0.1540)(0.2915,0.1550)(0.2935,0.1552)(0.2954,0.1545)(0.2973,0.1525)(0.2993,0.1493)(0.3012,0.1446)(0.3032,0.1381)(0.3051,0.1296)(0.3071,0.1188)(0.3090,0.1054)(0.3110,0.0890)(0.3129,0.0692)(0.3148,0.0456)(0.3168,0.0176)(0.3187,-0.0153)(0.3207,-0.0538)(0.3226,-0.0985)(0.3246,-0.1503)(0.3265,-0.2100)(0.3284,-0.2786)};\addlegendentry{$a/M=0.9$}
+\addplot[dashed,blue!60!black] coordinates {(0.2896,0.2184)(0.2918,0.2295)(0.2941,0.2410)(0.2963,0.2529)(0.2986,0.2651)(0.3008,0.2777)(0.3030,0.2906)(0.3053,0.3037)(0.3075,0.3171)(0.3098,0.3308)(0.3120,0.3445)(0.3143,0.3584)(0.3165,0.3724)(0.3188,0.3862)(0.3210,0.3999)(0.3232,0.4134)(0.3255,0.4264)(0.3277,0.4388)(0.3300,0.4504)(0.3322,0.4610)(0.3345,0.4703)(0.3367,0.4780)(0.3390,0.4838)(0.3412,0.4871)(0.3434,0.4876)(0.3457,0.4846)(0.3479,0.4775)(0.3502,0.4656)(0.3524,0.4479)(0.3547,0.4234)(0.3569,0.3910)(0.3592,0.3493)(0.3614,0.2968)(0.3636,0.2317)(0.3659,0.1519)(0.3681,0.0552)(0.3704,-0.0613)(0.3726,-0.2005)(0.3749,-0.3660)(0.3771,-0.5619)(0.3793,-0.7928)};\addlegendentry{$a/M=0.95$}
+\addplot[solid,very thick,blue!60!black] coordinates {(0.3470,0.6489)(0.3497,0.6779)(0.3524,0.7076)(0.3551,0.7381)(0.3578,0.7694)(0.3605,0.8013)(0.3632,0.8340)(0.3659,0.8674)(0.3686,0.9014)(0.3712,0.9361)(0.3739,0.9713)(0.3766,1.0070)(0.3793,1.0432)(0.3820,1.0798)(0.3847,1.1166)(0.3874,1.1536)(0.3901,1.1907)(0.3928,1.2276)(0.3955,1.2642)(0.3981,1.3002)(0.4008,1.3353)(0.4035,1.3691)(0.4062,1.4011)(0.4089,1.4305)(0.4116,1.4567)(0.4143,1.4785)(0.4170,1.4947)(0.4197,1.5034)(0.4224,1.5025)(0.4250,1.4893)(0.4277,1.4601)(0.4304,1.4103)(0.4331,1.3341)(0.4358,1.2240)(0.4385,1.0704)(0.4412,0.8613)(0.4439,0.5812)(0.4466,0.2106)(0.4492,-0.2754)};\addlegendentry{$a/M=0.99$}
+\addplot[solid,thin,blue!60!black] coordinates {(0.3701,0.8920)(0.3730,0.9269)(0.3759,0.9623)(0.3788,0.9982)(0.3816,1.0344)(0.3845,1.0709)(0.3874,1.1077)(0.3902,1.1446)(0.3931,1.1816)(0.3960,1.2185)(0.3988,1.2554)(0.4017,1.2920)(0.4046,1.3282)(0.4074,1.3640)(0.4103,1.3992)(0.4132,1.4336)(0.4160,1.4672)(0.4189,1.4997)(0.4218,1.5310)(0.4247,1.5609)(0.4275,1.5892)(0.4304,1.6157)(0.4333,1.6402)(0.4361,1.6624)(0.4390,1.6819)(0.4419,1.6983)(0.4447,1.7111)(0.4476,1.7196)(0.4505,1.7228)(0.4533,1.7192)(0.4562,1.7068)(0.4591,1.6826)(0.4619,1.6421)(0.4648,1.5787)(0.4677,1.4824)(0.4706,1.3387)(0.4734,1.1258)(0.4763,0.8119)(0.4792,0.3502)(0.4820,-0.3272)};\addlegendentry{$a/M=0.997$}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=7.7cm,height=6.2cm,xlabel={$a/M$},ylabel={$M\mu$},xmin=0.15,xmax=1.02,ymin=0,ymax=0.53,tick label style={font=\scriptsize},label style={font=\small}]
+\addplot[draw=none,fill=blue!12] coordinates {(0.1981,0.0025)(0.2376,0.0030)(0.2762,0.0035)(0.3137,0.0040)(0.3503,0.0045)(0.3858,0.0050)(0.4203,0.0055)(0.4539,0.0060)(0.4864,0.0065)(0.5179,0.0070)(0.5484,0.0075)(0.5780,0.0080)(0.6065,0.0084)(0.6340,0.0089)(0.6606,0.0094)(0.6861,0.0099)(0.7106,0.0104)(0.7341,0.0109)(0.7567,0.0114)(0.7782,0.0119)(0.7987,0.0125)(0.8182,0.0130)(0.8367,0.0135)(0.8543,0.0141)(0.8708,0.0146)(0.8863,0.0151)(0.9008,0.0157)(0.9143,0.0163)(0.9268,0.0168)(0.9383,0.0174)(0.9488,0.0180)(0.9584,0.0186)(0.9669,0.0193)(0.9744,0.0199)(0.9809,0.0205)(0.9864,0.0212)(0.9909,0.0218)(0.9944,0.0225)(0.9969,0.0231)(0.9984,0.0236)(0.9989,0.0239)(0.9989,0.5009)(0.9984,0.4961)(0.9969,0.4852)(0.9944,0.4721)(0.9909,0.4585)(0.9864,0.4447)(0.9809,0.4311)(0.9744,0.4176)(0.9669,0.4044)(0.9584,0.3914)(0.9488,0.3786)(0.9383,0.3661)(0.9268,0.3538)(0.9143,0.3416)(0.9008,0.3297)(0.8863,0.3180)(0.8708,0.3065)(0.8543,0.2951)(0.8367,0.2839)(0.8182,0.2728)(0.7987,0.2618)(0.7782,0.2509)(0.7567,0.2402)(0.7341,0.2296)(0.7106,0.2190)(0.6861,0.2085)(0.6606,0.1981)(0.6340,0.1877)(0.6065,0.1774)(0.5780,0.1671)(0.5484,0.1568)(0.5179,0.1465)(0.4864,0.1363)(0.4539,0.1260)(0.4203,0.1157)(0.3858,0.1053)(0.3503,0.0949)(0.3137,0.0845)(0.2762,0.0739)(0.2376,0.0633)(0.1981,0.0525)} \closedcycle;
+\addplot[draw=none,fill=blue!32] coordinates {(0.5275,0.0998)(0.5506,0.1050)(0.5731,0.1102)(0.5950,0.1155)(0.6163,0.1207)(0.6371,0.1259)(0.6572,0.1312)(0.6768,0.1364)(0.6958,0.1417)(0.7142,0.1470)(0.7320,0.1524)(0.7493,0.1578)(0.7659,0.1632)(0.7820,0.1686)(0.7975,0.1741)(0.8124,0.1796)(0.8267,0.1852)(0.8404,0.1908)(0.8536,0.1964)(0.8661,0.2021)(0.8781,0.2079)(0.8895,0.2137)(0.9003,0.2196)(0.9106,0.2255)(0.9202,0.2315)(0.9293,0.2375)(0.9377,0.2436)(0.9456,0.2497)(0.9529,0.2559)(0.9596,0.2622)(0.9658,0.2684)(0.9713,0.2747)(0.9763,0.2809)(0.9807,0.2871)(0.9845,0.2931)(0.9877,0.2989)(0.9903,0.3044)(0.9924,0.3092)(0.9938,0.3131)(0.9947,0.3157)(0.9950,0.3166)(0.9950,0.4749)(0.9947,0.4736)(0.9938,0.4697)(0.9924,0.4638)(0.9903,0.4566)(0.9877,0.4484)(0.9845,0.4397)(0.9807,0.4306)(0.9763,0.4214)(0.9713,0.4120)(0.9658,0.4026)(0.9596,0.3932)(0.9529,0.3839)(0.9456,0.3746)(0.9377,0.3654)(0.9293,0.3563)(0.9202,0.3472)(0.9106,0.3382)(0.9003,0.3293)(0.8895,0.3205)(0.8781,0.3118)(0.8661,0.3032)(0.8536,0.2946)(0.8404,0.2862)(0.8267,0.2777)(0.8124,0.2694)(0.7975,0.2611)(0.7820,0.2529)(0.7659,0.2448)(0.7493,0.2366)(0.7320,0.2286)(0.7142,0.2206)(0.6958,0.2126)(0.6768,0.2047)(0.6572,0.1968)(0.6371,0.1889)(0.6163,0.1810)(0.5950,0.1732)(0.5731,0.1654)(0.5506,0.1575)(0.5275,0.1497)} \closedcycle;
+\addplot[thick,red!70!black] coordinates {(0.1981,0.0500)(0.2246,0.0569)(0.2506,0.0637)(0.2762,0.0705)(0.3013,0.0772)(0.3260,0.0839)(0.3503,0.0905)(0.3741,0.0972)(0.3974,0.1038)(0.4203,0.1104)(0.4428,0.1169)(0.4648,0.1235)(0.4864,0.1301)(0.5075,0.1366)(0.5282,0.1432)(0.5484,0.1498)(0.5682,0.1564)(0.5876,0.1630)(0.6065,0.1696)(0.6250,0.1762)(0.6430,0.1829)(0.6606,0.1895)(0.6777,0.1962)(0.6944,0.2030)(0.7106,0.2098)(0.7264,0.2166)(0.7418,0.2235)(0.7567,0.2304)(0.7711,0.2373)(0.7851,0.2444)(0.7987,0.2514)(0.8118,0.2586)(0.8245,0.2658)(0.8367,0.2731)(0.8485,0.2804)(0.8599,0.2879)(0.8708,0.2954)(0.8812,0.3030)(0.8912,0.3107)(0.9008,0.3185)(0.9099,0.3264)(0.9186,0.3345)(0.9268,0.3426)(0.9346,0.3509)(0.9420,0.3592)(0.9488,0.3678)(0.9553,0.3764)(0.9613,0.3852)(0.9669,0.3942)(0.9720,0.4033)(0.9767,0.4125)(0.9809,0.4219)(0.9847,0.4315)(0.9880,0.4412)(0.9909,0.4510)(0.9933,0.4609)(0.9953,0.4706)(0.9969,0.4801)(0.9980,0.4886)(0.9987,0.4951)(0.9989,0.4977)};
+\addplot[only marks,mark=*,mark size=1.3pt] coordinates {(0.6,0.15)(0.7,0.187)(0.8,0.24)(0.9,0.293)(0.95,0.3427)(0.99,0.42)(0.997,0.4505)(0.9975,0.4522)};
+\node[font=\scriptsize,anchor=south east,red!70!black] at (axis cs:0.80,0.27) {$\mu_{\mathrm c}(a)$};
+\node[font=\scriptsize] at (axis cs:0.42,0.33) {decay};
+\node[font=\scriptsize] at (axis cs:0.90,0.11) {growth};
+\end{axis}
+\end{tikzpicture}
+\caption{Left: the certified rate $10^7\,\Im\omega_*$ against the mass, for four spins; the curves cross zero at $\muc(a)$. Right: the regions of Theorem~\ref{thm:region} (dark) and Theorem~\ref{thm:large} (light). In the shaded regions the mode grows below the line $\muc(a)$ and decays above it; outside them nothing is proved. The line is drawn from the fit of~\cite{RRB}, which agrees with Table~\ref{tab:clouds} to $3\cdot10^{-6}$. Dots: the points of Theorem~\ref{thm:points} with $l=m=1$.}\label{fig}
+\end{figure}
+
+\begin{table}[ht]
+\caption{The coefficients $c_{ij}$ of $\nur$ in~\eqref{nuref}. These decimals are exact by definition.}\label{tab:nuref}
+\footnotesize
+\begin{tabular}{rrrrrr}
+\toprule
+$i$ & $j=0$ & $j=1$ & $j=2$ & $j=3$ & $j=4$\\
+\midrule
+$0$ & $2.00000354$ & $-4.77078292\cdot10^{-5}$ & $0.000286101304$ & $-0.000883861014$ & $0.000545223643$\\
+$1$ & $-2.00106661$ & $0.00495642216$ & $0.251424148$ & $-0.241366754$ & $0.0511013966$\\
+$2$ & $-0.751189962$ & $5.31010754$ & $-10.6928519$ & $8.56085503$ & $-2.37106802$\\
+$3$ & $-67.1763201$ & $249.460525$ & $-387.353818$ & $281.808135$ & $-80.4962313$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Two functions whose zeros are the modes}
+
+Every proof has the same pattern. We write down a function that is analytic in $\omega$ and vanishes exactly at the modes, evaluate it with proved error bounds, and count zeros with Rouch\'e's theorem. This section gives two such functions; Section~\ref{sec:ode} gives a third.
+
+\subsection{A Wronskian (program W)}\label{sec:W}
+Let $\Rin$ be the solution that decays at infinity and $\Rho$ the one that is regular at the horizon. Modes are the zeros of the Wronskian $\Delta(\Rin\Rho'-\Rin'\Rho)$, which does not depend on~$r$.
+
+\emph{Infinity.} Write $\Rin=\ee^{-kr}r^{\nu-1}u(r)$ and $u=u_N+e$, $u_N=\sum_{n\le N}c_nr^{-n}$, $c_0=1$, with the coefficients of the formal solution. The equation for $u$ is $u''+Pu'+Qu=0$ with
+\[ P=\Delta'/\Delta-2k+2(\nu-1)/r,\qquad |Q(r)|\le q_0r^{-2},\qquad |u_N''+Pu_N'+Qu_N|\le\varrho_0\,r^{-N-2}\quad(r\ge r_0); \]
+$q_0$ and $\varrho_0$ are read off from finitely many coefficients.
+
+\begin{lemma}\label{lem:volterra}
+Let $r_0>10$, $\kappa=\Re k-|\Re\nu|/r_0>0$, $\delta=2/r_0+a^2/r_0^2$, $C_0=(1+\delta)/(1-\delta)$ and
+\[ \eta=\frac{C_0q_0}{2\kappa(N+2)r_0}<1,\qquad E=\frac{C_0\varrho_0}{2\kappa(N+1)(1-\eta)} . \]
+Then $|e(r)|\le E\,r^{-N-1}$ and $|e'(r)|\le\frac{C_0}{2\kappa}\bigl(\varrho_0r^{-N-2}+q_0E\,r^{-N-3}\bigr)$ for $r\ge r_0$.
+\end{lemma}
+\begin{proof}
+Let $p=\Delta\,r^{2\nu-2}\ee^{-2kr}$. Then $(pe')'=-p(\varrho+Qe)$ with the residual $\varrho$ of $u_N$, and the solution with $e\to0$ satisfies
+$e'(r)=\int_r^\infty\frac{p(s)}{p(r)}(\varrho+Qe)(s)\dd s$ and $e(r)=-\int_r^\infty e'$. For $s\ge r\ge r_0$ we have $\Delta(s)/s^2\le1+\delta$, $\Delta(r)/r^2\ge1-\delta$ and $(s/r)^{2\Re\nu}\le\ee^{2|\Re\nu|(s-r)/r_0}$, so $|p(s)/p(r)|\le C_0\ee^{-2\kappa(s-r)}$. If $|e|\le E'r^{-N-1}$, the two integrals give the bound for $e'$ with $E'$ in place of $E$, and then $|e|\le\bigl(\frac{C_0\varrho_0}{2\kappa(N+1)}+\eta E'\bigr)r^{-N-1}$. The map is a contraction with factor $\eta$ in the norm $\sup r^{N+1}|e|$.
+\end{proof}
+
+\emph{Inwards.} From $r_0$ to $r_++b/4$ the solution is carried by Taylor steps. The coefficients $h_n$ of a step satisfy a linear recursion with bounded coefficients, $|h_n|\le\sum_{i\ge1}B_i|h_{n-i}|$ for $n>N$ with explicit $B_i$. If $\sum_iB_iz^i\le1$, then $|h_n|\le Gz^{-n}$ with $G=\max|h_j|z^j$ over the last few computed $j$, and the tail of the series is at most a geometric series. The factor of the horizon solution, $g=\sum g_n(r-r_+)^n$, is treated in the same way.
+
+\subsection{A continued fraction (program F)}\label{sec:F}
+Leaver~\cite{Leaver} and Dolan~\cite{Dolan} write
+\[ R=(r-r_+)^{-\ii\sigma}(r-r_-)^{\ii\sigma+\nu-1}\ee^{-kr}\sum_{n\ge0}a_nx^n,\qquad x=\frac{r-r_+}{r-r_-}. \]
+The radial equation is equivalent to $\alpha_na_{n+1}+\beta_na_n+\gamma_na_{n-1}=0$, $a_{-1}=0$. Put $p=(2\omega-am)/b$ and $V=\nu+2\ii\omega$. Then $2\sigma=2\omega+p$ and
+\begin{equation}\label{abc}
+\begin{gathered}
+\alpha_n=(n+1)(n+1-2\ii\sigma),\qquad \gamma_n=(n-V)(n-\nu-\ii p),\\
+\beta_n=-2n^2+(4\ii\sigma-2+2\nu-4kb)\,n+c_3,\\
+c_3=2b(\omega+\ii k)^2-2\ii(\omega+\ii k)V+a^2k^2-2\ii amk-\Lambda-1+V-2kb+\ii p(1-V).
+\end{gathered}
+\end{equation}
+These identities, and~\eqref{tailpol} below, are polynomial identities; the program \texttt{identities.py} proves them in exact arithmetic with $\omega,k,b,m,\Lambda,x,n$ as variables.
+
+\begin{lemma}\label{lem:minimal}
+Suppose $\Re(kb)>0$ and $2\ii\sigma\notin\{1,2,\dots\}$. Then $\omega$ is a mode if and only if the solution $(a_n)$ with $a_{-1}=0$, $a_0=1$ is a minimal solution of the recurrence.
+\end{lemma}
+\begin{proof}
+By the theorem of Birkhoff and Adams~\cite{WL} the recurrence has two solutions with $a_n^\pm=n^{\kappa_\pm}\ee^{\pm4\sqrt{kbn}}(1+o(1))$, and $a^-$ is minimal. If $(a_n)$ is a multiple of $a^-$, then $\sum|a_n|<\infty$, the series is bounded for $0\le x\le1$, and $R$ decays. Conversely let $R$ decay. The expansion of $u$ in powers of $1/r$ holds, with all derivatives, in every closed subsector of $|\arg(kr)|<3\pi/2$. The disc $|x|\le1$ is the half-plane $\Re r\ge1$ together with $\infty$. So $\sum a_nx^n$ is smooth on the closed disc, $a_n=O(n^{-j})$ for every $j$, and $(a_n)$ has no component along $a^+$.
+\end{proof}
+
+For a minimal solution the ratios $\varrho_n=a_n/a_{n-1}$ satisfy $\varrho_n=-\gamma_n/(\beta_n+\alpha_n\varrho_{n+1})$, and the condition for a mode is $\beta_0+\alpha_0\varrho_1=0$. More generally let $P_0=1$, $P_{n+1}=-(\beta_nP_n+\alpha_{n-1}\gamma_nP_{n-1})$ be the forward solution multiplied by $\alpha_0\cdots\alpha_{n-1}$. If no $\alpha_j$ vanishes, then for each $n\ge1$ the modes are the zeros of
+\begin{equation}\label{Dn}
+D_n=P_n-\alpha_{n-1}\varrho_nP_{n-1}.
+\end{equation}
+The infinite tail is controlled by the following lemma.
+
+\begin{lemma}[half-plane]\label{lem:half}
+Let $A_{n+1}=-\dfrac{\alpha_n\gamma_{n+1}}{\beta_n\beta_{n+1}}=-\dfrac{1-\eps_n}4$ and suppose $(\Im\eps_n)^2\le4\Re\eps_n$ for all $n\ge N$. Then $w_n:=\alpha_n\varrho_{n+1}/\beta_n$ satisfies $\Re w_n\ge-\frac12$ for all $n\ge N$.
+\end{lemma}
+\begin{proof}
+The recursion is $w_n=A_{n+1}/(1+w_{n+1})$. The hypothesis says $|1-\eps_n|\le1+\Re\eps_n$, that is, $|A|-\Re A\le\frac12$ for $A=A_{n+1}$. If $\Re w\ge-\frac12$, then $1/(1+w)$ lies in the disc $|z-1|\le1$, so $\Re\bigl(A/(1+w)\bigr)\ge\Re A-|A|\ge-\frac12$. All approximants that start with $w=0$ stay in the half-plane, and by Pincherle's theorem~\cite{Gautschi} they converge to the ratios of the minimal solution.
+\end{proof}
+
+To verify the hypothesis for \emph{all} $n\ge N$ we use $\eps_n=(\beta_n\beta_{n+1}-4\alpha_n\gamma_{n+1})/(\beta_n\beta_{n+1})$ and
+\begin{equation}\label{tailpol}
+\beta_n\beta_{n+1}-4\alpha_n\gamma_{n+1}=16kb\,n^3+e_2n^2+e_1n+e_0 ,
+\end{equation}
+where $e_0,e_1,e_2$ do not depend on $n$. As $\beta_n\beta_{n+1}=4n^4(1+O(1/n))$ with explicit constants, one obtains $\Re\eps_n\ge L/(4n)$ and $|\Im\eps_n|\le K_1/(4n)$ for $n\ge N$, and $K_1^2\le16LN$ is sufficient. The computation starts with $w_{N-1}$ in the disc $|w-A_N|\le|A_N|$ and runs backwards.
+
+The programs W and F share neither formulas for the radial function nor code: W uses the library python-flint~\cite{Arb}, F an own ball arithmetic on Python integers; W obtains $\Lambda$ from a tridiagonal matrix, F from a power series in $\cos\theta$.
+
+\section{Points and critical masses}
+
+\begin{lemma}\label{lem:rouche}
+Let $f$ be analytic and $|f|\le B$ on $|z|\le\varrho$, and let $0<r,h<\varrho$. If
+\[ \Bigl(\Bigl|\frac{f(h)-f(-h)}{2h}\Bigr|-\frac{Bh^2}{\varrho^3(1-h^2/\varrho^2)}\Bigr)r>|f(0)|+\frac{B(r/\varrho)^2}{1-r/\varrho}, \]
+then $f$ has exactly one zero in $|z|<r$, and it is simple.
+\end{lemma}
+\begin{proof}
+The Taylor coefficients satisfy $|f_n|\le B\varrho^{-n}$. So the bracket is a lower bound for $|f'(0)|$, and on $|z|=r$ the function $f(z)-f'(0)z$ is smaller than $f'(0)z$. Apply Rouch\'e's theorem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:points}]
+Apply Lemma~\ref{lem:rouche} with $r=10^{-33}$, $\varrho=10^{-10}$, $h=10^{-20}$ to the Wronskian (program W, about 75 digits) and to $\beta_0+\alpha_0\varrho_1$ (program F, 220 bits). The bound $B$ comes from one evaluation on a ball that contains the disc. Both programs accept all nine discs; each of them alone proves the theorem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:clouds}]
+At $\omega=\Om$ we have $\sigma=0$ and all quantities in both functions are real. Both programs find opposite signs at the two ends of the interval of length $2\cdot10^{-28}$ and no pole in between. For the last statement, program W shows $|u-1|<1$ beyond $r_0$, then encloses $\Rin$ on small pieces that cover $[r_++b/4,r_0]$, and the horizon series on $(r_+,r_++b/4]$. All enclosures are positive for all masses in the interval.
+\end{proof}
+
+\section{A region of spins and masses}\label{sec:region}
+
+\subsection{Coordinates and models}
+We use the coordinates $b$ (instead of $a$), $s=\mu/\Om$, and $\nu$ (instead of $\omega$). This is essential. The rate is $10^{-7}$ and the distance to the next level is about $5\cdot10^{-3}$ in $\omega$, but about $1$ in $\nu$, uniformly in the mass.
+
+A \emph{model} of a function $f$ of three complex variables $|x_i|\le1$ is $f=c+l_1x_1+l_2x_2+l_3x_3+e$ with an analytic remainder $|e|\le E$. Write $|l|=|l_1|+|l_2|+|l_3|$ and $X=|l|+E$. Models can be added and multiplied by numbers in the obvious way, and
+\begin{equation}\label{model}
+\begin{aligned}
+ff'&=cc'+(cl'+c'l)\cdot x+e'', & E''&=(|c|+|l|)E'+(|c'|+|l'|)E+EE'+|l||l'|,\\
+\frac1f&=\frac1c-\frac{l\cdot x}{c^2}+e'', & E''&=\frac E{|c|^2}+\frac{X^2}{|c|^2(|c|-X)}\qquad(X<|c|),\\
+\sqrt f&=\sqrt c+\frac{l\cdot x}{2\sqrt c}+e'', & E''&=\frac E{2\sqrt{|c|}}+\sqrt{|c|}\,\frac{y^2}{8(1-y)}\qquad(y=X/|c|<1).
+\end{aligned}
+\end{equation}
+The last line uses that the binomial coefficients of the square root from the second on are at most $\frac18$ in modulus. We take
+\[ b=b_0+H_1x_1,\qquad s=s_0+H_2x_2,\qquad \nu=\nu_0+g_1H_1x_1+g_2H_2x_2+\varrho x_3 , \]
+and compute models of $D_1,D_2,D_3$ in~\eqref{Dn} over the whole polydisc, with the tail from Lemma~\ref{lem:half} for all parameters at once. A model keeps the first-order dependence on the parameters, which cancels to a large extent in the end; plain balls lose it, and the discs in $b$ and $s$ would have to be about ten times smaller. If for one of the three functions
+\begin{equation}\label{cell}
+|c|+|l_1|+|l_2|+E<|l_3| ,
+\end{equation}
+then for each $(x_1,x_2)$ it has exactly one zero in $|x_3|\le1$, by Rouch\'e; the zero is simple, depends analytically on $(b,s)$ in the \emph{complex} polydisc, and satisfies $|x_3|\le q$, where $q$ is the quotient of the two sides. The programs also check $\Re(2\ii\sigma)<1$, so that no $\alpha_j$ vanishes.
+
+\subsection{Cover and links}
+The real cells $|b-b_0|\le\frac34H_1$, $|s-s_0|\le\frac34H_2$ cover the rectangle in columns. For neighbouring cells the program checks at a common point that the zero of one lies in the disc of the other. Hence all zeros belong to one continuous function $\nu_*(b,s)$, and it is real-analytic.
+
+\begin{proof}[Proof of Theorem~\ref{thm:region}]
+Each cell gets an enclosure of $\Re\omega_*/\Om$. In every column, that is for fixed $b$, this ratio is below $1$ in the lower cells and above $1$ in the upper ones. In the few cells in between, the derivative
+\[ \partial_s\omega_*=\Om\,\frac{\mu}{\omega}\Bigl(1-\frac{2k}{4k+\nu}\Bigr)+\frac{k^2}{\omega(4k+\nu)}\,\partial_s\nu_* \]
+has positive real part; here $\partial_s\nu_*$ is bounded by Cauchy's estimate, as the real cell keeps a distance $H_2/4$ from the boundary of the polydisc. So for each $b$ there is exactly one $s_{\mathrm c}(b)$ with $\Re\omega_*=\Om$, and the part of the rectangle below the graph of $s_{\mathrm c}$ is connected, as is the part above it.
+
+By Theorem~\ref{thm:SR} the function $\Im\omega_*$ has no zero in either part. This is the point at which no numerical precision is needed: the sign of a quantity of size $10^{-7}$, or of $10^{-20}$ and less for small masses, follows from one certified value and from continuity. At $(a,\mu)=(0.99,0.42)$ the followed mode is that of Theorem~\ref{thm:points}, so $\Im\omega_*>0$ below. At $a=0.99$, $\mu=0.449$ both programs W and F certify the mode with $\Im\omega=-2.2505\ldots\cdot10^{-8}$, so $\Im\omega_*<0$ above; the program \texttt{signs.py} checks that both modes lie in the discs of their cells. By continuity $\Im\omega_*=0$ on the graph, and there $\omega_*=\Om$. Finally $\muc>\Om$ because $\omega_*<\muc$ there.
+\end{proof}
+
+The two programs for this theorem were written separately. Program F1 uses ball arithmetic and 1517 cells for $a$ in $[0.5263,\,0.9950]$, program F2 double precision with explicit bounds for every rounding error and 1933 cells for $a$ in $[0.5275,\,0.9950]$. They have the recurrence~\eqref{abc} in common. Program O of the next section uses no recurrence at all and covers the same region again.
+
+\section{The differential equation instead of the fraction}\label{sec:ode}
+
+\subsection{A bounded variable at infinity}
+In this section $\zeta=(r-r_+)/(2b)$, and~\eqref{rad} is the system
+\begin{gather}\label{sys}
+\zeta(1+\zeta)\frac{\dd R}{\dd\zeta}=p,\qquad \zeta(1+\zeta)\frac{\dd p}{\dd\zeta}=-\hat UR,\\
+\hat U=\bigl(\sigma+2r_+\omega\zeta+2b\omega\zeta^2\bigr)^2-\zeta(1+\zeta)\bigl(\mu^2(r_++2b\zeta)^2+\Lambda+a^2\omega^2-2am\omega\bigr).\notag
+\end{gather}
+The parameters enter only through the five coefficients of $\hat U$. We follow the quotient $p/R$ from both ends and compare.
+
+\begin{lemma}[invariant disc]\label{lem:disc}
+Let $v=R'/R=-k+(\nu-1)/r+w$. Then $w'=2kw-w^2-\frac{2(\nu-1)}rw-\frac{\Delta'}\Delta w-S$ with $|S|\le S_0/|r|^2$. Let $r=r_++2b\zeta$, $\zeta\ge\zeta_0$, $r_0=|r(\zeta_0)|$ and $K_0=\Re(bk)/|b|$. If $\eta>0$ satisfies
+\[ \Bigl(2K_0-\frac{2|\nu-1|}{r_0}-\sup\Bigl|\frac{\Delta'}{\Delta}\Bigr|-\frac{\eta}{r_0^2}\Bigr)\eta>S_0 , \]
+then the decaying solution satisfies $|w|\le\eta/|r|^2$ for all $\zeta\ge\zeta_0$.
+\end{lemma}
+\begin{proof}
+The formula for $w'$ follows from $v'=-v^2-\frac{\Delta'}{\Delta}v-U/\Delta^2$; by the choice of $\nu$ the terms of order $1$ and $1/r$ cancel in $S$, see~\eqref{Sj}. On the boundary $|w|=\eta/|r|^2$ the hypothesis gives $\Re(\bar w\,\dd w/\dd\zeta)>0$, and the disc shrinks as $\zeta$ grows, so solutions can leave the disc but not enter it. Hence the solution with $w(\zeta_1)=0$ stays in the disc for $\zeta_0\le\zeta\le\zeta_1$. A limit $\zeta_1\to\infty$ along a subsequence gives a solution that stays in the disc for all $\zeta\ge\zeta_0$. For it $\Re v$ is eventually negative along the ray, so it decays, and the decaying solution is unique up to a factor.
+\end{proof}
+
+The number $S_0$ is explicit. With $c=\nu-1$ and $d=4+2a^2$ one has $r^4\,(\Delta/r^2)^2\,S=\sum_{j=-2}^2s_jr^j$, where
+\begin{equation}\label{Sj}
+\begin{aligned}
+s_2&=a^2k^2-\Lambda+4k^2+8kc+c^2+c+6k,\\
+s_1&=2(a^2\omega^2+\Lambda)-4am\omega-4a^2k^2-2kcd-4(c^2-c)-kd-6c,\\
+s_0&=a^4\omega^2+a^2m^2-a^2(a^2\omega^2+\Lambda)+a^4k^2+8a^2kc+d(c^2-c)+2a^2k+dc,\\
+s_{-1}&=-2a^4kc-4a^2(c^2-c)-2a^2c,\qquad s_{-2}=a^4(c^2-c),
+\end{aligned}
+\end{equation}
+so $S_0=(1-2/r_0-|a|^2/r_0^2)^{-2}\sum_j|s_j|\,r_0^{\,j-2}$ is sufficient. The program \texttt{identities.py} proves~\eqref{Sj} as well. For the small rates it matters that the start is crude but the transport is not: an error $\eta/r_0^2$ at $r_0$ has shrunk by a factor of about $\ee^{-2k(r_0-r)}$ when it arrives at $r$.
+
+\subsection{Transport}
+Between two grid points the pair $(R,p)$ is multiplied by a matrix $\begin{psmallmatrix}A&B\\C&D\end{psmallmatrix}$ of determinant $1$, computed from a Taylor series. With $\zeta=\zeta_j+h\xi$, $q=\zeta_j(1+\zeta_j)$ and $\hat U=\sum_{i\le4}u_i\xi^i$ the coefficients satisfy
+\begin{align*}
+(n+1)R_{n+1}&=\tfrac hq\,p_n-\tfrac{h(1+2\zeta_j)}q\,nR_n-\tfrac{h^2}q(n-1)R_{n-1},\\
+(n+1)p_{n+1}&=-\tfrac hq\sum_iu_iR_{n-i}-\tfrac{h(1+2\zeta_j)}q\,np_n-\tfrac{h^2}q(n-1)p_{n-1}.
+\end{align*}
+If $\theta<1$ and $\lambda^2=\sum_i|u_i|\theta^{-i}$ satisfy $\frac{h\lambda}{q(N+1)}+\frac{h(1+2\zeta_j)}q+\frac{h^2}{q\theta}\le\theta$, then $|R_n|\le G\theta^n$ and $|p_n|\le\lambda G\theta^n$ for $n>N$, where $G$ is the maximum of $|R_n|\theta^{-n}$ and $|p_n|\theta^{-n}/\lambda$ over the last five computed indices. The program uses $\theta=0.62$, $N=17$ and steps of at most $0.2\,\zeta_j$. The horizon solution starts from its power series at $\zeta=0.2$. The quotient $v=p/R$ changes by a M\"obius map, and we use
+\[ \frac{C+Dv}{A+Bv}=\frac DB-\frac1{B(A+Bv)},\qquad \Bigl|\frac{C+Dv}{A+Bv}-\frac{C+Dv'}{A+Bv'}\Bigr|=\frac{|v-v'|}{|A+Bv|\,|A+Bv'|}. \]
+The error of $v$ is therefore divided by the square of the growth factor of $R$. Going inwards the decaying solution grows, going outwards the horizon solution grows, and both errors shrink. The function
+\[ \frac{p_{\mathrm{hor}}}{\Rho}-\frac{p_\infty}{\Rin}\qquad\text{at one grid point} \]
+is analytic on the polydisc as long as neither denominator vanishes there, which is checked, and its zeros are the modes.
+
+For the angular eigenvalue the program uses the Schur complement: with $C=a^2k^2$, $\beta^2=\frac{(m+1)^2-m^2}{4(m+1)^2-1}\cdot\frac{(m+2)^2-m^2}{4(m+2)^2-1}$ and $g=4m+6$,
+\[ \Lambda=m(m+1)+\frac C{2m+3}-\frac{C^2\beta^2}g+e,\qquad |e|\le\frac{2|C|^3\beta^2}{g(g-2|C|)}\qquad(|C|<\tfrac12). \]
+
+\begin{proof}[Proof of Theorem~\ref{thm:large}]
+Program O works in the coordinates $t=a/r_+=2\Om$, for which $a=2t/(1+t^2)$, $b=(1-t^2)/(1+t^2)$, and $s=\mu/\Om$. It covers $0.1\le t\le0.956$, $0.05\le s\le1.05$ by 226293 boxes and proves~\eqref{cell} with $\nu_0+g_1H_1x_1+g_2H_2x_2$ replaced by the function $\nur$ itself and $\varrho=0.05$; the largest quotient $q$ is $0.851$. So every point of the region has exactly one mode in the disc $|\nu-\nur|<0.05$, and no links are needed. The ratio $\Re\omega_*/\Om$ is below $1$ in the bottom row of boxes and above $1$ in the top row, and $\partial_s\Re\omega_*>0$ in every box in which the ratio may be $1$. In the top row the radius $0.05$ is too large to decide this for the largest spins; there the program repeats the box with the radius $0.02$ or $0.01$, which gives the same zero, and halves the box if necessary. So for each spin the ratio passes $1$ exactly once, below $1.05\,\Om$. The rest of the proof is that of Theorem~\ref{thm:region}. The mode at $(0.99,0.42)$ of Theorem~\ref{thm:points} lies in the disc, so the two followed modes agree at one point, hence on the common region.
+\end{proof}
+
+This program works in double precision and charges a rounding error of $2\cdot10^{-15}$ (relative) for every operation, more than ten times the unit roundoff.
+
+\section{The largest rate}
+
+A rate of $10^{-7}$ is lost if one evaluates $\omega_*$ on an interval of masses. We use analyticity instead.
+
+\begin{lemma}\label{lem:cheb}
+Fix $a$ and let $\nu_*(s)$ be analytic for complex $|s-s_0|\le H$, with $|\nu_*-\ell|\le r$ for a function $\ell$ that is real for real $s$ and analytic. Then
+\[ g(s)=\frac{\omega_*(s)-\overline{\omega_*(\bar s)}}{2\ii} \]
+is analytic, equals $\Im\omega_*(s)$ for real $s$, and $|g|\le G:=r\,\sup\bigl|k^2/(\omega(4k+\nu))\bigr|$. Let $p$ interpolate $g$ at the $n$ zeros of the Chebyshev polynomial $T_n$ scaled to $|s-s_0|\le H/4$. On this interval
+\[ |g-p|\le\frac83\,\frac{G}{R_0^{\,n}-R_0^{-n}},\qquad R_0=4+\sqrt{15}. \]
+\end{lemma}
+\begin{proof}
+From $2k^2+\nu k=\mu^2$ and $\omega^2=\mu^2-k^2$ one finds $\partial\omega/\partial\nu=k^2/(\omega(4k+\nu))$ at fixed $\mu$. Both $\nu_*(s)$ and $\overline{\nu_*(\bar s)}$ lie in the disc of radius $r$ around $\ell(s)$; this gives $G$. Scale to $|x|\le1$, so that $g$ is analytic for $|z|\le4$. Hermite's formula
+\[ g(x)-p(x)=\frac1{2\pi\ii}\oint_{|z|=4}\frac{T_n(x)}{T_n(z)}\,\frac{g(z)}{z-x}\dd z \]
+and $|T_n(x)|\le1$, $|z-x|\ge3$ leave the minimum of $|T_n|$ on the circle. The circle lies outside the ellipse with foci $\pm1$ and half-axes $\frac12(R_0\pm R_0^{-1})$, whose larger half-axis is $4$, and outside it $|T_n|\ge\frac12(R_0^n-R_0^{-n})$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:max}]
+The first pair of programs takes the discs from the models of program F1 and the values at $n=12$ nodes from program F, each with error $10^{-19}$; the interpolation error is at most $1.0\cdot10^{-13}$. The second pair takes the discs from program O and the values from program W, computes the polynomials in exact rational arithmetic, uses $n=8$, and repeats the pieces that can contain the maximum with $n=13$. Both bound the polynomials from above and below on short intervals.
+\end{proof}
+\noindent The first pair stores its polynomials in \texttt{programs/data}. They are an explicit formula for the rate on the whole interval of masses, with a proved error below $1.0\cdot10^{-13}$.
+
+\section{Comparison with other work}\label{sec:compare}
+The computations of this section are in floating point unless we say otherwise.
+
+\subsection{Dolan's maximal rates} Table~\ref{tab:max} confirms the four values of~\cite[Table I]{Dolan} that we can compare, in all printed digits. The rate at $a=0.997$ agrees with the maximum $1.72\cdot10^{-7}$ quoted in~\cite{DolanTD}.
+
+\subsection{The critical mass} The fit of Richartz, Rosa and Berti~\cite[Eq.~(15)]{RRB} for $l=m=1$ differs from Table~\ref{tab:clouds} by $2.4\cdot10^{-6}$, $6.1\cdot10^{-7}$, $-2.7\cdot10^{-6}$ and $1.4\cdot10^{-6}$ (relative) at $a=0.5$, $0.7$, $0.9$, $0.99$. This is better than the accuracy of about $10^{-3}$ that they claim.
+
+\subsection{Small masses} Detweiler's formula~\cite{Det} for $l=m=1$, with the additional factor $\frac12$ found by Bao, Xu and Zhang~\cite{BXZ}, is
+\[ \Im\omega\approx\frac{\mu^9}{48}\,(a-2\mu r_+)\bigl(1-a^2+(a-2\mu r_+)^2\bigr). \]
+At $a=0.9$ program W certifies the rates in Table~\ref{tab:small} to eight digits. In the table the quotient first falls and then approaches $1$; we do not prove the limit.
+
+\begin{table}[ht]
+\caption{Certified rates at $a=0.9$ for small masses, and their quotient by Detweiler's formula with the factor $\frac12$.}\label{tab:small}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+$\mu$ & $0.1$ & $0.07$ & $0.05$ & $0.035$ & $0.025$ & $0.0125$ & $0.00625$\\
+\midrule
+$\Im\omega$ & $6.875\cdot10^{-12}$ & $3.640\cdot10^{-13}$ & $2.135\cdot10^{-14}$ & $1.003\cdot10^{-15}$ & $5.391\cdot10^{-17}$ & $1.208\cdot10^{-19}$ & $2.534\cdot10^{-22}$\\
+quotient & $0.9522$ & $0.9129$ & $0.9103$ & $0.9211$ & $0.9351$ & $0.9614$ & $0.9789$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A polynomial condition}\label{sec:poly}
+Baybay and Grosvenor~\cite{BG}, following Vieira, Bezerra and Muniz~\cite{VBM}, describe frequencies and growth rates on Kerr--Newman black holes by a polynomial equation that is called exact. For a neutral field on Kerr and solutions that decay at infinity it is equivalent to
+\begin{equation}\label{poly}
+\nu+\frac{\ii(2\omega-am)}b=N+1,\qquad N=0,1,2,\dots
+\end{equation}
+In~\eqref{abc} this says $\gamma_{N+1}=0$. It is one of the two conditions under which the confluent Heun equation has a polynomial solution, and a mode need not be a polynomial. At our certified mode for $a=0.99$, $\mu=0.42$ the left side of~\eqref{poly} is $1.6387\ldots-1.2220\ldots\ii$, not an integer. For the lowest state with $l=1$ the authors of~\cite{BG} set $N=1$. The solution of~\eqref{poly} near $\mu$ is then
+\begin{center}
+\small
+\begin{tabular}{llll}
+\toprule
+$a$ & $\mu$ & solution of~\eqref{poly}, $N+1=2$ & certified $\Im\omega$\\
+\midrule
+$0.99$ & $0.42$ & $0.416119+0.004899\,\ii$ & $1.504\cdot10^{-7}$\\
+$0.9$ & $0.293$ & $0.290928+0.001594\,\ii$ & $1.553\cdot10^{-8}$\\
+$0.7$ & $0.187$ & $0.186316+0.000320\,\ii$ & $3.335\cdot10^{-10}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The rates differ by factors between $10^4$ and $10^6$. The real solutions of~\eqref{poly} have $\omega=am/2$, while by Theorem~\ref{thm:SR} a real mode has $\omega=m\Om=am/(2r_+)$; at $a=0.99$ and $N+1=2$ the real solution is at $\mu=0.50837$, and the certified critical mass is $0.44781$. So~\eqref{poly} does not describe the modes of Definition~\ref{def:mode}. We compared the case of Kerr with $l=m=1$ only. The authors of~\cite{BG} report that their boundary of the unstable region differs from earlier numerical work and attribute this to approximations made there. For Kerr our enclosures confirm the numerical values, those of~\cite{Dolan} and~\cite{RRB}.
+
+\subsection{Two more checks}
+A separately written program without error bounds (direct integration with 60 digits) agrees with Table~\ref{tab:points} at the three points we compared to better than $10^{-33}$. For the mode at $(0.99,0.42)$ the identity $\Im(\Delta R'\bar R)(r_1)=\int_{r_1}^\infty\Im(U/\Delta)|R|^2\dd r$, which expresses the balance of energy, holds with a relative error below $10^{-15}$.
+
+\section{Programs}\label{sec:programs}
+The programs and logs are at \PaperDataLink. Table~\ref{tab:rest} says which statement rests on which program.
+
+\begin{table}[ht]
+\caption{What rests on what. A plus sign joins programs that are needed together.}\label{tab:rest}
+\small
+\begin{tabular}{lll}
+\toprule
+statement & programs & alone sufficient\\
+\midrule
+Theorem~\ref{thm:SR}, all lemmas & none & \\
+Theorem~\ref{thm:points} & W, F & each\\
+Theorem~\ref{thm:clouds}, critical masses & W, F & each\\
+Theorem~\ref{thm:clouds}, no zero & W & one program\\
+Theorem~\ref{thm:region} & F1, F2, O & each, with W or F for the two signs\\
+Theorem~\ref{thm:large} & O & one program, with W or F for the two signs\\
+Theorem~\ref{thm:max} & F1\,+\,F, O\,+\,W & each pair; at $a=0.997$ O identifies the mode\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The identities~\eqref{abc}, \eqref{tailpol} and~\eqref{Sj} are proved exactly. The script \texttt{verify\_all.sh} runs all parts; it also runs \emph{controls}, which are claims that must be refused: growth without rotation ($a=0$, refused because the certified imaginary part is negative), a certified rate with its $21$st decimal changed (refused because Rouch\'e's inequality fails), growth above the critical mass ($a=0.99$, $\mu=0.449$, refused because the certified imaginary part is negative), and a cell whose reference value is moved by $0.15$ (refused by F1 and F2).
+
+An AI system that had not taken part in the work checked a first version. It derived the formulas again, tested the box statements against raw values, and wrote the program F2, the exact proof of the identities and the plain numbers of Section~\ref{sec:compare}; it did so without using code of the first version. Program F2 is therefore the second program for Theorem~\ref{thm:region}. It has seen seven of the nine points (those with $a=0.6$ and $a=0.8$ it computed in floating point only), three of the eight critical masses and, of Table~\ref{tab:max}, the first enclosure at $a=0.99$. The rest was added afterwards: Theorem~\ref{thm:large}, program O, the other entries of these tables, the statement on zeros in Theorem~\ref{thm:clouds} and Section~\ref{sec:poly}. A second AI system then checked these additions. It computed the nine points, the eight critical masses and the five largest rates again with a continued fraction in floating point, and it found that an earlier version of program O and of the proof of Theorem~\ref{thm:large} treated the masses near $1.05\,\Om$ and one derivative bound incorrectly; both are corrected here. No human specialist has reviewed this work.
+
+\subsection*{Use of AI tools} \PaperAIStatement
+
+\begin{thebibliography}{99}\small
+\bibitem{ABH} A.~Arvanitaki, M.~Baryakhtar, X.~Huang, \emph{Discovering the QCD axion with black holes and gravitational waves}, Phys. Rev. D \textbf{91} (2015), 084011.
+\bibitem{ADDKMR} A.~Arvanitaki, S.~Dimopoulos, S.~Dubovsky, N.~Kaloper, J.~March-Russell, \emph{String axiverse}, Phys. Rev. D \textbf{81} (2010), 123530.
+\bibitem{BXZ} S.-S.~Bao, Q.-X.~Xu, H.~Zhang, \emph{Improved analytic solution of black hole superradiance}, Phys. Rev. D \textbf{106} (2022), 064016.
+\bibitem{BG} J.~A.~B.~Baybay, K.~T.~Grosvenor, \emph{Exact regions of superradiant instability of Kerr--Newman black holes and massive scalar fields}, Phys. Rev. D \textbf{113} (2026), 044073; arXiv:2510.21256.
+\bibitem{BCMFI} D.~R.~Brill, P.~L.~Chrzanowski, C.~Martin Pereira, E.~D.~Fackerell, J.~R.~Ipser, \emph{Solution of the scalar wave equation in a Kerr background by separation of variables}, Phys. Rev. D \textbf{5} (1972), 1913--1915.
+\bibitem{BCP} R.~Brito, V.~Cardoso, P.~Pani, \emph{Superradiance}, 2nd ed., Lecture Notes in Physics \textbf{971}, Springer, 2020.
+\bibitem{Chen} W.-X.~Chen, \emph{Distinct thresholds for exterior wells and synchronized scalar clouds on Kerr}, arXiv:2612.12158 (2026).
+\bibitem{CSR} O.~Chodosh, Y.~Shlapentokh-Rothman, \emph{Time-periodic Einstein--Klein--Gordon bifurcations of Kerr}, Comm. Math. Phys. \textbf{356} (2017), 1155--1250.
+\bibitem{DDR} T.~Damour, N.~Deruelle, R.~Ruffini, \emph{On quantum resonances in stationary geometries}, Lett. Nuovo Cimento \textbf{15} (1976), 257--262.
+\bibitem{Det} S.~Detweiler, \emph{Klein--Gordon equation and rotating black holes}, Phys. Rev. D \textbf{22} (1980), 2323--2326.
+\bibitem{Dolan} S.~R.~Dolan, \emph{Instability of the massive Klein--Gordon field on the Kerr spacetime}, Phys. Rev. D \textbf{76} (2007), 084001.
+\bibitem{DolanTD} S.~R.~Dolan, \emph{Superradiant instabilities of rotating black holes in the time domain}, Phys. Rev. D \textbf{87} (2013), 124026; arXiv:1212.1477.
+\bibitem{Gautschi} W.~Gautschi, \emph{Computational aspects of three-term recurrence relations}, SIAM Rev. \textbf{9} (1967), 24--82.
+\bibitem{HR} C.~A.~R.~Herdeiro, E.~Radu, \emph{Kerr black holes with scalar hair}, Phys. Rev. Lett. \textbf{112} (2014), 221101.
+\bibitem{Hod12} S.~Hod, \emph{Stationary scalar clouds around rotating black holes}, Phys. Rev. D \textbf{86} (2012), 104026.
+\bibitem{Arb} F.~Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66} (2017), 1281--1292.
+\bibitem{Leaver} E.~W.~Leaver, \emph{An analytic representation for the quasi-normal modes of Kerr black holes}, Proc. R. Soc. Lond. A \textbf{402} (1985), 285--298.
+\bibitem{PT} W.~H.~Press, S.~A.~Teukolsky, \emph{Floating orbits, superradiant scattering and the black-hole bomb}, Nature \textbf{238} (1972), 211--212.
+\bibitem{RRB} M.~Richartz, J.~L.~Rosa, E.~Berti, \emph{Bounds on the mass of superradiantly unstable scalar fields around Kerr black holes}, arXiv:2405.01003 (2024).
+\bibitem{SR} Y.~Shlapentokh-Rothman, \emph{Exponentially growing finite energy solutions for the Klein--Gordon equation on sub-extremal Kerr spacetimes}, Comm. Math. Phys. \textbf{329} (2014), 859--891.
+\bibitem{SSP} S.~Singh, V.~P.~Singh Parmar, \emph{Certified quasinormal frequencies of Schwarzschild and Kerr black holes: a computer-assisted proof based on Leaver's continued fraction}, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25023747}{doi:10.5281/zenodo.25023747}.
+\bibitem{VBM} H.~S.~Vieira, V.~B.~Bezerra, C.~R.~Muniz, \emph{Instability of the charged massive scalar field on the Kerr--Newman black hole spacetime}, Eur. Phys. J. C \textbf{82} (2022), 932.
+\bibitem{WL} R.~Wong, H.~Li, \emph{Asymptotic expansions for second-order linear difference equations}, J. Comput. Appl. Math. \textbf{41} (1992), 65--94.
+\bibitem{ZE} T.~J.~M.~Zouros, D.~M.~Eardley, \emph{Instabilities of massive scalar perturbations of a rotating black hole}, Ann. Physics \textbf{118} (1979), 139--155.
+\end{thebibliography}
+\end{document}
