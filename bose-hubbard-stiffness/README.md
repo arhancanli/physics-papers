@@ -2,7 +2,7 @@
 
 | file | content |
 |---|---|
-| `bose-hubbard-stiffness.pdf`, `bose-hubbard-stiffness.tex` | the paper (version 1) and its source |
+| `bose-hubbard-stiffness.pdf`, `bose-hubbard-stiffness.tex` | the paper (version 1.1: only credits added, see "The gas in the continuum") and its source |
 | `programs/` | the two programs for the computer-assisted step, tests, controls, reference logs and a README of its own |
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
