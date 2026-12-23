@@ -2,9 +2,10 @@
 
 | file | content |
 |---|---|
-| `bose-hubbard-transition.pdf`, `bose-hubbard-transition.tex` | the paper (version 1) and its source |
+| `bose-hubbard-transition.pdf`, `bose-hubbard-transition.tex` | the paper (version 2) and its source |
 | `programs/` | the programs for the computer-assisted steps, tests, controls, reference logs and a README of its own |
-| `LICENSE` | CC BY 4.0 |
+| `lean/` | a formal proof in Lean 4 of one case of the condensate theorem, with a README of its own |
+| `LICENSE` | CC BY 4.0; for `lean/` Apache 2.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
 
 Author: Arhan Canli. Use of AI tools: The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction. Programs: https://github.com/arhancanli/physics-papers.
@@ -27,18 +28,27 @@ energy U n(n-1)/2 on a site; there is no bound on the occupation numbers. All st
 So for one Hamiltonian and one density the condensate fraction is bounded below for small U and zero for large U, and at least one
 transition lies in between. We know of no earlier proof of both phases for this model at one integer density; our search was limited.
 
+## What has been checked in Lean
+
+Checked in Lean 4 (Mathlib, standard axioms only): for d = 3, one particle per site, 0 < U <= 5.5 and L >= 30000, every ground state
+has more than 30 percent of its particles at momentum zero. The range up to U = 9, other densities, d = 2, the charge gap, positive
+temperature and the insulator are not checked in Lean.
+
+Changes in version 2: this formal proof, the section of the paper that describes it, one sentence in the abstract, and a paragraph on
+the gas in the continuum in the discussion of earlier work. The theorems, the proofs, the constants and the programs are those of version 1.
+
 ## Limits
 
 - Nothing is proved for 9 < U <= 220 (d = 3) or 3.35 < U <= 147 (d = 2) at one particle per site. Numerically the transition is
   near 29.3 and 16.7.
 - It is not proved that there is a single critical value. Nothing is proved about the order of the transition or its exponents.
 - Condensation is not superfluidity. Nothing is proved about superfluid density or flow.
-- The box size from which the bound of item 1 holds is large and not stated as a number.
+- The box size from which the bound of item 1 holds is large. It is stated as a number only in the case checked in Lean.
 - Insulating phases at large U were known in substance (quantum Pirogov-Sinai theory; Yarotsky; Fernandez, Froehlich and
   Ueltschi). The folding of two copies is due to K. Misaki and, for soft-core bosons, to I. D'Ambrosio. The paper says in detail
   what is taken from whom.
 - No human specialist has reviewed the proof. The programs check finite inequalities only; that these imply the theorems is proved
-  in the text, and this part has to be read.
+  in the text, and outside the case checked in Lean this part has to be read.
 
 ## How to verify
 
@@ -46,3 +56,5 @@ transition lies in between. We know of no earlier proof of both phases for this 
     cd programs
     python3 -m pip install -r requirements.txt
     sh verify_all.sh python3 4           # about one minute; last line: ALL VERIFIED
+
+The formal proof: see `lean/README.md` (Lean 4.35.0 with Mathlib v4.35.0; `lake exe cache get`, then `sh build.sh`).

@@ -1,0 +1,107 @@
+@[reducible] def BoseHubbard.Tor : ℕ → ℕ → Type :=
+fun d L => Fin d → ZMod L
+def BoseHubbard.ev : {d L : ℕ} → Fin d → Tor d L :=
+fun {d L} j => Pi.single j 1
+def BoseHubbard.Fock.{u_2} : Type u_2 → Type (max 0 u_2) :=
+fun ι => MvPolynomial ι ℂ
+def BoseHubbard.cF.{u_1} : {ι : Type u_1} → ι → Module.End ℂ (Fock ι) :=
+fun {ι} i => ↑(MvPolynomial.pderiv i)
+def BoseHubbard.dF.{u_1} : {ι : Type u_1} → ι → Module.End ℂ (Fock ι) :=
+fun {ι} i => LinearMap.mulLeft ℂ (MvPolynomial.X i)
+def BoseHubbard.particles.{u_2} : (ι : Type u_2) → [Fintype ι] → ℕ → Submodule ℂ (Fock ι) :=
+fun ι [Fintype ι] N => sec {m | ∑ i, m i = N}
+def BoseHubbard.sec.{u_1} : {ι : Type u_1} → Set (ι →₀ ℕ) → Submodule ℂ (Fock ι) :=
+fun {ι} S => { carrier := {f | ∀ m ∉ S, (co m) f = 0}, add_mem' := ⋯, zero_mem' := ⋯, smul_mem' := ⋯ }
+def BoseHubbard.Hbh : (L : ℕ) → [NeZero L] → ℝ → Module.End ℂ (Fock (Tor 3 L)) :=
+fun L [NeZero L] U =>
+  -∑ x, ∑ j, (dF x * cF (x + ev j) + dF (x + ev j) * cF x) + ↑(U / 2) • ∑ x, dF x * dF x * cF x * cF x
+structure BoseHubbard.IsGround (L : ℕ) [NeZero L] (U : ℝ) (N : ℕ) (ψ : Fock (Tor 3 L)) : Prop
+number of parameters: 5
+fields:
+  BoseHubbard.IsGround.mem : ψ ∈ particles (Tor 3 L) N
+  BoseHubbard.IsGround.norm : ‖ψ‖ = 1
+  BoseHubbard.IsGround.least : ∀ φ ∈ particles (Tor 3 L) N,
+      ‖φ‖ = 1 → (inner ℂ ψ ((Hbh L U) ψ)).re ≤ (inner ℂ φ ((Hbh L U) φ)).re
+constructor:
+  BoseHubbard.IsGround.mk {L : ℕ} [NeZero L] {U : ℝ} {N : ℕ} {ψ : Fock (Tor 3 L)} (mem : ψ ∈ particles (Tor 3 L) N)
+    (norm : ‖ψ‖ = 1)
+    (least : ∀ φ ∈ particles (Tor 3 L) N, ‖φ‖ = 1 → (inner ℂ ψ ((Hbh L U) ψ)).re ≤ (inner ℂ φ ((Hbh L U) φ)).re) :
+    IsGround L U N ψ
+def BoseHubbard.gamma0 : {L : ℕ} → [NeZero L] → Fock (Tor 3 L) → ℝ :=
+fun {L} [NeZero L] ψ => ‖∑ x, (cF x) ψ‖ ^ 2 / ↑L ^ 3
+@[reducible] def Plain.Site : ℕ → Type :=
+fun L => Fin 3 → ZMod L
+def Plain.unit : {L : ℕ} → Fin 3 → Plain.Site L :=
+fun {L} j k => if k = j then 1 else 0
+def Plain.IP : {L : ℕ} → [NeZero L] → MvPolynomial (Plain.Site L) ℂ → MvPolynomial (Plain.Site L) ℂ → ℂ :=
+fun {L} [NeZero L] f g => ∑ m ∈ f.support, (starRingEnd ℂ) (f.coeff m) * g.coeff m * ↑(∏ x, (m x).factorial)
+def Plain.Ham : (L : ℕ) → [NeZero L] → ℝ → MvPolynomial (Plain.Site L) ℂ → MvPolynomial (Plain.Site L) ℂ :=
+fun L [NeZero L] U f =>
+  -∑ x,
+        ∑ j,
+          (MvPolynomial.X x * (MvPolynomial.pderiv (x + Plain.unit j)) f +
+            MvPolynomial.X (x + Plain.unit j) * (MvPolynomial.pderiv x) f) +
+    MvPolynomial.C (↑U / 2) *
+      ∑ x, MvPolynomial.X x * (MvPolynomial.X x * (MvPolynomial.pderiv x) ((MvPolynomial.pderiv x) f))
+@fock_space : ∀ {ι : Type u_1} [inst : Fintype ι] [inst_1 : DecidableEq ι],
+  (∀ (x y : ι), cF x * dF y - dF y * cF x = if x = y then 1 else 0) ∧
+    (∀ (x y : ι), cF x * cF y = cF y * cF x) ∧
+      (∀ (x : ι) (f g : Fock ι), inner ℂ ((cF x) f) g = inner ℂ f ((dF x) g)) ∧
+        (∀ (x : ι), (cF x) (empt ι) = 0) ∧
+          ‖empt ι‖ = 1 ∧ ∀ (S : Submodule ℂ (Fock ι)), empt ι ∈ S → (∀ (x : ι), ∀ f ∈ S, (dF x) f ∈ S) → S = ⊤
+@mem_particles_iff : ∀ {ι : Type u_1} [inst : Fintype ι] [DecidableEq ι] (N : ℕ) (f : Fock ι),
+  f ∈ particles ι N ↔ (∑ x, dF x * cF x) f = ↑N • f
+@ev_spec : ∀ {L : ℕ} (j k : Fin 3), ev j k = if k = j then 1 else 0
+@condensate : ∀ {L : ℕ} [inst : NeZero L] {U : ℝ},
+  30000 ≤ L → 0 < U → U ≤ 11 / 2 → ∀ {ψ : Fock (Tor 3 L)}, IsGround L U (L ^ 3) ψ → 30 / 100 < gamma0 ψ / ↑L ^ 3
+@condensate_four : ∀ {L : ℕ} [inst : NeZero L] {U : ℝ},
+  30000 ≤ L → 0 < U → U ≤ 4 → ∀ {ψ : Fock (Tor 3 L)}, IsGround L U (L ^ 3) ψ → 35 / 100 < gamma0 ψ / ↑L ^ 3
+condensate' : ∃ s > 0,
+  ∃ L₀,
+    ∀ (L : ℕ) [inst : NeZero L],
+      L₀ ≤ L →
+        ∀ (U : ℝ),
+          0 < U →
+            U ≤ 11 / 2 →
+              (∃ ψ, IsGround L U (L ^ 3) ψ) ∧ ∀ (ψ : Fock (Tor 3 L)), IsGround L U (L ^ 3) ψ → s < gamma0 ψ / ↑L ^ 3
+condensate_plain : ∀ (L : ℕ) [inst : NeZero L],
+  30000 ≤ L →
+    ∀ (U : ℝ),
+      0 < U →
+        U ≤ 5.5 →
+          ∀ (ψ : MvPolynomial (Plain.Site L) ℂ),
+            (∀ (m : Plain.Site L →₀ ℕ), ψ.coeff m ≠ 0 → ∑ x, m x = L ^ 3) →
+              Plain.IP ψ ψ = 1 →
+                (∀ (φ : MvPolynomial (Plain.Site L) ℂ),
+                    (∀ (m : Plain.Site L →₀ ℕ), φ.coeff m ≠ 0 → ∑ x, m x = L ^ 3) →
+                      Plain.IP φ φ = 1 → (Plain.IP ψ (Plain.Ham L U ψ)).re ≤ (Plain.IP φ (Plain.Ham L U φ)).re) →
+                  0.30 * ↑L ^ 3 <
+                    (Plain.IP (∑ x, (MvPolynomial.pderiv x) ψ) (∑ x, (MvPolynomial.pderiv x) ψ)).re / ↑L ^ 3
+'BoseHubbard.fold_Ham' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.BH.phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.BH.convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.graph_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.BH.second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.BH.second_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.infrared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.infrared_any' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.BH.chem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.sum_gam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.sum_kin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.mom1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.mom2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.green_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.excluded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.excluded2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.no_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.fock_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.mem_particles_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.ev_spec' depends on axioms: [propext, Quot.sound]
+'BoseHubbard.ground_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ground_eig' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ground_unique_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'gamma0_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.condensate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.condensate_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BoseHubbard.condensate'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'condensate_plain' depends on axioms: [propext, Classical.choice, Quot.sound]
