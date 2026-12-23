@@ -57,6 +57,8 @@ The last line must begin with `RESULT verify_all PASS`.
 
 Arhan Canli, 23 December 2026. Paper and programs: CC BY 4.0, see `LICENSE`. Programs: https://github.com/arhancanli/physics-papers
 
+Version 2 (23 December 2026): two preprints of D. Goel are quoted in their versions of 23 December 2026. No theorem, proof, constant or program has changed.
+
 The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.
 
 No external human review yet. Corrections are welcome.
