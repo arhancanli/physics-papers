@@ -49,8 +49,9 @@ void green() {
 long dec(const string&s) { bool neg = s[0] == '-'; size_t i = neg; long v = 0; int d = -1; for (; i < s.size(); i++) { if (s[i] == '.') { d = 0; continue; } if (s[i] < '0' || s[i] > '9') die("number"); v = 10*v+s[i]-'0'; if (d >= 0) d++; } if (d < 0) d = 0; if (d > 7) die("too many decimals"); while (d++ < 7) v *= 10; return neg ? -v : v; }
 I num(long v) { return I((double)v)/I(1e7); }
 // ---- closed formula: 1/2 < T < 1 and K < T(1-T) means T < 1/2 + sqrt(1/4-K)
-bool formula(int q, const string&ws, bool larger) { I w = num(dec(ws)), K = I(1.5)*Jv[0]/w; if (!larger) K = K*I(q-1)/(I(q)+w); I T = I(q)*I(q)*powi((I(1)+w)/(I(q)+w), 3), d = T*(I(1)-T)-K;
-  bool ok = T.l > .5 && T.h < 1 && d.l > 0; printf("formula q %s %d  w = %s  K = %.6f  T = %.6f  T(1-T)-K = %.6f : %s\n", larger ? ">=" : "=", q, ws.c_str(), K.h, T.h, d.l, ok ? "VERIFIED" : "REFUSED (inequality fails)"); return ok; }
+bool formula(int q, const string&ws, bool larger, const string&least = "0") { I w = num(dec(ws)), K = I(1.5)*Jv[0]/w; if (!larger) K = K*I(q-1)/(I(q)+w); I T = I(q)*I(q)*powi((I(1)+w)/(I(q)+w), 3), d = T*(I(1)-T)-K;
+  double jump = K.h < .25 ? (I(2)*sqrti(I(.25)-K)).l : 0;                                                               // jump >= 2 sqrt(1/4-K)
+  bool ok = T.l > .5 && T.h < 1 && d.l > 0 && jump >= num(dec(least)).h; printf("formula q %s %d  w = %s  K = %.6f  T = %.6f  T(1-T)-K = %.6f  jump of theta >= %.4f : %s\n", larger ? ">=" : "=", q, ws.c_str(), K.h, T.h, d.l, floor(jump*1e4)/1e4, ok ? "VERIFIED" : "REFUSED (inequality fails)"); return ok; }
 // ---- colour patterns of the cube: digit i is the colour of corner i = (bits 2,1,0); 0 = colour 1, the others in order of appearance
 typedef array<int8_t, 8> Pat; vector<Pat> pats; vector<int64_t> codes; vector<array<int, 48>> img; vector<int> pre, premax; vector<array<int, 8>> feat; int S[48][8];
 int64_t code(const Pat&p, int n = 8) { int64_t c = 0; for (int i = 0; i < n; i++) c = 9*c+p[i]; return c; }
@@ -82,7 +83,7 @@ bool certificate(const char*fn) { ifstream in(fn); if (!in) die("file"); string 
 int main(int c, char**v) { green(); cube(); bool good = true; static const char*T[7] = {"1.4222", "1.4344", "1.4458", "1.4566", "1.4669", "1.4768", "1.4862"};
   if (pats.size() != 21147 || premax.size() != 4140) die("enumeration");                                                // Bell numbers B(9), B(8)
   for (int i = 1; i < c; i++) { string s = v[i]; if (s == "J") printf("J(0) in [%.10f, %.10f]  J(110) in [%.10f, %.10f]  J(111) in [%.10f, %.10f]\n", Jv[0].l-1e-10, Jv[0].h+1e-10, Jv[2].l-1e-10, Jv[2].h+1e-10, Jv[3].l-1e-10, Jv[3].h+1e-10);
-    else if (s == "formula") { for (int q = 18; q < 25; q++) good &= formula(q, T[q-18], false); good &= formula(25, "1.55", true); }
+    else if (s == "formula") { for (int q = 18; q < 25; q++) good &= formula(q, T[q-18], false, "0.258"); good &= formula(25, "1.63", true, "0.258"); }
     else if (s.rfind("formula:", 0) == 0) { size_t k = s.find(':', 8); if (k == string::npos) die("formula:q:w"); good &= formula(atoi(s.c_str()+8), s.substr(k+1), false); }
     else good &= certificate(v[i]); }
   printf("PROGRAM 2: %s\n", good ? "ALL VERIFIED" : "REFUSED"); return good ? 0 : 1; }

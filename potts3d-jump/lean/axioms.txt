@@ -1,0 +1,166 @@
+@[reducible] def Potts.Site : ℕ → Type :=
+fun L => Fin 3 → ZMod L
+def Potts.equalBonds : {q L : ℕ} → [NeZero L] → (Potts.Site L → Fin q) → ℕ :=
+fun {q L} [NeZero L] s => ∑ x, ∑ i, if s x = s (x + Pi.single i 1) then 1 else 0
+def Potts.favoured : {q L : ℕ} → [NeZero L] → (Potts.Site L → Fin q) → ℕ :=
+fun {q L} [NeZero L] s => ∑ x, if ↑(s x) = 0 then 1 else 0
+def Potts.Z : ℕ → (L : ℕ) → [NeZero L] → ℝ → ℝ → ℝ :=
+fun q L [NeZero L] β ζ => ∑ s, Real.exp (β * ↑(Potts.equalBonds s) + ζ * ↑(Potts.favoured s))
+def Potts.press : ℕ → (L : ℕ) → [NeZero L] → ℝ → ℝ → ℝ :=
+fun q L [NeZero L] β ζ => Real.log (Potts.Z q L β ζ) / ↑L ^ 3
+def Potts.IsPressure : ℕ → (ℝ → ℝ → ℝ) → Prop :=
+fun q p => ∀ (β ζ : ℝ), Filter.Tendsto (fun k => Potts.press q (2 ^ k) β ζ) Filter.atTop (nhds (p β ζ))
+def Potts.IsDensity : (ℝ → ℝ → ℝ) → (ℝ → ℝ) → Prop :=
+fun p θ => ∀ (β : ℝ), 0 < β → Filter.Tendsto (fun ζ => (p β ζ - p β 0) / ζ) (nhdsWithin 0 (Set.Ioi 0)) (nhds (θ β))
+def Potts.JumpStatement : ℕ → ℝ → Prop :=
+fun q δ =>
+  ∃ p θ,
+    Potts.IsPressure q p ∧
+      Potts.IsDensity p θ ∧
+        MonotoneOn θ (Set.Ioi 0) ∧
+          ∃ β', 0 < β' ∧ (∀ (β : ℝ), 0 < β → β < β' → θ β ≤ 1 / 2 - δ) ∧ ∀ (β : ℝ), β' ≤ β → 1 / 2 + δ ≤ θ β
+def Potts.FullJump : ℕ → ℝ → Prop :=
+fun q δ =>
+  ∃ p θ,
+    Potts.IsPressure q p ∧
+      Potts.IsDensity p θ ∧
+        MonotoneOn θ (Set.Ioi 0) ∧
+          ∃ β',
+            0 < β' ∧
+              (∀ (β : ℝ), 0 < β → β < β' → θ β ≤ 1 / 2 - δ) ∧
+                (∀ (β : ℝ), β' ≤ β → 1 / 2 + δ ≤ θ β) ∧
+                  ∃ eL eR,
+                    eL < eR ∧
+                      HasDerivWithinAt (fun β => p β 0) eL (Set.Iio β') β' ∧
+                        HasDerivWithinAt (fun β => p β 0) eR (Set.Ioi β') β'
+def Audit.torus : (L : ℕ) → SimpleGraph (Fin 3 → ZMod L) :=
+fun L =>
+  { Adj := fun x y => x ≠ y ∧ ∃ i, (x i - y i = 1 ∨ y i - x i = 1) ∧ ∀ (j : Fin 3), j ≠ i → x j = y j, symm := ⋯,
+    loopless := ⋯ }
+def Audit.mono : {q L : ℕ} → [NeZero L] → ((Fin 3 → ZMod L) → Fin q) → ℕ :=
+fun {q L} [NeZero L] s => {e | e ∈ (Audit.torus L).edgeSet ∧ ∀ x ∈ e, ∀ y ∈ e, s x = s y}.card
+def Audit.num : {q L : ℕ} → [NeZero L] → ((Fin 3 → ZMod L) → Fin q) → ℕ :=
+fun {q L} [NeZero L] s => {x | ↑(s x) = 0}.card
+def Audit.wt : {q L : ℕ} → [NeZero L] → ℝ → ℝ → ((Fin 3 → ZMod L) → Fin q) → ℝ :=
+fun {q L} [NeZero L] β ζ s => Real.exp (β * ↑(Audit.mono s) + ζ * ↑(Audit.num s))
+def Audit.share : ℕ → (L : ℕ) → [NeZero L] → ℝ → ℝ → ℝ :=
+fun q L [NeZero L] β ζ => (∑ s, Audit.wt β ζ s * (↑(Audit.num s) / ↑L ^ 3)) / ∑ s, Audit.wt β ζ s
+def Audit.Words : ℕ → ℝ → Prop :=
+fun q δ =>
+  ∃ p θ,
+    (∀ (β ζ : ℝ), Filter.Tendsto (fun k => Real.log (∑ s, Audit.wt β ζ s) / ↑(2 ^ k) ^ 3) Filter.atTop (nhds (p β ζ))) ∧
+      (∀ β > 0,
+          ∀ ε > 0,
+            ∃ r > 0, ∀ (ζ : ℝ), 0 < ζ → ζ < r → ∀ᶠ (k : ℕ) in Filter.atTop, |Audit.share q (2 ^ k) β ζ - θ β| < ε) ∧
+        MonotoneOn θ (Set.Ioi 0) ∧
+          (∀ β > 0, Filter.Tendsto θ (nhdsWithin β (Set.Ioi β)) (nhds (θ β))) ∧
+            (∀ β > 0, 1 / ↑q ≤ θ β) ∧
+              ∃ β' > 0,
+                (∃ l, Filter.Tendsto θ (nhdsWithin β' (Set.Iio β')) (nhds l) ∧ l ≤ 1 / 2 - δ) ∧
+                  1 / 2 + δ ≤ θ β' ∧
+                    (∀ β > 0, θ β < 1 / 2 ↔ β < β') ∧
+                      sInf {β | 0 < β ∧ 1 / ↑q < θ β} ≤ β' ∧
+                        ∃ eL eR,
+                          eL < eR ∧
+                            HasDerivWithinAt (fun β => p β 0) eL (Set.Iio β') β' ∧
+                              HasDerivWithinAt (fun β => p β 0) eR (Set.Ioi β') β'
+potts_three_dimensions_q_ge_7 : ∀ (q : ℕ),
+  7 ≤ q →
+    ∃ p θ,
+      (∀ (β ζ : ℝ),
+          Filter.Tendsto
+            (fun k =>
+              Real.log
+                  (∑ s,
+                    Real.exp
+                      (β * ↑(∑ x, ∑ i, if s x = s (x + Pi.single i 1) then 1 else 0) +
+                        ζ * ↑(∑ x, if ↑(s x) = 0 then 1 else 0))) /
+                ↑(2 ^ k) ^ 3)
+            Filter.atTop (nhds (p β ζ))) ∧
+        (∀ (β : ℝ), 0 < β → Filter.Tendsto (fun ζ => (p β ζ - p β 0) / ζ) (nhdsWithin 0 (Set.Ioi 0)) (nhds (θ β))) ∧
+          (∀ (β₁ β₂ : ℝ), 0 < β₁ → β₁ ≤ β₂ → θ β₁ ≤ θ β₂) ∧
+            ∃ β',
+              0 < β' ∧
+                (∀ (β : ℝ), 0 < β → β < β' → θ β ≤ 1 / 2 - 149 / 5000) ∧
+                  (∀ (β : ℝ), β' ≤ β → 1 / 2 + 149 / 5000 ≤ θ β) ∧
+                    ∃ eL eR,
+                      eL < eR ∧
+                        HasDerivWithinAt (fun β => p β 0) eL (Set.Iio β') β' ∧
+                          HasDerivWithinAt (fun β => p β 0) eR (Set.Ioi β') β'
+@Potts.potts_full_7 : ∀ {q : ℕ}, 7 ≤ q → Potts.FullJump q (149 / 5000)
+@Potts.potts_full_8 : ∀ {q : ℕ}, 8 ≤ q → Potts.FullJump q (161 / 2500)
+@Potts.potts_jump_18 : ∀ {q : ℕ}, 18 ≤ q → Potts.JumpStatement q (1291 / 10000)
+@Potts.JumpStatement.full : ∀ {m : ℕ},
+  2 ≤ m → ∀ {δ : ℝ}, 0 < δ → Potts.JumpStatement (m + 1) δ → Potts.FullJump (m + 1) δ
+@Potts.energy_not_diff : ∀ {m : ℕ} {p : ℝ → ℝ → ℝ} {θ : ℝ → ℝ},
+  2 ≤ m →
+    Potts.IsPressure (m + 1) p →
+      Potts.IsDensity p θ →
+        ∀ {β' Δ : ℝ},
+          0 < β' →
+            0 < Δ →
+              (∀ (β : ℝ), 0 < β → β < β' → θ β ≤ 1 / 2 - Δ) → 1 / 2 + Δ ≤ θ β' → ¬DifferentiableAt ℝ (fun β => p β 0) β'
+@Potts.FK.three_point : ∀ {V : Type u_1} {C : Type u_2} {E : Type u_3} [inst : Fintype V] [inst_1 : DecidableEq V]
+  [inst_2 : Fintype C] [inst_3 : DecidableEq C] [inst_4 : Fintype E] [DecidableEq E] (o : C) (src tgt : E → Option V)
+  {j : E → ℝ} (a b c : Option V) {K : ℝ},
+  (∀ (e : E), 0 ≤ j e) →
+    ∀ (e0 : E),
+      src e0 = b ∧ tgt e0 = c ∨ src e0 = c ∧ tgt e0 = b →
+        0 < j e0 →
+          j e0 + ↑(Fintype.card C) ≤ K * j e0 →
+            ∀ (e1 : E),
+              0 < j e1 →
+                Potts.FK.S o src tgt j (Potts.FK.Fb o a b c K) *
+                    Potts.FK.S o src tgt j (Potts.FK.I o (src e1) (tgt e1)) ≤
+                  (Potts.FK.S o src tgt j fun x => 1) *
+                    Potts.FK.S o src tgt j fun s => Potts.FK.Fb o a b c K s * Potts.FK.I o (src e1) (tgt e1) s
+@Potts.press_le_cube : ∀ {T : Type u_1} [inst : Fintype T] [inst_1 : DecidableEq T] {n : ℕ} [inst_2 : NeZero n] {w : ℝ},
+  0 < w →
+    ∀ (ζ : ℝ) (κ : (Fin 8 → Option T) → ℝ),
+      (∀ (u : Fin 8 → Option T), 0 < κ u) →
+        (∀ (u : Fin 8 → Option T), ∑ a, κ (Function.update u 0 a) ≤ 1) →
+          (Potts.Vo 3 n)⁻¹ * Real.log (Potts.Zp T 3 n w ζ) ≤
+            ((3 * (Real.log (1 + w) * Potts.cv w ζ n fun u => if u 0 = u 1 then 1 else 0) +
+                  ζ * Potts.cv w ζ n fun u => Potts.fav (u 0)) -
+                Potts.cv w ζ n fun u => Real.log (κ u)) +
+              3 / (2 * ↑n) * Real.log ↑(Fintype.card (Option T))
+@Audit.mono_eq : ∀ {q L : ℕ} [inst : NeZero L],
+  3 ≤ L → ∀ (s : (Fin 3 → ZMod L) → Fin q), Audit.mono s = Potts.equalBonds s
+@Audit.theorem_1_1 : ∀ {q : ℕ}, 7 ≤ q → Audit.Words q (149 / 5000) ∧ (18 ≤ q → Audit.Words q (1291 / 10000))
+@Audit.audit_18 : ∀ {q : ℕ},
+  18 ≤ q →
+    ∃ θ,
+      (∀ β > 0,
+          ∀ ε > 0,
+            ∃ δ > 0, ∀ (ζ : ℝ), 0 < ζ → ζ < δ → ∀ᶠ (k : ℕ) in Filter.atTop, |Audit.share q (2 ^ k) β ζ - θ β| < ε) ∧
+        MonotoneOn θ (Set.Ioi 0) ∧
+          (∀ β > 0, Filter.Tendsto θ (nhdsWithin β (Set.Ioi β)) (nhds (θ β))) ∧
+            (∀ β > 0, 1 / ↑q ≤ θ β) ∧
+              ∃ β' > 0,
+                (∃ l, Filter.Tendsto θ (nhdsWithin β' (Set.Iio β')) (nhds l) ∧ l ≤ 3709 / 10000) ∧
+                  6291 / 10000 ≤ θ β' ∧ (∀ β > 0, θ β ≤ 3709 / 10000 ↔ β < β') ∧ sInf {β | 0 < β ∧ 1 / ↑q < θ β} ≤ β'
+@Audit.full_not_two : ∀ {δ : ℝ}, 0 < δ → ¬Potts.JumpStatement 2 δ
+@Audit.not_two : ∀ {δ : ℝ}, 0 < δ → ¬Potts.WeakJumpStatement 2 δ
+'potts_three_dimensions_q_ge_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.potts_full_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.potts_full_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.potts_jump_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.JumpStatement.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.energy_not_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.FK.three_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.press_le_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Audit.mono_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Audit.theorem_1_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Audit.audit_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Audit.full_not_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Audit.not_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.chessboard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.gaussian_domination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.theta_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.green_bound_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.FK.fk_fkg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.weak_jump_7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Audit.order_parameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Audit.density_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Audit.density_zero' depends on axioms: [propext, Classical.choice, Quot.sound]

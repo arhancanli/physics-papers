@@ -41,7 +41,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Fractional Hall conductance, charge 1/2 and abelian braiding for lattice bosons with Kapit-Mueller hopping | `fractional-charge/` | complete |
 | A rigorous upper bound for the critical coupling of the three-dimensional Ising model | `ising3d-upper-bound/` | complete |
 | A comparison theorem for static relativistic stars and the largest mass allowed by causality | `neutron-star-mass/` | complete |
-| Jumps of the magnetisation and the energy in the three-dimensional Potts model with at least seven states | `potts3d-jump/` | complete |
+| Jumps of the magnetisation and the energy in the three-dimensional Potts model with at least six states | `potts3d-jump/` | complete |
 | Bose-Einstein condensation of hard-core lattice bosons in three dimensions at every density, and order of XY magnets in a uniform field | `condensation-every-density/` | complete |
 | Two-sided rigorous bounds for the critical field of the quantum Ising model on the square and cubic lattices | `quantum-ising-critical-field/` | complete |
 | Bose-Einstein condensation in the Bose-Hubbard model at every repulsion: ground states in three dimensions up to density 0.9325 | `bose-hubbard-every-repulsion/` | complete |

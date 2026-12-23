@@ -30,11 +30,12 @@ def show_J():
     print('J(0) =', J[0].str(9), ' J(110) =', J[2].str(8), ' J(111) =', J[3].str(8), ' known closed forms inside:', ok); return ok
 # ---- closed formula ----------------------------------------------------------------------------------------------------
 TABLE = {18: '1.4222', 19: '1.4344', 20: '1.4458', 21: '1.4566', 22: '1.4669', 23: '1.4768', 24: '1.4862'}
-def formula(q, w, all_larger=False):
+def formula(q, w, all_larger=False, least=None):
     w = A(Fr(w)); K = arb(3)/2*J0/w*(1 if all_larger else arb(q-1)/(q+w)); T = (1+w)**3/(q*(1+w/q)**3)
     ok = bool(K < A(QUARTER)); d = (A(QUARTER)-K).sqrt() if ok else arb(0); ok &= bool(T < A(HALF)+d)
+    if least: ok &= bool(2*d > A(Fr(least)))     # the jump in the theorem
     print('formula q %s %d  w = %s  K = %s  1/2+delta = %s  T = %s  jump of theta >= %s : %s'
-          % ('>=' if all_larger else '=', q, w.str(5, radius=False), K.str(6, radius=False), (A(HALF)+d).str(6, radius=False), T.str(6, radius=False), (2*d).str(4, radius=False), 'VERIFIED' if ok else 'REFUSED (inequality fails)')); return ok
+          % ('>=' if all_larger else '=', q, w.str(5, radius=False), K.str(6, radius=False), (A(HALF)+d).str(6, radius=False), T.str(6, radius=False), '%.4f' % (int(float((2*d).lower())*10**4)/10**4), 'VERIFIED' if ok else 'REFUSED (inequality fails)')); return ok
 # ---- the cube -----------------------------------------------------------------------------------------------------------
 V = list(itertools.product((0, 1), repeat=3)); D = [[sum(abs(a-b) for a, b in zip(x, y)) for y in V] for x in V]
 E = [(i, j) for i in range(8) for j in range(i) if D[i][j] == 1]; assert len(E) == 12
@@ -106,8 +107,8 @@ if __name__ == '__main__':
     for arg in sys.argv[1:]:
         if arg == 'J': good &= show_J()
         elif arg == 'formula':
-            for q in TABLE: good &= formula(q, TABLE[q])
-            good &= formula(25, '1.55', True)
+            for q in TABLE: good &= formula(q, TABLE[q], least='0.258')
+            good &= formula(25, '1.63', True, least='0.258')
         elif arg.startswith('formula:'): good &= formula(int(arg.split(':')[1]), arg.split(':')[2])
         else: good &= certificate(arg)
     print('PROGRAM 1:', 'ALL VERIFIED' if good else 'REFUSED'); sys.exit(0 if good else 1)
