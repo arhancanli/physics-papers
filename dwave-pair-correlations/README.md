@@ -41,4 +41,6 @@ Python 3.12 or newer, a C and a C++17 compiler. In this folder:
 
 Arhan Canli. Paper and programs: CC BY 4.0, see `LICENSE`.
 
+Version 2 (23 December 2026): the earlier work of C. Kremer on two-hole binding on a chain of four-site Hubbard rings (doi:10.5281/zenodo.25159312) is cited. No theorem, proof, constant or program has changed.
+
 The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.
