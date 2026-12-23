@@ -32,10 +32,12 @@ transition lies in between. We know of no earlier proof of both phases for this 
 
 Checked in Lean 4 (Mathlib, standard axioms only): for d = 3, one particle per site, 0 < U <= 5.5 and L >= 30000, every ground state
 has more than 30 percent of its particles at momentum zero. The range up to U = 9, other densities, d = 2, the charge gap, positive
-temperature and the insulator are not checked in Lean.
+temperature and the insulator theorem of this paper (U > 220) are not checked in Lean. A weaker statement about the insulator (U >= 468,
+another proof), and with it both phases of one model, has been checked since: see the folder bose-hubbard-two-phases.
 
 Changes in version 2: this formal proof, the section of the paper that describes it, one sentence in the abstract, and a paragraph on
 the gas in the continuum in the discussion of earlier work. The theorems, the proofs, the constants and the programs are those of version 1.
+Version 2.1 only brings the sentences about Lean and the insulator up to date.
 
 ## Limits
 
