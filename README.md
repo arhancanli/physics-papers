@@ -62,6 +62,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Certified isolation of the flat bands in the Bistritzer-MacDonald model at w_AA/w_AB = 0.7 and 0.8 | `magic-angle-flat-bands/` | complete |
 | Long-range order of on-site electron pairs at explicit couplings on a lattice of five-site blocks | `explicit-pair-order/` | complete |
 | Long-range order of d-wave electron pairs at explicit couplings in a designed, finely tuned lattice of plaquettes with localised electrons | `explicit-dwave-order/` | complete |
+| Saturated ferromagnetism with mobile carriers in Hubbard models at finite repulsion, uniformly in the volume | `ferromagnet-mobile-carriers/` | complete |
 
 More papers are added when their last checks are done.
 
