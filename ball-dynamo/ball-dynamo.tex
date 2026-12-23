@@ -1,0 +1,478 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\Rm}{\mathrm{Rm}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\curl}{\operatorname{curl}}
+\newcommand{\dive}{\operatorname{div}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\bc}{\overline}
+\newcommand{\dd}{\,dx}
+\newcommand{\rv}{\mathbf r}
+\newcommand{\rh}{\hat{\mathbf r}}
+
+\title[Critical magnetic Reynolds number of the $s_2t_2$ flow]{An enclosure of the critical magnetic Reynolds number\\ of the Dudley--James $s_2t_2$ flow in a ball}
+\author{\PaperAuthor}
+\subjclass[2020]{Primary 76W05; Secondary 35P15, 65G20, 78A25}
+\keywords{kinematic dynamo, magnetic Reynolds number, ball with insulating exterior, induction equation, spectral enclosure, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+A conducting fluid that moves in a ball can amplify a magnetic field. For the simple steady flows used in textbooks this was known from numerical computation. We give a computer-assisted proof for one of them, the axisymmetric flow $s_2t_2$ of Dudley and James, in the unit ball with an insulator outside. For magnetic Reynolds numbers $0\le\Rm\le53.5585$ every magnetic field decays. For $53.5665\le\Rm\le66$ there is a growing field; it does not oscillate. Between $0$ and $54$ there is exactly one critical value. In units of the maximal speed it lies between $50.35$ and $50.37$. The flow is prescribed, and the field does not act back on it. The proof uses quadratic forms with a prescribed number of negative directions, and an almost sharp bound for the infinitely many modes that are not computed.
+\end{abstract}
+\maketitle
+\enlargethispage{3pt}
+
+\section{The question}
+
+\subsection{A field that feeds itself}
+Move a wire through a magnetic field and a current flows in it. The current makes a magnetic field of its own. If the new field supports the old one, no magnet is needed any more: the motion alone keeps the field alive. This is a \emph{dynamo}. In a planet or a star there are no wires. The conductor is a fluid, for example liquid metal, and all depends on how it moves.
+
+Two effects compete. The motion stretches and folds the field and can make it stronger. The electrical resistance of the fluid lets it fade away. The \emph{magnetic Reynolds number} $\Rm$ compares the two: it is small for slow motion or a bad conductor and large for fast motion or a good conductor. One expects that for a suitable pattern of motion there is a critical value of $\Rm$. Below it every magnetic field dies out. Above it a tiny field grows.
+
+Many patterns never work, however fast the fluid moves. A flow that only rotates about the centre, without any motion towards or away from it, is one example; and a field that is symmetric about an axis cannot be kept alive by a flow with the same symmetry~\cite{Cowling}. So it matters to know patterns that do work. Three simple ones in a ball were found on the computer by Dudley and James in 1989~\cite{DJ}. They are made of one or two rolls of fluid, and they are steady: the pattern does not change in time.
+
+\subsection{What is proved}
+We study one of these flows, called $s_2t_2$ and drawn in Figure~\ref{fig:flow}. In the northern half of the ball the fluid rotates one way about the axis, in the southern half the other way, and at the same time it moves slowly inwards along the equator and outwards along the axis. Outside the ball there is no conductor. We prove the following; Theorem~\ref{main} is the exact statement.
+\begin{quote}\itshape
+If $\Rm$ is at most $53.5585$, every magnetic field in the ball decays. If $\Rm$ is between $53.5665$ and $66$, there is a magnetic field that grows exponentially, without oscillating. There is exactly one critical value between $0$ and $54$, and it lies in the gap of width $0.008$ between these two ranges.
+\end{quote}
+\noindent The proof uses a computer, but no number in it is an approximation without an error bound. A good numerical computation shows where the critical value is. What it cannot show is that nothing has been overlooked: a magnetic field in a ball has infinitely many degrees of freedom, a computation keeps finitely many, and for problems of this type the neglected ones may matter. Here their influence is bounded by a theorem.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=2.75,stream/.style={blue!55!black,line width=.6pt},east/.style={red!65!black,line width=.6pt},west/.style={red!65!black,line width=.6pt,dashed}]
+\input{figures/flow.tex}
+\draw[line width=1pt] (0,0) circle (1);
+\draw[gray] (0,-1.12)--(0,1.12);
+\foreach \s in {1,-1}{
+\draw[-{latex},blue!55!black,line width=.9pt] (-.10,\s*.44)--(-.10,\s*.68);
+\draw[-{latex},blue!55!black,line width=.9pt] (-.80,\s*.05)--(-.55,\s*.05);
+\draw[-{latex},blue!55!black,line width=.9pt] ({.965*cos(128)},{\s*.965*sin(128)}) -- ({.965*cos(142)},{\s*.965*sin(142)});}
+\node[red!65!black] at (.45,.47) {\Large$\otimes$};
+\node[red!65!black] at (.45,-.47) {\Large$\odot$};
+\end{tikzpicture}
+\caption{The flow in a plane through the axis. Left: streamlines of the motion in this plane. Right: speed of the rotation about the axis, lines of equal speed; into the page in the northern half ($\otimes$, solid), out of the page in the southern half ($\odot$, dashed). The whole pattern is symmetric about the axis.}\label{fig:flow}
+\end{figure}
+
+\subsection{What was known}
+\emph{Proofs for other flows.} Dynamos in a ball have been known to exist since 1958. Herzenberg~\cite{Herzenberg} proved that two rotating eddies inside a conducting sphere can act as a steady dynamo. In the same year Backus~\cite{Backus} proved dynamo action in a ball for flows that are switched on and off. Neither proof concerns the smooth steady flows of the numerical literature. Without a boundary, growth has recently been proved, uniformly for small resistivity, for certain smooth steady flows on the three-torus by Coti Zelati, Sorella and Villringer~\cite{CSV} and for generic volume-preserving Anosov flows on closed three-manifolds by Benaroya, Enciso and Peralta-Salas~\cite{BEP}; we read the abstracts.
+
+\emph{Numerical work on smooth flows.} It begins with Bullard and Gellman~\cite{BG}; an often used flow is that of Kumar and Roberts~\cite{KR}. Dudley and James~\cite{DJ} found three very simple axisymmetric flows that maintain a field, among them $s_2t_2$. The critical value $54$ of this flow is quoted, with reference to~\cite{DJ}, by Mari\'e, Burguete, Daviaud and L\'eorat~\cite{MBDL}, who also report that the field at the threshold is stationary. Our theorem confirms both statements for the flow \eqref{flow}. Chen et al.~\cite{Chen} searched for the steady flow in a sphere that needs the smallest $\Rm$.
+
+\emph{Necessary conditions.} There are rigorous lower bounds for the speed that a dynamo in a ball needs, whatever the flow. With the maximal speed as unit no field can be maintained for $\Rm<\pi$, and this was improved to $3.50$ by Proctor; see Kaiser and Tilgner~\cite{KT}, who use $s_2t_2$ as one of two test cases, and~\cite{Proctor} for the corresponding bound in terms of the strain. The value $50.36$ proved here is far above these universal bounds, as it has to be.
+
+\emph{Computer-assisted proofs.} Boegli and Tretter~\cite{BT} give bounds and reliable computations for the spectrum of mean-field dynamo models. Pramy, Mestel and Gilbert~\cite{PMG} prove growth for a map that models a dynamo. For the ABC flow on the torus, that is, in a periodic box without a boundary, there are a preprint of 14 December 2026~\cite{Neko} and our paper~\cite{ABC}. We found no such proof for a ball surrounded by an insulator. We searched the titles registered at DataCite since September 2026, and arXiv for the words ``dynamo'' and ``computer-assisted'', on 23 December 2026.
+
+To sum up: dynamo action of steady flows in a sphere was proved for an idealised flow of two eddies by Herzenberg; for the smooth $s_2t_2$ flow of Dudley and James we found only numerical values. We give a computer-assisted proof, with an interval of width $0.008$ that contains the only critical magnetic Reynolds number in $[0,54]$.
+
+\subsection{What is not proved}
+The flow is prescribed. It is not derived from forces, and the growing field does not act back on it; this is the \emph{kinematic} problem. The flow slides along the wall, which a viscous fluid would not do. Above $\Rm=66$ nothing is proved, nor for other flows. The theorem makes no statement about any planet, star or experiment.
+
+The article~\cite{DJ} was not accessible to us apart from its abstract. The abstract describes a flow $\varepsilon s_2^0+t_2^0$ that maintains a field when the motion is directed inwards along the equatorial plane and outwards towards the poles, as in Figure~\ref{fig:flow}. The value $\varepsilon=0.14$ and the radial function $r^2\sin\pi r$ are those we know from the later literature on these flows, and with them the critical value agrees with $54$. We did not compare \eqref{flow} with the formula in~\cite{DJ}. The theorem does not depend on this comparison, because the flow is given explicitly. Of \cite{Herzenberg} and \cite{Proctor} we read the abstracts, of \cite{MBDL} and \cite{KT} the parts quoted; \cite{Backus}, \cite{BG}, \cite{KR}, \cite{Chen} and \cite{Cowling} are cited for what is generally attributed to them.
+
+\subsection{The idea of the proof}\label{sec:idea}
+Let $q$ be a quadratic form on magnetic fields such that $q(B(t))$ decreases along every solution. If $q$ is positive, nothing can grow. If $q$ is negative in exactly one direction, and otherwise positive, then exactly one mode grows. So one matrix $H$, which defines $q$, decides the question for a given $\Rm$, and by convexity for a whole interval. This is the method of our paper~\cite{ABC}. The matrix is found by an ordinary computation. That $q$ decreases is an inequality for all magnetic fields, and it has to be reduced to finitely many numbers.
+
+On the torus this reduction was easy, since the ABC flow couples each Fourier mode only to its neighbours. In a ball every mode is coupled to infinitely many others. The new ingredient is Lemma~\ref{leak}: the total influence of all neglected modes is itself a finite matrix, which can be computed exactly up to the gradient part of the field $u\times B$; and the gradient part, which has no effect on the magnetic field, can be removed by an explicit trial function. The resulting bound is almost sharp. It makes $1238$ modes sufficient where a cruder bound fails.
+
+\section{The equation and the theorem}\label{sec:setting}
+
+\subsection{The flow}
+Let $V$ be the open unit ball, $S$ its boundary, $\rh=\rv/r$ the radial unit vector, $P_2(x)=\frac12(3x^2-1)$. With spherical coordinates $(r,\theta,\phi)$ the flow is
+\begin{equation}\label{flow}
+ u=\curl\bigl(r^2\sin(\pi r)\,P_2(\cos\theta)\,\rh\bigr)+0.14\,\curl\curl\bigl(r^2\sin(\pi r)\,P_2(\cos\theta)\,\rh\bigr),
+\end{equation}
+which means
+\begin{equation}\label{comp}
+\begin{aligned}
+ u_r&=0.42\,\sin(\pi r)\,(3\cos^2\theta-1),\\
+ u_\theta&=-0.42\,\bigl(2\sin\pi r+\pi r\cos\pi r\bigr)\sin\theta\cos\theta,\\
+ u_\phi&=3\,r\sin(\pi r)\,\sin\theta\cos\theta .
+\end{aligned}
+\end{equation}
+The first term in \eqref{flow} is the toroidal part $t_2$, the rotation about the axis; the second is the poloidal part $s_2$. Since $r^2\sin(\pi r)\,\rh=(r\sin\pi r)\,\rv$ and $r\sin\pi r$ is an even entire function of $r$, the flow is real analytic in $\R^3$; it is divergence free. On the wall $u_r=u_\phi=0$ and $u_\theta=0.42\,\pi\sin\theta\cos\theta$: the fluid does not cross the wall, but it slips along it with a speed of at most $0.66$. This is allowed in the kinematic problem. The wall is at rest, and only the normal component of $u$ enters the conditions there. The proof uses of $u$ only its symmetries and that it is bounded.
+
+\subsection{The induction equation}
+Lengths are measured in radii of the ball and times in units of the magnetic diffusion time. The magnetic field $B$ satisfies
+\begin{equation}\label{ind}
+ \partial_tB=\Rm\,\curl(u\times B)+\Delta B,\qquad \dive B=0\qquad\text{in }V,
+\end{equation}
+outside $\bc V$ there is no current, $\curl B=0$, $\dive B=0$, $B\to0$ at infinity, and $B$ is continuous across $S$.
+
+Let $\cB$ be the space of all $B\in L^2(\R^3;\C^3)$ with $\dive B=0$ in $\R^3$ and $\curl B=0$ outside $\bc V$, with the inner product $\ip XB=\int_{\R^3}\bc X\cdot B\dd$ and the norm $\abs B$. Outside the ball $B=\nabla\psi$ with a decaying harmonic function $\psi$; it has no component of degree $0$, since the total flux of $B$ through $S$ is zero. Put $\cB^1=\cB\cap H^1(\R^3)$. For $B\in\cB^1$ we have $\int_{\R^3}\abs{\nabla B}^2\dd=\int_V\abs{\curl B}^2\dd$, because $B$ is divergence free and its curl vanishes outside. For $R\in\C$ let
+\begin{equation}\label{form}
+ a_R(X,B)=-\int_V\curl\bc X\cdot\curl B\dd+R\int_V\curl\bc X\cdot(u\times B)\dd,\qquad X,B\in\cB^1 .
+\end{equation}
+Since $u$ is bounded, the second term is a perturbation of the first with relative bound zero. So $-a_R$ is a closed sectorial form, and there is an operator $L_R$ on $\cB$ with $\ip X{L_RB}=a_R(X,B)$, which generates an analytic semigroup~\cite[Chapter VI]{Kato}. Its resolvent is compact (Section~\ref{sec:modes}). Hence the spectrum consists of isolated eigenvalues of finite multiplicity, and the growth rate of the semigroup is the largest real part of an eigenvalue.
+
+\begin{lemma}[the form describes the physical problem]\label{weak}
+Let $R=\Rm$ be real. For $B$ in the domain of $L_R$ put $G=L_RB$. Then $G=\Delta B+\Rm\curl(u\times B)$ in $V$. So $\partial_tB=L_RB$ is \eqref{ind} with the exterior and boundary conditions stated there.
+\end{lemma}
+\begin{proof}
+We use the standard fact that such a $B$ is of class $H^2$ in $\bc V$. Continuity across $S$, the exterior equations and decay are contained in $\cB^1$. Let $E=\curl B-\Rm\,u\times B$ in $V$ and $F=G+\curl E$. Testing with $X=\curl Z$, $Z$ smooth with compact support in $V$, gives $\curl F=0$, so $F=\nabla\varphi$ in $V$; and $\dive F=0$, so $\varphi$ is harmonic. Now let $X\in\cB^1$ be arbitrary, $X=\nabla\psi$ outside. Since $\int_S\rh\cdot(E\times\nabla\psi)=\int_S\psi\,\rh\cdot\curl E$ and $\int_{\R^3\setminus V}\nabla\psi\cdot G\dd=-\int_S\psi\,\rh\cdot G$ (for real $X$), integration by parts gives
+\[
+ 0=\ip XG-a_R(X,B)=\int_VX\cdot F\dd-\int_S\psi\,\rh\cdot F=\int_S\bigl(\varphi\,\partial_r\psi-\psi\,\partial_r\varphi\bigr).
+\]
+In degree $l\ge1$ we have $\partial_r\varphi_l=l\varphi_l$ and $\partial_r\psi_l=-(l+1)\psi_l$ on $S$, so the right side is $-(2l+1)\int_S\varphi_l\psi_l$ when $\psi$ has degree $l$. Every such $\psi_l$ occurs. So $\varphi_l=0$ for all $l\ge1$, $\varphi$ is constant, and $F=0$. This is the equation in $V$, since $\curl\curl B=-\Delta B$.
+\end{proof}
+
+The flow is axisymmetric. So $L_R$ maps each of the spaces $\cB_m$ to itself, where $\cB_m$ contains the fields whose cylindrical components depend on $\phi$ as $e^{im\phi}$, $m\in\mathbb Z$. The complex conjugate of a field in $\cB_m$ is in $\cB_{-m}$, and for real $\Rm$ the operator is real, so it is enough to study $m\ge0$.
+
+\subsection{The theorem}
+\begin{theorem}\label{main}
+Let $u$ be the flow \eqref{flow} in the unit ball with an insulating exterior.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item If $0\le\Rm\le53.55859375$, every solution of the induction equation decays: $\abs{B(t)}\le Ce^{-ct}\abs{B(0)}$ with $c>0$ and $C$ depending only on $\Rm$.
+\item If $53.56640625\le\Rm\le54$, then $L_\Rm$ has exactly two eigenvalues, counted with multiplicity, with real part $\ge0$: one in $\cB_1$ and one in $\cB_{-1}$. They are equal, real and positive. All other eigenvalues have negative real part.
+\item If $54\le\Rm\le66$, the restriction of $L_\Rm$ to $\cB_1$ has exactly one eigenvalue with real part $\ge0$. It is real, positive and simple in $\cB_1$. The same holds in $\cB_{-1}$.
+\item There is exactly one $R^*\in[0,54]$ for which $L_{R^*}$ has an eigenvalue on the imaginary axis, and
+\[ 53.55859375<R^*<53.56640625 . \]
+The eigenvalue is $0$, it is simple in $\cB_1$ and in $\cB_{-1}$, and as a function of $\Rm$ it passes through $0$ with a derivative larger than $0.13$.
+\end{enumerate}
+\end{theorem}
+
+In (b) and (c) the corresponding real field varies as $\cos\phi$ and $\sin\phi$ about the axis and grows without oscillating. In the whole space the eigenvalue in (b) is double, since the pattern can be turned about the axis. In (c) it is at least double; nothing is proved about the classes $m\ne\pm1$ above $\Rm=54$.
+
+\begin{table}[t]
+\caption{The critical value in three units. The number $\Rm$ of this paper uses the velocity \eqref{comp} as it stands. The first line rests on both programs. The two speeds are enclosed in interval arithmetic by one separate program, so the second and the third line rest on one program for the unit.}\label{tab:units}
+\begin{tabular}{@{}lll@{}}\toprule
+unit of velocity & value of the unit & critical value lies in\\\midrule
+velocity \eqref{comp} as it stands & $1$ & $(53.558,\ 53.567)$\\
+maximal speed $\max_V\abs u$ & $0.940223\ldots$ & $(50.357,\ 50.365)$\\
+root mean square speed in $V$ & $0.587187\ldots$ & $(31.448,\ 31.454)$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.86\textwidth,height=6.6cm,xmin=0,xmax=68,ymin=-12,ymax=3.6,xlabel={magnetic Reynolds number $\Rm$},ylabel={largest real part},grid=major,grid style={gray!20},legend style={at={(.03,.95)},anchor=north west,font=\small,draw=none,fill=white,fill opacity=.8,text opacity=1},legend cell align=left]
+\input{figures/growth.tex}
+\legend{$m=1$,$m=0$}
+\draw[gray] (axis cs:0,0)--(axis cs:68,0);
+\draw[gray,densely dashed] (axis cs:53.5625,-12)--(axis cs:53.5625,3.6);
+\node[font=\small,anchor=south east] at (axis cs:53.2,.15) {all fields decay};
+\node[font=\small,anchor=north,rotate=90] at (axis cs:59.5,-3.1) {a field grows};
+\end{axis}
+\end{tikzpicture}
+\caption{Largest real part of the eigenvalues in the classes $m=0$ and $m=1$ (floating point, not certified). For $m=2$ it is below $-20$. The vertical line is the critical value.}\label{fig:growth}
+\end{figure}
+
+\section{Free decay modes}\label{sec:modes}
+Let $j_l$ be the spherical Bessel functions, $Y_l^m$ the spherical harmonics, normalised in $L^2$ of the unit sphere, and $\rv$ the position vector. For $l\ge\max(\abs m,1)$ consider the \emph{toroidal} and \emph{poloidal} fields
+\begin{alignat}{3}
+ &\curl\bigl(j_l(kr)Y_l^m\,\rv\bigr)\text{ in }V,&\quad&0\text{ outside},&\qquad&j_l(k)=0,\label{tor}\\
+ &\curl\curl\bigl(j_l(kr)Y_l^m\,\rv\bigr)\text{ in }V,&\quad&c\,\nabla\bigl(r^{-l-1}Y_l^m\bigr)\text{ outside},&\qquad&j_{l-1}(k)=0,\ k>0.\label{pol}
+\end{alignat}
+The conditions on $k$ are those for which the field is continuous: for \eqref{pol} it is $kj_l'(k)+(l+1)j_l(k)=kj_{l-1}(k)=0$.
+
+\begin{lemma}\label{basis}
+Normalised, these fields are an orthonormal basis $(e_a)$ of $\cB_m$. With $k_a$ the number $k$ of $e_a$, the fields $\curl e_a/k_a$ are orthonormal in $L^2(V)$. A field $B=\sum b_ae_a$ is in $\cB^1$ if and only if $\sum k_a^2\abs{b_a}^2<\infty$, and then $\int_V\abs{\curl B}^2\dd=\sum k_a^2\abs{b_a}^2$.
+\end{lemma}
+\begin{proof}
+The form $\int_V\abs{\curl B}^2\dd$ with domain $\cB^1$ is closed and symmetric. The fields are eigenfunctions with eigenvalue $k^2$ of its operator: the curl of the poloidal field with the function $f$ is the toroidal field with the function $k^2f$, and the computation of Lemma~\ref{weak} with $u=0$ applies. They are complete, because every $B\in\cB_m$ is a sum of toroidal and poloidal fields of degrees $l\ge\max(\abs m,1)$, and in each degree the function of $r$ is expanded in eigenfunctions of the Sturm--Liouville operator $-f''-\frac2rf'+\frac{l(l+1)}{r^2}f$ that are regular at $0$, with the condition $f(1)=0$ or $f'(1)+(l+1)f(1)=0$; these are exactly the $j_l(kr)$ above. The other statements express that the $e_a$ are the eigenfunctions of the form.
+\end{proof}
+
+Since $k_a\to\infty$, the form domain is compactly embedded in $\cB_m$; the $m$ are taken together in Section~\ref{sec:large}. The normalisation is explicit: the square of the norm is $\frac12l(l+1)j_{l+1}(k)^2$ for \eqref{tor} and $\frac12k^2l(l+1)j_l(k)^2$ for \eqref{pol}. With respect to this basis $L_R$ is the matrix
+\begin{equation}\label{matrix}
+ -D+RW,\qquad D=\operatorname{diag}(k_a^2),\qquad W_{ab}=\int_V\curl\bc{e_a}\cdot(u\times e_b)\dd .
+\end{equation}
+
+\begin{lemma}\label{real}
+If the mode $e_a$ of degree $l$ is multiplied by $i^l$, the matrix $W$ is real. So for real $\Rm$ the eigenvalues in $\cB_m$ are real or come in complex conjugate pairs.
+\end{lemma}
+\begin{proof}
+Let $\rho$ be the rotation by $\pi$ about the $x$ axis, $\theta\mapsto\pi-\theta$, $\phi\mapsto-\phi$. By \eqref{comp}, $u(\rho x)=\rho\,u(x)$. Let $(TB)(x)=\rho\,\bc{B(\rho x)}$. This is an antilinear map of $\cB_m$ to itself with $T^2=1$ that commutes with $L_R$ for real $R$. As $\bc{Y_l^m(\pi-\theta,-\phi)}=(-1)^{l+m}Y_l^m(\theta,\phi)$, it multiplies the fields \eqref{tor} and \eqref{pol} by $(-1)^{l+m}$, and after multiplication by $i^l$ the sign is $(-1)^m$ for all of them. So $T$ is, up to a common sign, complex conjugation of the coefficients.
+\end{proof}
+
+\section{Reduction to a finite matrix}\label{sec:finite}
+Fix $m\ge0$ and $K>0$. Let $\mathcal F$ be the finite set of modes with $k_a\le K$. For $B\in\cB_m$ write $B=B'+B''$, where $B'=\sum_{a\in\mathcal F}b_ae_a$, and $b$ for the vector $(b_a)_{a\in\mathcal F}$. Let $H$ be a real symmetric matrix on $\mathcal F$; we let it act on $B$ by $HB=(HB')+B''$. For $R\in\C$ and real $g$ put
+\[
+ q(B)=\ip B{HB},\qquad \cQ_{R,g}(B)=2\re\bigl[a_R(HB,B)-g\ip{HB}B\bigr],\qquad B\in\cB_m\cap\cB^1 .
+\]
+Along solutions of $\partial_tB=L_RB$ we have $\frac d{dt}q-2gq=\cQ_{R,g}(B)$. Let $U\ge\max_V\abs u$ and
+\[
+ \tau=1-\frac{\abs RU}K-\frac{\max(-g,0)}{K^2}.
+\]
+
+\begin{lemma}[reduction]\label{finite}
+Suppose that $\tau>0$ and that $G_1,G_2$ are symmetric matrices on $\mathcal F$ such that for every $b$
+\begin{equation}\label{leakage}
+ \sum_{a\notin\mathcal F}\Bigl|\int_V\frac{\curl\bc{e_a}}{k_a}\cdot(u\times B')\dd\Bigr|^2\le\ip b{G_1b},\qquad
+ \sum_{a\notin\mathcal F}\Bigl|\int_V\bc{e_a}\cdot(u\times\curl B')\dd\Bigr|^2\le\ip b{G_2b}.
+\end{equation}
+If the Hermitian matrix
+\begin{equation}\label{M}
+ M(R,g)=H(-D-g+RW)+(-D-g+RW)^*H+\frac{\abs R^2}{\tau}\Bigl(G_1+\frac1{K^2}HG_2H\Bigr)
+\end{equation}
+on $\mathcal F$ is negative definite, there is $\delta>0$ with $\cQ_{R,g}(B)\le-\delta\abs B^2$ for all $B\in\cB_m\cap\cB^1$.
+\end{lemma}
+\begin{proof}
+Let $x$ be the $L^2(V)$ norm of $\curl B''$, so $\abs{B''}\le x/K$. The part of $\cQ_{R,g}$ that contains only $B'$ is given by the first two terms of \eqref{M}. The part that contains only $B''$ is
+\[
+ -2x^2+2\re R\int_V\curl\bc{B''}\cdot(u\times B'')\dd-2g\abs{B''}^2\le-2x^2+\frac{2\abs RU}Kx^2+\frac{2\max(-g,0)}{K^2}x^2=-2\tau x^2 .
+\]
+In the mixed terms the contributions without $R$ vanish by orthogonality. What remains is
+\[
+ 2\re R\int_V\curl\bc{B''}\cdot(u\times B')\dd+2\re R\int_V\curl\bc{HB'}\cdot(u\times B'')\dd .
+\]
+By \eqref{leakage} and the Cauchy--Schwarz inequality the first is at most $2\abs R\,x\,\ip b{G_1b}^{1/2}$. In the second we use $\curl\bc X\cdot(u\times B'')=-B''\cdot(u\times\curl\bc X)$; it is at most $2\abs R\,\frac xK\,\ip{Hb}{G_2Hb}^{1/2}$. Finally $-2\tau x^2+2\abs Rx(p+p')\le\abs R^2(p+p')^2/(2\tau)\le\abs R^2(p^2+p'^2)/\tau$. This gives the last term of \eqref{M}. If $M(R,g)$ is negative definite, it remains so when $\tau$ is replaced by a slightly smaller number in the last step; this leaves a negative multiple of $\abs{B'}^2+x^2$.
+\end{proof}
+
+The next lemma supplies $G_1$ and $G_2$. The sums in \eqref{leakage} run over infinitely many modes. By Bessel's inequality each of them is at most the norm of a field minus the sum over the finitely many modes in $\mathcal F$. But neither system in \eqref{leakage} is complete in $L^2(V)$, and the field contains a part that is orthogonal to all modes: a gradient. It has to be subtracted.
+
+\begin{lemma}[leakage]\label{leak}
+Let $f\in H^1(V)$, with components $f_l(r)$ in the degrees $l\ge0$, and let $f$ depend linearly on $b$. Then \eqref{leakage} holds with
+\begin{align}
+ \ip b{G_1b}&=\norm{u\times B'-\nabla f}^2_{L^2(V)}-\sum_{a\in\mathcal F}\frac{\abs{(Wb)_a}^2}{k_a^2},\label{G1}\\
+ \ip b{G_2b}&=\norm{u\times\curl B'-\nabla f}^2_{L^2(V)}+\sum_{l\ge1}(l+1)\abs{f_l(1)}^2-\sum_{a\in\mathcal F}\abs{(W^Tb)_a}^2.\label{G2}
+\end{align}
+The function $f$ in \eqref{G1} and the function $f$ in \eqref{G2} can be chosen independently.
+\end{lemma}
+\begin{proof}
+\emph{First bound.} The field $\curl e_a$ is divergence free in $V$ and has no normal component on $S$: it vanishes in this component for \eqref{pol}, where it is toroidal, and by $j_l(k)=0$ for \eqref{tor}. So it is orthogonal to $\nabla f$, and the integrals do not change if $u\times B'$ is replaced by $u\times B'-\nabla f$. Now use Bessel's inequality for the orthonormal system $\curl e_a/k_a$ in $L^2(V)$. The integrals with $a\in\mathcal F$ are $(Wb)_a/k_a$.
+
+\emph{Second bound.} Let $h=\nabla f$ in $V$ and $h=\nabla\chi$ outside, where $\chi$ is harmonic, decays, and $\chi_l=f_l$ on $S$ for $l\ge1$, $\chi_0=0$. Let $X\in\cB$, $X=\nabla\psi$ outside. Then $\int_V\bc X\cdot h\dd=\int_Sf\,\bc X_r$, and $\int_{\R^3\setminus V}\bc X\cdot h\dd=-\int_S\chi\,\bc X_r$. The two add up to $\int_Sf_0\bc X_r=0$, since $X$ has no flux through $S$. So $h$ is orthogonal to $\cB$. Its norm outside is given by $\sum_{l\ge1}(l+1)\abs{f_l(1)}^2$. Bessel's inequality in $L^2(\R^3)$ for the field that is $u\times\curl B'$ in $V$ and $0$ outside, minus $h$, gives \eqref{G2}; the integrals with $a\in\mathcal F$ are $-(W^Tb)_a$ because $W$ is real and $\bc{e_a}\cdot(u\times\curl B')=-\curl B'\cdot(u\times\bc{e_a})$.
+\end{proof}
+
+In the programs $f$ is a sum of terms $r^lp(r^2)Y_l^m$ with polynomials $p$, and its coefficients are linear functions of $b$ with a matrix found by a least squares fit in floating point. Any other matrix would also give a valid bound. Everything on the right of \eqref{G1} and \eqref{G2} is then a finite sum of one-dimensional integrals.
+
+\begin{remark}
+Lemma~\ref{leak} is what makes the proof work. For $K=70$ and $\Rm=54$ the leakage term in \eqref{M} with $H=1$ for the eigenvector of the growing mode, normalised to length one, is about $800$ with $f=0$ and about $0.016$ with the fitted $f$ (floating point). The bound is also nearly sharp. For $K=72$ the difference between the bounds and the sums over the modes with $72<k_a\le104$ was compared: it is positive semidefinite, and at most $5\cdot10^{-5}$ for $G_1$, whose largest eigenvalue is $0.16$.
+\end{remark}
+
+\begin{lemma}[intervals and squares]\label{convex}
+Fix $H$, $g$, $K$, $G_1$, $G_2$ with $G_1,G_2\ge0$. If $\tau>0$ and $M(R,g)<0$ at the end points of a real interval, or at the corners of a square in $\C$, then the same holds on the whole interval, or the whole square. Moreover $M(\bc R,g)=\bc{M(R,g)}$.
+\end{lemma}
+\begin{proof}
+The first two terms of \eqref{M} are real affine in $R$. The function $\abs R^2/\tau$ is convex, being a convex increasing function of $\abs R$, and it is multiplied by a positive semidefinite matrix. So $\ip b{M(R,g)b}$ is convex in $R$ for each $b$. The last statement holds because $H$, $W$, $G_1$, $G_2$ are real.
+\end{proof}
+
+\section{Counting, and large \texorpdfstring{$m$}{m}}\label{sec:count}
+\begin{lemma}[counting]\label{count}
+Suppose $M(R,g)$ is negative definite, $\tau>0$, and $H$ is invertible with exactly $n$ negative eigenvalues. Then $L_R$ has in $\cB_m$ exactly $n$ eigenvalues with real part $>g$, counted with algebraic multiplicity, and none with real part $g$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{finite}, $e^{-2gt}q(B(t))$ is strictly decreasing along every solution $B\ne0$. An eigenvalue with real part $g$ would give a solution along which it is constant. Let $E_+$ and $E_-$ be the spectral subspaces of $L_R$ for real part $>g$ and $<g$; $E_+$ has finite dimension, $\cB_m=E_+\oplus E_-$, and since the semigroup is analytic with compact resolvent, $e^{-gt}B(t)\to0$ for $t\to\infty$ on $E_-$ and for $t\to-\infty$ on $E_+$. So $q<0$ on $E_+\setminus\{0\}$ and $q>0$ on $E_-\setminus\{0\}$. The first gives $\dim E_+\le n$. A subspace of dimension $n$ on which $q$ is negative meets $E_-$ only in $0$, which gives $n\le\dim E_+$.
+\end{proof}
+
+\subsection{Large \texorpdfstring{$m$}{m}, and all \texorpdfstring{$m$}{m} together}\label{sec:large}
+In $\cB_m$, $m\ge1$, the smallest $k_a$ is the first positive zero of $j_{m-1}$, which is the first zero of the Bessel function $J_{m-1/2}$. It is larger than $m-\frac12$~\cite[Section~15.3]{Watson}.
+
+\begin{lemma}\label{largem}
+Let $\Rm\,U<m-\frac12=:\kappa$. Then $\abs{B(t)}\le e^{-\kappa(\kappa-\Rm\,U)t}\abs{B(0)}$ in $\cB_m$.
+\end{lemma}
+\begin{proof}
+With $x=\norm{\curl B}_{L^2(V)}\ge\kappa\abs B$ we have $\re a_\Rm(B,B)\le-x^2+\Rm\,Ux\abs B\le-x^2(1-\Rm\,U/\kappa)\le-\kappa(\kappa-\Rm\,U)\abs B^2$.
+\end{proof}
+For $\Rm\le54$ and $U=0.9436$ we have $\Rm\,U<50.96$. So Lemma~\ref{largem} covers all $m\ge52$, with a decay rate of at least $51.5\cdot0.54>27$ that does not depend on $m$. Statements about the whole space $\cB$ therefore follow from statements about the finitely many classes $0\le m\le51$: a finite number of exponential bounds and one uniform bound give a bound in $\cB$.
+
+\section{The certificates and the proof of the theorem}\label{sec:proof}
+All certificates use $K=72$, except those for $57\le\Rm\le66$, which use $K=84$. Let $C_0=53.5625$.
+
+\begin{proposition}[finite part, proved by computer]\label{prop}
+For each line of Table~\ref{tab:cert} there are matrices $G_1,G_2$ as in Lemma~\ref{leak} and, for each interval of the subdivision, a real symmetric matrix $H$ with the stated number $n$ of negative eigenvalues and no eigenvalue $0$, such that $\tau>0$ and $M(R,g)<0$ at the end points of the interval; for the squares at the corners $C_0\pm2\pm2i$; for the points at the point.
+\end{proposition}
+
+\begin{table}[t]
+\caption{The statements of Proposition~\ref{prop}: 85 in total. $N$ is the number of modes with $k_a\le K$; $K=84$ in the third line and $K=72$ in all others.}\label{tab:cert}
+\begin{tabular}{@{}rrllcr@{}}\toprule
+$m$ & $N$ & $\Rm$ & $g$ & $n$ & statements\\\midrule
+$1$ & $1238$ & $[0,\,53.55859375]$ & $0$ & $0$ & $8$\\
+$1$ & $1238$ & $[53.56640625,\,57]$ & $0$ & $1$ & $3$\\
+$1$ & $1696$ & $[57,\,66]$ & $0$ & $1$ & $3$\\
+$1$ & $1238$ & square $C_0\pm2\pm2i$ & $-1$ & $1$ & $1$\\
+$1$ & $1238$ & square $C_0\pm2\pm2i$ & $1$ & $0$ & $1$\\
+$1$ & $1238$ & point $54.0625$ & $0.1015625$ & $1$ & $1$\\
+$1$ & $1238$ & point $53.0625$ & $-0.1015625$ & $0$ & $1$\\\midrule
+$0$ & $1238$ & $[0,54]$ & $0$ & $0$ & $14$\\
+$2$ & $1194$ & $[0,54]$ & $0$ & $0$ & $3$\\
+$3$ & $1151$ & $[0,54]$ & $0$ & $0$ & $2$\\
+$4$ to $51$ & $1109$ to $51$ & $[0,54]$, with $H=1$ & $0$ & $0$ & $48$\\\bottomrule
+\end{tabular}
+\end{table}
+
+The programs are described in Section~\ref{sec:programs}. For $m\ge4$ the matrix $H=1$ is sufficient: the energy of the field itself decreases. For $m=0$ the result agrees with Cowling's theorem that axisymmetric fields cannot be maintained by an axisymmetric flow; we do not use his theorem.
+
+\begin{proof}[Proof of Theorem~\ref{main} \textup{(a), (b), (c)}]
+By Lemma~\ref{convex} the inequalities hold on the whole intervals, and Lemma~\ref{count} gives the number of eigenvalues with real part $>0$, and that there is none with real part $0$. For $0\le\Rm\le53.55859375$ this number is $0$ for $0\le m\le51$. With Lemma~\ref{largem} and complex conjugation for negative $m$ this gives (a). For $53.56640625\le\Rm\le66$ there is exactly one such eigenvalue in $\cB_1$. By Lemma~\ref{real} it is real. Its complex conjugate, the same number, is the one in $\cB_{-1}$. This is (c), and with the other classes on $[0,54]$ also (b).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main} \textup{(d)}]
+\emph{An analytic eigenvalue.} The square contains the disc $\abs{R-C_0}\le2$. By Lemmas~\ref{convex} and~\ref{count}, for every $R$ in the disc $L_R$ has in $\cB_1$ exactly one eigenvalue $f(R)$ with real part $>-1$, and no eigenvalue has real part $\ge1$ or $=-1$. So
+\[ -1<\re f(R)<1 . \]
+The operators $L_R$ form an analytic family of type (B)~\cite[Chapter VII]{Kato}. The eigenvalue $f(R)$ is simple and stays in a bounded set, since $\re a_R(B,B)=\re f$ for $\abs B=1$ bounds $\int_V\abs{\curl B}^2\dd$ and with it $\im f$. No eigenvalue crosses the line $\re\lambda=-1$. Hence $f$ is analytic in the open disc. For real $R$ it is real by Lemma~\ref{real}.
+
+\emph{The derivative.} Let $f(C_0+z)=\sum c_nz^n$. If $h=\sum h_nz^n$ is analytic with positive real part in $\abs z<2$, then $\abs{h_n}2^n\le2\re h_0$ for $n\ge1$ (Carath\'eodory). Applied to $1+f$ and $1-f$ this gives $\abs{c_n}2^n\le2\min(1+c_0,1-c_0)\le2$. The two points of Table~\ref{tab:cert} say
+\[
+ f(54.0625)>0.1015625,\qquad f(53.0625)<-0.1015625 .
+\]
+So the difference quotient $f(C_0+\frac12)-f(C_0-\frac12)=c_1+\sum_{n=3,5,\dots}c_n4^{-(n-1)/2}$ is larger than $0.203125$, and the sum is at most $\sum_{n=3,5,\dots}4^{1-n}=\frac1{15}$ in absolute value. For real $R$ with $\abs{R-C_0}\le0.004$,
+\[
+ \abs{f'(R)-c_1}\le\sum_{n\ge2}n\,2^{1-n}\abs{R-C_0}^{n-1}=\Bigl(1-\frac{\abs{R-C_0}}2\Bigr)^{-2}-1<0.0041 .
+\]
+Together $f'(R)>0.203125-0.0667-0.0041>0.13$ on $[53.5585,53.5665]$.
+
+\emph{Conclusion.} By (a) and (b), $f<0$ at $53.55859375$ and $f>0$ at $53.56640625$. So $f$ has exactly one zero $R^*$ between them. For real $R$ in this interval every other eigenvalue in $\cB_1$ has real part $<-1$, and in the classes $m\ne\pm1$ all real parts are negative by Table~\ref{tab:cert} and Lemma~\ref{largem}. Outside the interval, (a) and (b) say that no eigenvalue is on the imaginary axis.
+\end{proof}
+
+As a by-product, at $\Rm=54.0625$ the growth rate in $\cB_1$ is between $0.1015$ and $1$, per diffusion time.
+
+\section{The computer-assisted part}\label{sec:programs}
+
+\subsection{How the matrices \texorpdfstring{$H$}{H} are found}
+Let $A=-D-g+RW$ on $\mathcal F$ at one value of $R$ in the interval. If all eigenvalues of $A$ are far from the imaginary axis, $H$ is the solution of the Lyapunov equation $A^TH+HA=-2D$. If one eigenvalue $\lambda$ is close to it, this $H$ is of order $1/\lambda$ and the leakage terms are too large. Then we take $H=H_\perp-\operatorname{sign}(\lambda)\,c\,ww^T$, where $w$ is the left eigenvector for $\lambda$, $H_\perp$ solves the equation on the complement of the slow mode, and $c$ is between $10$ and $100$. The matrix so obtained is rounded to double precision, and from then on it is an exact matrix with $H=H^T$. How it was found does not matter for the proof.
+
+\subsection{What has to be verified}
+Two properties: the number of negative eigenvalues of $H$, and $M(R,g)<0$. For the first, if $n=0$, one proves $H>0$; if $n=1$, one exhibits a vector $x$ with $\ip x{Hx}<0$ and proves $H+sxx^T>0$ for a suitable $s>0$. Then $H$ has exactly one negative eigenvalue and no eigenvalue $0$. So all is reduced to showing that a symmetric matrix, known up to an error, is positive definite.
+
+\subsection{The numbers that enter}\label{sec:numbers}
+\emph{The zeros.} The zeros of $j_0$ are $n\pi$. The positive zeros of $j_{l-1}$ and $j_l$ interlace, and the first belongs to $j_{l-1}$. So there is exactly one zero of $j_l$ between two consecutive zeros of $j_{l-1}$ and none before the first. Each is enclosed by a change of sign. This gives complete lists up to $K$; no mode with $k_a\le K$ is forgotten. Each step of the interlacing loses one zero at the end of the list, so the programs start with enough zeros of $j_0$, and they stop with an error if the last zero of a list is not larger than $K$.
+
+\emph{The integrals.} After separation of variables every entry of $W$, and every entry of the matrices in \eqref{G1} and \eqref{G2}, is a finite sum of products of an integral over $\theta$ and an integral over $r$. The first are integrals of polynomials in $\cos\theta$. The second have integrands that are entire functions of $r$, namely products of $j_l(kr)$, $j_l(kr)/r$, $kj_l'(kr)$, polynomials, $\sin\pi r$ and $\cos\pi r$. They are evaluated by the Gauss--Legendre rule. Its error for a function that is analytic and at most $A$ in absolute value in the ellipse with foci $0$ and $1$ and parameter $\rho>1$ is at most $\frac{32}{15}A\rho^{2-2\nu}/(1-\rho^{-2})$ with $\nu$ nodes~\cite[Theorem~19.3]{Trefethen}. To bound $A$ we use the representation
+\[
+ j_l(z)=\frac{(-i)^l}2\int_{-1}^1e^{izs}P_l(s)\,ds,\qquad\text{hence}\qquad\abs{j_l(z)}\le e^{\abs{\im z}} .
+\]
+With $j_l(z)/z=(j_{l-1}(z)+j_{l+1}(z))/(2l+1)$ and $j_l'(z)=(l\,j_{l-1}(z)-(l+1)j_{l+1}(z))/(2l+1)$ every radial function of a normalised mode, or of its curl, is at most $4\nu_a(K+1)^3e^{K\abs{\im r}}$, where $\nu_a$ is the factor of normalisation. The factors from the flow are at most a constant times $e^{\pi\abs{\im r}}$, the polynomials in $f$ of degree $d\le K+24$ grow at most like $\rho^d$. With $K+62$ nodes (program~1) and $K+70$ nodes (program~2) and the best $\rho$ the error is below $10^{-45}$ for every entry; the programs compute this bound and add $10^{-20}$.
+
+\emph{The bound for the speed.} Program~1 uses $U=0.942797$, program~2 uses $U=0.943586$; both are proved in interval arithmetic. The sharper values in Table~\ref{tab:units} come from one separate short program; Theorem~\ref{main} does not use them.
+
+\subsection{Program 1}\label{sec:numbers1}
+All tables of functions are computed in ball arithmetic with $256$ bits~\cite{Arb} and rounded to double precision; a rounded entry $x$ is proved to have an error of at most $2^{-50}(\abs x+2^{-60})$. The matrix algebra is done in double precision. Each matrix carries a second matrix of bounds for the errors of its entries, computed from the standard estimate for sums and products~\cite[Section~3.5]{Higham}. For $m=1$ these bounds are at most $3\cdot10^{-12}$ for $W$ and $2\cdot10^{-11}$ for $G_1$. A symmetric matrix $A$ with error at most $E$ is accepted as positive definite if the Cholesky factorisation of $A-2^{-10}$ succeeds and $2^{-10}$ is larger than the sum of the norm of $E$ and the backward error of the factorisation~\cite[Theorem~10.3]{Higham}, \cite{Rump}. The matrices are scaled first so that the main part of the diagonal is $1$. The error estimates assume that the linear algebra library computes sums of products in some order in IEEE double precision.
+
+\subsection{Program 2}
+Program~2 was written with other formulas. The field $u\times e_b$ is expanded in vector spherical harmonics; all angular integrals are then closed expressions, given in Appendix~\ref{app}, and no quadrature over $\theta$ is needed. The Bessel functions are computed by the recurrence that starts with $\sin$ and $\cos$, with $2600$ bits, since the recurrence loses many digits. The function $f$ has another polynomial basis, the quadrature has other nodes, and $H$ is computed anew. All matrix products are done in ball arithmetic, so no assumption on a library for double precision is needed. Positivity of $A$ is proved by $\norm{XAX^T-1}<1$ with $X$ an approximate inverse of the Cholesky factor. The two programs share the lemmas of this paper, the list of intervals, the library for ball arithmetic~\cite{Arb} and the routine that proposes $H$.
+
+For a test with $K=34$ the matrices $W$ of the two programs agree to $4\cdot10^{-15}$ and $G_1$, $G_2$, suitably scaled, to $10^{-14}$.
+
+Both programs accept all $85$ statements. On a busy laptop, with one or two threads, program~1 took about $25$ minutes and program~2 about two hours and a quarter.
+
+\subsection{Controls}\label{sec:controls}
+A program that accepts everything proves nothing. With each of the two programs we asked for statements that must be refused, and looked at the reason. All of this is for $m=1$; the first three items are for $K=72$.
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{Wrong side of the critical value.} The matrix $H$ that proves decay at $53.55859375$ is refused at $53.56640625$, and the matrix that proves growth there is refused at $53.55859375$. In both cases the largest eigenvalue of $M$, in floating point, is positive, after the scaling of Section~\ref{sec:numbers1} about $2\cdot10^{-3}$; where the proof works it is about $-1.4\cdot10^{-3}$.
+\item \emph{One wrong matrix element.} If the single entry of $W$ with the largest influence on the critical mode is changed by five per cent, the certificate for growth at $53.56640625$ is refused. In floating point this change moves the growth rate from $0.0009$ to $-0.31$.
+\item \emph{A flow that cannot be a dynamo.} Without its poloidal part the flow is a pure rotation about the axis with a speed that varies in space. Such a toroidal flow cannot maintain a field~\cite{BG}. For it decay is accepted on $[27,54]$, and growth is refused because the proposed form has no negative direction.
+\item \emph{The range above $57$, $K=84$.} Growth at $66$ is accepted. The same $H$ is refused at $53.55859375$; decay at $66$ is refused, because $H$ has a negative direction; growth of the toroidal flow at $66$ is refused. A list of zeros that starts too short is noticed, and both programs stop.
+\end{itemize}
+In floating point the free decay rates $\pi^2$, $20.19$ and $33.22$ are reproduced. For the two other flows of Dudley and James, $s_2t_1$ and $s_1t_1$, with $r\sin\pi r$ as the radial function of $t_1$ and $s_1$ and with the amplitudes $0.13$ and $0.17$, separate floating-point computations, which are not among the released programs, give critical values near $95$ and $156$.
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{table}[t]
+\caption{Largest real part of the eigenvalues of $L_\Rm$ in three classes, floating point with $K=60$. The digits shown are the same with $K=44$.}\label{tab:num}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+$\Rm$ & $0$ & $15$ & $30$ & $45$ & $54$ & $66$\\\midrule
+$m=0$ & $-9.87$ & $-7.62$ & $-6.90$ & $-6.84$ & $-6.86$ & $-6.89$\\
+$m=1$ & $-9.87$ & $-9.27$ & $-5.63$ & $-2.00$ & $0.10$ & $2.77$\\
+$m=2$ & $-20.19$ & $-22.52$ & $-31.98$ & $-43.09$ & $-40.14$ & $-42.66$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Numerical values}
+Table~\ref{tab:num} gives some eigenvalues. In floating point $R^*=53.5626$, and the eigenvalue passes through $0$ with the derivative $0.23$. The next eigenvalue in $\cB_1$ at this point is $-21.2$. In the classes $m=0$ and $m=2$ the largest real parts are $-6.9$ and $-40$. So the growing mode is well separated from the rest of the spectrum, and this is why a simple crossing argument is enough. The growth rate at $\Rm=66$ is $2.77$.
+
+\subsection{Size and range}
+The method needs $K>\Rm\max\abs u$ for the tail, in practice about $1.3$ times this value, and the number of modes for $m=1$ is about $K^2/4.2$. So the upper end $66$ in Theorem~\ref{main}(c) is a matter of computing time, not of principle. The flows $s_2t_1$ and $s_1t_1$ have critical modes that oscillate, and complex matrices; their critical values are larger. They are not treated here.
+
+\subsection{What has been checked, and by whom}
+An AI system that had not taken part in the work read an earlier version of the statement and of the proofs in Sections~\ref{sec:setting} to~\ref{sec:proof} and both programs. It found no error. With programs of its own, in floating point, it solved the induction equation by another method, collocation in $r$ without the weak form and without Bessel functions, and found the critical value $53.5626$; it recomputed the matrix $W$ for $m=1$, with a largest difference below $10^{-11}$, and tested all certificates for $m=1,2,3$ and a sample of the others with its own matrices. The proof of Lemma~\ref{weak}, the justification of the quadrature bound in Section~\ref{sec:numbers} and several clarifications go back to its report. The range $57<\Rm\le66$ was added afterwards. A second AI system that had not taken part in the work then read the printed text and both programs. With matrices of its own, computed in floating point from the formulas of Appendix~\ref{app}, it tested the three certificates above $57$ and the six certificates next to the critical value, and it confirmed the maximal speed in interval arithmetic. No human specialist has examined the paper yet.
+
+\subsection{Programs}
+The programs, the list of statements and the logs are at \PaperDataLink.
+
+\subsection*{Use of AI tools}
+\PaperAIStatement
+
+\appendix
+\section{Explicit formulas for the matrices}\label{app}
+These formulas are those of program~2. With them the matrices $W$, $G_1$, $G_2$ can be computed with a few lines of code. Fix $m\ge0$ and write $Y_l$ for $Y_l^m$ and $\lambda=l(l+1)$, $\lambda'=l'(l'+1)$. A field in $\cB_m$, restricted to $V$, is a sum over $l$ of
+\[
+ \rho(r)\,Y_l\,\rh+\sigma(r)\,r\nabla Y_l+t(r)\,\curl(Y_l\,\rv) .
+\]
+These three types are orthogonal, and the square of the norm in $L^2(V)$ is $\int_0^1\bigl(\abs\rho^2+\lambda\abs\sigma^2+\lambda\abs t^2\bigr)r^2\,dr$. For the toroidal mode \eqref{tor}, before normalisation, $t=j_l(kr)$, and its curl has
+\[
+ \rho=\lambda\,\frac{j_l(kr)}r,\qquad\sigma=\frac{j_l(kr)}r+k\,j_l'(kr) .
+\]
+The poloidal mode \eqref{pol} has these $\rho$ and $\sigma$, and its curl has $t=k^2j_l(kr)$. A gradient $\nabla(f_lY_l)$ has $\rho=f_l'$ and $\sigma=f_l/r$.
+
+The flow \eqref{comp} is $u=(\alpha P_2,\ \beta\,\partial_\theta P_2,\ \delta\,\partial_\theta P_2)$ with $P_2=P_2(\cos\theta)$ and
+\[
+ \alpha=0.84\sin\pi r,\qquad\beta=0.14\,(2\sin\pi r+\pi r\cos\pi r),\qquad\delta=-r\sin\pi r .
+\]
+Put $c_l=\sqrt{(l^2-m^2)/(4l^2-1)}$ for $l>\abs m$ and $c_l=0$ for $l\le\abs m$. The integrals over the unit sphere
+\[
+ X_{ll'}=\int\cos\theta\;\bc{Y_{l'}}\,Y_l,\qquad A_{ll'}=\int P_2(\cos\theta)\,\bc{Y_{l'}}\,Y_l
+\]
+are symmetric and vanish except for
+\[
+ X_{l,l+1}=c_{l+1},\qquad A_{ll}=\tfrac32\bigl(c_l^2+c_{l+1}^2\bigr)-\tfrac12,\qquad A_{l,l+2}=\tfrac32\,c_{l+1}c_{l+2} .
+\]
+All other angular integrals follow by integration by parts on the sphere. With
+\begin{gather*}
+ I_1=\tfrac12(\lambda+\lambda'-6)A_{ll'},\qquad I_3=\tfrac12(6+\lambda-\lambda')A_{ll'},\qquad I_3'=\tfrac12(6+\lambda'-\lambda)A_{ll'},\\
+ I_2=3m\,X_{ll'},\qquad I_4=-3m\,X_{ll'},
+\end{gather*}
+the component of $u\times B$ in degree $l'$ is as follows. For $B=\rho Y_l\rh+\sigma r\nabla Y_l$,
+\begin{align*}
+ \rho'&=-\delta\sigma I_3+i\,\beta\sigma I_4,\\
+ \lambda'\sigma'&=\delta\rho I_3'+i\,(\beta\rho I_4-\alpha\sigma I_2),\\
+ \lambda't'&=\beta\rho I_3'-\alpha\sigma I_1-i\,\delta\rho I_4 ,
+\end{align*}
+and for $B=t\curl(Y_l\rv)$,
+\begin{align*}
+ \rho'&=-\beta tI_3-i\,\delta tI_4,\\
+ \lambda'\sigma'&=\alpha tI_1,\\
+ \lambda't'&=-i\,\alpha tI_2 .
+\end{align*}
+For $l'=0$, which occurs only for $m=0$, there is only $\rho'$. The products $\int\curl\bc{e_a}\cdot(u\times e_b)$ and $\int\bc{(u\times e_a)}\cdot(u\times e_b)$ are now sums of integrals over $r$ in at most five degrees $l'$. A real term has $l-l'$ even and an imaginary one $l-l'$ odd, which shows once more that the phases $i^l$ make all matrices real.
+
+\begin{thebibliography}{99}
+\bibitem{ABC} \PaperAuthor, The first dynamo window of the 1:1:1 ABC flow: a computer-assisted enclosure, version 2 (December 2026), \url{https://github.com/arhancanli/physics-papers}, folder \texttt{abc-dynamo-window}.
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66} (2017), 1281--1292.
+\bibitem{Backus} G. Backus, A class of self-sustaining dissipative spherical dynamos, \emph{Ann. Physics} \textbf{4} (1958), 372--447.
+\bibitem{BEP} I. Benaroya, A. Enciso and D. Peralta-Salas, Generic Anosov flows are kinematic fast dynamos, arXiv:2612.37561 (2026).
+\bibitem{BG} E. Bullard and H. Gellman, Homogeneous dynamos and terrestrial magnetism, \emph{Philos. Trans. Roy. Soc. London Ser. A} \textbf{247} (1954), 213--278.
+\bibitem{BT} S. Boegli and C. Tretter, Eigenvalues of magnetohydrodynamic mean-field dynamo models: bounds and reliable computation, \emph{SIAM J. Appl. Math.} \textbf{80} (2020), 2194--2225.
+\bibitem{Chen} L. Chen, W. Herreman, K. Li, P. W. Livermore, J. W. Luo and A. Jackson, The optimal kinematic dynamo driven by steady flows in a sphere, \emph{J. Fluid Mech.} \textbf{839} (2018), 1--32.
+\bibitem{Cowling} T. G. Cowling, The magnetic field of sunspots, \emph{Monthly Notices Roy. Astronom. Soc.} \textbf{94} (1933), 39--48.
+\bibitem{CSV} M. Coti Zelati, M. Sorella and D. Villringer, Smooth autonomous fast dynamo action on the three-torus, arXiv:2609.04153 (2026).
+\bibitem{DJ} M. L. Dudley and R. W. James, Time-dependent kinematic dynamos with stationary flows, \emph{Proc. Roy. Soc. London Ser. A} \textbf{425} (1989), 407--429.
+\bibitem{Herzenberg} A. Herzenberg, Geomagnetic dynamos, \emph{Philos. Trans. Roy. Soc. London Ser. A} \textbf{250} (1958), 543--583.
+\bibitem{Higham} N. J. Higham, \emph{Accuracy and Stability of Numerical Algorithms}, 2nd ed., SIAM, 2002.
+\bibitem{Kato} T. Kato, \emph{Perturbation Theory for Linear Operators}, Springer, 1995.
+\bibitem{KT} R. Kaiser and A. Tilgner, Radially weighted Backus- and Childress-type bounds for spherical dynamos, arXiv:2510.05884 (2025).
+\bibitem{KR} S. Kumar and P. H. Roberts, A three-dimensional kinematic dynamo, \emph{Proc. Roy. Soc. London Ser. A} \textbf{344} (1975), 235--258.
+\bibitem{MBDL} L. Mari\'e, J. Burguete, F. Daviaud and J. L\'eorat, Numerical study of homogeneous dynamo based on experimental von K\'arm\'an type flows, \emph{Eur. Phys. J. B} \textbf{33} (2003), 469--485; arXiv:physics/0301032.
+\bibitem{Neko} Neko2333OWO (pseudonym), A rigorous growing mode of the ABC-flow kinematic dynamo across its numerically reported first window: a computer-assisted proof for $8.9339\le Rm\le17.5543$, preprint, 14 December 2026, \href{https://doi.org/10.5281/zenodo.24900400}{doi:10.5281/zenodo.24900400}.
+\bibitem{PMG} F. A. Pramy, B. D. Mestel and A. D. Gilbert, A computer-assisted proof of dynamo growth in the stretch-fold-shear map, \emph{Dyn. Syst.} \textbf{38} (2023), 102--120.
+\bibitem{Proctor} M. R. E. Proctor, On Backus' necessary condition for dynamo action in a conducting sphere, \emph{Geophys. Astrophys. Fluid Dyn.} \textbf{9} (1977), 89--93.
+\bibitem{Rump} S. M. Rump, Verification of positive definiteness, \emph{BIT} \textbf{46} (2006), 433--452.
+\bibitem{Trefethen} L. N. Trefethen, \emph{Approximation Theory and Approximation Practice}, SIAM, 2013.
+\bibitem{Watson} G. N. Watson, \emph{A Treatise on the Theory of Bessel Functions}, 2nd ed., Cambridge University Press, 1944.
+\end{thebibliography}
+\end{document}
