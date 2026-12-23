@@ -33,6 +33,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Stability of a spectral gap under long-range repulsion for lattice systems near a product vacuum | `coulomb-gap-stability/` | complete |
 | Condensate and insulator in one Hamiltonian: a machine-checked proof for the Bose-Hubbard model | `bose-hubbard-two-phases/` | complete |
 | A uniform spectral gap for lowest-Landau-level bosons with contact interaction, on tori and in the plane | `laughlin-contact-gap/` | complete |
+| Kapit-Mueller bosons on the torus: a uniform gap at filling 1/2, and the exact degeneracy of the ground states at fillings 1/2 and 1 | `torus-degeneracy/` | complete |
 
 More papers are added when their last checks are done.
 
