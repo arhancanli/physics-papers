@@ -20,6 +20,10 @@ below 440 MB. Reference logs: `logs/`. The programs and logs of the 35 pieces of
   Where double precision enters in these two programs is said in Section 15.1 of the paper.
 - Block (I): not here, but in the folder `pair-order-triangles`, `certificate/`.
 
+## Block (V), floating point, not part of the proof
+- `block_v.py` (new in version 5; run it by itself, it is not one of the 60 pieces of `verify_all.sh`): levels of the block, J_0, alpha, the effective attraction, the range of the repulsion with a pair, other site energies, random changes of all numbers.
+  It compares its results with the numbers quoted in Sections 2.3, 3.1 and 15.4 of the paper; log: `logs/block_v.log`. The proof for this block is formal, see `../lean`.
+
 ## Tests, floating point, not part of the proof (`tests/`)
 Seven sets, written separately. No set uses code of another one.
 - `one_*`: blocks; two coupled blocks; Section 4 directly, on a ring of four sites without spin; the feedback round by round; the regain feedback; the pair magnet with uniform flux; model B on a ring and on 4x2 sites

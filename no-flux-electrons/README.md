@@ -2,15 +2,27 @@
 
 | file | content |
 |---|---|
-| `no-flux-electrons.pdf`, `no-flux-electrons.tex` | the paper (version 4, 24 December 2026) and its source |
-| `programs/` | six programs that the proof uses, with controls, seven separate sets of tests, reference logs, and a README of its own |
-| `lean/` | a proof in Lean 4 of a short form of Theorem 2.4 for **one** block with attraction, with a README of its own; begin with `NoFluxElectronsStatement.lean`, one page |
+| `no-flux-electrons.pdf`, `no-flux-electrons.tex` | the paper (version 5, 25 December 2026) and its source |
+| `programs/` | six programs that the proof uses, with controls, seven separate sets of tests, the test program `block_v`, reference logs, and a README of its own |
+| `lean/` | proofs in Lean 4 of a short form of Theorem 2.4 for **two** blocks, with a README of its own: one block with attraction, begin with `NoFluxElectronsStatement.lean`; one block with the same repulsion on every site and with site energies, begin with `RepulsiveElectronsStatement.lean`. One page each |
 | `LICENSE` | CC BY 4.0; the folder `lean/` is under the Apache License 2.0, see `lean/LICENSE` |
 | `SHA256SUMS` | checksums of all other files in this folder |
 
 Author: Arhan Canli. Use of AI tools: The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction. Programs: https://github.com/arhancanli/physics-papers.
 
 ## Changes
+
+**Version 5, 25 December 2026**
+
+1. New: a formal proof in Lean 4 of the short form of Theorem 2.4 for one designed block in which the only interaction is a repulsion, equal on all sites. Site energies are put in by hand and are essential. lambda_0 is not computed.
+   This is not a proof that anything is a superconductor. The block is block (V) of the paper (five sites), the theorem is Theorem 15.1 in the new Section 15.4: with U = 40 on every site there is lambda_0 > 0 such that for 0 < lambda <= lambda_0, every g > 0
+   and every |H| < H_1, 1/H_1 = 1/pi + 10^5 pi/(g^2 lambda^2), **every** state of least total energy has B = 0 on **every** square of the block lattice, once the lattice is large; for all numbers of electrons together and at exactly half filling.
+   No term of the Hamiltonian is an attraction, but on one site the site energy overcompensates the repulsion, and the block is finely tuned: in floating point the pair exists only for 39.635 < U < 40.287.
+   The amplitude of the hopping between the sites 0 of neighbouring blocks is 900 lambda, and the number 10^5 depends on the units.
+2. Brought up to date: version 4 said that the absence of flux is not proved in Lean for any block with repulsion. This is now true for blocks (I) and (IV) only. Three more works of others are compared in Section 2.12.
+3. Clearer words: "no two electrons attract each other" in blocks (I) and (IV) now reads "no term is an attraction"; the pair of a block is an effective attraction.
+
+No theorem, proof or number of version 4 is changed, all its theorems, equations, tables and sections keep their numbers. The program `block_v` is new, the others are unchanged.
 
 **Version 4, 24 December 2026**
 
@@ -58,9 +70,10 @@ energy (1/2g^2) sum (B_p - H_p)^2 acts on the hops between blocks; the total ene
 3. Examples: (I) a block of five sites with an on-site **repulsion** only, which binds a pair by the motion of its electrons;
    (II), (III) three or five orbitals with a strong on-site attraction, which binds the pairs by itself; (IV) a block of seven sites with an on-site
    repulsion **and** designed site energies of nearly half the repulsion. In (IV) the site energies are necessary, and the pair exists only for a repulsion
-   between about 3.74 and 4.46 (floating point; unit: the largest hopping). Its pairs are bound more strongly than in (I).
+   between about 3.74 and 4.46 (floating point; unit: the largest hopping). Its pairs are bound more strongly than in (I). (V) a block of five sites with an on-site
+   repulsion and site energies, two of which exceed half the repulsion; finely tuned, made for the formal proof.
 4. For block (II) at t = U/8 everything is explicit: lambda <= 10^(-4) U, L >= 10^5 + 2 g^2 K, and |H| < H_2 = 0.99 [pi/(a g^2 K) + 1/pi]^(-1), with K = lambda^2 J_0/2 and a = 3.4 * 10^(-4).
-5. A more explicit form for (II), (III) and (IV), and, for a second model in which the hopping of pairs is put in by hand, an explicit condition
+5. A more explicit form for (II), (III), (IV) and (V), and, for a second model in which the hopping of pairs is put in by hand, an explicit condition
    on the couplings and an explicit bound for the field.
 
 ## Limits
@@ -75,7 +88,7 @@ energy (1/2g^2) sum (B_p - H_p)^2 acts on the hops between blocks; the total ene
 - Blocks, site energies, signs (flux pi through the squares), contact orbitals and exact half filling are designed. The paper lists everything that is put in by hand.
 - The pairs are bound inside a block before the blocks are coupled. Nothing is said about pairs larger than a block or about the theory of
   Bardeen, Cooper and Schrieffer.
-- For equal on-site repulsion without site energies, at half filling on a bipartite lattice, order of pairs is excluded (Fauseweh, arXiv:2612.34872). Blocks (I) and (IV)
+- For equal on-site repulsion without site energies, at half filling on a bipartite lattice, order of pairs is excluded (Fauseweh, arXiv:2612.34872). Blocks (I), (IV) and (V)
   contain triangles, so this theorem does not apply to them. The attractive Hubbard model with one orbital per site, for which order without a field is
   known (Mishra and Senthilkumar, arXiv:2612.23527), is not covered here.
 - A torus: no surface, nothing about currents, a penetration depth, positive temperature, or states that are not of lowest total energy.
@@ -83,7 +96,8 @@ energy (1/2g^2) sum (B_p - H_p)^2 acts on the hops between blocks; the total ene
 - Vanishing bulk induction in a microscopic lattice model of fermions was proved before, for a different model (Bru and de Siqueira Pedra, 2013).
   The search for earlier work was limited.
 - No specialist from outside has reviewed the proofs. Except for what is in `lean/`, they are proofs on paper. The Lean proof has been accepted by the kernel of Lean and by a second proof checker, `nanoda`; the unchanged proof is refused for
-  changed statements. Its statement is written on one page. It has been read by two AI systems and by no human specialist. It covers one block with attraction and says nothing about the absence of flux for blocks with repulsion. The programs certify five sets of numbers; for the fifth, block (II), some sums
+  changed statements. This holds for the block with attraction, (II). For the block with repulsion and site energies, (V): the kernel of Lean accepts the proof. It was also built from an empty folder on a second machine, `nanoda` accepts it, and the unchanged proof is refused for changed statements.
+  Each of the two statements is written on one page. The pages have been read by AI systems that had not written the proofs, and by no human specialist. The absence of flux for blocks (I) and (IV) is not in Lean. The programs certify five sets of numbers; for the fifth, block (II), some sums
   and one maximum are in double precision with a safety factor (Section 15.1). The tests are floating point.
   Block (I) rests on a computer-assisted statement of the paper in the folder `pair-order-triangles` of the same collection.
 
@@ -93,7 +107,8 @@ energy (1/2g^2) sum (B_p - H_p)^2 acts on the hops between blocks; the total ene
     cd programs
     python3 -m pip install -r requirements.txt
     sh verify_all.sh python3 1           # 60 runs, about 20 minutes, up to 630 MB of memory; last line: ALL VERIFIED
+    python3 block_v.py                   # block (V), floating point, a few seconds; last line: ALL AS QUOTED
 
 Without a working Python with these packages the script prints FAILED and ends with exit status 1.
 
-The Lean proof is compiled as described in `lean/README.md` (about 100 minutes, up to 11.6 GB of memory, after the download of Mathlib).
+The Lean proofs are compiled as described in `lean/README.md` (about two hours, up to 11.6 GB of memory, after the download of Mathlib).

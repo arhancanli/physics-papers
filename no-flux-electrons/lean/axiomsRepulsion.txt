@@ -1,0 +1,138 @@
+@[reducible] def RepulsiveElectrons.Point : ℕ → Type :=
+fun n => Fin 3 → ZMod (2 * n)
+@[reducible] def RepulsiveElectrons.Bond : ℕ → Type :=
+fun n => RepulsiveElectrons.Point n × Fin 3
+def RepulsiveElectrons.next : {n : ℕ} → RepulsiveElectrons.Point n → Fin 3 → RepulsiveElectrons.Point n :=
+fun {n} x μ => x + Pi.single μ 1
+def RepulsiveElectrons.IsField : {n : ℕ} → (RepulsiveElectrons.Bond n → ℝ) → (RepulsiveElectrons.Bond n → ℝ) → Prop :=
+fun {n} A B =>
+  (∀ (x : RepulsiveElectrons.Point n) (ρ : Fin 3),
+      ∃ k,
+        B (x, ρ) =
+          A (x, ρ + 1) + A (RepulsiveElectrons.next x (ρ + 1), ρ + 2) - A (RepulsiveElectrons.next x (ρ + 2), ρ + 1) -
+              A (x, ρ + 2) +
+            4 * Real.pi * ↑k) ∧
+    ∀ (x : RepulsiveElectrons.Point n), ∑ ρ, (B (RepulsiveElectrons.next x ρ, ρ) - B (x, ρ)) = 0
+def RepulsiveElectrons.Mode : ℕ → Type :=
+fun n => Lex (RepulsiveElectrons.Point n × Lex (Fin 5 × Bool))
+@[reducible] def RepulsiveElectrons.State : ℕ → Type :=
+fun n => Finset (RepulsiveElectrons.Mode n) → ℂ
+@[reducible] def RepulsiveElectrons.Op : ℕ → Type :=
+fun n => Matrix (Finset (RepulsiveElectrons.Mode n)) (Finset (RepulsiveElectrons.Mode n)) ℂ
+def RepulsiveElectrons.c : {n : ℕ} → [NeZero n] → RepulsiveElectrons.Point n → Fin 5 → Bool → RepulsiveElectrons.Op n :=
+fun {n} [NeZero n] x i s =>
+  Matrix.of fun ξ η =>
+    have p := toLex (x, toLex (i, s));
+    if p ∉ ξ ∧ η = insert p ξ then (-1) ^ Finset.card ({x ∈ ξ | x < p}) else 0
+def RepulsiveElectrons.t : Fin 5 → Fin 5 → ℤ :=
+![![0, 6, -6, 11, -11], ![6, -22, 0, -4, 1], ![-6, 0, 22, -1, 4], ![11, -4, -1, 8, 0], ![-11, 1, 4, 0, -8]]
+def RepulsiveElectrons.cluster : {n : ℕ} → [NeZero n] → RepulsiveElectrons.Point n → RepulsiveElectrons.Op n :=
+fun {n} [NeZero n] x =>
+  ∑ s,
+      ∑ i,
+        ∑ j,
+          ↑(RepulsiveElectrons.t i j) •
+            (Matrix.conjTranspose (RepulsiveElectrons.c x i s) * RepulsiveElectrons.c x j s) +
+    40 •
+      ∑ i,
+        (Matrix.conjTranspose (RepulsiveElectrons.c x i true) * RepulsiveElectrons.c x i true - (1 / 2) • 1) *
+          (Matrix.conjTranspose (RepulsiveElectrons.c x i false) * RepulsiveElectrons.c x i false - (1 / 2) • 1)
+def RepulsiveElectrons.a : {n : ℕ} → [NeZero n] → RepulsiveElectrons.Point n → Bool → RepulsiveElectrons.Op n :=
+fun {n} [NeZero n] x s =>
+  30 • RepulsiveElectrons.c x 0 s - 5 • (RepulsiveElectrons.c x 1 s + RepulsiveElectrons.c x 2 s) -
+    6 • (RepulsiveElectrons.c x 3 s + RepulsiveElectrons.c x 4 s)
+def RepulsiveElectrons.sgn : {n : ℕ} → RepulsiveElectrons.Bond n → ℝ :=
+fun {n} b =>
+  (∏ ν with ν < Prod.snd b, (-1) ^ ZMod.val (Prod.fst b ν)) * if Prod.fst b (Prod.snd b) = -1 then (-1) ^ (n - 1) else 1
+def RepulsiveElectrons.H : {n : ℕ} → [NeZero n] → ℝ → (RepulsiveElectrons.Bond n → ℝ) → RepulsiveElectrons.Op n :=
+fun {n} [NeZero n] lam A =>
+  ∑ x, RepulsiveElectrons.cluster x -
+    ↑lam •
+      ∑ b,
+        ↑(RepulsiveElectrons.sgn b) •
+          ∑ s,
+            (Complex.exp (Complex.I * (↑(A b) / 2)) •
+                (Matrix.conjTranspose (RepulsiveElectrons.a (Prod.fst b) s) *
+                  RepulsiveElectrons.a (RepulsiveElectrons.next (Prod.fst b) (Prod.snd b)) s) +
+              Complex.exp (-(Complex.I * (↑(A b) / 2))) •
+                (Matrix.conjTranspose (RepulsiveElectrons.a (RepulsiveElectrons.next (Prod.fst b) (Prod.snd b)) s) *
+                  RepulsiveElectrons.a (Prod.fst b) s))
+def RepulsiveElectrons.E : (n : ℕ) → [NeZero n] → ℝ → (RepulsiveElectrons.Bond n → ℝ) → ℝ :=
+fun n [NeZero n] lam A => sInf {e | ∃ ψ, ψ ≠ 0 ∧ Matrix.mulVec (RepulsiveElectrons.H lam A) ψ = ↑e • ψ}
+def RepulsiveElectrons.Ehalf : (n : ℕ) → [NeZero n] → ℝ → (RepulsiveElectrons.Bond n → ℝ) → ℝ :=
+fun n [NeZero n] lam A =>
+  sInf
+    {e |
+      ∃ ψ,
+        ψ ≠ 0 ∧
+          (∀ (ξ : Finset (RepulsiveElectrons.Mode n)), ψ ξ ≠ 0 → Finset.card ξ = 5 * (2 * n) ^ 3) ∧
+            Matrix.mulVec (RepulsiveElectrons.H lam A) ψ = ↑e • ψ}
+def RepulsiveElectrons.G : {n : ℕ} →
+  [NeZero n] →
+    ((RepulsiveElectrons.Bond n → ℝ) → ℝ) →
+      ℝ → ℝ → (RepulsiveElectrons.Bond n → ℝ) → (RepulsiveElectrons.Bond n → ℝ) → ℝ :=
+fun {n} [NeZero n] W g h A B => W A + 1 / (2 * g ^ 2) * ∑ p, (B p - if Prod.snd p = 2 then h else 0) ^ 2
+def RepulsiveElectrons.IsMinimiser : {n : ℕ} →
+  [NeZero n] →
+    ((RepulsiveElectrons.Bond n → ℝ) → ℝ) →
+      ℝ → ℝ → (RepulsiveElectrons.Bond n → ℝ) → (RepulsiveElectrons.Bond n → ℝ) → Prop :=
+fun {n} [NeZero n] W g h A B =>
+  RepulsiveElectrons.IsField A B ∧
+    ∀ (A' B' : RepulsiveElectrons.Bond n → ℝ),
+      RepulsiveElectrons.IsField A' B' → RepulsiveElectrons.G W g h A B ≤ RepulsiveElectrons.G W g h A' B'
+def RepulsiveElectrons.NoFluxBelow : ((n : ℕ) → [NeZero n] → ℝ → (RepulsiveElectrons.Bond n → ℝ) → ℝ) → Prop :=
+fun W =>
+  ∃ lam₀,
+    0 < lam₀ ∧
+      ∀ (lam g h : ℝ),
+        0 < lam →
+          lam ≤ lam₀ →
+            0 < g →
+              |h| < 1 / (1 / Real.pi + 10 ^ 5 * Real.pi / (g ^ 2 * lam ^ 2)) →
+                ∃ n₀,
+                  ∀ (n : ℕ) [inst : NeZero n],
+                    n₀ ≤ n →
+                      RepulsiveElectrons.IsMinimiser (W n lam) g h 0 0 ∧
+                        ∀ (A B : RepulsiveElectrons.Bond n → ℝ),
+                          RepulsiveElectrons.IsMinimiser (W n lam) g h A B → ∀ (p : RepulsiveElectrons.Bond n), B p = 0
+def RepulsiveElectrons.Statement : Prop :=
+RepulsiveElectrons.NoFluxBelow RepulsiveElectrons.E ∧ RepulsiveElectrons.NoFluxBelow RepulsiveElectrons.Ehalf
+def RepulsiveElectrons.Comparison : Prop :=
+(∀ (n : ℕ) [inst : NeZero n] (lam g h : ℝ),
+    0 ≤ lam →
+      0 < g →
+        2 * Real.pi < |h| →
+          ∀ (A B : RepulsiveElectrons.Bond n → ℝ),
+            RepulsiveElectrons.IsMinimiser (RepulsiveElectrons.E n lam) g h A B → ∃ p, B p ≠ 0) ∧
+  ∀ (h : ℝ),
+    h ≠ 0 →
+      ∃ n₀,
+        ∀ (n : ℕ) [inst : NeZero n],
+          n₀ ≤ n → ∀ (g : ℝ), 0 < g → ¬RepulsiveElectrons.IsMinimiser (RepulsiveElectrons.E n 0) g h 0 0
+RepulsiveElectrons.statement : RepulsiveElectrons.Statement
+'RepulsiveElectrons.statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+RepulsiveElectrons.comparison : RepulsiveElectrons.Comparison
+'RepulsiveElectrons.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+@RepulsiveElectrons.car : ∀ {n : ℕ} [inst : NeZero n] (x y : RepulsiveElectrons.Point n) (i j : Fin 5) (s t : Bool),
+  RepulsiveElectrons.c x i s * RepulsiveElectrons.c y j t + RepulsiveElectrons.c y j t * RepulsiveElectrons.c x i s =
+      0 ∧
+    RepulsiveElectrons.c x i s * Matrix.conjTranspose (RepulsiveElectrons.c y j t) +
+        Matrix.conjTranspose (RepulsiveElectrons.c y j t) * RepulsiveElectrons.c x i s =
+      if (x, i, s) = (y, j, t) then 1 else 0
+'RepulsiveElectrons.car' depends on axioms: [propext, Classical.choice, Quot.sound]
+@RepulsiveElectrons.E_isLeast : ∀ {n : ℕ} [inst : NeZero n] (lam : ℝ) (A : RepulsiveElectrons.Bond n → ℝ),
+  IsLeast {e | ∃ ψ, ψ ≠ 0 ∧ Matrix.mulVec (RepulsiveElectrons.H lam A) ψ = ↑e • ψ} (RepulsiveElectrons.E n lam A)
+'RepulsiveElectrons.E_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+@RepulsiveElectrons.Ehalf_isLeast : ∀ {n : ℕ} [inst : NeZero n] (lam : ℝ),
+  0 ≤ lam →
+    ∀ (A : RepulsiveElectrons.Bond n → ℝ),
+      IsLeast
+        {e |
+          ∃ ψ,
+            ψ ≠ 0 ∧
+              (∀ (ξ : Finset (RepulsiveElectrons.Mode n)), ψ ξ ≠ 0 → Finset.card ξ = 5 * (2 * n) ^ 3) ∧
+                Matrix.mulVec (RepulsiveElectrons.H lam A) ψ = ↑e • ψ}
+        (RepulsiveElectrons.Ehalf n lam A)
+'RepulsiveElectrons.Ehalf_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+RB.five : ∃ E₀ B, 13 ≤ EF.PB.J0 B ∧ 0 ≤ EF.PB.an B ∧ EF.PB.an B ≤ 1 / 4
+'RB.five' depends on axioms: [propext, Classical.choice, Quot.sound]
