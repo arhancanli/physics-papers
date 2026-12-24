@@ -1,0 +1,862 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2.5em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\T}{\mathbb T}\newcommand{\HH}{\mathbb H}
+\newcommand{\EE}{\mathcal E}\newcommand{\Q}{\mathcal Q}\newcommand{\cS}{\mathcal S}
+\newcommand{\eps}{\varepsilon}\newcommand{\half}{\tfrac12}
+\newcommand{\ii}{\mathrm i}\newcommand{\dd}{\,d}
+\newcommand{\nrm}[1]{\lVert #1\rVert}\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\com}[2]{[#1,#2]}\newcommand{\cc}[1]{\overline{#1}}
+\newcommand{\aaa}{\mathsf a}\newcommand{\ccc}{\mathsf c}\newcommand{\leb}{\mathsf l}
+\newcommand{\zb}{\bar z}\newcommand{\Zo}{Z_0}
+\newcommand{\tot}{\mathrm{tot}}
+\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}\DeclareMathOperator{\Var}{Var}
+\newcommand{\mean}{\mathop{\mathrm{mean}}}
+
+\title[Condensation with a weak neighbour interaction]{Hard-core bosons on the cubic lattice with a sufficiently weak attraction or repulsion between neighbours form a Bose--Einstein condensate at zero temperature and every density}
+\author{\PaperAuthor}
+\date{Version 1, 24 December 2026}
+\subjclass[2020]{Primary 82B10; Secondary 82B20, 82B26, 82D50}
+\keywords{Bose--Einstein condensation, long-range order, XXZ model in a field, hard-core bosons, zero-free regions}
+\begin{document}
+\begin{abstract}
+Hard-core bosons hop between neighbouring sites of the cubic lattice, and two bosons on neighbouring sites have the interaction energy $2D$, attractive or repulsive. This is the spin-$\half$ XXZ model in a uniform field near its XY point $D=0$. We prove that for all sufficiently small $\abs D$, of either sign, the infinite system at zero temperature has a ground state with a Bose--Einstein condensate at every density strictly between empty and full; how small $\abs D$ has to be depends on the density. For a repulsion of any strength and a sufficiently small density condensation was proved earlier in December 2026 by Mishra and Senthilkumar, also for the ground state of finite boxes; here the density is arbitrary and the force may be attractive. Order is meant in the usual sense: in periodic boxes of $V$ sites the ground state with a uniform symmetry-breaking source of strength $\lambda$, $1/V\le\lambda\le\lambda_0$, has an order parameter that is bounded below uniformly in the size and in $\lambda$; then the size tends to infinity, and after that $\lambda$ tends to $0$. In magnetic language: in every field below saturation there is order in the plane if $\abs D$ is small enough. A field destroys reflection positivity, on which the classical proofs of such order rest. Instead we use that expectation values have no zeros when the sources lie in half-planes, and tail bounds for inserting and exchanging particles; both ideas were used by Misaki in two dimensions in December 2026. In three dimensions paths spread out, and this allows a short bootstrap in the ground state itself. The interaction enters only at one fixed length. \emph{Not proved:} order in the ground state of a finite box without source; anything at positive temperature; any value for the admissible $D$, which in this proof is astronomically small (by a rough count below $2^{-10^{9}}$); the Heisenberg point $D=1$; frustrated magnets. The proof uses one earlier theorem on the case $D=0$, a weaker form of which has been checked in Lean~4, and a finite inequality that is certified by two programs.
+\end{abstract}
+\maketitle
+
+\section{The question in plain words}\label{sec:question}
+\emph{What a condensate is.} Cool a gas of bosons far enough, and a fixed fraction of all particles goes into one and the same quantum state. They then form a single wave that extends through the whole container. This is Bose--Einstein condensation. One can recognise it by a correlation: take a particle out at a point $y$ and put it back at a far away point $x$. In an ordinary state the amplitude for this tends to zero with the distance. In a condensate it stays above a fixed positive number, however far apart $x$ and $y$ are.
+
+For particles that do not interact condensation is a simple exercise. For interacting particles it has been proved in few cases only. We consider the simplest gas with a strong interaction, bosons on the sites of a cubic lattice that hop to neighbouring sites and never share a site. If this is the only interaction, condensation at zero temperature is known at every density~\cite{E}. Real particles also feel each other from one site to the next. \emph{Is the condensate destroyed when neighbours attract or repel each other a little?} One expects that it is not. If neighbours repel each other and the gas is dilute enough, this is a theorem of Mishra and Senthilkumar~\cite{MS}, for a repulsion of any strength. The present paper proves it for a sufficiently weak force of either sign and at every density.
+
+The same model describes a magnet. ``Occupied'' and ``empty'' become ``spin up'' and ``spin down'', the density becomes the magnetisation along a field, and the condensate becomes an order of the spin components orthogonal to the field: all spins lean in one common direction, which no force has selected.
+
+\emph{Why the classical method does not work.} The proofs of Dyson, Lieb and Simon~\cite{DLS} and of Kennedy, Lieb and Shastry~\cite{KLS} use a mirror: cut the box by a plane, reflect one half onto the other and at the same time exchange occupied and empty sites. This comparison gives strong bounds for all fluctuations. It is lost unless exactly half of the sites are occupied, because the exchange changes the number of particles; and it is lost for an attraction between neighbours even at half filling. For $D=0$ and any density the mirror can be replaced by a second copy of the system (Misaki~\cite{Mi1}). With an interaction between neighbours no such replacement is known, and the counterexamples in~\cite[Section~3.2]{CE} show that the second copy fails in general.
+
+\emph{Why a weak interaction is not harmless.} One could hope to treat $D$ as a small correction. But a perturbation changes the energy by an amount proportional to the volume, whereas a slow distortion of the condensate over a large distance costs very little energy. On a length larger than about $\abs D^{-1/2}$ the known inequalities for $D=0$ say nothing about the model with $D\ne0$.
+
+\emph{What we do instead, and why three dimensions help.} On a block of a fixed, large size the interaction is a small correction if $D$ is small enough. There, and only there, we compare with $D=0$. For all larger sizes we work with the ground state of the interacting system itself. Its wave function is positive, and one can control how much it changes when a particle is added, removed or moved to a neighbouring site. With such moves a particle can be carried from a block to far away. In three dimensions there are many different paths, and the more they spread, the less it costs to use all of them together. This limits the fluctuations of the phase of a block, and that is all that is needed.
+
+\emph{Relation to the theorem in two dimensions.} Order near the XY point on the \emph{square} lattice was proved by Misaki~\cite{Mi2}, with a formal proof in Lean that was made public on 22 December 2026. The present paper would not exist without that work. We take from it the use of sources in half-planes, the tail bounds for the insertion and the exchange of particles, and the plan to stay in the interacting ground state on all scales. The transport of a particle along paths that spread out, and the induction over the strength of the source, are different here and use the third dimension. Section~\ref{sec:credit} gives the details.
+
+\subsection*{Limits, stated at the start}
+The word ``sufficiently'' in the title is to be taken seriously. The proof shows that some $D_1>0$ exists; it does not compute it, and a rough count suggests that the $D_1$ of this proof is smaller than $2^{-10^{9}}$ (Section~\ref{sec:size}). So this is a theorem about the stability of the condensate, not about any material or any realistic coupling. Everything concerns zero temperature. The order is proved in the infinite system: the size goes to infinity first, then the source to zero. Section~\ref{sec:not} has the complete list.
+
+\section{Results}\label{sec:results}
+\subsection{The model}\label{sec:model}
+Let $L\ge4$ (even or odd), $\T=(\Z/L\Z)^3$ and $V=L^3$. At each site there is at most one boson. $S^+_x$ creates and $S^-_x=(S^+_x)^*$ removes a particle at $x$; $n_x=S^+_xS^-_x$, $N=\sum_xn_x$, $S^z_x=n_x-\half$. Operators at different sites commute, and $S^+_xS^-_x+S^-_xS^+_x=1$. Put
+\[R_x=S^+_x+S^-_x,\qquad Y_x=\ii(S^+_x-S^-_x),\qquad R_x^2=Y_x^2=1 .\]
+For real $D$, $\mu$ and $\lambda\ge0$ let
+\begin{equation}\label{H}
+H_\lambda=-\sum_{\av{xy}}\bigl(S^+_xS^-_y+S^-_xS^+_y-2D\,S^z_xS^z_y\bigr)-\mu\sum_xn_x-\lambda\sum_xR_x ,
+\end{equation}
+where $\av{xy}$ runs over all pairs of nearest neighbours. Up to a constant and a shift of $\mu$ by $6D$, the term with $D$ is $2D\sum_{\av{xy}}n_xn_y$: neighbours repel each other for $D>0$ and attract each other for $D<0$. In terms of spins $H_0$ is the XXZ model; $\mu$ is a field along the third axis. For even $L$ a rotation of every second spin by $\pi$ turns it into the antiferromagnet with couplings proportional to $1,1,D$; so $D=1$ is the Heisenberg antiferromagnet, $D=-1$ the Heisenberg ferromagnet and $D=0$ the XY model. For $D=0$ the lattice is empty or full if $\abs\mu>6$ (saturation).
+
+In the basis of configurations $\sigma\subset\T$ (sets of occupied sites) all off-diagonal elements of $H_\lambda$ are $\le0$: $-1$ for a hop and $-\lambda$ for a change of one site. For $\lambda>0$ they connect all configurations. So the ground state $\psi=\psi_\lambda$ is unique, has positive components $\psi(\sigma)$, and is invariant under all translations. $E$ is its energy, $A=H_\lambda-E\ge0$, and $\av{\,\cdot\,}=\av{\,\cdot\,}_\lambda$ is the expectation in $\psi_\lambda$. The \emph{order parameter} is
+\[m=m_\lambda=\av{R_x}=2\av{S^-_x}\in(0,1].\]
+
+\subsection{Theorems}\label{sec:theorems}
+\begin{theorem}[order with a small source, uniformly in the size]\label{thm:main}
+For every $0<\mu_1<6$ there are $D_1,\lambda_0,\kappa>0$ and $L_0$ such that for $\abs D\le D_1$ (both signs), $\abs\mu\le\mu_1$, $L\ge L_0$ and $V^{-1}\le\lambda\le\lambda_0$
+\[m_\lambda\ \ge\ \kappa\qquad\text{and}\qquad\av{S^+_xS^-_y}_\lambda\ \ge\ \tfrac14\kappa^2\quad\text{for all }x\ne y .\]
+\end{theorem}
+So for every field below saturation there is order in the plane if $\abs D$ is small enough. A source of strength $1/V$ has the total energy of a single hop. A state of the infinite lattice is called a \emph{ground state} of $H_0$ if $\omega(A^*\com{H_0}{A})\ge0$ for all local operators $A$.
+
+\begin{theorem}[the infinite system without source]\label{thm:infinite}
+Let $D,\mu$ be as in Theorem~\ref{thm:main}.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=2pt]
+\item For all $\lambda\in(0,\lambda_0)$ except countably many, $\lim_{L\to\infty}m_\lambda$ exists. It does not decrease with $\lambda$, and $m_s:=\lim_{\lambda\downarrow0}\lim_{L\to\infty}m_\lambda\ge\kappa$.
+\item There is a translation invariant ground state $\omega$ of the infinite system without source with $\omega(S^-_x)=\half m_s$. For every $\eps>0$ there is a $C$ with
+\[\omega\bigl(\abs{a_b-\half m_s}^2\bigr)\ \le\ C\,l^{-2+\eps},\qquad a_b=l^{-3}\sum_{x\in b}S^-_x,\]
+for all cubes $b$ whose side $l$ is a power of two; here $\abs X^2=X^*X$.
+\item The average $\bar\omega$ of $\omega$ over the rotations $S^-_x\to e^{\ii\alpha}S^-_x$ is a translation invariant ground state that conserves the particle number, $\bar\omega(S^+_xS^-_y)\ge\frac14m_s^2$ for all $x\ne y$, and its condensate density is
+\[\lim_{l\to\infty}l^{-6}\sum_{x,y\in b}\bar\omega(S^+_xS^-_y)=\tfrac14m_s^2\ \ge\ \tfrac14\kappa^2 .\]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[every density]\label{thm:density}
+For every $0<\varrho_1<\half$ there are $D_2,\kappa_2>0$ such that for $\abs D\le D_2$ and every $\varrho$ with $\varrho_1\le\varrho\le1-\varrho_1$ the following holds. For some $\mu\in(-6,6)$ the infinite system without source has a ground state $\bar\omega$ that is translation invariant, conserves the particle number, has the density $\bar\omega(n_x)=\varrho$, and satisfies $\bar\omega(S^+_xS^-_y)\ge\frac14\kappa_2^2$ for all $x\ne y$.
+\end{theorem}
+So the condensate density is at least $\frac14\kappa_2^2$. At a value of $\mu$ where the density jumps, the state in the theorem may be a mixture of two states of different density. We do not know whether such jumps occur; with attraction one could imagine them. Both states of such a mixture have the condensate.
+
+\begin{proposition}[finite boxes]\label{prop:finite}
+Let $D,\mu,L$ be as in Theorem~\ref{thm:main} and let $E(0)$ be the ground state energy of $H_0$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=2pt]
+\item There is a state with $\av{S^+_xS^-_y}\ge\frac14\kappa^2$ for all $x\ne y$ whose total energy in $H_0$ is at most $E(0)+1$.
+\item Let $k>0$ and $S^\pm_\tot=\sum_xS^\pm_x$. Every ground state of $H_0-\frac kVS^+_\tot S^-_\tot$ has $V^{-2}\av{S^+_\tot S^-_\tot}\ge\frac14\kappa^2-\frac1{kV}$. So $k=8/(\kappa^2V)$, an additional energy of order one in the whole box, is enough for a condensate.
+\end{enumerate}
+\end{proposition}
+
+\subsection{What is not proved}\label{sec:not}
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \emph{No value of $D_1$, $\kappa$ or $L_0$.} $D_1$ depends on $\mu_1$ and tends to $0$ in our proof as $\mu_1\to6$, that is, as the density tends to $0$ or $1$. Its size is discussed in Section~\ref{sec:size}.
+\item \emph{The ground state of a finite torus without source.} Theorem~\ref{thm:main} needs $\lambda\ge1/V$. For $k=0$ in Proposition~\ref{prop:finite}(b) we have no result. (For $D\ge0$ and small density, or nearly full lattices, \cite{MS} has one.) The lowest excitations of a box cost about $1/L$, less than the energy $1$ in part~(a). The theorems of Kaplan, Horsch, Koma and Tasaki~\cite{KT} go in the other direction: order in finite ground states implies $m_s>0$.
+\item \emph{Other ground states.} We do not claim that every ground state of the infinite system is ordered or that the ground state is unique up to rotations; a jump of the density is not excluded.
+\item \emph{Positive temperature}, superfluid density, critical velocity and flow, for $D\ne0$.
+\item \emph{The Heisenberg point} $D=1$ in a field, frustrated magnets, and couplings of longer range. For $D=1$ and fields slightly below saturation the order in the plane is a theorem of Mishra and Senthilkumar~\cite{MS}.
+\end{itemize}
+
+\subsection{What was known}\label{sec:known}
+The table lists the results on order in the plane, or condensation, that are closest to ours. ``Half filling'' means zero field, $\mu=0$.
+\begin{center}\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}}
+\toprule
+dimension, filling&coupling&source\\
+\midrule
+$d=3$, half filling&$D=0$, ground state and low temperature&Dyson, Lieb, Simon~\cite{DLS}; Kennedy, Lieb, Shastry~\cite{KLS}\\[2pt]
+$d=3$, half filling&$D=1$, ground state&Kennedy, Lieb, Shastry~\cite{KLS2}\\[2pt]
+$d=3$, half filling&$0\le D<0.29$, low temperature&Nishimori, Kubo, Ozeki, Tomita, Kishi~\cite{Nish}\\[2pt]
+$d=3$, every density&$D=0$, ground state and low temperature&\cite{E}; later and independent: Abylkairov~\cite{Aby}\\[2pt]
+$d=3$, small density, or nearly full&every $D\ge0$, also $D=1$; ground state of finite boxes without source, and low temperature&Mishra, Senthilkumar~\cite{MS}, 16 December 2026\\[2pt]
+$d=3$, small density&no force between neighbours, any on-site repulsion; ground state and low temperature&Goel~\cite{Goel}\\[2pt]
+$d=3$, up to two particles per site&no force between neighbours, very weak on-site repulsion; ground state and low temperature&Misaki~\cite{Mi4}\\[2pt]
+$d=2$, every density&$D=0$, ground state&Misaki~\cite{Mi1}\\[2pt]
+$d=2$, every density&a neighbourhood of $D=0$, both signs, around every point below saturation; at zero field all $0\le D<1$&Misaki~\cite{Mi2}, 22 December 2026\\
+\bottomrule
+\end{tabular}
+\end{center}
+The entries for \cite{Nish,Aby,Goel,Mi1,Mi4} are taken from abstracts or records, the one for~\cite{MS} from the statements of its theorems, and the one for~\cite{Mi2} from the public record, the guide and a part of the source files. We have not checked these proofs. The first three lines rest on reflection positivity, which needs $D\ge0$ and zero field; the range $D<0.29$ is explicit, and there our result adds nothing. 
+
+\emph{The closest earlier result in three dimensions} is the theorem of Mishra and Senthilkumar. For every $D\ge0$, the Heisenberg point included, they prove condensation if the density is below a threshold that depends on $D$, or if the lattice is nearly full; and they prove it in the ground state of finite boxes without a source, and at low temperature. Their method, an average over paths, comes from the dilute gas in the continuum. Where both theorems apply, theirs says more than ours. What we add in three dimensions, for small $\abs D$ and without a value, are for $D>0$ the densities outside these ranges and different from one half, and for $D<0$ every density. On 24 December 2026 we searched titles and abstracts (DataCite and Zenodo, a web search, public code repositories and forums) and did not find a statement for these cases. This is the result of a search and no proof of absence.
+
+\subsection{Whose ideas are used}\label{sec:credit}
+\emph{Misaki.} The work~\cite{Mi2} proves the corresponding theorem on the square lattice, with a formal proof in Lean. Five ideas of it are used here.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=2pt]
+\item For $\abs D\le1$ expectation values have no zeros when the transverse sources lie in suitable half-planes, whatever the field is. It follows that the transverse correlations in imaginary time are non-negative, and their sum is fixed by the source (\texttt{field\_kernel} there; Lemma~\ref{lem:signs} and the sum rule in the proof of Lemma~\ref{lem:start} here).
+\item The ratio of amplitudes after the insertion of a particle, summed over an arbitrary set of sites, has a Laplace transform that is bounded in terms of transverse correlations only (\texttt{insertion\_moment} there), and so an exponentially small lower tail (\texttt{sparse\_rate}). Lemma~\ref{lem:insert} is \texttt{insertion\_moment} with the constant $\sqrt2$ in the place of $4$.
+\item The ratio of amplitudes after the exchange of two neighbouring sites is only rarely small (\texttt{exchange\_tail} there; Lemma~\ref{lem:exchange} here).
+\item Currents between blocks are carried by nearest-neighbour exchanges and tested against an arbitrary vector (\texttt{transfer\_test} there).
+\item One follows the ground state of the interacting system itself over the scales.
+\end{enumerate}
+The proofs given here for (2) and (3) are ours; (2) follows Misaki's function of two variables, with a different inequality for its slope. For two dimensions there is in addition a long argument on scaling limits, networks in the plane and nearly maximal order, which we do not use and do not replace. \emph{Different in three dimensions} are: all weights are compared with the weight of one and the same configuration, the one without the additional particle, so that no loss accumulates along a path; the paths spread through cubes whose side grows like a power of the logarithm of the distance; the induction is a continuity argument in the strength of a uniform source and has no loss from scale to scale; the order parameter is controlled by the order on one block of fixed size. A later record of Misaki~\cite{Mi3} treats two-dimensional models at positive temperature.
+
+\emph{The half-plane theorem} for quantum spins goes back to Asano~\cite{Asano} and to Suzuki and Fisher~\cite{SF}. The criterion by which we prove it, a condition on the symbol of a linear map, is due to Lieb and Sokal~\cite{LS} and to Borcea and Br\"and\'en~\cite{BB}.
+
+\emph{Two copies.} The rotation of two copies in Section~\ref{sec:copies} is due to Misaki~\cite{Mi1}; twists that depend on the state were used by D'Ambrosio~\cite{DA}. The combination with weak measurements is from our papers~\cite{T,CE}.
+
+\subsection{What the proof rests on}\label{sec:inputs}
+Apart from textbook theorems everything used is proved below, with two exceptions, both about $D=0$.
+\begin{enumerate}[label=(I\arabic*),leftmargin=2.6em,itemsep=2pt]
+\item \emph{A condensate in the ground state for $D=0$, $\lambda=0$ and a fixed number of particles.} Let $\psi_N$ be this ground state and $\varrho=N/V$. There is a constant $c_0>0$ such that for every $\varrho_1>0$ and all $L\ge L_0(\varrho_1)$, $\varrho_1\le\varrho\le1-\varrho_1$,
+\[\av{S^+_\tot S^-_\tot}_{\psi_N}\ \ge\ c_0\,\varrho(1-\varrho)\,V^2 .\]
+With $c_0=0.01$ and $L^2\varrho(1-\varrho)\ge10^{10}$ this is \cite[Theorem~11.1]{E}, whose proof has been checked by the proof assistant Lean~4. With $c_0=0.09$ it is \cite[Corollary~2.3]{E}. We only use that $c_0$ is positive.
+\item \emph{A finite inequality}, Proposition~\ref{prop:cert}: three integrals and nine inequalities between polynomials in one variable, certified by two programs that were written separately.
+\end{enumerate}
+The inequality (I2) is needed for Theorem~\ref{thm:low}: for $D=0$ \emph{every} translation invariant state of sufficiently low energy, and not only the ground state, has many particles of small wave number. This theorem is the core of our paper~\cite{T} (Theorem~2.3 there). It is the input that has been checked least by others, and so we give its complete proof again, in Appendix~\ref{sec:app}, together with the programs.
+
+\section{The idea of the proof}\label{sec:idea}
+Cut out a cube $b$ of side $l$ and let $a_b$ be the mean of $S^-_x$ over $b$, and $Y_b$ the mean of $Y_x$. Think of $a_b$ as a complex number $\abs{a}e^{\ii\vartheta}$. The source prefers the direction $\vartheta=0$, and
+\[t(l)=\av{Y_b^2}\]
+measures how much the phase of the block fluctuates. In a condensate one expects $t(l)\sim l^{-2}$.
+
+\emph{Step 1: the length of $a_b$.} For $\abs D\le1$ the half-plane property says that the fluctuations of the length of $a_b$ are at most as large as those of the phase (Lemma~\ref{lem:signs}). So $m^2\ge4\av{\abs{a_b}^2}-2t(l)$, up to symmetrisation, for every single block. If one block of a fixed side $l_2$ is ordered and $t(l_2)$ is small, then $m$ is bounded below. No comparison between different sizes is needed for the length.
+
+\emph{Step 2: a block of fixed size.} The state $\psi_\lambda$ is a state of low energy for the model with $D=\lambda=0$: its excess energy is at most $(3\abs D+\lambda)V$. For such states order on blocks up to the side $c(3\abs D+\lambda)^{-1/2}$ can be shown by comparison with the case $D=0$ (Section~\ref{sec:block}). This is the only place where a small $D$ is needed.
+
+\emph{Step 3: the phase.} Suppose that $t(r)\le r^{-1-\theta}$ for some $\theta>0$ and all $r$ in a certain range. The half-plane property gives: in almost every configuration a particle can be inserted somewhere into a cube $q$ of side $r$ without lowering the amplitude by more than a constant factor, with a failure probability $e^{-cm^2/t(r)}$. Within a cube of side $r$ particles are moved by exchanges of neighbours. This costs a factor $e^{Cr\log r}$ and fails very rarely. Since $1/t(r)\gg r\log r$, the good configurations win for cubes of a side $r$ that is a power of the logarithm of the distance (Figure~\ref{fig}).
+
+Now compare inserting a particle at $x\in b$ with not inserting it. Go from $x$ to infinity along a random straight line, from one good insertion site to the next, and there let the source remove the particle. All amplitudes on the way are compared with the amplitude of the configuration \emph{without} the particle. So the factors do not multiply up. The cost of a random path in three dimensions is like the electrical resistance between a ball of radius $l$ and infinity, that is, of order $1/l$ and not growing with the distance. In this way one gets, for every vector $v$,
+\[\abs{\av{v,Y_b\psi}}^2\ \lesssim\ l^{\eps}\Bigl(\frac1l+\frac1{\lambda V}\Bigr)\av{v,(H_\lambda-E)v} .\]
+For $v=Y_b\psi$ the energy on the right is of order $l^{-3}$, and so $t(l)^2\lesssim l^{\eps}\cdot l^{-1}\cdot l^{-3}$ when $\lambda V\ge l$, in any case $t(l)\lesssim l^{-3/2+\eps}$. This is \emph{better} than the assumption $r^{-1-\theta}$, and it is obtained at distances $l$ that are exponentially larger than $r$.
+
+\emph{Step 4: continuity in $\lambda$.} At $\lambda=\lambda_0$ the assumption on $t$ is easy to check. Decrease $\lambda$. As long as the assumption holds it holds with room to spare, by Step~3 for large and Step~2 for the remaining sizes. So it can never fail, down to $\lambda=1/V$. The constants do not depend on $\lambda$ or on the size.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[scale=.62,line cap=round]
+\foreach \x/\y in {-1/-1,0/-1,-1/0,0/0,1/0,1/1,2/1,3/1,3/2}{\fill[blue!12] (\x,\y) rectangle (\x+1,\y+1);}
+\fill[blue!12] (4,2) rectangle (6,4);\fill[blue!12] (6,2) rectangle (8,4);\fill[blue!12] (6,4) rectangle (8,6);
+\draw[step=1,black!25,line width=.3pt] (-4,-4) grid (4,4);
+\draw[step=2,black!25,line width=.3pt] (-8,-4) grid (8,6);
+\draw[line width=.8pt] (-2,-2) rectangle (2,2);\draw[line width=.8pt] (-4,-4) rectangle (4,4);
+\draw[line width=.8pt] (-8,-4) -- (-8,6) (8,-4) -- (8,6);
+\draw[line width=1.2pt,fill=black!18] (-.5,-.5) rectangle (.5,.5);\node at (-.2,.15) {\footnotesize $b$};
+\draw[dashed,line width=.7pt] (.2,-.1) -- (7.4,4.45);
+\draw[line width=1pt,blue!60!black] (.2,-.1) -- (.55,.7) -- (1.35,.35) -- (1.7,1.3) -- (2.6,1.75) -- (3.3,1.4) -- (3.6,2.6) -- (5.2,2.5) -- (6.9,3.2) -- (7.2,4.9);
+\foreach \x/\y in {.55/.7,1.35/.35,1.7/1.3,2.6/1.75,3.3/1.4,3.6/2.6,5.2/2.5,6.9/3.2,7.2/4.9}{\fill[blue!60!black] (\x,\y) circle (.1);}
+\draw (.2,-.1) circle (.12);
+\node[right] at (8.2,4.9) {\footnotesize source};\draw[->,line width=.6pt] (7.35,4.9) -- (8.2,4.9);
+\node at (-6,5) {\footnotesize $r_{k+1}$};\node at (-3.5,-3.5) {\footnotesize $r_k$};
+\end{tikzpicture}
+\caption{A plane section of the grid, not to scale: in the proof the cubes are much smaller than $b$. Around the block $b$ lie shells with side lengths $2^{k}$, divided into cubes whose side $r_k$ grows only like $k^{10/11}$. A particle is carried from a site of $b$ (circle) along a random line (dashed) from one good insertion site (dot) to the next. At the end the source takes it away.}\label{fig}
+\end{figure}
+
+\section{Half-planes}\label{sec:half}
+Let $P=\{z\in\C:\re z>0\}$ and $\HH=\{z\in\C:\im z>0\}$. In this section $\T$ may be any finite graph with $n$ sites; the coupling may be different on every bond, as long as $\abs{D_{xy}}\le1$, and the field may depend on the site. We write a vector $f=\sum f(\sigma)\sigma$ as a polynomial $f(z)=\sum_\sigma f(\sigma)\prod_{x\in\sigma}z_x$, which has degree at most one in each variable. Let $\cS$ be the set of such polynomials without zeros in $P^{n}$.
+
+\subsection{Maps that preserve the class \texorpdfstring{$\mathcal S$}{S}}
+\begin{lemma}\label{lem:criterion}
+Let $M$ be an invertible linear map on the polynomials of degree at most one in each of $z_1,\dots,z_j$, and let $G(z,w)=M\prod_i(1+z_iw_i)$, where $M$ acts on the $z_i$. If $G\ne0$ for all $z,w\in P^j$, then $M\cS\subset\cS$ (further variables are parameters).
+\end{lemma}
+\begin{proof}
+Since $\prod_i(\partial/\partial w_i)^{\sigma_i}\prod_i(1+z_iw_i)=z^\sigma$ at $w=0$, we have $Mf(z)=f(\partial_w)G(z,w)$ at $w=0$. Start with $\Phi(v,z,w)=f(v)G(z,w)$, which has no zeros for $v,z,w\in P^j$, and replace the $v_i$ one after the other by $v_i+\partial_{w_i}$. Each step preserves the absence of zeros: let $\Phi=\Phi_0+v_i\Phi_1$ be the function before the step, and fix all variables except $v_i$ and $w=w_i$. As functions of $w\in P$, $\Phi_1$ is either identically $0$ or without zeros, by Hurwitz' theorem ($v_i\to\infty$). In the former case $\Phi_0+(v_i+\partial_w)\Phi_1=\Phi_0=\Phi\neq0$. Otherwise $\Phi_0/\Phi_1\ne-v_i$ for all $v_i\in P$, so $\re(\Phi_0/\Phi_1)\ge0$, and $\partial_w\Phi_1/\Phi_1=\sum_\zeta(w-\zeta)^{-1}$ has a real part $\ge0$, because the zeros $\zeta$ of the polynomial $w\mapsto\Phi_1$ have $\re\zeta\le0$. So $\Phi_0+(v_i+\partial_w)\Phi_1=\Phi_1\cdot(\Phi_0/\Phi_1+v_i+\partial_w\Phi_1/\Phi_1)\ne0$. At the end let $v\to0$ and $w\to0$. By Hurwitz' theorem $Mf$ has no zeros in $P$ or vanishes identically; the latter is impossible, since $M$ is invertible.
+\end{proof}
+
+\begin{lemma}\label{lem:factors}
+The following operators map $\cS$ into $\cS$: \textup{(a)} $e^{sn_x}$, $s\in\R$; \textup{(b)} $1+hS^-_x$ and $1+hS^+_x$ with $\re h\ge0$; \textup{(c)} $e^{sB_{xy}}$, $s\ge0$, with $B_{xy}=S^+_xS^-_y+S^-_xS^+_y-2D_{xy}S^z_xS^z_y$ and $-1\le D_{xy}\le1$.
+\end{lemma}
+\begin{proof}
+(a) replaces $z_x$ by $e^sz_x$. (b) Let $f=\alpha+\beta z$, $z=z_x$. Then $(1+hS^-_x)f=\alpha+\beta(z+h)$ and
+\[(1+hS^+_x)f=\alpha+(\beta+h\alpha)z=(1+hz)\Bigl(\alpha+\frac{\beta}{1/z+h}\Bigr).\]
+Here $z+h$ and $(1/z+h)^{-1}$ are in $P$, and $1+hz\ne0$ because $-1/z\notin\overline P$.
+
+(c) Write $1,2$ for $x,y$ and let $p=S^+_1S^-_2+S^-_1S^+_2+2S^z_1S^z_2+\half$, $a=S^+_1S^-_2+S^-_1S^+_2-2S^z_1S^z_2+\half$. Then $p$ is the exchange of the two sites, $a$ is $0$ on the configurations with $0$ or $2$ particles and $1+p$ on those with one, $a$ and $p$ commute, and $B=\frac{1+D}2a+\frac{1-D}2p-\half$. Both coefficients are $\ge0$. So it is enough to treat $e^{sp}=\cosh s+\sinh s\,p$ and $e^{sa}$ for $s\ge0$. Up to positive factors their symbols in Lemma~\ref{lem:criterion} are, with some $c\ge0$,
+\begin{align*}
+G_a&=(1+z_1w_1)(1+z_2w_2)+c\,(z_1+z_2)(w_1+w_2),\\
+G_p&=(1+z_1w_1)(1+z_2w_2)+c\,(1+z_2w_1)(1+z_1w_2).
+\end{align*}
+Both have the form $X+z_1Y$. If $\re(Y\cc X)>0$, then $Y\neq 0$ and the zero $z_1=-X\cc Y/\abs Y^2$ is not in $P$. Put $k=1+z_2w_2$ and $k'=1+z_2w_1$; $k\ne0$, since $-1/z_2\notin P$. One finds
+\begin{align*}
+G_a:\quad\re(Y\cc X)&=\abs k^2\re w_1+c^2\abs{w_1+w_2}^2\re z_2+c\re\bigl[(w_1+w_2)(1+\cc{w_1}z_2)\cc k\bigr],\\
+G_p:\quad\re(Y\cc X)&=\abs k^2\re w_1+c^2\abs{k'}^2\re w_2+c\re\bigl[\cc k\,k'(\cc{w_1}+w_2)\bigr].
+\end{align*}
+With $v_1=\cc{w_1}$, $v_2=w_2$, $v_3=z_2$, all in $P$, the last brackets have the real parts
+\[\re v_1(1+\abs{v_2v_3}^2)+\re v_2(1+\abs{v_1v_3}^2)+\re v_3(\abs{v_1}^2+\abs{v_2}^2)+2\re(v_1'v_2v_3),\]
+where $v_1'=v_1$ for $G_a$ and $v_1'=\cc{v_1}$ for $G_p$. Let $v_j=\rho_j+\ii\alpha_j$ and $v_1'=\rho_1+\ii\alpha_1'$, $\alpha_1'=\pm\alpha_1$. Then this is at least
+\[\rho_1(1-\alpha_2\alpha_3)^2+\rho_2(1-\alpha_1'\alpha_3)^2+\rho_3(\alpha_1'-\alpha_2)^2+2\rho_1\rho_2\rho_3\ >\ 0 .\qedhere\]
+\end{proof}
+
+\subsection{Consequences for the ground state}
+Let $\mathbf 1$ be the vector with all components $1$, that is, the polynomial $\prod_x(1+z_x)$.
+\begin{proposition}\label{prop:zerofree}
+Let $\abs c<\frac\pi2$. Let $U$ be a finite product, in any order, of operators $e^{sB_{xy}}$ with $s\ge0$, $e^{sn_x}$ with $s\in\R$, $1+hS^-_x$ with $h\in e^{\ii c}\overline P$ and $1+hS^+_x$ with $h\in e^{-\ii c}\overline P$. Then $\sum_\sigma(U\mathbf 1)(\sigma)\prod_{x\in\sigma}w_x\neq0$ for all $w_x\in e^{\ii c}P$. In particular $\av{\mathbf 1,U\mathbf 1}\ne0$.
+\end{proposition}
+\begin{proof}
+For $c=0$ this follows from Lemma~\ref{lem:factors}. In general conjugate with $e^{\ii cN}$. This leaves $B_{xy}$ and $n_x$ unchanged and multiplies $S^-_x$ by $e^{-\ii c}$ and $S^+_x$ by $e^{\ii c}$; so the factors become those of the case $c=0$. The vector $e^{\ii cN}\mathbf 1=\prod(1+e^{\ii c}z_x)$ is in $\cS$, and the value of $e^{-\ii cN}g$ at $w$ is the value of $g$ at $e^{-\ii c}w\in P^n$.
+\end{proof}
+
+\begin{corollary}\label{cor:zero}
+Let $\lambda>0$, $\abs D\le1$, and let $\psi$, $A$ be as in Section~\ref{sec:model}.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+\item For every set $T$ of sites and $S_T=\sum_{x\in T}S^-_x$ the polynomial $F(x,y)=\av{\psi,e^{-xS_T^*}e^{yS_T}\psi}$ has no zeros in $\HH\times\HH$.
+\item Let $u,u'$ be sites, $t\ge0$, and let $X_u(y)$ be $1+yS^-_u$ or $1-yS^+_u$, the same for $X'_{u'}$. Then $\av{X_u(y)e^{-tA}X'_{u'}(y')}\neq0$ for $y,y'\in\HH$.
+\item $\sum_\sigma\psi(\sigma)\prod_{x\in\sigma}w_x\ne0$ if all $w_x\in\HH$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+As $c\uparrow\frac\pi2$, the half-planes $e^{\ii c}P$ and $e^{-\ii c}P$ tend to $\HH$ and $-\HH$. For every compact $K\subset\HH$ there is a $c<\frac\pi2$ with $K\subset e^{\ii c}P$ and $-K\subset e^{-\ii c}P$; and $\lambda\in e^{\pm\ii c}P$ for \emph{every} such $c$. By the product formula $e^{-\beta H_\lambda}$ is a limit of products of factors $e^{sB_{xy}}$, $e^{sn_x}$, $1+hS^\pm_x$ with small $s$ and $h=\beta\lambda/j$, $j\to\infty$. Also $e^{yS_T}=\prod_{x\in T}(1+yS^-_x)$ and $e^{-xS_T^*}=\prod(1-xS^+_x)$. So by Proposition~\ref{prop:zerofree} and Hurwitz' theorem $\av{\mathbf 1,e^{-\beta H_\lambda}e^{-xS_T^*}e^{yS_T}e^{-\beta H_\lambda}\mathbf 1}$ has no zeros on $K\times K$, or vanishes identically there. Divide by $\av{\mathbf 1,e^{-2\beta H_\lambda}\mathbf 1}>0$ and let $\beta\to\infty$. Since $\psi$ is unique and positive, the limit is $F$. It is a polynomial with $F(0,0)=1$, so it does not vanish identically on $K\times K$ if $K$ has interior points, and Hurwitz' theorem gives (i). (ii) and (iii) are proved in the same way; in (iii) use Proposition~\ref{prop:zerofree} with $w$ and without additional factors.
+\end{proof}
+
+\begin{lemma}[signs; compare \texttt{field\_kernel} in \cite{Mi2}]\label{lem:signs}
+Let $\lambda>0$, $\abs D\le1$. For all sites $x,y$ and $t\ge0$, with $x\ne y$ if $t=0$,
+\begin{equation}\label{signs}
+\av{S^-_xe^{-tA}S^-_y},\ \av{S^+_xe^{-tA}S^+_y}\ \le\ \tfrac14m^2\ \le\ \av{S^-_xe^{-tA}S^+_y},\ \av{S^+_xe^{-tA}S^-_y}.
+\end{equation}
+Consequently $\av{Y_xe^{-tA}Y_y}\ge0$, and for $x\ne y$
+\begin{equation}\label{cov}
+\bigl|\av{R_xR_y}-m^2\bigr|\le\av{Y_xY_y},\qquad 4\av{S^+_xS^-_y}\ge m^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+All matrix elements are real, $\av{S^\pm_x}=\half m=:a$ and $e^{-tA}\psi=\psi$. Let $\beta=\av{S^-_xe^{-tA}S^-_y}$. By Corollary~\ref{cor:zero}(ii) $1+a(y+y')+\beta yy'$ has no zeros in $\HH\times\HH$. If $\beta>a^2$, then $y'=-(1+ay)/(a+\beta y)$ is a real M\"obius map of $y$ with determinant $\beta-a^2>0$; it maps $\HH$ into $\HH$, and $(y,y')$ is a zero. So $\beta\le a^2$. The same holds for two operators $S^+$. For $\beta=\av{S^-_xe^{-tA}S^+_y}$ the polynomial is $1+a(y-y')-\beta yy'$, with the zero $y'=(1+ay)/(a+\beta y)$, and the determinant is $a^2-\beta$; so $\beta\ge a^2$. Finally
+\[Y_xe^{-tA}Y_y=S^-_xe^{-tA}S^+_y+S^+_xe^{-tA}S^-_y-S^-_xe^{-tA}S^-_y-S^+_xe^{-tA}S^+_y ,\]
+and $\av{R_xR_y}-m^2$ is the sum of the four deviations from $\frac14m^2$, of which two are $\le0$ and two are $\ge0$, while $\av{Y_xY_y}$ is the sum of their moduli.
+\end{proof}
+
+For a cube $b\subset\T$ of side $l$ (that is, $l^3$ sites, $l\le L$) let $a_b,R_b,Y_b$ be the means of $S^-_x,R_x,Y_x$ over $b$, and
+\begin{equation}\label{tg}
+t(l)=t_\lambda(l)=\av{Y_b^2},\qquad g(l)=g_\lambda(l)=\half\av{a_b^*a_b+a_ba_b^*}=\tfrac14\av{R_b^2+Y_b^2}.
+\end{equation}
+By translation invariance they depend on the side only.
+\begin{lemma}\label{lem:var}
+$\av{R_b^2}-m^2\le t(l)$. Hence $m^2\ge4g(l)-2t(l)$ for every $l\le L$.
+\end{lemma}
+\begin{proof}
+Sum \eqref{cov} over $x\ne y$ in $b$. For $x=y$ use $\av{R_x^2}-m^2\le1=\av{Y_x^2}$. Now $m^2\ge\av{R_b^2}-t(l)=4g(l)-2t(l)$.
+\end{proof}
+
+\begin{lemma}[the start]\label{lem:start}
+There is an absolute constant $C$ such that $t_\lambda(l)\le C\lambda^{-1/2}l^{-3}$ for $l\le L$, $0<\lambda\le1$, $\abs D\le1$, $\abs\mu\le6$.
+\end{lemma}
+\begin{proof}
+Let $\chi_{xy}=\int_0^\infty\av{Y_xe^{-tA}Y_y}\dd t=\av{Y_x\psi,A^{-1}Y_y\psi}$; $\av{Y_y}=0$, so this is finite, and $\chi_{xy}\ge0$ by Lemma~\ref{lem:signs}. From $\com{H_\lambda}N=-\ii\lambda\sum_yY_y$ we get $A^{-1}\sum_yY_y\psi=\frac\ii\lambda(N-\av N)\psi$. As $\av{Y_xN}$ is purely imaginary and $\com{Y_x}{n_x}=-\ii R_x$,
+\[\sum_y\chi_{xy}=\frac\ii\lambda\av{Y_xN}=\frac\ii{2\lambda}\av{\com{Y_x}N}=\frac m{2\lambda}\le\frac1{2\lambda}.\]
+For a wave vector $p$ let $\hat Y_p=V^{-1/2}\sum_xe^{-\ii p\cdot x}Y_x$. Then $\av{\hat Y_p\psi,A^{-1}\hat Y_p\psi}\le\sum_y\chi_{xy}\le1/2\lambda$, and $\av{\hat Y_p\psi,A\hat Y_p\psi}\le C$, since it is half the expectation of the double commutator $\com{\hat Y_p^*}{\com{H_\lambda}{\hat Y_p}}$ (the terms with $p$ and $-p$ are equal, because $\psi$ is real). By the Cauchy--Schwarz inequality $\nrm{\hat Y_p\psi}^4\le C/2\lambda$. Finally $t(l)=V^{-1}\sum_p\abs{\hat b(p)}^2\nrm{\hat Y_p\psi}^2$ with $\hat b(p)=l^{-3}\sum_{x\in b}e^{\ii p\cdot x}$ and $V^{-1}\sum_p\abs{\hat b(p)}^2=l^{-3}$.
+\end{proof}
+
+\section{Inserting, removing and exchanging particles}\label{sec:tails}
+We regard $\psi(\sigma)^2$ as a probability on configurations; $\mathbf P$ and $\mathbf E$ refer to it. For a configuration $\sigma$ let
+\[w^+_x(\sigma)=\frac{\psi(\sigma+x)}{\psi(\sigma)}\ \ (x\notin\sigma),\qquad w^-_x(\sigma)=\frac{\psi(\sigma-x)}{\psi(\sigma)}\ \ (x\in\sigma),\]
+where $\sigma\pm x$ is $\sigma$ with the site $x$ filled or emptied, and $w^\pm_x(\sigma)=0$ in the other cases.
+\begin{lemma}\label{lem:real}
+Let $\lambda>0$, $\abs D\le1$. For every configuration $\sigma$ and every set $T$ there are $\alpha_j>0$ with
+\[\frac{(e^{zS_T}\psi)(\sigma)}{\psi(\sigma)}=\prod_j(1+\alpha_jz),\qquad\sum_j\alpha_j=\sum_{x\in T}w^+_x(\sigma).\]
+\end{lemma}
+\begin{proof}
+The left side is $Q(z)=\sum_{B\subset T\setminus\sigma}\psi(\sigma\cup B)z^{\abs B}/\psi(\sigma)$, a polynomial with positive coefficients and $Q(0)=1$. Let $f(w)=\sum_s\psi(s)\prod_{x\in s}w_x$. For $j\to\infty$ let $w_x=\ii j$ for $x\in\sigma$ and $w_x=\ii/j$ for $x\notin\sigma$. Then $\prod_{x\in\sigma}w_x^{-1}f(w+z1_T)\to\psi(\sigma)Q(z)$, locally uniformly. For $z\in\HH$ the left side is not zero, by Corollary~\ref{cor:zero}(iii). By Hurwitz' theorem $Q$ has no zeros in $\HH$, and none in $-\HH$, because it is real. So all its zeros are real, and they are negative. The sum of the $\alpha_j$ is $Q'(0)$.
+\end{proof}
+
+\begin{lemma}[insertion and removal; \texttt{insertion\_moment} in \cite{Mi2}]\label{lem:insert}
+Let $\lambda>0$, $\abs D\le1$, $T$ a set of sites, $Y_T=\sum_{x\in T}Y_x$. For all $s>0$ and both signs
+\begin{equation}\label{laplace}
+\mathbf E\exp\Bigl(-4s\sum_{x\in T}w^\pm_x\Bigr)\ \le\ \exp\Bigl(-s\,m\abs T+\sqrt2\,s^2\bigl(\abs T+\av{Y_T^2}\bigr)\Bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+\emph{Insertion.} Let $F$ be as in Corollary~\ref{cor:zero}, $\gamma=1+\ii$, $\delta=-1+\ii$, $M=\av{S_T}=\half m\abs T$. Since $\cc\delta=-\gamma$,
+\[\Phi(s):=\nrm{e^{\delta sS_T}\psi}^2=F(\gamma s,\delta s)>0 .\]
+
+\emph{Upper bound.} Fix $s>0$. The maps $x(w)=\dfrac w{1+w/2s}$ and $y(w)=\dfrac w{1-w/2s}$ are real M\"obius maps of determinant $1$; they map $\HH$ into $\HH$, and $x(2\ii s)=\gamma s$, $y(2\ii s)=\delta s$. Let $G(w)=-M-\dfrac{F_x}F(x(w),y(w))$. For $y\in\HH$ the zeros $\zeta$ of $F(\cdot,y)$ have $\im\zeta\le0$, and $F_x/F=\sum(x-\zeta)^{-1}$. So $\im G\ge0$ on $\HH$. $G$ is a rational function with real coefficients, and from $F(0,0)=1$, $F_x(0,0)=-M$, $F_y(0,0)=M$ one gets $G(0)=0$ and $G'(0)=-(F_{xx}+F_{xy})(0,0)=:m_1$; the products of first derivatives cancel. A function with these properties has $m_1\ge0$, and if $m_1=0$ then $G=0$. If $m_1>0$, then $-1/G$ also maps $\HH$ into $\overline\HH$; in its Herglotz representation the point $0$ carries the mass $1/m_1$, and the other terms have imaginary parts $\ge0$. So
+\[\frac1{\abs G}\ \ge\ \im\Bigl(-\frac1G\Bigr)\ \ge\ \im\Bigl(-\frac1{m_1w}\Bigr)=\frac{\im w}{m_1\abs w^2},\qquad\abs{G(w)}\le m_1\frac{\abs w^2}{\im w}.\]
+At $w=2\ii s$ this is $\abs{F_x/F+M}\le2sm_1$ at the point $(\gamma s,\delta s)$. In the same way $\abs{F_y/F-M}\le2sm_2$, $m_2=-(F_{xy}+F_{yy})(0,0)$. As $\abs\gamma=\abs\delta=\sqrt2$ and $\Phi$ is real,
+\[(\log\Phi)'(s)=\re\Bigl[\gamma\frac{F_x}F+\delta\frac{F_y}F\Bigr]\le-2M+2\sqrt2\,s\,(m_1+m_2).\]
+Here $m_1+m_2=-\av{S_T^{*2}-2S_T^*S_T+S_T^2}=\av{Y_T^2}+\av{S_T^*S_T-S_TS_T^*}\le\av{Y_T^2}+\abs T$. Integrate from $0$ to $s$: $\log\Phi(s)\le-2sM+\sqrt2s^2(\abs T+\av{Y_T^2})$.
+
+\emph{Lower bound.} By Lemma~\ref{lem:real} $\Phi(s)=\sum_\sigma\psi(\sigma)^2\prod_j\abs{1+\delta s\alpha_j}^2$. With $u=s\alpha_j\geq 0$ we have $\abs{1+\delta u}^2=1-2u+2u^2\ge e^{-4u}$, because the derivative of $\log(1-2u+2u^2)+4u$ is $(2-4u+8u^2)/(1-2u+2u^2)>0$. So the product is at least $\exp(-4s\sum_{x\in T}w^+_x(\sigma))$.
+
+\emph{Removal.} The exchange of occupied and empty sites changes $\mu$ into $-\mu$, $Y_x$ into $-Y_x$ and $w^+$ into $w^-$; $D$, $\lambda$, $m$ and $\av{Y_T^2}$ do not change.
+\end{proof}
+
+\begin{corollary}\label{cor:cube}
+Let $q$ be a cube of side $r\ge1$ with $t(r)\le r^{-11/10}$. For both signs
+\[\mathbf P\Bigl(\sum_{x\in q}w^\pm_x\le\tfrac18mr^3\Bigr)\ \le\ \exp\bigl(-0.02\,m^2r^{11/10}\bigr).\]
+Outside this event there is an $x\in q$ with $w^\pm_x\ge m/8$.
+\end{corollary}
+\begin{proof}
+Let $T=q$ and $\Gamma=r^3+r^6t(r)\le2r^{49/10}$. By Markov's inequality and \eqref{laplace} the probability is at most $\exp(\half smr^3-smr^3+\sqrt2s^2\Gamma)$. With $s=mr^3/8\Gamma$ the exponent is $-(\frac1{16}-\frac{\sqrt2}{64})m^2r^6/\Gamma\le-0.0202\,m^2r^{11/10}$.
+\end{proof}
+
+For neighbours $x,y$ let $\sigma^{xy}$ be the configuration with the occupations of $x$ and $y$ exchanged.
+\begin{lemma}[exchange; compare \texttt{exchange\_tail} in \cite{Mi2}]\label{lem:exchange}
+Let $0<\lambda\le1$, $\abs D\le1$, $\abs\mu\le6$. For neighbours $x,y$ and every integer $n\ge1$, with $\Lambda_n=384\,n^2$,
+\[\mathbf P\bigl(n_x\ne n_y,\ \psi(\sigma^{xy})\le\psi(\sigma)/\Lambda_n\bigr)\ \le\ 73728\,n^4\,4^{-n}.\]
+\end{lemma}
+\begin{proof}
+Let $U$ be the set of $\sigma$ with $x\notin\sigma$, $y\in\sigma$ and $\psi(\sigma)\le\psi(\sigma^{xy})/\Lambda_n$; $v(\sigma)=\psi(\sigma^{xy})1_U(\sigma)$; $\phi=n_x\psi$; and
+\[p=\nrm v^2=\mathbf P\bigl(n_x=1,\ n_y=0,\ \psi(\sigma^{xy})\le\psi(\sigma)/\Lambda_n\bigr),\qquad f(t)=\av{v,e^{-tA}\phi}.\]
+$e^{-tA}$ has non-negative matrix elements and $0\le\phi\le\psi$, so $0\le f(t)\le\av{v,\psi}\le p/\Lambda_n$ for $t\ge0$.
+
+\emph{Derivatives.} $A^k\phi$ is the $k$-fold commutator $\com{H_\lambda}{\com{H_\lambda}{\cdots n_x}}$ applied to $\psi$. After $j$ steps every term lives on at most $j+1$ sites. Each site meets six bond terms, the field and the source, and each of these terms has norm at most $3$ after subtraction of a constant. So $\nrm{A^k\phi}\le\prod_{j<k}2\cdot3\cdot8(j+1)=48^kk!$ and $\abs{f^{(k)}(t)}\le p^{1/2}48^kk!$ for $t\ge0$. On $[0,\frac1{96}]$ the function $f$ differs from its Taylor polynomial of degree $n$ at $0$ by at most $p^{1/2}2^{-n-1}$. Markov's inequality for the derivative of a polynomial of degree $n$ on an interval of length $\frac1{96}$ gives
+\[\abs{f'(0)}\le192\,n^2\bigl(p/\Lambda_n+p^{1/2}2^{-n-1}\bigr).\]
+
+\emph{The derivative at $0$.} On $U$ we have $\phi=0$, and $(A\phi)(\sigma)\le-\phi(\sigma^{xy})=-\psi(\sigma^{xy})$, since all off-diagonal elements are $\le0$ and the one for the exchange is $-1$. So $f'(0)=-\av{v,A\phi}\ge p$.
+
+Together $p\le\half p+96n^22^{-n}p^{1/2}$, so $p\le36864\,n^44^{-n}$. The case $n_x=0$, $n_y=1$ is the same.
+\end{proof}
+The half-plane property is not used in this lemma.
+
+\section{The main estimate}\label{sec:main}
+\begin{proposition}\label{prop:main}
+Let $0<\eps\le\frac1{20}$ and $0<\kappa\le1$. There are $C$ and $l_*$ that depend on $\eps,\kappa$ only, such that the following holds. Let $\abs D\le1$, $\abs\mu\le6$, $0<\lambda\le1$, $\lambda V\ge1$, and suppose that for some $r_0\ge1$
+\begin{equation}\label{hyp}
+m_\lambda\ge\kappa,\qquad t_\lambda(r)\le r^{-11/10}\quad\text{for all powers of two }r\text{ with }r_0\le r\le L/200 .
+\end{equation}
+Let $l$ be a power of two with $l\ge l_*$, $\log l\ge r_0^{11/10}$ and $l\le L/200$. Then
+\begin{equation}\label{gain}
+t_\lambda(l)\ \le\ C\,l^{\eps}\Bigl(\frac1l+\frac1{\lambda V}\Bigr)^{1/2}l^{-3/2}.
+\end{equation}
+In particular $t_\lambda(l)\le2C\,l^{-3/2+\eps}$ in all cases, and $t_\lambda(l)\le2C\,l^{-2+\eps}$ if $\lambda V\ge l$.
+\end{proposition}
+The proof fills this section. $C$ denotes constants that depend on $\eps$ and $\kappa$ only, from line to line; ``for large $l$'' means for $l\ge l_*(\eps,\kappa)$. Both constants depend also on the strength of the hopping, which is $1$ here; they do not depend on $D,\mu,\lambda,L$ or $r_0$. Note that $L\ge200\,l$.
+
+\subsection{Set-up}
+Every vector is of the form $v=u\psi$. As $A\psi=0$,
+\begin{equation}\label{energy}
+\EE(v):=\av{v,Av}=\sum_{\av{xy}}\EE_{xy}(v)+\lambda\sum_x\EE_x(v),
+\end{equation}
+where $\EE_{xy}(v)$ is the sum of $\psi(\sigma)\psi(\sigma^{xy})\abs{u(\sigma)-u(\sigma^{xy})}^2$ over all unordered pairs $\{\sigma,\sigma^{xy}\}$ with $n_x\ne n_y$, and $\EE_x(v)=\sum_{\tau\not\ni x}\psi(\tau)\psi(\tau+x)\abs{u(\tau+x)-u(\tau)}^2$. We choose coordinates such that the cube $b$ of side $l$ is contained in $\abs x_\infty\le l$. From $(Y_x\psi)(\sigma)=\ii\psi(\sigma-x)$ for $x\in\sigma$ and $-\ii\psi(\sigma+x)$ for $x\notin\sigma$ we get
+\begin{equation}\label{start}
+\abs{\av{v,Y_b\psi}}\ \le\ l^{-3}\sum_{x\in b}\ \sum_{\tau\not\ni x}\psi(\tau)\psi(\tau+x)\,\abs{u(\tau+x)-u(\tau)} .
+\end{equation}
+Everything is now a question of comparing $u(\tau+x)$ with $u(\tau)$.
+
+\emph{The grid.} Let $2^{k_0}=4l$ and $2^{K+2}\le L<2^{K+3}$; then $k_0<K$. Let $B_k=[-2^k,2^k)^3$. The set $B_{k_0}$ is called the shell $k_0-1$, and for $k_0\le k\le K$ the shell $k$ is $B_{k+1}\setminus B_k$. All shells lie in one period of the torus. The shell $k$ is divided into dyadic cubes of side $r_k$, where $r_k$ is the smallest power of two with
+\[r_k^{11/10}\ \ge\ 5000\,k/\kappa^2 .\]
+So $r_k\le2(5000k/\kappa^2)^{10/11}$, $r_k\le r_{k+1}\le2r_k$, and $r_k$ is much smaller than $2^k$ and than $L/200$ for large $l$. Since $k\ge k_0-1\ge\log l\ge r_0^{11/10}$, we have $r_k\ge r_0$: \emph{the hypothesis \eqref{hyp} applies to all grid cubes}. Let
+\[n_k=100\,k,\qquad\Lambda^{(k)}=\Lambda_{n_k}=384\,n_k^2,\qquad\Theta_k=\frac8\kappa\bigl(\Lambda^{(k)}\bigr)^{12r_k}.\]
+As $r_k$ grows like $k^{10/11}$, $\log\Theta_k\le C k^{10/11}\log k$; so for large $l$ and all $k\ge k_0-1$
+\begin{equation}\label{theta}
+r_k\ \le\ \Theta_k\ \le\ 2^{\eps k/20}.
+\end{equation}
+This is the point where it matters that the exponent in \eqref{hyp} is larger than $1$. We write $\Theta_-=\Theta_{k_0-1}\le(2l)^{\eps/20}$ and $r_-=r_{k_0-1}$.
+
+\emph{Links.} A link $e=(q,q')$ consists of two grid cubes that are equal or have a common piece of a face of positive area. Let $k=k(e)$ be the larger of the indices of their shells. As the cubes are dyadic, the smallest box $h(e)$ that contains both has sides at most $2r_k$. For $z\in q$, $z'\in q'$ choose a path of neighbouring sites in $h(e)$ from $z$ to $z'$ with at most $6r_k$ steps. The transposition of $z$ and $z'$ is a product of at most $12r_k$ exchanges of neighbours along this path, there and back. Let $\pi_0=1,\pi_1,\dots,\pi_J=(z\,z')$, $J\le12r_k$, be the partial products. If $\tau$ is a configuration with $z,z'\notin\tau$, then
+\[\zeta_j=\pi_j(\tau+z),\quad j=0,\dots,J,\qquad\zeta_0=\tau+z,\quad\zeta_J=\tau+z',\]
+is a path of configurations in which each step exchanges two neighbours in $h(e)$. The $\pi_j$ are fixed permutations of the sites. So \emph{for given $z,z',j$ the map $\tau\mapsto\zeta_j$ is injective.}
+
+\subsection{Good and bad configurations}\label{sec:good}
+Call $\tau$ \emph{good} if (a) and (b) hold.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=2pt]
+\item In every grid cube $q$, $\sum_{z\in q}w^+_z(\tau)>\frac18m\abs q$. Then some $z\in q$ has $z\notin\tau$ and $w^+_z(\tau)\ge\frac m8$; let $z_q(\tau)$ be the first one in a fixed order of the sites.
+\item For every link $(q,q')$, every $z\in q$, $z\notin\tau$ with $w^+_z(\tau)\ge\frac m8$, every $z'\in q'$, $z'\notin\tau$, and every $j<J$: $\psi(\zeta_{j+1})\ge\psi(\zeta_j)/\Lambda^{(k)}$.
+\end{enumerate}
+If (b) holds up to the step $j$, then, since $\psi(\zeta_0)=w_z^+(\tau)\psi(\tau)\ge\frac\kappa8\psi(\tau)$,
+\begin{equation}\label{compare}
+\psi(\tau)\ \le\ \Theta_k\,\psi(\zeta_i)\qquad\text{for all }i\le j .
+\end{equation}
+So \emph{every} configuration on the way has, up to the factor $\Theta_k$, at least the weight of $\tau$. The weights are never compared from one link to the next.
+
+\emph{Bad configurations have a small weight.} The shell $k$ has at most $C2^{3k}$ cubes and links. By Corollary~\ref{cor:cube} (a) fails with probability at most $\sum_{k\ge k_0-1}C2^{3k}e^{-100k}$. If (b) fails for some $z,z'$, let $j$ be the first step that violates it. By \eqref{compare} $\psi(\tau)^2\le\Theta_k^2\psi(\zeta_j)^2$, and $\zeta_j$ belongs to the event of Lemma~\ref{lem:exchange} for the pair of neighbours exchanged in this step. As $\tau\mapsto\zeta_j$ is injective, the weight of these $\tau$ is at most
+\[\sum_{k\ge k_0-1}C2^{3k}\cdot r_k^6\cdot12r_k\cdot\Theta_k^2\cdot73728\,n_k^4\,4^{-n_k}.\]
+With $n_k=100k$ and \eqref{theta}, for large $l$
+\begin{equation}\label{bad1}
+\sum_{\tau\text{ not good}}\psi(\tau)^2\ \le\ l^{-60}.
+\end{equation}
+
+In \eqref{start} we also need the weight of $\tau+x$. For $x\in b$ consider in addition the condition
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]\setcounter{enumi}{2}
+\item $w_x^+(\tau)\le\Theta_-$.
+\end{enumerate}
+\emph{The configurations $\sigma=\tau+x$ for which} (c) \emph{fails have a total weight $\sum\psi(\sigma)^2\le l^{-60}$.} Indeed, by Corollary~\ref{cor:cube} for the removal, outside an event of weight at most $e^{-100(k_0-1)}$ there is a $z\in\sigma$ in the grid cube of $x$ with $\psi(\sigma-z)\ge\frac m8\psi(\sigma)$. From $\sigma-z$ one gets to $\sigma-x$ by the transposition of $x$ and $z$, in at most $12r_-$ steps. Outside an event of weight at most $r_-^3\cdot12r_-\cdot\Theta_-^2\cdot73728n^44^{-n}$, $n=100(k_0-1)$, all these steps lose at most the factor $\Lambda_n$; this is shown as before, with $\sigma$ in the place of $\tau$. Then $\psi(\sigma-x)\ge\psi(\sigma)/\Theta_-$, which is (c).
+
+Now split the pairs $(\tau,x)$ in \eqref{start}. For the pairs with $\tau$ not good or (c) violated use $\abs{u(\tau+x)-u(\tau)}\psi(\tau)\psi(\tau+x)\le\psi(\tau)\abs{v(\tau+x)}+\psi(\tau+x)\abs{v(\tau)}$ and the Cauchy--Schwarz inequality. Where (c) holds and $\tau$ is not good, $\sum\psi(\tau+x)^2\le\Theta_-^2\sum\psi(\tau)^2\le\Theta_-^2l^{-60}$; where (c) fails, $\sum\psi(\tau)^2\le\Theta_-^{-2}\sum\psi(\tau+x)^2\le l^{-60}$. So for large $l$ these pairs contribute at most $l^{-25}\nrm v$. For the other pairs $\psi(\tau)\psi(\tau+x)=\psi(\tau)^2w^+_x(\tau)\le\Theta_-\psi(\tau)^2$. Hence
+\begin{equation}\label{goodpart}
+\abs{\av{v,Y_b\psi}}\ \le\ \Theta_-\,l^{-3}\sum_{x\in b}\ \sum_{\tau\text{ good},\,\tau\not\ni x}\psi(\tau)^2\,\abs{u(\tau+x)-u(\tau)}+l^{-25}\nrm v .
+\end{equation}
+
+\subsection{Random paths}
+Identify a site $x$ with the unit cube $x+[0,1)^3$. For $x\in b$ take the segment that starts at the centre of this unit cube, has a uniformly distributed direction on the sphere and a length that is uniformly distributed in $[2^K,\frac322^K]$. It stays in $B_{K+1}$. Let $q_0\ni x$, $q_1,\dots,q_n$ be the grid cubes that it visits, one after the other. With probability one, consecutive cubes form a link. \emph{The law of the path does not depend on $\tau$.} For good $\tau$ put $u_q=u(\tau+z_q(\tau))$. In the last cube choose a site $z\in q_n$ with probability $w_z^+(\tau)/\sum_{z'\in q_n}w_{z'}^+(\tau)$. Then
+\begin{multline}\label{telescope}
+u(\tau+x)-u(\tau)=\bigl[u(\tau+x)-u_{q_0}\bigr]+\sum_{i<n}\bigl[u_{q_i}-u_{q_{i+1}}\bigr]\\+\bigl[u_{q_n}-u(\tau+z)\bigr]+\bigl[u(\tau+z)-u(\tau)\bigr],
+\end{multline}
+and we take the mean over the path and $z$, and over $x\in b$.
+
+\emph{One link.} Let $e=(q,q')$, $k=k(e)$, and let $\EE_{h(e)}(v)$ be the sum of $\EE_{xy}(v)$ over the bonds in $h(e)$. For good $\tau$ use the path $\zeta_0,\dots,\zeta_J$ from $\tau+z_q(\tau)$ to $\tau+z_{q'}(\tau)$, the Cauchy--Schwarz inequality for its $J\le12r_k$ steps, and $\psi(\tau)^2\le\Theta_k^2\psi(\zeta_j)\psi(\zeta_{j+1})$ from \eqref{compare}. Then sum over \emph{all} $z\in q$, $z'\in q'$ instead of the pair that belongs to $\tau$:
+\begin{align}
+\sum_{\tau\text{ good}}\psi(\tau)^2\abs{u_q-u_{q'}}^2
+&\le\sum_{z,z'}12r_k\sum_{j<J}\Theta_k^2\sum_\tau\psi(\zeta_j)\psi(\zeta_{j+1})\abs{u(\zeta_j)-u(\zeta_{j+1})}^2\notag\\
+&\le r_k^6\cdot(12r_k)^2\cdot2\Theta_k^2\,\EE_{h(e)}(v)\ \le\ \Theta_k^3\,\EE_{h(e)}(v).\label{link}
+\end{align}
+The factor $2$ is there because an unordered pair can occur in both directions. The same bound holds, with $q=q'$, if $z_{q'}(\tau)$ is replaced by a fixed empty site $z'\in q$, or if one sums over all $z'\in q$.
+
+\emph{How often a link is used.} Let $p(e)$ be the probability of the link $e$, averaged over $x\in b$. A segment from a given point with a random direction meets a given cube of side $r$ at the distance $d$ with probability at most $C\min(1,r^2/d^2)$. A cube in a shell $k\ge k_0$ has distance at least $2^{k-1}$ from $b$. For a cube in $B_{k_0}$ the mean over $x\in b$ of $\min(1,r_-^2/d^2)$ is at most $Cr_-^2/l^2$, since $\sum_{0<\abs x\le l}\abs x^{-2}\le Cl$ in three dimensions. So
+\begin{equation}\label{pe}
+p(e)\ \le\ C\,r_k^2\,4^{-k},\qquad k=k(e).
+\end{equation}
+There are at most $C(2^k/r_k)^3$ links with $k(e)=k$. \emph{Here the dimension enters:}
+\begin{equation}\label{resistance}
+\sum_ep(e)^2\,\Theta_{k(e)}^3\ \le\ C\sum_{k\ge k_0-1}\frac{2^{3k}}{r_k^3}\,r_k^4\,2^{-4k}\,\Theta_k^3\ =\ C\sum_{k\ge k_0-1}r_k\Theta_k^3\,2^{-k}\ \le\ C\,l^{-1+\eps/5}.
+\end{equation}
+In dimension $d$ the sum would be $\sum_k2^{-(d-2)k}$, up to small powers.
+
+\emph{The four parts of \eqref{telescope}.} By \eqref{link}, $\sum_\tau\psi(\tau)^2=1$, \eqref{resistance} and the fact that every bond lies in a bounded number of the boxes $h(e)$, the \emph{second part} contributes to $l^{-3}\sum_x\sum_\tau\psi(\tau)^2\abs{\,\cdot\,}$ at most
+\[\sum_ep(e)\,\Theta_{k(e)}^{3/2}\EE_{h(e)}(v)^{1/2}\ \le\ \Bigl(\sum_ep(e)^2\Theta_{k(e)}^3\Bigr)^{1/2}\bigl(C\EE(v)\bigr)^{1/2}\ \le\ C\,l^{-1/2+\eps/10}\,\EE(v)^{1/2}.\]
+The \emph{first part} is a link inside $q_0\ni x$, from $\tau+z_{q_0}(\tau)$ to $\tau+x$. Each cube contains at most $r_-^3$ of the $l^3$ sites $x$, and at most $C(l/r_-)^3$ cubes meet $b$. So it contributes at most
+\[l^{-3}\sum_qr_-^3\Theta_-^{3/2}\EE_q(v)^{1/2}\ \le\ C\,\Theta_-^{3/2}(r_-/l)^{3/2}\EE(v)^{1/2}\ \le\ C\,l^{-1}\,\EE(v)^{1/2}.\]
+\emph{Third part.} The end point of the segment has a probability density at most $C8^{-K}$, and it lies in one of the two outer shells. So a given cube $q$ is the last one with probability $P(q)\le C\abs q8^{-K}$, and $\abs q\le r_K^3$. As the probabilities of the $z$ are at most $1$, this part contributes at most
+\[\sum_qP(q)\Theta_K^{3/2}\EE_q(v)^{1/2}\le\Theta_K^{3/2}\bigl(\max_qP(q)\bigr)^{1/2}\EE(v)^{1/2}\le C\bigl(\Theta_Kr_K2^{-K}\bigr)^{3/2}\EE(v)^{1/2}\le C\,l^{-1}\EE(v)^{1/2}.\]
+\emph{Fourth part: the source.} For good $\tau$ the Cauchy--Schwarz inequality gives, with $W_q=\sum_{z\in q}w_z^+(\tau)\ge\frac\kappa8\abs q$,
+\[\sum_qP(q)\sum_{z\in q}\frac{w^+_z(\tau)}{W_q}\abs{u(\tau+z)-u(\tau)}\le\Bigl[\sum_q\frac{P(q)^2}{W_q}\Bigr]^{1/2}\Bigl[\sum_zw_z^+(\tau)\abs{u(\tau+z)-u(\tau)}^2\Bigr]^{1/2}.\]
+The first factor is at most $\max_q(P(q)/W_q)^{1/2}\le(C8^{-K})^{1/2}\le CV^{-1/2}$. Since $\psi(\tau)^2w_z^+(\tau)=\psi(\tau)\psi(\tau+z)$, the mean of the second factor over $\tau$ is at most $(\sum_z\EE_z(v))^{1/2}\le(\EE(v)/\lambda)^{1/2}$. So this part contributes at most $C(\lambda V)^{-1/2}\EE(v)^{1/2}$.
+
+Insert this into \eqref{goodpart}. With $\Theta_-\le(2l)^{\eps/20}$ we have proved: \emph{for every vector $v$}
+\begin{equation}\label{current}
+\abs{\av{v,Y_b\psi}}\ \le\ C\,l^{\eps/5}\Bigl(\frac1l+\frac1{\lambda V}\Bigr)^{1/2}\EE(v)^{1/2}+l^{-25}\nrm v .
+\end{equation}
+
+\subsection{End of the proof}
+Take $v=Y_b\psi$. Then $\nrm v\le1$, and $\EE(v)=\half\av{\com{Y_b}{\com{H_\lambda}{Y_b}}}\le Cl^{-3}$: the double commutator is $l^{-6}$ times a sum of at most $Cl^3$ bounded terms. The left side of \eqref{current} is $t(l)$. The right side of \eqref{gain} is at least $C\,l^{-2}$, so the term $l^{-25}$ does not matter. This gives \eqref{gain}. \qed
+
+\section{Order on one block of fixed size}\label{sec:block}
+In this section we compare with the model without interaction. Let
+\[H_\mu=-\sum_{\av{xy}}(S^+_xS^-_y+S^-_xS^+_y)-\mu\sum_xn_x ,\qquad E_\mu=\text{its lowest eigenvalue on the whole space.}\]
+For a state $\omega$ on a torus $\omega(H_\mu)-E_\mu\ge0$ is its \emph{excess}. Fix $\mu_1<6$ and let $\abs\mu\le\mu_1$. Constants $C,c>0$ depend on $\mu_1$ only.
+
+\subsection{Densities}
+Let $E_N$ be the lowest energy of $N$ particles for $\mu=0$. Since $S_x^+S_y^-+S^-_xS_y^+\le n_x+n_y$, $E_N\ge-6N$. Product states of density $\varrho$ have the energy $-V(6\varrho(1-\varrho)+\mu\varrho)$, and its minimum over $\varrho$ is $-V(6+\mu)^2/24$. So
+\begin{equation}\label{sectors}
+E_N-\mu N-E_\mu\ \ge\ (6+\mu)\Bigl[\frac{6+\mu}{24}V-N\Bigr],
+\end{equation}
+and the same for holes, with $-\mu$ and $V-N$. Put $\varrho_1=(6-\mu_1)/48$. If $N/V\notin[\varrho_1,1-\varrho_1]$, then $E_N-\mu N-E_\mu\ge c_1V$ with $c_1=(6-\mu_1)^2/48$. A minimiser $N$ of $E_N-\mu N$ has $N/V\in[2\varrho_1,1-2\varrho_1]$.
+
+\subsection{Two copies}\label{sec:copies}
+Take two copies of the system, with operators $S^\pm_{1x},S^\pm_{2x}$. At each site let $P^+=\frac1{\sqrt2}(S_1^++S_2^+)$ and $Q^+=\frac\ii{\sqrt2}(S_1^+-S_2^+)$. If $\lvert0\rangle$ is the empty site, $\lvert\mathsf p\rangle=P^+\lvert0\rangle$, $\lvert\mathsf q\rangle=Q^+\lvert0\rangle$, $\lvert2\rangle=S_1^+S_2^+\lvert0\rangle$, then
+\[P^+\lvert\mathsf p\rangle=\lvert2\rangle=Q^+\lvert\mathsf q\rangle,\qquad P^+\lvert\mathsf q\rangle=0=Q^+\lvert\mathsf p\rangle .\]
+So in the orthonormal basis $\lvert0\rangle,\lvert\mathsf p\rangle,\lvert\mathsf q\rangle,\lvert2\rangle$ all elements of $P^\pm,Q^\pm$ are $0$ or $1$, and $n_1+n_2$ is diagonal. Moreover, for $x\ne y$,
+\begin{equation}\label{foldid}
+P_x^+P_y^-\pm Q_x^+Q_y^-=\begin{cases}S^+_{1x}S^-_{1y}+S^+_{2x}S^-_{2y}&(+)\\S^+_{1x}S^-_{2y}+S^+_{2x}S^-_{1y}&(-).\end{cases}
+\end{equation}
+Let $K=H_\mu\otimes1+1\otimes H_\mu$. For a real function $\phi_{xy}=-\phi_{yx}$ on the oriented bonds let
+\[K(\phi)=-\sum_{\av{xy}}\bigl[e^{\ii\phi_{xy}}P_x^+P_y^-+e^{-\ii\phi_{xy}}Q_x^+Q_y^-+\text{h.c.}\bigr]-\mu\sum_x(n_{1x}+n_{2x}).\]
+\begin{lemma}[Misaki~\cite{Mi1}]\label{lem:fold}
+$K(\phi)\ge2E_\mu$. Moreover $K(\phi)=K+\sum_{\av{xy}}\bigl[(1-\cos\phi_{xy})B_{xy}-\sin(\phi_{xy})T_{xy}\bigr]$ with
+\[B_{xy}=S^+_{1x}S^-_{1y}+S^+_{2x}S^-_{2y}+\text{h.c.},\qquad T_{xy}=\ii(S^+_{1x}S^-_{2y}+S^+_{2x}S^-_{1y})+\text{h.c.},\qquad\nrm{B_{xy}},\nrm{T_{xy}}\le2 .\]
+\end{lemma}
+\begin{proof}
+By \eqref{foldid} $K(0)=K$, whose lowest eigenvalue is $2E_\mu$. In the basis above the off-diagonal elements of $K(0)$ are $\le0$, and those of $K(\phi)$ have the same moduli; the diagonals agree. So $\av{\Psi,K(\phi)\Psi}\ge\av{\abs\Psi,K(0)\abs\Psi}\ge2E_\mu\nrm\Psi^2$. The expansion follows from \eqref{foldid}.
+\end{proof}
+
+\begin{lemma}[a reference state]\label{lem:reference}
+There are $m_0\in(0,\half]$, $C$ and $L_0$ such that for $L\ge L_0$ there is a state $\omega^{\mathrm r}$ on the torus with $\omega^{\mathrm r}(S^-_x)=m_0'\ge m_0$ for all $x$, $m_0'\leq\frac12$ real, and an excess of at most $C/V$.
+\end{lemma}
+\begin{proof}
+Let $N$ minimise $E_N-\mu N$, let $\psi_N$ be the ground state of $N$ particles (positive, unique, translation invariant), $S_0=V^{-1/2}\sum_xS^-_x$ and $a_0=\nrm{S_0\psi_N}^2$. By (I1) and \eqref{sectors} $a_0\ge cV$ for $L\ge L_0$. Let $\omega^{\mathrm r}$ be given by the vector $(\psi_N+\psi')/\sqrt2$, $\psi'=S_0\psi_N/\sqrt{a_0}$. Both vectors are translation invariant; hence $\omega^{\mathrm r}(S^-_x)=\half V^{-1/2}\av{\psi',S_0\psi_N}=\half(a_0/V)^{1/2}$. With $X=H_\mu-E_\mu\ge0$, $X\psi_N=0$,
+\[\av{S_0\psi_N,XS_0\psi_N}+\av{S_0^*\psi_N,XS_0^*\psi_N}=\av{\com{S_0^*}{\com{H_\mu}{S_0}}}_{\psi_N}\le C ,\]
+since the double commutator is $V^{-1}$ times a sum of at most $CV$ bounded terms. So the excess is $\half\av{\psi',X\psi'}\le C/2a_0$.
+\end{proof}
+
+\begin{proposition}[comparison; {\cite[Theorem~2.1]{CE}}]\label{prop:compare}
+Let $L\ge L_0$. For \emph{every} state $\omega$ on the torus, with $v_x=\omega(S^-_x)$,
+\[\sum_{\av{xy}}\abs{v_x-v_y}^2\ \le\ C\Bigl[\omega(H_\mu)-E_\mu+\frac1V\Bigr].\]
+\end{proposition}
+\begin{proof}
+Take the state $\omega\otimes\omega^{\mathrm r}$ in Lemma~\ref{lem:fold}. Expectations of products factorise, and $\av{T_{xy}}=2m_0'g_{xy}$ with $g_{xy}=\im(v_x-v_y)$, $\abs{g_{xy}}\le1$; $\av{B_{xy}}\le2$. Choose $\phi_{xy}\in[-\frac\pi6,\frac\pi6]$ with $\sin\phi_{xy}=m_0'g_{xy}$. As $1-\sqrt{1-s^2}\le\frac35s^2$ for $\abs s\le\half$,
+\[2E_\mu\le\omega(H_\mu)+\omega^{\mathrm r}(H_\mu)+\sum\bigl[2(1-\cos\phi_{xy})-2m_0'g_{xy}\sin\phi_{xy}\bigr]\le\omega(H_\mu)+\omega^{\mathrm r}(H_\mu)-\tfrac45m_0'^2\sum g_{xy}^2 .\]
+This bounds the sum of the $\abs{\im(v_x-v_y)}^2$. Apply it also to $\omega$ after the rotation $S^-_x\to\ii S^-_x$, which does not change $\omega(H_\mu)$, to bound the real parts.
+\end{proof}
+In~\cite{CE} the constant is better and gauge fields are allowed; that version has been checked in Lean~4. Note that $\omega$ is arbitrary.
+
+\subsection{Weak measurements}
+For a self-adjoint matrix $X_0$ and $s>0$ let
+\[k_z=(2\pi s^2)^{-1/4}\exp\bigl(-(z-X_0)^2/4s^2\bigr),\qquad\Q(X)=\int k_zXk_z\dd z .\]
+This describes a measurement of $X_0$ with a Gaussian error $s$ and the result $z$. In an eigenbasis of $X_0$ one reads off
+\begin{equation}\label{gauss}
+\int k_z^2\dd z=1,\qquad\int zk_zXk_z\dd z=\half\{X_0,\Q(X)\},\qquad\int z^2k_z^2\dd z=X_0^2+s^2,
+\end{equation}
+and that $\Q(X)$ is the mean of $e^{\ii\tau X_0}Xe^{-\ii\tau X_0}$ over a centred Gaussian $\tau$ of variance $1/4s^2$. Hence $\nrm{\Q(X)}\le\nrm X$ and $\nrm{\Q(X)-X}\le\nrm{\com{X_0}{\com{X_0}X}}/8s^2$.
+
+\begin{lemma}[neighbouring blocks]\label{lem:neighbours}
+Let $\omega$ be a translation invariant state on the torus, $L\ge L_0$, that is invariant under the rotations $S^-_x\to e^{\ii\alpha}S^-_x$ and has an excess of at most $\eta V$. Let $X$ be a cube whose side $r\le L$ is a power of two, $r\geq 2$, and let $a,a'$ be the means of $S^-_x$ over two of its eight children, the cubes of side $r/2$. Then
+\[\Delta:=\half\,\omega\bigl(\{(a-a')^*,a-a'\}\bigr)\ \le\ C\bigl(\eta r^2+r^{-2}\bigr).\]
+\end{lemma}
+\begin{proof}
+Let $\Delta>0$, $T=a-a'=\sum_xf_xS^-_x$, $X_0=T+T^*$. Then $\sum f_x^2=16r^{-3}$. By the invariance under rotations $\omega(T^2)=0$, so $\omega(X_0^2)=2\Delta$. Take $n\ge(L/2r)^3$ disjoint translates $X_i$ of $X$ and measure the corresponding commuting operators $X_{0,i}$, all with the error $s^2=\Delta$. Let $\omega_z$ be the state after the results $z=(z_i)$ and $v^z_x=\omega_z(S^-_x)$.
+
+\emph{Cost.} The energy of a bond changes at most by $(f_x^2+f_y^2)/s^2$, since $f_xS^-_x+\text{h.c.}$ has norm $\abs{f_x}$; if the bond joins two of the cubes, change the bond in two steps. The term $\mu n_x$ changes by at most $3f_x^2/s^2$. So the mean energy after the measurements is at most $\omega(H_\mu)+9n\cdot16r^{-3}/\Delta$.
+
+\emph{Gain.} Proposition~\ref{prop:compare} holds for every $\omega_z$. Take the mean over the results. By \eqref{gauss} the mean of $z_i^2$ is $2\Delta+s^2=3\Delta$ and the mean of $z_iv_x^z$ for $x\in X_i$ is $h_x:=\half\omega(\{X_{0,i},\Q_i(S^-_x)\})$, because the operators measured elsewhere commute with those in $X_i$. By the Cauchy--Schwarz inequality the mean of $\abs{v_x^z-v_y^z}^2$ is at least $\abs{h_x-h_y}^2/3\Delta$. Together, after division by $n$ and with $V/n\le8r^3$ and $V^{-1}/n\le8r^{-3}$,
+\begin{equation}\label{gradient}
+\sum_{\av{xy}\subset X}\abs{h_x-h_y}^2\ \le\ C\Delta\bigl[\eta r^3+r^{-3}+r^{-3}/\Delta\bigr]\ \le\ C\bigl(\Delta\eta r^3+r^{-3}\bigr).
+\end{equation}
+
+\emph{Conclusion.} The difference of the means of $h$ over the two children is $\half\omega(\{X_0,\Q(T)\})$. As $\omega(T^2)=0$, $\half\omega(\{X_0,T\})=\Delta$. The double commutator $\com{X_0}{\com{X_0}T}$ has norm at most $Cr^{-6}$, so the replacement of $\Q(T)$ by $T$ costs at most $\omega(X_0^2)^{1/2}Cr^{-6}/\Delta\le Cr^{-6}\Delta^{-1/2}$. If $\Delta\le C'r^{-4}$ there is nothing to prove. Otherwise, for $C'$ large enough, the difference of the means is at least $\half\Delta$. On a cube of side $r$ the Poincar\'e inequality $\sum_X\abs{h-\mean h}^2\le Cr^2\sum\abs{h_x-h_y}^2$ holds, with a sum over the bonds in $X$ on the right. So the squared difference of the means over two children is at most $Cr^{-1}\sum\abs{h_x-h_y}^2$, and $\frac14\Delta^2\le C(\Delta\eta r^2+r^{-4})$. This implies the claim.
+\end{proof}
+
+\subsection{Every state of low energy}
+\begin{theorem}[{\cite[Theorem~2.3]{T}}, in the form needed here]\label{thm:low}
+For $\mu_1<6$ and $p_0>0$ there are $\delta>0$ and $L_0$ such that for $L\ge L_0$, $\abs\mu\le\mu_1$ the following holds. Let $\omega$ be a translation invariant state on the torus with a fixed number $N\le\half V$ of particles and an excess of at most $\delta V$. Then, with $\varrho=N/V$ and $S^-_p=V^{-1/2}\sum_xe^{-\ii p\cdot x}S^-_x$,
+\[\frac1V\sum_{\abs p\le p_0}\omega\bigl((S^-_p)^*S^-_p\bigr)\ \ge\ \tfrac1{25}\,\varrho(1-\varrho).\]
+\end{theorem}
+The proof is in Appendix~\ref{sec:app}. One cannot expect more: a slowly twisted ground state has a very small excess, and all its particles may have a wave number that is small but not zero.
+
+\begin{proposition}[the base]\label{prop:base}
+For $\mu_1<6$ there are $s,c_B\in(0,1)$, $C_B$, a power of two $r_B$ and $L_B$ such that the following holds for $\abs\mu\le\mu_1$, $\abs D\le1$, $L\ge L_B$ and $0<\lambda\le1$ with $\eta:=3\abs D+\lambda\le c_B$. For the ground state $\psi_\lambda$ of $H_\lambda$ and powers of two $r\le q\le\min(L,c_B\eta^{-1/2})$
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2pt]
+\item $g_\lambda(q)\ge s$ if $q\ge r_B$;
+\item $t_\lambda(r)\le2t_\lambda(q)+C_B(\eta q^2+r^{-2})$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Let $\omega$ be the mean of the state $\psi_\lambda$ over the rotations $S^-_x\to e^{\ii\alpha}S_x^-$. It is invariant under translations and rotations, and it agrees with $\psi_\lambda$ on all operators that conserve the particle number, in particular on $H_\mu$, $a_b^*a_b$ and $\{(a-a')^*,a-a'\}$.
+
+\emph{Its excess is at most $\eta V$.} Take a ground state $\phi$ of $H_\mu$ with a definite particle number as a trial state for $H_\lambda=H_\mu+DU-\lambda\sum R_x$, $U=2\sum_{\av{xy}}S^z_xS^z_y$. Since $\av{R_x}_\phi=0$, $\abs{\av U}\le\frac32V$ in every state and $\abs{\av{R_x}}\le1$, we get $\av{H_\mu}_{\psi_\lambda}-E_\mu\le3\abs DV+\lambda V$.
+
+(ii) Let $b=b_0\subset b_1\subset\dots\subset b_j$ be cubes of sides $r,2r,\dots,q$, each a child of the next. $a_{b_i}-a_{b_{i+1}}$ is a mean of differences $a_{b_i}-a_{b'}$ with the children $b'$ of $b_{i+1}$. For $T=a_{b_i}-a_{b'}$ we have $\nrm{\ii(T^*-T)\psi_\lambda}^2\le2\av{T^*T+TT^*}\le C(\eta4^ir^2+4^{-i}r^{-2})$ by Lemma~\ref{lem:neighbours}. Sum the square roots: $\nrm{(Y_{b_0}-Y_{b_j})\psi_\lambda}\le C(\eta^{1/2}q+r^{-1})$. This gives (ii).
+
+(i) For the eight children $X_i$ of a cube $X$ one has $a_X=\frac18\sum a_{X_i}$, and with $\Delta_{ij}$ as in Lemma~\ref{lem:neighbours}
+\[g(X)=\tfrac18\sum_ig(X_i)-\tfrac1{128}\sum_{i,j}\Delta_{ij}.\]
+By translation invariance $g(X_i)$ does not depend on $i$. So from the side $r_B$ up to the side $q$ the loss is at most a geometric sum, $g(q)\ge g(r_B)-C(\eta q^2+r_B^{-2})$.
+
+It remains to bound $g(r_B)$. Let $Y$ be a cube of side $r_B$ and $\hat Y(p)=r_B^{-3}\sum_{x\in Y}e^{\ii p\cdot x}$. For translation invariant $\omega$, with $a_p=\omega((S_p^-)^*S_p^-)$ and $c_p=\omega(S_p^-(S^-_p)^*)$,
+\[g(r_B)=\frac1V\sum_p\half(a_p+c_p)\abs{\hat Y(p)}^2 .\]
+Let $p_0$ be such that $\abs{\hat Y(p)}^2\ge\half$ for $\abs p\le p_0$. Decompose $\omega=\sum_Np_N\omega_N$ into states with $N$ particles. Their excesses are $\ge0$ and have the mean at most $\eta V$. By \eqref{sectors} the $N$ with $N/V\notin[\varrho_1,1-\varrho_1]$ have total weight at most $\eta/c_1$, and those with an excess above $\delta V$, with $\delta$ from Theorem~\ref{thm:low}, have weight at most $\eta/\delta$. For all other $N$ Theorem~\ref{thm:low}, applied to the holes if $N>\half V$, gives $V^{-1}\sum_{\abs p\le p_0}(a_p+c_p)\ge\frac1{25}\varrho_1(1-\varrho_1)$ in the state $\omega_N$. If $\eta\le\frac14\min(c_1,\delta)$, then $g(r_B)\ge\half\cdot\half\cdot\half\cdot\frac1{25}\varrho_1(1-\varrho_1)=:2s$.
+
+\emph{Order of the choices:} $s$ depends on $\mu_1$ only. Choose $r_B$ with $Cr_B^{-2}\le\half s$; then $p_0$, $\delta$; then $c_B$ with $c_B\le\frac14\min(c_1,\delta)$ and $Cc_B^2\le\half s$.
+\end{proof}
+
+\section{Proof of Theorem \ref{thm:main}}\label{sec:proof}
+Let $s,c_B,C_B,r_B,L_B$ be the constants of Proposition~\ref{prop:base} for the given $\mu_1$. Put $\kappa=\sqrt s$, $\eps=\frac1{20}$, and let $C_*,l_*$ be the constants of Proposition~\ref{prop:main} for these $\kappa,\eps$, so that its conclusion reads $t(l)\le C_*l^{-29/20}$. \emph{They do not depend on $r_0$.} Now choose, one after the other,
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+\item a power of two $r_0\ge r_B$, large;
+\item a power of two $l_2\ge\max(l_*,\exp(r_0^{11/10}))$, large;
+\item $\lambda_0=\half l_2^{-4}$ and $D_1=\frac16l_2^{-4}$. Then $\eta=3\abs D+\lambda\le l_2^{-4}$ for all $\abs D\le D_1$, $\lambda\le\lambda_0$, and Proposition~\ref{prop:base} covers all sides from $r_B$ to $c_Bl_2^2$;
+\item $L_0$, large compared with $l_2^2$ and $L_B$; it depends on all the other constants.
+\end{itemize}
+Fix $D,\mu,L$ as in the theorem. For $V^{-1}\le\lambda\le\lambda_0$ consider the statement
+\begin{equation}\label{hypothesis}
+\mathbf H(\lambda):\qquad m_\lambda\ge\kappa,\qquad t_\lambda(r)\le r^{-11/10}\ \text{ for all powers of two }r\text{ with }r_0\le r\le L/200 .
+\end{equation}
+
+\emph{(A) $\mathbf H(\lambda)$ implies $\mathbf H(\lambda)$ with strict inequalities.} For $l_2\le r\le L/200$ Proposition~\ref{prop:main} applies, and $t_\lambda(r)\le C_*r^{-29/20}\le\half r^{-11/10}$ if $l_2$ is large. For $r_0\le r<l_2$ use Proposition~\ref{prop:base}(ii) with $q=l_2$:
+\[t_\lambda(r)\ \le\ 2C_*l_2^{-29/20}+C_B\bigl(l_2^{-4}l_2^2+r^{-2}\bigr)\ \le\ \bigl[2C_*l_2^{-7/20}+C_Bl_2^{-9/10}+C_Br_0^{-9/10}\bigr]\,r^{-11/10}\ \le\ \half r^{-11/10},\]
+if $r_0$ and then $l_2$ are large. By Lemma~\ref{lem:var} and Proposition~\ref{prop:base}(i)
+\[m_\lambda^2\ \ge\ 4g_\lambda(l_2)-2t_\lambda(l_2)\ \ge\ 4s-2C_*l_2^{-29/20}\ \ge\ 2s\ >\ \kappa^2 .\]
+
+\emph{(B) $\mathbf H(\lambda_0)$ holds.} By Lemma~\ref{lem:start} $t_{\lambda_0}(r)\le Cl_2^2r^{-3}$. Let $l_3$ be the power of two in $[l_2^{11/10},2l_2^{11/10})$. For $r\ge l_3$ we have $r^{19/10}\ge l_2^{2.09}$, so $t_{\lambda_0}(r)\le\frac18r^{-11/10}$ for large $l_2$. For $r_0\le r<l_3$ use Proposition~\ref{prop:base}(ii) with $q=l_3\le c_Bl_2^2$:
+\[t_{\lambda_0}(r)\ \le\ \tfrac14l_3^{-11/10}+C_B\bigl(4l_2^{-4+2.2}+r^{-2}\bigr)\ \le\ r^{-11/10},\]
+since $l_2^{-1.8}$ is much smaller than $l_3^{-11/10}\ge\frac13l_2^{-1.21}$. As in (A), $m_{\lambda_0}^2\ge4g(l_3)-2t(l_3)\ge2s$.
+
+\emph{(C) Continuity.} $L$ is fixed, and the lowest eigenvalue of $H_\lambda$ is simple for $\lambda>0$; so $\psi_\lambda$ depends continuously on $\lambda$. Let $J$ be the set of all $\lambda\in[V^{-1},\lambda_0]$ such that $\mathbf H$ holds on $[\lambda,\lambda_0]$. It contains $\lambda_0$ by (B), it is closed, and by (A), since \eqref{hypothesis} consists of finitely many inequalities, $\lambda\in J$, $\lambda>V^{-1}$ implies that a neighbourhood of $\lambda$ in $[V^{-1},\lambda_0]$ belongs to $J$. Hence $J=[V^{-1},\lambda_0]$. This shows $m_\lambda\ge\kappa$, and \eqref{cov} gives the bound for $\av{S_x^+S_y^-}$. \qed
+
+There is no circle in this argument: at each $\lambda$ the hypothesis at the \emph{small} sides $r\sim(\log l)^{10/11}$ gives the conclusion at the side $l$, and the constants were fixed before. The source is lowered without any loss, because no constant depends on $\lambda$.
+
+\section{The infinite system, every density, finite boxes}\label{sec:infinite}
+\subsection{Proof of Theorem \ref{thm:infinite}}
+(a) Let $e_L(\lambda)$ be the ground state energy per site. It is a concave function of $\lambda$ with $e_L'(\lambda)=-m_\lambda$. The limit $e(\lambda)=\lim_Le_L(\lambda)$ exists and is concave. At all $\lambda$ where $e$ is differentiable, that is, at all but countably many, $m_\lambda\to-e'(\lambda)$, and $-e'$ does not decrease. By Theorem~\ref{thm:main} $-e'(\lambda)\ge\kappa$ on $(0,\lambda_0)$. So $m_s$ exists and is at least $\kappa$.
+
+(b) Fix such a $\lambda$. The states $\psi_\lambda$ on larger and larger tori have a subsequence that converges on all local operators, to a translation invariant state $\omega_\lambda$ with $\omega_\lambda(S_x^-)=-\half e'(\lambda)$. For $L\to\infty$ we have $\lambda V\ge l$ for every fixed $l$. As \eqref{hypothesis} holds, Proposition~\ref{prop:main} with any $\eps\le\frac1{20}$ gives $\omega_\lambda(Y_b^2)\le2Cl^{-2+\eps}$ for powers of two $l\ge l(\eps)$, with $C$ independent of $\lambda$. Now $a_b=\half(R_b+\ii Y_b)$ and therefore
+\[\abs{a_b-\half m}^2=\tfrac14\bigl[(R_b-m)^2+Y_b^2+\ii\com{R_b}{Y_b}\bigr],\qquad\nrm{\com{R_b}{Y_b}}\le2l^{-3},\]
+and $\av{(R_b-m)^2}\le t(l)$ by Lemma~\ref{lem:var}. So $\omega_\lambda(\abs{a_b+\half e'(\lambda)}^2)\le C'l^{-2+\eps}$. Let $\lambda\downarrow0$ along a subsequence for which $\omega_\lambda$ converges to a state $\omega$. For local $A$ we have $\av{A^*\com{H_\lambda}A}\ge0$ in $\psi_\lambda$, and this passes to both limits; so $\omega$ is a ground state of $H_0$. For the finitely many small $l$ enlarge $C'$.
+
+(c) $H_0$ and the inequality $\omega(A^*\com{H_0}A)\ge0$ are invariant under the rotations. So $\bar\omega$ is a ground state. It agrees with $\omega$ on $S^+_xS^-_y$, and \eqref{cov} gives the lower bound. By (b) and the triangle inequality $\omega(a_b^*a_b)^{1/2}$ differs from $\half m_s$ by at most $(C'l^{-2+\eps})^{1/2}$, and $\omega(a_b^*a_b)=l^{-6}\sum_{x,y\in b}\omega(S^+_xS^-_y)$. This gives the limit along the powers of two. The limit over all $l$ exists, because for a translation invariant state it is the mass at $p=0$ of the measure that belongs to $\omega(S^+_xS^-_y)$ by Bochner's theorem.\qed
+
+\subsection{Proof of Theorem \ref{thm:density}}
+Let $\mathcal G_\mu$ be the set of the states $\bar\omega$ that arise as in the last proof for given $D$ and $\mu$, and let $p_D(\mu)=-e(0)$ be the pressure for $\lambda=0$. It is a convex function of $\mu$. The energy per site of a translation invariant state $\omega'$, computed with $\mu'$, is at least $-p_D(\mu')$. For $\omega'\in\mathcal G_\mu$ and $\mu'=\mu$ it is equal to $-p_D(\mu)$, since $\abs{e(\lambda)-e(0)}\le\lambda$. So the density $\varrho'$ of $\omega'$ satisfies $p_D(\mu')\ge p_D(\mu)+(\mu'-\mu)\varrho'$ for all $\mu'$: it is a subgradient of $p_D$ at $\mu$.
+
+\emph{All subgradients occur.} Let $[\varrho_-,\varrho_+]$ be the interval of the subgradients at $\mu$. Take $\mu_n\downarrow\mu$ and $\omega_n\in\mathcal G_{\mu_n}$. The densities tend to $\varrho_+$, and a limit state $\omega_+$ is a translation and rotation invariant ground state for $\mu$, with $\omega_+(S_x^+S_y^-)\ge\frac14\kappa^2$ if all $\abs{\mu_n}\le\mu_1$. The same holds for $\varrho_-$. Mixtures of the two are again ground states for $\mu$, satisfy the same lower bound, and have every density in $[\varrho_-,\varrho_+]$. The subgradients of a convex function on an interval fill an interval. So it remains to find $\mu'<\mu_1<6$ such that for small $\abs D$ all subgradients at $\mu'$ are larger than $1-\varrho_1$, and all those at $-\mu'$ are smaller than $\varrho_1$; then every $\varrho\in[\varrho_1,1-\varrho_1]$ is a subgradient at some $\mu$ with $\abs\mu\le\mu'$. By symmetry the point $\mu'$ is enough.
+
+\emph{Densities near saturation.} We use: \emph{in a translation invariant state $\omega'$ of density $\varrho'$ one has $\re\omega'(S_x^+S^-_{x+e_j})\le\frac1\pi\sin\pi\varrho'$.} To see this restrict $\omega'$ to $n$ consecutive sites in the direction $j$. After a Jordan--Wigner transformation the hopping on this segment is the one of free fermions with the energies $-2\cos\frac{\pi i}{n+1}$, $i=1,\dots,n$. So with $M$ particles its energy is at least $-2\sum_{i\le M}\cos\frac{\pi i}{n+1}\ge-\frac{2n}\pi\sin\frac{\pi M}n-C$. As the sine is concave on $[0,\pi]$, the mean over $M$, with the mean value $\varrho'n$, is at least $-\frac{2n}\pi\sin\pi\varrho'-C$. Divide by $n\to\infty$.
+
+Let $\omega'$ have the density $1-h$ and minimise the energy per site for $D$ and $\mu=\mu'$. The full lattice is a possible competitor, and the term with $D$ is at most $\frac32\abs D$ per site in every state. So
+\[-\tfrac6\pi\sin\pi h-\mu'(1-h)-\tfrac32\abs D\le-\mu'+\tfrac32\abs D,\qquad\text{that is}\qquad\mu'h-\tfrac6\pi\sin\pi h\le3\abs D .\]
+For $h\in[\varrho_1,1]$ the function $6h-\frac6\pi\sin\pi h$ has a positive minimum. So one can choose $\mu'<6$ such that $\mu'h-\frac6\pi\sin\pi h\ge c>0$ on $[\varrho_1,1]$. For $3\abs D<c$ it follows that $h<\varrho_1$. Let $\mu_1=\half(\mu'+6)$, let $D_2$ be the smaller of $c/4$ and the $D_1$ of Theorem~\ref{thm:main} for this $\mu_1$, and $\kappa_2=\kappa(\mu_1)$.\qed
+
+\subsection{Proof of Proposition \ref{prop:finite}}
+(a) Take $\psi_\lambda$ with $\lambda=1/V$. By the variational principle $E_\lambda\le E(0)$, with a ground state of $H_0$ of definite particle number as a trial state. So $\av{H_0}_\lambda=E_\lambda+\lambda Vm_\lambda\le E(0)+1$.
+
+(b) In the state $\psi_{1/V}$ we have $\av{S^+_xS_y^-}\ge\frac14\kappa^2$ for $x\ne y$, and also for $x=y$, since $\av{n_x}=\nrm{S^-_x\psi}^2\ge\av{S^-_x}^2$. So its energy in $H_0-\frac kVS_\tot^+S^-_\tot$ is at most $E(0)+1-\frac14kV\kappa^2$. A ground state has at least the energy $E(0)-\frac kV\av{S^+_\tot S^-_\tot}$. Compare. \qed
+
+\section{Where the argument must fail}\label{sec:fail}
+A proof should not prove too much. In each of the following cases the conclusion is false, or not reached, and one can name the step that fails.
+\begin{itemize}[leftmargin=1.6em,itemsep=3pt]
+\item \emph{One dimension.} There is no condensate. In \eqref{resistance} the sum becomes $\sum_k2^{k}$: the resistance of a line grows with its length.
+\item \emph{Two dimensions.} There is order, by~\cite{Mi2}. Our argument does not show it: $\sum_ep(e)^2$ grows logarithmically, and, what is worse, one expects $t(r)\sim1/r$ there, so that the failure probability $e^{-cr}$ of the insertion does not beat the cost $e^{Cr\log r}$ of the transport. This is a limit of the method.
+\item \emph{$D>1$, zero field.} One expects order along the third axis and none in the plane. Section~\ref{sec:half} needs $\abs D\le1$. But the actual obstacle is the base: without order in the plane $g(q)\ge s$ is false on large blocks. The same happens already at $D=1$, $\mu=0$ if one asks for order in the plane in \emph{all} translation invariant states of low energy, since the antiferromagnet can choose the third axis. So our base, which speaks about all such states, cannot be extended to $D=1$.
+\item \emph{$D<-1$.} The system separates into full and empty regions. Lemma~\ref{lem:signs} is violated; this is seen in small systems, see Section~\ref{sec:tests}. At $D=-1$ and $\mu\neq0$ the lattice is empty or full without source, and the base fails.
+\item \emph{$\abs\mu>6$.} The lattice is empty or full. \eqref{sectors} allows the density $0$ or $1$, and $s=0$.
+\item \emph{Uncoupled blocks.} Remove all bonds between cubes of a fixed side $q$. Each cube is still ordered inside, and all statements of Section~\ref{sec:half} and Lemmas~\ref{lem:real} and~\ref{lem:insert} remain true. Without source there is no order between different cubes. What fails is the transport: there are no exchanges between the cubes, and the proof of Proposition~\ref{prop:main} breaks down. If the cubes are joined by weak bonds of strength $\tau$, then $\Lambda_n$ is proportional to $1/\tau$, and $C$, $l_*$ and $l_2$ grow when $\tau\to0$. Order is then needed on a block that is much larger than $q$.
+\item \emph{$\lambda\ll1/V$.} The source can no longer select a direction. In \eqref{current} the term $1/(\lambda V)$ becomes large.
+\end{itemize}
+
+\section{Tests, the size of the constants, open questions}\label{sec:end}
+\subsection{Numerical tests}\label{sec:tests}
+The certificates for Proposition~\ref{prop:cert} are part of the proof. Everything in this subsection is \emph{not}: these are tests of the exact lemmas in floating point, on systems far too small to say anything about long-range order.
+
+\texttt{tests\_small.py} works with dense matrices on graphs with $4$ to $9$ sites: rings, the $3\times3$ torus, the cube and random graphs with random couplings $D_{xy}\in[-1,1]$ and fields that depend on the site; $60$ systems with interaction and $16$ without. It tests Lemma~\ref{lem:signs} at three times $t$, the sum rule in Lemma~\ref{lem:start}, Lemmas~\ref{lem:real} and~\ref{lem:insert} for both signs, the two bounds for $f$ in the proof of Lemma~\ref{lem:exchange}, the formulas \eqref{energy} and \eqref{start}, Lemma~\ref{lem:fold}, Lemma~\ref{lem:reference}, Proposition~\ref{prop:compare} and, in exact ground states, the inequality \eqref{L2}. No violation was found. Five false variants, among them Lemma~\ref{lem:signs} for $D=-1.7$ and the insertion bound with a larger constant, are refuted by the same program.
+
+\texttt{tests\_large.py} was written separately, with sparse operators. It treats $74$ systems with $9$ to $16$ sites, among them the $4\times4$ torus, the ring with $16$ sites and the $4\times2\times2$ lattice, with $\abs D\le1$ and $0.01\le\lambda\le1$. It tests \eqref{cov}, Lemma~\ref{lem:var} for random sets of sites, Lemma~\ref{lem:insert}, the real zeros of Lemma~\ref{lem:real} and Corollary~\ref{cor:zero}(i). The smallest margin of the logarithm in \eqref{laplace} is $5\cdot10^{-5}$, positive in every case; \eqref{cov} holds up to rounding errors of the order $10^{-14}$. For $D=-1.3$ and $D=-1.6$ inequality \eqref{cov} is violated on all three lattices tried. For $D=1.5$ and $D=2.5$ we saw no violation, although our proof stops at $D=1$. (At $D=-1$ the zeros form one multiple zero, which rounding splits; there the zeros are not tested.)
+
+These tests cannot reach Proposition~\ref{prop:main} and the bootstrap, which are statements about large scales, nor the limits in Appendix~\ref{sec:app}. The script \texttt{verify\_all.sh} runs all programs in about ten minutes.
+
+\subsection{How small is \texorpdfstring{$D_1$}{D1}?}\label{sec:size}
+The proof gives no value, and the reader should know how small the number is. Let $l_2=2^{k}$ be the side of the block on which the comparison with $D=0$ is made. Then $D_1\approx l_2^{-4}$. The proof works as soon as the loss factors $\Theta_k$ are small powers of $2^k$, and this is a condition of the form $r\log k\ll k$ for the side $r$ of the grid cubes, in which the insertion must fail with a probability below $2^{-3k}$.
+
+A rough count (\texttt{size\_estimate.py}; an estimate, not a theorem) is this. Put in by hand what one expects to be true, namely $t(r)\approx r^{-2}$ and $m$ close to $1$. Then $r\approx8\sqrt k$ is enough for the insertion, but a link costs $12r$ exchanges with a factor of about $1500\,k^2$ each, and the condition is met only for $k\gtrsim10^{9}$. So even then $D_1\approx2^{-4k}$ is below $2^{-10^{9}}$: the count gives an exponent $4k$ near $10^{10}$, and near $10^{11}$ if the paths are three times as long. With the exponents and constants that the proof really uses, $r\sim(k/\kappa^2)^{10/11}$ and $\kappa^2=\varrho_1(1-\varrho_1)/400$ with the $\varrho_1$ of Section~\ref{sec:block}, the number $k$ itself has more than a hundred digits.
+
+\emph{Where the size is lost.} (1) Each exchange is allowed to reduce the amplitude by a factor of order $k^2$, because Lemma~\ref{lem:exchange} has to hold for all links at once with an exponentially small failure probability; a typical exchange should change the amplitude only by a factor of order one. (2) We ask that \emph{no} grid cube is bad. Paths that go around bad cubes should allow much smaller cubes. (3) The base compares $\psi_\lambda$ with the case $D=0$ through the energy, and this is linear in $\abs D$ with the volume as a factor; so blocks can only be reached up to the side $\abs D^{-1/2}$. (4) The constant $\frac1{25}$ in Theorem~\ref{thm:low} and with it $\kappa$ are far below the true values. We expect that better versions of (1) and (2) would make $k$ much smaller; by how much we do not know. To reach a realistic $D$ one needs in any case a base of a different kind, for example a computer-assisted bound for blocks in the interacting ground state itself; see below.
+
+\subsection{What is open}\label{sec:open}
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \emph{A realistic coupling.} Lemmas~\ref{lem:signs} to~\ref{lem:exchange} and Proposition~\ref{prop:main} hold for all $\abs D\le1$. What is missing for a given $D$, for example for $D=1$ in a field that is not covered by~\cite{MS}, is one statement about blocks of one fixed size in the state $\psi_\lambda$ itself: $g_\lambda(l_2)\ge s$ and small $t_\lambda(r)$ for $r_0\le r\le l_2$. By a comparison with $D=0$ this cannot be obtained.
+\item \emph{Finite boxes without source}, that is, $k=0$ in Proposition~\ref{prop:finite}(b), at densities or couplings that are not covered by~\cite{MS}.
+\item \emph{Uniqueness.} Are all ground states with a given $\mu$ mixtures of rotated copies of one state? Can the density jump for small $D<0$?
+\item \emph{Positive temperature.} The wave function $\psi$ is used in every step.
+\item \emph{Superfluidity.} Theorem~\ref{thm:infinite} gives a condensate, not a stiffness. For $D=0$ stiffness is known at every density~\cite{T}.
+\end{itemize}
+
+\subsection{How the proof was checked}\label{sec:checked}
+Two further AI systems, which had not taken part in the work, derived an earlier version of this proof again step by step and separately from each other, tested the lemmas with programs of their own, and found no error. For the present text the proofs of Lemma~\ref{lem:signs} and Proposition~\ref{prop:compare} were shortened, and the proof of Theorem~\ref{thm:low} was written out for a prescribed chemical potential. A third AI system then read the present text line by line and repeated the certificate of Proposition~\ref{prop:cert} with a program of its own. No specialist has reviewed the paper. Of what is used here, (I1) with the constant $0.01$ and a stronger form of Proposition~\ref{prop:compare}, for a reference state with a given condensate, have been checked by the proof assistant Lean~4; the rest has not.
+
+\emph{Use of AI tools.} \PaperAIStatement{} Programs: \PaperDataLink.
+
+\appendix
+\section{Proof of Theorem \ref{thm:low}}\label{sec:app}
+This appendix concerns the model without interaction and without source, $D=\lambda=0$. It repeats the proof of~\cite[Theorem~2.3]{T}, adapted to a prescribed $\mu$, so that the reader does not need that paper. The idea: suppose that a state of low energy has few particles of small wave number. A weak measurement of a suitable current between two copies, followed by a twist proportional to the result, would lower the energy below the minimum. This gives upper bounds for the number of particles in all modes (Proposition~\ref{prop:density}); as the total number is fixed, the rest must sit at wave number zero, provided that the bounds leave room. That they do is a finite inequality (Proposition~\ref{prop:cert}).
+
+\subsection{Limits of states of low energy}\label{sec:limits}
+Suppose that Theorem~\ref{thm:low} is false for some $\mu_1,p_0$. Then there are $L_n\to\infty$, $\mu_n\in[-\mu_1,\mu_1]$ and translation invariant states $\omega_n$ on the tori with $N_n\le\half V_n$ particles, an excess $o(V_n)$ and
+\begin{equation}\label{contra}
+V_n^{-1}\sum_{\abs p\le p_0}\omega_n((S_p^-)^*S^-_p)<\tfrac1{25}\varrho_n(1-\varrho_n),\qquad\varrho_n=N_n/V_n .
+\end{equation}
+By \eqref{sectors} $\varrho_n\ge\varrho_1$ for large $n$. Pass to a subsequence with $\mu_n\to\mu$, $\varrho_n\to\varrho\in[\varrho_1,\half]$ and $\omega_n\to\omega$ on all local operators of two copies or one. We call $\omega$ an \emph{asymptotic minimiser}. Let $\omega_n^0$ be the ground states of $H_{\mu_n}$ with a definite particle number that were used in Lemma~\ref{lem:reference}, and $\omega^0$ their limit along a further subsequence. Commutators of $H_\mu$, and of $K=H_\mu\otimes1+1\otimes H_\mu$, with local operators make sense on the infinite lattice.
+
+\begin{lemma}\label{lem:limit}
+Let $\hat\omega$ be $\omega\otimes\omega$ or $\omega\otimes\omega^0$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=2pt]
+\item $\omega(\com{H_\mu}B)=0$ and $\omega(B^*\com{H_\mu}B)\ge0$ for all local $B$.
+\item For every local self-adjoint operator $Y$ of two copies and every real $f_{xy}=-f_{yx}$ of finite support, with $W=\sum_{\av{xy}}f_{xy}T_{xy}$ and $T_{xy},B_{xy}$ as in Lemma~\ref{lem:fold},
+\begin{equation}\label{L2}
+\hat\omega(\{Y,W\})^2\ \le\ \hat\omega\bigl(\com Y{\com KY}\bigr)\sum_{\av{xy}}f_{xy}^2\,\hat\omega(B_{xy}).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Let $B$ be local with $\nrm B\leq1$ and consider at least $cV_n$ translates of it in regions no two of which are joined by a bond. Apply in every region the operation with the two Kraus operators $uB$ and $(1-u^2B^*B)^{1/2}$. A term of $H_\mu$ meets at most one region, and so the energies add up; by translation invariance all changes are equal. As the energy cannot fall below $E_\mu$, a single change is at least $-o(1)$. Its limit is $\frac{u^2}2\omega(B^*\com{H_\mu}B+\text{h.c.})+O(u^4)\ge0$. In the same way the unitary operators $e^{\pm\ii uX}$, $X=X^*$, give $\omega(\com{H_\mu}X)=0$, hence $\omega(\com{H_\mu}B)=0$ for all $B$, and then $\im\omega(B^*\com{H_\mu}B)=\frac1{2\ii}\omega(\com{H_\mu}{B^*B})=0$.
+
+(b) Take the state $\omega_n\otimes\omega_n$ or $\omega_n\otimes\omega_n^0$ and at least $cV_n$ translates of $(Y,f)$ as in (a). Measure all the $Y$ with a Gaussian error $s$, as in \eqref{gauss}, and put $\phi_{xy}=\eps z f_{xy}$ in each region, with the result $z$ of this region. Apply Lemma~\ref{lem:fold} to the state after the measurement and take the mean over the results. The changes of the energy add up, they are equal, and $K$ has the excess $o(V_n)$. In the limit
+\[\hat\omega\bigl(\Q(K)-K\bigr)+\sum_{\av{xy}}\hat\omega\Bigl(\int(1-\cos\phi_{xy})k_zB_{xy}k_z\dd z-\int\sin\phi_{xy}\,k_zT_{xy}k_z\dd z\Bigr)\ \ge\ 0\]
+for all $s>0$ and all real $\eps$; the first term stands for the finitely many terms of $K$ that change. Put $\eps=t/s^2$ and let $s\to\infty$. By \eqref{gauss}
+\begin{gather*}
+\Q(K)-K=\frac1{8s^2}\com Y{\com KY}+O(s^{-4}),\qquad\int\sin\phi_{xy}\,k_zT_{xy}k_z\dd z=\frac{tf_{xy}}{2s^2}\{Y,T_{xy}\}+O(s^{-3}),\\
+\int(1-\cos\phi_{xy})k_zB_{xy}k_z\dd z=\frac{t^2f_{xy}^2}{2s^2}B_{xy}+O(s^{-4}).
+\end{gather*}
+So $\frac18\hat\omega(\com Y{\com KY})-\frac t2\hat\omega(\{Y,W\})+\frac{t^2}2\sum f_{xy}^2\hat\omega(B_{xy})\ge0$ for all real $t$. The discriminant is $\le0$, which is \eqref{L2}.
+\end{proof}
+Averaging the $\omega_n$ over the $48$ symmetries of the cube changes neither their energies nor \eqref{contra}. \emph{So we assume from now on that $\omega$ is invariant under these symmetries.}
+
+\subsection{Two-point functions}
+Let $\leb(dp)=(2\pi)^{-3}d^3p$ on the torus $(\R/2\pi\Z)^3$ and $\zb=1-2\varrho\ge0$. By Bochner's theorem there is a positive measure $\aaa$ of total mass $\varrho$ with
+\begin{equation}\label{measures}
+\omega(S^+_xS^-_y)=\int e^{\ii p\cdot(y-x)}\aaa(dp),\qquad\omega(S^-_yS^+_x)=\int e^{\ii p\cdot(y-x)}\ccc(dp),\qquad\ccc=\aaa+\zb\,\leb ,
+\end{equation}
+because $S^-_yS^+_x=S^+_xS^-_y$ for $x\ne y$ and $S^-_xS_x^+=1-n_x$. For a real matrix $\beta_{xy}=-\beta_{yx}$ with summable entries let
+\[Y(\beta)=\ii\sum_{x,y}\beta_{xy}\bigl(S^+_{1x}S^-_{2y}+S^+_{2x}S^-_{1y}\bigr),\qquad\hat\beta(p,p')=\sum_{x,y}\beta_{xy}e^{-\ii p\cdot x+\ii p'\cdot y}.\]
+$Y(\beta)$ is self-adjoint, and it is $\sum f_{xy}T_{xy}$ if $\beta=f$ on neighbours and $0$ otherwise. In $\av{Y(\beta)Y(\beta')}$, in the state $\omega\otimes\omega$, only the products of $S^+_{1x}S^-_{2y}$ with $S^+_{2x'}S^-_{1y'}$ survive, and those with the copies exchanged. With $\hat\beta'(p',p)=-\cc{\hat\beta'(p,p')}$ one gets
+\begin{equation}\label{two}
+\av{\{Y(\beta),Y(\beta')\}}=4\re\iint\hat\beta(p,p')\,\cc{\hat\beta'(p,p')}\,\aaa(dp)\,\ccc(dp').
+\end{equation}
+Let $l\ge1$, $\chi_x=e^{-\abs x^2/l^2}$, let $\alpha:\Z^3\to\R$ be odd and rapidly decreasing, and $\beta_{xy}=\alpha_{y-x}\chi_x\chi_y$. From $\chi_x\chi_{x+r}=e^{-2\abs{x+r/2}^2/l^2-\abs r^2/2l^2}$ and Poisson's summation formula one finds, for $k\in[-\pi,\pi]^3$ and $q=p+\half k$,
+\begin{equation}\label{gaussian}
+\hat\beta(p,p+k)=\ii\,\Gamma_l(k)\,\vartheta(q)+O\bigl(l^3e^{-l^2}\bigr),\quad\Gamma_l(k)=\Bigl(\frac{\pi l^2}2\Bigr)^{3/2}e^{-l^2\abs k^2/8},\quad\vartheta(q)=\sum_r\alpha_re^{-\abs r^2/2l^2}\sin q\cdot r .
+\end{equation}
+Pairs $(p,p')$ of points of the torus are represented here by $p\in[-\pi,\pi)^3$ and $p'=p+k$, $k\in[-\pi,\pi)^3$. So up to errors that are exponentially small in $l$
+\begin{equation}\label{master}
+\av{\{Y(\beta),Y(\beta')\}}=4\iint\Gamma_l(k)^2\,\vartheta(q)\,\vartheta'(q)\,\aaa(dp)\,\ccc(dp').
+\end{equation}
+For $f_{x,x+e_j}=\chi_x\chi_{x+e_j}$ in one direction $j$ and $f=0$ in the others one has $\vartheta(q)=2e^{-1/2l^2}\sin q_j$. Note $v_l:=\int\Gamma_l(k)^2(2\pi)^{-3}d^3k=(\pi/4)^{3/2}l^3$.
+
+Put
+\[G=\omega(S_0^+S^-_{e_1}),\quad\zeta=\omega\bigl((1-2n_0)(1-2n_{e_1})\bigr),\quad C_p=\tfrac13\sum_j\cos p_j,\quad\mathsf e_p=1-C_p,\quad s_p=\sum_j\sin^2p_j .\]
+$G$ is real by symmetry, and
+\begin{equation}\label{sumrules}
+\int\aaa(dp)=\varrho,\qquad\int\mathsf e_p\,\aaa(dp)=\varrho-G .
+\end{equation}
+
+\emph{Energies of the modes.} By Lemma~\ref{lem:limit}(a), applied to sums $B=\sum c_xS_x^\mp$, there are positive measures $\mathsf v$ and $\mathsf u$ with $\omega(S_x^+\com{H_\mu}{S_y^-})=\int e^{\ii p\cdot(y-x)}\mathsf v(dp)$ and $\omega(S_y^-\com{H_\mu}{S_x^+})=\int e^{\ii p\cdot(y-x)}\mathsf u(dp)$. As $\omega(\com{H_\mu}{S_y^-S_x^+})=0$, their sum belongs to $\omega(\com{S_x^+}{\com{H_\mu}{S_y^-}})$. From $\com{S^+_x}{S^-_x}=2n_x-1$ one gets $\com{H_\mu}{S^-_y}=\sum_{v\sim y}(1-2n_y)S^-_v+\mu S^-_y$. The double commutator is $2\sum_{v\sim y}S^+_yS^-_v-\mu(1-2n_y)$ for $x=y$, $-(1-2n_y)(1-2n_x)$ for neighbours, and $0$ otherwise. Hence
+\begin{equation}\label{Mp}
+\mathsf u+\mathsf v=M_p\,\leb(dp),\qquad M_p=12G-6C_p\zeta-\mu\zb ,
+\end{equation}
+and $\mathsf u,\mathsf v$ have bounded densities $u_p,v_p\ge0$.
+
+\subsection{Upper bounds for the modes}
+Let $\Zo=\{0,\pi\}^3$ be the set of zeros of $s_p$. For $0<\tau\le1$ let $\mathcal B_\tau=\{p\notin\Zo:\mathsf e_p<\tau\}$.
+\begin{proposition}\label{prop:density}
+On the complement of $\Zo$ the measure $\aaa$ has a density $a_p$ with respect to $\leb$ that is square integrable on compact sets. If $0<\bar M$ and $M_p\le\bar M$ on $\mathcal B_\tau$, then, with $c_p=a_p+\zb$,
+\begin{equation}\label{cubes}
+\int_{\mathcal B_\tau}s_p\,a_p^2\,c_p\,\leb(dp)\ \le\ \tfrac34\,G\bar M .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Use \eqref{L2} for $\omega\otimes\omega$ and $f_{x,x+e_j}=\chi_x\chi_{x+e_j}$; it extends to rapidly decreasing coefficients. Here $\sum f^2\hat\omega(B)=4G\sum_x\chi_x^2\chi_{x+e_j}^2=4Gv_l(1+O(l^{-2}))$.
+
+\emph{Step 1.} Take $Y=W$. The right side of \eqref{L2} is at most $(Cl^3)^2$, so $\hat\omega(W^2)\le Cl^3$. By \eqref{master}, summed over $j$, $\iint\Gamma_l(k)^2s_q\,\aaa(dp)\ccc(dp')\le Cv_l$. Let $F$ be compact and disjoint from $\Zo$. Divide the torus into cubes $q_i$ of side about $1/l$. For $p,p'$ in the same cube $\Gamma_l^2\ge cl^6$, and $s_q\ge c_F$ if the cube meets $F$ and $l$ is large. As $\ccc\ge\aaa$, $\sum\aaa(q_i)^2\le C_Fl^{-3}$ over the cubes that meet $F$. So the densities of $\aaa$ averaged over the cubes are bounded in $L^2(F)$ uniformly in $l$, and $\aaa$ has a density in $L^2(F)$.
+
+\emph{Step 2.} For continuous $h$ with compact support in the complement of $\Zo$
+\begin{equation}\label{limit}
+\lim_{l\to\infty}\frac1{v_l}\iint\Gamma_l(k)^2h(q)\,\aaa(dp)\,\ccc(dp')=\int h_p\,a_p\,c_p\,\leb(dp).
+\end{equation}
+Indeed the part with $\abs k\ge l^{-1/2}$ is exponentially small. For $\abs k<l^{-1/2}$ both $p$ and $p'$ are near the support of $h$, where $a$ is square integrable; there $\int a_pc_{p+k}h_{p+k/2}\leb(dp)$ is continuous in $k$, and $\Gamma_l^2/v_l$ is an approximation of the $\delta$ function.
+
+\emph{Step 3.} Let $\xi$ be a real, even, smooth function on the torus that vanishes near $\Zo$, and let $\alpha$ be odd with $\sum_r\alpha_r\sin q\cdot r=2\sin(q_j)\xi(q)$. Let $Y=Y(\beta)$, $\beta_{xy}=\alpha_{y-x}\chi_x\chi_y$. The function $\vartheta$ differs from $2\sin(q_j)\xi(q)$ by a smooth odd periodic function whose derivatives are $O(l^{-2})$; it vanishes on $\Zo$, so it is at most $Cl^{-2}s_q^{1/2}$. By Step~1 this error does not matter in the limit. So \eqref{master} and \eqref{limit} give $\lim v_l^{-1}\hat\omega(\{Y,W\})=16\int\xi\sin^2(p_j)\,a\,c\,\leb(dp)$.
+
+\emph{Step 4.} $Y^2$ is a sum of products of one operator for each copy. So $\hat\omega(\com K{Y^2})=0$ by Lemma~\ref{lem:limit}(a), and $\hat\omega(\com Y{\com KY})=2\hat\omega(Y\com KY)$. The computation that led to \eqref{two} gives
+\[\hat\omega(Y\com KY)=2\iint\abs{\hat\beta(p,p')}^2\bigl[\aaa(dp)\,\mathsf u(dp')+\mathsf v(dp)\,\ccc(dp')\bigr].\]
+In each product one of the measures has a bounded density, so the arguments of Steps 2 and 3 apply again, and
+\[\lim_{l\to\infty}v_l^{-1}\hat\omega(\com Y{\com KY})=16\int\xi^2\sin^2(p_j)(a\,u+c\,v)\leb(dp)\ \le\ 16\int\xi^2\sin^2(p_j)\,M_p\,c_p\,\leb(dp),\]
+since $a\le c$. Now divide \eqref{L2} by $v_l^2$ and let $l\to\infty$:
+\begin{equation}\label{quad}
+\Bigl(\int\xi\sin^2(p_j)\,a\,c\,\leb(dp)\Bigr)^2\ \le\ \frac G4\int\xi^2\sin^2(p_j)\,M_p\,c_p\,\leb(dp).
+\end{equation}
+
+\emph{Step 5.} Let $F\subset\mathcal B_\tau$ be compact and even, $h>0$ and $\xi=\min(a,h)1_F/\bar M$. This bounded even function is an almost everywhere limit of uniformly bounded smooth even functions with supports in a fixed compact subset of the complement of $\Zo$, on which $ac$ is integrable. So \eqref{quad} holds for it. With $M_p\le\bar M$ on $F$ and $\min(a,h)^2\le\min(a,h)a$ we get $\int_F\sin^2(p_j)\min(a,h)\,a\,c\,\leb(dp)\le\frac14G\bar M$. Let $h\to\infty$ and $F\uparrow\mathcal B_\tau$, and sum over $j$.
+\end{proof}
+
+\begin{proposition}\label{prop:condensate}
+Let $0<\tau\le1$, $\chi>0$, $M_p\le\bar M$ on $\mathcal B_\tau$ and $J(\tau)=\displaystyle\int_{\mathsf e_p<\tau}(\tau-\mathsf e_p)^{3/2}s_p^{-1/2}\,\leb(dp)$. Then
+\begin{equation}\label{cond}
+\sum_{Q\in\Zo}(\tau-\mathsf e_Q)_+\,\aaa(\{Q\})\ \ge\ \mathcal B:=\tau\varrho-(\varrho-G)-\frac{G\bar M}{4\chi^2}-\frac{2\chi}3J(\tau).
+\end{equation}
+\end{proposition}
+\begin{proof}
+By \eqref{sumrules} $\int(\tau-\mathsf e_p)\aaa(dp)=\tau\varrho-(\varrho-G)$. Points with $\mathsf e_p\ge\tau$ contribute at most $0$, the points of $\Zo$ at most the left side of \eqref{cond}. On $\mathcal B_\tau$ let $h=\tau-\mathsf e_p>0$. Then $h\,a\le\dfrac{s_pa^3}{3\chi^2}+\dfrac{2\chi}3h^{3/2}s_p^{-1/2}$; this is $(a-y)^2(a+2y)\ge0$ for $y=\chi(h/s_p)^{1/2}$. Use $a^3\le a^2c$ and \eqref{cubes}.
+\end{proof}
+
+\begin{lemma}\label{lem:corners}
+$\aaa(\{Q\})=0$ for all $Q\in\Zo$, $Q\ne0$. So $\tau\,\aaa(\{0\})\ge\mathcal B$.
+\end{lemma}
+\begin{proof}
+Let $\aaa^0$ be the measure \eqref{measures} of the state $\omega^0$ and $n=\aaa^0(\{0\})$. By (I1) and \eqref{sectors} $\omega^0_n$ has on its finite torus at least the mass $c>0$ at $p=0$; since the mass of a closed ball is upper semicontinuous under weak limits, $n\ge c>0$.
+
+Let $\Omega$ be a cube of side $l$, $g_x=\cos(Q\cdot x)=\pm1$ for $x\in\Omega$ and $g_x=0$ otherwise. Let
+\[A_1=l^{-3}\sum_xg_xS^-_{1x},\qquad A_2=l^{-3}\sum_{x\in\Omega}S^-_{2x},\qquad Y=\ii(A_1^*A_2-A_2^*A_1),\qquad f_{xy}=g_x-g_y .\]
+Use \eqref{L2} for $\omega\otimes\omega^0$. $Y$ is a product of two averages over $l^3$ sites, so $\nrm{\com Y{\com KY}}\le Cl^{-3}$; and $\sum f^2\hat\omega(B)\le Cl^3$. Hence $\hat\omega(\{Y,W\})$ is bounded in $l$. On the other hand $W=\ii\sum_{x\sim y}(g_x-g_y)(S^+_{1x}S^-_{2y}+S^+_{2x}S_{1y}^-)$, the sum over ordered pairs of neighbours. In the state $\omega\otimes\omega^0$ only products that conserve the particle number in each copy survive:
+\[\hat\omega(WY)=\sum_{x\sim y}(g_x-g_y)\bigl[\omega(S^+_xA)\,\omega^0(S^-_yA^{0*})-\omega(S^-_yA^*)\,\omega^0(S^+_xA^0)\bigr],\]
+where $A,A^0$ are $A_1,A_2$ as operators of one copy. For $l\to\infty$ the two factors with $\omega^0$ tend to $n$, uniformly in $x,y$, by \eqref{measures} and dominated convergence. For $x\in\Omega$ not at the boundary $\sum_{y\sim x}(g_x-g_y)=\nu_Qg_x$ with $\nu_Q=2\sum_j(1-\cos Q_j)\ge4$. So
+\[\hat\omega(WY)=n\,\nu_Q\,l^3\bigl[\omega(A^*A)+\omega(AA^*)\bigr]+o(l^3),\qquad\omega(A^*A)\to\aaa(\{Q\}).\]
+As the left side is bounded, $\aaa(\{Q\})=0$.
+\end{proof}
+
+\subsection{The numbers}\label{sec:numbers}
+\begin{lemma}\label{lem:elementary}
+\textup{(a)} $\varrho(1-\varrho)\le G\le\varrho$ and $-\mu\le6G/\varrho$. \textup{(b)} $\zeta\ge1-4\varrho$. \textup{(c)} $\zeta\ge4G-\frac43$ and $G\le\frac1{\sqrt{12}}<\frac13$.
+\end{lemma}
+\begin{proof}
+(a) The energy density of $\omega$ is $-6G-\mu\varrho$, and it is minimal. Compare with the product state of density $\varrho$ and with the empty lattice. $G\le\varrho$ by \eqref{sumrules}. (b) $\zeta=1-4\varrho+4\omega(n_0n_{e_1})$. (c) Let $\mathbf S$ be the spin at $0$ and $\mathbf J$ the sum of the spins at its six neighbours, of total spin $J\le3$. Then $\mathbf S\cdot\mathbf J\ge-\half(J+1)\ge-2$. Rotate the spin at $0$ by $\pi$ about the third axis. The expectation of $\mathbf S\cdot\mathbf J$ becomes $-6G+\frac64\zeta\ge-2$. Finally $12G=\omega(S^+_0J^-+S^-_0J^+)$, and this operator has norm at most $\sqrt{J(J+1)}\le\sqrt{12}$.
+\end{proof}
+The argument in (c) is Anderson's~\cite{Anderson}. On $\mathcal B_\tau$ we have $1-\tau<C_p\le1$. By \eqref{Mp} one may therefore take
+\begin{equation}\label{Mbar}
+\bar M=12G+\frac{6\zb G}\varrho+\begin{cases}-6(1-\tau)(1-4\varrho)&\text{(i)}\quad\varrho\le\frac14,\\[1pt]6(4\varrho-1)&\text{(ii)}\quad\varrho\ge\frac14,\\[1pt]6(\frac43-4G)&\text{(iii)}.\end{cases}
+\end{equation}
+\begin{proposition}[certified by programs]\label{prop:cert}
+$J(\frac23)\le0.0309$, $J(\frac45)\le0.0567$, $J(\frac9{10})\le0.0823$. For every $\varrho\in(0,\half]$ and every $G$ allowed by Lemma~\ref{lem:elementary}, $\mathcal B>\frac1{25}\,\tau\,\varrho(1-\varrho)$ with the choices
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{l|cccccc}
+$\varrho$&$(0,0.24]$&$[0.24,0.25]$&$[0.25,0.34]$&$[0.34,0.39]$&$[0.39,0.43]$&$[0.43,0.5]$\\\hline
+$\tau$&$\frac52\varrho$&$\frac23$&$\frac23$&$\frac23$&$\frac45$&$\frac9{10}$\\
+$\chi$&$3.4$&$2.8$&$3$&$3.3$&$2.6$&$2.3$\\
+$\bar M$&\textup{(i)}&\textup{(i)}&\textup{(ii)}&\textup{(iii)}&\textup{(iii)}&\textup{(iii)}
+\end{tabular}
+\end{center}
+\end{proposition}
+\begin{proof}
+\emph{Reduction to one variable.} In the cases (i) and (ii) $\mathcal B$ is a concave function of $G$; it is enough to check $G=\varrho(1-\varrho)$ and $G=\varrho$. In case (iii) $G\bar M=8G-12G^2+6\zb G^2/\varrho$ and
+\[\frac{\partial\mathcal B}{\partial G}=1-\frac2{\chi^2}+\frac{6G}{\chi^2}\Bigl(1-\frac{\zb}{2\varrho}\Bigr)>0\qquad\text{for }\chi^2\ge2,\ \varrho\ge\tfrac14 ;\]
+it is enough to check $G=\varrho(1-\varrho)$. For $\tau\le\frac23$ put $\ell=(\frac32\tau)^{1/2}\le1$ and $p=\ell y$. From $1-\cos\ell u\ge\ell^2(1-\cos u)$ and $\sin^2\ell u\ge\ell^2\sin^2u$ on $[0,\pi]$, and since $\mathsf e_p\ge\tau$ if some $\abs{p_j}\ge\ell\pi$, one gets $J(\tau)\le\ell^5J(\frac23)$. In the first column this is $(\frac{15}4\varrho)^{5/2}J(\frac23)$.
+
+\emph{Programs.} What remains are three integrals and nine inequalities between polynomials in $\varrho$ (in the first column in $\varrho^{1/2}$) on the six intervals. Two programs, written separately, check them. \texttt{certificate\_1.py} bounds $J$ from above by upper sums on a mesh with $240$ intervals in each direction, and proves the polynomials to be positive with exact rational numbers (Bernstein coefficients). \texttt{certificate\_2.c} uses $320$ intervals and interval arithmetic with outward rounding. Near the points of $\Zo$ the integral of $s_p^{-1/2}$ is bounded in polar coordinates. The sums for $J$ are computed in double precision with an outward allowance (in program~1 a relative $10^{-9}$); the smallest margin between a computed bound and the number used is $7\cdot10^{-6}$, much larger than the rounding errors.
+\end{proof}
+For orientation: on the scale of the main term $\tau\varrho$ the difference $\mathcal B-\frac1{25}\tau\varrho(1-\varrho)$ is smallest at $\varrho=0.39$, $G=\varrho(1-\varrho)$, where it is $0.004\,\tau\varrho$ (lower bound of program~2: $0.0027\varrho$ with $\tau=\frac23$). \emph{For the present paper it is enough that $\mathcal B$ is positive}, and there the smallest margin is larger, $0.028\,\tau\varrho$. The upper bounds found for the integrals are
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{l|cc|c}
+&program 1&program 2&used\\\hline
+$J(2/3)$&$0.030893$&$0.030691$&$0.0309$\\
+$J(4/5)$&$0.055216$&$0.054880$&$0.0567$\\
+$J(9/10)$&$0.081891$&$0.081425$&$0.0823$
+\end{tabular}
+\end{center}
+Both programs are also run with $\frac1{20}$ in the place of $\frac1{25}$ and must refuse it. An example that can be checked by hand: for $\varrho=\half$, $G=\frac14$ one has $\bar M=5$ and $\mathcal B\ge0.2000-0.0591-0.1262=0.0147>0$. The programs are those of~\cite{T}, with small changes in the comments; they were run again for this paper.
+
+\emph{End of the proof of Theorem~\ref{thm:low}.} By Lemma~\ref{lem:corners} and Proposition~\ref{prop:cert}, $\aaa(\{0\})\ge\mathcal B/\tau$ is larger than $\frac1{25}\varrho(1-\varrho)$. On the other hand the measures $V_n^{-1}\sum_p\omega_n((S^-_p)^*S^-_p)\delta_p$ converge weakly to $\aaa$, because their Fourier coefficients converge. So by \eqref{contra}
+\[\aaa(\{0\})\ \le\ \aaa(\abs p<p_0)\ \le\ \liminf_nV_n^{-1}\sum_{\abs p<p_0}\omega_n((S^-_p)^*S_p^-)\ \le\ \tfrac1{25}\varrho(1-\varrho),\]
+a contradiction. \qed
+
+\begin{thebibliography}{99}\small
+\bibitem{Aby} Y. S. Abylkairov, \emph{Bose--Einstein condensation of three-dimensional hard-core lattice bosons at every filling and low temperature}, preprint, 24 December 2026, doi:10.5281/zenodo.25592457.
+\bibitem{Anderson} P. W. Anderson, \emph{Limits on the energy of the antiferromagnetic ground state}, Phys. Rev. \textbf{83}, 1260 (1951).
+\bibitem{Asano} T. Asano, \emph{Theorems on the partition functions of the Heisenberg ferromagnets}, J. Phys. Soc. Japan \textbf{29}, 350--359 (1970).
+\bibitem{BB} J. Borcea and P. Br\"and\'en, \emph{The Lee--Yang and P\'olya--Schur programs. I. Linear operators preserving stability}, Invent. Math. \textbf{177}, 541--569 (2009).
+\bibitem{DA} I. D'Ambrosio, \emph{Bose--Einstein condensation implies static superfluidity in the Bose--Hubbard model}, preprint, 22 December 2026, doi:10.5281/zenodo.25542902.
+\bibitem{DLS} F. J. Dyson, E. H. Lieb and B. Simon, \emph{Phase transitions in quantum spin systems with isotropic and nonisotropic interactions}, J. Stat. Phys. \textbf{18}, 335--383 (1978).
+\bibitem{Goel} D. Goel, \emph{Bose--Einstein condensation proved in the 3D Bose--Hubbard model at low filling and temperature for every on-site repulsion}, preprint, 18 December 2026, doi:10.5281/zenodo.25382749.
+\bibitem{KLS2} T. Kennedy, E. H. Lieb and B. S. Shastry, \emph{Existence of N\'eel order in some spin-$1/2$ Heisenberg antiferromagnets}, J. Stat. Phys. \textbf{53}, 1019--1030 (1988).
+\bibitem{KLS} T. Kennedy, E. H. Lieb and B. S. Shastry, \emph{The XY model has long-range order for all spins and all dimensions greater than one}, Phys. Rev. Lett. \textbf{61}, 2582--2584 (1988).
+\bibitem{KT} T. Koma and H. Tasaki, \emph{Symmetry breaking in Heisenberg antiferromagnets}, Commun. Math. Phys. \textbf{158}, 191--214 (1993).
+\bibitem{LS} E. H. Lieb and A. D. Sokal, \emph{A general Lee--Yang theorem for one-component and multicomponent ferromagnets}, Commun. Math. Phys. \textbf{80}, 153--179 (1981).
+\bibitem{Mi1} K. Misaki, \emph{Ground-state Bose--Einstein condensation and optical Drude weight at all densities in the square-lattice hard-core Bose gas (Lean 4 formalization)}, 19 December 2026, doi:10.5281/zenodo.25408318.
+\bibitem{Mi2} K. Misaki, \emph{Ground-state phases, optical Drude weight, and the zero-magnetization plateau in the square-lattice spin-$1/2$ XXZ model (Lean 4 formalization)}, version 1.0.0, 22 December 2026, doi:10.5281/zenodo.25539690; source files at \url{https://github.com/takkyu2/square-xxz-lean}.
+\bibitem{Mi3} K. Misaki, \emph{Berezinskii--Kosterlitz--Thouless transitions in the two-dimensional quantum XY and Bose--Hubbard models (Lean 4 formalization)}, 23 December 2026, doi:10.5281/zenodo.25569340.
+\bibitem{Mi4} K. Misaki, \emph{Bose--Einstein condensation, superfluid stiffness, and optical Drude weight in the three-dimensional Bose--Hubbard model (Lean 4 formalization)}, 23 December 2026, doi:10.5281/zenodo.25576091.
+\bibitem{MS} A. Mishra and A. Senthilkumar, \emph{Bose--Einstein condensation away from half filling}, preprint, 16 December 2026, doi:10.5281/zenodo.25267559.
+\bibitem{Nish} H. Nishimori, K. Kubo, Y. Ozeki, Y. Tomita and T. Kishi, \emph{Long-range order in the XXZ model}, J. Stat. Phys. \textbf{55}, 259--277 (1989), doi:10.1007/BF01042599.
+\bibitem{SF} M. Suzuki and M. E. Fisher, \emph{Zeros of the partition function for the Heisenberg, ferroelectric, and general Ising models}, J. Math. Phys. \textbf{12}, 235--246 (1971).
+\bibitem{E} \PaperAuthor, \emph{Bose--Einstein condensation of hard-core lattice bosons in three dimensions at every density, and order of XY magnets in a uniform field}, version 3, 23 December 2026, folder \texttt{condensation-every-density} of the collection that contains the programs.
+\bibitem{CE} \PaperAuthor, \emph{A positive lower critical field for hard-core lattice bosons at every density, from two copies in different magnetic fields}, December 2026, folder \texttt{critical-field-every-density} of the same collection.
+\bibitem{T} \PaperAuthor, \emph{Hard-core bosons on the cubic lattice at zero temperature: at every density a fixed phase twist costs energy of order $L$}, version 2, 24 December 2026, folder \texttt{twist-every-density} of the same collection.
+\end{thebibliography}
+\end{document}
