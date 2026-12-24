@@ -116,6 +116,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A spin 1/2 coupled weakly to a chain of electrons: its local susceptibility at low temperature lies between \exp(c/J) and \exp(C\log(2/J)/J) | `kondo-weak-coupling/` | complete |
 | Two holes bind in the Falicov-Kimball limit of the Hubbard model on the square lattice: a computer-assisted proof for 7 <= U <= 50 | `two-holes-falicov-kimball/` | complete |
 | Exact nonlinear plane waves of the streaming instability: in the inviscid two-fluid model without self-gravity every drift equilibrium is unstable, and in dust-rich mixtures some arbitrarily small waves reach infinite dust density in finite time | `dust-caustics/` | complete |
+| One lattice model of fermions with exact continuous chiral symmetry: a massless phase at weak coupling, and at strong coupling a condensate, an exponentially decaying fermion function and slowly decaying correlations of the order parameter | `lattice-fermions-two-phases/` | complete |
 
 More papers are added when their last checks are done.
 
