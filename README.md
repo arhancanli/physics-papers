@@ -84,6 +84,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Winding states of quantum rotors at a fixed positive temperature: exponential lower bounds for their life | `winding-temperature/` | complete |
 | Long-lived winding numbers of lattice bosons on a homogeneous ring | `winding-bosons/` | complete |
 | Order on one large scale gives long-range order in the presence of a weak power-law hopping | `one-scale-order/` | complete |
+| Explicit gap bounds for a dimer model with positive ring exchange on the kagome lattice | `kagome-dimers/` | complete |
 
 More papers are added when their last checks are done.
 
