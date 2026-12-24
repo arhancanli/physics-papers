@@ -11,6 +11,8 @@ Arhan Canli
 
 Programs: https://github.com/arhancanli/physics-papers
 
+Version 2, 24 December 2026. New in version 2: the remark in Section 12 that the two copies must carry the same Hamiltonian was wrong and is corrected; it was not used in any proof. The theorems, their proofs and the programs are unchanged.
+
 The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.
 
 ## What the paper proves
