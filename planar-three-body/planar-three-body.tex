@@ -1,0 +1,407 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tabularx,longtable,tikz,microtype,xcolor}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\T}{\mathbb T}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\abs}[1]{\lvert#1\rvert}\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\au}{\,\mathrm{au}}\newcommand{\km}{\,\mathrm{km}}\newcommand{\mms}{\,\mathrm{mm/s}}
+\newcommand{\Er}{\mathcal E}
+\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}
+\newcommand{\file}[1]{\texttt{\small #1}}
+\hyphenation{quasi-periodic}
+\begin{document}
+\title{Five billion years without collision for an open set of motions\\ in a planar three-body problem with the mass ratios\\ of Jupiter and Saturn: a computer-assisted proof}
+\author{Arhan Canli}
+\date{Version 1, December 2026}
+\maketitle
+\begin{abstract}
+\noindent We consider the planar Newtonian problem of three point masses with two fixed mass ratios that agree with those of Jupiter and Saturn to about six digits. We give explicitly, by finitely many Fourier coefficients, a four-dimensional torus in the eight-dimensional phase space, near the real orbits projected into one plane. Every solution that starts within $1\km$ in position and $0.0067\mms$ in velocity (relative to the centre of mass) of this torus exists for five billion years in both directions of time without collision. During this time it stays within $1000\km$ (Jupiter) and $5000\km$ (Saturn), and $50\mms$, of the torus, and the semi-major axes and eccentricities stay in explicit intervals. The real planets do not belong to this set of starts: put into one plane, they are $1$ to $2$ million kilometres away from the torus. The torus is only approximately invariant; we prove neither an invariant torus nor quasi-periodicity over the whole time. The proof uses a polynomial family of approximately invariant tori, along which the actions drift at most linearly in time; the defect is bounded by computer, with exact integer products and rigorous bounds for all rounding. The finite checks were carried out completely by two separately written chains of programs. The result concerns a model and does not show that the solar system is stable: other planets, inclinations, relativity and the mass loss of the Sun are not included.
+\end{abstract}
+\section{The question in plain words}
+
+Two planets move around a star. Newton's law fixes the motion once the starting positions and velocities are given. Each planet pulls on the other, weakly but for ever. Can these small pulls add up, over billions of years, until an orbit is torn open, a planet is thrown out, or two bodies meet?
+
+For Jupiter and Saturn numerical integrations show nothing of the kind. For the inner planets they do: among numerical solutions for the whole solar system over five billion years there are some in which Mercury, Mars or Venus collides with the Earth (Laskar and Gastineau \cite{LaskarGastineau}). A theorem about two planets says nothing about this. An integration, moreover, follows one start with rounding errors, and it is no proof. The general theorems of Arnold and of Nekhoroshev type do prove stability, for ever or for very long times, but for planets whose masses are far smaller than the real ones, or for equations that have been averaged or cut off.
+
+This paper proves one precise statement about the full equations with planets as heavy as Jupiter and Saturn. In one sentence:
+
+\begin{quote}
+For the plane Newtonian problem of three point masses, with two fixed mass ratios that agree with those of Jupiter and Saturn to about six digits, every motion that starts within $1\km$ (and $0.0167$, $0.0067\mms$) of an explicitly given torus, near the orbits of the two planets projected into one plane, runs for five billion years without collision and with semi-major axes and eccentricities inside printed limits; the real planets are not among these starts.
+\end{quote}
+
+The set of starts is open and explicit, but it is thin: a tube of relative width $10^{-9}$ around a torus. The real planets are $1$ to $2$ million kilometres away from this torus after both orbits are put into one plane. In space it is more: whatever plane is chosen for the model, at least one of the two planets moves more than $10$ million kilometres away from it in every revolution. Between them and the torus there are resonances of every order, and the theorem has no word about them. Section~\ref{sec:limits} lists what is left out.
+
+The idea is short. A family of nearly invariant tori, labelled by four actions $I$, is written as a polynomial of degree three in $I$. In the coordinates (angles, actions) given by the family the exact equations read: angles turn with a speed that depends on $I$ only, up to a tiny error; actions are constant, up to a tiny error. The action can then move at most by time times error. It grows linearly, not exponentially, and as long as it stays in its small box, everything else follows. What remains are eleven inequalities about explicit trigonometric polynomials with together $12.5$ million coefficients. They are checked by computer, with exact integer products and with bounds for everything that is cut off or rounded.
+
+\section{Statement}\label{sec:statement}
+
+\paragraph{Equations.} Body $0$ (``Sun'') has mass $1$, the others have masses $\mu_1,\mu_2$. Let $x_1,x_2\in\C$ be the positions relative to body $0$, $u_1,u_2\in\C$ the velocities relative to the centre of mass, and $g(x)=x/\abs x^3$. In units with gravitational constant times mass of body $0$ equal to one,
+\begin{equation}\label{eq:motion}
+\begin{aligned}
+\dot x_1&=u_1+\mu_1u_1+\mu_2u_2, & \dot u_1&=-g(x_1)-\mu_2\,g(x_1-x_2),\\
+\dot x_2&=u_2+\mu_1u_1+\mu_2u_2, & \dot u_2&=-g(x_2)+\mu_1\,g(x_1-x_2).
+\end{aligned}
+\end{equation}
+This is the planar three-body problem without approximation; only the uniform motion of the centre of mass is removed. The phase space has dimension $8$. We write $z=(x_1,x_2,u_1,u_2)\in\C^4$ and $\dot z=X(z)$. Rotations act by $X(e^{is}z)=e^{is}X(z)$.
+
+\paragraph{Masses.} $\mu_1=m_1M$ and $\mu_2=m_2M$, exact products of the numbers (hexadecimal floating point)
+\begin{center}\small
+$m_1=\mathtt{0x1.e8da7d2c08a86p{-}1}$,\quad $m_2=\mathtt{0x1.24bf4b6562197p{-}2}$,\quad $M=\mathtt{0x1.0624dd2f1a9fcp{-}10}$.
+\end{center}
+They agree with the measured ratios $1/1047.35$ (Jupiter) and $1/3497.90$ (Saturn) to about six digits. They are two fixed numbers: by our estimate the proof tolerates a relative change of about $10^{-15}$ and not of $10^{-14}$.
+
+\paragraph{Units.} Put $\nu=0.03395880413$ (nearly the mean motion of Saturn). The unit of length is $\ell=\nu^{-2/3}\au=9.53597\au$, $1\au=149\,597\,870.7\km$; the unit of time is $\nu^{-1}$ times $1/2\pi$ year. ``Year'' means $2\pi(\mathrm{au}^3/GM_\odot)^{1/2}=365.2569$ days; five billion Julian years are shorter and therefore covered. The unit of velocity is $9.6452$~km/s.
+
+\paragraph{The torus.} The file \file{data/torus.npz} contains integers $V_{c,n}$, $c=1,\dots,4$, $n\in\mathbb Z^3$, $\abs{n_1}\le94$, $\abs{n_2}\le50$, $\abs{n_3}\le26$ ($1\,248\,089$ of them are not zero). For $\theta\in\T^4$ let
+\[
+K_{x_j}(\theta)=2^{-120}\sum_nV_{j,n}\,e^{i(n\cdot\psi+\theta_4)},\quad
+K_{u_j}(\theta)=2^{-120}\,i\sum_nV_{j+2,n}\,e^{i(n\cdot\psi+\theta_4)}, \qquad n\cdot\psi=\sum_{a=1}^3n_a\theta_a .
+\]
+$K(\T^4)$ is the torus of the theorem. The angle $\theta_4$ is the mean longitude of Saturn (period $29.4$ years) and $\theta_1$ the mean longitude of Jupiter minus that of Saturn. The two slow motions of the perihelia are those of $\theta_4-\theta_2$ and $\theta_4-\theta_2-\theta_3$ (periods of about $46\,400$ and $321\,000$ years); $\theta_2$ itself turns once in $29.5$ years, $\theta_3$ once in $54\,300$ years. The amplitudes of the perihelion modes are actions, so four angles and four actions fill the phase space.
+
+\begin{theorem}\label{th:main}
+Let $z$ be a solution of \eqref{eq:motion} such that for some $\theta^0\in\T^4$
+\begin{gather*}
+\abs{x_1(0)-K_{x_1}(\theta^0)}\le1\km,\qquad\abs{x_2(0)-K_{x_2}(\theta^0)}\le1\km,\\
+\abs{u_1(0)-K_{u_1}(\theta^0)}\le0.0167\mms,\qquad\abs{u_2(0)-K_{u_2}(\theta^0)}\le0.0067\mms .
+\end{gather*}
+Then $z$ exists for $\abs t\le5\cdot10^9$ years without collision, and there is a smooth function $\theta(t)\in\T^4$ such that during this time
+\begin{gather*}
+\abs{x_1-K_{x_1}(\theta(t))}\le1000\km,\qquad\abs{x_2-K_{x_2}(\theta(t))}\le5000\km,\\
+\abs{u_1-K_{u_1}(\theta(t))}\le20\mms,\qquad\abs{u_2-K_{u_2}(\theta(t))}\le50\mms,\\
+4.88\le\abs{x_1}\le5.53,\qquad8.71\le\abs{x_2}\le10.38,\qquad\abs{x_1-x_2}\ge3.64\qquad(\mathrm{au}),\\
+5.19\le a_1\le5.22\ (\mathrm{au}),\quad0.022\le e_1\le0.062,\quad9.48\le a_2\le9.62\ (\mathrm{au}),\quad0.007\le e_2\le0.092 .
+\end{gather*}
+Here $a_j,e_j$ are the osculating semi-major axis and eccentricity, computed from $x_j,\dot x_j$ with gravitational parameter $1+\mu_j$.
+The set of these starts contains an open neighbourhood of $K(\T^4)$ and has positive volume in the eight-dimensional phase space.
+\end{theorem}
+
+\begin{figure}[!b]
+\centering
+\begin{tikzpicture}[scale=.47,jup/.style={draw=orange!70!black},sat/.style={draw=blue!60!black}]
+\fill[blue!9,even odd rule](0,0)circle(10.38)(0,0)circle(8.71);
+\fill[orange!16,even odd rule](0,0)circle(5.53)(0,0)circle(4.88);
+\draw[jup,line width=.35pt] plot coordinates {(4.898,0.000) (4.847,0.720) (4.698,1.425) (4.453,2.101) (4.118,2.735) (3.701,3.314) (3.212,3.828) (2.660,4.269) (2.058,4.628) (1.418,4.902) (0.752,5.086) (0.072,5.181) (-0.608,5.186) (-1.279,5.103) (-1.928,4.936) (-2.546,4.688) (-3.124,4.366) (-3.653,3.976) (-4.126,3.526) (-4.537,3.022) (-4.880,2.473) (-5.152,1.887) (-5.348,1.274) (-5.467,0.643) (-5.507,0.002) (-5.467,-0.639) (-5.348,-1.270) (-5.152,-1.883) (-4.880,-2.469) (-4.537,-3.018) (-4.126,-3.522) (-3.652,-3.973) (-3.123,-4.363) (-2.545,-4.685) (-1.926,-4.933) (-1.277,-5.100) (-0.606,-5.183) (0.075,-5.178) (0.755,-5.083) (1.421,-4.898) (2.062,-4.624) (2.664,-4.264) (3.215,-3.824) (3.705,-3.309) (4.122,-2.729) (4.456,-2.096) (4.701,-1.419) (4.849,-0.714) (4.899,0.005)};
+\draw[jup,line width=.35pt] plot coordinates {(-2.119,-4.966) (-1.492,-5.162) (-0.841,-5.278) (-0.178,-5.311) (0.488,-5.259) (1.146,-5.120) (1.785,-4.896) (2.394,-4.589) (2.961,-4.202) (3.475,-3.740) (3.927,-3.211) (4.305,-2.622) (4.603,-1.985) (4.813,-1.309) (4.929,-0.608) (4.949,0.105) (4.870,0.816) (4.694,1.511) (4.423,2.175) (4.064,2.795) (3.623,3.360) (3.109,3.857) (2.534,4.278) (1.909,4.615) (1.248,4.863) (0.562,5.018) (-0.134,5.080) (-0.827,5.048) (-1.506,4.925) (-2.158,4.716) (-2.773,4.425) (-3.342,4.059) (-3.854,3.626) (-4.304,3.133) (-4.686,2.591) (-4.993,2.008) (-5.224,1.394) (-5.375,0.758) (-5.445,0.112) (-5.434,-0.537) (-5.342,-1.178) (-5.171,-1.801) (-4.925,-2.398) (-4.606,-2.959) (-4.220,-3.477) (-3.771,-3.944) (-3.267,-4.353) (-2.713,-4.696) (-2.119,-4.968)};
+\draw[jup,line width=.35pt] plot coordinates {(-4.427,2.815) (-4.773,2.237) (-5.041,1.623) (-5.226,0.982) (-5.328,0.326) (-5.346,-0.336) (-5.280,-0.992) (-5.131,-1.633) (-4.903,-2.249) (-4.601,-2.830) (-4.227,-3.368) (-3.789,-3.855) (-3.294,-4.282) (-2.748,-4.644) (-2.159,-4.935) (-1.538,-5.150) (-0.893,-5.285) (-0.233,-5.338) (0.430,-5.305) (1.086,-5.188) (1.724,-4.987) (2.334,-4.705) (2.906,-4.344) (3.428,-3.910) (3.892,-3.408) (4.287,-2.848) (4.607,-2.237) (4.845,-1.586) (4.994,-0.906) (5.051,-0.210) (5.014,0.491) (4.882,1.182) (4.658,1.850) (4.344,2.484) (3.948,3.069) (3.474,3.595) (2.935,4.052) (2.338,4.431) (1.697,4.726) (1.023,4.930) (0.331,5.041) (-0.368,5.058) (-1.061,4.982) (-1.734,4.815) (-2.375,4.561) (-2.975,4.226) (-3.523,3.818) (-4.010,3.344) (-4.430,2.813)};
+\draw[jup,line width=.35pt] plot coordinates {(4.037,3.072) (3.579,3.599) (3.056,4.059) (2.477,4.445) (1.852,4.750) (1.194,4.968) (0.514,5.097) (-0.175,5.134) (-0.861,5.080) (-1.532,4.937) (-2.176,4.707) (-2.783,4.396) (-3.342,4.010) (-3.844,3.556) (-4.282,3.042) (-4.649,2.477) (-4.939,1.872) (-5.148,1.236) (-5.274,0.580) (-5.314,-0.085) (-5.269,-0.750) (-5.140,-1.402) (-4.930,-2.031) (-4.640,-2.629) (-4.277,-3.185) (-3.846,-3.690) (-3.354,-4.136) (-2.808,-4.516) (-2.218,-4.824) (-1.591,-5.055) (-0.939,-5.203) (-0.272,-5.267) (0.400,-5.244) (1.066,-5.134) (1.713,-4.938) (2.332,-4.659) (2.910,-4.301) (3.439,-3.868) (3.908,-3.369) (4.308,-2.810) (4.632,-2.201) (4.873,-1.554) (5.027,-0.878) (5.089,-0.186) (5.058,0.509) (4.935,1.194) (4.721,1.858) (4.420,2.487) (4.037,3.071)};
+\draw[jup,line width=.35pt] plot coordinates {(1.463,-4.990) (2.094,-4.731) (2.690,-4.389) (3.237,-3.970) (3.727,-3.480) (4.148,-2.927) (4.494,-2.320) (4.756,-1.670) (4.928,-0.988) (5.007,-0.288) (4.990,0.418) (4.877,1.116) (4.671,1.792) (4.374,2.434) (3.994,3.030) (3.537,3.567) (3.013,4.036) (2.433,4.430) (1.807,4.741) (1.147,4.964) (0.467,5.097) (-0.222,5.138) (-0.907,5.088) (-1.576,4.950) (-2.218,4.726) (-2.823,4.422) (-3.380,4.045) (-3.882,3.601) (-4.321,3.098) (-4.691,2.546) (-4.986,1.953) (-5.203,1.330) (-5.339,0.686) (-5.392,0.031) (-5.362,-0.624) (-5.251,-1.269) (-5.059,-1.895) (-4.789,-2.493) (-4.447,-3.052) (-4.036,-3.564) (-3.562,-4.021) (-3.034,-4.415) (-2.457,-4.741) (-1.842,-4.991) (-1.197,-5.161) (-0.533,-5.248) (0.139,-5.248) (0.810,-5.161) (1.467,-4.987)};
+\draw[jup,line width=.35pt] plot coordinates {(-5.408,-0.571) (-5.317,-1.214) (-5.146,-1.839) (-4.900,-2.437) (-4.581,-2.999) (-4.195,-3.517) (-3.748,-3.983) (-3.245,-4.391) (-2.694,-4.733) (-2.103,-5.005) (-1.481,-5.202) (-0.836,-5.319) (-0.178,-5.354) (0.483,-5.305) (1.136,-5.172) (1.771,-4.955) (2.376,-4.655) (2.941,-4.277) (3.456,-3.826) (3.909,-3.307) (4.293,-2.729) (4.597,-2.101) (4.816,-1.434) (4.944,-0.740) (4.976,-0.031) (4.911,0.678) (4.749,1.374) (4.493,2.042) (4.146,2.669) (3.716,3.243) (3.211,3.752) (2.642,4.185) (2.021,4.536) (1.360,4.797) (0.672,4.965) (-0.028,5.038) (-0.729,5.016) (-1.415,4.901) (-2.076,4.697) (-2.700,4.410) (-3.277,4.046) (-3.798,3.612) (-4.256,3.118) (-4.644,2.573) (-4.957,1.987) (-5.191,1.369) (-5.345,0.729) (-5.417,0.079) (-5.406,-0.573)};
+\draw[sat,line width=.35pt] plot coordinates {(9.682,0.000) (9.631,0.984) (9.479,1.958) (9.226,2.912) (8.876,3.834) (8.432,4.716) (7.900,5.548) (7.283,6.321) (6.590,7.027) (5.826,7.657) (5.001,8.206) (4.122,8.667) (3.199,9.034) (2.242,9.303) (1.260,9.472) (0.266,9.538) (-0.732,9.499) (-1.721,9.357) (-2.691,9.111) (-3.631,8.764) (-4.531,8.320) (-5.380,7.784) (-6.169,7.160) (-6.889,6.456) (-7.531,5.680) (-8.089,4.839) (-8.555,3.942) (-8.924,3.001) (-9.191,2.026) (-9.354,1.027) (-9.410,0.016) (-9.359,-0.996) (-9.200,-1.996) (-8.937,-2.974) (-8.572,-3.918) (-8.109,-4.818) (-7.554,-5.663) (-6.913,-6.444) (-6.194,-7.151) (-5.405,-7.779) (-4.556,-8.318) (-3.655,-8.765) (-2.713,-9.113) (-1.741,-9.360) (-0.750,-9.503) (0.249,-9.541) (1.246,-9.474) (2.229,-9.303) (3.187,-9.032) (4.111,-8.662) (4.990,-8.199) (5.815,-7.648) (6.577,-7.015) (7.269,-6.307) (7.883,-5.533) (8.414,-4.700) (8.855,-3.817) (9.202,-2.894) (9.452,-1.940) (9.602,-0.966) (9.651,0.018)};
+\draw[sat,line width=.35pt] plot coordinates {(-6.582,-6.657) (-5.794,-7.307) (-4.938,-7.870) (-4.024,-8.340) (-3.061,-8.710) (-2.061,-8.974) (-1.037,-9.128) (0.000,-9.170) (1.037,-9.099) (2.060,-8.916) (3.058,-8.622) (4.018,-8.221) (4.927,-7.719) (5.775,-7.121) (6.552,-6.436) (7.249,-5.672) (7.858,-4.839) (8.372,-3.948) (8.785,-3.010) (9.095,-2.036) (9.298,-1.038) (9.394,-0.028) (9.382,0.982) (9.264,1.982) (9.043,2.959) (8.722,3.905) (8.305,4.807) (7.800,5.659) (7.212,6.451) (6.547,7.175) (5.815,7.825) (5.022,8.395) (4.178,8.879) (3.292,9.275) (2.372,9.577) (1.429,9.784) (0.472,9.894) (-0.490,9.907) (-1.448,9.823) (-2.391,9.642) (-3.310,9.367) (-4.198,9.001) (-5.044,8.547) (-5.842,8.010) (-6.581,7.395) (-7.256,6.707) (-7.860,5.952) (-8.385,5.139) (-8.825,4.275) (-9.177,3.368) (-9.435,2.427) (-9.597,1.461) (-9.658,0.480) (-9.618,-0.506) (-9.476,-1.485) (-9.232,-2.449) (-8.888,-3.386) (-8.446,-4.285) (-7.909,-5.137) (-7.284,-5.930) (-6.575,-6.656)};
+\draw[sat,line width=.35pt] plot coordinates {(-2.275,9.627) (-3.212,9.415) (-4.119,9.113) (-4.986,8.723) (-5.806,8.252) (-6.571,7.705) (-7.277,7.086) (-7.916,6.404) (-8.484,5.665) (-8.976,4.875) (-9.387,4.041) (-9.716,3.172) (-9.957,2.275) (-10.110,1.358) (-10.173,0.429) (-10.145,-0.504) (-10.025,-1.432) (-9.813,-2.347) (-9.511,-3.241) (-9.119,-4.105) (-8.641,-4.930) (-8.080,-5.707) (-7.440,-6.429) (-6.724,-7.087) (-5.940,-7.673) (-5.094,-8.178) (-4.194,-8.597) (-3.247,-8.923) (-2.265,-9.149) (-1.256,-9.272) (-0.233,-9.286) (0.793,-9.189) (1.809,-8.981) (2.803,-8.662) (3.761,-8.232) (4.670,-7.696) (5.518,-7.059) (6.293,-6.329) (6.983,-5.513) (7.578,-4.622) (8.069,-3.668) (8.451,-2.664) (8.716,-1.623) (8.862,-0.561) (8.888,0.509) (8.794,1.571) (8.582,2.613) (8.258,3.619) (7.827,4.579) (7.296,5.480) (6.674,6.312) (5.970,7.067) (5.195,7.737) (4.360,8.317) (3.474,8.801) (2.550,9.187) (1.598,9.472) (0.628,9.655) (-0.348,9.738) (-1.320,9.721) (-2.279,9.606)};
+\draw[sat,line width=.35pt] plot coordinates {(5.959,-7.185) (6.651,-6.429) (7.264,-5.596) (7.786,-4.694) (8.210,-3.733) (8.528,-2.724) (8.733,-1.679) (8.820,-0.612) (8.786,0.463) (8.630,1.532) (8.352,2.579) (7.956,3.589) (7.447,4.548) (6.831,5.443) (6.118,6.259) (5.318,6.988) (4.444,7.619) (3.508,8.144) (2.524,8.559) (1.507,8.860) (0.469,9.045) (-0.575,9.114) (-1.613,9.070) (-2.631,8.915) (-3.618,8.654) (-4.564,8.294) (-5.459,7.840) (-6.294,7.301) (-7.062,6.683) (-7.758,5.996) (-8.374,5.248) (-8.908,4.449) (-9.355,3.605) (-9.714,2.728) (-9.982,1.825) (-10.158,0.906) (-10.243,-0.022) (-10.237,-0.950) (-10.140,-1.869) (-9.956,-2.771) (-9.685,-3.650) (-9.332,-4.497) (-8.898,-5.305) (-8.389,-6.067) (-7.808,-6.777) (-7.160,-7.429) (-6.450,-8.016) (-5.684,-8.534) (-4.869,-8.976) (-4.010,-9.338) (-3.115,-9.615) (-2.192,-9.804) (-1.248,-9.902) (-0.292,-9.905) (0.667,-9.812) (1.619,-9.621) (2.555,-9.332) (3.464,-8.945) (4.336,-8.461) (5.160,-7.884) (5.926,-7.217)};
+\draw[sat,line width=.35pt] plot coordinates {(-9.596,-1.663) (-9.446,-2.626) (-9.202,-3.562) (-8.866,-4.463) (-8.444,-5.321) (-7.943,-6.127) (-7.366,-6.876) (-6.721,-7.561) (-6.015,-8.177) (-5.255,-8.719) (-4.447,-9.182) (-3.599,-9.564) (-2.720,-9.860) (-1.816,-10.070) (-0.895,-10.190) (0.033,-10.219) (0.962,-10.158) (1.882,-10.006) (2.786,-9.764) (3.664,-9.432) (4.509,-9.014) (5.312,-8.512) (6.066,-7.930) (6.761,-7.272) (7.390,-6.542) (7.946,-5.748) (8.422,-4.895) (8.810,-3.991) (9.105,-3.046) (9.301,-2.067) (9.395,-1.066) (9.382,-0.052) (9.261,0.962) (9.030,1.964) (8.690,2.942) (8.243,3.884) (7.693,4.777) (7.044,5.608) (6.303,6.366) (5.480,7.039) (4.583,7.619) (3.625,8.095) (2.618,8.460) (1.575,8.710) (0.510,8.841) (-0.561,8.851) (-1.624,8.741) (-2.665,8.513) (-3.671,8.171) (-4.628,7.722) (-5.525,7.172) (-6.352,6.531) (-7.099,5.807) (-7.758,5.012) (-8.325,4.157) (-8.794,3.252) (-9.161,2.310) (-9.426,1.341) (-9.587,0.357) (-9.644,-0.630) (-9.600,-1.612)};
+\draw[sat,line width=.35pt] plot coordinates {(6.876,6.549) (6.118,7.207) (5.291,7.785) (4.404,8.273) (3.467,8.667) (2.489,8.959) (1.482,9.146) (0.457,9.224) (-0.574,9.191) (-1.597,9.046) (-2.601,8.790) (-3.573,8.426) (-4.502,7.958) (-5.374,7.391) (-6.180,6.732) (-6.910,5.988) (-7.553,5.170) (-8.103,4.288) (-8.553,3.352) (-8.898,2.375) (-9.135,1.368) (-9.261,0.345) (-9.276,-0.682) (-9.180,-1.701) (-8.977,-2.700) (-8.670,-3.668) (-8.263,-4.594) (-7.762,-5.467) (-7.175,-6.280) (-6.508,-7.023) (-5.770,-7.690) (-4.970,-8.274) (-4.118,-8.770) (-3.222,-9.174) (-2.293,-9.483) (-1.341,-9.694) (-0.376,-9.808) (0.593,-9.822) (1.555,-9.738) (2.502,-9.558) (3.424,-9.284) (4.313,-8.919) (5.159,-8.467) (5.954,-7.933) (6.692,-7.322) (7.365,-6.640) (7.966,-5.893) (8.489,-5.089) (8.930,-4.235) (9.283,-3.340) (9.544,-2.411) (9.711,-1.458) (9.780,-0.490) (9.750,0.483) (9.620,1.451) (9.392,2.405) (9.065,3.334) (8.642,4.227) (8.127,5.076) (7.524,5.870) (6.838,6.600)};
+\fill(0,0)circle(.16)node[left=2pt,font=\small]{Sun};
+\draw[<->](0,0)--(118:4.88)node[midway,left,font=\small]{4.88};
+\draw[<->](0,0)--(75:5.53)node[pos=.72,right,font=\small]{5.53};
+\draw[<->](0,0)--(200:8.71)node[pos=.8,above,font=\small]{8.71};
+\draw[<->](0,0)--(-28:10.38)node[pos=.75,above,font=\small]{10.38};
+\node[font=\small,orange!60!black]at(0,-6.35){$j=1$ (mass ratio of Jupiter)};
+\node[font=\small,blue!60!black]at(0,-11.1){$j=2$ (mass ratio of Saturn)};
+\end{tikzpicture}
+\caption{The model of Theorem~\ref{th:main}, not the solar system. Shaded: the two rings that the two bodies cannot leave during five billion years if they start in the tube of the theorem (distances from the central body in au). Lines: six single revolutions of each body on the torus $K$, at times that are $9000$ years apart. The ellipses turn slowly and change their eccentricities. The tube of $1\km$ in which the motion has to start is invisible at this scale: it is some million times thinner than a line. The real planets do not start in this tube.}
+\label{fig:rings}
+\end{figure}
+
+The same checks give other pairs of distance and time (Table~\ref{tab:other}); a ball of $3.5\km$ for $5\cdot10^9$ years and one of $15\km$ for $10^8$ years do not pass.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+start within & and velocities within & time (years) & distance to the torus & and velocities\\
+\midrule
+$1\km$ & $0.0167$, $0.0067\mms$ & $5\cdot10^9$ & $1000$, $5000\km$ & $20$, $50\mms$\\
+$3\km$ & $0.050$, $0.020\mms$ & $5\cdot10^9$ & $2400$, $11\,500\km$ & $38$, $80\mms$\\
+$10\km$ & $0.167$, $0.067\mms$ & $10^8$ & $9500$, $45\,000\km$ & $150$, $310\mms$\\
+$1\km$ & $0.0167$, $0.0067\mms$ & $10^{11}$ & $1000$, $5000\km$ & $20$, $50\mms$\\
+\bottomrule
+\end{tabular}
+\caption{Variants of Theorem~\ref{th:main}, first number for $j=1$, second for $j=2$. The intervals for $\abs{x_j}$, $\abs{x_1-x_2}$, $a_j$, $e_j$ of the theorem hold in all four cases.}
+\label{tab:other}
+\end{table}
+
+\pagebreak
+\paragraph{What the theorem does not say.}
+\begin{itemize}\setlength\itemsep{2pt}
+\item It is a statement about a model, not about the solar system. The real planets do not belong to the set of starts. Sentences such as ``the solar system is stable'' or ``Sun, Jupiter and Saturn are stable for five billion years'' do not follow from it.
+\item It does not say that the torus $K(\T^4)$ is invariant, nor that an invariant torus exists.
+\item It bounds the distance to the torus as a \emph{set}. The phase on the torus is not controlled for five billion years; see Proposition~\ref{prop:phase}.
+\item The $1000$ and $5000\km$ are not a drift that was observed. For a time tending to zero the same bound would still be about $660$ and $3160\km$: it is the price of passing from kilometres to actions by sums of absolute values. Time adds about one per cent, the coarse steps in which the program enlarges the box about two. In a floating-point integration over $10^6$ years a start $1\km$ off stayed within $3.2$ and $9.8\km$.
+\item That the two planets never meet \emph{each other} should follow for all times from the integrals of energy and angular momentum alone (Hill stability \cite{MarchalBozis}). We evaluated that criterion only to leading order in the masses (value about $1.04$, critical value about $1.01$) and do not use it. What the theorem adds is the control of both distances to the Sun, of $a_j$ and $e_j$, and of the torus.
+\end{itemize}
+
+\section{Proof, first part: a linear bound for the drift}
+
+\paragraph{The family.} Let $\Phi(\psi,I)=\sum_{n=0}^3\Phi_n(\psi,I)$ for $\psi=(\theta_1,\theta_2,\theta_3)\in\T^3$, $I\in\R^4$, with values in $\C^4=\R^8$, $\Phi_n$ a trigonometric polynomial in $\psi$ and homogeneous of degree $n$ in $I$, and $K(\theta)=e^{i\theta_4}\Phi_0(\psi)$. Let $\Theta(I)\in\R^4$ be a polynomial of degree three. Put $\partial_l=\partial/\partial\theta_l$ for $l\le3$ and let $\partial_4$ be multiplication by $i$. Let
+\[
+D=(\partial_1\Phi,\dots,\partial_4\Phi,\partial\Phi/\partial I_1,\dots,\partial\Phi/\partial I_4)\in\R^{8\times8},\qquad
+\Er=X(\Phi)-\sum_{l=1}^4\Theta_l(I)\,\partial_l\Phi .
+\]
+$\Er$ is the \emph{defect}: it would vanish if every torus $I=\mathrm{const}$ were invariant with frequencies $\Theta(I)$. Let $\Pi(\psi)$ be any continuous real $8\times8$ matrix function and $\Delta=\Pi D-1$. Below, $\abs{\cdot}$ of vectors and matrices and all inequalities between them are meant entry by entry. For $b\in\R^4$, $b>0$, let $B_b=\{\abs I\le b\}$.
+
+\begin{theorem}\label{th:drift}
+Suppose that on $\T^3\times B_b$
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(H1)] $\Phi$ has no collision ($x_1\ne0$, $x_2\ne0$, $x_1\neq x_2$);
+\item[(H2)] $\abs\Delta\le\kappa$ with a constant matrix $\kappa\ge0$ of spectral radius less than $1$;
+\item[(H3)] $\abs{\Pi\,\Er}\le\eta$ with a constant vector $\eta$; put $e=(1-\kappa)^{-1}\eta=(e_\theta,e_I)$;
+\item[(H4)] $\sigma+T\,e_I<b$ for some $\sigma\in\R^4$, $\sigma\ge0$, and $T>0$.
+\end{enumerate}
+Then every solution $z$ of \eqref{eq:motion} with $z(0)=e^{i\theta^0_4}\Phi(\psi^0,I^0)$, $\abs{I^0}\le\sigma$, exists for $\abs t\le T$ and has the form $z(t)=e^{i\theta_4(t)}\Phi(\psi(t),I(t))$ with smooth $\theta,I$ and
+\[
+\abs{I(t)-I^0}\le\abs t\,e_I,\qquad\abs{\dot\theta(t)-\Theta(I(t))}\le e_\theta .
+\]
+\end{theorem}
+\begin{proof}
+Let $F(\theta,I)=e^{i\theta_4}\Phi(\psi,I)$. Its derivative is $e^{i\theta_4}D$. The spectral radius of $\abs\Delta$ is at most that of $\kappa$, so $1+\Delta$ is invertible and $\abs{(1+\Delta)^{-1}}\le\sum_n\kappa^n=(1-\kappa)^{-1}$. As $\Pi D=1+\Delta$, the matrix $D$ is invertible with $D^{-1}=(1+\Delta)^{-1}\Pi$. Let $Y=(dF)^{-1}X(F)$. By the rotation symmetry $Y=D^{-1}X(\Phi)$, and $X(\Phi)=D\binom{\Theta(I)}0+\Er$, hence
+\[
+Y=\binom{\Theta(I)}0+(1+\Delta)^{-1}\Pi\,\Er,\qquad\Big\lvert Y-\binom{\Theta(I)}0\Big\rvert\le e .
+\]
+$Y$ is smooth in a neighbourhood of the compact set $\T^4\times B_b$. The map $F$ takes solutions of $(\dot\theta,\dot I)=Y(\theta,I)$ to solutions of \eqref{eq:motion}; it need not be injective. Start at $(\theta^0,I^0)$. As long as $I$ stays in $B_b$, the components of $I$ satisfy $\abs{\dot I}\le e_I$, so $\abs{I(t)-I^0}\le\abs t\,e_I$ and $\abs{I(t)}\le\sigma+\abs t\,e_I<b$ for $\abs t\le T$. Therefore $I$ does not reach the boundary of $B_b$ and the solution exists for $\abs t\le T$. Solutions of \eqref{eq:motion} are unique, so $z(t)=F(\theta(t),I(t))$.
+\end{proof}
+
+No small divisors, no complex neighbourhoods and no condition on the frequencies enter. Divisors decided only whether a \emph{good} family could be found; Fourier modes that were left out are part of $\Er$.
+
+\begin{lemma}[starts]\label{lem:start}
+Assume (H1), (H2). Let $\mathcal S\subset\C^4$ be star-shaped about $0$ and invariant under $\delta\mapsto e^{is}\delta$, and let $\abs{\Pi(\psi)\delta}\le\lambda$ for all $\psi$ and $\delta\in\mathcal S$. If the $I$-part $\sigma$ of $(1-\kappa)^{-1}\lambda$ satisfies $\sigma<b$, then every point $K(\theta^0)+\delta$, $\delta\in\mathcal S$, equals $F(\theta,I)$ for some $\theta$ and some $\abs I\le\sigma$.
+\end{lemma}
+\begin{proof}
+Solve $\frac d{ds}(\theta,I)=(dF)^{-1}\delta$, $0\le s\le1$, from $(\theta^0,0)$. As $(dF)^{-1}\delta=(1+\Delta)^{-1}\Pi e^{-i\theta_4}\delta$, this is at most $(1-\kappa)^{-1}\lambda$ while $I\in B_b$. So $\abs{I(s)}\le s\sigma<b$, the solution reaches $s=1$, and $F$ along it equals $K(\theta^0)+s\delta$.
+\end{proof}
+For Theorem~\ref{th:main}, $\mathcal S$ is the product of the four discs of the hypothesis. The starts are the union over $\theta^0$ of the sets $K(\theta^0)+\mathcal S$; they contain the union of the products of the open discs, which is open and contains the torus.
+
+\section{Proof, second part: what has to be checked}\label{sec:checks}
+
+\paragraph{The matrix $\Pi$.} Let $N_j=\partial\Phi_1/\partial I_j$ and $L_l=\partial_l\Phi_0$. For $a,b\in\C^4$ put
+\[
+\pair ab=\sum_{j=1,2}m_j\re\big(\overline{a_{x_j}}\,b_{u_j}-\overline{a_{u_j}}\,b_{x_j}\big),\qquad
+\Pi v=\big(-\pair{N_1}v,\dots,-\pair{N_4}v,\ \pair{L_1}v,\dots,\pair{L_4}v\big).
+\]
+This is the symplectic form of the problem. For an exactly invariant torus and a suitable $\Phi_1$ one would have $\pair{L_i}{N_j}=\delta_{ij}$, $\pair{L_i}{L_j}=\pair{N_i}{N_j}=0$, that is $\Delta=0$ at $I=0$. Nothing of this is assumed: the deviations are measured (check C6) and enter $\kappa$.
+
+\paragraph{The defect by degrees.} Sort $\Er$ by the degree in $I$. Degrees $0,\dots,3$ are what is left over by the construction of $\Phi_n$, $\Theta_n$. Degree $4$ is the first term that was not cancelled; its $I$-part decides the size of the theorem. Degrees $\ge5$ are the finitely many products $\Theta_{j}\partial\Phi_n$ with $j+n\ge5$ and the tail of the force. For the tail we use:
+
+\begin{lemma}[tail of the force]\label{lem:tail}
+Let $x,y_1,\dots,y_r\in\C$, $\abs{y_j}\le Y_j$, $\sum_jY_j<\abs x$. The part of degree at least $q$ in $s$ of the power series of $g(x+\sum_jy_js^j)$ is, at $s=1$, at most the sum of the coefficients of $s^n$, $n\ge q$, of $(\abs x-\sum_jY_js^j)^{-2}$.
+\end{lemma}
+\begin{proof}
+In $\R^3$, $1/\abs{x+y}=\sum_nh_n(y)$ with homogeneous harmonic polynomials $h_n$ and $\abs{h_n(y)}\le\abs y^n/\abs x^{n+1}$. Since $g=-\nabla(1/\abs\cdot)$, the part of $w\cdot g(x+y)$ of degree $n$ in $y$ is $-(n+1)\,\hat h_{n+1}(y,\dots,y,w)$ with the symmetric $(n+1)$-linear form $\hat h_{n+1}$ belonging to $h_{n+1}$. In a Hilbert space such a form has the same norm as its polynomial (Banach \cite{Banach}), also when the arguments differ. So a product of $n$ factors $y_{j}$ contributes at most $(n+1)\prod Y_{j}/\abs x^{n+2}$, and $\sum_n(n+1)v^n\rho^{-n-2}=(\rho-v)^{-2}$.
+\end{proof}
+
+\paragraph{The norm.} For a trigonometric polynomial or an absolutely convergent Fourier series $f$ on $\T^3$ let $\norm f$ be the sum of the absolute values of its Fourier coefficients. Then $\sup\abs f\le\norm f$ and $\norm{fg}\le\norm f\norm g$. All functions of $\psi$ are bounded in this norm, so no grid and no aliasing is involved. The powers of $I$ are bounded by powers of $b$.
+
+The only function that is not a polynomial is $g$. Chain 1 of our programs bounds it through an algebraic identity.
+
+\begin{lemma}[algebraic identity]\label{lem:identity}
+Let $x(I)=\sum_ax_aI^a$ be a polynomial in $I$ whose coefficients are trigonometric polynomials on $\T^3$, let $W(I)=\sum_{\abs a\le n}W_aI^a$ be another one, and let $\tilde x$ be the complex conjugate of $x$. Put
+\[
+h=(W\tilde x)^2(x\tilde x)-1=\sum_ah_aI^a,\qquad\norm{h_0}<1 .
+\]
+Suppose that $x_0$ and $W_0$ are real, not zero and of equal sign at $\psi=0$. Then $x_0$ has no zero, and for $\abs a\le n$ the coefficient of $I^a$ in $g(x(I))-W(I)$ has norm at most
+\[
+\text{the coefficient of }I^a\text{ in }\ \mathcal W\big((1-\mathcal H)^{-1/2}-1\big),\qquad\mathcal W=\sum_a\norm{W_a}I^a,\ \mathcal H=\sum_a\norm{h_a}I^a .
+\]
+Moreover $1/\abs{x_0}\le\norm{W_0\tilde x_0}(1-\norm{h_0})^{-1/2}$.
+\end{lemma}
+\begin{proof}
+From $g(x)^2x\tilde x^3=1$ and $W^2x\tilde x^3=1+h$ we get $(g/W)^2=(1+h)^{-1}$. As $\sup\abs{h_0}<1$, neither $x_0$ nor $W_0$ has a zero. In degree zero $g_0/W_0$ is continuous on the connected torus and its square is $(1+h_0)^{-1}$, so $g_0/W_0=\pm(1+h_0)^{-1/2}$ with one sign, which is $+$ at $\psi=0$; the binomial series converges in the norm. A formal power series in $I$ whose constant term has no zero has exactly two square roots, so $g=W(1+h)^{-1/2}$ as power series in $I$. All coefficients of $(1-y)^{-1/2}$ are nonnegative, which gives the bound. Finally $1/\abs{x_0}=\abs{g_0\tilde x_0}$.
+\end{proof}
+
+Chain 2 uses the more familiar way:
+\begin{lemma}[approximate inverse]\label{lem:inverse}
+Let $v$ be a real trigonometric polynomial that is positive at one point, $h=v^2\abs x^2-1$ and $\norm h\le\epsilon<1$. Then $x$ has no zero, $1/\abs x=v(1+h)^{-1/2}$ and $\norm{\abs x^{-3}-v^3}\le\norm{v^3}\big((1-\epsilon)^{-3/2}-1\big)$.
+\end{lemma}
+\begin{proof}
+$v^2\abs x^2=1+h>0$, so $v$ has no zero and is positive, and $1/\abs x=v(1+h)^{-1/2}$. Expand $(1+h)^{-3/2}$ in the normed algebra.
+\end{proof}
+
+\paragraph{The eleven checks.} C0 to C3: norms of the defects of degree $0,\dots,3$, every monomial in $I$ and every component. C4: norms of $\pair{L_l}{\Er_4}$, every row $l$ and monomial. C5: the terms of degree $\ge5$. C6: all $64$ entries of $\kappa$ on the box. C7: $\norm{h_0}<1$ and the sign condition for $x_1$, $x_2$, $x_1-x_2$. C8: the intervals of the theorem for all angles and on the whole box. C9: inequality (H4) for the starts. C10: the displacement $\abs{\Phi(\psi,I)-\Phi(\psi,0)}\le\sum_{n\ge1}\sum_{\abs a=n}\norm{\Phi_{n,a}}\,b^a$. By C7 and Lemma~\ref{lem:tail}, whose hypothesis is verified with the bounds of C10, (H1) holds on the whole box. C8 is carried out with allowances for the motion in the box ($1000$, $5000$ and $6000\km$ for $x_1$, $x_2$, $x_1-x_2$; $2\cdot10^{-6}$ and $5\cdot10^{-6}$ units, that is $19.3$ and $48.2\mms$, for $u_1$, $u_2$) that are larger than the bounds of C10 ($679$, $3251$, $3890\km$; $10.8$, $22.6\mms$). In (H3) the $I$-part of degree $4$ is taken from C4, all other parts from products of norms. Theorem~\ref{th:main} follows from Theorem~\ref{th:drift}, Lemma~\ref{lem:start} and C0 to C10: $T=5\cdot10^9$ years is $1.0669\cdot10^9$ units, the box is $b=(2.16,0.337,0.248,2.61)\cdot10^{-9}$, and $\sigma+Te_I<b$.
+
+Why $5\cdot10^9$ years fit is seen from one line. If $I$ is of size $b$, then $e_I$ is about $cb^4$ with $c=2.6\cdot10^{14}$, and $\sigma+Tcb^4<b$ allows starts up to $\sigma=\frac34(4Tc)^{-1/3}$. This is $7\cdot10^{-9}$, and $1\km$ corresponds to $2.5\cdot10^{-9}$. The possible distance shrinks only like $T^{-1/3}$.
+
+\section{Results of the checks}\label{sec:results}
+
+\begin{table}[p]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{.27\textwidth}>{\raggedright\arraybackslash}p{.285\textwidth}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & what is bounded & bound proved by chain 1 & room & control: wrong on purpose\\
+\midrule
+C0 & defect of $K$ in $x_1,x_2,u_1,u_2$ & $1.1\cdot10^{-22}$, $2.1\cdot10^{-22}$, $6.2\cdot10^{-22}$, $1.6\cdot10^{-21}$ & $5600$ & one frequency $+10^{-12}$: $1.6\cdot10^{-12}$, fails. Masses $\times10$: $0.073$, fails. One coefficient $+10^{-12}$: $1.6\cdot10^{-11}$, fails\\
+C1 & degree 1, largest monomial & $5.3\cdot10^{-15}$, $9.9\cdot10^{-15}$, $6.6\cdot10^{-13}$, $2.2\cdot10^{-12}$ & $540$ & one entry of $\Theta_1$ changed by $10^{-6}$: $1.6\cdot10^{-6}$, fails. One coefficient of $\Phi_1$ $\times1.001$: $0.12$, fails\\
+C2 & degree 2, largest monomial & $9.6\cdot10^{-8}$, $1.7\cdot10^{-7}$, $2.0\cdot10^{-4}$, $4.7\cdot10^{-4}$ & $340$ & one coefficient of $\Phi_2$ $\times1.001$: $800$, fails\\
+C3 & degree 3, largest monomial & $0.84$, $4.1$, $2.3\cdot10^3$, $7.8\cdot10^3$ & $7000$ & one coefficient of $\Phi_3$ $\times1.001$: $10^7$, still passes (see text); from $\times1.00175$ on it fails\\
+C4 & $I$-part of degree 4, rows 1 to 4 & $1.27\cdot10^{14}$, $9.9\cdot10^{13}$, $5.6\cdot10^{13}$, $2.6\cdot10^{14}$ & $40$ & bounds $\times100$: fails\\
+C5 & degree $\ge5$ & $3\cdot10^{-6}$ of the box & & part of C9\\
+C6 & $\pair{L_i}{N_j}-\delta_{ij}$, $\pair{L_i}{L_j}$, $\pair{N_i}{N_j}$ & $9.1\cdot10^{-9}$, $3.8\cdot10^{-12}$, $1.4\cdot10^{-5}$; spectral radius of $\kappa$ $0.021$ & & $\Phi_1$ doubled: $\pair{L_i}{N_i}-1=1$, fails\\
+C7 & $\norm{h_0}$ for $x_1$, $x_2$, $x_1-x_2$; $1/\abs x$ & $3.1\cdot10^{-23}$, $3.3\cdot10^{-23}$, $3.0\cdot10^{-19}$; $1.955$, $1.100$, $2.936$ & & modes cut to $\abs n\le(3,2,2)$: $\norm{h_0}=12.6$, refused\\
+C8 & intervals of Theorem~\ref{th:main} & Table~\ref{tab:ranges} & & gravitational parameter $\times1.01$: $a_1,a_2$ outside, fails\\
+C9 & $\sigma$ and box $b$ for $1\km$ & $\sigma=(2.12,0.327,0.241,2.55)\cdot10^{-9}$, $b=(2.16,0.337,0.248,2.61)\cdot10^{-9}$ & & ball of $3.5\km$: fails\\
+C10 & displacement & $679\km$, $3251\km$; $10.8$, $22.6\mms$ & & \\
+\bottomrule
+\end{tabularx}
+\caption{The eleven checks for $1\km$ and $5\cdot10^9$ years. ``Room'': factor by which all bounds of this line could be multiplied, the others unchanged, before the final inequality fails (floating-point evaluation). ``Fails'' and ``refused'' are the answers of the programs. The numbers are those of the files in \file{logs/}. In C0 (for $u_1$, $u_2$) and C7 they change with the machine, because $W$ starts from double precision: $6.6\cdot10^{-22}$ and $1.7\cdot10^{-21}$ were seen in C0. Every run proves its own bounds. Units: Section~\ref{sec:statement}, actions with masses divided by $M$.}
+\label{tab:checks}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & values on a grid & proved, chain 1 & proved, chain 2 & Theorem~\ref{th:main}\\
+\midrule
+$\abs{x_1}$ & $4.8955$, $5.5090$ & $4.8945$, $5.5100$ & $4.8941$, $5.5103$ & $4.88$, $5.53$\\
+$\abs{x_2}$ & $8.7253$, $10.3603$ & $8.7239$, $10.3618$ & $8.7215$, $10.3639$ & $8.71$, $10.38$\\
+$\abs{x_1-x_2}\ge$ & $3.6739$ & $3.6712$ & $3.6622$ & $3.64$\\
+$a_1$ & $5.2015$, $5.2051$ & $5.1976$, $5.2090$ & $5.2014$, $5.2052$ & $5.19$, $5.22$\\
+$e_1$ & $0.0249$, $0.0591$ & $0.0229$, $0.0615$ & $0.0247$, $0.0592$ & $0.022$, $0.062$\\
+$a_2$ & $9.5113$, $9.5901$ & $9.5052$, $9.5963$ & $9.5107$, $9.5907$ & $9.48$, $9.62$\\
+$e_2$ & $0.0102$, $0.0882$ & $0.0086$, $0.0905$ & $0.0083$, $0.0884$ & $0.007$, $0.092$\\
+\bottomrule
+\end{tabular}
+\caption{Check C8 (au) for all angles and the whole box, for the first line of Table~\ref{tab:other}. The two chains use different methods (Appendix~\ref{app:ranges}).}
+\label{tab:ranges}
+\end{table}
+
+\paragraph{The family.} The torus $K$ was found by Newton's method in double-double arithmetic, $\Phi_1$ to $\Phi_3$ by solving the linear equations of the normal form order by order. None of this needs a proof: any polynomials may be inserted into Theorem~\ref{th:drift}, and only their defect counts. $\Phi_1,\Phi_2,\Phi_3$ have the modes $\abs n\le(66,36,20)$, $(48,28,16)$, $(37,20,13)$ and together $11.3$ million nonzero coefficients. The smallest frequency combination among the modes of $K$ is the secular one, $5.4\cdot10^{-4}$ in units of $\nu$; the near-resonance $5:2$ of the mean motions, $3.5\cdot10^{-2}$, is $65$ times larger.
+
+\paragraph{The control in line C3.} The other changes of the family by one part in a thousand were rejected, this one was not. The program did see it: the defect rose from $7.8\cdot10^3$ to $9.92\cdot10^6$, in agreement with the value found by hand. But the changed coefficient belongs to a single monomial $I_4^3$ with $b_4^3\approx2\cdot10^{-26}$; the additional drift uses $12$ per cent of the box, and the box may grow. The final inequality fails when the change exceeds $1.75$ parts in a thousand. A wrong $\Phi_3$ makes the bound worse. It can never make the theorem wrong.
+
+\section{Two chains of programs, and what each of them proves}\label{sec:programs}
+
+\paragraph{Chain 1.} \file{chain1\_defects.cpp} computes C0 to C4, C6, C7. Coefficients are $128$-bit integers in fixed-point form; products of trigonometric polynomials are exact, by number-theoretic transforms modulo three or four primes below $2^{62}$ and the Chinese remainder theorem, on grids large enough to exclude aliasing. What is cut off or rounded goes into a radius in the norm $\norm\cdot$. The norms themselves are summed in double precision and enlarged by the factor $1+10^{-9}$, which is more than the rounding error of the sum. $g$ is treated by Lemma~\ref{lem:identity}. \file{chain1\_final.py} evaluates (H1) to (H4), C5, C9 and C10 in integers with every operation rounded upwards. \file{chain1\_ranges.cpp} does C8 in double precision with an a-priori bound of the rounding error. \textbf{Chain 1 is complete: it proves C0 to C10, and with Sections 3 and 4 all statements of this paper.}
+
+\paragraph{Chain 2.} \file{chain2\_defects.py} computes C0 to C4, C6, C7 again: arbitrary-precision integers, products by Kronecker substitution, $g$ by Lemma~\ref{lem:inverse} and a recursion for the derivatives in $I$. \file{chain2\_final.py} repeats the final inequality in ball arithmetic. \file{chain2\_ranges.py} does C8 by another method, on the grid in integer arithmetic and after it in double precision with relative margins of $10^{-9}$. The two chains share the input files, equation \eqref{eq:motion} and the text of this paper, but no code. An error in the text, for example in Theorem~\ref{th:drift} or in the list of checks, would affect both. \textbf{Chain 2 is complete as well.} \file{chain2\_defects.py} has been run at full size, C8 has been repeated, and \file{chain2\_final.py} confirms the final inequality for all four lines of Table~\ref{tab:other} from the bounds of chain 2 alone (\file{logs/chain2\_defects.log}, \file{logs/chain2\_final\_*.log}). For Theorem~\ref{th:main} it bounds the displacement by $667$, $3189$ and $3817\km$. It refuses a ball of $3.5\km$ and the three wrong families in line C0 of Table~\ref{tab:checks}. Its bounds for C0 are $1.1\cdot10^{-22}$, $2.1\cdot10^{-22}$, $1.7\cdot10^{-22}$, $3.2\cdot10^{-22}$; in C1 to C4 every single bound lies between $0.9$ and $1.6$ times the one of chain 1. Both are upper bounds of the same number, with different estimates of what is cut off. Every part of the stage \texttt{full} of the script in Appendix~\ref{app:files} has been run with the programs of this release, part by part; as one single run the stage has not been carried out. On a small family that is wrong on purpose (\file{test\_small\_family.py}) all bounds C0 to C4 of the two chains agree within nine per cent, and those that contain no force term agree in all printed digits.
+
+\paragraph{A first run of chain 2 that failed.} The second chain did not confirm the theorem at first (\file{logs/chain2\_first\_run.log}). Its bound for C0 was $4.9\cdot10^{-17}$, where chain 1 has $1.5\cdot10^{-21}$, and with it the final inequality had no solution. Two causes were found, both in chain 2 and neither in the proof. The approximate inverse $v$ of $\abs{x_1-x_2}$ in Lemma~\ref{lem:inverse} started from a computation in double precision, whose noise near the edge of the box the two Newton steps cannot remove, so that $\epsilon$ was $9\cdot10^{-16}$: the bound was true but useless. And for the lines of Table~\ref{tab:other} with a larger ball or a longer time the search for the box $b$ began above every solution. Now the noise is removed from the start value (\file{test\_inverse.py} shows the effect on a small example), the boxes of the degrees $0$ and $4$ are larger, and the search begins just above the ball of the starts. The inequality itself was not changed, and any box that satisfies it is a proof, however it was found. The numbers of chain 2 in this paper come from the complete second run. At $20$ random points the defect of degree $0$, computed with $60$ digits and without any approximate inverse, is at most $6\cdot10^{-24}$ (\file{test\_points\_degree0.py}).
+
+\paragraph{Further tests of the bounds.} At three random points, defects computed with $45$ digits and separate Taylor series lie below their bounds in all cases (largest ratio $0.64$). On a grid, a floating-point computation of the norms in C3 and C4 with Fourier transforms gives $0.37$ to $0.99$ of the proved bounds, for C4 $0.97$ to $0.99$.
+
+\section{A test against the motion}
+
+The following comparison was made independently of both chains. It proves nothing, but would reveal a wrong equation, mass, unit or sign. Three bodies in an inertial frame, the Sun moving, were integrated for $10^5$ years by Taylor series of order $28$ in double-double arithmetic (step $0.52$ years, relative energy error below $10^{-20}$), and compared with the prediction $F(\theta^0+t\,\Theta(I^0),I^0)$ with constant $I^0$, computed from the start by $\Pi$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+start & motion minus prediction & distance to the torus & $\max\abs{I(t)-I^0}$\\
+\midrule
+on the torus & $0.051$, $0.029\km$ & the same & $0$\\
+$1\km$, $0.0167$ and $0.0067\mms$ off & $0.019$, $0.027\km$ & $2.6$, $1.1\km$ & $7\cdot10^{-16}$\\
+$1000\km$ off, velocities in proportion & $0.073$, $0.021\km$ & $2545$, $1088\km$ & $9\cdot10^{-16}$\\
+\bottomrule
+\end{tabular}
+\caption{After $10^5$ years, for $j=1$ and $j=2$. The differences in the second column grow about linearly from the first years on. They come from rounding the start to double precision and are not the same on every machine (here: \file{logs/test\_integrate.log}).}
+\label{tab:motion}
+\end{table}
+
+For starts $F(\theta^0,s\,(0.3,1,-0.7,0.4))$ with $s=3\cdot10^{-7}$, $10^{-6}$, $3\cdot10^{-6}$ the drift of $I$ over $3\cdot10^4$ years was $6.7\cdot10^{-13}$, $7.0\cdot10^{-11}$, $6.6\cdot10^{-9}$. The exponents in $s$ are $3.9$ and $4.1$: the fourth order that a family correct through degree three must show.
+
+\section{Angles: what is and what is not controlled}
+
+The actions move by at most $T e_I$. The angles feel the change of the frequencies with $I$, and this adds up quadratically.
+
+\begin{proposition}\label{prop:phase}
+For a solution of Theorem~\ref{th:main} let $\theta(t),I(t)$ be the functions of Theorem~\ref{th:drift}, $\hat\theta=\theta(0)$, $I^0=I(0)$ and $\omega=\Theta(I^0)$. The start is $F(\hat\theta,I^0)$ by Lemma~\ref{lem:start}; $\hat\theta$ is in general not the angle $\theta^0$ in the hypothesis of Theorem~\ref{th:main}.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(a)] During $5\cdot10^9$ years the four angular velocities $\dot\theta_l$ stay within $3.2\cdot10^{-10}$, $2.6\cdot10^{-10}$, $7.2\cdot10^{-12}$, $2.6\cdot10^{-10}$ (units of $\nu$) of the constants $\omega_l$.
+\item[(b)] During $8\cdot10^6$ years the positions stay within $1000\km$ of the quasi-periodic function $t\mapsto F(\hat\theta+t\omega,I^0)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The box $B_b$ is convex, so by Theorem~\ref{th:drift} $\abs{\dot\theta-\Theta(I^0)}\le e_\theta+\sup_{B_b}\abs{d\Theta/dI}\,\abs t\,e_I$. The right side at $T$ gives (a), and integrated it gives $\abs{\theta(t)-\hat\theta-t\omega}\le\abs t\,e_\theta+\frac{t^2}2\sup_{B_b}\abs{d\Theta/dI}\,e_I$. For (b) go from $(\hat\theta+t\omega,I^0)$ to $(\theta(t),I(t))$ along a segment in $\R^4\times B_b$: multiply the angle differences by the suprema of $\abs{\partial_l\Phi_x}$ over $\T^3\times B_b$, the action differences $\abs t\,e_I$ by those of $\abs{\partial\Phi_x/\partial I_j}$, and add. The numbers are computed by \file{chain1\_final.py} with upward rounding; for (b) it gives $730$ and $793\km$.
+\end{proof}
+
+For five billion years the same estimate gives phase differences up to $0.17$ and distances of $3\cdot10^8\km$, which is no information. The hypotheses of Theorem~\ref{th:drift} allow no more: they are also satisfied by a motion with $\dot\theta=\Theta(I)$ and constant $\dot I=e_I$, which stays near the torus and leaves every quasi-periodic motion by a phase of this order.
+
+\section{Related work}
+
+\emph{Theorems without explicit masses.} Arnold \cite{Arnold} proved that for sufficiently small planetary masses most motions lie on invariant tori; complete proofs for the general case are due to Herman and F\'ejoz \cite{Fejoz} and to Chierchia and Pinzari \cite{ChierchiaPinzari}. The admissible masses are not computed there. For the two planets of 14 Herculis, in space, Crespo, Palaci\'an, Turner and Yanguas \cite{Crespo} obtain invariant tori under conditions of smallness (we know this work from its abstract).
+
+\emph{Long times for the full planar problem, small masses.} Stability times of billions of years were proved near the $5:2$ resonance for much smaller planets: $4\cdot10^9$ years for masses below $10^{-13}$ of the Sun by Niederman \cite{Niederman} (as quoted in \cite{BarbieriNiederman}); $3\cdot10^9$ years for about $6\cdot10^{-13}$ and $10^9$ years for about $3\cdot10^{-12}$ by Barbieri and Niederman \cite{BarbieriNiederman} (Table 3 there), with the eccentricities of Jupiter and Saturn. Their sets of starts, of relative size about $10^{-6}$ in the actions, are larger than ours.
+
+\emph{Real masses, simplified or uncontrolled equations.} Giorgilli, Locatelli and Sansottera \cite{GLS2009} expanded the Hamiltonian of the Sun, Jupiter and Saturn, truncated it, and estimated stability times of $10^{10}$ years; the truncation is not controlled, as they say themselves. For planar secular (averaged and truncated) models with Uranus see \cite{SLG2013}, where a time of $10^7$ years is estimated, and \cite{GLS2017}. Computer-assisted proofs exist for averaged models of other planetary systems (Danesi, Locatelli and Sansottera \cite{Danesi}) and for restricted problems, in which one body has no mass (Celletti and Chierchia \cite{CellettiChierchia}: for the mass ratio of Jupiter, a body with the data of the asteroid Victoria stays for ever near a Kepler ellipse; Caracciolo and Locatelli \cite{CaraccioloLocatelli}, Kandel \cite{Kandel}).
+
+\emph{Real masses, full equations.} Figueras and Haro \cite{FiguerasHaro} computed quasi-periodic solutions of the planar Sun--Jupiter--Saturn problem to very high accuracy and checked numerically that the conditions of a KAM theorem hold; this is evidence for tori that would persist for ever, not yet a proof. Zhivkov and Tounchev \cite{ZhivkovTounchev} announce a computer-assisted proof, by numerical integration in space with estimates of its error, that the semi-major axis of each of the eight planets and Pluto varies by at most one per cent during $10^5$ years, with uncertainties of $10^{-4}$ in the data allowed. Their statement concerns the real planets, which ours does not; its time is $50\,000$ times shorter. We have not checked their error estimates.
+
+\emph{Periodic orbits.} For periodic orbits of comparable masses there are several recent computer-assisted stability proofs, for example Chen, Chen, Liang and Yuille \cite{Chen}.
+
+We know of no proof for the full equations at the mass ratios of Jupiter and Saturn that covers times of $10^9$ years. Our searches (arXiv, DataCite, Crossref, GitHub, December 2026) do not exclude that one exists. The method here, a polynomial family of approximate tori and the $\ell^1$ norm of the Fourier coefficients of its defect, is short because it asks for less than an invariant torus.
+
+\section{Limits}\label{sec:limits}
+
+\begin{itemize}\setlength\itemsep{2pt}
+\item \emph{The set is thin.} One kilometre is $10^{-9}$ of the size of the orbits, and the velocities must fit to the same accuracy.
+\item \emph{Distance to the planets.} The torus was fitted to mean elements for 1800 to 2050, put into one plane. We compared it with the planets of the year 2000, also put into one plane, and took the nearest point over all four angles, for positions and velocities together (units of Section~\ref{sec:statement}, floating point). With the mean elements the distance that remains is $1.0$ million km (Jupiter) and $2.1$ million km (Saturn), and $14$ and $6$~m/s, about a million times the radii of Theorem~\ref{th:main}; with osculating elements it is $1.1$ and $0.9$ million km. This is a distance in size and shape of the orbits, not only in phase. In space the two orbital planes are inclined by $1.25$ degrees: whatever plane is chosen for the model, at least one of the two planets moves more than $10$ million km away from it in every revolution. (At a single moment the Sun and two planets always lie in one plane; the statement is about the orbits.)
+\item \emph{Other forces.} Uranus and Neptune alone change the perihelion frequency $g_5$ by about six per cent. Relativity turns the perihelion of Jupiter more than twice in $5\cdot10^9$ years. The Sun loses mass; at the present rate the orbits would widen by several hundred thousand kilometres. Each of these is far larger than the tube of the theorem.
+\item \emph{Masses.} Two fixed numbers, no intervals. Intervals would need the masses as additional variables of the family.
+\item \emph{Programs.} The proof depends on programs. Both chains are complete (Section~\ref{sec:programs}), but they rest on the same text and have the same author. No specialist from outside has reviewed the proof or the programs.
+\item \emph{Larger balls} need a family of degree four. A floating-point estimate for $5\cdot10^9$ years gives about $27\km$.
+\end{itemize}
+
+\appendix
+\section{The two methods for the intervals (check C8)}\label{app:ranges}
+
+\paragraph{Chain 1.} The torus is evaluated on $640\times256\times160$ angles by direct summation; fewer than $1200$ rounded operations per value and $\norm K\le2$ give an error below $10^{-12}$, and $10^{-10}$ is allowed. Let $h$ be the half widths of a grid cell. In a cell around a grid point $\psi_0$,
+\[
+\abs{f(\psi)-f(\psi_0)}\le\sum_ah_a\abs{\partial_af(\psi_0)}+\tfrac12F_2,
+\]
+where $F_2$ bounds the second derivative of $f$ along the segment. With $X_1=\sum_ah_a\norm{\partial_ax}$, $X_2=\sum_{a,b}h_ah_b\norm{\partial_a\partial_bx}$, the same $V_1,V_2$ for $v=\dot x$, $r\le\abs x\le X_0$ and $\abs v\le V_0$ one has these bounds: for $\abs x$: $X_2+X_1^2/r$; for $1/\abs x$: $X_2/r^2+2X_1^2/r^3$; for $\abs v^2$: $2V_1^2+2V_0V_2$; for $x/\abs x$: $X_2/r+1.2\,X_1^2/r^2$; for $vh$ with $h=\im(\bar xv)$: $V_2X_0V_0+2V_1H_1+V_0H_2$, $H_1=X_1V_0+X_0V_1$, $H_2=X_2V_0+2X_1V_1+X_0V_2$. From these follow $1/a=2/\abs x-\abs v^2/G$ and the eccentricity vector $-ivh/G-x/\abs x$, $G=1+\mu_j$. The bound for the least value $r_*$ of $\abs x$ contains $1/r_*$ itself and leads to a quadratic inequality; its small root is excluded by C7. The motion in the box is added by the mean value theorem.
+
+\paragraph{Chain 2.} The functions $f=\abs{x_1}^2$, $\abs{x_2}^2$, $1/\abs{x_1-x_2}$, $1/a_j$ and $e_j^2=1-h_j^2/(a_jG_j)$ are written as $f=P+\varrho$ with a trigonometric polynomial $P$ of degree at most $(14,7,4)$ and a bound of $\abs\varrho$ (at most $2.2\cdot10^{-3}$ for $1/\abs{x_1-x_2}$, below $10^{-4}$ for the others), by exact products and Lemma~\ref{lem:inverse}. Then:
+
+\begin{lemma}\label{lem:grid}
+Let $P$ be a real trigonometric polynomial on $\T^3$ of degree $n_a$ in the variable $a$, and let $N_a>2n_a$. Then $\max\abs P\le\prod_a\cos(\pi n_a/N_a)^{-1}$ times the maximum of $\abs P$ over the grid $\{2\pi j/N_a\}$.
+\end{lemma}
+\begin{proof}
+One variable: let $\abs P$ have its maximum $\Lambda$ at $t_*$, with $P(t_*)=\Lambda$ after a change of sign. By an inequality of M. Riesz \cite{Riesz}, $P(t)\ge\Lambda\cos n(t-t_*)$ for $\abs{t-t_*}\le\pi/n$. Some grid point has distance at most $\pi/N$ from $t_*$. For three variables use this for one variable after the other.
+\end{proof}
+It is applied to $P-c$ with $c$ the middle of the grid values, on the grid $512\times270\times216$, in integer arithmetic.
+
+\section{Files and how to repeat the proof}\label{app:files}
+
+The programs and data are available at \url{https://github.com/arhancanli/physics-papers}, folder \file{planar-three-body}. All input is exact and fits into five files of together $100$ MB: \file{torus.npz} (the integers $V$), \file{frame.npz} ($\Phi_1$), \file{degree2.npz}, \file{degree3.npz}, and \file{constants.txt} (masses, frequencies, $\Theta$, in hexadecimal form). The program \file{unpack.py} writes from them one file with the SHA-256 sum
+\begin{center}\footnotesize\ttfamily 47d661477da0729a7b3f61274977fb37321c8a6ec50814baa17c13210a48d43e\end{center}
+that all other programs read. The command
+\begin{center}\texttt{sh programs/verify.sh python3 quick out}\end{center}
+repeats C0 and C7 for the torus $K$, C8 by chain 2, the final inequality (C5, C9, C10), the comparison of the chains on the small family, and several controls, in ten to twenty minutes. It does \emph{not} repeat C1 to C4 and C6: for these it trusts the stored outputs of chain 1 in \file{logs/}. With \texttt{full} in place of \texttt{quick} the script computes C0 to C10 by chain 1 and by chain 2, and all controls, in several hours; only this repeats the proof. The last line is \texttt{ALL VERIFIED} with the name of the stage, or \texttt{FAILED} with the reason. The format of the data files is described in \file{README.md} and in \file{unpack.py}.
+
+\section*{Use of AI tools}
+The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.
+
+\begin{thebibliography}{99}\footnotesize\setlength\itemsep{0pt}
+\bibitem{Arnold} V. I. Arnol'd, Small denominators and problems of stability of motion in classical and celestial mechanics, \emph{Russian Math. Surveys} 18:6 (1963), 85--191.
+\bibitem{Banach} S. Banach, \"Uber homogene Polynome in ($L^2$), \emph{Studia Math.} 7 (1938), 36--44.
+\bibitem{BarbieriNiederman} S. Barbieri, L. Niederman, Sharp Nekhoroshev estimates for the three body problem around periodic orbits, arXiv:1810.05987 (2018).
+\bibitem{CaraccioloLocatelli} C. Caracciolo, U. Locatelli, Computer-assisted estimates for Birkhoff normal forms, \emph{J. Comput. Dyn.} 7 (2020), 425--460.
+\bibitem{CellettiChierchia} A. Celletti, L. Chierchia, KAM stability and celestial mechanics, \emph{Mem. Amer. Math. Soc.} 187 (2007), no. 878.
+\bibitem{Chen} Y. Chen, Y. Chen, K. Liang, A. Yuille, Linear and KAM stability of spatial three-body orbits, and their continuation to unequal masses, arXiv:2612.37210 (2026).
+\bibitem{ChierchiaPinzari} L. Chierchia, G. Pinzari, The planetary $N$-body problem: symplectic foliation, reductions and invariant tori, \emph{Invent. Math.} 186 (2011), 1--77.
+\bibitem{Crespo} F. Crespo, J. F. Palaci\'an, E. A. Turner, P. Yanguas, The orbital architecture of 14 Herculis system as a KAM-stable three-body configuration, arXiv:2611.23033 (2026).
+\bibitem{Danesi} V. Danesi, U. Locatelli, M. Sansottera, Existence proof of librational invariant tori in an averaged model of HD60532 planetary system, \emph{Celest. Mech. Dyn. Astron.} (2023), doi:10.1007/s10569-023-10132-9.
+\bibitem{Fejoz} J. F\'ejoz, D\'emonstration du ``th\'eor\`eme d'Arnold'' sur la stabilit\'e du syst\`eme plan\'etaire (d'apr\`es Herman), \emph{Ergodic Theory Dynam. Systems} 24 (2004), 1521--1582.
+\bibitem{FiguerasHaro} J.-Ll. Figueras, A. Haro, Sun--Jupiter--Saturn system may exist: a verified computation of quasiperiodic solutions for the planar three body problem, arXiv:2403.10152 (2024).
+\bibitem{GLS2009} A. Giorgilli, U. Locatelli, M. Sansottera, Kolmogorov and Nekhoroshev theory for the problem of three bodies, \emph{Celest. Mech. Dyn. Astron.} 104 (2009), 159--173, arXiv:1303.7395.
+\bibitem{GLS2017} A. Giorgilli, U. Locatelli, M. Sansottera, Secular dynamics of a planar model of the Sun--Jupiter--Saturn--Uranus system; effective stability in the light of Kolmogorov and Nekhoroshev theories, \emph{Regul. Chaotic Dyn.} 22 (2017), 54--77.
+\bibitem{Kandel} U. Kandel, Birkhoff's retrograde orbit conjecture, stability and dynamical convexity in the planar restricted three-body problem, arXiv:2612.30195 (2026).
+\bibitem{LaskarGastineau} J. Laskar, M. Gastineau, Existence of collisional trajectories of Mercury, Mars and Venus with the Earth, \emph{Nature} 459 (2009), 817--819.
+\bibitem{MarchalBozis} C. Marchal, G. Bozis, Hill stability and distance curves for the general three-body problem, \emph{Celest. Mech.} 26 (1982), 311--333.
+\bibitem{Niederman} L. Niederman, Stability over exponentially long times in the planetary problem, \emph{Nonlinearity} 9 (1996), 1703--1751.
+\bibitem{Riesz} M. Riesz, Eine trigonometrische Interpolationsformel und einige Ungleichungen f\"ur Polynome, \emph{Jahresber. Deutsch. Math.-Verein.} 23 (1914), 354--368.
+\bibitem{SLG2013} M. Sansottera, U. Locatelli, A. Giorgilli, On the stability of the secular evolution of the planar Sun--Jupiter--Saturn--Uranus system, \emph{Math. Comput. Simulation} 88 (2013), 1--14, arXiv:1010.2609.
+\bibitem{ZhivkovTounchev} A. Zhivkov, I. Tounchev, A computer assisted proof for 100,000 years stability of the solar system, arXiv:2206.13467 (2022).
+\end{thebibliography}
+\end{document}
