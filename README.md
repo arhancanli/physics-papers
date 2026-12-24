@@ -79,6 +79,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Quantum rotors coupled to a non-compact lattice electromagnetic field: a volume-uniform spectral gap at large plasma frequency and its absence at small Josephson coupling | `rotor-field-gap/` | complete |
 | Superfluid stiffness of two-dimensional quantum rotors at positive temperature | `film-stiffness/` | complete |
 | Bounds for the depth to which a magnetic field enters a quantum rotor model with a surface | `penetration-depth/` | complete |
+| Winding states in homogeneous rings of quantum rotors: exponential lower bounds for their life | `winding-states/` | complete |
 
 More papers are added when their last checks are done.
 
