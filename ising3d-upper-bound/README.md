@@ -2,7 +2,7 @@
 
 | file | content |
 |---|---|
-| `ising3d-upper-bound.pdf`, `ising3d-upper-bound.tex` | the paper (version 1) and its source |
+| `ising3d-upper-bound.pdf`, `ising3d-upper-bound.tex` | the paper (version 2) and its source |
 | `certificate/cert.txt.gz`, `certificate/R` | the certificate (format: Section 4 of the paper) and the value r = exp(2K) = 15807/10000 |
 | `programs/` | the programs and `verify_all.sh` |
 | `logs/` | reference logs of all runs |
@@ -14,7 +14,7 @@ Author: Arhan Canli. Use of AI tools: The proofs, programs and internal checks i
 ## What the paper proves
 
 The critical inverse temperature of the nearest-neighbour Ising model on the cubic lattice satisfies **K_c < 0.2289339** (computer-assisted, not peer reviewed).
-The best earlier bounds we found are 0.2293894 (Wang, Zenodo, doi 10.5281/zenodo.25156816, December 2026) and 0.2293911 (Qiu, arXiv 2611.31872, November 2026), both preprints. The numerical value is 0.2216546.
+This is not the best bound known: K. Huebner stated K_c < 0.22414723 on 20 December 2026 (https://github.com/huebner21/cubic-ising-bounds) and K_c < 0.2240085 on 21 December 2026 (https://github.com/lefttosolve2/open-math-agents/pull/302393). Both were public before version 1 of this paper, which missed them; we have not checked the proofs. Earlier preprints: 0.2293894 (Wang, Zenodo, doi 10.5281/zenodo.25156816, December 2026) and 0.2293911 (Qiu, arXiv 2611.31872, November 2026). The numerical value is 0.2216546.
 
 - If there were no magnetisation at K = (1/2) log(15807/10000), an explicit function of 25 spins would have a mean that is at least 0 and also negative.
 - The method (infrared bound, reflection positivity, local relations, semidefinite duality) is known. The paper says which constraints are added.
