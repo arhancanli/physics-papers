@@ -109,6 +109,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A uniform spectral gap for valence-bond states on the kagome lattice with a fixed bond pattern | `kagome-valence-bond-gap/` | complete |
 | The charge of two weakly coupled Bose condensates on a lattice: the quantum-rotor limit | `rotor-limit/` | complete |
 | Explicit bounds for chiral symmetry breaking and its loss at high temperature in strongly coupled lattice gauge theory with one staggered fermion field | `melting-condensate/` | complete |
+| A steady three-dimensional flow between moving walls with exactly one growing linear mode in one full periodic box: a computer-assisted proof for plane Couette flow at Reynolds number 170 | `couette-full-space/` | complete |
 
 More papers are added when their last checks are done.
 
