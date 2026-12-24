@@ -132,6 +132,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Divergence of the expansion in e^2 for lattice electrodynamics with a true Coulomb force and small hopping | `dyson-lattice-qed/` | complete |
 | The N^3 law of reptation in the repton model: relaxation time, viscosity and the order of the correction | `reptation-cube-law/` | complete |
 | Flory's value becomes exact for long ideal chains | `flory-critical-point/` | complete |
+| Absence of bound states at the non-relativistic ground state energy in the two-electron Dirac--Coulomb model of helium-like ions at small fine-structure constant | `dirac-coulomb-two-electrons/` | complete |
 
 More papers are added when their last checks are done.
 
