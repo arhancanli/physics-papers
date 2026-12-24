@@ -111,6 +111,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Explicit bounds for chiral symmetry breaking and its loss at high temperature in strongly coupled lattice gauge theory with one staggered fermion field | `melting-condensate/` | complete |
 | A steady three-dimensional flow between moving walls with exactly one growing linear mode in one full periodic box: a computer-assisted proof for plane Couette flow at Reynolds number 170 | `couette-full-space/` | complete |
 | The cut-off law of high-harmonic generation in the low-frequency limit: proof for a zero-range atom and an upper bound for hydrogen | `cutoff-law/` | complete |
+| A criterion for no magnetic flux below an explicit applied field: two inequalities for the energy of lattice matter | `flux-criterion/` | complete |
 
 More papers are added when their last checks are done.
 

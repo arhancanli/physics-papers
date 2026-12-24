@@ -1,0 +1,385 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,xcolor,microtype,array,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A criterion for no magnetic flux below an explicit applied field: two inequalities for the energy of lattice matter}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\abs}[1]{\lvert #1\rvert}\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\av}[1]{\langle #1\rangle}\newcommand{\cc}[1]{\overline{#1}}
+\newcommand{\eps}{\varepsilon}\newcommand{\ii}{\mathrm i}\newcommand{\ee}{\mathrm e}\newcommand{\dd}{\mathrm d}
+\newcommand{\half}{\tfrac12}\newcommand{\cP}{\mathcal P}\newcommand{\an}{\mathsf v}\newcommand{\nb}{\bar n}
+\newcommand{\Hs}{H_*}
+\DeclareMathOperator{\tr}{Tr}\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}\DeclareMathOperator{\curl}{curl}\DeclareMathOperator{\sgn}{sgn}
+\emergencystretch=2em
+\title[A criterion for no magnetic flux]{A criterion for no magnetic flux\\ below an explicit applied field:\\ two inequalities\\ for the energy of lattice matter}
+\author{\PaperAuthor}
+\date{Version 1, December 2026}
+\begin{document}
+\begin{abstract}
+Let matter on a periodic cubic lattice of side $L$ be coupled to a static classical magnetic field that has an energy of its own, and let $E(A)$ be the energy of the matter as a function of the gauge field $A$. The function $E$ may be anything. We prove a criterion: if no field lowers the energy, $E(A)\ge E(0)$, and if $E(A)-E(0)\ge a\,M(A)-C$, where $M(A)$ is the smallest gradient energy that unit vectors with many complex components can have in the field $A$, then in an applied field $\abs h<H_1$, $\frac1{H_1}=\frac1\pi+\frac{\pi}{g^2a}$, the state of lowest total energy has no flux through any plaquette, as soon as $L$ is larger than an explicit number. Here $g$ is the coupling constant of the field, and a flux quantum through one plaquette is $2\pi$. Apart from the constant $C$, each flux quantum raises the total energy by at least $\frac{2\pi}{g^2}(H_1-\abs h)$ per unit of length. This theorem is proved in Lean~4. On paper we give a larger threshold $H_2(g^2a)$ under the same two hypotheses; for $g^2a\to0$ and for $g^2a\to\infty$ it has the best value that these hypotheses allow. We also treat a weaker second inequality, as it is known for more kinds of matter, and the case in which the first one is dropped: then there is still no net flux, but a field with an energy of at most $C$ can remain.
+
+This is not a theorem about all matter: the two inequalities are hypotheses, and they have to be proved for each kind of matter. We list where this has been done: in Lean for hard-core bosons at half filling and for electrons in one designed lattice with an attraction; on paper for quantum rotors and for electrons in some further designed lattices. For lattice bosons at other densities and for other designed lattices of electrons, among them the one with repulsion only, just the weaker form of the second one is proved. We give three examples, among them free electrons at half filling, which show that neither inequality can be left out. $H_1$ and $H_2$ are lower bounds for the field at which flux enters, not the critical field. The lattice is a torus without a surface; nothing is said about currents or real materials. The proofs, the Lean files and their checks were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{In plain words}\label{sec:plain}
+A superconductor in a weak magnetic field keeps the field out. If one asks for a proof, starting from a model of the matter, there are two different tasks. One is about the matter: how much does its energy rise if a magnetic field runs through it? The other one is about the balance: the field has an energy of its own, the applied field pulls it in, the matter resists; who wins?
+
+The second task does not need to know what the matter consists of. This paper isolates it. All we use is a function $E(A)$, the energy of the matter in the magnetic field that belongs to the gauge field $A$, with two properties:
+\begin{itemize}[leftmargin=1.6em]
+\item[(D)] No magnetic field lowers the energy of the matter.
+\item[(L)] The energy of the matter rises at least as much as $a$ times the energy of a certain classical system in the same field, up to a constant $C$ that does not grow with the size. The classical system consists of arrows of length $1$, one at each site, that would like to be parallel to their neighbours. A field with net flux makes this impossible. The arrows may point into a space of as many dimensions as they like, and they may choose their directions to suit the field; so this is a weak form of stiffness.
+\end{itemize}
+Then there is a threshold that can be written down: below it not a single flux quantum enters, neither in a thin vortex nor spread out. The reason is geometry. If one goes around a plaquette without flux, but with a flux quantum through the whole plane, the arrows have to turn; and a curve on a sphere that leads from a point to the opposite point has at least the length $\pi$.
+
+Neither property can simply be left out; Section~\ref{sec:needed} contains an example for each. A weakly diamagnetic body, in a simple model, has (D) and not (L), and it lets the flux in at an applied field that goes to zero with growing size. Matter with (L) and without (D) keeps net flux out, but it can create a field of its own: a single small ring of electrons inside a superconductor is enough. Electrons that move freely on a half-filled lattice have neither of the two properties, and if their coupling to the field is strong they create a field without an applied one.
+
+So this is not a theorem about ``all matter''. It reduces a statement about field and matter to two statements about the matter alone. For hard-core bosons at half filling these two are proved in Lean, for even $L\ge10^{10}$, and there the whole chain, from the Hamiltonian to ``no flux'', has been checked by a computer. For some other matter they are proved on paper, in part with a weaker form of (L), in earlier papers of the same author. For normal metals (L) is expected to be false.
+
+\section{The theorem}\label{sec:theorem}
+\subsection{Fields}
+Let $L\ge1$ and $\Lambda=(\Z/L\Z)^3$. The bond $b=(x,\mu)$ leads from $x$ to $y=x+e_\mu$. A \emph{gauge field} is a real function $A$ on the bonds; for the opposite orientation of a bond we take $-A_b$. The plaquette $(x,\varrho)$ has the corner $x$ and is orthogonal to the direction $\varrho$; $(\curl A)_p$ is the sum of $A$ around the plaquette $p$. Let $q$ be a positive integer. We call $(A,B)$ a \emph{field} if $B$ is a real function on the plaquettes with
+\begin{equation}\label{B}
+B_p\equiv(\curl A)_p\ (\mathrm{mod}\ 2\pi q),\qquad\sum_{p\in\partial\text{cube}}\pm B_p=0\ \text{ for every unit cube}
+\end{equation}
+(no magnetic charges). The number $q$ says what the matter can see. If it consists of particles that hop with the phase $\ee^{\ii A_b}$, a flux $2\pi$ through one plaquette is invisible to them, and $q=1$. If electrons hop with $\ee^{\ii A_b/2}$, so that $A$ is the phase of a pair, a flux $4\pi$ is invisible, and $q=2$.
+
+The field energy depends on the real numbers $B_p$. Let $g>0$ be the coupling constant and $h\in\R$ the applied field in direction $3$; let $h_p=h$ for the plaquettes orthogonal to direction $3$ and $h_p=0$ for the others. The total energy is
+\begin{equation}\label{G}
+G(A,B)=E(A)+\frac1{2g^2}\sum_p(B_p-h_p)^2 .
+\end{equation}
+A \emph{minimiser} is a field $(A,B)$ with $G(A,B)\le G(A',B')$ for all fields $(A',B')$.
+
+\subsection{The number $M(A)$}
+For $f:\Lambda\to\C$ let $\av{f,\Delta_Af}=\sum_{b=(x,y)}\abs{f_x-\ee^{\ii A_b}f_y}^2$, and let
+\begin{equation}\label{M}
+M(A)=\sup\Bigl\{\sum_xW_x:\ W:\Lambda\to\R,\ 0\le W\le\Delta_A\Bigr\},
+\end{equation}
+where $W\le\Delta_A$ means $\sum_xW_x\abs{f_x}^2\le\av{f,\Delta_Af}$ for all $f$. Then $M(0)=0$, and with a constant $f$ one sees that $M(A)\le\sum_b\abs{1-\ee^{\ii A_b}}^2$. There is a more intuitive form. Of the two inequalities in it the proof of the theorem uses only that $M(A)$ is not smaller than the minimum.
+\begin{lemma}\label{lem:vectors}
+$M(A)$ is the minimum of $\sum_{b=(x,y)}\abs{\psi_x-\ee^{\ii A_b}\psi_y}^2$ over all unit vectors $\psi_x\in\C^m$, $x\in\Lambda$, for every $m>\abs\Lambda$. The same holds on every finite graph.
+\end{lemma}
+\begin{proof}
+If $W\le\Delta_A$, sum the inequality over the components of $\psi$: $\sum_xW_x=\sum_xW_x\abs{\psi_x}^2\le\sum_b\abs{\psi_x-\ee^{\ii A_b}\psi_y}^2$. So $M(A)$ is not larger than the minimum. The minimum is attained; let $\psi$ be a minimiser, $\mathcal E$ its energy, and $W_x=\re\av{\psi_x,(\Delta_A\psi)_x}$. This is the sum of $1-\re\av{\psi_x,\ee^{\pm\ii A_b}\psi_y}$ over the bonds at $x$, so $W_x\ge0$, and $\sum_xW_x=\av{\psi,\Delta_A\psi}=\mathcal E$. Since $m>\abs\Lambda$, there is a unit vector $e$ orthogonal to all $\psi_x$. For $v:\Lambda\to\C$ and small real $\eps$ the vectors
+\[\psi_x(\eps)=(1-\eps^2\abs{v_x}^2)^{1/2}\psi_x+\eps v_xe\]
+are unit vectors, and their energy is $\mathcal E+\eps^2\bigl[\av{v,\Delta_Av}-\sum_xW_x\abs{v_x}^2\bigr]+O(\eps^4)$. It is not smaller than $\mathcal E$, so $W\le\Delta_A$ and $\mathcal E=\sum_xW_x\le M(A)$.
+\end{proof}
+
+\subsection{The theorem}
+For $a>0$ let $H_1=H_1(g^2a)$ be the number with
+\begin{equation}\label{H1}
+\frac1{H_1}=\frac1\pi+\frac\pi{g^2a} ,\qquad 0<H_1<\pi .
+\end{equation}
+\begin{theorem}[proved in Lean]\label{thm:main}
+Let $E$ be a real function of the gauge field, $a>0$ and $C\in\R$, and suppose that for all $A$
+\begin{gather}
+E(A)\ \ge\ E(0),\tag{D}\label{D}\\
+E(A)-E(0)\ \ge\ a\,M(A)-C .\tag{L}\label{Lo}
+\end{gather}
+\begin{enumerate}[label=\rm(\roman*),leftmargin=2.2em]
+\item \emph{The price of flux.} For every field $(A,B)$ the flux of $B$ through all planes orthogonal to direction $3$ is the same number $2\pi qn$, $n\in\Z$, and
+\begin{equation}\label{price}
+G(A,B)-G(0,0)\ \ge\ \frac{2\pi}{g^2}\,(H_1-\abs h)\,\abs{qn}\,L-C .
+\end{equation}
+\item \emph{No flux.} Let $\abs h<H_1$ and $L>\dfrac{Cg^2}{2\pi(H_1-\abs h)}$. Then $(0,0)$ is a minimiser, and every minimiser has $B=0$ on every plaquette and $E(A)=E(0)$.
+\item \emph{All large sizes.} Let $E_L$ be such a function for each even $L\ge L_1$, with the same $a$ and $C$, and $\abs h<H_1$. Then there is $L_0$ such that for all even $L\ge L_0$ no minimiser has a field on any plaquette.
+\item \emph{Above $\pi q$.} If $\abs h>\pi q$, every minimiser has $B_p\ne0$ for some $p$. This uses \eqref{D} only.
+\end{enumerate}
+\end{theorem}
+Here are some comments.
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{What is allowed.} $E$ need not be continuous, periodic or gauge invariant, and it need not come from a Hamiltonian. It can be the lowest energy of a system of many particles, or a free energy at positive temperature; in a system with several parts the energies add. $C$ cannot be negative, as $A=0$ shows. For a single size \eqref{Lo} says nothing new: by $M(A)\le12L^3$ it follows from \eqref{D} with $C=12aL^3$. What counts is that $C$ does not depend on the size.
+\item \emph{Units.} $B_p$ and $h$ are fluxes per plaquette, and $2\pi$ is the flux quantum of the particles that see $\ee^{\ii A}$. For lattice constant $a_0$, an energy unit $t$ and a charge $e_*$ one has $g^2=\mu_0a_0t(e_*/\hbar)^2$; for $e_*=2e$, $t=1$~eV and $a_0=1$~nm this is about $0.002$. For small $g^2a$ one has $H_1\approx g^2a/\pi$.
+\item \emph{What $H_1$ is.} It is a lower bound for the applied field at which flux enters. It is not the critical field of any model, and it is not the best number that follows from \eqref{D} and \eqref{Lo}; see Section~\ref{sec:best}.
+\item \emph{What is not said.} Between $H_1$ and $\pi q$ the theorem says nothing. The torus has no surface, so there are no statements about surface currents, or about the depth to which a field enters. The field is classical and static. $B=0$ does not mean $A=0$: a small twist of the phases around the torus is not excluded by the theorem.
+\end{itemize}
+
+\section{Proof of Theorem \ref{thm:main}}\label{sec:proof}
+\subsection{The flux inequality}
+Let $\cP=(\Z/L\Z)^2$ be a plane torus, $A$ a gauge field on its bonds, and $B_p\equiv(\curl A)_p$ mod $2\pi$ a real function on its plaquettes. The sum of $\curl A$ over $\cP$ is zero, so $\sum_pB_p=2\pi k$ with an integer $k$. Let $M_\cP(A)$ be the number \eqref{M} for $\cP$ and $S=\sum_pB_p^2$.
+\begin{lemma}\label{lem:flux}
+$\displaystyle\sqrt{\abs k}\ \le\ \sqrt{\half M_\cP(A)}+\frac1{2\pi}\sqrt S .$ Hence for all $a,\varkappa>0$
+\begin{equation}\label{flux2}
+a\,M_\cP(A)+\varkappa S\ \ge\ \abs k\Bigl[\frac1{2a}+\frac1{4\pi^2\varkappa}\Bigr]^{-1} .
+\end{equation}
+\end{lemma}
+There is equality in the first inequality for $A=0$ and $B=2\pi$ on a single plaquette. For $L\le2$ bonds and plaquettes are counted with their multiplicity.
+\begin{proof}
+Let $k\ge0$; for $k<0$ replace $(A,B)$ by $(-A,-B)$, which does not change $M_\cP$. Take unit vectors $\psi_x$ as in Lemma~\ref{lem:vectors} with $\sum_be_b=M_\cP(A)$, $e_b=\abs{\psi_x-\ee^{\ii A_b}\psi_y}^2$.
+
+\emph{One bond.} For $b=(x,y)$ let $\zeta_b(t)$, $0\le t\le1$, be an arc of a great circle of the unit sphere from $\psi_x$ to $\ee^{\ii A_b}\psi_y$ with the constant speed $\vartheta_b\in[0,\pi]$. The square of its chord is $e_b=4\sin^2\frac{\vartheta_b}2$, so
+\begin{equation}\label{chord}
+\vartheta_b^2\ \le\ \frac{\pi^2}4\,e_b .
+\end{equation}
+On such an arc $\av{\zeta_b,\zeta_b'}=\ii\beta_b$ is purely imaginary and constant, and $\abs{\beta_b}\le\vartheta_b$. For the opposite orientation we take the same arc backwards, multiplied by $\ee^{-\ii A_b}$; then $\vartheta_{-b}=\vartheta_b$ and $\beta_{-b}=-\beta_b$.
+
+\emph{One plaquette.} Go around the plaquette $p$ along its four bonds. Put the four arcs one after the other, each multiplied by the product of the phases of the bonds before it, and use one quarter of the time for each. This gives a curve $\Gamma(t)$, $0\le t\le1$, on the unit sphere from $\psi_{x_1}$ to $\ee^{\ii B_p}\psi_{x_1}$; here only $\ee^{\ii B_p}$ enters. Now turn the phase in addition with the constant speed $\pi-B_p$: the curve $\ee^{\ii(\pi-B_p)t}\,\Gamma(t)$ leads from $\psi_{x_1}$ to $-\psi_{x_1}$. So its length is at least $\pi$, and the integral of the square of its speed is at least $\pi^2$. With $\beta_p=\sum_{b\in p}\beta_b$ this reads
+\[\pi^2\ \le\ \int_0^1\bigl\{\abs{\Gamma'}^2+2(\pi-B_p)\im\av{\Gamma,\Gamma'}+(\pi-B_p)^2\bigr\}\dd t=4\sum_{b\in p}\vartheta_b^2+2(\pi-B_p)\beta_p+(\pi-B_p)^2 ,\]
+that is
+\begin{equation}\label{one}
+2\pi B_p\ \le\ 4\sum_{b\in p}\vartheta_b^2+2\pi\beta_p-2B_p\beta_p+B_p^2 .
+\end{equation}
+\emph{All plaquettes.} Each bond belongs to two plaquettes, with opposite orientations, so $\sum_p\beta_p=0$. With $X^2=8\sum_b\vartheta_b^2$ we have $\sum_p\beta_p^2\le\sum_p4\sum_{b\in p}\vartheta_b^2=X^2$, and the sum of \eqref{one} over $p$ gives
+\[4\pi^2k\ \le\ X^2+2X\sqrt S+S=\bigl(X+\sqrt S\bigr)^2 .\]
+By \eqref{chord} $X^2\le2\pi^2M_\cP(A)$. This is the first claim. The second one follows from
+\[\sqrt{\abs k}\le\frac1{\sqrt{2a}}\sqrt{aM_\cP(A)}+\frac1{2\pi\sqrt\varkappa}\sqrt{\varkappa S}\le\Bigl[\frac1{2a}+\frac1{4\pi^2\varkappa}\Bigr]^{1/2}\bigl[aM_\cP(A)+\varkappa S\bigr]^{1/2} .\qedhere\]
+\end{proof}
+What makes the integer $k$ enter is that $B_p$ is a real number and is not reduced modulo $2\pi$. For a plaquette with flux $2\pi$ the curve $\Gamma$ may be constant; then $\pi-B_p=-\pi$, and \eqref{one} is satisfied by the field energy alone.
+
+\subsection{Planes}
+Let $(A,B)$ be a field on the cubic torus and $\cP_z$, $z\in\Z/L\Z$, the planes orthogonal to direction $3$. The sum of $\curl A$ over $\cP_z$ is zero, so the flux of $B$ through $\cP_z$ is $2\pi q$ times an integer. The sum of \eqref{B} over the cubes between two neighbouring planes shows that it is the same integer $n$ for all $z$. If one drops the bonds in direction $3$ from $\Delta_A$, a sum over the planes remains. So functions $W^{(z)}\le\Delta_{A|\cP_z}$ on the planes together form a function $W\le\Delta_A$, and
+\begin{equation}\label{slices}
+M(A)\ \ge\ \sum_zM_{\cP_z}(A) .
+\end{equation}
+
+\subsection{The balance}
+Let $k=qn$. Because $\sum_ph_pB_p=h\cdot2\pi k\cdot L$,
+\begin{equation}\label{Gdiff}
+G(A,B)-G(0,0)=E(A)-E(0)+\frac1{2g^2}\sum_pB_p^2-\frac{2\pi h}{g^2}\,kL .
+\end{equation}
+By \eqref{B}, $B_p\equiv(\curl A)_p$ also modulo $2\pi$, so Lemma~\ref{lem:flux} applies in every plane, with the same $k$. With $\varkappa=\frac1{2g^2}$, \eqref{slices} and \eqref{Lo},
+\begin{equation}\label{lower}
+E(A)-E(0)+\frac1{2g^2}\sum_pB_p^2\ \ge\ \abs k\,L\,\Bigl[\frac1{2a}+\frac{g^2}{2\pi^2}\Bigr]^{-1}-C=\frac{2\pi}{g^2}\,H_1\,\abs k\,L-C .
+\end{equation}
+Together with \eqref{Gdiff} this is \eqref{price}. For (ii) let $\abs h<H_1$ and $L$ as stated. If $k\ne0$, the right side of \eqref{price} is positive. If $k=0$, \eqref{Gdiff} and \eqref{D} give
+\begin{equation}\label{kzero}
+G(A,B)-G(0,0)\ \ge\ \frac1{2g^2}\sum_pB_p^2 .
+\end{equation}
+So $G(A,B)\ge G(0,0)$ in all cases, and equality forces $k=0$, $B=0$ and $E(A)=E(0)$. (iii) follows, since the condition on $L$ is the same for all sizes.
+
+(iv) Let $h>\pi q$; for $h<-\pi q$ change signs. Let $A=0$ and $B_p=2\pi q$ on the $L$ plaquettes over one plaquette of the plane, $B_p=0$ elsewhere. This is a field with $k=q$, and by \eqref{Gdiff} its energy is $G(0,0)+\frac{2\pi qL}{g^2}(\pi q-h)<G(0,0)$. A field with $B=0$ has $G(A,0)\ge G(0,0)$ by \eqref{D}. \qed
+
+\section{How good is \texorpdfstring{$H_1$}{H1}?}\label{sec:best}
+The results of this section are proved on paper, not in Lean. We take $q=1$ and write $s=g^2a$.
+
+\subsection{The best number that follows from the two inequalities}
+The function $E(A)=a\,M(A)$ satisfies \eqref{D} and \eqref{Lo} with $C=0$. Let
+\begin{equation}\label{Hstar}
+\Hs(s)=\liminf_{L\to\infty}\ \inf_{(A,B):\,k\ne0}\ \frac{s\,M(A)+\half\sum_pB_p^2}{2\pi\abs k\,L} .
+\end{equation}
+By \eqref{Gdiff}, if $\abs h<\Hs(g^2a)$, then for \emph{every} family $E_L$ with \eqref{D} and \eqref{Lo} (the same $a$ and $C$) and all large $L$ no minimiser has a field. If $\abs h>\Hs(g^2a)$, this is false for the family $E_L=aM$: for infinitely many $L$ there is a field with less energy than $(0,0)$, hence less than every field with $B=0$, and a minimiser exists, because $M$ is continuous and the field energy grows with $B$. So $\Hs$ is the best threshold that one can conclude from the two inequalities and the number $g^2a$ alone. The bounds below remain true if only even $L$ are admitted.
+
+\subsection{A better threshold}
+For $0<r<1$ and real $B$ let
+\begin{equation}\label{mu}
+\mu_r(B)=4\min_{j=0,1,2,3}\bigl[1-\cos\alpha_j+r\sin\alpha_j\bigr],\qquad\alpha_j=\frac B4+\frac{j\pi}2 ,
+\end{equation}
+and let $H_2(s)$ be the supremum of all $H>0$ for which there is an $r\in(0,1)$ with
+\begin{equation}\label{H2}
+H\le rs\qquad\text{and}\qquad\frac{\mu_r(B)}r+\frac{B^2}{2H}\ \ge\ B\quad\text{for all }B\ge0 .
+\end{equation}
+\begin{theorem}\label{thm:better}
+\textup{(a)} Theorem~\textup{\ref{thm:main} (i), (ii), (iii)} holds with every number $H<H_2(g^2a)$ in the place of $H_1$.
+\textup{(b)} $\max\{H_1(s),H_2(s)\}\le\Hs(s)\le\min\{s,\pi\}$. $\Hs(s)$ does not decrease and $\Hs(s)/s$ does not increase with $s$.
+\textup{(c)} $H_2(s)/s\to1$ as $s\to0$, and $H_1(s)\to\pi$, $H_2(s)\to\pi$ as $s\to\infty$.
+\end{theorem}
+Part (a) holds for every $q$. For weak coupling the threshold of Theorem~\ref{thm:main} is too small by the factor $\pi$, and nothing better than $g^2a$ is possible there; for strong coupling both thresholds tend to the best possible value. Table~\ref{tab:H} and Figure~\ref{fig:H} show the numbers in floating point. In these $H_2$ is larger than $H_1$ everywhere, by a factor between $1.006$ at $s=1000$ and $\pi$.
+
+The proof of (a) replaces Lemma~\ref{lem:flux} by an inequality that is sharp for weak fields.
+\begin{lemma}\label{lem:plaq}
+Let $0<r<1$. \textup{(a)} $\mu_r(B)\ge rB$ for all $B\le0$. \textup{(b)} There is a number $C_r$ with $\mu_r(B)\ge rB-C_rB^2$ for all $B\ge0$. \textup{(c)} For a plane torus with $B_p\equiv(\curl A)_p$ mod $2\pi$ one has $M_\cP(A)\ge\sum_p\mu_r(B_p)$.
+\end{lemma}
+\begin{proof}
+Let $\varphi(\alpha)=1-\cos\alpha+r\sin\alpha$. Its minimum is $1-\sqrt{1+r^2}\ge-(\sqrt2-1)r$. (a) Let $\beta=-B/4\ge0$. We need $\varphi(\frac{j\pi}2-\beta)\ge-r\beta$. For $\beta\ge\sqrt2-1$ this is clear. For $\beta<\sqrt2-1$ the four values are $1-\cos\beta-r\sin\beta\ge-r\beta$, $1-\sin\beta+r\cos\beta\ge0$, $1+\cos\beta+r\sin\beta\ge0$ and $1+\sin\beta-r\cos\beta\ge0$. (b) For small $B\ge0$ the minimum in \eqref{mu} is attained at $j=0$, because the other three values are close to $1+r$, $2$ and $1-r$, and $4\varphi(\frac B4)\ge4r\sin\frac B4\ge rB-\frac r{96}B^3$. For the other $B$ use $\mu_r\ge-2r$ and take $C_r$ large. (c) Take the unit vectors $\psi_x$ of Lemma~\ref{lem:vectors}. The current $J_b=\im\av{\psi_x,\ee^{\ii A_b}\psi_y}$ of a bond changes its sign with the orientation. So the sum of $\sum_{b\in p}J_b$ over all plaquettes is zero, and
+\[M_\cP(A)=\sum_p\sum_{b\in p}\Bigl[\half\abs{\psi_x-\ee^{\ii A_b}\psi_y}^2+rJ_b\Bigr] .\]
+Consider one plaquette with the corners $1,2,3,4$. The bracket is invariant under gauge transformations, and the product of the four phases is $\ee^{\ii B_p}$, so we may assume that each phase is $\ee^{\ii B_p/4}$. With $\widehat\psi_j=\half\sum_{n=1}^4\ee^{-\ii\pi jn/2}\psi_n$ the sum over the four bonds becomes $\sum_j\abs{\widehat\psi_j}^2\varphi(\alpha_j)$, and $\sum_j\abs{\widehat\psi_j}^2=\sum_n\abs{\psi_n}^2=4$. So it is at least $\mu_r(B_p)$.
+\end{proof}
+\begin{proof}[Proof of Theorem \ref{thm:better}]
+(a) Let $H$ and $r$ satisfy \eqref{H2} with $s=g^2a$; if $H$ satisfies it, so does every smaller positive number. By Lemma~\ref{lem:plaq}(a) the inequality in \eqref{H2} then holds for all real $B$. Let $k\ge0$ (otherwise change signs). Since $\frac H{rg^2}\le a$ and $M_\cP\ge0$, in every plane
+\[a\,M_\cP(A)+\frac1{2g^2}\sum_{p\in\cP}B_p^2\ \ge\ \frac H{g^2}\sum_{p\in\cP}\Bigl[\frac{\mu_r(B_p)}r+\frac{B_p^2}{2H}\Bigr]\ \ge\ \frac H{g^2}\sum_{p\in\cP}B_p=\frac{2\pi}{g^2}H\,k .\]
+This takes the place of \eqref{lower}, and the rest of the proof is as before.
+
+(b) The lower bounds follow from \eqref{lower} and (a), used for $E=aM$. The field with $A=0$ and $B=2\pi$ on one straight line of plaquettes shows that $\Hs\le\pi$. For $\Hs\le s$ let $B=\frac{2\pi}L$ on all plaquettes orthogonal to direction $3$, so that $k=L$; as a gauge field take $A=\frac{2\pi}Lx_1$ on the bonds in direction $2$ and $A=0$ on the others. Let $f$ be a real function on $\Z/L\Z$ with $\sum_jf(j)^2=1$, and let $\psi_x\in\C^L$ have the components $f(x_1+j)\,\ee^{2\pi\ii jx_2/L}$, $j\in\Z/L\Z$. These are unit vectors, and the energy of the bonds that begin at $x$ is the same for all $x$:
+\[\sum_j\abs{f(j)-f(j+1)}^2+\sum_jf(j)^2\,4\sin^2\frac{\pi j}L .\]
+With $f$ proportional to $\ee^{-\pi j^2/L}$ for $\abs j\le\half L$ both sums are $\frac\pi L(1+o(1))$. So $M(A)\le L^3\frac{2\pi}L(1+o(1))=2\pi kL(1+o(1))$, while $\half\sum B_p^2=2\pi^2L$ is small against $2\pi kL$. The numerator in \eqref{Hstar} does not decrease in $s$, and divided by $s$ it does not increase.
+
+(c) Let $r<1$. By Lemma~\ref{lem:plaq}(b), \eqref{H2} holds for $H=rs$ if $\frac{C_r}r\le\frac1{2rs}$. So $H_2(s)\ge rs$ for small $s$. The limit of $H_1$ is clear from \eqref{H1}. For $H_2$ let $H<\pi$ and $2H<B_1<2\pi$; we show that the second condition in \eqref{H2} holds if $r$ is small enough, and then $H_2(s)\ge H$ for $s\ge H/r$. For $B\ge B_1$ it follows from $\frac{B^2}{2H}-B\ge B_1(\frac{B_1}{2H}-1)>0$ and $\frac{\mu_r}r\ge-2r$. For $0\le B\le B_1$ let $\beta=\frac B4\le\frac{B_1}4<\frac\pi2$. The value with $j=0$ is $\frac4r(1-\cos\beta)+4\sin\beta\ge\frac8{5r}\beta^2+4\beta-\frac23\beta^3\ge4\beta=B$, because $1-\cos\beta\ge\frac25\beta^2$ for $0\le\beta\le\frac\pi2$. The other three values are $\frac4r$ times a number that is bounded from below by $1-\sin\frac{B_1}4>0$, up to a bounded term, so they are larger than $2\pi$ for small $r$.
+\end{proof}
+\begin{table}[t]\small
+\caption{Thresholds that follow from \eqref{D} and \eqref{Lo}, as functions of $s=g^2a$, in floating point; the first two lines are rounded to the nearest digit, the last one is rounded up. $H_1$: Theorem~\ref{thm:main}, in Lean. $H_2$: Theorem~\ref{thm:better}, on paper. The last line is an upper bound for the best threshold $\Hs(s)$: the smaller one of $s$ and of the value of a trial field with one flux quantum in each cell of at most $10\times10$ plaquettes.}\label{tab:H}
+\begin{tabular}{@{}lcccccccccc@{}}\toprule
+$s=g^2a$&$0.01$&$0.1$&$1$&$2$&$3$&$5$&$10$&$20$&$50$&$100$\\\midrule
+$H_1$&$0.0032$&$0.032$&$0.289$&$0.529$&$0.732$&$1.06$&$1.58$&$2.10$&$2.62$&$2.86$\\
+$H_2$&$0.0100$&$0.095$&$0.700$&$1.11$&$1.40$&$1.78$&$2.25$&$2.62$&$2.91$&$3.02$\\
+$\Hs\le$&$0.0100$&$0.100$&$1.000$&$1.66$&$1.95$&$2.29$&$2.64$&$2.87$&$3.03$&$3.09$\\\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.8\textwidth,height=6.4cm,xmode=log,xmin=.1,xmax=300,ymin=0,ymax=3.35,axis lines=left,xlabel={$s=g^2a$},ylabel={applied field},ytick={0,1,2,3},legend style={at={(.98,.06)},anchor=south east,draw=none,fill=none,font=\small},legend cell align=left]
+\addplot[thick,red!70!black,mark=square*,mark size=1.2pt] coordinates {(.1,.1)(.3,.3)(1,1)(1.5,1.4421)(2,1.6538)(3,1.9480)(5,2.2831)(7,2.4698)(10,2.6343)(15,2.7808)(20,2.8615)(30,2.9480)(50,3.0218)(100,3.0803)};\addlegendentry{upper bound for $\Hs$}
+\addplot[thick,blue!70!black,mark=*,mark size=1.2pt] coordinates {(.1,.0953)(.3,.2629)(1,.6996)(2,1.1119)(3,1.3977)(5,1.7762)(7,2.0186)(10,2.2546)(15,2.4849)(20,2.6205)(30,2.7729)(50,2.9091)(100,3.0208)(300,3.1003)};\addlegendentry{$H_2$}
+\addplot[thick,dashed,green!40!black,domain=.1:300,samples=120] {1/(1/pi+pi/x)};\addlegendentry{$H_1$}
+\addplot[dotted,domain=.1:300,samples=2,forget plot] {pi};
+\node[font=\small,anchor=south west] at (axis cs:.11,2.78) {$\pi$: above this line flux enters};
+\end{axis}
+\end{tikzpicture}
+\caption{The numbers of Table~\ref{tab:H}. For every energy function with \eqref{D} and \eqref{Lo} no flux enters below the lines $H_1$ and $H_2$, if $L$ is large. Flux need not enter above the red line; there the two inequalities alone do not exclude it.}\label{fig:H}
+\end{figure}
+
+\subsection{What the bound does not see}
+For a given kind of matter one expects that flux enters only at a field that is much larger than these thresholds, for two reasons. First, $M(A)$ allows vectors with many components. A superconductor has one complex phase at each site, and a vortex line in it costs an energy per length that contains the logarithm of the screening length. For quantum rotors this logarithm is proved in \cite{LOG}. Theorem~\ref{thm:better}(b) shows that no argument that uses \eqref{D} and \eqref{Lo} alone can give a logarithm, because $\Hs\le g^2a$. Second, the constants $a$ that have been proved are small. For hard-core bosons at half filling and $g^2=1$, a trial vortex line shows that the critical field is at most $0.507$, and at least $0.0690$ by a finer version of the argument with the weights $W_x$ \cite{HC}. Theorem~\ref{thm:main} with the constant $a=\frac1{3000}$ from Lean gives $H_1=1.06\cdot10^{-4}$.
+
+\section{Weaker hypotheses}\label{sec:weaker}
+Nothing in this section is in Lean.
+\subsection{A weaker local inequality}
+For several kinds of matter one knows less than \eqref{Lo}: the inequality is proved up to a multiple of the field energy, and up to an error that is small against $L$.
+\begin{theorem}\label{thm:weaker}
+Let $a>0$, $c\ge0$ and $\delta_L\ge0$ with $\delta_L/L\to0$. Suppose that \eqref{D} holds and that for all fields $(A,B)$
+\begin{equation}\label{Lweak}
+E_L(A)-E_L(0)\ \ge\ a\,M(A)-c\sum_pB_p^2-\delta_L .
+\end{equation}
+Let $\kappa=\pi\sqrt{2c/a}$ and
+\begin{equation}\label{H3}
+H_3=\begin{cases}\dfrac\pi{(1+\kappa)^2}&\text{if }c>0\text{ and }2g^2c\ge\dfrac\kappa{1+\kappa},\\[2.2ex]\Bigl[\dfrac1{\pi(1-2g^2c)}+\dfrac\pi{g^2a}\Bigr]^{-1}&\text{otherwise.}\end{cases}
+\end{equation}
+Then $H_3>0$, and for every $\abs h<H_3$ there is $L_0$ such that for all $L\ge L_0$ in the family $(0,0)$ is a minimiser and every minimiser has $B=0$ on every plaquette.
+\end{theorem}
+\begin{proof}
+Let $0<\tau\le1$ with $u\tau<1$, $u=2g^2c$. By \eqref{D} the left side of \eqref{Lweak} is not negative, so the right side may be multiplied by $\tau$: $E_L(A)-E_L(0)\ge\tau[aM(A)-c\sum B_p^2-\delta_L]$. This leaves the coefficient $\frac{1-u\tau}{2g^2}$ of $\sum B_p^2$. With \eqref{flux2} in every plane, where $\tau a$ takes the place of $a$ and $\varkappa=\frac{1-u\tau}{2g^2}$,
+\[E_L(A)-E_L(0)+\frac1{2g^2}\sum_pB_p^2\ \ge\ \frac{2\pi}{g^2}H_\tau\abs k\,L-\tau\delta_L,\qquad\frac1{H_\tau}=\frac1{\pi(1-u\tau)}+\frac\pi{g^2a\tau} .\]
+For $\abs h<H_\tau$ and $k\ne0$ this and \eqref{Gdiff} give $G(A,B)>G(0,0)$ as soon as $\frac{2\pi}{g^2}(H_\tau-\abs h)L>\delta_L$. For $k=0$ use \eqref{kzero}. It remains to minimise $\frac1{H_\tau}$. By Schwarz's inequality
+\[\frac1{\pi(1-u\tau)}+\frac{\pi u/g^2a}{u\tau}\ \ge\ \Bigl(\frac1{\sqrt\pi}+\sqrt{\frac{2\pi c}a}\Bigr)^2=\frac{(1+\kappa)^2}\pi ,\]
+with equality for $u\tau=\frac\kappa{1+\kappa}$ if $c>0$. This is allowed if $u\ge\frac\kappa{1+\kappa}$; otherwise, and for $c=0$, $\frac1{H_\tau}$ decreases up to $\tau=1$.
+\end{proof}
+It is enough that for every $\delta>0$ the inequality \eqref{Lweak} holds with $\delta_L=\delta L$ for all large $L$, with $a$ and $c$ that do not depend on $\delta$: the proof uses only one $\delta<\frac{2\pi}{g^2}(H_3-\abs h)$. This is the form in several lines of Table~\ref{tab:where}. In the first case of \eqref{H3} the threshold does not depend on $g$. For $c=0$ one has $H_3=H_1$. As a rough form, $H_3\ge\bigl[\frac2\pi+\max\{\frac\pi{g^2a},\frac{4\pi c}a\}\bigr]^{-1}$. With $H_2$ in the place of $H_1$ the same proof gives the threshold $\sup_\tau(1-u\tau)H_2\bigl(\frac{\tau g^2a}{1-u\tau}\bigr)$. For $g\to0$ it is $g^2a(1-o(1))$, a factor $\pi$ more than $H_3$.
+
+\subsection{Without the first inequality}
+\begin{proposition}\label{prop:noD}
+Suppose that \eqref{Lo} holds, but not necessarily \eqref{D}. Let $\abs h<H_1$ and $L>\frac{Cg^2}{2\pi(H_1-\abs h)}$. Then no minimiser has net flux in any of the three directions, and
+\[a\,M(A)+\frac1{2g^2}\sum_pB_p^2\ \le\ C .\]
+\end{proposition}
+\begin{proof}
+The proof of \eqref{price} uses \eqref{Lo} only. So a minimiser has $k=0$, and then \eqref{Gdiff} and \eqref{Lo} give $0\ge G(A,B)-G(0,0)\ge aM(A)-C+\frac1{2g^2}\sum_pB_p^2$. If the flux through the planes orthogonal to direction $1$ or $2$ were $2\pi k'\ne0$, the right side would be at least $\frac{2\pi}{g^2}H_1\abs{k'}L-C>0$, by the proof of \eqref{lower} for these planes.
+\end{proof}
+So \eqref{Lo} excludes net flux, and \eqref{D} excludes the rest. Without \eqref{D} the field that can remain has a bounded energy, whatever the size of the system. Example~\ref{ex:ring} shows that it does occur.
+
+\section{Where the two inequalities are proved}\label{sec:where}
+Table~\ref{tab:where} collects the kinds of matter in three dimensions for which \eqref{D} and \eqref{Lo} or \eqref{Lweak} are known to us. The first line is proved in Lean and leads with Theorem~\ref{thm:main} to a statement that is checked by a computer from the Hamiltonian to ``no flux''. All other lines are proved on paper in papers of the same author, which no specialist from outside has reviewed; we quote the constants as they stand there. In all lines $L$ is even, except in the fifth and the sixth.
+\begin{table}[t]\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Matter for which the hypotheses are proved. ``Not computed'' means that a constant exists and that the proof gives no number. $J$, $U$, $\lambda$ are the energies of the model in the paper that is quoted, the hopping amplitude of the bosons is $1$.}\label{tab:where}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.27\textwidth}>{\raggedright\arraybackslash}p{.055\textwidth}>{\raggedright\arraybackslash}p{.225\textwidth}>{\raggedright\arraybackslash}p{.20\textwidth}>{\raggedright\arraybackslash}p{.15\textwidth}@{}}\toprule
+matter&form&$a$&$C$, or $c$ and $\delta_L$&source\\\midrule
+hard-core bosons, half filling (chemical potential $0$), $T=0$&\eqref{Lo}&$\frac1{3000}$&$C=4$, $L\ge10^{10}$&Lean, \cite{HC} and here\\\addlinespace
+the same&\eqref{Lweak}&every $a<a_3^*$, $a_3^*\ge0.1173$&$c$ not computed, $\delta_L=\delta L$ for every $\delta>0$&\cite[Thm.~11.1]{HC}\\\addlinespace
+the same, $0<T\le1.58$, free energy&\eqref{Lweak}&not computed&not computed, $\delta_L=\delta L$ for every $\delta>0$&\cite[Sect.~12]{HC}\\\addlinespace
+quantum rotors, $U/J<9.64$, $T=0$&\eqref{Lo}&every $a<\frac J2\nb^2$, $\nb=1-I_3\sqrt{U/2J}$, $0.45534<I_3<0.45535$&$C/L$ in the place of $C$, not computed&\cite[Thm.~2.5]{RM}\\\addlinespace
+hard-core bosons, every density, chemical potential $\abs\mu<6$&\eqref{Lweak}&not computed&$c=1$, $\delta_L=L^{-3}$&\cite[Thm.~2.4]{ED}\\\addlinespace
+soft bosons, $0<U\le21.5$, densities below $\half$&\eqref{Lweak}&not computed&$c=1$, $\delta_L=L^{-3}$&\cite[Thm.~2.6]{BH}\\\addlinespace
+electrons, blocks with an attraction $U$ on one orbital, hopping $U/8$ in the block, $\lambda\le\lambda_1$&\eqref{Lo}, $q=2$&$K\cdot3.4\cdot10^{-4}$, $K\cdot1.19\cdot10^{-3}$, $K\cdot1.41\cdot10^{-3}$ for $\lambda_1/U=10^{-4}$, $5\cdot10^{-5}$, $2\cdot10^{-5}$; $K=\half\lambda^2J_0$, $UJ_0\ge32.79$&$C=\half K$, $L\ge10^5$&\cite[Thm.~2.6]{NF}, computer-assisted\\\addlinespace
+electrons, blocks whose pairs repel each other only weakly&\eqref{Lo}, $q=2$&every $a<K\,a_1$, with $a_1\ge9.1\cdot10^{-4}$ if they do not repel each other at all&$C$ not computed; $\lambda<\lambda_0$, not computed&\cite[Thm.~2.4]{NF}\\\addlinespace
+electrons, all blocks with a certain mirror symmetry whose pairs hop more easily than they repel each other; also with repulsion only&\eqref{Lweak}, $q=2$&every $a<K\,a_*$, $a_*\ge0.0256$&not computed, $\delta_L=\delta L$ for every $\delta>0$; $\lambda<\lambda_0$, not computed&\cite[Thm.~2.2]{NF}\\\bottomrule
+\end{tabular}
+\end{table}
+
+Three remarks. First, the proof of \eqref{Lo} or \eqref{Lweak} is the hard part in each of these cases, and nothing in the present paper makes it shorter. In all of them it starts from inequalities that compare the system in a field with the one without field, most often by reflections of the lattice, and this is also how \eqref{D} is proved.
+
+Second, for the electrons the constants are tiny. In the line with numbers, for $U=1$~eV and blocks at a distance of $0.4$~nm, the threshold is about $3\cdot10^{-11}$~tesla, and it says something new only for samples of more than about $9$~mm \cite{NF}. For the electrons of these three lines \eqref{Lo} is proved in Lean in one case only: for the blocks with three orbitals, an attraction $U$ and the hopping $\frac{31}{224}U$, with $U=1$, $a=10^{-4}\lambda^2$, even $L\ge10^{10}$ and $\lambda\le\lambda_0$, where $\lambda_0$ is not computed \cite[Section~15.3]{NF}. That proof is in the folder of \cite{NF}, not in ours. In all other cases Theorem~\ref{thm:main} is, as far as Lean is concerned, a conditional statement for them. This paper contains no claim on electrons that goes beyond \cite{NF}, with one small exception: by the last remark after Theorem~\ref{thm:weaker} the threshold $(\frac a\pi-o(1))g^2K$ of \cite[Thm.~2.3(ii)]{NF} for weak coupling, where $aK$ is the constant in \eqref{Lweak}, can be replaced by $(a-o(1))g^2K$. For the block with repulsion only, the case that would be of most interest, only the weaker inequality \eqref{Lweak} is known, with a constant $c$ that is not computed, and for $\lambda<\lambda_0$, where by a rough count in \cite{NF} the proof cannot give $\lambda_0$ above $10^{-1280}$. For this block one gets a statement of existence without any physical size. Theorem~\ref{thm:main} does not apply there, Theorem~\ref{thm:weaker} does.
+
+Third, for the matter in lines two to six the quoted papers contain better thresholds than the ones that follow from the table, or treat more: exact particle numbers, two dimensions, positive temperature.
+
+\section{Each hypothesis is needed}\label{sec:needed}
+In the examples $q=1$, and $A$ is the phase that the particles see.
+\begin{example}[no stiffness: \eqref{D} without \eqref{Lo}]\label{ex:dia}
+Let $\chi\ge0$ and $E(A)=\chi\sum_p(1-\cos(\curl A)_p)$. For $\chi=0$ there is no matter. For $\chi>0$ this is a model of a body whose energy in a weak field $B$ is $\half\chi B^2$ for each plaquette, as it is for a weakly diamagnetic body. \eqref{D} holds. For the uniform field $B=2\pi/L^2$ with one flux quantum \eqref{Gdiff} gives
+\[G(A,B)-G(0,0)\ \le\ \frac{2\pi^2}L\Bigl(\chi+\frac1{g^2}\Bigr)-\frac{2\pi\abs h}{g^2}L ,\]
+if the sign of $B$ is that of $h$. So flux enters as soon as $\abs h>\pi(1+\chi g^2)/L^2$, and this goes to zero with growing size. \eqref{Lo} fails for every $a>0$: by Lemma~\ref{lem:flux} $M(A)\ge2L(1-\frac1L)^2$ for this field, while $E(A)\to0$, so that $C$ would have to grow like $L$. The case $\chi=0$ is proved in Lean (\texttt{no\_matter}).
+\end{example}
+\begin{example}[a small paramagnet: \eqref{Lo} without \eqref{D}]\label{ex:ring}
+Four sites at the corners of one plaquette $p_0$ form a molecule: two electrons with the same spin hop around the ring with an amplitude $t'>0$. Let $\theta\in[-\pi,\pi]$ be the flux through $p_0$ modulo $2\pi$. One electron has the energies $-2t'\cos\frac{\theta+2\pi j}4$, so the lowest energy of two electrons is
+\[t'\epsilon(\theta)=-2\sqrt2\,t'\cos\frac{\pi-\abs\theta}4,\qquad\epsilon(0)=-2,\quad\epsilon(\pi)=-2\sqrt2 .\]
+The molecule likes the flux $\pi$; this is orbital paramagnetism. Put it into matter that satisfies \eqref{D} and \eqref{Lo}, say with the energy $aM(A)$, $L\ge3$:
+\[E(A)=a\,M(A)+t'\bigl[\epsilon(\theta)-\epsilon(0)\bigr] .\]
+Then \eqref{Lo} holds with $C=2(\sqrt2-1)t'$, and \eqref{D} fails. We claim that \emph{no minimiser has $B=0$, for every $t'>0$, however small, and for every $h$, also $h=0$.} Indeed, if $B=0$, then $\theta=0$ and $E(A)\ge E(0)$, so $G(A,0)\ge G(0,0)$. Now let $A=\theta\in(0,2]$ on one bond of $p_0$ and $A=0$ on the others, and $B=\curl A$. Four plaquettes carry $\pm\theta$, there is no net flux, and $M(A)\le\abs{1-\ee^{\ii\theta}}^2\le\theta^2$. For $x=\frac\theta4\le\half$ one has $\epsilon(0)-\epsilon(\theta)=2(\cos x+\sin x-1)\ge2x-x^2-\frac{x^3}3\ge x$. Therefore
+\[G(A,B)-G(0,0)\ \le\ a\theta^2+\frac{2\theta^2}{g^2}-\frac{t'\theta}4 ,\]
+which is negative for small $\theta$. By Proposition~\ref{prop:noD} the minimisers have no net flux for $\abs h<H_1$ and large $L$, and a field energy of at most $0.83\,t'$. So the body as a whole keeps the applied field out, and at one place there is a field that it has created itself.
+\end{example}
+\begin{example}[free electrons at half filling: neither]\label{ex:free}
+Electrons with two spin directions hop with the amplitude $1$ and the phases $\ee^{\ii A_b}$, without any force between them; $L$ is even and the chemical potential is $0$. The spectrum of the hopping matrix $h_A$ is symmetric, so the lowest energy is $E(A)=-\tr\abs{h_A}$. For $A=0$ and for a field $A_\pi$ with $\curl A_\pi\equiv\pi$ on every plaquette
+\[E(0)=-2\sum_p\Bigl|\sum_{j=1}^3\cos p_j\Bigr| ,\qquad E(A_\pi)=-2\sum_p\Bigl(\sum_{j=1}^3\cos^2p_j\Bigr)^{1/2},\qquad p_j\in\frac{2\pi}L\Z/2\pi\Z ,\]
+since with flux $\pi$ the hopping matrices in the three directions anticommute and $h_{A_\pi}^2$ is the sum of their squares. As $L$ is even, the sums do not change under $p_j\to p_j+\pi$. The mean of $\abs{\pm c_1\pm c_2\pm c_3}$ over the signs is at most $(c_1^2+c_2^2+c_3^2)^{1/2}$, by Schwarz's inequality, and it is smaller except for special $c$. So $E(A_\pi)<E(0)$, and the difference grows like $L^3$; in floating point it is $0.3828$ per site in the limit of large $L$, from $-2.0048$ to $-2.3876$. This is an elementary case of the theorem of Lieb \cite{Lieb94} that the flux $\pi$ is the best one at half filling; see also \cite{MN}. \eqref{D} is false, and \eqref{Lo} is false for every $a>0$ and $C$ if $L$ is large, because its right side is at least $-C$. Consequently these electrons can create a field without an applied one: $B=\pi$ on all plaquettes is a field in the sense of \eqref{B}, it costs the field energy $\frac{3\pi^2}{2g^2}$ per site, while a field with $B=0$ is a twist of the phases around the torus, which changes the energy per site by an amount that goes to zero. So for $g^2>38.7$ and large $L$ no minimiser at $h=0$ has $B=0$. For smaller $g$ we prove nothing here.
+\end{example}
+The energy of an ordinary metal in a weak uniform field is expected to change by an amount proportional to $B^2$ per volume, the diamagnetism of Landau and its corrections, with either sign. If this is so, \eqref{Lo} fails as in Example~\ref{ex:dia}, because $M(A)$ is proportional to $\abs B$ per volume. In the designed lattices of \cite{NF} the best flux $\pi$ of Example~\ref{ex:free} is built into the signs of the hopping amplitudes; this is why \eqref{D} is true there.
+
+\section{The proof in Lean}\label{sec:lean}
+The folder \texttt{lean/} contains a proof of Theorem~\ref{thm:main} in Lean~4 with the library Mathlib. The file \texttt{NoFluxStatement.lean} has $82$ lines, needs only Mathlib, and contains every definition and the four statements. Its variables have the names of this paper. The matter enters as a variable \texttt{E}, a function from \texttt{Bond L $\to\R$} to $\R$, and the hypotheses \eqref{D} and \eqref{Lo} are the definition \texttt{LocalMatter E a C}. There are no further assumptions and no axioms besides the three standard ones.
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.40\textwidth}>{\raggedright\arraybackslash}p{.53\textwidth}@{}}\toprule
+this paper&Lean\\\midrule
+Theorem~\ref{thm:main} (i), (ii), (iii), (iv)&\texttt{NoFlux.fluxCosts}, \texttt{noFluxBelow}, \texttt{noFluxLarge}, \texttt{fluxAbove}\\
+$M(0)=0\le M(A)\le\sum_b\abs{1-\ee^{\ii A_b}}^2$; \eqref{Lo} for $M(A)$ and for all $W$&\texttt{M\_zero}, \texttt{M\_nonneg}, \texttt{M\_le}, \texttt{local\_iff}\\
+Lemma~\ref{lem:vectors} on a plane torus, for $m=\abs\cP+1$&\texttt{QFlux.weight\_duality}\\
+Lemma~\ref{lem:flux}; the case of equality&\texttt{QFlux.flux\_weight}; \texttt{QFlux.example\_dirac}\\
+line one of Table~\ref{tab:where} and the theorem for these bosons&\texttt{bosons\_local}, \texttt{bosons\_no\_flux}\\
+$E=aM$ satisfies \eqref{D}, \eqref{Lo}&\texttt{Examples.aM\_local}\\
+Example~\ref{ex:dia} for $\chi=0$&\texttt{Examples.no\_matter}\\
+Theorem~\ref{thm:main}(ii) is false with $\frac1{2\pi}$ in the place of $\frac1\pi$ in \eqref{H1}, and without the condition on $L$; (i) is false without $C$; (iv) is false with $\frac12\pi q$ in the place of $\pi q$&\texttt{Examples.big\_false}, \texttt{everySize\_false}, \texttt{noConstant\_false}, \texttt{half\_false}\\\bottomrule
+\end{tabular}
+\end{center}
+\emph{Not in Lean} are Lemma~\ref{lem:vectors} for other graphs and other $m$, Lemma~\ref{lem:plaq}, Theorems~\ref{thm:better} and \ref{thm:weaker}, Proposition~\ref{prop:noD}, Example~\ref{ex:dia} for $\chi>0$, Examples~\ref{ex:ring} and \ref{ex:free}, and all lines of Table~\ref{tab:where} except the first. The proofs of the flux inequality and of the local inequality for bosons are files of the folder of \cite{HC}, copied without a change; new are the criterion with an arbitrary $E$ and $q$, and the examples. The README of the folder says how the files are compiled and checked, and which changed statements the kernel of Lean refuses.
+
+\section{Limits and earlier work}\label{sec:earlier}
+\emph{Limits.} The theorem is about the state of lowest total energy, in the bulk, of a system on a torus. It says nothing about surfaces, currents, trapped flux, or the way in which a field is pushed out when a body is cooled. The field is classical and static; in a theory with a fluctuating field the question changes, see \cite{TK2}. The threshold is a lower bound. No specialist from outside has reviewed the proofs.
+
+\emph{What is taken from our earlier papers.} The flux inequality, the number $M(A)$ and the balance of Section~\ref{sec:proof} were used for quantum rotors in \cite{RM}, for hard-core bosons in \cite{HC} and for electrons in \cite{NF}, each time for one kind of matter; Lemma~\ref{lem:plaq} is from \cite{HC}, and Theorem~\ref{thm:better}(a) is close to Lemma~6.4 there, in the special case of a linear function. New are the formulation for an arbitrary energy function, its proof in Lean, the shorter proofs of Lemmas~\ref{lem:vectors} and \ref{lem:flux} in words (they follow the proof in Lean), the discussion of the best threshold in Section~\ref{sec:best}, the closed formula \eqref{H3}, and the examples.
+
+\emph{A microscopic model with vanishing induction.} Bru and de Siqueira Pedra \cite{BP} proved for lattice fermions with an attraction of infinite range, of the type of Bardeen, Cooper and Schrieffer, that with the field energy included the total induction vanishes in the bulk of a large box, at low temperature, under explicit conditions on the parameters of the model, and that currents at the boundary compensate the applied field. So sufficient conditions for vanishing bulk induction are not new. Their conditions concern one model, in which the field acts on the spins; ours concern the energy as a function of the field.
+
+\emph{Diamagnetism.} Hypothesis \eqref{D} is called diamagnetism. For the ground state energy of bosons without spin it is a general theorem of Simon \cite{Simon}; for bosons that hop on a lattice one sees it by taking the absolute value of the wave function. For electrons it is false in general, as Example~\ref{ex:free} shows; which fluxes give the lowest energy of electrons without forces is studied by Lieb and Loss \cite{LL} and in \cite{Lieb94,MN}. Example~\ref{ex:dia} shows that \eqref{D} alone does not keep flux out. How matter answers a weak applied field was computed early for models: Bardeen \cite{Bardeen} for electrons with an energy gap, and Schafroth \cite{Schafroth} for the ideal charged Bose gas, where also a critical field is determined. Fr\"ohlich and Studer \cite{FS} treat the coupling of matter to external gauge fields in general.
+
+\emph{Order and response as criteria.} Off-diagonal long-range order excludes a uniform magnetic field: Sewell \cite{Sewell}, Nieh, Su and Zhao \cite{NSZ}, and for lattice systems Piguet, Wang and Gruber \cite{PWG}. There the hypothesis is order in the state with the field; the conclusion does not contain the energy of the field or a threshold. Scalapino, White and Zhang \cite{SWZ} gave criteria that distinguish insulators, metals and superconductors by the linear response of the current to a weak field. Hypothesis \eqref{Lo} is of another kind: it is an inequality for the energy that has to hold for all fields, strong and weak, smooth and rough.
+
+\emph{Ginzburg--Landau theory.} There the first critical field is known to leading order and beyond, with the logarithm: Sandier and Serfaty \cite{SS} in two dimensions, Baldo, Jerrard, Orlandi and Soner \cite{BJOS}, Rom\'an \cite{Roman} and Rom\'an, Sandier and Serfaty \cite{RSS} in three. This is a classical variational problem for one complex function in the continuum, with a surface. The identity behind Lemma~\ref{lem:plaq}, a square that is completed with a boundary term, is due to Bogomolny \cite{Bog} in the continuum.
+
+\emph{Lattice gauge theory.} In the lattice Higgs model the field fluctuates. Kennedy and King \cite{KK} proved that its symmetry is broken in the Landau gauge for suitable couplings, Balaban, Brydges, Imbrie and Jaffe \cite{BBIJ} a mass gap at weak coupling. The free energy of a flux line per unit of its length has been measured in Monte Carlo computations and serves there as an order parameter \cite{Kaj}; inequality \eqref{price} is a lower bound for the corresponding energy at temperature zero and for a classical field.
+
+\emph{Our search of the literature} was limited: arXiv, DataCite, Crossref, OpenAlex, code repositories and six general web searches on 24 December 2026. Of the works marked $^*$ we have read the abstract or a description only. We did not find a statement that derives the absence of flux below an explicit field from inequalities for an arbitrary energy function.
+
+\section*{Programs and tests}
+The proofs use no computer, apart from Lean. The folder \texttt{programs/} contains two sets of programs in floating point, written separately. The first one computes Table~\ref{tab:H}, the trial fields behind its last line and the numbers of Example~\ref{ex:free}. The second one tests Lemmas~\ref{lem:vectors}, \ref{lem:flux} and \ref{lem:plaq} on $75$ random fields on tori with up to $4\times4$ sites, the formulas \eqref{H2} and \eqref{H3}, and the examples. In these fields the right side of the first inequality in Lemma~\ref{lem:flux} was at least $1.017$ times the left side; with $3\pi$ in the place of $2\pi$ the quotient went down to $0.68$.
+
+\section*{Statement on the use of AI tools}
+\PaperAIStatement{} Programs and the Lean files: \PaperLink, folder \texttt{flux-criterion}.
+
+\begin{thebibliography}{99}\small
+\bibitem{Bardeen} $^*$J. Bardeen, \emph{Theory of the Meissner effect in superconductors}, Phys. Rev. \textbf{97}, 1724--1725 (1955).
+\bibitem{BBIJ} $^*$T. Balaban, D. Brydges, J. Imbrie and A. Jaffe, \emph{The mass gap for Higgs models on a unit lattice}, Ann. Phys. \textbf{158}, 281--319 (1984).
+\bibitem{BJOS} $^*$S. Baldo, R. L. Jerrard, G. Orlandi and H. M. Soner, \emph{Vortex density models for superconductivity and superfluidity}, Commun. Math. Phys. \textbf{318}, 131--171 (2013).
+\bibitem{Bog} $^*$E. B. Bogomol'nyi, \emph{The stability of classical solutions}, Sov. J. Nucl. Phys. \textbf{24}, 449--454 (1976).
+\bibitem{BP} J.-B. Bru and W. de Siqueira Pedra, \emph{Microscopic foundations of the Mei{\ss}ner effect -- thermodynamic aspects}, Rev. Math. Phys. \textbf{25}, 1350011 (2013), arXiv:1610.02993.
+\bibitem{FS} $^*$J. Fr\"ohlich and U. M. Studer, \emph{Gauge invariance and current algebra in nonrelativistic many-body theory}, Rev. Mod. Phys. \textbf{65}, 733--802 (1993).
+\bibitem{Kaj} $^*$K. Kajantie, M. Laine, T. Neuhaus, J. Peisa, A. Rajantie and K. Rummukainen, \emph{Gauge-invariant strings in the 3d U(1)+Higgs theory}, Nucl. Phys. B Proc. Suppl. \textbf{73}, 703--705 (1999), arXiv:hep-lat/9809047.
+\bibitem{KK} $^*$T. Kennedy and C. King, \emph{Spontaneous symmetry breakdown in the abelian Higgs model}, Commun. Math. Phys. \textbf{104}, 327--347 (1986).
+\bibitem{Lieb94} E. H. Lieb, \emph{Flux phase of the half-filled band}, Phys. Rev. Lett. \textbf{73}, 2158--2161 (1994), arXiv:cond-mat/9410025.
+\bibitem{LL} $^*$E. H. Lieb and M. Loss, \emph{Fluxes, Laplacians, and Kasteleyn's theorem}, Duke Math. J. \textbf{71}, 337--363 (1993).
+\bibitem{MN} $^*$N. Macris and B. Nachtergaele, \emph{On the flux phase conjecture at half-filling: an improved proof}, J. Stat. Phys. \textbf{85}, 745--761 (1996).
+\bibitem{NSZ} $^*$H. T. Nieh, G. Su and B.-H. Zhao, \emph{Off-diagonal long-range order: Meissner effect and flux quantization}, Phys. Rev. B \textbf{51}, 3760--3764 (1995).
+\bibitem{PWG} $^*$C. A. Piguet, D. F. Wang and C. Gruber, \emph{Off-diagonal long-range order and Meissner effect for lattice systems}, J. Stat. Phys. \textbf{88}, 1363--1369 (1997).
+\bibitem{Roman} $^*$C. Rom\'an, \emph{On the first critical field in the three dimensional Ginzburg--Landau model of superconductivity}, Commun. Math. Phys. \textbf{367}, 317--349 (2019), arXiv:1802.09390.
+\bibitem{RSS} $^*$C. Rom\'an, E. Sandier and S. Serfaty, \emph{Bounded vorticity for the 3D Ginzburg--Landau model and an isoflux problem}, Proc. Lond. Math. Soc. \textbf{126}, 1015--1062 (2023), arXiv:2110.06858.
+\bibitem{SS} $^*$E. Sandier and S. Serfaty, \emph{Global minimizers for the Ginzburg--Landau functional below the first critical magnetic field}, Ann. Inst. H. Poincar\'e Anal. Non Lin\'eaire \textbf{17}, 119--145 (2000).
+\bibitem{Schafroth} $^*$M. R. Schafroth, \emph{Superconductivity of a charged ideal Bose gas}, Phys. Rev. \textbf{100}, 463--475 (1955).
+\bibitem{SWZ} $^*$D. J. Scalapino, S. R. White and S. Zhang, \emph{Insulator, metal, or superconductor: the criteria}, Phys. Rev. B \textbf{47}, 7995--8007 (1993).
+\bibitem{Sewell} $^*$G. L. Sewell, \emph{Off-diagonal long-range order and the Meissner effect}, J. Stat. Phys. \textbf{61}, 415--422 (1990).
+\bibitem{Simon} $^*$B. Simon, \emph{Universal diamagnetism of spinless Bose systems}, Phys. Rev. Lett. \textbf{36}, 1083--1084 (1976).
+\bibitem{TK2} $^*$Y. Tada and T. Koma, \emph{Decay of superconducting correlations for gauged electrons in dimensions $D\le4$}, J. Math. Phys. \textbf{59}, 031905 (2018), arXiv:1612.00619.
+\bibitem{BH} \PaperAuthor, \emph{A positive lower critical field for the three-dimensional Bose--Hubbard model with finite repulsion}, December 2026, folder \texttt{bose-hubbard-critical-field} at \PaperLink.
+\bibitem{ED} \PaperAuthor, \emph{A positive lower critical field for hard-core lattice bosons at every density, from two copies in different magnetic fields}, version 2, 24 December 2026, folder \texttt{critical-field-every-density} at \PaperLink.
+\bibitem{HC} \PaperAuthor, \emph{A positive lower critical field for hard-core lattice bosons at half filling}, version 2, 24 December 2026, folder \texttt{hard-core-critical-field} at \PaperLink.
+\bibitem{LOG} \PaperAuthor, \emph{The logarithm in the lower critical field of quantum rotors coupled to a classical magnetic field}, December 2026, folder \texttt{log-critical-field} at \PaperLink.
+\bibitem{NF} \PaperAuthor, \emph{No magnetic flux in the ground state below a positive applied field, for designed lattices of electrons with on-site repulsion or attraction}, version 4, December 2026, folder \texttt{no-flux-electrons} at \PaperLink.
+\bibitem{RM} \PaperAuthor, \emph{A positive lower critical field for quantum rotors coupled to a classical magnetic field}, version 2, December 2026, folder \texttt{rotor-critical-field} at \PaperLink.
+\end{thebibliography}
+\end{document}

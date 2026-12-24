@@ -1,0 +1,223 @@
+@[reducible] def NoFlux.Site : ℕ → Type :=
+fun L => Fin 3 → ZMod L
+@[reducible] def NoFlux.Bond : ℕ → Type :=
+fun L => NoFlux.Site L × Fin 3
+def NoFlux.tip : {L : ℕ} → NoFlux.Bond L → NoFlux.Site L :=
+fun {L} b => Prod.fst b + Pi.single (Prod.snd b) 1
+@[reducible] def NoFlux.Plaq : ℕ → Type :=
+fun L => NoFlux.Site L × Fin 3
+def NoFlux.curl : {L : ℕ} → (NoFlux.Bond L → ℝ) → NoFlux.Plaq L → ℝ :=
+fun {L} A p =>
+  A (Prod.fst p, Prod.snd p + 1) + A (NoFlux.tip (Prod.fst p, Prod.snd p + 1), Prod.snd p + 2) -
+      A (NoFlux.tip (Prod.fst p, Prod.snd p + 2), Prod.snd p + 1) -
+    A (Prod.fst p, Prod.snd p + 2)
+def NoFlux.IsField : {L : ℕ} → ℕ → (NoFlux.Bond L → ℝ) → (NoFlux.Plaq L → ℝ) → Prop :=
+fun {L} q A B =>
+  (∀ (p : NoFlux.Plaq L), ∃ n, B p = NoFlux.curl A p + 2 * Real.pi * ↑q * ↑n) ∧
+    ∀ (x : NoFlux.Site L), ∑ ρ, (B (NoFlux.tip (x, ρ), ρ) - B (x, ρ)) = 0
+def NoFlux.flux : {L : ℕ} → [NeZero L] → (NoFlux.Plaq L → ℝ) → ZMod L → ℝ :=
+fun {L} [NeZero L] B z => ∑ i, ∑ j, B (![i, j, z], 2)
+def NoFlux.Admissible : {L : ℕ} → [NeZero L] → (NoFlux.Bond L → ℝ) → (NoFlux.Site L → ℝ) → Prop :=
+fun {L} [NeZero L] A W =>
+  (∀ (x : NoFlux.Site L), 0 ≤ W x) ∧
+    ∀ (f : NoFlux.Site L → ℂ),
+      ∑ x, W x * ‖f x‖ ^ 2 ≤ ∑ b, ‖f (Prod.fst b) - Complex.exp (Complex.I * ↑(A b)) * f (NoFlux.tip b)‖ ^ 2
+def NoFlux.M : {L : ℕ} → [NeZero L] → (NoFlux.Bond L → ℝ) → ℝ :=
+fun {L} [NeZero L] A => sSup {m | ∃ W, NoFlux.Admissible A W ∧ m = ∑ x, W x}
+def NoFlux.G : {L : ℕ} →
+  [NeZero L] → ((NoFlux.Bond L → ℝ) → ℝ) → ℝ → ℝ → (NoFlux.Bond L → ℝ) → (NoFlux.Plaq L → ℝ) → ℝ :=
+fun {L} [NeZero L] E g h A B => E A + 1 / (2 * g ^ 2) * ∑ p, (B p - if Prod.snd p = 2 then h else 0) ^ 2
+def NoFlux.IsMinimiser : {L : ℕ} →
+  [NeZero L] → ℕ → ((NoFlux.Bond L → ℝ) → ℝ) → ℝ → ℝ → (NoFlux.Bond L → ℝ) → (NoFlux.Plaq L → ℝ) → Prop :=
+fun {L} [NeZero L] q E g h A B =>
+  NoFlux.IsField q A B ∧
+    ∀ (A' : NoFlux.Bond L → ℝ) (B' : NoFlux.Plaq L → ℝ),
+      NoFlux.IsField q A' B' → NoFlux.G E g h A B ≤ NoFlux.G E g h A' B'
+def NoFlux.LocalMatter : {L : ℕ} → [NeZero L] → ((NoFlux.Bond L → ℝ) → ℝ) → ℝ → ℝ → Prop :=
+fun {L} [NeZero L] E a C =>
+  (∀ (A : NoFlux.Bond L → ℝ), E 0 ≤ E A) ∧ ∀ (A : NoFlux.Bond L → ℝ), a * NoFlux.M A - C ≤ E A - E 0
+def NoFlux.H₁ : ℝ → ℝ → ℝ :=
+fun g a => 1 / (1 / Real.pi + Real.pi / (g ^ 2 * a))
+def NoFlux.NoFluxBelow : Prop :=
+∀ (q L : ℕ) [inst : NeZero L] (E : (NoFlux.Bond L → ℝ) → ℝ) (a C g h : ℝ),
+  0 < a →
+    0 < g →
+      NoFlux.LocalMatter E a C →
+        |h| < NoFlux.H₁ g a →
+          C * g ^ 2 / (2 * Real.pi * (NoFlux.H₁ g a - |h|)) < ↑L →
+            NoFlux.IsMinimiser q E g h 0 0 ∧
+              ∀ (A : NoFlux.Bond L → ℝ) (B : NoFlux.Plaq L → ℝ),
+                NoFlux.IsMinimiser q E g h A B → (∀ (p : NoFlux.Plaq L), B p = 0) ∧ E A = E 0
+def NoFlux.NoFluxLarge : Prop :=
+∀ (q : ℕ) (E : (L : ℕ) → (NoFlux.Bond L → ℝ) → ℝ) (a C g h : ℝ) (L₁ : ℕ),
+  0 < a →
+    0 < g →
+      (∀ (L : ℕ) [inst : NeZero L], Even L → L₁ ≤ L → NoFlux.LocalMatter (E L) a C) →
+        |h| < NoFlux.H₁ g a →
+          ∃ L₀,
+            ∀ (L : ℕ) [inst : NeZero L],
+              Even L →
+                L₀ ≤ L →
+                  NoFlux.IsMinimiser q (E L) g h 0 0 ∧
+                    ∀ (A : NoFlux.Bond L → ℝ) (B : NoFlux.Plaq L → ℝ),
+                      NoFlux.IsMinimiser q (E L) g h A B → ∀ (p : NoFlux.Plaq L), B p = 0
+def NoFlux.FluxCosts : Prop :=
+∀ (q L : ℕ) [inst : NeZero L] (E : (NoFlux.Bond L → ℝ) → ℝ) (a C g h : ℝ),
+  0 < a →
+    0 < g →
+      NoFlux.LocalMatter E a C →
+        ∀ (A : NoFlux.Bond L → ℝ) (B : NoFlux.Plaq L → ℝ),
+          NoFlux.IsField q A B →
+            ∃ m,
+              (∀ (z : ZMod L), NoFlux.flux B z = 2 * Real.pi * (↑q * ↑m)) ∧
+                2 * Real.pi / g ^ 2 * (NoFlux.H₁ g a - |h|) * |↑q * ↑m| * ↑L - C ≤
+                  NoFlux.G E g h A B - NoFlux.G E g h 0 0
+def NoFlux.FluxAbove : Prop :=
+∀ (q L : ℕ) [inst : NeZero L] (E : (NoFlux.Bond L → ℝ) → ℝ) (g h : ℝ),
+  1 ≤ q →
+    0 < g →
+      (∀ (A : NoFlux.Bond L → ℝ), E 0 ≤ E A) →
+        Real.pi * ↑q < |h| →
+          ∀ (A : NoFlux.Bond L → ℝ) (B : NoFlux.Plaq L → ℝ), NoFlux.IsMinimiser q E g h A B → ∃ p, B p ≠ 0
+NoFlux.noFluxBelow : NoFlux.NoFluxBelow
+NoFlux.noFluxLarge : NoFlux.NoFluxLarge
+NoFlux.fluxCosts : NoFlux.FluxCosts
+NoFlux.fluxAbove : NoFlux.FluxAbove
+@NoFlux.M_zero : ∀ {L : ℕ} [inst : NeZero L], NoFlux.M 0 = 0
+@NoFlux.M_nonneg : ∀ {L : ℕ} [inst : NeZero L] (A : NoFlux.Bond L → ℝ), 0 ≤ NoFlux.M A
+@NoFlux.M_le : ∀ {L : ℕ} [inst : NeZero L] (A : NoFlux.Bond L → ℝ),
+  NoFlux.M A ≤ ∑ b, ‖1 - Complex.exp (Complex.I * ↑(A b))‖ ^ 2
+@NoFlux.local_iff : ∀ {L : ℕ} [inst : NeZero L] {E : (NoFlux.Bond L → ℝ) → ℝ} {a C : ℝ},
+  0 < a →
+    ∀ (A : NoFlux.Bond L → ℝ),
+      a * NoFlux.M A - C ≤ E A - E 0 ↔ ∀ (W : NoFlux.Site L → ℝ), NoFlux.Admissible A W → a * ∑ x, W x - C ≤ E A - E 0
+@NoFlux.H₁_lt_pi : ∀ {g a : ℝ}, 0 < g → 0 < a → NoFlux.H₁ g a < Real.pi
+@NoFlux.flux_quant : ∀ {L : ℕ} [inst : NeZero L] {q : ℕ} {A : NoFlux.Bond L → ℝ} {B : NoFlux.Plaq L → ℝ},
+  NoFlux.IsField q A B → ∃ m, ∀ (z : ZMod L), NoFlux.flux B z = 2 * Real.pi * (↑q * ↑m)
+def QFlux.groundEnergy : {L : ℕ} → [NeZero L] → (XYT.Bond 3 L → ℝ) → ℝ :=
+fun {L} [NeZero L] A => Classical.choose ⋯
+def XYT.IsLowest : {n : Type} → [Fintype n] → Matrix n n ℂ → ℝ → Prop :=
+fun {n} [Fintype n] K e => IsLeast {e | ∃ v, v ≠ 0 ∧ Matrix.mulVec K v = ↑e • v} e
+def XYT.H : {d L : ℕ} → [NeZero L] → (XYT.Bond d L → ℝ) → XYT.Op (XYT.Site d L) :=
+fun {d L} [NeZero L] A => -∑ b, XYT.hop A b
+def XYT.hop : {d L : ℕ} → [NeZero L] → (XYT.Bond d L → ℝ) → XYT.Bond d L → XYT.Op (XYT.Site d L) :=
+fun {d L} [NeZero L] A b =>
+  Complex.exp (Complex.I * ↑(A b)) • (Matrix.conjTranspose (XYT.S (Prod.fst b)) * XYT.S (XYT.tip b)) +
+    Complex.exp (-(Complex.I * ↑(A b))) • (Matrix.conjTranspose (XYT.S (XYT.tip b)) * XYT.S (Prod.fst b))
+def XYT.S : {Λ : Type} → [Fintype Λ] → [DecidableEq Λ] → Λ → XYT.Op Λ :=
+fun {Λ} [Fintype Λ] [DecidableEq Λ] x =>
+  Matrix.of fun m n => if n x = true ∧ m = Function.update n x false then 1 else 0
+@QFlux.groundEnergy_spec : ∀ {L : ℕ} [inst : NeZero L] (A : XYT.Bond 3 L → ℝ),
+  XYT.IsLowest (XYT.H A) (QFlux.groundEnergy A)
+@NoFlux.bosons_local : ∀ {L : ℕ} [inst : NeZero L],
+  Even L → 10000000000 ≤ L → NoFlux.LocalMatter (fun A => QFlux.groundEnergy A) (1 / 3000) 4
+@NoFlux.bosons_no_flux : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    10000000000 ≤ L →
+      ∀ {g h : ℝ},
+        0 < g →
+          |h| < NoFlux.H₁ g (1 / 3000) →
+            4 * g ^ 2 / (2 * Real.pi * (NoFlux.H₁ g (1 / 3000) - |h|)) < ↑L →
+              ∀ (A : NoFlux.Bond L → ℝ) (B : NoFlux.Plaq L → ℝ),
+                NoFlux.IsMinimiser 1 (fun A => QFlux.groundEnergy A) g h A B → ∀ (p : NoFlux.Plaq L), B p = 0
+@QFlux.flux_weight : ∀ {L : ℕ} [inst : NeZero L] (A : QFlux.Gauge L) (B : QFlux.Site L → ℝ),
+  QFlux.IsField A B →
+    ∀ (k : ℤ),
+      ∑ x, B x = 2 * Real.pi * ↑k →
+        ∃ W, QFlux.IsLocalWeight A W ∧ √|↑k| ≤ √((∑ x, W x) / 2) + 1 / (2 * Real.pi) * √(∑ x, B x ^ 2)
+@QFlux.flux_weight_three : ∀ {L : ℕ} [inst : NeZero L] {A : XYT.Bond 3 L → ℝ} {B : QFlux.Plaq L → ℝ},
+  QFlux.IsField3 A B →
+    ∀ {k : ℤ},
+      (∀ (z : ZMod L), QFlux.flux B z = 2 * Real.pi * ↑k) →
+        ∀ {a κ : ℝ},
+          0 < a →
+            0 < κ →
+              ∃ W,
+                QFlux.IsWeight3 A W ∧
+                  ↑L * (|↑k| / (1 / (2 * a) + 1 / (4 * Real.pi ^ 2 * κ))) ≤ a * ∑ x, W x + κ * ∑ x, B (x, 2) ^ 2
+@QFlux.example_dirac : ∀ {L : ℕ} [inst : NeZero L] (x₀ : QFlux.Site L),
+  QFlux.IsField (QFlux.Gauge.zero L) (Pi.single x₀ (2 * Real.pi)) ∧
+    ∑ x, Pi.single x₀ (2 * Real.pi) x = 2 * Real.pi * ↑1 ∧
+      √|↑1| =
+        √((QFlux.energy (QFlux.Gauge.zero L) fun x => 1) / 2) +
+          1 / (2 * Real.pi) * √(∑ x, Pi.single x₀ (2 * Real.pi) x ^ 2)
+@NoFlux.Examples.aM_local : ∀ {L : ℕ} [inst : NeZero L] {a : ℝ},
+  0 < a → NoFlux.LocalMatter (fun A => a * NoFlux.M A) a 0
+@NoFlux.Examples.C_nonneg : ∀ {L : ℕ} [inst : NeZero L] {E : (NoFlux.Bond L → ℝ) → ℝ} {a C : ℝ},
+  NoFlux.LocalMatter E a C → 0 ≤ C
+@NoFlux.Examples.M_le_volume : ∀ {L : ℕ} [inst : NeZero L] (A : NoFlux.Bond L → ℝ), NoFlux.M A ≤ 12 * ↑L ^ 3
+NoFlux.Examples.uniform_field : ∀ (L : ℕ) [NeZero L] (k : ℤ),
+  ∃ A, NoFlux.IsField 1 A fun p => if Prod.snd p = 2 then 2 * Real.pi * ↑k / ↑L ^ 2 else 0
+NoFlux.Examples.uniform_energy : ∀ (L : ℕ) [inst : NeZero L] (g h : ℝ) (k : ℤ) (A : NoFlux.Bond L → ℝ)
+  {B : NoFlux.Plaq L → ℝ},
+  (∀ (y : NoFlux.Site L), B (y, 0) = 0) →
+    (∀ (y : NoFlux.Site L), B (y, 1) = 0) →
+      (∀ (y : NoFlux.Site L), B (y, 2) = 2 * Real.pi * ↑k / ↑L ^ 2) →
+        NoFlux.G (fun x => 0) g h A B - NoFlux.G (fun x => 0) g h 0 0 =
+          2 * Real.pi / g ^ 2 * (Real.pi * ↑k ^ 2 / ↑L - h * ↑k * ↑L)
+NoFlux.Examples.no_matter : ∀ (L : ℕ) [inst : NeZero L] {g h : ℝ},
+  0 < g →
+    Real.pi / ↑L ^ 2 < |h| →
+      ∀ (A : NoFlux.Bond L → ℝ) (B : NoFlux.Plaq L → ℝ), NoFlux.IsMinimiser 1 (fun x => 0) g h A B → ∃ p, B p ≠ 0
+def NoFlux.Examples.Below : (ℝ → ℝ → ℝ) → Prop :=
+fun H =>
+  ∀ (q L : ℕ) [inst : NeZero L] (E : (NoFlux.Bond L → ℝ) → ℝ) (a C g h : ℝ),
+    0 < a →
+      0 < g →
+        NoFlux.LocalMatter E a C →
+          |h| < H g a →
+            C * g ^ 2 / (2 * Real.pi * (H g a - |h|)) < ↑L →
+              NoFlux.IsMinimiser q E g h 0 0 ∧
+                ∀ (A : NoFlux.Bond L → ℝ) (B : NoFlux.Plaq L → ℝ),
+                  NoFlux.IsMinimiser q E g h A B → (∀ (p : NoFlux.Plaq L), B p = 0) ∧ E A = E 0
+def NoFlux.Examples.Hbig : ℝ → ℝ → ℝ :=
+fun g a => 1 / (1 / (2 * Real.pi) + Real.pi / (g ^ 2 * a))
+def NoFlux.Examples.Hsmall : ℝ → ℝ → ℝ :=
+fun g a => 1 / (1 / (Real.pi / 2) + Real.pi / (g ^ 2 * a))
+def NoFlux.Examples.Hopen : ℝ → ℝ → ℝ :=
+fun g a => 1 / (1 / Real.pi + Real.pi / 2 / (g ^ 2 * a))
+def NoFlux.Examples.AboveWith : ℝ → Prop :=
+fun c =>
+  ∀ (q L : ℕ) [inst : NeZero L] (E : (NoFlux.Bond L → ℝ) → ℝ) (g h : ℝ),
+    1 ≤ q →
+      0 < g →
+        (∀ (A : NoFlux.Bond L → ℝ), E 0 ≤ E A) →
+          c * ↑q < |h| →
+            ∀ (A : NoFlux.Bond L → ℝ) (B : NoFlux.Plaq L → ℝ), NoFlux.IsMinimiser q E g h A B → ∃ p, B p ≠ 0
+def NoFlux.Examples.EverySize : Prop :=
+∀ (q L : ℕ) [inst : NeZero L] (E : (NoFlux.Bond L → ℝ) → ℝ) (a C g h : ℝ),
+  0 < a →
+    0 < g →
+      NoFlux.LocalMatter E a C →
+        |h| < NoFlux.H₁ g a →
+          NoFlux.IsMinimiser q E g h 0 0 ∧
+            ∀ (A : NoFlux.Bond L → ℝ) (B : NoFlux.Plaq L → ℝ),
+              NoFlux.IsMinimiser q E g h A B → (∀ (p : NoFlux.Plaq L), B p = 0) ∧ E A = E 0
+def NoFlux.Examples.NoConstant : Prop :=
+∀ (q L : ℕ) [inst : NeZero L] (E : (NoFlux.Bond L → ℝ) → ℝ) (a C g h : ℝ),
+  0 < a →
+    0 < g →
+      NoFlux.LocalMatter E a C →
+        ∀ (A : NoFlux.Bond L → ℝ) (B : NoFlux.Plaq L → ℝ),
+          NoFlux.IsField q A B →
+            ∃ m,
+              (∀ (z : ZMod L), NoFlux.flux B z = 2 * Real.pi * (↑q * ↑m)) ∧
+                2 * Real.pi / g ^ 2 * (NoFlux.H₁ g a - |h|) * |↑q * ↑m| * ↑L ≤ NoFlux.G E g h A B - NoFlux.G E g h 0 0
+NoFlux.Examples.big_false : ¬NoFlux.Examples.Below NoFlux.Examples.Hbig
+NoFlux.Examples.small_true : NoFlux.Examples.Below NoFlux.Examples.Hsmall
+NoFlux.Examples.half_false : ¬NoFlux.Examples.AboveWith (Real.pi / 2)
+NoFlux.Examples.everySize_false : ¬NoFlux.Examples.EverySize
+NoFlux.Examples.noConstant_false : ¬NoFlux.Examples.NoConstant
+'NoFlux.noFluxBelow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFlux.noFluxLarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFlux.fluxCosts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFlux.fluxAbove' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFlux.bosons_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFlux.bosons_no_flux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QFlux.flux_weight_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFlux.Examples.no_matter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFlux.Examples.big_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFlux.Examples.small_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFlux.Examples.half_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFlux.Examples.everySize_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFlux.Examples.noConstant_false' depends on axioms: [propext, Classical.choice, Quot.sound]
