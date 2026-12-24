@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <string>
 #include <functional>
 using namespace std;typedef double D0;
 #ifndef DM_
