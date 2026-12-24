@@ -137,6 +137,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Quasiperiodic layering at positive temperature in a three-dimensional lattice gas with pair forces | `quasiperiodic-order-pair-forces/` | complete |
 | Size dependence of the electron-hole energy in a lattice ball with polarizable atoms at weak Coulomb coupling | `brus-law-many-electrons/` | complete |
 | A uniform spectral gap for the nearest-neighbour resonating valence-bond state of spins 1/2 on the star lattice | `spin-half-star-lattice/` | complete |
+| Hexagons and stripes in the Lengyel--Epstein model: a computer-assisted proof of stability against all Bloch waves of the plane | `turing-patterns-plane/` | complete |
 
 More papers are added when their last checks are done.
 

@@ -1,0 +1,678 @@
+\newcommand{\PaperAuthor}{Arhan Canli}
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,enumitem,graphicx,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Hexagons and stripes in the Lengyel-Epstein model: a computer-assisted proof of stability against all Bloch waves of the plane},pdfauthor={}}
+\newtheorem{theorem}{Theorem}\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[lemma]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}
+\newcommand{\abs}[1]{\lvert #1\rvert}\newcommand{\Abs}[1]{\bigl\lvert #1\bigr\rvert}\newcommand{\norm}[1]{\lVert #1\rVert}\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\eps}{\varepsilon}\newcommand{\ii}{\mathrm i}\newcommand{\dd}{\mathrm d}\newcommand{\e}{\mathrm e}
+\newcommand{\La}{\Lambda}\newcommand{\Ub}{\bar U}\newcommand{\Hn}[1]{\lvert #1\rvert_H}\newcommand{\Dn}[1]{\lvert #1\rvert_*}
+\newcommand{\eL}{e_{\mathrm L}}\newcommand{\eT}{e_{\mathrm T}}\newcommand{\cA}{\mathcal A}\newcommand{\cB}{\mathcal B}\newcommand{\cE}{\mathcal E}
+\newcommand{\DD}{\mathsf D}\newcommand{\bn}[1]{\lvert #1\rvert_1}
+\DeclareMathOperator{\Real}{Re}\DeclareMathOperator{\diag}{diag}\DeclareMathOperator{\sym}{sym}\DeclareMathOperator{\spn}{span}
+\renewcommand{\Re}{\Real}
+\emergencystretch=2em
+\raggedbottom
+\title[Hexagons and stripes in the Lengyel--Epstein model]{Hexagons and stripes in the Lengyel--Epstein model: a computer-assisted proof of stability against all Bloch waves of the plane}
+\author{\PaperAuthor}
+\date{Version 1, December 2026}
+\begin{document}
+\begin{abstract}
+Some chemical mixtures, fed steadily into a gel, form regular spots or stripes a fraction of a millimetre apart. Turing explained in 1952 how reaction and diffusion together can make a uniform mixture unstable. That is how such a pattern can begin. Whether a finished pattern lasts is a different question. A pattern that fills the plane can be disturbed everywhere at once and on every length scale, also on lengths much larger than its own spacing. A test with disturbances that have the period of the pattern says nothing about those.
+
+We answer the question for two patterns of one well-known model: the Lengyel--Epstein equations for the concentrations $u,v$ of two substances in the reaction of chlorine dioxide, iodine and malonic acid, with constants that were chosen in 2003 to reproduce an experiment ($a=16$, $c=0.6$, $d=1.07$, $\sigma=301$, no light). We prove that these equations have, in the whole plane, a hexagonal pattern and a stripe pattern, both of large amplitude and both at the same constants. We prove that each is stable against all Bloch waves, that is, against disturbances of every wavelength and every direction; the only ones that do not decay at a fixed exponential rate are slowly varying displacements of the pattern, and those spread by diffusion with constants that we enclose. It follows that small disturbances confined to a bounded region die out at least as fast as $1/t$.
+
+\emph{How it is proved.} The lemmas are proved on paper. The inequalities they need are checked with rigorous error bounds by two separately written programs, which share the lemmas and the approximate solution. The decay like $1/t$ is a proof on paper from the certified spectrum; for the stripes and strongly localised disturbances it also follows from a published theorem. No proof assistant was used.
+
+\emph{What is not shown.} This is a statement about a model with two variables in the plane, at one choice of the constants and for one wave number. At these constants the uniform state is only weakly unstable: they lie close to the lower end of the range of light intensities in which it is unstable. Nothing is said about the gel, which has a thickness and is fed from one side. In the dark the experiment showed disordered stripes; hexagons are not reported there, so we do not explain the observed pattern. Nothing is proved about how a pattern arises or which one is selected, and nothing about disturbances that do not decay in space. That hexagons and stripes coexist in this model was known from numerical work; what we add is the proof. The proofs and programs were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{What is proved, and what is not}\label{sec:intro}
+\subsection{The model}
+Let $u(t,x)$ and $v(t,x)$, $x\in\R^2$, be the concentrations of an activator (iodide) and an inhibitor (chlorite), in suitable units. The Lengyel--Epstein model \cite{LE} is
+\begin{equation}\label{eq:LE}
+ u_t=\Delta u+a-cu-4f(u,v),\qquad v_t=\sigma\bigl(d\,\Delta v+cu-f(u,v)\bigr),\qquad f(u,v)=\frac{uv}{1+u^2},
+\end{equation}
+and throughout this paper
+\begin{equation}\label{eq:par}
+ a=16,\qquad c=\tfrac35,\qquad d=\tfrac{107}{100},\qquad \sigma=301 .
+\end{equation}
+These are the values that R\"udiger, M\'iguez, Mu\~nuzuri, Sagu\'es and Casademunt \cite{Rud} give for their experiment on the reaction of chlorine dioxide, iodine and malonic acid; in their words the constants were chosen to reproduce the experimental conditions. Their equations contain one more constant, the intensity $\varphi$ of the light on the gel ($a-\varphi$ in place of $a$ and $cu+\varphi$ in place of $cu$ in the second equation). We take $\varphi=0$, no light.
+
+A pattern is a stationary solution $U=(u,v)$ that is periodic. We write its wave vectors as a lattice $\La$ and treat
+\[
+ \text{(H) hexagons:}\quad \La=\Z(1,0)+\Z\bigl(\tfrac12,\tfrac{\sqrt3}2\bigr),\qquad\qquad \text{(S) stripes:}\quad \La=\Z(1,0).
+\]
+So the shortest wave vectors have length $1$ in both cases: neighbouring rows of spots, and neighbouring stripes, are $2\pi$ apart in the unit of length of the model. We give no conversion into millimetres.
+
+\subsection{Spectral stability in the plane}
+Let $L$ be the linearisation of \eqref{eq:LE} at $U$. A square integrable disturbance is a superposition of Bloch waves $\e^{\ii\xi\cdot x}W(x)$, where $W$ has the period of the pattern and $\xi\in\R^2$ is any vector. On these $L$ acts as the operator
+\begin{equation}\label{eq:Lxi}
+ L_\xi W=\begin{pmatrix}(\nabla+\ii\xi)^2h-ch-4(Ah+Bk)\\ \sigma\bigl(d(\nabla+\ii\xi)^2k+ch-Ah-Bk\bigr)\end{pmatrix},\qquad W=(h,k),\quad A=f_u(U),\ B=f_v(U),
+\end{equation}
+on square integrable functions with the period of $U$ and, in case (S), depending on $x_1$ only. It is enough to take $\xi$ in the Brillouin zone: the regular hexagon $\abs{\xi\cdot G}\le\frac12$, $G\in\La$, $\abs G=1$, in case (H); $\xi_1\in[-\frac12,\frac12]$, $\xi_2\in\R$ in case (S). If $\xi=0$ the disturbance has the period of the pattern. Small $\xi\ne0$ are modulations over a length $2\pi/\abs\xi$, much longer than the pattern.
+
+Shifting a pattern gives another stationary solution. Hence $L_0\,\partial_jU=0$, and by continuity $L_\xi$ has eigenvalues that tend to $0$ as $\xi\to0$. Stability in the plane therefore means at best that these are negative and of the order $-\abs\xi^2$, and that everything else decays faster:
+
+\begin{enumerate}[label=\textup{(D\arabic*)},leftmargin=3.2em]
+\item there are $C,\theta>0$ with $\norm{\e^{tL_\xi}}\le C\exp(-\theta t\min(1,\abs\xi^2))$ for all $t\ge0$ and all $\xi$ in the zone;
+\item the spectrum of $L_0$ meets the imaginary axis only in $0$, and the generalised eigenspace of $0$ is spanned by the derivatives $\partial_1U,\partial_2U$ (in case (S) by $\partial_1U$).
+\end{enumerate}
+
+\begin{theorem}[existence and spectrum]\label{thm:A}
+\textup{(i)} Equations \eqref{eq:LE}, \eqref{eq:par} have a stationary solution $U_{\mathrm H}$ that is real-analytic, not constant, periodic with wave vectors in the hexagonal lattice, and invariant under all rotations by $60^\circ$ and reflections of the hexagon; and a stationary solution $U_{\mathrm S}$ that is real-analytic, not constant, $2\pi$-periodic in $x_1$, even in $x_1$ and independent of $x_2$. Both lie within the distance given in Table~\ref{tab:main} of explicit trigonometric polynomials, and $u,v>0$ for both.
+
+\textup{(ii)} Both satisfy \textup{(D1)} and \textup{(D2)}. The eigenvalue $0$ of $L_0$ has algebraic multiplicity $2$ for the hexagons and $1$ for the stripes.
+
+\textup{(iii)} The eigenvalues of $L_\xi$ that tend to $0$ as $\xi\to0$ are $-\eps_j(\xi)+O(\abs\xi^4)$, where $\eps_j(\xi)$ are for the hexagons the two eigenvalues $\eL\abs\xi^2$ (eigenvector $\xi$) and $\eT\abs\xi^2$ of the matrix $\eT\abs\xi^2+(\eL-\eT)\,\xi\xi^{\mathsf T}$, and for the stripes the single number $\eL\xi_1^2+\eT\xi_2^2$. The constants satisfy
+\begin{align*}
+\text{\textup{(H)}}&\quad \eL=1.251\pm0.004, & \eT&=0.416\pm0.004;\\
+\text{\textup{(S)}}&\quad \eL=2.018196\pm10^{-6}, & \eT&=0.338291\pm10^{-6}.
+\end{align*}
+\end{theorem}
+
+The numbers $\eL,\eT$ are diffusion constants in the unit of \eqref{eq:LE}: a slowly varying displacement $\phi(t,x)$ of the hexagons obeys, to leading order, $\phi_t=\eT\Delta\phi+(\eL-\eT)\nabla(\nabla\cdot\phi)$, and a displacement of the stripes $\phi_t=\eL\partial_1^2\phi+\eT\partial_2^2\phi$.
+
+For the nonlinear statement let $Y$ be the lattice of periods of $U$ (in case (S) take $2\pi$ as period in $x_2$ as well), let $Q$ be a cell of $Y$, and put
+\[
+ \norm{w}_\star=\sum_{p\in Y}\norm{w}_{H^2(Q+p)} .
+\]
+This is finite, for instance, if $(1+\abs x)^sw\in H^2(\R^2)$ for some $s>1$.
+
+\begin{theorem}[localised disturbances]\label{thm:B}
+Let $U$ be one of the two patterns. There are $\eps_0,C>0$ such that for $\norm{w_0}_\star=\eps\le\eps_0$ the solution of \eqref{eq:LE} with initial value $U+w_0$ exists for all $t\ge0$, and
+\[
+ \sup_{x\in\R^2}\abs{(u,v)(t,x)-U(x)}\le\frac{C\eps}{1+t}\,.
+\]
+\end{theorem}
+
+The two theorems hold for both patterns at the same constants \eqref{eq:par}. So the model has two different ordered states, and each persists under small localised disturbances. For the stripes and disturbances that decay like a Gaussian, Theorem~\ref{thm:B} also follows from Theorem~\ref{thm:A} and a published theorem of de Rijk and Sandstede \cite{RS}; see Section~\ref{sec:MR}.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{figures/patterns.pdf}
+\caption{The two patterns. Left and middle: concentration $u$ in a square of side $22$ (dark: low $u$; the white hexagon is one cell). Right: $u$ and $v$ along the line $x_2=0$. The hexagons are a lattice of minima of $u$. In both patterns $u$ changes by more than a factor of ten.}\label{fig:pat}
+\end{figure}
+
+\subsection{What is not shown}\label{sec:not}
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{The gel.} In the experiment \cite{Rud} the reaction runs in a layer of agarose gel $0.3$~mm thick and $20$~mm wide which is fed from one side. The wavelength of the pattern is about half a millimetre, less than twice the thickness. Thickness, the concentration gradient of the feeding, fluctuations and the chemistry beyond two variables are not treated.
+\item \emph{The observed pattern.} In the dark the experiment showed disordered stripes of wavelength $0.54$~mm. Hexagons are not reported there. In our floating-point runs from a slightly disturbed uniform state the model with \eqref{eq:par} goes towards hexagons instead (Section~\ref{sec:exp}). So the values are those of an experiment, but we do not explain what was seen in it.
+\item \emph{Selection.} We take the wave number $1$. We do not show how a pattern arises, which pattern or which wave number is selected, or what happens to large disturbances.
+\item \emph{One point.} Nothing is proved for other values of $a,c,d,\sigma$, for other wave numbers, or for light, except where a control in Section~\ref{sec:tests} is meant to fail.
+\item \emph{Disturbances that do not decay.} Bounded noise over the whole plane, or a displacement of the pattern that differs from place to place for all time, is not covered by Theorem~\ref{thm:B}. For the hexagons a published theorem on such displacements \cite{MR} comes close; Section~\ref{sec:MR} lists which of its hypotheses hold and which one does not. For the stripes the theorem of \cite{RS} covers small disturbances that stay bounded along a line and decay away from it.
+\end{itemize}
+
+It is tempting to say that a uniform state would be unstable here and the patterns are what remains. The facts are more particular (Figure~\ref{fig:uni}). The uniform state is $u_0=16/3$, $v_0=c(1+u_0^2)=17.667$. It is unstable only for wave numbers between $0.748$ and $0.953$, with a growth rate of at most $0.035$. For the wave number $1$ of our patterns it is linearly stable. With light it is unstable for $-0.127<\varphi<2.295$, where negative $\varphi$ has no meaning in the experiment. So $\varphi=0$ is far from the threshold $2.3$ named in \cite{Rud} and close to the other end of the interval. The patterns are nevertheless of large amplitude, and no expansion in a small amplitude is used anywhere. (All numbers of this paragraph come from the closed formula in Section~\ref{sec:setting} and ordinary arithmetic; the theorems do not use them.)
+
+\begin{figure}[t]
+\centering\includegraphics[width=.92\textwidth]{figures/uniform.pdf}
+\caption{Linear stability of the uniform state (closed formula). Left: largest growth rate over all wave numbers $k\ge0.05$ as a function of the light intensity. Right: growth rate against $k$ without light; the dashed line marks the wave number of the patterns of this paper.}\label{fig:uni}
+\end{figure}
+
+\subsection{Which program proves which part}\label{sec:which}
+Two programs were written separately. Program~1 (\texttt{exist.py}, \texttt{near0.py}, \texttt{stab.py}) uses ball arithmetic for the existence and floating point with a priori rounding bounds for the spectrum. Program~2 (\texttt{second.py}) uses exact integers for the existence and matrices with an error radius for each entry for the spectrum; it takes other certificates and covers the zone by other cells.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{.40\textwidth}p{.27\textwidth}p{.25\textwidth}@{}}
+\toprule
+statement & program 1 & program 2\\\midrule
+existence, distance to the polynomial (H) & yes, $1.514\cdot10^{-11}$ & yes, $1.514\cdot10^{-11}$\\
+existence, distance to the polynomial (S) & yes, $5.19\cdot10^{-14}$ & yes, $5.37\cdot10^{-14}$\\
+$u,v>0$ & \texttt{positive.py} & no\\
+$\abs\xi\le0.01$ (H), $\eL,\eT$ & yes, error $0.072$ & yes, error $0.0035$\\
+$\abs\xi\le0.035$ (S), $\eL,\eT$ & yes, error $1.9\cdot10^{-4}$ & yes, error $1.4\cdot10^{-7}$\\
+all other $\xi$ (H) & yes, 221 cells & yes, 69 cells\\
+all other $\xi$ (S) & yes, 469 cells & yes, 125 cells\\
+Theorem~\ref{thm:A}(iii), order $\abs\xi^4$; Theorem~\ref{thm:B} & paper & paper\\
+\bottomrule
+\end{tabular}
+\caption{What each program certifies. The distance is the sum of the absolute values of the Fourier coefficients of the difference, $u$ plus $v$. The narrow enclosures of $\eL,\eT$ in Theorem~\ref{thm:A} are those of program~2 alone.}\label{tab:main}
+\end{table}
+
+\emph{What the programs share:} the lemmas of Sections~\ref{sec:exist} to \ref{sec:small}, the file with the approximate solution (it needs no trust: any file for which the inequalities hold will do), and the library that multiplies matrices, NumPy. An error in a lemma would therefore not be found by the comparison of the programs. Against this we made floating-point tests with other discretisations (Section~\ref{sec:tests}).
+
+\section{Background and earlier work}
+\subsection{What Turing and Prigogine asked, and what this is}\label{sec:turing}
+Turing \cite{Turing} asked how an embryo that begins as an almost symmetric ball of cells can develop a structure. The answer was a calculation: two substances that react with each other and diffuse at different rates can have a uniform state that is stable without diffusion and unstable with it. Small irregularities then grow into waves of a definite length. The calculation concerns the beginning, when the deviations from uniformity are small and the equations may be linearised; for what comes later the paper refers to numerical work.
+
+Prigogine and coworkers put the same phenomenon into the thermodynamics of open systems \cite{PL,Pri}. A system that is kept far from equilibrium by a flow of matter or energy can settle in ordered states, called dissipative structures, which the system keeps up only as long as the flow lasts. The Nobel Prize in Chemistry 1977 was given for contributions to nonequilibrium thermodynamics, in particular the theory of dissipative structures. Two questions belong to it: how does order arise from a uniform state, and once it is there, does it persist?
+
+This paper concerns only the second question, for one model, in the plane, with the feeding built into the constants. The equations \eqref{eq:LE} contain the constant supply $a$; without it there is no pattern. For the ordered states of Theorem~\ref{thm:A} we show that they return after small localised disturbances. How they arise, why nature or the experiment prefers one of them, and what they cost in terms of energy is not touched. Nor do we say anything about living matter.
+
+Chemical patterns of Turing's type were seen in a gel in 1990 \cite{Cas}; hexagons, stripes and the transition from the uniform state were described soon after \cite{OS}. Lengyel and Epstein derived the two-variable model \eqref{eq:LE} for this family of reactions \cite{LE}; Rudovics et al.\ compared models of this kind with measurements in detail \cite{Rudo}.
+
+\subsection{Mathematical work on the stability of patterns}\label{sec:known}
+\emph{One dimension and rolls.} For patterns that are periodic in one direction the theory is well developed. Schneider \cite{Sch} proved the nonlinear stability of small periodic solutions of the Swift--Hohenberg equation on the line; Mielke \cite{Mie} and Uecker \cite{Uec} treated rolls, that is stripes, of this equation in the plane, near onset. A paper of Schneider in conference proceedings \cite{Schb} has an abstract theorem and higher space dimensions in its title; we know it only from citations, and it may contain statements like Theorem~\ref{thm:B}. De Rijk and Sandstede \cite{RS} proved for reaction--diffusion systems in the plane, with any symmetric positive definite diffusion matrix, that spectrally stable plane wave trains are nonlinearly stable, also against disturbances that stay bounded along a line and decay away from it. For the Brusselator in one dimension, periodic solutions of small amplitude were shown to be stable where the amplitude equations predict it \cite{Suk}.
+
+\emph{Hexagons.} Near onset, stability of hexagons is usually decided by amplitude equations; for the model \eqref{eq:LE} this was done by Judd and Silber \cite{JS} and, with exactly our values of $a,c,d,\sigma$, by Peter et al.\ \cite{Pet} (their Figure~12), who study the competition of stripes and hexagons under forcing. In the form without space derivatives such equations admit only disturbances on a finite set of wave vectors. Jensen et al.\ \cite{Jen} found in numerical work that the patterns of this model can be strongly subcritical and that stripes and hexagons exist at the same constants. Iron, Rumsey, Ward and Wei \cite{Iron} computed the stability of lattices of spots for all Bloch vectors to leading order in a singular limit of other models. Fronts that leave hexagons behind were constructed near onset in \cite{DSSS}.
+
+For general genuinely two-dimensional periodic waves, Melinand and Rodrigues \cite{MR} showed that (D1) and (D2) imply nonlinear stability in the plane. They take the spectral conditions as an assumption. In a sequel for systems with conservation laws, Rodrigues and Wheeler \cite{RW} write that for small two-dimensional patterns that arise from a uniform state the stability analysis is ``currently restricted at best to co-periodic perturbations'', that is, to disturbances with the period of the pattern. Both papers cite a forthcoming work of de Rijk and Rodrigues on two-dimensional patterns that arise from stripes by a transverse instability, and describe it as giving the spectral conditions for such patterns; we have not seen it. What we did not find is a proof of (D1) and (D2) for a two-dimensional pattern of a concrete model at given constants.
+
+\emph{Computer-assisted proofs.} Existence of hexagonal patterns of the planar Swift--Hohenberg equation was proved with computer assistance in \cite{Bla}, and the existence of standing fronts between hexagons and rolls in its amplitude equations in \cite{BDLM}; stability against Bloch waves is not treated there. In one dimension Barker \cite{Bar} proved the diffusive spectral stability of roll waves of a thin film with interval arithmetic, and Konev, Vyazanitsyn and Knyazev \cite{KVK} proved existence and Bloch wave \emph{instability} of rolls of the Nikolaevskiy equation; the latter is the closest to our method. Floquet--Bloch instability of periodic water waves is proved in the preprint \cite{CH} of 23 December 2026. Van den Berg and Blanco \cite{Var} (November 2026) prove for the planar Swift--Hohenberg equation existence, stability and the number of unstable directions of periodic patterns, against disturbances ``with the same periods''; their method is for variational systems, and \eqref{eq:LE} is not of this form.
+
+We searched articles, preprint servers and public repositories up to 25 December 2026 and found no proof of stability against all Bloch waves for a two-dimensional pattern of a reaction--diffusion model at given constants. A search can miss things.
+
+\subsection{How the proof works}
+\emph{Existence.} The Fourier coefficients of the pattern are the zero of a map on a space of absolutely summable sequences. A computer finds an approximate zero; a contraction argument then gives a true zero within a computed distance (Section~\ref{sec:exist}).
+
+\emph{Bloch vectors away from $0$.} For one $\xi$ we look for a quadratic form $\ip W{PW}$ that decreases along $\e^{tL_\xi}$. This is a matrix inequality with a finite block, found by floating point, and an infinite rest in which diffusion wins. An inequality that holds with room to spare for one $\xi$ holds for a small cell of $\xi$. Finitely many cells cover the zone except for a neighbourhood of $0$ (Section~\ref{sec:cells}). No eigenvalue is computed, so nothing has to be said about where eigenvalues with an imaginary part might hide.
+
+\emph{Bloch vectors near $0$.} The room shrinks to nothing as $\xi\to0$, because displacements of the pattern do not decay at $\xi=0$. Here we use that the kernel of $L_0$ is known exactly: it consists of the derivatives of the pattern. We split off this direction, corrected to linear order in $\xi$, and find a form that decreases at a rate proportional to $\abs\xi^2$, for all $\abs\xi\le\xi_0$ at once (Section~\ref{sec:small}). The symmetry $x\mapsto-x$ removes the terms that would spoil this.
+
+\emph{Localised disturbances.} A displacement of the pattern that is localised spreads like heat in the plane; its height decays like $1/t$. The nonlinear terms could feed it at the same order, but their leading part vanishes by the same symmetry (Section~\ref{sec:nonlin}).
+
+\section{Notation, symmetry, the uniform state}\label{sec:setting}
+\subsection{Fourier coefficients}
+For a function $h$ with wave vectors in $\La$ we write $h=\sum_{G\in\La}h_G\e^{\ii G\cdot x}$ and $\bn h=\sum_G\abs{h_G}$. Then $\bn{gh}\le\bn g\bn h$ and $\sup\abs h\le\bn h$. In coefficients \eqref{eq:Lxi} reads
+\begin{equation}\label{eq:Lcoef}
+ (L_\xi W)_G=-\abs{G+\xi}^2\DD W_G+(MW)_G,\qquad \DD=\begin{pmatrix}1&0\\0&\sigma d\end{pmatrix},\quad M=\begin{pmatrix}-c-4A&-4B\\ \sigma(c-A)&-\sigma B\end{pmatrix},
+\end{equation}
+where $A,B$ act as convolutions with the coefficients $A_{G-G'}$, $B_{G-G'}$. Our patterns are even, so all these numbers are real, and $L_\xi$ is a real infinite matrix. Its transpose is denoted by $L_\xi^{\mathsf T}$; $\ip\cdot\cdot$ and $\abs\cdot$ are the inner product and the norm in $\ell^2(\La;\C^2)$. The operator $L_\xi$ is the sum of a negative diagonal operator with entries of order $\abs G^2$ and a bounded one. It therefore has compact resolvent and generates an analytic semigroup.
+
+\subsection{Symmetry}\label{sec:symm}
+Let $g$ be an orthogonal map with $U(gx)=U(x)$. Then $W\mapsto W\circ g$ carries $L_{g\xi}$ into $L_\xi$, and complex conjugation carries $L_\xi$ into $L_{-\xi}$; the norms of the semigroups are the same. Hence it is enough to treat, in case (H), the triangle with corners $0$, $(\frac12,0)$, $(\frac12,\frac1{2\sqrt3})$, one twelfth of the zone; and in case (S) the strip $0\le\xi_1\le\frac12$, $\xi_2\ge0$.
+
+\subsection{The uniform state}
+With light $\varphi$ the uniform state has $f=a/5$, so $u_0=(a/5-\varphi)/c$ and $v_0=a(1+u_0^2)/(5u_0)$. Let $w=1/(1+u_0^2)$, $A=v_0(2w^2-w)$, $B=u_0w$. A disturbance with wave number $k$ grows with the rates given by the eigenvalues of
+\[
+\begin{pmatrix}-c-4A-k^2&-4B\\ \sigma(c-A)&-\sigma(B+dk^2)\end{pmatrix}.
+\]
+This gives Figure~\ref{fig:uni} and the numbers in Section~\ref{sec:not}.
+
+\section{Existence}\label{sec:exist}
+\subsection{The map}
+Let $X$ be the space of pairs $U=(u,v)$ of real functions with $\norm U=\bn u+\bn v<\infty$ that have the symmetry of the case (all of the symmetry group of the hexagon in case (H); even in case (S)). Stationary solutions are the zeros of
+\[
+ F(U)=\bigl(\Delta u+a-cu-4f(u,v),\ d\Delta v+cu-f(u,v)\bigr).
+\]
+Fix $K_N$, and call modes with $\abs G\le K_N$ low. Let $\cA$ be the linear map that acts on low modes by a matrix $\cA_N$, a numerical inverse of the low block of $DF(\Ub)$, and on the other modes by $\diag(-\abs G^{-2},-(d\abs G^2)^{-1})$. Here $\Ub$ is the approximate solution, a trigonometric polynomial whose coefficients are taken as exact numbers. Put $T(U)=U-\cA F(U)$. Since $\cA\Delta$ is bounded, $T$ maps $X$ into $X$.
+
+\begin{lemma}\label{lem:NK}
+Suppose there are numbers $Y,Z_1,Z_2\ge0$ and $0<r\le r_*$ with $\norm{\cA F(\Ub)}\le Y$, $\norm{1-\cA DF(\Ub)}\le Z_1$, $\norm{\cA(DF(U)-DF(\Ub))}\le Z_2\norm{U-\Ub}$ for $\norm{U-\Ub}\le r_*$, and
+\[
+ Y+Z_1r+\tfrac12Z_2r^2<r,\qquad Z_1+Z_2r<1.
+\]
+Then $F$ has exactly one zero in the ball $\norm{U-\Ub}\le r$ of $X$. It is real-analytic.
+\end{lemma}
+\begin{proof}
+For $U$ in the ball, $\norm{DT(U)}\le Z_1+Z_2\norm{U-\Ub}$, and integration along the segment gives $\norm{T(U)-\Ub}\le Y+Z_1r+\frac12Z_2r^2<r$. So $T$ is a contraction of the ball and has exactly one fixed point. A fixed point satisfies $\cA F(U)=0$, and $\cA$ is injective: on the high modes it is diagonal without zero, and on the low modes $Z_1<1$ shows that $\cA_N$ times the low block of $DF(\Ub)$ is invertible, hence so is $\cA_N$. So $F(U)=0$. Then $\Delta u$ and $\Delta v$ have absolutely summable coefficients, and by repeating the argument $U$ is smooth. It is real-analytic, because the system is elliptic with constant coefficients and $f$ is real-analytic on $\R^2$.
+\end{proof}
+
+\subsection{The denominator}
+The function $1/(1+u^2)$ is not a polynomial. Let $\bar w$ be a trigonometric polynomial close to $1/(1+\bar u^2)$ and $\rho=\bn{1-\bar w(1+\bar u^2)}$. If $\rho<1$ then $1+\bar u^2$ is invertible in the algebra of absolutely convergent series, and
+\begin{equation}\label{eq:w}
+ w=\frac1{1+\bar u^2}=\frac{\bar w}{1-(1-\bar w(1+\bar u^2))},\qquad \bn{w-\bar w}\le\frac{\bn{\bar w}\,\rho}{1-\rho}.
+\end{equation}
+For $\bn{u-\bar u}\le s$ the same argument with $\rho+\bn{\bar w}(2\bn{\bar u}s+s^2)$ in place of $\rho$ gives a bound for $1/(1+u^2)$ on the ball. In our cases $\rho<10^{-15}$. With this,
+\[
+ f=uvw,\quad f_u=v(2w^2-w),\quad f_v=uw,\quad f_{uu}=uvw^2(2-8w),\quad f_{uv}=2w^2-w,\quad f_{vv}=0,
+\]
+and all these functions are products of polynomials with known coefficients, up to an error bounded in $\bn\cdot$.
+
+\subsection{The three bounds}
+In the norm of $X$ (restricted to symmetric sequences, one unknown for each orbit of the symmetry group, with the number of its elements as weight) the norm of a linear map is the supremum over the columns of the weighted sums of absolute values.
+
+$Y$: the residual $F(\Ub)$ is computed exactly up to the error of $\bar w$; its finitely many coefficients are inserted into $\cA$.
+
+$Z_1$: we bound the columns of $1-\cA DF(\Ub)$. For low columns the low rows are computed as a matrix; the high rows are $\sum_{\abs{G'}>K_N}\abs{A_{G'-G}}(4+1/d)\abs{G'}^{-2}$ and the same with $B$. For columns with $K_N<\abs G\le K_M$ the low rows are again computed, and the high rows are at most $\bigl(c+c/d+(4+1/d)\bn A\bigr)K_N^{-2}$ for the $u$ columns and $(4+1/d)\bn BK_N^{-2}$ for the $v$ columns, since the Laplacian cancels exactly. For columns with $\abs G>K_M$ only coefficients of $A$ and $B$ with $\abs{G-G'}\ge K_M-K_N$ reach low rows.
+
+$Z_2$: the input of $\cA$ is of the form $(4g,g)$, so with $\norm\cA=\max(\norm{\cA_N},K_N^{-2})$ one can take $Z_2=5\norm\cA\sup(\bn{f_{uu}}+2\bn{f_{uv}})$, the supremum over the ball $\norm{U-\Ub}\le r_*$ with $r_*=2^{-20}$ (program~1) or $2^{-24}$ (program~2).
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & modes of $\Ub$ & $K_N$, $K_M$ & $Y$ & $Z_1$ & $Z_2$ & $r$\\\midrule
+(H), program 1 & $\abs G\le56$ & 20, 44 & $8.6\cdot10^{-12}$ & 0.434 & $2.0\cdot10^3$ & $1.514\cdot10^{-11}$\\
+(H), program 2 & $\abs G\le56$ & 20, 44 & $8.6\cdot10^{-12}$ & 0.434 & $1.9\cdot10^3$ & $1.514\cdot10^{-11}$\\
+(S), program 1 & $\abs G\le68$ & 24, 60 & $4.9\cdot10^{-14}$ & 0.059 & 345 & $5.190\cdot10^{-14}$\\
+(S), program 2 & $\abs G\le68$ & 20, 50 & $4.9\cdot10^{-14}$ & 0.090 & 345 & $5.369\cdot10^{-14}$\\
+\bottomrule
+\end{tabular}
+\caption{Existence. Both programs start from the same file $\Ub$. In case (H) the low block has 138 orbits of modes.}\label{tab:exist}
+\end{table}
+
+\begin{proposition}\label{prop:exist}
+The hypotheses of Lemma~\ref{lem:NK} hold with the numbers of Table~\ref{tab:exist}. The solutions satisfy $u\ge0.38$, $v\ge10.7$ in case \textup{(H)} and $u\ge0.62$, $v\ge10.9$ in case \textup{(S)}.
+\end{proposition}
+The lower bounds come from the values of $\Ub$ on a grid of $1024$ points in each direction, minus a bound for the variation between grid points, minus $r$. In floating point the ranges are $0.434\le u\le8.151$, $10.75\le v\le18.85$ for the hexagons and $0.640\le u\le8.968$, $10.95\le v\le18.73$ for the stripes. The coefficient of $u$ at the shortest wave vectors is $-1.03077$ for the hexagons and $-2.0795$ for the stripes; so the patterns are not constant.
+
+Two more numbers are needed later. The differences of $A=f_u(U)$ and $B=f_v(U)$ from finite tables are bounded in $\bn\cdot$ by $7.8\cdot10^{-10}$ and $2.3\cdot10^{-11}$ in case (H), and by $8\cdot10^{-13}$ and $2\cdot10^{-14}$ in case (S). And $\bn{\Delta(U-\Ub)}$ is bounded, without differentiating the ball, by means of the equation: $\Delta(u-\bar u)=c(u-\bar u)+4(f(U)-f(\Ub))-r_1$, where $r_1$ is the residual of $\Ub$, and similarly for $v$.
+
+\section{A cell of Bloch vectors}\label{sec:cells}
+\subsection{A form that decreases}
+Fix $\xi$. Split $\ell^2=N\oplus T$ into the modes with $\abs G\le K_N$ and the rest. For a real symmetric matrix $P_N$ on $N$ let
+\begin{equation}\label{eq:P}
+ P=P_N\oplus\diag(1,1/\sigma)\quad\text{on }N\oplus T .
+\end{equation}
+The weight on the tail is chosen so that $\diag(1,1/\sigma)\DD=\diag(1,d)$. Since $\diag(1,1/\sigma)M$ is multiplication by a $2\times2$ matrix function, its symmetric part is multiplication by
+\[
+ S(x)=\begin{pmatrix}-c-4A(x)&\frac12(c-A(x)-4B(x))\\ \cdot&-B(x)\end{pmatrix}.
+\]
+Let $\ell$ be a number with $S(x)\le\ell\,\diag(1,d)$ for all $x$. For $V_T=(h,k)\in T$, which is a function of $x$, this gives
+\begin{equation}\label{eq:tail}
+ -\Re\ip{V_T}{PL_\xi V_T}\ \ge\ \sum_{\abs G>K_N}\bigl(\abs{G+\xi}^2-\ell\bigr)\bigl(\abs{h_G}^2+d\abs{k_G}^2\bigr).
+\end{equation}
+A bound $\ell$ is found from the values on a grid and a Lipschitz bound; it is about $5.8$ and $5.9$ for the stripes and $8.7$ and $9.6$ for the hexagons in programs 1 and 2. Write $L_{NN},M_{NT},M_{TN}$ for the blocks and
+\[
+ F=-\sym(P_NL_{NN}),\qquad C=-\tfrac12\bigl(P_NM_{NT}+M_{TN}^{\mathsf T}\diag(1,1/\sigma)\bigr),
+\]
+where $\sym X=\frac12(X+X^{\mathsf T})$. Let $\Theta$ be the diagonal operator on $T$ with entries $(\abs{G+\xi}^2-\ell)\cdot(1,d)$.
+
+\begin{lemma}\label{lem:cell}
+Suppose $\abs{G+\xi}^2>\ell$ for all $\abs G>K_N$, $P_N>0$ and
+\begin{equation}\label{eq:schur}
+ F-C\,\Theta^{-1}C^{\mathsf T}>0 .
+\end{equation}
+Then there are $C',\theta'>0$ with $\norm{\e^{tL_\xi}}\le C'\e^{-\theta't}$ for $t\ge0$.
+\end{lemma}
+\begin{proof}
+For $V=V_N+V_T$ in the domain, \eqref{eq:tail} and completion of the square give
+\begin{align*}
+ -\Re\ip V{PL_\xi V}&\ge\ip{V_N}{FV_N}+2\Re\ip{V_N}{CV_T}+\ip{V_T}{\Theta V_T}\\
+ &=\ip{V_N}{(F-C\Theta^{-1}C^{\mathsf T})V_N}+\Abs{\Theta^{1/2}(V_T+\Theta^{-1}C^{\mathsf T}V_N)}^2 .
+\end{align*}
+$\Theta$ is bounded below by a positive number and $\Theta^{-1}C^{\mathsf T}$ is bounded, so the right side is at least $m\abs V^2$ with some $m>0$. Also $p_-\abs V^2\le\ip V{PV}\le p_+\abs V^2$ with $0<p_-\le p_+$. For $V(t)=\e^{tL_\xi}V_0$ therefore $\frac{\dd}{\dd t}\ip V{PV}\le-2m\abs V^2\le-(2m/p_+)\ip V{PV}$, and this gives the claim with $\theta'=m/p_+$ and $C'=(p_+/p_-)^{1/2}$.
+\end{proof}
+
+The lemma excludes eigenvalues with real part $\ge0$ whatever their imaginary part is.
+
+\subsection{From one vector to a cell}
+Let $\xi+\delta$ run through a convex polygon with corners $\xi+\delta_j$, and $\abs{\delta_j}\le\rho$. The matrix $M$ does not depend on $\xi$, so $C$ is the same for all $\delta$, and
+\[
+ F(\delta)=F(0)+\delta_1F_1+\delta_2F_2+\abs\delta^2F_3,\qquad F_i=\sym\bigl(P_N\DD\,2(G+\xi)_i\bigr),\quad F_3=\sym(P_N\DD).
+\]
+On the tail $\abs{G+\xi+\delta}^2\ge\abs{G+\xi}^2-2\rho\abs{G+\xi}$; let $\Theta$ be formed with this lower bound. The left side of \eqref{eq:schur} is now an affine function of the point $(\delta_1,\delta_2,s)$ with $s=\abs\delta^2\in[0,\rho^2]$. A symmetric matrix that is affine in a parameter and positive at the corners of a polytope is positive in the polytope. So it is enough to check \eqref{eq:schur} at the points $(\delta_j,0)$ and $(\delta_j,\rho^2)$: eight Cholesky factorisations for a cell with four corners. The constants in Lemma~\ref{lem:cell} are then uniform in the cell.
+
+\subsection{The infinite sum}
+In $C\Theta^{-1}C^{\mathsf T}=\sum_{\abs G>K_N}\ldots$ the terms with $\abs G\le K_T$ are computed. For $\abs G>K_T$ we use $\Theta\ge\vartheta\diag(1,d)$ with a number $\vartheta$ and bound the norm of the remaining part of $C$: a low mode $G'$ in the shell $s\le\abs{G'}<s+1$ is coupled to it only by coefficients of $A$ and $B$ with index larger than $K_T-s-1$, and these are small. The errors of the tables of $A,B$ change $L_\xi$ by an operator of known small norm; its effect on $F$ is added to the right side of \eqref{eq:schur}.
+
+\subsection{Choice of the form}
+Any $P_N$ that passes the test will do. In the middle of a cell the solution of the Lyapunov equation $P L+L^{\mathsf T}P=-2H$ is natural. Near $\xi=0$ it is a bad choice: in the direction of the eigenvalue of order $-\abs\xi^2$ it is of order $\abs\xi^{-2}$, and the cells would have to shrink like $\abs\xi^2$. Program~1 therefore replaces the part of $P$ in the critical directions by a multiple of $\Psi\Psi^{\mathsf T}$, where $\Psi$ are the critical left eigenvectors at the centre of the cell. The cells then shrink only like $\abs\xi$, and their number grows like $\log(1/\xi_0)$ and not like $\xi_0^{-2}$. For the stripes a run with the simple choice needed 5601 cells instead of 469. Program~2 takes $P=\Re(\mathcal S^{-*}\omega\mathcal S^{-1})$ with the matrix $\mathcal S$ of eigenvectors at the centre and a diagonal weight $\omega$.
+
+\subsection{Covering the zone}
+Program~1 starts from squares of side $1/16$ that cover the triangle (H) or the strip up to $\xi_2=2.5$ (S). A square is dropped if it lies outside the triangle or inside the disc $\abs\xi\le\xi_0$, certified, or divided into four. Program~2 does the same with sectors $r_1\le\abs\xi\le r_2$, $\alpha_1\le\arg\xi\le\alpha_2$, replaced in the calculation by a quadrilateral that contains the sector. When the list is empty, the zone outside the disc is covered, by construction. The work for the hexagons is divided into five overlapping rings. For the stripes and $\abs{\xi_2}^2>\ell$ the form $P=\diag(1,1/\sigma)$ on all modes satisfies \eqref{eq:tail} without any low modes, so all large $\xi_2$ are covered by one line. As a further test a small program reads the list of cells and throws 800000 random points at the zone; none is uncovered.
+
+\begin{proposition}\label{prop:cells}
+For both patterns, all $\xi$ with $\abs\xi\ge\xi_0$, where $\xi_0=0.01$ in case \textup{(H)} and $\xi_0=0.035$ in case \textup{(S)}, satisfy $\norm{\e^{tL_\xi}}\le C'\e^{-\theta't}$ with constants $C',\theta'>0$ that do not depend on $\xi$. This is certified by each of the two programs, with the numbers of cells in Table~\textup{\ref{tab:main}}.
+\end{proposition}
+
+\begin{figure}[t]
+\centering\includegraphics[width=.95\textwidth]{figures/cells.pdf}
+\caption{The certified cells for the hexagons in one twelfth of the zone (red triangle). Outside the triangle the cells are not needed. Towards $\xi=0$ the cells shrink in proportion to $\abs\xi$; the disc $\abs\xi\le0.01$ is treated in Section~\ref{sec:small}.}\label{fig:cells}
+\end{figure}
+
+\section{Bloch vectors near zero}\label{sec:small}
+In this section $\nu$ is the number of columns of $\Phi$: $\nu=2$ in case (H), $\nu=1$ in case (S). Put
+\[
+ N_\xi=-2\DD\,(\xi\cdot G)\quad\text{(diagonal)},\qquad L_\xi=L_0+N_\xi-\abs\xi^2\DD,\qquad \Phi=(G_jU_G)_{j=1..\nu}.
+\]
+The columns of $\Phi$ are the coefficients of $-\ii\partial_jU$; so $L_0\Phi=0$ exactly. Call a sequence even or odd according to its behaviour under $G\mapsto-G$. Since $U$ is even, $L_0$ and $\DD$ preserve parity, $N_\xi$ changes it, and $\Phi$ is odd.
+
+\subsection{Norms}
+Let $H=(\abs G^2+1)\diag(1,d)$, $\Hn W^2=\ip W{HW}$, and let $\Dn Z=\Hn{H^{-1}Z}$ be the dual norm. For several columns we use the square root of the sum of squares.
+
+\subsection{The kernel and the left kernel}\label{sec:kernel}
+Let $\hat\Phi,\hat\Psi$ be real matrices with $\nu$ odd columns, supported in finitely many modes, let $\kappa>0$, and
+\begin{equation}\label{eq:B}
+ \cB=L_0-\kappa\,\hat\Phi\hat\Psi^{\mathsf T}.
+\end{equation}
+In practice they are numerical approximations of the kernel and the left kernel, and $\kappa=2$ moves the eigenvalue $0$ to about $-2$. The method of Section~\ref{sec:cells} at $\xi=0$, with $\cB$ in place of $L_0$, proves
+\begin{equation}\label{eq:formB}
+ -\Re\ip W{P\cB W}\ge m\Hn W^2,\qquad m=\tfrac12,\qquad P>0,
+\end{equation}
+where $P$ is made to commute exactly with $G\mapsto-G$. Write $\norm P$ for the norm of $P$ from $\Hn\cdot$ to $\Dn\cdot$.
+
+\begin{lemma}\label{lem:kernel}
+Assume \eqref{eq:formB} and that the columns of $\Phi$ are linearly independent. Then $\cB$ is invertible, and
+\begin{equation}\label{eq:inv}
+ \cB W=R\ \Rightarrow\ \Hn W\le\tfrac1m\Dn{PR};\qquad \cB^{\mathsf T}Z=R\ \Rightarrow\ \Dn Z\le\tfrac{\norm P}m\Dn R .
+\end{equation}
+The kernel of $L_0$ is spanned by the columns of $\Phi$. The left kernel of $L_0$ has dimension $\nu$ and is spanned by the columns of $\Psi_{\mathrm e}=-\kappa\cB^{-\mathsf T}\hat\Psi$. If the matrix $\Psi_{\mathrm e}^{\mathsf T}\Phi$ is invertible, then $0$ is an eigenvalue of $L_0$ of algebraic multiplicity $\nu$.
+\end{lemma}
+\begin{proof}
+If $\cB W=R$ then $m\Hn W^2\le-\Re\ip W{PR}\le\Hn W\Dn{PR}$. So $\cB$ is injective; it differs from $L_0$ by an operator of finite rank and $L_0$ has compact resolvent, so $\cB$ is bijective. If $\cB^{\mathsf T}Z=R$ put $Z=Py$; then $m\Hn y^2\le-\Re\ip{\cB^{\mathsf T}Py}y=-\Re\ip Ry$, so $\Hn y\le\Dn R/m$ and $\Dn Z\le\norm P\Hn y$.
+
+If $L_0W=0$ then $\cB W=-\kappa\hat\Phi\hat\Psi^{\mathsf T}W$, so $W$ lies in the $\nu$-dimensional range of $\cB^{-1}\hat\Phi$. Thus the kernel has dimension at most $\nu$, and it contains the $\nu$ columns of $\Phi$. The left kernel has the same dimension because $L_0$ has index $0$. If $L_0^{\mathsf T}Z=0$ then $\cB^{\mathsf T}Z=-\kappa\hat\Psi\hat\Phi^{\mathsf T}Z$, that is, $Z=\Psi_{\mathrm e}(\hat\Phi^{\mathsf T}Z)$; so the left kernel lies in the span of the $\nu$ columns of $\Psi_{\mathrm e}$ and is equal to it. If $\Psi_{\mathrm e}^{\mathsf T}\Phi$ is invertible and $L_0Z=\Phi\alpha$, then $0=\Psi_{\mathrm e}^{\mathsf T}L_0Z=\Psi_{\mathrm e}^{\mathsf T}\Phi\alpha$ gives $\alpha=0$: there are no Jordan blocks.
+\end{proof}
+
+Let $\Psi$ be the basis of the left kernel with $\Psi^{\mathsf T}\Phi=1$. It is odd, since $\cB$ preserves parity and $\hat\Psi$ is odd. The programs compute an approximation of $\Psi$ on a finite set of modes, bound its residual on all modes, and get a bound for the error in $\Dn\cdot$ from \eqref{eq:inv}. The same bounds show that $\Psi_{\mathrm e}^{\mathsf T}\Phi$ is invertible.
+
+\subsection{Splitting}
+The sequence $N_\xi\Phi$ is even. Let
+\begin{equation}\label{eq:chi}
+ \chi_\xi=-\cB^{-1}N_\xi\Phi .
+\end{equation}
+It is linear in $\xi$ and even, so $\hat\Psi^{\mathsf T}\chi_\xi=0$ and $\Psi^{\mathsf T}\chi_\xi=0$; hence $L_0\chi_\xi=\cB\chi_\xi=-N_\xi\Phi$ exactly. Every $V$ can be written in a unique way as
+\[
+ V=(\Phi+\chi_\xi)\alpha+W,\qquad \alpha=\Psi^{\mathsf T}V\in\C^\nu,\qquad \Psi^{\mathsf T}W=0 .
+\]
+
+\begin{lemma}\label{lem:split}
+Let $V(t)$ solve $V'=L_\xi V$, let $\mathcal Q=1-\Phi\Psi^{\mathsf T}$ and
+\begin{equation}\label{eq:E}
+ E(\xi)=\abs\xi^2\,\Psi^{\mathsf T}\DD\Phi-\Psi^{\mathsf T}N_\xi\chi_\xi .
+\end{equation}
+Then, with $\beta=\Psi^{\mathsf T}(N_\xi-\abs\xi^2\DD)W$,
+\begin{align}
+ \alpha'&=-E(\xi)\alpha+\beta,\label{eq:alpha}\\
+ W'&=L_\xi W-(\Phi+\chi_\xi)\beta+\bigl[\mathcal Q(N_\xi\chi_\xi-\abs\xi^2\DD\Phi)-\abs\xi^2\DD\chi_\xi+\chi_\xi E(\xi)\bigr]\alpha .\label{eq:W}
+\end{align}
+$E(\xi)$ is exactly quadratic in $\xi$. In case \textup{(H)}, $E(\xi)=\eT\abs\xi^2+(\eL-\eT)\xi\xi^{\mathsf T}$; in case \textup{(S)}, $E(\xi)=\eL\xi_1^2+\eT\xi_2^2$.
+\end{lemma}
+\begin{proof}
+From $L_0\Phi=0$ and $L_0\chi_\xi=-N_\xi\Phi$,
+\[
+ L_\xi(\Phi+\chi_\xi)=N_\xi\chi_\xi-\abs\xi^2\DD\Phi-\abs\xi^2\DD\chi_\xi .
+\]
+Apply $\Psi^{\mathsf T}$ to $V'=L_\xi V$. The term $\Psi^{\mathsf T}\DD\chi_\xi$ vanishes by parity and $\Psi^{\mathsf T}L_0=0$; this is \eqref{eq:alpha}. Then $W'=V'-(\Phi+\chi_\xi)\alpha'$ gives \eqref{eq:W}, because $\Phi E(\xi)=-\Phi\Psi^{\mathsf T}(N_\xi\chi_\xi-\abs\xi^2\DD\Phi)$. In case (H), for $g$ in the symmetry group of the hexagon the columns of $\Phi$ transform like a vector, and so do those of $\Psi$, by uniqueness; so $E(g\xi)=gE(\xi)g^{-1}$. The quadratic maps with this property are combinations of $\abs\xi^2$ and $\xi\xi^{\mathsf T}$: the quadratic forms in $\xi$ split into a trivial and a two-dimensional irreducible representation, and each of the two occurs once in the $2\times2$ matrices. In case (S) $N_\xi$ depends on $\xi_1$ only.
+\end{proof}
+
+\subsection{The energy}
+For $\mu>0$ let $\cE=\abs\alpha^2+\mu\ip W{PW}$. Write $\xi=xe$ with $x=\abs\xi$, and define (suprema over unit vectors $e$)
+\begin{gather*}
+ p=\sup\Dn{N_e\Psi},\quad p_0=\Dn{\DD\Psi},\quad q=\Dn{P\Phi},\quad q_1=\sup\Dn{P\chi_e},\\
+ g_0=\sup\Dn{P\mathcal Q(N_e\chi_e-\DD\Phi)},\quad g_1=\sup\Dn{P(\DD\chi_e-\chi_eE(e))},\quad \gamma=\kappa\Dn{P\hat\Phi}\,\Dn{\hat\Psi-\Psi},
+\end{gather*}
+let $n_1$ be the supremum over $e$ of the norm of the form $\sym(PN_e)$ relative to $H$, and $n_2\ge0$ a number with $\sym(P\DD)\ge-n_2H$. In $\gamma$ the matrix $\Psi$ may be replaced by any matrix whose columns span the left kernel, because $\gamma$ is used only to bound $\hat\Psi^{\mathsf T}W$ for $\Psi^{\mathsf T}W=0$; the programs do this. Let $e_*=\min(\eL,\eT)$ and
+\[
+ m(x)=m-\gamma-xn_1-x^2n_2-x(p+xp_0)(q+xq_1).
+\]
+
+\begin{proposition}\label{prop:small}
+Assume \eqref{eq:formB}, $e_*>0$, $m(\xi_0)>0$, and for some $\mu>0$
+\begin{equation}\label{eq:main}
+ (p+\mu\xi_0^2g_1)^2+(\xi_0p_0+\mu\xi_0g_0)^2<4\,e_*\,\mu\,m(\xi_0).
+\end{equation}
+Then there are $C,\theta>0$ with $\norm{\e^{tL_\xi}}\le C\e^{-\theta t\abs\xi^2}$ for all $\abs\xi\le\xi_0$, and \textup{(D2)} holds.
+\end{proposition}
+\begin{proof}
+Since $\Psi^{\mathsf T}W=0$, we have $\ip W{PL_0W}=\ip W{P\cB W}+\kappa\ip W{P\hat\Phi}(\hat\Psi-\Psi)^{\mathsf T}W$, so $\Re\ip W{PL_0W}\le-(m-\gamma)\Hn W^2$. Also $\abs\beta\le(xp+x^2p_0)\Hn W$. With \eqref{eq:W} the terms of $\Re\ip W{PW'}$ that are quadratic in $W$ add up to at most $-m(x)\Hn W^2$.
+
+Now the terms that contain $\alpha$ and $W$. Write $W=W_e+W_o$ for the even and the odd part; $\Hn W^2=\Hn{W_e}^2+\Hn{W_o}^2$. Since $N_\xi\Psi$ is even and $\DD\Psi$ is odd, $\abs\beta\le xp\Hn{W_e}+x^2p_0\Hn{W_o}$ when it is paired with $\alpha$. In the bracket of \eqref{eq:W} the terms with $\mathcal Q$ are odd and of size $x^2g_0$ after multiplication by $P$, and the others are even and of size $x^3g_1$. Hence
+\begin{align*}
+ \tfrac12\cE'&\le-x^2e_*\abs\alpha^2+\abs\alpha\bigl[(xp+\mu x^3g_1)\Hn{W_e}+(x^2p_0+\mu x^2g_0)\Hn{W_o}\bigr]-\mu m(x)\Hn W^2\\
+ &\le-x^2e_*\abs\alpha^2+x\,s(x)\,\abs\alpha\Hn W-\mu m(x)\Hn W^2,\qquad s(x)^2=(p+\mu x^2g_1)^2+(xp_0+\mu xg_0)^2 .
+\end{align*}
+As a quadratic form in $(x\abs\alpha,\Hn W)$ the right side is negative definite if and only if $s(x)^2<4e_*\mu m(x)$. The left side of this increases with $x$ and the right side decreases, so \eqref{eq:main} implies it for all $x\le\xi_0$, with a uniform margin. Therefore $\cE'\le-2\theta_1(x^2\abs\alpha^2+\Hn W^2)\le-2\theta x^2\cE$. Since $P>0$ and $\Psi,\Phi,\chi_\xi$ are bounded for $\abs\xi\le\xi_0$, $\cE$ and $\abs V^2$ are equivalent, uniformly in $\xi$. This is the bound for the semigroup. For $\xi=0$ we have $\alpha'=0$ and $W'=L_0W$, and $\ip W{PW}$ decays exponentially; so on the complement $\Psi^{\mathsf T}W=0$ of the kernel the spectrum of $L_0$ has negative real part, which is (D2).
+\end{proof}
+
+\begin{remark}[stripes]\label{rem:S}
+In case (S), $N_\xi$ depends on $\xi_1$ only. For the direction $e=(\cos\vartheta,\sin\vartheta)$ one can replace $p$ by $p\abs{\cos\vartheta}$ and $e_*$ by $\eL\cos^2\vartheta+\eT\sin^2\vartheta$, and $\mu$ may depend on the direction. The programs check \eqref{eq:main} for finitely many sectors of directions, with the worst values in each sector. This helps because $\eT$ is small compared with $\eL$.
+\end{remark}
+
+\subsection{Suprema over directions}
+$N_e\chi_e$, $\chi_e$ and $\DD\chi_e-\chi_eE(e)$ are trigonometric polynomials of degree $2$, $1$ and $3$ in the angle of $e$. For a real trigonometric polynomial $F$ of degree $n$ and $J>2n$ equidistant angles, $\sup\abs F\le\max_j\abs{F(\vartheta_j)}/\cos(n\pi/J)$: near a maximum point $\vartheta_*$ with $F(\vartheta_*)=\sup\abs F=1$ one has $F(\vartheta)\ge\cos(n(\vartheta-\vartheta_*))$ for $\abs{\vartheta-\vartheta_*}\le\pi/n$ (M.~Riesz; see \cite{EZ}). Applied to linear functionals this holds for polynomials with values in a normed space. We use $J=48$, and $J=24$ or $20$ for $n_1$, where $n=1$. For $p$ in case (H) no supremum is needed: the sum of squares over both columns is a quadratic form in $e$ that is invariant under the hexagon group, hence constant.
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+ & $\xi_0$ & $p$ & $p_0$ & $q$ & $q_1$ & $g_0$ & $g_1$ & $n_1$ & $n_2$ & $\gamma$ & $e_*$ & largest $\xi_0$\\\midrule
+(H) 1 & 0.01 & 0.996 & 0.682 & 3.82 & 40.6 & 22.4 & 63.6 & 9.06 & 8.31 & $2.2\cdot10^{-3}$ & 0.343 & 0.0104\\
+(H) 2 & 0.01 & 0.990 & 0.679 & 3.82 & 40.6 & 15.8 & 29.0 & 9.09 & 8.30 & $4.0\cdot10^{-4}$ & 0.412 & 0.0148\\
+(S) 1 & 0.035 & 0.581 & 0.277 & 4.21 & 4.04 & 14.8 & 35.8 & 2.75 & 2.27 & $2.7\cdot10^{-5}$ & 0.338 & 0.058\\
+(S) 2 & 0.035 & 0.581 & 0.277 & 4.21 & 4.04 & 14.8 & 35.8 & 2.76 & 2.27 & $3.6\cdot10^{-7}$ & 0.338 & 0.060\\
+\bottomrule
+\end{tabular}
+\caption{Constants of Proposition~\ref{prop:small} from programs 1 and 2: upper bounds, for $e_*$ a lower bound, as printed by the programs and rounded here. The last column is the largest $\xi_0$ for which \eqref{eq:main} was found to hold.}\label{tab:const}
+\end{table}
+
+\section{Proof of Theorem \ref{thm:A}}
+Part (i) is Proposition~\ref{prop:exist}. For part (ii), Proposition~\ref{prop:cells} treats $\abs\xi\ge\xi_0$ and Proposition~\ref{prop:small} with the constants of Table~\ref{tab:const} treats $\abs\xi\le\xi_0$. By Section~\ref{sec:symm} the bounds extend from the triangle or strip to the zone. Together they are (D1); (D2) and the multiplicity are in Proposition~\ref{prop:small} and Lemma~\ref{lem:kernel}. The enclosures of $\eL,\eT$ come from \eqref{eq:E} and the error bounds of $\Psi$ and $\chi_\xi$.
+
+For part (iii) let $\lambda$ be an eigenvalue of $L_\xi$ close to $0$, with eigenvector $V=(\Phi+\chi_\xi)\alpha+W$. In \eqref{eq:W} with $W'=\lambda W$ the operator acting on $W$ is a small perturbation of $L_0$ on the space $\Psi^{\mathsf T}W=0$, where $L_0$ is invertible. So $W=O(\abs\xi^2)\alpha$ for the odd part and, since $N_\xi$ changes parity and the even part of the bracket is $O(\abs\xi^3)$, $W=O(\abs\xi^3)\alpha$ for the even part. In $\beta$ the even part is multiplied by $N_\xi\Psi=O(\abs\xi)$ and the odd part by $\abs\xi^2$. Hence $\beta=O(\abs\xi^4)\alpha$, and \eqref{eq:alpha} says that $\lambda$ is an eigenvalue of $-E(\xi)+O(\abs\xi^4)$. The matrix $E(\xi)$ is symmetric, so its eigenvalues move by at most the norm of the perturbation. \qed
+
+\begin{remark}[size of the decay]\label{rem:theta}
+The constant $\theta$ in (D1) is not $\min(\eL,\eT)$. In floating point the hexagons are weakest at the middle $\xi=(\frac12,0)$ of an edge of the zone, where the largest eigenvalue is $-0.0405$; this is $0.162\abs\xi^2$, while $\eT=0.416$ (Figure~\ref{fig:spec}). For the stripes the smallest ratio is $\eT=0.338$ and is reached as $\xi\to0$ along the stripes. We give no certified value for $\theta$.
+\end{remark}
+
+\begin{figure}[t]
+\centering\includegraphics[width=.98\textwidth]{figures/spectrum.pdf}
+\caption{Largest real part of the spectrum of $L_\xi$ over the Brillouin zone (floating point, for illustration). It is $0$ only at $\xi=0$. Left: hexagons; the red triangle is the part that is certified, the rest follows by symmetry. Right: stripes; the zone continues above and below. Disturbances of the hexagons decay most slowly, apart from those with small $\xi$, at the middles of the edges.}\label{fig:spec}
+\end{figure}
+
+\section{Localised disturbances: proof of Theorem \ref{thm:B}}\label{sec:nonlin}
+Here $U$ is one of the two patterns, $Y$ its lattice of periods (in case (S) with the period $2\pi$ in $x_2$ added), $Q$ a cell of $Y$, $\La$ the lattice reciprocal to $Y$, and $\Omega$ its Brillouin zone: the hexagon of Section~\ref{sec:intro} in case (H), the square $[-\frac12,\frac12]^2$ in case (S). All functions on $Q$ are $Y$-periodic. We use (D1), (D2) and that $U$ is even; no further property of the programs enters. $C$ and $\theta$ denote positive constants that may change from line to line and do not depend on $t$, $\xi$ or the disturbance.
+
+In case (S) the operators $L_\xi$, $\xi\in\Omega$, now act on functions of both variables. They are direct sums over $n\in\Z$ of the operators $L_{(\xi_1,\xi_2+n)}$ of Section~\ref{sec:intro}. By (D1) the parts with $n\ne0$ decay exponentially, uniformly in $n$ and $\xi$, and the kernel of $L_0$ is still spanned by $\partial_1U$. So (D1) and (D2) hold for them too.
+
+\subsection{Bloch transform}
+For $\norm w_\star<\infty$ let
+\[
+ \tilde w(\xi,x)=\sum_{p\in Y}\e^{-\ii\xi\cdot(x+p)}w(x+p),\qquad w(x)=\frac1{\abs\Omega}\int_\Omega\e^{\ii\xi\cdot x}\tilde w(\xi,x)\,\dd\xi .
+\]
+$\tilde w(\xi,\cdot)$ is $Y$-periodic, $\tilde w(\xi+G,x)=\e^{-\ii G\cdot x}\tilde w(\xi,x)$ for $G\in\La$, and $\xi\mapsto\tilde w(\xi,\cdot)\in H^2(Q)$ is continuous because the sum converges uniformly. Put
+\[
+ \mathsf S(w)=\sup_{\xi\in\Omega}\norm{\tilde w(\xi,\cdot)}_{H^2(Q)},\qquad \mathsf I(w)=\int_\Omega\norm{\tilde w(\xi,\cdot)}_{H^2(Q)}\dd\xi .
+\]
+\begin{lemma}\label{lem:bloch}
+\textup{(a)} $\mathsf S(w)\le C\norm w_\star$ and $\sup\abs w\le C\,\mathsf I(w)\le C\,\mathsf S(w)$.
+\textup{(b)} $\mathsf I(w_1w_2)\le C\,\mathsf I(w_1)\mathsf I(w_2)$ and $\mathsf S(w_1w_2)\le C\,\mathsf S(w_1)\mathsf I(w_2)$.
+\textup{(c)} If $g$ is smooth and $Y$-periodic, then $\mathsf S(gw)\le C\norm g_{H^2(Q)}\mathsf S(w)$, and the same for $\mathsf I$.
+\end{lemma}
+\begin{proof}
+(a) The derivatives of $\e^{-\ii\xi\cdot(x+p)}$ are bounded for $\xi\in\Omega$; and $H^2(Q)\subset C(Q)$ in two dimensions. (c) $\widetilde{gw}=g\tilde w$, and $H^2(Q)$ is an algebra. (b) The transform of a product is a convolution,
+$\widetilde{w_1w_2}(\xi,x)=\abs\Omega^{-1}\int_\Omega\tilde w_1(\xi-\eta,x)\tilde w_2(\eta,x)\,\dd\eta$. Here $\xi-\eta$ may leave $\Omega$ by one of finitely many $G\in\La$, which costs a bounded factor. Take the norm of $H^2(Q)$ and then the supremum or the integral over $\xi$.
+\end{proof}
+
+\subsection{The linear part}
+\begin{lemma}\label{lem:lin}
+There are $\delta,\theta>0$ and projections $\Pi(\xi)$ of rank $\nu$, analytic in $\abs\xi\le2\delta$ and commuting with $L_\xi$, such that, in the norm of operators on $H^2(Q)$, with $\Pi_{\mathrm s}(\xi)=1-\Pi(\xi)$ for $\abs\xi\le\delta$ and $\Pi_{\mathrm s}(\xi)=1$ otherwise,
+\[
+ \norm{\e^{tL_\xi}\Pi(\xi)}\le C\e^{-\theta\abs\xi^2t}\ (\abs\xi\le\delta),\qquad \norm{\e^{tL_\xi}\Pi_{\mathrm s}(\xi)}\le C\e^{-\theta t}\ (\xi\in\Omega).
+\]
+\end{lemma}
+\begin{proof}
+$L_\xi$ is a polynomial in $\xi$ whose coefficients are bounded relative to $L_0$, so it is an analytic family \cite{Kato}. By (D2), $0$ is an isolated eigenvalue of $L_0$ of multiplicity $\nu$; let $\Pi(\xi)$ be the Riesz projection for a small circle around $0$. The rest of the spectrum of $L_0$ has real part $\le-3\theta$ for some $\theta>0$ (the spectrum is discrete and the operator sectorial), so for small $\xi$ that of $L_\xi$ has real part $\le-2\theta$. The resolvent bounds are uniform, and the contour integral for the semigroup gives $C\e^{-\theta t}$ on the range of $1-\Pi(\xi)$, in $L^2(Q)$. For $\delta\le\abs\xi$, $\xi\in\Omega$, use (D1). The same holds in $H^2(Q)$, because $\norm W_{H^2}$ is equivalent to $\norm{(L_\xi-\lambda_0)W}_{L^2}$ for a large $\lambda_0$, uniformly in $\xi\in\Omega$, and $L_\xi$ commutes with its semigroup.
+\end{proof}
+Choose bases $\Phi_\xi$ of the range of $\Pi(\xi)$ and $\Psi_\xi$ of the range of $\Pi(\xi)^*$, analytic in $\xi$, with $\Psi_\xi^*\Phi_\xi=1$, and $\Phi_0=(\partial_jU)$. Then $\Phi_0$ and $\Psi_0$ are odd.
+
+\subsection{The nonlinear terms}
+The disturbance $w$ solves $w_t=Lw+N(w)$ with
+\begin{align*}
+ N(w)&=-\tbinom{4}{\sigma}\bigl(f(U+w)-f(U)-f'(U)w\bigr)=N_2(w,w)+N_3(w),\\
+ N_2(w,w)&=-\tfrac12\tbinom4\sigma f''(U)(w,w).
+\end{align*}
+No derivatives of $w$ occur. $f$ is analytic in a complex neighbourhood of the compact set of values of $U$, and $U$ is analytic; so by Cauchy's estimates the $j$-th Taylor coefficient of $f$ at $U(x)$, as a function of $x$, has a norm at most $CR^j$ in $H^2(Q)$. With Lemma~\ref{lem:bloch}, if $\mathsf I(w)$ is small enough,
+\begin{equation}\label{eq:N3}
+ \mathsf S(N_3(w))\le C\,\mathsf S(w)\,\mathsf I(w)^2,\qquad \mathsf I(N_3(w))\le C\,\mathsf I(w)^3 .
+\end{equation}
+Let $\mathcal Z$ be the space of $w$ with $\tilde w\in C(\R^2;H^2(Q))$ and the norm $\mathsf S$. $\e^{tL}$ acts on $\mathcal Z$ fibre by fibre and is strongly continuous there, and $N$ is locally Lipschitz near $0$ in $\mathcal Z$. So for small $w_0$ there is a unique solution of $w(t)=\e^{tL}w_0+\int_0^t\e^{(t-t')L}N(w(t'))\dd t'$ in $C([0,t_0);\mathcal Z)$, and it can be continued as long as $\mathsf S(w)$ stays below a fixed number $r_1$. It is the classical solution of \eqref{eq:LE} minus $U$.
+
+\subsection{The critical modes do not feed themselves at leading order}
+Write, for $\abs\xi\le\delta$,
+\[
+ \tilde w(\xi,\cdot)=\Phi_\xi a(\xi)+\tilde w_{\mathrm s}(\xi,\cdot),\qquad a(\xi)=\Psi_\xi^*\tilde w(\xi,\cdot)\in\C^\nu,
+\]
+and $\tilde w=\tilde w_{\mathrm s}$, $a=0$ for the other $\xi\in\Omega$. We take $\delta<\frac18$; then $\xi-\eta\in\Omega$ whenever $\abs\xi,\abs\eta\le\delta$, and no translation by a vector of $\La$ occurs in the next formula. The part of $\Psi_\xi^*\widetilde{N_2(w,w)}$ that is quadratic in $a$ is a constant times
+\[
+ \int K(\xi,\eta)[a(\xi-\eta),a(\eta)]\,\dd\eta,\qquad K(\xi,\eta)[\alpha,\alpha']=\Psi_\xi^*N_2(\Phi_{\xi-\eta}\alpha,\Phi_\eta\alpha').
+\]
+\begin{lemma}\label{lem:K}
+$K(0,0)=0$. Hence $\abs{K(\xi,\eta)}\le C(\abs{\xi-\eta}+\abs\eta)$.
+\end{lemma}
+\begin{proof}
+$f''(U)$ is even and $\Phi_0$ is odd, so $N_2(\Phi_0\alpha,\Phi_0\alpha')$ is even, and $\Psi_0$ is odd. $K$ is analytic in $(\xi,\eta)$ near $0$ and $\abs\xi\le\abs{\xi-\eta}+\abs\eta$.
+
+This does not depend on the evenness: differentiate the stationary equations twice. With $D=-\binom4\sigma f''(U)$ one gets $L_0\,\partial_j\partial_kU=-D(\partial_jU,\partial_kU)$, and the product with $\Psi_0$ is $0$.
+\end{proof}
+
+\subsection{Decay}
+Let $s=1+t$, and for a solution on $[0,t]$ let $\mathcal M(t)$ be the supremum over $t'\in[0,t]$, $s'=1+t'$, of
+\begin{equation}\label{eq:M}
+ \sup_\xi\abs a+s'\!\int\!\abs a\,\dd\xi+s'^{3/2}\!\int\!\abs\xi\abs a\,\dd\xi+s'\,\mathsf S(w_{\mathrm s})+s'^2\,\mathsf I(w_{\mathrm s}).
+\end{equation}
+\begin{proposition}\label{prop:boot}
+There is $C_1$ such that $\mathcal M(t)\le C_1\eps+C_1\mathcal M(t)^2$ as long as $\mathcal M(t)\le1$ and $\mathsf S(w)$ is small enough for \eqref{eq:N3}.
+\end{proposition}
+\begin{proof}
+Write $\mathcal M=\mathcal M(t)$. We have $\mathsf S(w)\le C\mathcal M$ and $\mathsf I(w)\le C\mathcal M/s$.
+
+\emph{Source of $a$.} Let $g(t,\xi)=\Psi_\xi^*\widetilde{N(w)}(\xi,\cdot)$, $\abs\xi\le\delta$. We claim
+\begin{equation}\label{eq:g}
+ \sup_\xi\abs g\le C\mathcal M^2s^{-3/2},\qquad \int\abs g\,\dd\xi\le C\mathcal M^2s^{-5/2}.
+\end{equation}
+The part quadratic in $a$ is, by Lemma~\ref{lem:K}, at most $C\int(\abs{\xi-\eta}+\abs\eta)\abs{a(\xi-\eta)}\abs{a(\eta)}\dd\eta$. Its supremum is at most $2C\sup\abs a\int\abs\eta\abs a$ and its integral at most $2C\int\abs a\int\abs\eta\abs a$, that is $s^{-3/2}$ and $s^{-1}s^{-3/2}$. The terms with $a$ and $w_{\mathrm s}$ are at most $C\sup\abs a\,\mathsf I(w_{\mathrm s})\le C\mathcal M^2s^{-2}$ and $C\int\abs a\;\mathsf I(w_{\mathrm s})\le C\mathcal M^2s^{-3}$. The terms quadratic in $w_{\mathrm s}$ are at most $C\mathsf S(w_{\mathrm s})\mathsf I(w_{\mathrm s})\le C\mathcal M^2s^{-3}$ and $C\mathsf I(w_{\mathrm s})^2\le C\mathcal M^2s^{-4}$. By \eqref{eq:N3} $N_3$ gives $C\mathcal M^3s^{-2}$ and $C\mathcal M^3s^{-3}$.
+
+\emph{Source of $w_{\mathrm s}$.} In the same way, now without the gain of Lemma~\ref{lem:K},
+\begin{equation}\label{eq:gs}
+ \mathsf S(N(w))\le C\mathsf S(w)\mathsf I(w)\le C\mathcal M^2s^{-1},\qquad \mathsf I(N(w))\le C\mathsf I(w)^2\le C\mathcal M^2s^{-2}.
+\end{equation}
+
+\emph{Bounds for $a$.} By Lemma~\ref{lem:lin}
+\[
+ \abs{a(t,\xi)}\le C\e^{-\theta\abs\xi^2t}\eps+C\int_0^t\e^{-\theta\abs\xi^2(t-t')}\abs{g(t',\xi)}\,\dd t' .
+\]
+The term with $\eps$ contributes $C\eps$ to each of the three quantities in \eqref{eq:M} that contain $a$, since $\int_{\abs\xi\le\delta}\abs\xi^j\e^{-\theta\abs\xi^2t}\dd\xi\le Cs^{-1-j/2}$. For the integral:
+
+(1) $\sup\abs a$: at most $C\mathcal M^2\int_0^\infty(1+t')^{-3/2}\dd t'\le C\mathcal M^2$.
+
+(2) $\int\abs a$: for $t'\le t/2$ use the supremum of $g$ and $\int_{\abs\xi\le\delta}\e^{-\theta\abs\xi^2(t-t')}\dd\xi\le C/s$; this gives $C\mathcal M^2s^{-1}\int(1+t')^{-3/2}\dd t'$. For $t'\ge t/2$ use $\int\abs g$; this gives $C\mathcal M^2\int_{t/2}^t(1+t')^{-5/2}\dd t'\le C\mathcal M^2s^{-3/2}$.
+
+(3) $\int\abs\xi\abs a$: for $t'\le t/2$ in the same way $C\mathcal M^2s^{-3/2}$. For $t'\ge t/2$ use $\sup_{\abs\xi\le\delta}\abs\xi\e^{-\theta\abs\xi^2\tau}\le C\min(1,\tau^{-1/2})$, and
+\[
+ C\mathcal M^2\int_{t/2}^t(t-t')^{-1/2}(1+t')^{-5/2}\,\dd t'\le C\mathcal M^2s^{-5/2}t^{1/2}\le C\mathcal M^2s^{-2}.
+\]
+
+\emph{Bounds for $w_{\mathrm s}$.} By Lemma~\ref{lem:lin} and \eqref{eq:gs}, $\mathsf S(w_{\mathrm s})\le C\e^{-\theta t}\eps+C\mathcal M^2\int_0^t\e^{-\theta(t-t')}(1+t')^{-1}\dd t'\le C(\eps+\mathcal M^2)s^{-1}$, and in the same way $\mathsf I(w_{\mathrm s})\le C(\eps+\mathcal M^2)s^{-2}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:B}]
+$\mathcal M$ is continuous and nondecreasing in $t$, because $w\in C([0,t_0);\mathcal Z)$, and $\mathcal M(0)\le C_1\eps$ after enlarging $C_1$. Let $\eps$ be so small that $4C_1^2\eps<\frac12$ and $2C_1\eps<1$. If $\mathcal M(t)=2C_1\eps$ for some $t$, Proposition~\ref{prop:boot} would give $\mathcal M(t)\le C_1\eps(1+4C_1^2\eps)<2C_1\eps$, a contradiction. By continuity $\mathcal M(t)<2C_1\eps$ as long as the solution exists. For small $\eps$ this keeps $\mathsf S(w)$ below $r_1$, so the solution exists for all times. Finally $\sup\abs w\le C\mathsf I(w)\le C\bigl(\int\abs a\,\dd\xi+\mathsf I(w_{\mathrm s})\bigr)\le C\eps/(1+t)$.
+\end{proof}
+
+\section{Published theorems, and which of their hypotheses hold}\label{sec:MR}
+Melinand and Rodrigues \cite{MR} prove nonlinear stability for periodic waves of $W_t=\Delta W+\nabla\!\cdot G(W)+\mathsf f(W)$ in the plane, under more general disturbances than Theorem~\ref{thm:B}. In their Theorem 1.1 the pattern is displaced by a function $\phi_0$ with $\Delta\phi_0$ small in $L^1\cap W^{1,4}$, and the displaced data are small in $H^2\cap W^{2,4}$; the solution is then close to a pattern with a slowly varying displacement. In their Theorem 1.2 the data are localised, and the distance to $U$ in the supremum norm decays like $\ln(2+t)/(1+t)$. We do not use these theorems. Table~\ref{tab:MR} compares the hypotheses; their Bloch vectors are related to ours by a linear map, which does not affect (D1).
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{.42\textwidth}p{.25\textwidth}p{.24\textwidth}@{}}
+\toprule
+hypothesis in \cite{MR} & hexagons & stripes\\\midrule
+smooth nonlinearity on $\R^n$, here $n=2$, $G=0$ & holds ($1+u^2\ge1$) & holds\\
+periodic wave that is stationary in a moving frame & holds, speed $0$ & holds, speed $0$\\
+$\partial_1U,\partial_2U$ linearly independent & holds & \textbf{fails}: $\partial_2U=0$\\
+(D1) & holds, Theorem \ref{thm:A} & (holds)\\
+(D2), multiplicity $2$, eigenspace spanned by $\partial_1U,\partial_2U$ & holds, Theorem \ref{thm:A} & \textbf{fails}: multiplicity 1\\
+the same diffusion constant for all components & \textbf{fails}: $1$ and $\sigma d=322.07$ & \textbf{fails}\\
+\bottomrule
+\end{tabular}
+\caption{The hypotheses of the theorems of Melinand and Rodrigues.}\label{tab:MR}
+\end{table}
+
+On the last line the authors write that the changes needed for general second-order semilinear parabolic systems ``are mostly notational''. If one accepts this, their Theorem 1.1 applies to the hexagons $U_{\mathrm H}$ and gives stability also against displacements that are not localised. We state this as a conditional remark, not as a result. 
+
+For the stripes the right comparison is de Rijk and Sandstede \cite{RS} (we use the corrected version). They treat solutions of $W_t=\mathsf D\Delta W+\mathsf f(W)$ in the plane that are periodic in one direction and constant in the other, for any symmetric positive definite matrix $\mathsf D$ and any $\mathsf f$ of class $C^3$; here $\mathsf D=\diag(1,\sigma d)$. Their hypotheses are, with some $\eta>0$: $0$ is a simple eigenvalue of $L_0$, and the rest of the spectrum of $L_0$ has real part less than $-\eta$; for small $\xi$ the spectrum of $L_\xi$ has real part at most $-\eta\abs\xi^2$, and for all other $\xi$ less than $-\eta$. For $U_{\mathrm S}$ all of them follow from Theorem~\ref{thm:A}. So their two main theorems apply to $U_{\mathrm S}$. Small disturbances that decay like a Gaussian in all directions die out like $1/t$; this is Theorem~\ref{thm:B} for the stripes and for this smaller class. And small disturbances that are only bounded along a line, and decay like a Gaussian away from it, die out like $t^{-1/2}$; this is not contained in Theorem~\ref{thm:B}.
+
+For localised data the rate $1/t$ is therefore not a new phenomenon. The reasons for a proof of our own are that it covers the unequal diffusion constants for the hexagons, that it needs only that $\norm{w_0}_\star$ is small, and that it is the same for both patterns.
+
+\section{The programs}\label{sec:prog}
+\subsection{Rounding}\label{sec:round}
+\emph{Existence.} Program~1 works with balls of $124$ bits (python-flint, \cite{Arb}), program~2 with integers times powers of $2$; products of trigonometric polynomials are products of integer polynomials and are exact. The finite matrices of program~2 are in double precision with an error bound for each product.
+
+\emph{Spectrum, program 1.} All matrices are in double precision (unit roundoff $2^{-53}$). A product of matrices with inner dimension $n$ satisfies $\abs{\mathrm{fl}(XY)-XY}\le\gamma_n\abs X\abs Y$ entry by entry, with $\gamma_n=1.05(n+12)2^{-53}$; we take Frobenius norms and collect all such errors, together with those of the tables of $A,B$, in one number that is subtracted from the matrix in \eqref{eq:schur}. Positivity is then decided by Rump's criterion \cite{Rump}: if the floating-point Cholesky factorisation of $X-\tau$ runs to completion, with $\tau$ a small multiple of the trace, then $X$ is positive definite.
+
+\emph{Spectrum, program 2.} Each matrix carries a second matrix with bounds for the errors of its entries. Positivity of $X$ is proved with a numerical inverse Cholesky factor $R$: it suffices that the row sums of $\abs{R^{\mathsf T}XR-1}$, with all errors, are smaller than $1$.
+
+\emph{Assumptions on the machine:} IEEE arithmetic; matrix products obey the classical bound (no Strassen type algorithm); the square root, sine and cosine of the library are accurate to a few units in the last place. We ran the programs on two computers: an Apple M5 Pro with macOS 26, Python 3.12, NumPy 2.5.4, SciPy 1.18.1, python-flint 0.9.0 and Apple's library Accelerate; and an Intel Xeon with Linux, Python 3.13, the same versions of NumPy, SciPy and python-flint, and the library OpenBLAS. The classical bound is an assumption about these two libraries.
+
+\emph{What the second computer confirmed.} All parts that enter the proof passed there too, for both patterns and with both programs: existence, positivity, small $\xi$, and all $221$, $69$, $469$ and $125$ cells. The floating-point tests agree. In the part with the controls (Section~\ref{sec:tests}) every stability program refused the unstable patterns, as it should. One step of that part did not give the expected result: the existence program \texttt{exist.py} refused the hexagons with wave number $1.3$, which it had accepted on the other computer, and which program~2 accepted on both. The cause was rounding in the choice of $r$. The program computed
+\[
+ r=\frac{1-Z_1-\sqrt{(1-Z_1)^2-2YZ_2}}{Z_2}\,,
+\]
+a difference of nearly equal numbers, and enlarged it by the factor $1+10^{-6}$. If $YZ_2$ is very small, the relative rounding error is larger than $10^{-6}$ and $r$ can come out too small. The inequality $Y+Z_1r+\frac12Z_2r^2<r$ is checked afterwards in ball arithmetic, so this error can cause a refusal but not a false proof. For the hexagons of Theorem~\ref{thm:A} the rounding error is below $10^{-8}$. For the stripes it can reach $6\cdot10^{-6}$, so that a refusal was possible there; it did not occur on either computer. The choice of $r$ is not delicate: with the constants of program~1 every $r$ from the value in Table~\ref{tab:exist} up to $9\cdot10^{-7}$ satisfies the hypotheses of Lemma~\ref{lem:NK}. The program now uses the equivalent formula $r=2Y/\bigl(1-Z_1+\sqrt{(1-Z_1)^2-2YZ_2}\bigr)$, which has no cancellation.
+
+\subsection{Size}
+The matrices for the hexagons have $2\times301$ to $2\times613$ rows for the cells and $2\times721$ (program~1) or $2\times613$ (program~2) for \eqref{eq:formB}; the residuals of $\Psi$ and $\chi_\xi$ use $8359$ modes and are bounded on $15805$. Program~1 needs 11 minutes for the 221 cells of the hexagons and program~2 about five minutes for its 69 cells; the stripes take ten seconds. These are times of the first computer. The folder \texttt{logs} contains the output of complete runs on the first computer and \texttt{logs-second-computer} that of the second. Both were made before the formula for $r$ was changed (Section~\ref{sec:round}). After this change of one line the existence step was run again on the first computer for all four patterns, also with the input that had been refused; it passed with the same radii to four digits. The largest memory is about 900 MB.
+
+\subsection{Tests}\label{sec:tests}
+\emph{Controls that must fail.} Stripes with wave number $0.85$ exist (both programs prove it, radius $3\cdot10^{-12}$) but are unstable: along the stripes $\eT=-0.122$, the zigzag instability. The four stability programs all refuse them. Hexagons with wave number $1.3$ exist (both programs, radius $2.1\cdot10^{-14}$) and are unstable in floating point; both programs fail to cover the zone.
+
+\emph{Other discretisations.} Table~\ref{tab:tests} compares the largest eigenvalue for the hexagons in three floating-point calculations: the Fourier matrix of this paper; collocation in real space on $33\times33$ points; and seven-point finite differences on a triangular lattice with 40 to 88 points per side, extrapolated. The last two do not use the Fourier program or its solution; they solve the stationary equations again, each on its own grid. For the stripes, finite differences of fourth order give $\eL\approx2.019$ and $\eT\approx0.3385$ from $\abs\xi=0.02$, against $2.0182$ and $0.3383$.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$\xi$ & Fourier & collocation & finite differences\\\midrule
+$(\frac12,0)$, middle of an edge & $-0.04051$ & $-0.04051$ & $-0.04051$\\
+$(\frac12,\frac1{2\sqrt3})$, corner & $-0.24428$ (double) & $-0.24428$ (double) & $-0.24428$ (double)\\
+$(0.25,0.1)$ & $-0.03859$ & $-0.03859$ & $-0.03859$\\
+\bottomrule
+\end{tabular}
+\caption{Largest eigenvalue of $L_\xi$ for the hexagons in floating point.}\label{tab:tests}
+\end{table}
+
+\emph{Inequalities at sample points.} At corners and at random points of some cells the quadratic form $-\Re\ip V{PL_\xi V}$ was computed on more modes than in the certificate ($1045$ for the hexagons, $69$ for the stripes), without tail estimates. Its smallest eigenvalue was positive every time. The whole energy $\cE$ of Section~\ref{sec:small} was also treated as one quadratic form on 121 modes for the stripes; at $\abs\xi=0.035$ it decays at a rate of at least $0.335\abs\xi^2$.
+
+\emph{Evolution in time.} We solved \eqref{eq:LE} in a periodic box of $50\times51$ units, $192\times192$ points, starting from the hexagons plus a bump of height $3$ and width about $2$, away from any point of symmetry. The maximum of $\abs{u-u_{\mathrm H}}$ times $t$ was $4.61$, $4.76$, $4.64$, $4.47$ at $t=22,36,50,65$. For the stripes (box of $50\times50$ units): $1.92$, $1.88$, $1.90$, $1.95$. This is the decay of Theorem~\ref{thm:B}.
+
+\subsection{How to repeat the calculation}
+The programs, the approximate solutions and the logs of our runs are in the folder of this paper; \texttt{verify.sh} runs everything and compares the last lines. A passed run shows that the inequalities hold on that computer. It does not check the lemmas.
+
+\section{Comparison with the experiment}\label{sec:exp}
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{.44\textwidth}p{.48\textwidth}@{}}
+\toprule
+experiment of \cite{Rud}, in the dark & this paper\\\midrule
+gel layer $0.3$ mm thick, fed from one side & plane, no thickness, constant feeding\\
+disordered stripes, wavelength $0.54$ mm & perfect hexagons and perfect stripes, wave number $1$ chosen by us\\
+hexagons not reported & hexagons proved stable\\
+onset with light at $\varphi\approx2.3$, $k\approx1.07$ & $\varphi=0$\\
+\bottomrule
+\end{tabular}
+\caption{The experiment and the theorem.}\label{tab:exp}
+\end{table}
+
+The values \eqref{eq:par} connect our statement to a laboratory, but Table~\ref{tab:exp} shows how loose the connection is. One floating-point observation makes this concrete. Starting from the uniform state plus weak noise in the box of the last section, the solution of the model goes towards hexagons (minima of $u$) with wave numbers between about $0.83$ and $0.90$, with defects or without, and not towards stripes. (Wave numbers in a finite box are discrete.) The experiment shows disordered stripes. Either the two-variable model is too coarse for the selection of the pattern, or the finite thickness, the feeding or the initial conditions matter; we cannot decide this.
+
+What would come next is a proof for an interval of wave numbers and of $\varphi$, which the same method allows in principle, because an inequality with room to spare survives small changes of the constants; and then a model with the third dimension.
+
+\section*{Acknowledgement of method}
+The proofs, the programs and the text were made by AI systems. No human specialist has checked them. We ask readers to report errors.
+
+\begin{thebibliography}{99}\small
+\bibitem{Turing} A. M. Turing, The chemical basis of morphogenesis, Philos. Trans. R. Soc. Lond. B 237 (1952), 37--72.
+\bibitem{PL} I. Prigogine, R. Lefever, Symmetry breaking instabilities in dissipative systems. II, J. Chem. Phys. 48 (1968), 1695--1700.
+\bibitem{Pri} I. Prigogine, Time, structure, and fluctuations, Science 201 (1978), 777--785.
+\bibitem{Cas} V. Castets, E. Dulos, J. Boissonade, P. De Kepper, Experimental evidence of a sustained standing Turing-type nonequilibrium chemical pattern, Phys. Rev. Lett. 64 (1990), 2953--2956.
+\bibitem{OS} Q. Ouyang, H. L. Swinney, Transition from a uniform state to hexagonal and striped Turing patterns, Nature 352 (1991), 610--612.
+\bibitem{LE} I. Lengyel, I. R. Epstein, Modeling of Turing structures in the chlorite--iodide--malonic acid--starch reaction system, Science 251 (1991), 650--652.
+\bibitem{Rudo} B. Rudovics, E. Barillot, P. W. Davies, E. Dulos, J. Boissonade, P. De Kepper, Experimental studies and quantitative modeling of Turing patterns in the (chlorine dioxide, iodine, malonic acid) reaction, J. Phys. Chem. A 103 (1999), 1790--1800.
+\bibitem{Rud} S. R\"udiger, D. G. M\'iguez, A. P. Mu\~nuzuri, F. Sagu\'es, J. Casademunt, Dynamics of Turing patterns under spatiotemporal forcing, Phys. Rev. Lett. 90 (2003), 128301, \href{https://arxiv.org/abs/physics/0301079}{arXiv:physics/0301079}.
+\bibitem{Jen} O. Jensen, V. O. Pannbacker, E. Mosekilde, G. Dewel, P. Borckmans, Localized structures and front propagation in the Lengyel--Epstein model, Phys. Rev. E 50 (1994), 736--749.
+\bibitem{JS} S. L. Judd, M. Silber, Simple and superlattice Turing patterns in reaction--diffusion systems: bifurcation, bistability, and parameter collapse, Physica D 136 (2000), 45--65.
+\bibitem{Pet} R. Peter, M. Hilt, F. Ziebert, J. Bammert, C. Erlenk\"amper, N. Lorscheid, C. Weitenberg, A. Winter, M. Hammele, W. Zimmermann, Stripe-hexagon competition in forced pattern-forming systems with broken up-down symmetry, Phys. Rev. E 71 (2005), 046212, \href{https://arxiv.org/abs/nlin/0410061}{arXiv:nlin/0410061}.
+\bibitem{Iron} D. Iron, J. Rumsey, M. J. Ward, J. Wei, Logarithmic expansions and the stability of periodic patterns of localized spots for reaction--diffusion systems in $\R^2$, J. Nonlinear Sci. 24 (2014), 857--912.
+\bibitem{DSSS} A. Doelman, B. Sandstede, A. Scheel, G. Schneider, Propagation of hexagonal patterns near onset, European J. Appl. Math. 14 (2003), 85--110.
+\bibitem{Sch} G. Schneider, Diffusive stability of spatial periodic solutions of the Swift--Hohenberg equation, Comm. Math. Phys. 178 (1996), 679--702.
+\bibitem{Schb} G. Schneider, Nonlinear diffusive stability of spatially periodic solutions -- abstract theorem and higher space dimensions, in: Proceedings of the International Conference on Asymptotics in Nonlinear Diffusive Systems (Sendai, 1997), Tohoku Math. Publ. 8 (1998), 159--167.
+\bibitem{Mie} A. Mielke, Instability and stability of rolls in the Swift--Hohenberg equation, Comm. Math. Phys. 189 (1997), 829--853.
+\bibitem{Uec} H. Uecker, Diffusive stability of rolls in the two-dimensional real and complex Swift--Hohenberg equation, Comm. Partial Differential Equations 24 (1999), 2109--2146.
+\bibitem{RS} B. de Rijk, B. Sandstede, Diffusive stability against nonlocalized perturbations of planar wave trains in reaction--diffusion systems, J. Differential Equations 265 (2018), 5315--5351; corrected version 274 (2021), 1223--1261, \href{https://arxiv.org/abs/1803.09812}{arXiv:1803.09812v2}.
+\bibitem{Suk} A. Sukhtayev, K. Zumbrun, S. Jung, R. Venkatraman, Diffusive stability of spatially periodic solutions of the Brusselator model, Comm. Math. Phys. 358 (2018), 1--43.
+\bibitem{MR} B. Melinand, L. M. Rodrigues, Phase sinks and sources around two-dimensional periodic-wave solutions of reaction-diffusion-advection systems, preprint (2024), \href{https://arxiv.org/abs/2408.14869}{arXiv:2408.14869}.
+\bibitem{RW} L. M. Rodrigues, A. Wheeler, Nonlinear stability of two-dimensional periodic waves in parabolic systems with conservation laws, preprint (2025), \href{https://arxiv.org/abs/2508.04023}{arXiv:2508.04023}.
+\bibitem{BDLM} J. B. van den Berg, A. Desch\^enes, J.-P. Lessard, J. D. Mireles James, Stationary coexistence of hexagons and rolls via rigorous computations, SIAM J. Appl. Dyn. Syst. 14 (2015), 942--979.
+\bibitem{Bla} D. Blanco, Proving periodic solutions and branches in the 2D Swift Hohenberg PDE with hexagonal and triangular symmetry, preprint (2026), \href{https://arxiv.org/abs/2602.12491}{arXiv:2602.12491}.
+\bibitem{Var} J. B. van den Berg, D. Blanco, Stability of patterns in variational systems with continuous symmetries: a computer-assisted approach, preprint (2026), \href{https://arxiv.org/abs/2611.12826}{arXiv:2611.12826}.
+\bibitem{Bar} B. Barker, Numerical proof of stability of roll waves in the small-amplitude limit for inclined thin film flow, J. Differential Equations 257 (2014), 2950--2983.
+\bibitem{KVK} N. V. Konev, F. A. Vyazanitsyn, I. A. Knyazev, Existence and spectral instability of steady rolls in the Nikolaevskiy equation: a computer-assisted study, preprint (2026), \href{https://arxiv.org/abs/2610.39611}{arXiv:2610.39611}.
+\bibitem{CH} M. Cadiot, S. V. Haziot, Spectral and Hadamard instability of periodic gravity waves with constant vorticity, preprint (2026), \href{https://arxiv.org/abs/2612.39198}{arXiv:2612.39198}.
+\bibitem{Kato} T. Kato, Perturbation theory for linear operators, 2nd ed., Springer, 1976.
+\bibitem{EZ} H. Ehlich, K. Zeller, Schwankung von Polynomen zwischen Gitterpunkten, Math. Z. 86 (1964), 41--44.
+\bibitem{Rump} S. M. Rump, Verification of positive definiteness, BIT 46 (2006), 433--452.
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, IEEE Trans. Comput. 66 (2017), 1281--1292.
+\end{thebibliography}
+\end{document}
