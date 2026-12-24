@@ -130,6 +130,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A growing, trailing two-armed spiral mode of Zang's cut-out Mestel disc: a computer-assisted proof | `spiral-mode/` | complete |
 | Model stars of all masses from 0.70 to 1.40 solar masses and the birth of a convective core: a computer-assisted proof | `main-sequence-stars/` | complete |
 | Divergence of the expansion in e^2 for lattice electrodynamics with a true Coulomb force and small hopping | `dyson-lattice-qed/` | complete |
+| The N^3 law of reptation in the repton model: relaxation time, viscosity and the order of the correction | `reptation-cube-law/` | complete |
 
 More papers are added when their last checks are done.
 
