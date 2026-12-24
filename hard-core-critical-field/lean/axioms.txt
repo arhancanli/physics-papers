@@ -1,0 +1,336 @@
+@[reducible] def Meissner.Site : ℕ → Type :=
+fun L => Fin 3 → ZMod L
+@[reducible] def Meissner.Bond : ℕ → Type :=
+fun L => Meissner.Site L × Fin 3
+def Meissner.tip : {L : ℕ} → Meissner.Bond L → Meissner.Site L :=
+fun {L} b => Prod.fst b + Pi.single (Prod.snd b) 1
+@[reducible] def Meissner.Plaq : ℕ → Type :=
+fun L => Meissner.Site L × Fin 3
+def Meissner.S : {L : ℕ} → [NeZero L] → Meissner.Site L → Matrix (Meissner.Site L → Bool) (Meissner.Site L → Bool) ℂ :=
+fun {L} [NeZero L] x => Matrix.of fun m n => if n x = true ∧ m = Function.update n x false then 1 else 0
+def Meissner.H : {L : ℕ} →
+  [NeZero L] → (Meissner.Bond L → ℝ) → Matrix (Meissner.Site L → Bool) (Meissner.Site L → Bool) ℂ :=
+fun {L} [NeZero L] A =>
+  -∑ b,
+      (Complex.exp (Complex.I * ↑(A b)) •
+          (Matrix.conjTranspose (Meissner.S (Prod.fst b)) * Meissner.S (Meissner.tip b)) +
+        Complex.exp (-(Complex.I * ↑(A b))) •
+          (Matrix.conjTranspose (Meissner.S (Meissner.tip b)) * Meissner.S (Prod.fst b)))
+def Meissner.E : {L : ℕ} → [NeZero L] → (Meissner.Bond L → ℝ) → ℝ :=
+fun {L} [NeZero L] A => sInf {e | ∃ v, v ≠ 0 ∧ Matrix.mulVec (Meissner.H A) v = ↑e • v}
+def Meissner.curl : {L : ℕ} → (Meissner.Bond L → ℝ) → Meissner.Plaq L → ℝ :=
+fun {L} A p =>
+  A (Prod.fst p, Prod.snd p + 1) + A (Meissner.tip (Prod.fst p, Prod.snd p + 1), Prod.snd p + 2) -
+      A (Meissner.tip (Prod.fst p, Prod.snd p + 2), Prod.snd p + 1) -
+    A (Prod.fst p, Prod.snd p + 2)
+def Meissner.IsField : {L : ℕ} → (Meissner.Bond L → ℝ) → (Meissner.Plaq L → ℝ) → Prop :=
+fun {L} A B =>
+  (∀ (p : Meissner.Plaq L), ∃ n, B p = Meissner.curl A p + 2 * Real.pi * ↑n) ∧
+    ∀ (x : Meissner.Site L), ∑ ρ, (B (Meissner.tip (x, ρ), ρ) - B (x, ρ)) = 0
+def Meissner.flux : {L : ℕ} → [NeZero L] → (Meissner.Plaq L → ℝ) → ZMod L → ℝ :=
+fun {L} [NeZero L] B z => ∑ i, ∑ j, B (![i, j, z], 2)
+def Meissner.G : {L : ℕ} → [NeZero L] → ℝ → ℝ → (Meissner.Bond L → ℝ) → (Meissner.Plaq L → ℝ) → ℝ :=
+fun {L} [NeZero L] g h A B => Meissner.E A + 1 / (2 * g ^ 2) * ∑ p, (B p - if Prod.snd p = 2 then h else 0) ^ 2
+def Meissner.IsMinimiser : {L : ℕ} → [NeZero L] → ℝ → ℝ → (Meissner.Bond L → ℝ) → (Meissner.Plaq L → ℝ) → Prop :=
+fun {L} [NeZero L] g h A B =>
+  Meissner.IsField A B ∧
+    ∀ (A' : Meissner.Bond L → ℝ) (B' : Meissner.Plaq L → ℝ),
+      Meissner.IsField A' B' → Meissner.G g h A B ≤ Meissner.G g h A' B'
+def Meissner.H₀ : ℝ → ℝ :=
+fun g => 1 / (1 / Real.pi + 3000 * Real.pi / g ^ 2)
+def Meissner.NoFluxBelow : Prop :=
+∀ (L : ℕ) [inst : NeZero L] (g h : ℝ),
+  Even L →
+    10 ^ 10 ≤ L →
+      0 < g →
+        |h| < Meissner.H₀ g →
+          2 * g ^ 2 / (Real.pi * (Meissner.H₀ g - |h|)) < ↑L →
+            Meissner.IsMinimiser g h 0 0 ∧
+              ∀ (A : Meissner.Bond L → ℝ) (B : Meissner.Plaq L → ℝ),
+                Meissner.IsMinimiser g h A B → (∀ (p : Meissner.Plaq L), B p = 0) ∧ Meissner.E A = Meissner.E 0
+def Meissner.FluxCosts : Prop :=
+∀ (L : ℕ) [inst : NeZero L] (g h : ℝ),
+  Even L →
+    10 ^ 10 ≤ L →
+      0 < g →
+        ∀ (A : Meissner.Bond L → ℝ) (B : Meissner.Plaq L → ℝ),
+          Meissner.IsField A B →
+            ∃ k,
+              (∀ (z : ZMod L), Meissner.flux B z = 2 * Real.pi * ↑k) ∧
+                2 * Real.pi / g ^ 2 * (Meissner.H₀ g - |h|) * |↑k| * ↑L - 4 ≤ Meissner.G g h A B - Meissner.G g h 0 0
+def Meissner.FluxAbove : Prop :=
+∀ (L : ℕ) [inst : NeZero L] (g h : ℝ),
+  Even L →
+    0 < g →
+      Real.pi < |h| → ∀ (A : Meissner.Bond L → ℝ) (B : Meissner.Plaq L → ℝ), Meissner.IsMinimiser g h A B → ∃ p, B p ≠ 0
+Meissner.noFluxBelow : Meissner.NoFluxBelow
+Meissner.fluxCosts : Meissner.FluxCosts
+Meissner.fluxAbove : Meissner.FluxAbove
+@Meissner.E_isLeast : ∀ {L : ℕ} [inst : NeZero L] (A : Meissner.Bond L → ℝ),
+  IsLeast {e | ∃ v, v ≠ 0 ∧ Matrix.mulVec (Meissner.H A) v = ↑e • v} (Meissner.E A)
+@Meissner.H₀_range : ∀ {g : ℝ}, 0 < g → 0 < Meissner.H₀ g ∧ Meissner.H₀ g < Real.pi
+Meissner.exists_flux : ∀ (L : ℕ) [inst : NeZero L] (k : ℤ),
+  ∃ A,
+    (Meissner.IsField A fun p => if Prod.snd p = 2 then 2 * Real.pi * ↑k / ↑L ^ 2 else 0) ∧
+      ∀ (z : ZMod L),
+        Meissner.flux (fun p => if Prod.snd p = 2 then 2 * Real.pi * ↑k / ↑L ^ 2 else 0) z = 2 * Real.pi * ↑k
+@QFlux.no_flux_plain : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    10000000000 ≤ L →
+      ∀ (E : (XYT.Bond 3 L → ℝ) → ℝ),
+        (∀ (A : XYT.Bond 3 L → ℝ), XYT.IsLowest (XYT.H A) (E A)) →
+          ∀ {g h : ℝ},
+            0 < g →
+              |h| < 1 / (1 / Real.pi + 3000 * Real.pi / g ^ 2) →
+                2 * g ^ 2 / (Real.pi * (1 / (1 / Real.pi + 3000 * Real.pi / g ^ 2) - |h|)) < ↑L →
+                  ∀ (A : XYT.Bond 3 L → ℝ) (B : QFlux.Plaq L → ℝ),
+                    (∀ (p : QFlux.Plaq L), ∃ n, B p = QFlux.curl3 A p + 2 * Real.pi * ↑n) →
+                      (∀ (x : XYT.Site 3 L), ∑ ρ, (B (XYT.tip (x, ρ), ρ) - B (x, ρ)) = 0) →
+                        have G := fun A B => E A + 1 / (2 * g ^ 2) * ∑ p, (B p - if Prod.snd p = 2 then h else 0) ^ 2;
+                        G 0 0 ≤ G A B ∧ (G A B = G 0 0 → (∀ (p : QFlux.Plaq L), B p = 0) ∧ E A = E 0)
+@QFlux.no_flux_large : ∀ {g h : ℝ},
+  0 < g →
+    |h| < QFlux.H₁ g →
+      ∃ L₁,
+        ∀ (L : ℕ) [inst : NeZero L],
+          Even L →
+            L₁ ≤ L →
+              ∀ (A : XYT.Bond 3 L → ℝ) (B : QFlux.Plaq L → ℝ), QFlux.IsMinimiser g h A B → ∀ (p : QFlux.Plaq L), B p = 0
+@QFlux.localBound_holds : ∀ {L : ℕ} [inst : NeZero L], Even L → 10000000000 ≤ L → QFlux.LocalBound L (1 / 3000) 4
+structure QFlux.Gauge (L : ℕ) : Type
+number of parameters: 1
+fields:
+  QFlux.Gauge.h : QFlux.Site L → ℝ
+  QFlux.Gauge.v : QFlux.Site L → ℝ
+constructor:
+  QFlux.Gauge.mk {L : ℕ} (h v : QFlux.Site L → ℝ) : QFlux.Gauge L
+def QFlux.curl : {L : ℕ} → QFlux.Gauge L → QFlux.Site L → ℝ :=
+fun {L} A x => QFlux.Gauge.h A x + QFlux.Gauge.v A (QFlux.right x) - QFlux.Gauge.h A (QFlux.up x) - QFlux.Gauge.v A x
+def QFlux.IsField : {L : ℕ} → QFlux.Gauge L → (QFlux.Site L → ℝ) → Prop :=
+fun {L} A B => ∀ (x : QFlux.Site L), ∃ n, B x = QFlux.curl A x + 2 * Real.pi * ↑n
+def QFlux.energy.{u_1} : {L : ℕ} →
+  [NeZero L] →
+    {E : Type u_1} → [inst : NormedAddCommGroup E] → [InnerProductSpace ℂ E] → QFlux.Gauge L → (QFlux.Site L → E) → ℝ :=
+fun {L} [NeZero L] {E} [NormedAddCommGroup E] [InnerProductSpace ℂ E] A ψ =>
+  ∑ x,
+    (‖ψ x - Complex.exp (↑(QFlux.Gauge.h A x) * Complex.I) • ψ (QFlux.right x)‖ ^ 2 +
+      ‖ψ x - Complex.exp (↑(QFlux.Gauge.v A x) * Complex.I) • ψ (QFlux.up x)‖ ^ 2)
+def QFlux.IsLocalWeight : {L : ℕ} → [NeZero L] → QFlux.Gauge L → (QFlux.Site L → ℝ) → Prop :=
+fun {L} [NeZero L] A W =>
+  (∀ (x : QFlux.Site L), 0 ≤ W x) ∧ ∀ (v : QFlux.Site L → ℂ), ∑ x, W x * ‖v x‖ ^ 2 ≤ QFlux.energy A v
+@QFlux.flux_quantised : ∀ {L : ℕ} [inst : NeZero L] (A : QFlux.Gauge L) (B : QFlux.Site L → ℝ),
+  QFlux.IsField A B → ∃ k, ∑ x, B x = 2 * Real.pi * ↑k
+@QFlux.flux_inequality : ∀ {L : ℕ} [inst : NeZero L] {E : Type u_1} [inst_1 : NormedAddCommGroup E]
+  [inst_2 : InnerProductSpace ℂ E] (A : QFlux.Gauge L) (B : QFlux.Site L → ℝ),
+  QFlux.IsField A B →
+    ∀ (k : ℤ),
+      ∑ x, B x = 2 * Real.pi * ↑k →
+        ∀ (ψ : QFlux.Site L → E),
+          (∀ (x : QFlux.Site L), ‖ψ x‖ = 1) → √|↑k| ≤ √(QFlux.energy A ψ / 2) + 1 / (2 * Real.pi) * √(∑ x, B x ^ 2)
+@QFlux.weight_duality : ∀ {L : ℕ} [inst : NeZero L] (A : QFlux.Gauge L),
+  ∃ m,
+    IsGreatest {s | ∃ W, QFlux.IsLocalWeight A W ∧ ∑ x, W x = s} m ∧
+      IsLeast {s | ∃ ψ, (∀ (x : QFlux.Site L), ‖ψ x‖ = 1) ∧ QFlux.energy A ψ = s} m
+@QFlux.flux_weight : ∀ {L : ℕ} [inst : NeZero L] (A : QFlux.Gauge L) (B : QFlux.Site L → ℝ),
+  QFlux.IsField A B →
+    ∀ (k : ℤ),
+      ∑ x, B x = 2 * Real.pi * ↑k →
+        ∃ W, QFlux.IsLocalWeight A W ∧ √|↑k| ≤ √((∑ x, W x) / 2) + 1 / (2 * Real.pi) * √(∑ x, B x ^ 2)
+@QFlux.example_dirac : ∀ {L : ℕ} [inst : NeZero L] (x₀ : QFlux.Site L),
+  QFlux.IsField (QFlux.Gauge.zero L) (Pi.single x₀ (2 * Real.pi)) ∧
+    ∑ x, Pi.single x₀ (2 * Real.pi) x = 2 * Real.pi * ↑1 ∧
+      √|↑1| =
+        √((QFlux.energy (QFlux.Gauge.zero L) fun x => 1) / 2) +
+          1 / (2 * Real.pi) * √(∑ x, Pi.single x₀ (2 * Real.pi) x ^ 2)
+@QFlux.uniform_isField : ∀ {L : ℕ} [NeZero L] (k : ℤ),
+  QFlux.IsField (QFlux.uniform L k) fun x => 2 * Real.pi * ↑k / ↑L ^ 2
+@QFlux.example_uniform : ∀ {L : ℕ} [inst : NeZero L] {E : Type u_1} [inst_1 : NormedAddCommGroup E]
+  [inst_2 : InnerProductSpace ℂ E] (A : QFlux.Gauge L) (k : ℤ),
+  (QFlux.IsField A fun x => 2 * Real.pi * ↑k / ↑L ^ 2) →
+    ∀ (ψ : QFlux.Site L → E), (∀ (x : QFlux.Site L), ‖ψ x‖ = 1) → √|↑k| - |↑k| / ↑L ≤ √(QFlux.energy A ψ / 2)
+@QFlux.flux_weight_three : ∀ {L : ℕ} [inst : NeZero L] {A : XYT.Bond 3 L → ℝ} {B : QFlux.Plaq L → ℝ},
+  QFlux.IsField3 A B →
+    ∀ {k : ℤ},
+      (∀ (z : ZMod L), QFlux.flux B z = 2 * Real.pi * ↑k) →
+        ∀ {a κ : ℝ},
+          0 < a →
+            0 < κ →
+              ∃ W,
+                QFlux.IsWeight3 A W ∧
+                  ↑L * (|↑k| / (1 / (2 * a) + 1 / (4 * Real.pi ^ 2 * κ))) ≤ a * ∑ x, W x + κ * ∑ x, B (x, 2) ^ 2
+@QFlux.expulsion : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    ∀ {g a C h : ℝ},
+      0 < g →
+        0 < a →
+          QFlux.LocalBound L a C →
+            |h| < QFlux.H₀ g a →
+              QFlux.L₀ g a C h < ↑L →
+                QFlux.IsMinimiser g h 0 0 ∧
+                  ∀ (A : XYT.Bond 3 L → ℝ) (B : QFlux.Plaq L → ℝ),
+                    QFlux.IsMinimiser g h A B →
+                      (∀ (p : QFlux.Plaq L), B p = 0) ∧ QFlux.groundEnergy A = QFlux.groundEnergy 0
+@QFlux.flux_enters : ∀ {L : ℕ} [inst : NeZero L],
+  Even L → ∀ {g h : ℝ}, 0 < g → Real.pi < |h| → ∀ (A : XYT.Bond 3 L → ℝ), ¬QFlux.IsMinimiser g h A 0
+def XYT.S : {Λ : Type} → [Fintype Λ] → [DecidableEq Λ] → Λ → XYT.Op Λ :=
+fun {Λ} [Fintype Λ] [DecidableEq Λ] x =>
+  Matrix.of fun m n => if n x = true ∧ m = Function.update n x false then 1 else 0
+def XYT.hop : {d L : ℕ} → [NeZero L] → (XYT.Bond d L → ℝ) → XYT.Bond d L → XYT.Op (XYT.Site d L) :=
+fun {d L} [NeZero L] A b =>
+  Complex.exp (Complex.I * ↑(A b)) • (Matrix.conjTranspose (XYT.S (Prod.fst b)) * XYT.S (XYT.tip b)) +
+    Complex.exp (-(Complex.I * ↑(A b))) • (Matrix.conjTranspose (XYT.S (XYT.tip b)) * XYT.S (Prod.fst b))
+def XYT.H : {d L : ℕ} → [NeZero L] → (XYT.Bond d L → ℝ) → XYT.Op (XYT.Site d L) :=
+fun {d L} [NeZero L] A => -∑ b, XYT.hop A b
+def XYT.IsLowest : {n : Type} → [Fintype n] → Matrix n n ℂ → ℝ → Prop :=
+fun {n} [Fintype n] K e => IsLeast {e | ∃ v, v ≠ 0 ∧ Matrix.mulVec K v = ↑e • v} e
+def XYT.Lap : {d L : ℕ} → [NeZero L] → (XYT.Bond d L → ℝ) → Matrix (XYT.Site d L) (XYT.Site d L) ℂ :=
+fun {d L} [NeZero L] A => Matrix.conjTranspose (XYT.nab A) * XYT.nab A
+def XYT.phiM : {n : Type} → [Fintype n] → [DecidableEq n] → Matrix n n ℂ → Matrix n n ℂ → Matrix n n ℂ :=
+fun {n} [Fintype n] [DecidableEq n] D D' => CFC.sqrt ((1 / 2) • (D⁻¹ + D'⁻¹))
+def XYT.phiA : {d L : ℕ} → [NeZero L] → (XYT.Bond d L → ℝ) → Matrix (XYT.Site d L) (XYT.Site d L) ℂ :=
+fun {d L} [NeZero L] A => XYT.phiM (XYT.Lap A) (↑(4 * ↑d) • 1 - XYT.Lap A)
+def XYT.jd : ℕ → ℝ :=
+fun d => √(↑d * (↑d + 1))
+def XYT.kap : ℕ → ℝ :=
+fun d => √(2 * ↑d) / (2 * √(XYT.jd d))
+def XYT.trW : {d L : ℕ} → [NeZero L] → (XYT.Bond d L → ℝ) → (XYT.Site d L → ℝ) → ℝ :=
+fun {d L} [NeZero L] A W => Complex.re (Matrix.trace ((Matrix.diagonal fun x => ↑(W x)) * XYT.phiA A))
+def XYT.pn : ℕ → (L : ℕ) → [NeZero L] → ℕ → ℝ :=
+fun d L [NeZero L] n => (↑(Fintype.card (XYT.Site d L)))⁻¹ * ∑ q, (1 - XYT.lq q / (2 * ↑d)) ^ n
+@XYT.lowest_exists : ∀ {d L : ℕ} [inst : NeZero L] (A : XYT.Bond d L → ℝ), ∃ E, XYT.IsLowest (XYT.H A) E
+@XYT.gaussian_domination : ∀ {d L : ℕ} [inst : NeZero L],
+  Even L →
+    ∀ {E₀ : ℝ},
+      XYT.IsLowest (XYT.H 0) E₀ →
+        ∀ (A : XYT.Bond d L → ℝ) (h : XYT.Bond d L → ℂ),
+          Matrix.PosSemidef
+            (XYT.H A - ↑E₀ • 1 - ∑ b, ((starRingEnd ℂ) (h b) • XYT.D A b + h b • Matrix.conjTranspose (XYT.D A b)) +
+              ↑(∑ b, Complex.normSq (h b)) • 1)
+@XYT.energy_bound : ∀ {d L : ℕ} [inst : NeZero L],
+  Even L →
+    ∀ {E₀ : ℝ},
+      XYT.IsLowest (XYT.H 0) E₀ →
+        ∀ (A : XYT.Bond d L → ℝ) {ψ : XYT.Cfg (XYT.Site d L) → ℂ},
+          XYT.nrm ψ = 1 →
+            E₀ +
+                ∑ b,
+                  ‖XYT.ev ψ (XYT.S (Prod.fst b)) - Complex.exp (Complex.I * ↑(A b)) * XYT.ev ψ (XYT.S (XYT.tip b))‖ ^
+                    2 ≤
+              Complex.re (XYT.ev ψ (XYT.H A))
+@XYT.diamagnetic : ∀ {d L : ℕ} [inst : NeZero L],
+  Even L → ∀ {E₀ E : ℝ}, XYT.IsLowest (XYT.H 0) E₀ → ∀ (A : XYT.Bond d L → ℝ), XYT.IsLowest (XYT.H A) E → E₀ ≤ E
+@XYT.master_var : ∀ {Λ : Type} [inst : Fintype Λ] [inst_1 : DecidableEq Λ] {B J : Type} [inst_2 : Fintype B]
+  [inst_3 : Fintype J] {p q : B → Λ},
+  (∀ (b : B), p b ≠ q b) →
+    ∀ (c : B → ℂ) {K : XYT.Op Λ},
+      K = -∑ b, XYT.bo (c b) (p b) (q b) →
+        ∀ {Q : Matrix Λ Λ ℂ},
+          Matrix.PosSemidef Q →
+            ∀ {ψ : XYT.Cfg Λ → ℂ},
+              XYT.nrm ψ = 1 →
+                (∀ (φ : XYT.Cfg Λ → ℂ), XYT.nrm φ = 1 → XYT.Fq K Q ψ ≤ XYT.Fq K Q φ) →
+                  ∀ (a t : J → Λ → ℂ),
+                    (∀ (b : B), XYT.dmat a (p b) (q b) = 0) →
+                      ∀ (w : Λ → ℝ),
+                        (∀ (y x : Λ),
+                            ∑ j, (starRingEnd ℂ) (a j y) * (starRingEnd ℂ) (Matrix.mulVec Q (t j) x) +
+                                (starRingEnd ℂ)
+                                  (∑ j, (starRingEnd ℂ) (a j x) * (starRingEnd ℂ) (Matrix.mulVec Q (t j) y)) =
+                              if y = x then ↑(w x) else 0) →
+                          ∑ x, w x ≤
+                            2 * ∑ x, w x * Complex.normSq (XYT.ord ψ x) +
+                                  ∑ b,
+                                    (XYT.lam a (p b) + XYT.lam a (q b)) *
+                                      Complex.re (XYT.ev ψ (XYT.bo (c b) (p b) (q b))) +
+                                2 *
+                                  Complex.re
+                                    (∑ x,
+                                      ↑(XYT.lam a x) *
+                                        ((starRingEnd ℂ) (Matrix.mulVec Q (XYT.ord ψ) x) * XYT.ord ψ x)) +
+                              ∑ j, Complex.re (XYT.br Q (t j) (t j))
+@XYT.local_inequality : ∀ {d L : ℕ} [inst : NeZero L],
+  0 < d →
+    Even L →
+      4 ≤ L →
+        ∀ {E₀ E : ℝ},
+          XYT.IsLowest (XYT.H 0) E₀ →
+            ∀ (A : XYT.Bond d L → ℝ),
+              XYT.IsLowest (XYT.H A) E →
+                ∀ {W : XYT.Site d L → ℝ},
+                  (∀ (x : XYT.Site d L), 0 ≤ W x) →
+                    Matrix.PosSemidef (XYT.Lap A - Matrix.diagonal fun x => ↑(W x)) →
+                      ∀ {s : ℝ},
+                        0 < s →
+                          s < 1 →
+                            E₀ + s / 2 * ((∑ x, W x) / (1 + XYT.kap d * s) - √(XYT.jd d / (1 - s)) * XYT.trW A W) ≤ E
+@XYT.hm_pow_norm : ∀ {d L : ℕ} [inst : NeZero L] (A : XYT.Bond d L → ℝ) (n : ℕ) (x y : XYT.Site d L),
+  ‖(XYT.hm A ^ n) x y‖ ≤ (XYT.adj d L ^ n) x y
+@XYT.kernel : ∀ {d L : ℕ} [inst : NeZero L],
+  0 < d →
+    Even L →
+      ∀ (A : XYT.Bond d L → ℝ),
+        Matrix.PosDef (XYT.Lap A) →
+          ∀ {W : XYT.Site d L → ℝ},
+            (∀ (x : XYT.Site d L), 0 ≤ W x) →
+              Matrix.PosSemidef (XYT.Lap A - Matrix.diagonal fun x => ↑(W x)) →
+                ∀ {lam : ℝ},
+                  0 < lam →
+                    ∀ (N : ℕ),
+                      XYT.trW A W ≤
+                        (lam / 2 + (∑ n ∈ Finset.range N, XYT.pn d L (2 * n)) / (2 * ↑d) / (2 * lam)) * ∑ x, W x +
+                          ↑(Fintype.card (XYT.Site d L)) * XYT.pn d L (2 * N) / (2 * lam)
+@XYT.trW_three : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    10000000000 ≤ L →
+      ∀ (A : XYT.Bond 3 L → ℝ),
+        Matrix.PosDef (XYT.Lap A) →
+          ∀ {W : XYT.Site 3 L → ℝ},
+            (∀ (x : XYT.Site 3 L), 0 ≤ W x) →
+              Matrix.PosSemidef (XYT.Lap A - Matrix.diagonal fun x => ↑(W x)) →
+                XYT.trW A W ≤ 5063 / 10000 * ∑ x, W x + 152
+@XYT.local_bound_three : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    10000000000 ≤ L →
+      ∀ {E₀ E : ℝ},
+        XYT.IsLowest (XYT.H 0) E₀ →
+          ∀ (A : XYT.Bond 3 L → ℝ),
+            XYT.IsLowest (XYT.H A) E →
+              ∀ {W : XYT.Site 3 L → ℝ},
+                (∀ (x : XYT.Site 3 L), 0 ≤ W x) →
+                  Matrix.PosSemidef (XYT.Lap A - Matrix.diagonal fun x => ↑(W x)) → 1 / 3000 * ∑ x, W x - 4 ≤ E - E₀
+def Potts.LS.eps : {L : ℕ} → Potts.LS.Tr L → ℝ :=
+fun {L} p => 2 * ∑ j, (1 - Real.cos (2 * Real.pi * ↑(ZMod.val (p j)) / ↑L))
+@Potts.LS.green_le_sharp : ∀ {h : ℕ} [inst : NeZero h],
+  5000000000 ≤ h → ∑ q ∈ Finset.erase Finset.univ 0, 1 / Potts.LS.eps q ≤ 25287 / 100000 * ↑(2 * h) ^ 3
+Potts.LS.wgo_le : Potts.LS.wgo 400 0 1 1 0 ≤ 149304972000000000000
+'Meissner.noFluxBelow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Meissner.fluxCosts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Meissner.fluxAbove' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Meissner.E_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Meissner.H₀_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Meissner.exists_flux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QFlux.no_flux_plain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QFlux.no_flux_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QFlux.localBound_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QFlux.flux_quantised' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QFlux.flux_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QFlux.weight_duality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QFlux.flux_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QFlux.example_dirac' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QFlux.uniform_isField' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QFlux.example_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QFlux.flux_weight_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QFlux.expulsion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QFlux.flux_enters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.lowest_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.gaussian_domination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.energy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.diamagnetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.master_var' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.local_inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.hm_pow_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.trW_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'XYT.local_bound_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.LS.green_le_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Potts.LS.wgo_le' does not depend on any axioms

@@ -1,6 +1,7 @@
 \newcommand{\PaperAuthor}{Arhan Canli}
 \newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
 \newcommand{\PaperLink}{\url{https://github.com/arhancanli/physics-papers}}
+\newcommand{\LeanFluxSentence}{It has also been proved in Lean~4, by another argument, together with the statement that the largest value of $\sum_xW_x$ is attained and equals $M(A)$ (Remark~\ref{rem:lean}).}
 \documentclass[11pt]{amsart}
 \usepackage[a4paper,margin=1.05in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,xcolor,microtype,pgfplots}
@@ -22,20 +23,22 @@
 \newcommand{\hop}{\mathsf T}
 \newcommand{\cE}{\mathcal E}\newcommand{\cG}{\mathcal G}
 \newcommand{\half}{\tfrac12}
-\newcommand{\Th}{\widehat T}
+\newcommand{\Th}{\widehat T}\newcommand{\Ch}{\widehat C}
 \newcommand{\gs}{\mathfrak g}
-\DeclareMathOperator{\tr}{Tr}\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\curl}{curl}
+\newcommand{\sm}{\bar\sigma}
+\newcommand{\GF}{\mathsf G}
+\newcommand{\cg}{\mathfrak c}
+\newcommand{\pl}{\mathsf p}
+\DeclareMathOperator{\tr}{Tr}\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}\DeclareMathOperator{\curl}{curl}\DeclareMathOperator{\diag}{diag}\DeclareMathOperator{\dist}{dist}
 \emergencystretch=2em
 \title[A positive lower critical field for hard-core lattice bosons]{A positive lower critical field\\ for hard-core lattice bosons\\ at half filling}
 \author{\PaperAuthor}
-\date{Version 1, December 2026}
+\date{Version 2, 24 December 2026}
 \begin{document}
 \begin{abstract}
-We study charged hard-core bosons that hop between neighbouring sites of a periodic cubic lattice of side $L$, at half filling and at zero temperature. This is the spin-$\half$ quantum XY model. The charge couples to a static classical magnetic field $B$, which has its own energy; an applied field $H$ acts on the net flux, and the total energy is minimised over the field. We prove that there is an explicit $H_0>0$, independent of $L$, such that for $\abs H<H_0$ and all large even $L$ (how large depends on $g$ and $H$) the state of lowest total energy has $B=0$ on every plaquette, and its gauge field is equivalent to zero. So the lower critical field is positive. The bound $H_0$ is very small, about $0.0011\,g^2$ for a weak coupling $g$ in units in which a flux quantum through one plaquette is $2\pi$, and it is only a lower bound of the critical field.
+We study charged hard-core bosons that hop between neighbouring sites of a periodic square or cubic lattice of side $L$, at half filling. This is the spin-$\half$ quantum XY model. The charge couples to a static classical magnetic field $B$, which has its own energy with a coupling constant $g$; an applied field $H$ acts on the net flux, and the total free energy is minimised over the field. We prove that the lower critical field is positive. In three dimensions, for every $g>0$ and every temperature $T\le1.58$ (in units of the hopping amplitude; this is $78$ per cent of the critical temperature known from Monte Carlo computations) there is $H_0>0$, independent of $L$, such that for $\abs H<H_0$ and all large even $L$ every minimiser has $B=0$ on every plaquette, and its gauge field is equivalent to zero. For $T\le0.8$ we give numbers. At $T=0$, in units in which the flux quantum through one plaquette is $2\pi$, the critical field lies between $0.0690$ and $0.507$ for $g^2=1$ (and it is at least $0.0690\,g^2$ for $g^2<1$), between $0.422$ and $1.93$ for $g^2=10$, and between $1.63$ and $2.95$ for $g^2=100$; at $T=0.4$ the lower bounds are $0.0215$, $0.136$ and $0.673$, and the upper bounds are the same. In two dimensions we prove at $T=0$ that $H_0>0$ exists for every $g$, with $H_0\ge(0.0192-o(1))g^2$ for weak coupling; there we have no number at a fixed $g$. The proof does not assume or use long-range order. A weaker form of the statement for $d=3$, $T=0$, with a much smaller $H_0$ and for even $L\ge10^{10}$, has a complete proof in Lean~4.
 
-The proof does not assume or use long-range order. It combines Gaussian domination, a sequence of weak measurements as a device of proof, the identity $S^+S^-+S^-S^+=1$, and an inequality between the net flux, the field energy and a local gradient energy.
-
-Limits: there is no force between charges on different sites; the field is static and classical; the torus has no surface, and nothing is proved about currents or about the decay of the field inside a sample; the size from which the theorem holds is not computed. In two dimensions the bound proved here is empty, because a constant that has to be below $1$ is $1.09$; this says nothing about the truth of the statement there.
+Limits: there is no force between charges on different sites; the field is static and classical; the torus has no surface, and nothing is proved about currents or about the decay of the field inside a sample; the size from which the theorems hold is not computed. In two dimensions the field and its energy are confined to the plane; a thin film in space is a different problem.
 \end{abstract}
 \maketitle
 
@@ -45,165 +48,166 @@ A superconductor in a weak magnetic field pushes the field out of its interior. 
 
 To turn this into mathematics one needs a model of the matter in which the energy can be bounded from below for \emph{every} magnetic field, also for a field that is strong and concentrated in a few places. The matter chooses the field, so one cannot assume that the field is weak or smooth.
 
-The simplest quantum lattice model in which the question makes sense is a gas of charged particles that hop on a lattice and never share a site. We take the cubic lattice, half filled, at temperature zero. On a periodic lattice (a torus) the flux of $B$ through a plane section is an integer multiple $2\pi k$ of the flux quantum, and $H$ acts on this integer. The question becomes: \emph{is there a threshold $H_0>0$, the same for all sizes, such that for $\abs H<H_0$ the lowest total energy is at $k=0$, with $B=0$ everywhere?}
+The simplest quantum lattice model in which the question makes sense is a gas of charged particles that hop on a lattice and never share a site. We take the square and the cubic lattice, half filled. On a periodic lattice (a torus) the flux of $B$ through a plane section is an integer multiple $2\pi k$ of the flux quantum, and $H$ acts on this integer. The question becomes: \emph{is there a threshold $H_0>0$, the same for all sizes, such that for $\abs H<H_0$ the lowest total free energy is at $k=0$, with $B=0$ everywhere?}
 
 \subsection{Why this is not automatic}\label{sec:auto}
-The integer $k$ alone does not give a threshold. Suppose that the matter did not react at all. One flux quantum could spread evenly over the plane of $L^2$ plaquettes; it would cost the field energy $\frac1{2g^2}(2\pi)^2/L^2$ per plane, and it would enter as soon as $\abs H>\pi/L^2$. This threshold goes to zero with growing size. The same happens if the matter answers to a uniform field only by an energy of order $B^2$ per site. What is needed is that one flux quantum costs a fixed energy $c>0$ \emph{per unit length}, however it is spread. The whole content of the theorem is this price $c$.
+The integer $k$ alone does not give a threshold. Suppose that the matter did not react at all. One flux quantum could spread evenly over a plane of $L^2$ plaquettes; it would cost the field energy $\frac1{2g^2}(2\pi)^2/L^2$ per plane, and it would enter as soon as $\abs H>\pi/L^2$. This threshold goes to zero with growing size. The same happens if the matter answers to a uniform field only by an energy of order $B^2$ per site. What is needed is that one flux quantum costs a fixed energy \emph{per unit length} (in the plane: a fixed energy), however it is spread. The whole content of the theorem is this price.
 
-\subsection{What is proved, in one paragraph}
-In three dimensions one flux quantum costs at least $c-o(1)$ per plane, where $1/c=1/(2a_3)+g^2/(2\pi^2)$ and $a_3\ge0.0034479$ is an explicit number. Therefore no flux enters below $H_0=g^2c/(2\pi)$. The number $a_3$ is small, because a constant $\nu_3=0.879$ that has to be below $1$ is close to $1$. We expect that the true critical field is much larger (Section~\ref{sec:open}).
+\subsection{What is new in this version}\label{sec:new}
+Version 1 treated three dimensions at temperature zero, with thresholds that are smaller by factors from $15$ to $63$ (Remark~\ref{rem:v1}). New are positive temperatures, two dimensions, upper bounds, and much larger constants. Three observations are behind this. The proof uses weak measurements as a mathematical device; they destroy a part of the bond energy, and this part comes back in the gradient energy, which version 1 gave away. The local bound may be a concave function of the weights, and then only the slow motions suffer when the measurement goes on. And there is a flux inequality with the best constant for weak fields (Section~\ref{sec:flux}). The list of changes is at the end of the paper.
 
 \section{Model and results}\label{sec:results}
 \subsection{The matter}
-Let $d\ge1$, $L\ge4$ even, $\Lambda=(\Z/L\Z)^d$ and $V=L^d$. On each site there is at most one boson; $a_x^*$, $a_x$ create and annihilate it. All particles have the same charge. The charge acts only through the phases of the hopping: there is \emph{no Coulomb repulsion and no other force between different sites}. The hopping amplitude is $1$ and is the unit of energy. The chemical potential is zero; without a field there is then a ground state with exactly $V/2$ particles (Proposition~\ref{prop:gd}).
+Let $d\in\{2,3\}$, $L\ge4$ even, $\Lambda=(\Z/L\Z)^d$ and $V=L^d$. On each site there is at most one boson; $a_x^*$, $a_x$ create and annihilate it. All particles have the same charge. The charge acts only through the phases of the hopping: there is \emph{no Coulomb repulsion and no other force between different sites}. The hopping amplitude is $1$ and is the unit of energy. The chemical potential is zero; without a field $V/2$ is then the most probable number of particles (Proposition~\ref{prop:gd}).
 
 A \emph{gauge field} is a real function $A$ on oriented bonds with $A_{yx}=-A_{xy}$. Choose one orientation $b=(x,y)$ for each bond. Read ``occupied'' as ``spin up''; then $a_x^*=S^+_x$ and $a_x=S^-_x$ with the spin-$\half$ matrices $S^\pm=S^1\pm\ii S^2$, and
 \begin{equation}\label{HA}
 H_A=-\sum_{b=(x,y)}\hop_b,\qquad\hop_b=\ee^{\ii A_b}S^+_xS^-_y+\ee^{-\ii A_b}S^+_yS^-_x .
 \end{equation}
-At $A=0$ this is the quantum XY model $-2\sum_b(S^1_xS^1_y+S^2_xS^2_y)$. Let $E(A)$ be the lowest eigenvalue of $H_A$ over all particle numbers, and $E_{V/2}(A)$ the lowest one for exactly $V/2$ particles.
+At $A=0$ this is the quantum XY model $-2\sum_b(S^1_xS^1_y+S^2_xS^2_y)$. Let $T\ge0$ be the temperature. For $T>0$ let
+\begin{equation}\label{F}
+F(A)=-T\ln\tr\ee^{-H_A/T}
+\end{equation}
+be the free energy with all particle numbers, and let $F_{V/2}(A)$ be the same with exactly $V/2$ particles. For $T=0$ let $F(A)=E(A)$ be the lowest eigenvalue of $H_A$ over all particle numbers, and $F_{V/2}(A)$ the lowest one for exactly $V/2$ particles. Without a field, and for $d=3$, the model has a phase transition at $T_c=2.017$ according to Monte Carlo computations \cite{CR}.
 
 On $\C^\Lambda$ let $(D_Av)_b=v_x-\ee^{\ii A_b}v_y$ and
 \begin{equation}\label{Delta}
 \Delta_A=D_A^*D_A=2d-h_A,\qquad\av{v,\Delta_Av}=\sum_b\abs{v_x-\ee^{\ii A_b}v_y}^2 ,
 \end{equation}
-where $h_A$ is the hopping matrix of one particle. (Scalar products are linear in the second entry.) Let $l_1(A)\ge0$ be the lowest eigenvalue of $\Delta_A$. The central quantity is
+where $h_A$ is the hopping matrix of one particle, $-2d\le h_A\le2d$. (Scalar products are linear in the second entry.) Let $\Delta^{\parallel}_A$ be the same sum over the bonds in the directions $1$ and $2$ only; for $d=2$, $\Delta^{\parallel}_A=\Delta_A$, and for $d=3$ it is the sum over the planes orthogonal to direction $3$. Clearly $\Delta^\parallel_A\le\Delta_A$. The central quantity is
 \begin{equation}\label{M}
-M(A)=\sup\Bigl\{\sum_xW_x:\ W=\mathrm{diag}(W_x)\text{ real},\ 0\le W\le\Delta_A\Bigr\} .
+M(A)=\sup\Bigl\{\sum_xW_x:\ W=\diag(W_x)\text{ real},\ 0\le W\le\Delta^\parallel_A\Bigr\} .
 \end{equation}
 It measures locally how much the field $A$ keeps the gradient of a wave function from vanishing.
 
 \subsection{The field}\label{sec:field}
-Let $d=3$. The magnetic field is a real function $B$ on the plaquettes with
+The magnetic field is a real function $B$ on the plaquettes with
 \begin{equation}\label{B}
-B_p\equiv(\curl A)_p\ (\mathrm{mod}\ 2\pi),\qquad\sum_{p\in\partial\text{cube}}\pm B_p=0\ \text{ for every cube (no magnetic charges)} .
+B_p\equiv(\curl A)_p\ (\mathrm{mod}\ 2\pi),\qquad\text{and for $d=3$}\quad\sum_{p\in\partial\text{cube}}\pm B_p=0\ \text{ for every cube}
 \end{equation}
-The matter feels only $\ee^{\ii B_p}$, the field energy depends on the real number $B_p$. Flux $2\pi$ through one plaquette is allowed and is not seen by the bosons. By \eqref{B} the flux through every plane orthogonal to direction~$3$ is the same number $2\pi k$ with an integer $k$: the sum of $\curl A$ over a closed plane is $0$, and neighbouring planes have the same flux. Let $g>0$ and let $H$ be a real number. The total energy is
+(no magnetic charges).
+The matter feels only $\ee^{\ii B_p}$, the field energy depends on the real number $B_p$. Flux $2\pi$ through one plaquette is allowed and is not seen by the bosons. The sum of $\curl A$ over a closed plane is $0$, so the flux through each plane orthogonal to direction~$3$ (for $d=2$: through the torus) is $2\pi k$ with an integer $k$; for $d=3$ it is the same number for all these planes by \eqref{B}. Let $g>0$ and let $H$ be a real number. The total free energy is
 \begin{equation}\label{G}
-G_H(A,B)=E(A)+\frac1{2g^2}\sum_p(B_p-H_p)^2 ,
+G_H(A,B)=F(A)+\frac1{2g^2}\sum_p(B_p-H_p)^2 ,
 \end{equation}
-with $H_p=H$ on the plaquettes orthogonal to direction $3$ and $H_p=0$ on the others. Since $\sum_pB_pH_p=2\pi kHL$,
+with $H_p=H$ on the plaquettes orthogonal to direction $3$ (for $d=2$: on all) and $H_p=0$ on the others. Therefore
 \begin{equation}\label{G2}
-G_H(A,B)-G_H(0,0)=E(A)-E(0)+\frac1{2g^2}\sum_pB_p^2-\frac{2\pi H}{g^2}\,kL .
+G_H(A,B)-G_H(0,0)=F(A)-F(0)+\frac1{2g^2}\sum_pB_p^2-\frac{2\pi H}{g^2}\,kL^{d-2} .
 \end{equation}
-The field is \emph{classical and static}: for each field the matter is in its exact ground state, and then one minimises over the field. There are no photons and no fluctuations of the field. The pairs $(A,B)$ and $(A',B)$ are gauge equivalent if $A'_b-A_b-(\alpha_x-\alpha_y)\in2\pi\Z$ for all $b=(x,y)$, with a real function $\alpha$ on the sites; then $E(A')=E(A)$.
+The field is \emph{classical and static}: for each field the matter is in its exact equilibrium state, and then one minimises over the field. The field has no entropy. There are no photons and no fluctuations of the field. For $d=2$ the field and its energy live in the plane. The pairs $(A,B)$ and $(A',B)$ are gauge equivalent if $A'_b-A_b-(\alpha_x-\alpha_y)\in2\pi\Z$ for all $b=(x,y)$, with a real function $\alpha$ on the sites; then $F(A')=F(A)$.
 
-\emph{Minimisers exist.} Modulo $2\pi$, $A$ varies in a compact set on which $E$ is continuous, $B$ varies in a closed set, and the field energy tends to infinity with $B$.
+\emph{Minimisers exist.} Modulo $2\pi$, $A$ varies in a compact set on which $F$ is continuous, $B$ varies in a closed set, and the field energy tends to infinity with $B$.
 
-\emph{Units.} $B$ and $H$ are fluxes per plaquette, and the flux quantum is $2\pi$. For lattice constant $\ell$, hopping energy $t$ and charge $q$ one has $g^2=\mu_0\,\ell\,t\,(q/\hbar)^2$. For $q=2e$, $t=1$~eV and $\ell=1$~nm this is about $0.002$. So $g^2\ge1$ in the tables below does not describe known materials; it shows how the bound depends on $g$.
+\emph{Units.} $B$ and $H$ are fluxes per plaquette, and the flux quantum is $2\pi$. In three dimensions, for lattice constant $a_0$, hopping energy $t$ and charge $q$ one has $g^2=\mu_0\,a_0\,t\,(q/\hbar)^2$. For $q=2e$, $t=1$~eV and $a_0=1$~nm this is about $0.002$. So $g^2\ge1$ in the table below does not describe known materials; for $g^2<1$ see the lines after the table.
 
 \subsection{Theorems}
-Let $j_d=\sqrt{d(d+1)}$, $\kappa_d=\sqrt{2d-1}/(2\sqrt{j_d})$,
-\begin{equation}\label{phi}
-\phi(l)=\Bigl(\frac{2d}{l(4d-l)}\Bigr)^{1/2},\qquad Y_d=\int_{[-\pi,\pi]^d}\phi\bigl(\eps(p)\bigr)\frac{\dd^dp}{(2\pi)^d},\qquad\nu_d=\sqrt{j_d}\;Y_d ,
-\end{equation}
-with $\eps(p)=\sum_\mu(2-2\cos p_\mu)$.
+Let $H_c(L)$ be the supremum of the numbers $h$ such that for all $\abs H\le h$ every minimiser of $G_H$ has $B=0$ on every plaquette.
 
-\begin{theorem}[local lower bound]\label{thm:local}
-Let $d\ge1$, $L\ge4$ even, $A$ any gauge field with $l_1(A)>0$, $W_0$ any real diagonal matrix with $0\le W_0\le\Delta_A$, and $0<s<1$. Then
-\begin{equation}\label{local}
-E(A)-E(0)\ \ge\ \half\sum_xW_0(x)\int_0^s\frac{\dd\sigma}{1+\kappa_d\ln\frac1{1-\sigma}}\ -\ \sqrt{j_d}\,\bigl(1-\sqrt{1-s}\bigr)\tr\bigl[W_0\,\phi(\Delta_A)\bigr] .
-\end{equation}
-If $l_1(A)=0$, then $W_0=0$ is the only such matrix, and $E(A)\ge E(0)$.
-\end{theorem}
-The first term is a gain: it is what a condensate would pay for the gradient. The second term is the price of the measurements. The next theorem says that in three dimensions the gain wins.
-
-\begin{theorem}[every gauge field, $d=3$]\label{thm:all}
-Let $d=3$ and
-\begin{equation}\label{a3}
-a_3=\sup_{0<s<1}\ \half\int_0^s\Bigl[\frac1{1+\kappa_3\ln\frac1{1-\sigma}}-\frac{\nu_3}{\sqrt{1-\sigma}}\Bigr]\dd\sigma .
-\end{equation}
-Then $a_3>0$, and there is a constant $C$ such that for all even $L\ge4$ and all gauge fields $A$
-\begin{equation}\label{all}
-E(A)-E(0)\ \ge\ \Bigl(a_3-\frac{C\ln L}{L^2}\Bigr)M(A)-\frac CL .
-\end{equation}
-\end{theorem}
-
-\begin{theorem}[no flux below $H_0$]\label{thm:main}
-Let $d=3$, $g>0$ and
-\begin{equation}\label{H0}
-\frac1c=\frac1{2a_3}+\frac{g^2}{2\pi^2},\qquad H_0=\frac{g^2c}{2\pi},\qquad\text{that is}\qquad\frac1{H_0}=\frac1\pi+\frac\pi{g^2a_3} .
-\end{equation}
+\begin{theorem}[numbers in three dimensions]\label{thm:main}
+Let $d=3$, and let $H_0(T,g)$ and $H_1(g)$ be the numbers of Table~\ref{tab:H0}.
 \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
-\item For every $\abs H<H_0$ there is $L_0=L_0(g,H)$ such that for all even $L\ge L_0$: $G_H(A,B)\ge G_H(0,0)$ for all $(A,B)$, with equality only if $B=0$ on every plaquette and $A$ is gauge equivalent to $0$.
-\item There are numbers $c_L\to c$, dependent only on $g$ and $L$, and a constant $C$, such that every field with flux $2\pi k$, $k\ne0$, has $G_H(A,B)-G_H(0,0)\ge\bigl(c_L-\frac{2\pi\abs H}{g^2}\bigr)\abs kL-\frac CL$, for every $H$ and every even $L\ge4$.
-\item If $k=0$, then $G_H(A,B)-G_H(0,0)\ge\frac1{2g^2}\sum_pB_p^2$, for every $H$ and every even $L\ge4$.
-\item If $\abs H>\pi$, no minimiser has $B=0$, for every even $L\ge4$. Moreover $H_0\to\pi$ as $g\to\infty$.
+\item For every $\abs H<H_0(T,g)$ there is $L_0$, which can also be used for all smaller $\abs H$, such that for all even $L\ge L_0$: $G_H(A,B)\ge G_H(0,0)$ for all $(A,B)$, with equality only if $B=0$ on every plaquette and $A$ is gauge equivalent to $0$.
+\item If $\abs H>H_1(g)$, no minimiser has $B=0$, for every temperature $T\ge0$ and every even $L\ge24$. For every $g>0$ the same holds if $\abs H>\pi$, for every even $L\ge4$.
 \end{enumerate}
-All this remains true if $E$ is replaced by $E_{V/2}$, the lowest energy of exactly $V/2$ particles.
+All this remains true if $F$ is replaced by $F_{V/2}$. In particular
+\[H_0(T,g)\le\liminf_{L\to\infty}H_c(L)\le\limsup_{L\to\infty}H_c(L)\le H_1(g) .\]
 \end{theorem}
-Let $H_c(L)$ be the supremum of the numbers $h$ such that for all $\abs H\le h$ every minimiser has $B=0$. The theorem says
-\[H_0\le\liminf_{L\to\infty}H_c(L)\le\limsup_{L\to\infty}H_c(L)\le\pi .\]
-The value of $H_c$ is not determined, and $H_0$ is not the critical field.
-
-\begin{proposition}[numbers, certified by two programs]\label{prop:numbers}
-$0.87889\le\nu_3\le0.87894$, $a_3\ge0.0034479$, and the values of Table~\ref{tab:H0} are lower bounds of $H_0$. By hand: $\nu_3\le0.9357$. In two dimensions $\nu_2=6^{1/4}\pi/(2\Gamma(\frac34)^4)=1.0902\ldots$
-\end{proposition}
-All values are rounded down where they are lower bounds. For small $g$ one has $H_0\approx a_3g^2/\pi$.
-
 \begin{table}[ht]
-\caption{Certified lower bounds of $H_0$.}\label{tab:H0}
-\begin{tabular}{@{}lccccccc@{}}\toprule
-$g^2$&$0.01$&$0.1$&$1$&$10$&$100$&$1000$&$10^4$\\\midrule
-$H_0\ge$&$0.0000109$&$0.000109$&$0.001097$&$0.01093$&$0.10604$&$0.8133$&$2.442$\\\bottomrule
+\caption{Proved bounds for the lower critical field in three dimensions, certified by two programs. Flux per plaquette, flux quantum $2\pi$, hopping amplitude $1$. Below $H_0$ no flux enters (large $L$), above $H_1$ flux enters.}\label{tab:H0}
+\begin{tabular}{@{}lccc@{}}\toprule
+$g^2$&$1$&$10$&$100$\\\midrule
+$H_1$, all $T$&$0.507$&$1.93$&$2.95$\\\midrule
+$H_0$, $T=0$&$0.0690$&$0.422$&$1.63$\\
+$H_0$, $T\le0.2$&$0.0371$&$0.242$&$1.11$\\
+$H_0$, $T\le0.4$&$0.0215$&$0.136$&$0.673$\\
+$H_0$, $T\le0.6$&$0.0095$&$0.0596$&$0.303$\\
+$H_0$, $T\le0.8$&$0.00109$&$0.0063$&$0.0326$\\\bottomrule
 \end{tabular}
 \end{table}
+The true critical field is not determined, and $H_0$ is not the critical field. Every row holds at all temperatures up to the one that is given. For $0<g^2<1$ Theorem~\ref{thm:main}(i) also holds with $H_0(T,g)=g^2H_0(T,1)$, that is with $0.0690\,g^2$ at $T=0$ and $0.0215\,g^2$ for $T\le0.4$; and a threshold for one $g$ is a threshold for every larger $g$ (Section~\ref{sec:threshold}). More values are in Figure~\ref{fig:temperature}. The upper values come from a trial state, a vortex line (Section~\ref{sec:upper}).
+
+\begin{theorem}[higher temperatures, $d=3$]\label{thm:hot}
+Let $d=3$ and $0\le T\le1.58$. For every $g>0$ there is a number $H_0(T,g)>0$ such that for every $\abs H<H_0(T,g)$ there is $L_0$ with: for all even $L\ge L_0$ every minimiser of $G_H$ has $B=0$ on every plaquette, and $A$ is gauge equivalent to $0$. The same holds for $F_{V/2}$. If $\abs H>\pi$, no minimiser has $B=0$.
+\end{theorem}
+For $0.8<T\le1.58$ we do not compute $H_0(T,g)$.
+
+At temperature zero there are better constants for weak coupling, and a result in two dimensions. Let
+\begin{equation}\label{astar}
+\begin{aligned}
+a_3^*&=\frac14-\frac3{16}\,Y_3^2,&Y_3&=\int_{[-\pi,\pi]^3}\Bigl(\frac{12+\mathsf h^2}{36-\mathsf h^2}\Bigr)^{1/2}\frac{\dd^3p}{(2\pi)^3},&\mathsf h&=\textstyle2\sum_{\mu=1}^3\cos p_\mu,\\
+a_2^*&=\frac{8-Y_2^2}{48},&Y_2&=\int_{[-\pi,\pi]^2}\Bigl(\frac{1+8u}{1-u}\Bigr)^{1/2}\frac{\dd\alpha\,\dd\beta}{(2\pi)^2},&u&=\cos^2\!\alpha\,\cos^2\!\beta .
+\end{aligned}
+\end{equation}
+
+\begin{theorem}[every coupling, $T=0$, $d=2$ and $d=3$]\label{thm:weak}
+Let $d\in\{2,3\}$ and $T=0$. For every positive $a<a_d^*$ there are finite constants $C_a$ and $L_a$ such that for all $g>0$, all even $L\ge L_a$ and all
+\begin{equation}\label{Hweak}
+\abs H\ \le\ a\,\min\Bigl\{g^2,\frac1{2C_a}\Bigr\}
+\end{equation}
+every minimiser of $G_H$ has $B=0$ on every plaquette, and $A$ is gauge equivalent to $0$. The same holds for $F_{V/2}$. If $\abs H>\pi$, no minimiser has $B=0$.
+\end{theorem}
+So at $T=0$ the lower critical field is positive for every $g$ also in two dimensions, and since $L_a$ does not depend on $g$ or $H$,
+\begin{equation}\label{smallg}
+\liminf_{g\to0}\ \inf_{L\ge L_a,\ L\text{ even}}\ \frac{H_c(L)}{g^2}\ \ge\ a\qquad\text{for every }a<a_d^* .
+\end{equation}
+The constants $C_a$ and $L_a$ are not computed; therefore Theorem~\ref{thm:weak} contains no number for a fixed $g$. In three dimensions Theorem~\ref{thm:main} fills this gap, in two dimensions nothing does.
+
+\begin{proposition}[numbers, certified by two programs]\label{prop:numbers}
+The values of Table~\ref{tab:H0} hold; $a_3^*\ge0.1173$ and $a_2^*\ge0.0192$. (One of the two programs gives more: $a_3^*\in[0.117407,0.117450]$ and $a_2^*\in[0.019270,0.019272]$.) By hand: $a_3^*\ge0.107$ and $a_2^*\ge0.0126$.
+\end{proposition}
+All values are rounded down where they are lower bounds and up where they are upper bounds.
+
+\begin{remark}\label{rem:v1}
+Version 1 had the values $0.001097$, $0.01093$, $0.10604$ in the place of $H_0$ at $T=0$ for $g^2=1,10,100$, and $0.00109\,g^2$ for small $g$. They were correct and are now superseded.
+\end{remark}
+\begin{remark}
+The local bounds cannot be improved very much. The trial state of Section~\ref{sec:upper} gives $E(A)-E(0)\le\half e_0\av{\mathbf1,\Delta_A\mathbf1}$, where $\mathbf1$ is the constant function and $e_0\le\sqrt{12}/6$ is the energy per bond. For a small constant twist of the phases this shows that no constant larger than $\half e_0\le0.289$ can stand in the place of $a_3^*$ in a bound of the form $E(A)-E(0)\ge a\sum_xW_x$.
+\end{remark}
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[baseline=(current axis.south)]
-\begin{axis}[width=.485\textwidth,height=5.6cm,xlabel={$s$},ylabel={$1000\times$ value for this $s$},xmin=0,xmax=.26,ymin=-1.5,ymax=4.2,
- tick label style={font=\scriptsize,/pgf/number format/fixed},label style={font=\footnotesize},title style={font=\footnotesize},title={(a) the constant $a_3$}]
-\addplot[thick,blue!60!black] coordinates {(0.000,0.000000)(0.010,0.579382)(0.020,1.106482)(0.030,1.581014)(0.040,2.002684)(0.050,2.371186)(0.060,2.686202)(0.070,2.947405)(0.080,3.154453)(0.090,3.306992)(0.100,3.404657)(0.110,3.447069)(0.120,3.433833)(0.130,3.364542)(0.140,3.238774)(0.150,3.056091)(0.160,2.816038)(0.170,2.518145)(0.180,2.161924)(0.190,1.746869)(0.200,1.272456)(0.210,0.738139)(0.220,0.143355)(0.230,-0.512481)(0.240,-1.229978)(0.250,-2.009767)(0.260,-2.852502)};
-\addplot[dashed,gray] coordinates {(0,3.449)(.26,3.449)};
-\addplot[gray] coordinates {(0,0)(.26,0)};
-\node[font=\scriptsize,anchor=south] at (axis cs:.19,3.45) {$a_3=0.00344\ldots$};
-\end{axis}
-\end{tikzpicture}\hfill
-\begin{tikzpicture}[baseline=(current axis.south)]
-\begin{loglogaxis}[width=.485\textwidth,height=5.6cm,xlabel={$g^2$},ylabel={field $H$ (flux quantum $=2\pi$)},xmin=.01,xmax=1e5,ymin=5e-6,ymax=30,
- tick label style={font=\scriptsize},label style={font=\footnotesize},title style={font=\footnotesize},title={(b) the threshold $H_0$},legend style={font=\scriptsize,at={(.97,.05)},anchor=south east,draw=none,fill=none}]
-\addplot[thick,blue!60!black,domain=.01:1e5,samples=60] {1/(1/pi+pi/(x*.0034479))};
-\addplot[dashed,gray,domain=.01:1e5,samples=2] {pi};
-\addplot[dotted,thick,gray,domain=.01:4e3,samples=2] {x*.0034479/pi};
-\legend{$H_0$,$\pi$,$a_3g^2/\pi$}
-\node[font=\scriptsize] at (axis cs:.6,9) {flux enters};
-\node[font=\scriptsize] at (axis cs:1200,.004) {no flux (large $L$)};
-\node[font=\scriptsize] at (axis cs:.35,.05) {not decided};
-\end{loglogaxis}
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.86\textwidth,height=7.6cm,xmin=0,xmax=2.2,ymin=5e-4,ymax=8,xlabel={temperature $T$ (hopping amplitude $=1$)},ylabel={field $H$ (flux quantum $=2\pi$)},
+ tick label style={font=\footnotesize},label style={font=\footnotesize},legend style={font=\scriptsize,at={(.985,.035)},anchor=south east,draw=gray!50},legend cell align=left]
+\addplot[draw=none,fill=gray!18,forget plot] coordinates {(0.8,5e-4)(1.58,5e-4)(1.58,8)(0.8,8)} \closedcycle;
+\addplot[thick,mark=*,mark size=1.3pt,blue!60!black] coordinates {(0,0.069051)(0.1,0.048139)(0.2,0.037126)(0.3,0.028992)(0.4,0.021519)(0.5,0.015081)(0.6,0.009538)(0.7,0.004827)(0.75,0.002823)(0.8,0.001096)};
+\addplot[thick,mark=square*,mark size=1.3pt,red!60!black] coordinates {(0,0.42278)(0.1,0.30707)(0.2,0.24257)(0.3,0.18655)(0.4,0.13641)(0.5,0.09527)(0.6,0.05962)(0.7,0.02953)(0.75,0.01693)(0.8,0.00639)};
+\addplot[thick,mark=triangle*,mark size=1.7pt,green!40!black] coordinates {(0,1.6304)(0.1,1.3447)(0.2,1.1155)(0.3,0.8426)(0.4,0.6738)(0.5,0.4781)(0.6,0.3032)(0.7,0.151)(0.75,0.0866)(0.8,0.0326)};
+\legend{$H_0$ for $g^2=1$,$H_0$ for $g^2=10$,$H_0$ for $g^2=100$}
+\addplot[dashed,blue!60!black,domain=0:2.2,samples=2,forget plot] {0.507};
+\addplot[dashed,red!60!black,domain=0:2.2,samples=2,forget plot] {1.93};
+\addplot[dashed,green!40!black,domain=0:2.2,samples=2,forget plot] {2.95};
+\addplot[dotted,thick,forget plot] coordinates {(2.017,5e-4)(2.017,8)};
+\node[font=\scriptsize,align=center] at (axis cs:1.19,.015) {$H_0>0$ exists,\\no number};
+\node[font=\scriptsize,anchor=west] at (axis cs:.03,5.2) {above the dashed lines flux enters};
+\node[font=\scriptsize,anchor=east] at (axis cs:2.01,.06) {$T_c$ (Monte Carlo)};
+\end{semilogyaxis}
 \end{tikzpicture}
-\caption{(a) The function of $s$ whose maximum is $a_3$. The gain and the price nearly cancel. (b) Below the solid line no flux enters for large $L$ (Theorem~\ref{thm:main}(i)); above the dashed line flux enters (iv). Between the lines nothing is proved. Floating point curves; the certified numbers are in Table~\ref{tab:H0}.}\label{fig:constants}
+\caption{Three dimensions. Solid: the certified lower bounds $H_0(T,g)$ for ten temperatures $T\le0.8$, all below the true critical field; the straight lines between the points only guide the eye; each value also holds at all smaller temperatures. Dashed: the proved upper bounds $H_1(g)$. Grey: Theorem~\ref{thm:hot} gives a positive threshold without a number. Between $1.58$ and the critical temperature we prove nothing.}\label{fig:temperature}
 \end{figure}
 
-\subsection{Finite size}\label{sec:finite}
-The proof gives a bound for each even $L$. Let $\alpha,\beta$ be the numbers $\alpha_{L,N}$, $\beta_{L,N}$ of Lemma~\ref{lem:trace}, and for $0<s<1$ and $N\ge1$ put
-\[u=\half\int_0^s\frac{\dd\sigma}{1+\kappa_3\ln\frac1{1-\sigma}}-\sqrt{j_3}(1-\sqrt{1-s})\,\alpha,\qquad v=\sqrt{j_3}(1-\sqrt{1-s})\,\beta .\]
-If $u>0$, then $H_c(L)\ge\frac{g^2}{2\pi}\bigl\{\bigl[\frac1{2u}+\frac{g^2}{2\pi^2}\bigr]^{-1}-\frac vL\bigr\}$ (end of Section~\ref{sec:mainproof}). Table~\ref{tab:L} gives the best values that we found over $s$ and $N$. They are evaluated in floating point and are \emph{not} certified.
-\begin{table}[ht]
-\caption{Lower bounds of $H_c(L)$ for finite $L$, floating point, digits cut off. For $L=4$ the bound is empty.}\label{tab:L}
-\begin{tabular}{@{}lcccccc@{}}\toprule
-$L$&$4$&$6$&$8$&$16$&$32$&$64$\\\midrule
-$g^2=1$&--&$0.0001$&$0.0004$&$0.0008$&$0.0010$&$0.0010$\\
-$g^2=100$&--&$0.0091$&$0.0381$&$0.0857$&$0.1007$&$0.1047$\\\bottomrule
-\end{tabular}
-\end{table}
+
+\begin{remark}[a machine-checked version]\label{rem:lean}
+For hard-core bosons (the spin-$\half$ XY model, hopping amplitude $1$, particle number not fixed, zero chemical potential) on the cubic torus of even side $L$, coupled to a static classical magnetic field $B$ with its own energy $\frac1{2g^2}\sum_p(B_p-H_p)^2$, the following has a complete proof in Lean~4 (Mathlib): \emph{if $L\ge10^{10}$, $\frac1{H_0}=\frac1\pi+\frac{3000\pi}{g^2}$, $\abs h<H_0$ and $L>\frac{2g^2}{\pi(H_0-\abs h)}$, then at zero temperature the state without field is a minimiser of the total energy, and every minimiser has $B=0$ on every plaquette.} For small $g$ the Lean constant is $H_0\approx\frac{g^2}{3000\pi}$, about $\frac{g^2}{9400}$, in units in which the flux quantum per plaquette is $2\pi$. It is much smaller than the bounds proved on paper in this article and is not the critical field. Also in Lean: flux $2\pi k$ through the torus raises the total energy by at least $\frac{2\pi}{g^2}(H_0-\abs h)\abs k\,L-4$; and for $\abs h>\pi$ no minimiser has $B=0$. The proof uses only the three standard axioms of Lean; no assumption about the bosons, such as long-range order or a stiffness, is made. It uses \eqref{oldflux} in the place of Lemmas~\ref{lem:plaq} to~\ref{lem:price}. Not in Lean are the numbers of Theorem~\ref{thm:main}, positive temperature, two dimensions, the statement for exactly $V/2$ particles, and the uniqueness of $A$ up to gauge. The files are in the folder \texttt{lean}; all definitions and the statements fit on one page (\texttt{MeissnerStatement.lean}).
+\end{remark}
 
 \subsection{What is not proved}\label{sec:limits}
-The theorem is about equilibrium in the bulk, for one model. It is not a proof of the Meissner effect for superconductors made of electrons, and it lacks the following.
+The theorems are about equilibrium in the bulk, for one model. They are not a proof of the Meissner effect for superconductors made of electrons, and they lack the following.
 \begin{itemize}[leftmargin=1.6em]
 \item \emph{No surface.} A torus has no boundary. In the state of lowest energy the field is zero and all currents vanish. In a real sample the field is not zero near the surface; it decays over a certain length and is carried by currents along the surface. Nothing is proved about this.
 \item \emph{No statement about flow.} Nothing is proved about resistance, moving flux, or states that are not of lowest energy.
-\item \emph{No Coulomb force,} no other interaction between sites, no disorder, only half filling, only temperature zero.
+\item \emph{No Coulomb force,} no other interaction between sites, no disorder, only half filling.
 \item \emph{A classical static field.} With a fluctuating field the question changes; see \cite{TK2}.
-\item \emph{The size $L_0(g,H)$} is not computed. In our proof it grows without bound as $\abs H\to H_0$.
-\item \emph{The bound is small.} For small $g$ we expect the true threshold to be hundreds of times larger (Section~\ref{sec:open}).
-\item \emph{Two dimensions.} There $\nu_2=1.09>1$, and the bound proved here is empty for large $L$. This says nothing about the truth of the statement there.
+\item \emph{Two dimensions are not a thin film.} In our two-dimensional model the field exists only in the plane. A real film sits in space, the field also has energy outside the film, and a weak field perpendicular to a large film does enter. This is a different problem.
+\item \emph{Sizes and constants.} The sizes $L_0$ and $L_a$ exist but are not computed; in Theorem~\ref{thm:main} $L_0$ grows without bound as $\abs H\to H_0$. In Theorems~\ref{thm:hot} and \ref{thm:weak} the constants that determine the threshold at a fixed $g$ are not computed either.
+\item \emph{Temperature.} In three dimensions nothing is proved between $T=1.58$ and the critical temperature, and in two dimensions nothing for $T>0$.
+\item \emph{A gap between the bounds.} At $T=0$ the two sides of Table~\ref{tab:H0} differ by at most the factors $7.4$, $4.6$ and $1.9$ for $g^2=1,10,100$; at $T=0.8$ they are far apart. For small $g$ the upper side has a logarithm of $1/g$ that our lower bound misses (Section~\ref{sec:open}).
 \item The matter is a gas of bosons with a hard core, a textbook model of a charged superfluid. It is not a model of electrons.
 \end{itemize}
 No specialist from outside has reviewed the proofs.
 
 \subsection{Earlier and related work}\label{sec:earlier}
-\emph{The same question for other matter.} The companion paper \cite{RM} treats quantum rotors, the usual model of a Josephson junction array, by the same scheme. There the local bound comes from a Gaussian pointer instead of repeated measurements, the constants are larger, and two dimensions and low temperatures are included. The flux inequality (Section~\ref{sec:flux}) is common to both papers; we prove it in both, so that each can be read alone.
+\emph{The same question for other matter.} The companion paper \cite{RM} treats quantum rotors, the usual model of a Josephson junction array, in two and three dimensions. There a Gaussian pointer takes the place of the repeated measurements.
 
 \emph{Vanishing induction in a microscopic model.} Bru and de Siqueira Pedra \cite{BP} proved for lattice fermions with an attraction of infinite range, of the type of Bardeen, Cooper and Schrieffer and without hopping, that with the field energy included the total induction vanishes in the limit of a large box, at low temperature and strong coupling, with currents at the boundary; small hopping is discussed with a sketch of proof. There the field acts on the spins and not on the motion of the charges. So a proof of vanishing bulk induction in some microscopic lattice model is not new.
 
@@ -211,66 +215,65 @@ No specialist from outside has reviewed the proofs.
 
 \emph{Gauge fields that fluctuate.} For the abelian Higgs model on a unit lattice at weak coupling Balaban, Brydges, Imbrie and Jaffe \cite{BBIJ} proved exponential decay of correlations (a mass gap); see also Goswami \cite{Goswami}. Decay is not proved here. On the other hand there is no net flux and no applied field in these papers. Tada and Koma \cite{TK1,TK2} proved theorems on the absence of order for electrons with gauge fields. For lattice fermions in a classical gauge field the best field need not be zero: in a model of Koma \cite{Koma} it is the flux $\pi$ per plaquette. So nothing in the present paper extends to electrons without a new idea.
 
-\emph{Continuum.} Wreszinski \cite{Wr} studied free charged bosons in a constant magnetic field. For the first critical field in the Ginzburg--Landau theory, with the logarithm that our bound misses, see Rom\'an \cite{Roman} and the references there.
+\emph{Continuum.} Wreszinski \cite{Wr} studied free charged bosons in a constant magnetic field. For the first critical field in the Ginzburg--Landau theory, with the logarithm that our lower bound misses, see Rom\'an \cite{Roman} and the references there. The identity behind our flux inequality, a completed square with a boundary term, is due to Bogomolny \cite{Bog} in the continuum.
 
-\emph{Stiffness of the same matter.} In \cite{FT} it is shown for the same model that a twist of the boundary condition by a fixed angle costs an energy of order $L$, with the constant $0.145$, and that every gauge field costs at least a multiple of $l_1(A)V$, without an explicit constant. For twists \cite{FT} is much better than \eqref{all}, whose constant is $0.0034$. New here is that the bound is local, that it holds with an explicit constant for every field, and that the energy of the field is included. For infinitesimal fields two recent preprints, which we have not checked, concern the same matter. D'Ambrosio \cite{DA} shows for hard-core bosons that a condensate implies a static transverse stiffness, a second derivative at zero field, that stays away from zero with growing size; with the order proved in \cite{DLS} this applies to the present model. Misaki \cite{Misaki} proves a condensate and a positive optical Drude weight on the square lattice at every density. Fields of fixed size, net flux and the energy of the field are not treated there.
+\emph{Stiffness of the same matter.} In \cite{FT} it is shown for the same model that a twist of the boundary condition by a fixed angle costs an energy of order $L^{d-2}$ in dimensions $d=2,3$; for $d=3$ and $T=0$ the constant is $0.145$ per unit of the lowest eigenvalue of $\Delta_A$ and per site, and the result holds up to $T=1.61$. For such fields this is a little better than our $0.117$ and $1.58$. New here is that the bound is local, that it holds for every field, and that the energy of the field is included. For infinitesimal fields two recent preprints, which we have not checked, concern the same matter. D'Ambrosio \cite{DA} shows for hard-core bosons that a condensate implies a static transverse stiffness, a second derivative at zero field, that stays away from zero with growing size; with the order proved in \cite{DLS} this applies to the present model. Misaki \cite{Misaki} proves a condensate and a positive optical Drude weight on the square lattice at every density. Fields of fixed size, net flux and the energy of the field are not treated there.
 
-\emph{What seems to be new.} Our search of the literature was limited (arXiv, DataCite and a web search). Of the works marked $^*$ in the list we have read the abstract only, and we know \cite{Sewell} from later literature. We found no lower bound, uniform in the size, for the lower critical field of a quantum lattice model with interactions of short range in which the field acts on the motion of the charges, apart from the companion paper.
+\emph{Our search of the literature} was limited (arXiv, DataCite and web searches). Of the works marked $^*$ in the list we have read the abstract only, and we know \cite{Sewell} and \cite{Bog} from later literature. We found no lower bound, uniform in the size, for the lower critical field of a quantum lattice model with interactions of short range in which the field acts on the motion of the charges, apart from the companion paper and version 1.
 
-\subsection{The idea of the proof}\label{sec:idea}
+\section{The idea of the proof}\label{sec:idea}
 \emph{Classical matter.} If $\av{S_x^-}=f_x$ were an ordinary function with $\abs{f_x}^2=n$, the energy would be at least $\sum_b\abs{f_x-\ee^{\ii A_b}f_y}^2=\av{f,\Delta_Af}\ge\sum_xW_x\abs{f_x}^2=n\sum_xW_x$ for every diagonal $W\le\Delta_A$. That is why diagonal matrices are useful: they need to know $\abs{f_x}^2$ only site by site, and no order.
 
 \emph{Quantum matter.} Gaussian domination turns this into an inequality for operators: for \emph{every} complex function $f$ and every gauge field
 \[H_A-E(0)\ \ge\ \av{f,\Delta_AS^-}+\av{f,\Delta_AS^-}^*-\av{f,\Delta_Af} .\]
-We want to insert for $f$ ``the value of $S^-$''. But $S^-_x$ is not a number, and its real and imaginary part do not commute. So we measure them, very weakly, again and again, and let $f$ be a sum of the outcomes. A measurement has two prices. The outcomes are noisy, and the measurement disturbs the state, which raises its energy. The product of the two is bounded below by the uncertainty relation; the best choice of the strength of the measurement gives the factor $\sqrt{j_d}$ in \eqref{local}. Here $j_d$ is the largest possible energy of the $2d$ bonds that meet at a site.
+We want to insert for $f$ ``the value of $S^-$''. But $S^-_x$ is not a number, and its real and imaginary part do not commute. So we measure them, very weakly, again and again, and let $f$ be a sum of the outcomes. A measurement has two prices. The outcomes are noisy, and the measurement disturbs the state: it destroys a part of the bond energy.
 
-\emph{What does the work.} $S^+_xS^-_x+S^-_xS^+_x=1$ in every state. So the symmetrised second moment of $S^-_x$ is $\half$ \emph{for all times}, however much one has measured. No information about the ground state is needed.
+\emph{What does the work.} $S^+_xS^-_x+S^-_xS^+_x=1$ in every state. So the symmetrised second moment $C(x,x)$ of $S^-_x$ is $\half$ \emph{for all times}, however much one has measured. No information about the equilibrium state is needed.
 
-\emph{Sublattices.} The measurement damps the bond energy between $x$ and $y$ at a known rate only if the noise at $x$ and at $y$ is not correlated. This can be arranged for every gauge field, because $\phi(\Delta_A)$ in \eqref{phi} is an even function of the hopping matrix $h_A$: $\phi(\Delta_A)=\sqrt{2d}\,(4d^2-h_A^2)^{-1/2}$.
+\emph{The destroyed energy comes back.} Let $C$ be the matrix of the symmetrised correlations of $S^-$ and let $\gamma_x$ be the strength of the measurement at $x$. The bond energy is lost at the rate $\half\tr C(\gamma h_A+h_A\gamma)$. Since $h_A=2d-\Delta_A$, this is $2d\sum_x\gamma_xC(x,x)$, a known number, minus $\half\tr C(\gamma\Delta_A+\Delta_A\gamma)$. The last term is again of the form of a gradient energy, and it can be used as a gain.
 
-\emph{From gradient to flux.} A flux quantum forces a gradient: a wave function that is parallel along the four sides of a plaquette comes back with the phase of the flux. The exception is a flux of exactly $2\pi$ through one plaquette, which the matter does not see; but then the field energy is large. The flux inequality of Section~\ref{sec:flux} weighs the two against each other.
+\emph{The price of information.} At a positive temperature the outcomes of the measurements lower the entropy of the state, and in the free energy this has to be paid. We estimate the information that a weak measurement can give (Lemma~\ref{lem:info}). The price is $T$ times this number. For low temperatures it can be paid out of the same gradient energy (Section~\ref{sec:explicit}). For higher temperatures it is too much, because the measurement also records fast motions. Then we measure only the slow part of $S^-$ and treat the fast part by linear response (Section~\ref{sec:hot}).
+
+\emph{Slow modes.} The largest price is paid at the modes with a small gradient energy. In three dimensions they are rare. A diagonal matrix $W$ that is both $\le\sigma$ and $\le\Delta_A$ is at most $2\sigma\Delta_A/(\Delta_A+\sigma)$, and this is much smaller than $\sigma$ at the slow modes. This observation gives explicit bounds for every $W$, however rough, in the form of a concave function of $W_x$.
+
+\emph{Weights that vary slowly.} In two dimensions the slow modes are not rare enough; the diagonal of $\Delta_A^{-1}$ grows like the logarithm of the size. The way out is that not every $W$ is needed. Where the field $B$ is not small, the field energy pays already. So one may average $W$ over large boxes and cut it off where $B$ is not small, at the price $C\sum_pB_p^2$. For $W$ that vary slowly all commutators are small. This gives the result in two dimensions, the best constant for weak coupling, and the result up to $T=1.58$, but no numbers at a fixed $g$.
+
+\emph{From gradient to flux.} Consider vectors $\psi_x$, $x$ in a plane torus, and the gradient energy of a plaquette. The currents along the four sides of the plaquettes add up to zero, because each side belongs to two plaquettes with opposite orientation. If one adds a multiple of these currents to the gradient energy, each plaquette costs at least about $\abs{B_p}$ times the mean of $\abs{\psi_x}^2$ at its corners. This is a lattice form of the completed square of Bogomolny. It gives the flux $2\pi k$, and it still works if the density $\abs{\psi_x}^2$ is thinned out where $B$ is large.
 
 \section{Gaussian domination with a gauge field}\label{sec:gd}
 For $b=(x,y)$ let $d_b=S^-_x-\ee^{\ii A_b}S^-_y$. For complex numbers $\xi=(\xi_b)$ let
 \[H_A(\xi)=H_A-\sum_b\bigl(\cc{\xi_b}d_b+\xi_bd_b^*\bigr)+\sum_b\abs{\xi_b}^2 ,\]
-and let $E(A,\xi)$ be its lowest eigenvalue.
+and let $F(A,\xi)=-T\ln\tr\ee^{-H_A(\xi)/T}$ for $T>0$, and the lowest eigenvalue of $H_A(\xi)$ for $T=0$.
 
 \begin{proposition}\label{prop:gd}
-Let $d\ge1$ and $L\ge4$ even. Then $E(A,\xi)\ge E(0)$ for all $A$ and $\xi$. In particular, with $\xi=D_Af$,
+Let $L\ge4$ be even and $T\ge0$. Then $F(A,\xi)\ge F(0)$ for all $A$ and $\xi$. In particular $F(A)\ge F(0)$, and for every density matrix $\rho'$ and every $f\in\C^\Lambda$, with $\mathsf s_x=\tr\rho'S^-_x$ and the entropy $\mathcal S(\rho')=-\tr\rho'\ln\rho'$,
 \begin{equation}\label{gd}
-H_A-E(0)\ \ge\ \av{f,\Delta_AS^-}+\av{f,\Delta_AS^-}^*-\av{f,\Delta_Af}\qquad\text{for all }f\in\C^\Lambda ,
+\tr\rho'H_A-2\re\av{f,\Delta_A\mathsf s}+\av{f,\Delta_Af}-T\,\mathcal S(\rho')\ \ge\ F(0) .
 \end{equation}
-where $S^-=(S^-_x)_x$ is read as a vector of operators, and $E(A)\ge E(0)$. Moreover $E(0)=E_{V/2}(0)$.
+Moreover $F(0)\le F_{V/2}(0)\le F(0)+T\ln(V+1)$.
 \end{proposition}
-This is \cite[Prop.~3.1]{FT}, whose statement at temperature zero, $E(A,\xi)\ge E(0)$ for every $d$, every even $L$, every gauge field and every $\xi$, has been checked by the proof assistant Lean~4 (theorem \texttt{XYT.gaussian\_domination} there). The method is that of Fr\"ohlich, Simon and Spencer \cite{FSS} and Dyson, Lieb and Simon \cite{DLS}, with a device of Lieb \cite{Lieb} in the place of traces. That $E(0)$ is attained at half filling is due to Mattis \cite{Mattis}. For completeness we give a proof.
+This is \cite[Prop.~3.1]{FT}. For $T=0$ the statement $E(A,\xi)\ge E(0)$, for every even $L$, every gauge field and every $\xi$, has been checked by the proof assistant Lean~4 (theorem \texttt{XYT.gaussian\_domination} there). The method is that of Fr\"ohlich, Simon and Spencer \cite{FSS} and Dyson, Lieb and Simon \cite{DLS}. For completeness we give the proof.
 
 \begin{proof}
-\emph{Reflection.} Rotate the spins on the odd sites by $\pi$ about the $1$-axis. This exchanges $S^+$ and $S^-$ there. All matrices $S^\pm$ are real. Reversing the orientation of a bond replaces $(A_b,\xi_b)$ by $(-A_b,-\ee^{-\ii A_b}\xi_b)$; this changes neither $H_A(\xi)$ nor the property $(\ee^{\ii A_b},\xi_b)=(1,0)$. Take a pair of planes orthogonal to one direction that cuts the torus into two halves of equal size and does not contain sites. The reflection $x\mapsto rx$ at the planes exchanges the halves and exchanges even and odd sites. Let $b=(x,rx)$ be a bond that crosses a plane, $x$ on the left and, for definiteness, even; put $y=rx$. Its contribution to $-H_A(\xi)$ is, after the rotation,
+Let $T>0$; the case $T=0$ is the limit $T\to0$.
+
+\emph{Reflection.} Rotate the spins on the odd sites by $\pi$ about the $1$-axis. This exchanges $S^+$ and $S^-$ there. All matrices $S^\pm$ are real. Reversing the orientation of a bond replaces $(A_b,\xi_b)$ by $(-A_b,-\ee^{-\ii A_b}\xi_b)$; this changes neither $H_A(\xi)$ nor the property $(\ee^{\ii A_b},\xi_b)=(1,0)$. Take a pair of planes (for $d=2$ lines) orthogonal to one direction that cuts the torus into two halves of equal size and does not contain sites. The reflection $x\mapsto rx$ at the planes exchanges the halves and exchanges even and odd sites. Let $b=(x,rx)$ be a bond that crosses a plane, $x$ on the left and, for definiteness, even; put $y=rx$. Its contribution to $-H_A(\xi)$ is, after the rotation,
 \begin{gather*}
 \ee^{\ii A_b}S^+_xS^+_y+\ee^{-\ii A_b}S^-_xS^-_y+\cc{\xi_b}(S^-_x-\ee^{\ii A_b}S^+_y)+\xi_b(S^+_x-\ee^{-\ii A_b}S^-_y)-\abs{\xi_b}^2=Q_b+C_1D_1+C_2D_2,\\
 Q_b=\cc{\xi_b}S^-_x+\xi_bS^+_x-\abs{\xi_b}^2,\quad C_1=S^+_x-\cc{\xi_b},\quad D_1=\ee^{\ii A_b}S^+_y,\quad C_2=S^-_x-\xi_b,\quad D_2=\ee^{-\ii A_b}S^-_y .
 \end{gather*}
-If $x$ is odd, exchange $S^+$ and $S^-$. So $H_A(\xi)=P\otimes1+1\otimes Q-\sum_iC_i\otimes D_i$ on the tensor product of the two halves, where $P$ contains the bonds inside the left half and the terms $-Q_b$, and $Q$ the bonds inside the right half.
-
-\emph{A vector as a matrix.} With the real product basis $(e_\alpha\otimes e_{\alpha'})$, where the basis on the right is the mirror image of that on the left, a vector $\Psi$ is a matrix, and $\av{\Psi,(X\otimes Y)\Psi}=\tr\Psi^*X\Psi Y^{T}$. Let $\Psi=\sum_ks_k\,u_kv_k^*$ be the singular value decomposition, $R_l=(\Psi\Psi^*)^{1/2}$ and $R_r=(\Psi^*\Psi)^{1/2}$; both have the same norm as $\Psi$. By the Cauchy--Schwarz inequality
-\begin{align*}
-\abs{\tr\Psi^*C\Psi D^T}&=\Bigl|\sum_{k,m}s_ks_m\av{u_k,Cu_m}\av{v_m,D^Tv_k}\Bigr|\\
-&\le\Bigl(\sum_{k,m}s_ks_m\abs{\av{u_k,Cu_m}}^2\Bigr)^{1/2}\Bigl(\sum_{k,m}s_ks_m\abs{\av{v_m,D^Tv_k}}^2\Bigr)^{1/2}\\
-&=\av{R_l,(C\otimes\cc C)R_l}^{1/2}\,\av{R_r,(\cc D\otimes D)R_r}^{1/2} ,
-\end{align*}
-where the bar is the complex conjugate matrix. Moreover $\av{\Psi,(P\otimes1)\Psi}=\tr R_l^2P=\av{R_l,(P\otimes1)R_l}=\av{R_l,(1\otimes\cc P)R_l}$, and the same for $Q$ and $R_r$. The geometric mean is at most the arithmetic mean, so
+If $x$ is odd, exchange $S^+$ and $S^-$. So $-H_A(\xi)/T=P\otimes1+1\otimes Q+\sum_iC_i\otimes D_i$ on the tensor product of the two halves (with a factor $T^{-1/2}$ in each $C_i$, $D_i$), where the basis on the right is the mirror image of that on the left. By the Trotter formula $\ee^{P\otimes1+1\otimes Q+\sum C_i\otimes D_i}$ is a limit of sums $\sum_\alpha X_\alpha\otimes Y_\alpha$, where $X_\alpha$ is a product of factors $\ee^{P/n}$ and $C_i$, and $Y_\alpha$ the product of the factors $\ee^{Q/n}$ and $D_i$ in the same order, with positive weights. The Cauchy--Schwarz inequality $\abs{\sum_\alpha\tr X_\alpha\tr Y_\alpha}^2\le\sum_\alpha\abs{\tr X_\alpha}^2\sum_\alpha\abs{\tr Y_\alpha}^2$ and $\abs{\tr X}^2=\tr X\otimes\cc X$ (the bar is the complex conjugate matrix) give \cite{DLS}
 \begin{equation}\label{reflect}
-\av{\Psi,H_A(\xi)\Psi}\ \ge\ \half\av{R_l,K_lR_l}+\half\av{R_r,K_rR_r},
+\Bigl|\tr\ee^{P\otimes1+1\otimes Q+\sum C_i\otimes D_i}\Bigr|^2\le\tr\ee^{P\otimes1+1\otimes\cc P+\sum C_i\otimes\cc{C_i}}\;\tr\ee^{\cc Q\otimes1+1\otimes Q+\sum\cc{D_i}\otimes D_i} .
 \end{equation}
-\[K_l=P\otimes1+1\otimes\cc P-\sum_iC_i\otimes\cc{C_i},\qquad K_r=\cc Q\otimes1+1\otimes Q-\sum_i\cc{D_i}\otimes D_i .\]
-In $-K_l$ the crossing bond $b$ gives $Q_b\otimes1+1\otimes\cc{Q_b}+\sum_iC_i\otimes\cc{C_i}=S^+_xS^+_{rx}+S^-_xS^-_{rx}$: all terms with $\xi_b$ cancel. In $-K_r$ the phases cancel and the result is the same. Hence $K_l=H_{A'}(\xi')$ and $K_r=H_{A''}(\xi'')$, where the new fields are zero on the crossing bonds, equal to $(A,\xi)$ on the bonds of the left (right) half and to the mirror image, $A'_{rx,ry}=A_{xy}$, $\xi'_{rx,ry}=\xi_{xy}$, on the other half. (The complex conjugation in $\cc P$ is undone by the exchange of $S^+$ and $S^-$, since $r$ exchanges the sublattices.) Therefore
-\[E(A,\xi)\ \ge\ \half E(A',\xi')+\half E(A'',\xi'') .\]
+In the first factor on the right the crossing bond $b$ gives $Q_b\otimes1+1\otimes\cc{Q_b}+\sum_iC_i\otimes\cc{C_i}=S^+_xS^+_{rx}+S^-_xS^-_{rx}$: all terms with $\xi_b$ cancel. In the second factor the phases cancel and the result is the same. So the two factors are $\ee^{-F(A',\xi')/T}$ and $\ee^{-F(A'',\xi'')/T}$, where the new fields are zero on the crossing bonds, equal to $(A,\xi)$ on the bonds of the left (right) half and to the mirror image, $A'_{rx,ry}=A_{xy}$, $\xi'_{rx,ry}=\xi_{xy}$, on the other half. (The complex conjugation in $\cc P$ is undone by the exchange of $S^+$ and $S^-$, since $r$ exchanges the sublattices.) Therefore
+\[F(A,\xi)\ \ge\ \half F(A',\xi')+\half F(A'',\xi'') .\]
 
-\emph{Counting.} $E(A,\xi)\ge\abs\xi^2-C\abs\xi-C$ and $E$ is continuous, and $A$ varies in a compact torus. So there is a minimiser, and for each minimiser both reflected fields are minimisers. Choose a minimiser with the smallest number $m=m_l+m_c+m_r$ of bonds with $(\ee^{\ii A_b},\xi_b)\ne(1,0)$, counted in the left half, on the crossing bonds and in the right half. The reflected fields have $2m_l$ and $2m_r$ such bonds, and $\min(2m_l,2m_r)\le m-m_c$. Hence $m_c=0$ for every pair of planes. Every bond crosses some pair of planes, so $m=0$, and the minimum of $E(A,\xi)$ is $E(0)$.
+\emph{Counting.} $F(A,\xi)\ge\abs\xi^2-C\abs\xi-C$ and $F$ is continuous, and $A$ varies in a compact torus. So there is a minimiser, and for each minimiser both reflected fields are minimisers. Choose a minimiser with the smallest number $m=m_l+m_c+m_r$ of bonds with $(\ee^{\ii A_b},\xi_b)\ne(1,0)$, counted in the left half, on the crossing bonds and in the right half. The reflected fields have $2m_l$ and $2m_r$ such bonds, and $\min(2m_l,2m_r)\le m-m_c$. Hence $m_c=0$ for every pair of planes. Every bond crosses some pair of planes, so $m=0$, and the minimum of $F(A,\xi)$ is $F(0)$.
 
-For $\xi=D_Af$ one has $\sum_b\cc{\xi_b}d_b=\av{D_Af,D_AS^-}=\av{f,\Delta_AS^-}$ and $\sum_b\abs{\xi_b}^2=\av{f,\Delta_Af}$. This gives \eqref{gd}.
+\emph{The inequality \eqref{gd}.} For $\xi=D_Af$ one has $\sum_b\cc{\xi_b}d_b=\av{D_Af,D_AS^-}=\av{f,\Delta_AS^-}$, where $S^-=(S^-_x)_x$ is read as a vector of operators, and $\sum_b\abs{\xi_b}^2=\av{f,\Delta_Af}$. By the variational principle of Gibbs $\tr\rho'H_A(\xi)-T\mathcal S(\rho')\ge F(A,\xi)$ for every density matrix.
 
-\emph{Half filling.} Let $\Psi$ be a normalised ground state for $A=0$, $\xi=0$. By \eqref{reflect} $R_l$ is a ground state as well. After the rotation of the odd sites, particle number minus $V/2$ is $\sum_{x\text{ even}}S^3_x-\sum_{x\text{ odd}}S^3_x$. On $e_\alpha\otimes e_{\alpha'}$ it has the value $q(\alpha)-q(\alpha')$ with the same function $q$, because $r$ exchanges the sublattices. So the diagonal entries of the matrix $R_l$ belong to $V/2$ particles. Since $R_l\ge0$ and $R_l\ne0$, its trace is positive, and the part of $R_l$ with $V/2$ particles is not zero. It is a ground state, because the Hamiltonian $H_{A=0}$ conserves the number of particles.
+\emph{Half filling.} Let $Z_N$ be the partition function of $N$ particles for $A=0$. After the rotation of the odd sites, the number of particles minus $V/2$ is $\sum_{x\text{ even}}S^3_x-\sum_{x\text{ odd}}S^3_x$, which has the form $\mathsf q\otimes1-1\otimes\mathsf q$ with a real diagonal matrix $\mathsf q$, because $r$ exchanges the sublattices. For real $\theta$ the matrix $-H_0/T+\ii\theta(\mathsf q\otimes1-1\otimes\mathsf q)$ has the form $P'\otimes1+1\otimes\cc{P'}+\sum_iC_i\otimes\cc{C_i}$. So $\sum_NZ_N\ee^{\ii\theta(N-V/2)}$ is a limit of sums of numbers $\abs{\tr X_\alpha}^2\ge0$. A function of $\theta$ that is not negative has its largest Fourier coefficient at $0$. Hence $Z_N\le Z_{V/2}$ for all $N$, and $Z_{V/2}\ge\frac1{V+1}\sum_NZ_N$. (For $T=0$ this is due to Mattis \cite{Mattis}.)
 \end{proof}
 
 \section{Weak repeated measurements}\label{sec:meas}
@@ -321,15 +324,15 @@ If $a,b$ are neighbours, they lie on different sublattices and $\Gamma_{ba}=0$.
 The condition that $\Gamma$ vanishes between the sublattices is used only here. That $\Gamma$ may be complex is essential: with flux, $\Delta_A$ and its functions are complex matrices. This is why both $X_{j1}$ and $X_{j2}$ are measured together with the same weights.
 
 \subsection{Many rounds}\label{sec:rounds}
-Fix $0<s<1$, a smooth family $\Gamma_\sigma>0$, $0\le\sigma\le s$, of matrices as above with diagonals $\gamma_x(\sigma)$, and a smooth family $T_\sigma$ of complex $V\times V$ matrices. Put
+Fix $\sm>0$, a smooth family $\Gamma_\sigma>0$, $0\le\sigma\le\sm$, of matrices as above with diagonals $\gamma_x(\sigma)$, and a smooth family $\Theta_\sigma$ of complex $V\times V$ matrices. Put
 \begin{equation}\label{lambda}
 \lambda_\sigma(x)=\half\int_0^\sigma\gamma_x(\sigma')\,\dd\sigma'
 \end{equation}
-and write $\lambda_\sigma$ also for the diagonal matrix. Let $\delta=s/n$ and $\sigma_m=m\delta$ for $m=1,\dots,n$. We perform $n$ rounds, the round $m$ with $\Gamma=\Gamma_{\sigma_m}$. \emph{The round $n$ comes first and the round $1$ last}: $\sigma$ runs downwards from $s$ to $0$, and $\lambda_\sigma$ is the damping that is still to come at $\sigma$. Let $K_z$, $z\in\R^{2Vn}$, now be the product of all Kraus operators, $w^{(m)}$ the vector \eqref{w} of the round $m$, and
+and write $\lambda_\sigma$ also for the diagonal matrix. Let $\delta=\sm/n$ and $\sigma_m=m\delta$ for $m=1,\dots,n$. We perform $n$ rounds, the round $m$ with $\Gamma=\Gamma_{\sigma_m}$. \emph{The round $n$ comes first and the round $1$ last}: $\sigma$ runs downwards from $\sm$ to $0$, and $\lambda_\sigma$ is the damping that is still to come at $\sigma$. Let $K_z$, $z\in\R^{2Vn}$, now be the product of all Kraus operators, $w^{(m)}$ the vector \eqref{w} of the round $m$, and
 \begin{equation}\label{f}
-f=\sum_{m=1}^nT_{\sigma_m}w^{(m)}\ \in\C^\Lambda .
+f=\sum_{m=1}^n\Theta_{\sigma_m}w^{(m)}\ \in\C^\Lambda .
 \end{equation}
-Start in a state $\rho$. Let $\rho_\sigma$ be the state after the rounds with $\sigma_m>\sigma$, averaged over the outcomes, in the limit $n\to\infty$; it solves $-\frac{\dd}{\dd\sigma}\rho_\sigma=\cG_\sigma\rho_\sigma$, $\rho_s=\rho$, where $\cG_\sigma$ is \eqref{r4} with $\Gamma_\sigma$. (The map $\cG$ is symmetric with respect to $\tr O^*O'$.) Let
+Start in a state $\rho$. Let $\rho_\sigma$ be the state after the rounds with $\sigma_m>\sigma$, averaged over the outcomes, in the limit $n\to\infty$; it solves $-\frac{\dd}{\dd\sigma}\rho_\sigma=\cG_\sigma\rho_\sigma$, $\rho_{\sm}=\rho$, where $\cG_\sigma$ is \eqref{r4} with $\Gamma_\sigma$. (The map $\cG$ is symmetric with respect to $\tr O^*O'$.) Let
 \begin{equation}\label{C}
 C_\sigma(x,y)=\tr\rho_\sigma\,\half\{S^-_x,S^+_y\} .
 \end{equation}
@@ -340,306 +343,686 @@ C_\sigma(x,x)=\half\qquad\text{for all $x$ and all $\sigma$, in every state,}
 since $S^-_xS^+_x+S^+_xS^-_x=1$.
 
 \begin{lemma}\label{lem:limits}
-For fixed $L$, $\rho$, $s$, $\Gamma_\sigma$, $T_\sigma$, as $n\to\infty$,
+For fixed $L$, $\rho$, $\sm$, $\Gamma_\sigma$, $\Theta_\sigma$, as $n\to\infty$,
 \begin{align}
-\int\tr\bigl[\rho K_z^*\hop_bK_z\bigr]\dd z&\to\ee^{-\lambda_s(x)-\lambda_s(y)}\tr\rho\hop_b,\label{l1}\\
-\int\cc{f_x}\,\tr\bigl[\rho K_z^*S^-_yK_z\bigr]\dd z&\to\int_0^s\bigl[\ee^{-\lambda_\sigma}C_\sigma T_\sigma^*\bigr]_{yx}\dd\sigma,\label{l2}\\
-\int f_y\cc{f_x}\,\tr\bigl[\rho K_z^*K_z\bigr]\dd z&\to\half\int_0^s\bigl[T_\sigma\Gamma_\sigma^{-1}T_\sigma^*\bigr]_{yx}\dd\sigma+\bigl[F+F^*\bigr]_{yx},\label{l3}
+\int\tr\bigl[\rho K_z^*\hop_bK_z\bigr]\dd z&\to\ee^{-\lambda_{\sm}(x)-\lambda_{\sm}(y)}\tr\rho\hop_b,\label{l1}\\
+\int\cc{f_x}\,\tr\bigl[\rho K_z^*S^-_yK_z\bigr]\dd z&\to\int_0^{\sm}\bigl[\ee^{-\lambda_\sigma}C_\sigma \Theta_\sigma^*\bigr]_{yx}\dd\sigma,\label{l2}\\
+\int f_y\cc{f_x}\,\tr\bigl[\rho K_z^*K_z\bigr]\dd z&\to\half\int_0^{\sm}\bigl[\Theta_\sigma\Gamma_\sigma^{-1}\Theta_\sigma^*\bigr]_{yx}\dd\sigma+\bigl[\mathsf D+\mathsf D^*\bigr]_{yx},\label{l3}
 \end{align}
-where $F=\int_0^s\int_0^\sigma T_{\sigma'}\,\ee^{\lambda_{\sigma'}-\lambda_\sigma}C_\sigma T_\sigma^*\,\dd\sigma'\dd\sigma$.
+where $\mathsf D=\int_0^{\sm}\int_0^\sigma \Theta_{\sigma'}\,\ee^{\lambda_{\sigma'}-\lambda_\sigma}C_\sigma \Theta_\sigma^*\,\dd\sigma'\dd\sigma$.
 \end{lemma}
 \begin{proof}
-The outcomes are not bounded, but all integrals converge because of the Gaussian factors. The $n$ rounds are a composition of maps, and Lemma~\ref{lem:round} gives each of them up to $O(\delta^2)$. Each map $O\mapsto\int K_z^*OK_z\,\dd z$ of a round is completely positive and unital, so $\norm{\int K_z^*OK_z\,\dd z}\le\norm O$, and an error made in one round is not amplified by the others. With one factor $w^{(m)}$ there are $n$ terms with an error $O(\delta^2)$ each, with two factors at most $n^2$ terms with an error $O(\delta^3)$ each. Since $\Gamma_\sigma$ and $T_\sigma$ are smooth, sums over $m$ differ from integrals by $O(\delta)$. So all errors together are at most $C/n$, where $C$ depends on $L$, $s$ and the two families, but not on $n$ or $\rho$. In the Heisenberg picture the last round acts first on the operator. By \eqref{r5} the rounds $m-1,\dots,1$, which come after the round $m$, turn $S^-_y$ into $\ee^{-\lambda_{\sigma_m}(y)}S^-_y+O(\delta)$, and all rounds together turn $\hop_b$ into $\ee^{-\lambda_s(x)-\lambda_s(y)}\hop_b+O(\delta)$. This is \eqref{l1}. By \eqref{r2} the factor $\cc{w^{(m)}_u}$ then gives $\delta\,\ee^{-\lambda_{\sigma_m}(y)}\half\{S^+_u,S^-_y\}+O(\delta^2)$ at the round $m$, whose expectation in the state before this round is $\delta\,\ee^{-\lambda_{\sigma_m}(y)}C_{\sigma_m}(y,u)+O(\delta^2)$. Multiply by $\cc{(T_{\sigma_m})_{xu}}$ and sum over $u$ and $m$; this is a Riemann sum for \eqref{l2}.
+The outcomes are not bounded, but all integrals converge because of the Gaussian factors. The $n$ rounds are a composition of maps, and Lemma~\ref{lem:round} gives each of them up to $O(\delta^2)$. Each map $O\mapsto\int K_z^*OK_z\,\dd z$ of a round is completely positive and unital, so $\norm{\int K_z^*OK_z\,\dd z}\le\norm O$, and an error made in one round is not amplified by the others. With one factor $w^{(m)}$ there are $n$ terms with an error $O(\delta^2)$ each, with two factors at most $n^2$ terms with an error $O(\delta^3)$ each. Since $\Gamma_\sigma$ and $\Theta_\sigma$ are smooth, sums over $m$ differ from integrals by $O(\delta)$. So all errors together are at most $C/n$, where $C$ depends on $L$, $\sm$ and the two families, but not on $n$ or $\rho$. In the Heisenberg picture the last round acts first on the operator. By \eqref{r5} the rounds $m-1,\dots,1$, which come after the round $m$, turn $S^-_y$ into $\ee^{-\lambda_{\sigma_m}(y)}S^-_y+O(\delta)$, and all rounds together turn $\hop_b$ into $\ee^{-\lambda_{\sm}(x)-\lambda_{\sm}(y)}\hop_b+O(\delta)$. This is \eqref{l1}. By \eqref{r2} the factor $\cc{w^{(m)}_u}$ then gives $\delta\,\ee^{-\lambda_{\sigma_m}(y)}\half\{S^+_u,S^-_y\}+O(\delta^2)$ at the round $m$, whose expectation in the state before this round is $\delta\,\ee^{-\lambda_{\sigma_m}(y)}C_{\sigma_m}(y,u)+O(\delta^2)$. Multiply by $\cc{(\Theta_{\sigma_m})_{xu}}$ and sum over $u$ and $m$; this is a Riemann sum for \eqref{l2}.
 
 In \eqref{l3} let first $m'<m$, so that the round $m'$ is the later one. The factor $w^{(m')}_{u'}$ gives $\delta S^-_{u'}+O(\delta^2)$, the rounds between turn this into $\delta\,\ee^{-(\lambda_{\sigma_m}-\lambda_{\sigma_{m'}})(u')}S^-_{u'}$, and the factor $\cc{w^{(m)}_u}$ gives as before
 \[\delta^2\,\ee^{(\lambda_{\sigma_{m'}}-\lambda_{\sigma_m})(u')}\,C_{\sigma_m}(u',u)+O(\delta^3) .\]
-The sum over $m'<m$ is $F$, the sum over $m'>m$ its adjoint, and the terms $m'=m$ give the first integral by \eqref{r3}.
+The sum over $m'<m$ is $\mathsf D$, the sum over $m'>m$ its adjoint, and the terms $m'=m$ give the first integral by \eqref{r3}.
+\end{proof}
+
+\subsection{Information}\label{sec:info}
+At a positive temperature the outcomes also carry information, and this has a price.
+\begin{lemma}\label{lem:info}
+Let $\rho_z$ be the normalised state after the record $z$ of all outcomes, and let $\mathbb E$ be the mean over $z$. As $n\to\infty$,
+\begin{equation}\label{info}
+\mathcal S(\rho)-\mathbb E\,\mathcal S(\rho_z)\ \le\ 2\int_0^{\sm}\tr\Gamma_\sigma C_\sigma\,\dd\sigma+o(1) .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $\Phi$ be a purification of $\rho$, a vector in the product of our space and the space of a reference system $\mathcal R$. Every outcome $z$ belongs to one Kraus operator $K_z$, so the state of the whole after the outcome is again a vector state, and $\mathcal S(\rho_z)$ is the entropy of $\mathcal R$ after the outcome $z$. Without knowledge of $z$ the state of $\mathcal R$ has not changed. So the left side is the information $I(\mathcal R:z)$ between $\mathcal R$ and the record. By the chain rule it is the sum over all single measurements of the information of the outcome about $\mathcal R$, given the earlier outcomes. Consider one measurement of a Hermitian matrix $X$ with the operators $K_z=\gs(z-\sqrt\delta X)^{1/2}$. The outcome has the same law as if one first measured the eigenvalue $a$ of $X$ and then added a standard normal variable to $\sqrt\delta\,a$. So its information about $\mathcal R$ is at most its information about $a$, which is the entropy of the law of $z$ minus that of the normal law, and this is at most $\half\ln(1+\delta\,\mathrm{Var}\,a)\le\frac\delta2\av{X^2}$. The mean over the earlier outcomes turns $\av{X^2}$ into the expectation in the averaged state. In one round $X_{j1}^2+X_{j2}^2=2(L_jL_j^*+L_j^*L_j)$, so the round contributes at most $2\delta\sum_j\half\av{\{L_j,L_j^*\}}+O(\delta^2)=2\delta\tr\Gamma_\sigma C_\sigma+O(\delta^2)$.
 \end{proof}
 
 \subsection{Order of the limits}\label{sec:order}
-The limit $n\to\infty$ is taken first, for one fixed $L$ and one fixed field $A$; the space of states has the finite dimension $2^V$, and the errors $O(1/n)$ may depend on $L$ in any way. The result is an inequality without $n$. No limit is exchanged with a minimum: $E(0)$ is a fixed number, \eqref{gd} is used for each outcome separately, the averaged inequality holds for every $n$, and only the three expectation values of Lemma~\ref{lem:limits} have to converge. The supremum over $W_0$ and $s$ is taken after the limit. Only afterwards we let $L\to\infty$, in Theorem~\ref{thm:local}, where all constants are explicit.
+The limit $n\to\infty$ is taken first, for one fixed $L$ and one fixed field $A$; the space of states has the finite dimension $2^V$, and the errors $O(1/n)$ may depend on $L$ in any way. The result is an inequality without $n$. No limit is exchanged with a minimum: $F(0)$ is a fixed number, \eqref{gd} is used for each record of outcomes separately, the averaged inequality holds for every $n$, and only the expectation values of Lemma~\ref{lem:limits} have to converge. Only afterwards $L$ becomes large, in inequalities whose constants do not depend on $A$.
 
-\subsection{The basic inequality}
-Let $\Delta=\Delta_A$. For each outcome $z$ insert the number $f=f(z)$ in \eqref{gd} and multiply by $K_z^*$ from the left and by $K_z$ from the right. This keeps the operator inequality. Take the expectation in $\rho$ and integrate over $z$. (The state may become a superposition of different particle numbers; \eqref{gd} holds on the whole space.) By Lemma~\ref{lem:limits}, in the limit,
-\begin{equation}\label{basic}
+\subsection{The basic inequality}\label{sec:basic}
+Let $\Delta=\Delta_A$, $h=h_A$, let $\Upsilon=\diag(\upsilon_x)$ with numbers $\upsilon_x\ge0$, and
+\[P=\Delta+\Upsilon .\]
+For a density matrix $\rho'$ and $\mathsf s_x=\tr\rho'S^-_x$ we have $\abs{\mathsf s_x}\le\half$, so $\upsilon_x(\abs{f_x}^2-2\re\cc{f_x}\mathsf s_x)\ge-\upsilon_x\abs{\mathsf s_x}^2\ge-\frac14\upsilon_x$. Together with \eqref{gd}
+\begin{equation}\label{gdP}
+\tr\rho'H_A-2\re\av{f,P\,\mathsf s}+\av{f,Pf}-T\,\mathcal S(\rho')\ \ge\ F(0)-\tfrac14\sum_x\upsilon_x .
+\end{equation}
+Start in the Gibbs state $\rho$ of $H_A$ (for $T=0$: in a ground state), so that $F(A)=\tr\rho H_A-T\mathcal S(\rho)$. For each record $z$ use \eqref{gdP} for the state $\rho_z$ with the number $f=f(z)$ from \eqref{f}, and take the mean over $z$. (The state may become a superposition of different particle numbers; \eqref{gd} holds on the whole space.) Let
+\begin{equation}\label{R}
+\Ch_\sigma=\ee^{-\lambda_\sigma}C_\sigma\ee^{-\lambda_\sigma},\qquad N_\sigma=\ee^{\lambda_\sigma}\Gamma_\sigma\ee^{\lambda_\sigma},\qquad\Th_\sigma=\Theta_\sigma\,\ee^{\lambda_\sigma},\qquad R_\sigma=1-\int_0^\sigma\Th_{\sigma'}\,\dd\sigma' .
+\end{equation}
+By Lemma~\ref{lem:limits}, \eqref{l2} contributes $2\re\int\tr P\,\ee^{-\lambda_\sigma}C_\sigma\Theta_\sigma^*\,\dd\sigma=2\re\int\tr\{\Ch_\sigma\Th_\sigma^*P\}\dd\sigma$ to $2\re\mathbb E\av{f,P\mathsf s}$, and $\mathsf D+\mathsf D^*$ in \eqref{l3} contributes $2\re\int\tr\{\Ch_\sigma\Th_\sigma^*P(1-R_\sigma)\}\dd\sigma$ to $\mathbb E\av{f,Pf}$. The difference of the two is $\int\tr\Ch_\sigma[\Th_\sigma^*PR_\sigma+R_\sigma^*P\Th_\sigma]\dd\sigma$.
+
+By \eqref{r5} the measurements raise the energy at the rate $\sum_{b=(x,y)}\half(\gamma_x+\gamma_y)\tr\rho_\sigma\hop_b$. For $x\ne y$ one has $C_\sigma(y,x)=\tr\rho_\sigma S^+_xS^-_y$, and $\hop_b=h_{xy}S^+_xS^-_y+h_{yx}S^+_yS^-_x$. So with the diagonal matrix $\gamma_\sigma$ of the diagonal of $\Gamma_\sigma$, and with
+\begin{equation}\label{star}
+\mathsf t_\sigma(x)=\half\sum_{y\sim x}\tr\rho_\sigma\hop_{(x,y)},
+\end{equation}
+\begin{equation}\label{lost}
+\tr\rho_0H_A-\tr\rho H_A=\half\int_0^{\sm}\tr C_\sigma(\gamma_\sigma h+h\gamma_\sigma)\,\dd\sigma=\int_0^{\sm}\sum_x\gamma_\sigma(x)\,\mathsf t_\sigma(x)\,\dd\sigma .
+\end{equation}
+Finally Lemma~\ref{lem:info} bounds $T(\mathcal S(\rho)-\mathbb E\mathcal S(\rho_z))$, and $\tr\Gamma_\sigma C_\sigma=\tr N_\sigma\Ch_\sigma$. In the limit $n\to\infty$ we get the inequality on which almost everything rests:
+\begin{equation}\label{main}
 \begin{split}
-\tr\rho_0H_A-E(0)\ \ge\ &\int_0^s\tr\Bigl\{\ee^{-\lambda_\sigma}C_\sigma\ee^{-\lambda_\sigma}\bigl[\Th_\sigma^*\Delta R_\sigma+R_\sigma^*\Delta\Th_\sigma\bigr]\Bigr\}\dd\sigma\\
-&-\half\int_0^s\tr\Bigl\{\Th_\sigma^*\Delta\Th_\sigma\bigl(\ee^{\lambda_\sigma}\Gamma_\sigma\ee^{\lambda_\sigma}\bigr)^{-1}\Bigr\}\dd\sigma ,
+F(A)-F(0)+\tfrac14\sum_x\upsilon_x\ \ge\ \int_0^{\sm}\Bigl(&\tr\Ch_\sigma\bigl[\Th_\sigma^*PR_\sigma+R_\sigma^*P\Th_\sigma-2T\,N_\sigma\bigr]\\
+&-\half\tr\Th_\sigma^*P\Th_\sigma N_\sigma^{-1}-\sum_x\gamma_\sigma(x)\,\mathsf t_\sigma(x)\Bigr)\dd\sigma .
 \end{split}
 \end{equation}
-\begin{equation}\label{R}
-\Th_\sigma=T_\sigma\,\ee^{\lambda_\sigma},\qquad R_\sigma=1-\int_0^\sigma\Th_{\sigma'}\,\dd\sigma' .
-\end{equation}
-Indeed, \eqref{l2} contributes $2\re\int\tr\Delta\,\ee^{-\lambda_\sigma}C_\sigma T_\sigma^*\,\dd\sigma=2\re\int\tr\{\ee^{-\lambda_\sigma}C_\sigma\ee^{-\lambda_\sigma}\Th_\sigma^*\Delta\}\dd\sigma$, and $F+F^*$ in \eqref{l3} contributes $-2\re\int\tr\{\ee^{-\lambda_\sigma}C_\sigma\ee^{-\lambda_\sigma}\Th_\sigma^*\Delta(1-R_\sigma)\}\dd\sigma$. The two together are the first integral.
-
-\section{Proof of Theorem \ref{thm:local}}\label{sec:localproof}
-$E(A)\ge E(0)$ is part of Proposition~\ref{prop:gd}. If $l_1(A)=0$, there is $v\ne0$ with $v_x=\ee^{\ii A_b}v_y$ on all bonds, so $\abs{v_x}$ is constant, and $0\le\av{v,W_0v}\le\av{v,\Delta v}=0$ forces $W_0=0$. Let $l_1(A)>0$. We may assume $W_0(x)>0$ for all $x$: otherwise replace $W_0$ by $(1-\tau)W_0+\tau l_1(A)\le\Delta$ and let $\tau\to0$ in \eqref{local}. Since $L$ is even, $\eta h_A\eta=-h_A$, so
-\begin{equation}\label{eta}
-\eta\Delta\eta=4d-\Delta\qquad\text{for every gauge field.}
-\end{equation}
-In particular $l_1(A)\le\Delta\le4d-l_1(A)$. Note that $\eta W_0\eta=W_0$.
-
-\subsection*{Step 1: the choice of the matrices}
-For $0\le\sigma\le s$ let $\Delta_\sigma=\Delta-\sigma W_0\ge(1-\sigma)\Delta>0$ and
-\[\Omega_\sigma=\bigl[\half(\Delta_\sigma^{-1}+\eta\Delta_\sigma^{-1}\eta)\bigr]^{-1/2},\qquad Z_\sigma=\int_0^\infty\ee^{-u\Omega_\sigma}W_0\,\ee^{-u\Omega_\sigma}\dd u .\]
-Then $\Omega_\sigma>0$ and $Z_\sigma>0$ commute with $\eta$ and
-\begin{equation}\label{lyap}
-\Omega_\sigma Z_\sigma+Z_\sigma\Omega_\sigma=W_0 .
-\end{equation}
-Let $\mu=\sqrt{j_d}$ and define $\lambda_\sigma$ and $\Gamma_\sigma$ by
-\begin{equation}\label{lamdef}
-\ee^{2\lambda_\sigma(x)}=1+\frac1\mu\int_0^\sigma Z_{\sigma'}(x,x)\,\dd\sigma',\qquad\Gamma_\sigma=\frac1\mu\,\ee^{-\lambda_\sigma}Z_\sigma\,\ee^{-\lambda_\sigma} .
-\end{equation}
-$\Gamma_\sigma$ is positive, smooth in $\sigma$, and commutes with $\eta$. Its diagonal is $\gamma_x=\frac1\mu\ee^{-2\lambda_\sigma(x)}Z_\sigma(x,x)=2\frac{\dd}{\dd\sigma}\lambda_\sigma(x)$, in agreement with \eqref{lambda}. Finally let $k_\sigma=\Delta_\sigma^{-1}\Omega_\sigma Z_\sigma$, let $R_\sigma$ be the solution of $\frac{\dd}{\dd\sigma}R_\sigma=-R_\sigma k_\sigma$, $R_0=1$, and $\Th_\sigma=R_\sigma k_\sigma$, in agreement with \eqref{R}.
-
-\subsection*{Step 2: the gain}
-The matrix $R_\sigma^*\Delta R_\sigma$ solves $U'=-(k_\sigma^*U+Uk_\sigma)$, $U_0=\Delta$. So does $\Delta_\sigma$, because
-\begin{equation}\label{key}
-k_\sigma^*\Delta_\sigma+\Delta_\sigma k_\sigma=Z_\sigma\Omega_\sigma+\Omega_\sigma Z_\sigma=W_0=-\frac{\dd}{\dd\sigma}\Delta_\sigma .
-\end{equation}
-Hence $R_\sigma^*\Delta R_\sigma=\Delta_\sigma$, and $\Th_\sigma^*\Delta R_\sigma+R_\sigma^*\Delta\Th_\sigma=k_\sigma^*\Delta_\sigma+\Delta_\sigma k_\sigma=W_0$. This is a diagonal matrix, so in the first integral of \eqref{basic} only the diagonal of $C_\sigma$ counts, and by \eqref{sumrule} the integral equals
-\begin{equation}\label{gain}
-\half\sum_xW_0(x)\int_0^s\ee^{-2\lambda_\sigma(x)}\dd\sigma .
-\end{equation}
-
-\subsection*{Step 3: the noise}
-The matrix in the second integral of \eqref{basic} is $\Th_\sigma^*\Delta\Th_\sigma=k_\sigma^*\Delta_\sigma k_\sigma=Z_\sigma\Omega_\sigma\Delta_\sigma^{-1}\Omega_\sigma Z_\sigma$, and $(\ee^{\lambda_\sigma}\Gamma_\sigma\ee^{\lambda_\sigma})^{-1}=\mu Z_\sigma^{-1}$. So the noise costs $\frac\mu2\int_0^s\tr\{\Delta_\sigma^{-1}\,\Omega_\sigma Z_\sigma\Omega_\sigma\}\dd\sigma$. The matrix $\Omega_\sigma Z_\sigma\Omega_\sigma$ commutes with $\eta$, so $\Delta_\sigma^{-1}$ may be replaced by its even part $\half(\Delta_\sigma^{-1}+\eta\Delta_\sigma^{-1}\eta)=\Omega_\sigma^{-2}$. The cost is
-\begin{equation}\label{noise}
-\frac\mu2\int_0^s\tr Z_\sigma\,\dd\sigma .
-\end{equation}
-
-\subsection*{Step 4: the disturbance}
-Start in a ground state of $H_A$, $\tr\rho H_A=E(A)$. The energy of the state after all rounds is $\tr\rho_0H_A$. By \eqref{r5} the measurements raise the energy at the rate
-\[-\frac{\dd}{\dd\sigma}\tr\rho_\sigma H_A=\sum_{b=(x,y)}\half(\gamma_x+\gamma_y)\tr\rho_\sigma\hop_b=\half\sum_x\gamma_x\tr\rho_\sigma\hop_{\star x},\qquad\hop_{\star x}=\sum_{y\sim x}\hop_{(x,y)} .\]
-The operator $\hop_{\star x}=S^+_x\sum_y\ee^{\ii A_{xy}}S^-_y+S^-_x\sum_y\ee^{-\ii A_{xy}}S^+_y$ contains $2d$ different neighbours. Rotations of the neighbours about the $3$-axis remove the phases, and it becomes $S^+_xJ^-+S^-_xJ^+$, where $\vec J$ is the sum of $2d$ spins $\half$, with total spin $J\le d$, an integer. Its matrix elements between $\lvert{\uparrow},m\rangle$ and $\lvert{\downarrow},m+1\rangle$ are $\sqrt{J(J+1)-m(m+1)}$, so its largest eigenvalue is $\sqrt{J(J+1)}\le j_d$. Since $\gamma_x\ge0$ and $\ee^{-2\lambda}\le1$,
-\begin{equation}\label{disturb}
-\tr\rho_0H_A\ \le\ E(A)+\frac{j_d}2\int_0^s\tr\Gamma_\sigma\,\dd\sigma\ \le\ E(A)+\frac{j_d}{2\mu}\int_0^s\tr Z_\sigma\,\dd\sigma .
-\end{equation}
-With $\mu=\sqrt{j_d}$ noise and disturbance cost the same, and \eqref{basic}, \eqref{gain}, \eqref{noise}, \eqref{disturb} give
-\begin{equation}\label{exact}
-E(A)-E(0)\ \ge\ \half\sum_xW_0(x)\int_0^s\ee^{-2\lambda_\sigma(x)}\dd\sigma-\sqrt{j_d}\int_0^s\tr Z_\sigma\,\dd\sigma .
-\end{equation}
-
-\subsection*{Step 5: the price}
-Multiply \eqref{lyap} by $\Omega_\sigma^{-1}$ and take the trace: $\tr Z_\sigma=\half\tr W_0\Omega_\sigma^{-1}$. Since $\Delta_\sigma^{-1}\le(1-\sigma)^{-1}\Delta^{-1}$, also after conjugation with $\eta$, and since the square root is operator monotone,
-\[(1-\sigma)^{1/2}\,\Omega_\sigma^{-1}\ \le\ \bigl[\half(\Delta^{-1}+\eta\Delta^{-1}\eta)\bigr]^{1/2}=\bigl[\half(\Delta^{-1}+(4d-\Delta)^{-1})\bigr]^{1/2}=\phi(\Delta) .\]
-As $W_0\ge0$, $\int_0^s\tr Z_\sigma\dd\sigma\le(1-\sqrt{1-s})\tr[W_0\phi(\Delta)]$. This is the second term of \eqref{local}.
-
-\subsection*{Step 6: the damping}
-From $(1-\sigma)W_0\le(1-\sigma)\Delta\le\Delta_\sigma$ we get $W_0^{-1}\ge(1-\sigma)\Delta_\sigma^{-1}$. Conjugate with $\eta$, which commutes with $W_0$, and take the mean: $W_0^{-1}\ge(1-\sigma)\Omega_\sigma^{-2}$, that is $W_0\le\Omega_\sigma^2/(1-\sigma)$. Inserted in the integral that defines $Z_\sigma$, this gives $Z_\sigma\le\Omega_\sigma/(2(1-\sigma))$. Moreover $\Delta_\sigma\le\Delta$ implies $\Omega_\sigma\le\Omega_0$, and with $\Omega_0^2=\Delta(4d-\Delta)/(2d)=(4d^2-h_A^2)/(2d)$ and $(h_A^2)_{xx}=2d$,
-\[(\Omega_0)_{xx}\ \le\ \bigl((\Omega_0^2)_{xx}\bigr)^{1/2}=\sqrt{2d-1} .\]
-So $Z_\sigma(x,x)\le\sqrt{2d-1}/(2(1-\sigma))$, and by \eqref{lamdef} $\ee^{2\lambda_\sigma(x)}\le1+\kappa_d\ln\frac1{1-\sigma}$. Insert this in \eqref{exact}. \qed
-
-\section{Proof of Theorem \ref{thm:all}}\label{sec:allproof}
-\subsection{The trace}
-Let $a_m=\binom{2m}m4^{-m}$, so that $(1-y)^{-1/2}=\sum_ma_my^m$. The $a_m$ decrease and $a_m\le(\pi m)^{-1/2}$. Let $p^L_{2m}$ be the probability that the simple random walk on the torus $\Lambda$ is at its starting point after $2m$ steps, and $p_{2m}$ the same on $\Z^d$.
-
-\begin{lemma}\label{lem:trace}
-Let $l_1(A)>0$, $0\le W_0\le\Delta_A$ diagonal and $N\ge1$. Then $\tr[W_0\phi(\Delta_A)]\le\alpha_{L,N}\sum_xW_0(x)+\beta_{L,N}$ with
-\[\alpha_{L,N}=\frac1{\sqrt{2d}}\sum_{m<N}a_m\,p^L_{2m},\qquad\beta_{L,N}=\sqrt{2d}\;a_N\,V\,p^L_{2N} .\]
+Here $\Gamma_\sigma>0$ (any family that commutes with $\eta$) and $\Theta_\sigma$ are at our disposal; they may have finitely many jumps in $\sigma$. We know $C_\sigma\ge0$ and $C_\sigma(x,x)=\half$, hence $\abs{C_\sigma(x,y)}\le\half$. We also need the largest value of $\mathsf t$.
+\begin{lemma}\label{lem:star}
+In every state $\abs{\mathsf t(x)}\le\half j_d$, $j_d=\sqrt{d(d+1)}$, and $\abs{\tr\rho'\hop_b}\le1$ for each bond.
 \end{lemma}
 \begin{proof}
-Let $y=(h_A/2d)^2$. Then $0\le y<1$ and $\phi(\Delta_A)=(2d)^{-1/2}(1-y)^{-1/2}=(2d)^{-1/2}\sum_ma_my^m$. The matrix element $(h_A^{2m})_{xx}$ is a sum over closed walks with phases, so $(y^m)_{xx}\le p^L_{2m}$. This gives the terms $m<N$, since $W_0$ is diagonal and nonnegative. For $m\ge N$ we use $W_0\le\Omega_0^2=2d(1-y)$ (Step~6 above with $\sigma=0$):
-\[\sum_{m\ge N}a_m\tr W_0y^m\ \le\ 2d\,a_N\sum_{m\ge N}\tr(1-y)y^m=2d\,a_N\tr y^N\ \le\ 2d\,a_N\,V\,p^L_{2N} .\qedhere\]
+The operator $\sum_{y\sim x}\hop_{(x,y)}=S^+_x\sum_yh_{xy}S^-_y+S^-_x\sum_y\cc{h_{xy}}S^+_y$ contains $2d$ different neighbours. Rotations of the neighbours about the $3$-axis remove the phases, and it becomes $S^+_xJ^-+S^-_xJ^+$, where $\vec J$ is the sum of $2d$ spins $\half$, with total spin $J\le d$, an integer. Its matrix elements between $\lvert{\uparrow},m\rangle$ and $\lvert{\downarrow},m+1\rangle$ are $\sqrt{J(J+1)-m(m+1)}$, so its largest eigenvalue is $\sqrt{J(J+1)}\le j_d$. The eigenvalues of $\hop_b$ are $0,\pm1$.
 \end{proof}
 
-\subsection{Lattice sums in three dimensions}
-\begin{lemma}\label{lem:sums}
-Let $d=3$ and $N=L^2$. Then $\beta_{L,N}\le3/L$ and $\alpha_{L,N}\le Y_3+C\,\frac{\ln L}{L^2}$.
+\section{From gradient to flux}\label{sec:flux}
+In this section $\mathcal P=(\Z/L\Z)^2$ is a plane torus, $L\ge3$, $A$ a gauge field on its bonds and $B$ a real function on its plaquettes with $B_p\equiv(\curl A)_p$ mod $2\pi$, so that $\sum_pB_p=2\pi k$ with an integer $k$. No quantum mechanics of many particles enters here. For $0<r<1$ and real $B$ let
+\begin{equation}\label{mu}
+\mu_r(B)=4\min_{j=0,1,2,3}\bigl[1-\cos\alpha_j+r\sin\alpha_j\bigr],\qquad\alpha_j=\frac B4+\frac{j\pi}2 .
+\end{equation}
+\begin{lemma}[plaquettes]\label{lem:plaq}
+Let $\psi_x$, $x\in\mathcal P$, be vectors in some $\C^m$. Then
+\begin{equation}\label{plaq}
+\sum_{b=(x,y)}\abs{\psi_x-\ee^{\ii A_b}\psi_y}^2\ \ge\ \sum_p\mu_r(B_p)\,\frac14\sum_{x\in p}\abs{\psi_x}^2 .
+\end{equation}
+The same holds with $\mu_r(-B_p)$ in the place of $\mu_r(B_p)$.
 \end{lemma}
 \begin{proof}
-Let $\mathsf c(p)=\frac1d\sum_\mu\cos p_\mu$. From $1-\cos t\ge2t^2/\pi^2$ for $\abs t\le\pi$ we get $\mathsf c(p)\le\ee^{-2\abs p^2/(\pi^2d)}$, and $-\mathsf c(p)=\mathsf c(p+(\pi,\dots,\pi))$. So for $n\ge1$
-\begin{equation}\label{cbound}
-\abs{\mathsf c(p)}^{n}\ \le\ \ee^{-2n\abs p^2/(\pi^2d)}+\ee^{-2n\abs{p'}^2/(\pi^2d)},\qquad p'=p+(\pi,\dots,\pi)\in(-\pi,\pi]^d\text{ mod }2\pi .
-\end{equation}
-For the momenta $p\in\frac{2\pi}L\Z^3$ of the torus and $2N=2L^2$ this gives $Vp^L_{2N}=\sum_p\mathsf c(p)^{2N}\le2\bigl(\sum_{q\in\Z}\ee^{-16q^2/3}\bigr)^3<2.06$, and $\beta_{L,N}\le\sqrt6\,(\pi L^2)^{-1/2}\cdot2.06<3/L$.
-
-Let $\mathsf S_n$ be the walk on $\Z^3$ that starts at $0$. By \eqref{cbound}, $\sup_yP(\mathsf S_n=y)\le\int\abs{\mathsf c(p)}^n\frac{\dd^3p}{(2\pi)^3}\le Cn^{-3/2}$. If $\mathsf S_{2n}=x$, one of the two halves of the walk moves by at least $\half\abs x_\infty$ in the maximum norm. By Hoeffding's inequality for each coordinate
-\[P(\mathsf S_{2n}=x)\ \le\ 2\sup_yP(\mathsf S_n=y)\,P\bigl(\abs{\mathsf S_n}_\infty\ge\half\abs x_\infty\bigr)\ \le\ C\,n^{-3/2}\,\ee^{-\abs x_\infty^2/(8n)} .\]
-On the torus $p^L_{2n}=\sum_{q\in\Z^3}P(\mathsf S_{2n}=Lq)$. For $1\le n\le L^2$ and $q\ne0$ we have $\frac{L^2\abs q_\infty^2}{8n}\ge\frac{L^2}{16n}+\frac{\abs q_\infty^2}{16}$, so
-\[0\ \le\ p^L_{2n}-p_{2n}\ \le\ C\,n^{-3/2}\,\ee^{-L^2/(16n)}\ \le\ C\,n^{-3/2}\cdot\frac{16n}{L^2} ,\]
-and $\sum_{1\le n<L^2}a_n(p^L_{2n}-p_{2n})\le\frac C{L^2}\sum_{n<L^2}\frac1n\le C\frac{\ln L}{L^2}$. Finally $p_{2m}=\int\mathsf c(p)^{2m}\frac{\dd^3p}{(2\pi)^3}$ and $\eps=6(1-\mathsf c)$ give
-\begin{equation}\label{Yseries}
-\frac1{\sqrt6}\sum_{m\ge0}a_mp_{2m}=\int\phi(\eps(p))\frac{\dd^3p}{(2\pi)^3}=Y_3 .\qedhere
-\end{equation}
+For an oriented bond $b=(x,y)$ let $J_b=\im\av{\psi_x,\ee^{\ii A_b}\psi_y}$, the current. It changes its sign with the orientation. Orient the boundaries of all plaquettes in the same sense and let $J_p=\sum_{b\in p}J_b$. Each bond belongs to two plaquettes, with opposite orientations, so $\sum_pJ_p=0$. Hence the left side of \eqref{plaq} is
+\[\sum_p\Bigl[\half\sum_{b\in p}\abs{\psi_x-\ee^{\ii A_b}\psi_y}^2+r\,J_p\Bigr] .\]
+Consider one plaquette with the corners $1,2,3,4$ in this order. The bracket does not change under gauge transformations, and the product of its four phases is $\ee^{\ii B_p}$; so we may assume that each of the four phases is $\ee^{\ii B_p/4}$. With $\widehat\psi_j=\half\sum_{n=1}^4\ee^{-\ii\pi jn/2}\psi_n$, $j=0,1,2,3$, the bracket is $\sum_j\abs{\widehat\psi_j}^2[1-\cos\alpha_j+r\sin\alpha_j]$, and $\sum_j\abs{\widehat\psi_j}^2=\sum_{x\in p}\abs{\psi_x}^2$. For $-r$ in the place of $r$ the minimum is $\frac14\mu_r(-B_p)$, since the set $\{\alpha_j\}$ for $-B$ is the set $\{-\alpha_j\}$ modulo $2\pi$.
 \end{proof}
 
-\subsection{End of the proof}
-By Theorem~\ref{thm:local} and the two lemmas with $N=L^2$, for every $s\in(0,1)$ and every $W_0$,
-\begin{multline*}
-E(A)-E(0)\ \ge\ \Bigl\{\half\int_0^s\frac{\dd\sigma}{1+\kappa_3\ln\frac1{1-\sigma}}-\bigl(1-\sqrt{1-s}\bigr)\Bigl(\nu_3+C\,\frac{\ln L}{L^2}\Bigr)\Bigr\}\sum_xW_0(x)\\-\sqrt{j_3}\,\bigl(1-\sqrt{1-s}\bigr)\frac3L .
-\end{multline*}
-Since $1-\sqrt{1-s}=\half\int_0^s(1-\sigma)^{-1/2}\dd\sigma$, the curly bracket at the best $s$ is at least $a_3-C\frac{\ln L}{L^2}$. If this number is positive, take the supremum over $W_0$. If not, or if $l_1(A)=0$, \eqref{all} follows from $E(A)\ge E(0)$. By Schwarz's inequality and $\int\frac1{4d-\eps(p)}\dd^dp=\int\frac1{\eps(p)}\dd^dp$,
-\[\nu_3\le\sqrt{j_3}\Bigl(\int\phi(\eps(p))^2\frac{\dd^3p}{(2\pi)^3}\Bigr)^{1/2}=12^{1/4}\Bigl(\int\frac1{\eps(p)}\frac{\dd^3p}{(2\pi)^3}\Bigr)^{1/2}=12^{1/4}(0.25273\ldots)^{1/2}<0.9357 .\]
-The integral is Watson's \cite{Watson}. So $\nu_3<1$, the integrand in \eqref{a3} is positive near $\sigma=0$, and $a_3>0$. \qed
+\begin{lemma}\label{lem:mu}
+For $0<r<1$: \textup{(a)} $\mu_r(-B)\ge-rB$ for all $B\ge0$. \textup{(b)} If $0\le B\le4\,\frac{1-r}{1+r}$, then $\mu_r(B)\ge rB$. \textup{(c)} There is a constant $C_r$ with $\mu_r(B)\ge rB-C_rB^2$ for all real $B$.
+\end{lemma}
+\begin{proof}
+Let $\beta=B/4$. (b) Now $0\le\beta\le\frac{1-r}{1+r}<1$, that is $r\le\frac{1-\beta}{1+\beta}$. Each of the four brackets is at least $r\beta$: for $j=0$, $1-\cos\beta+r\sin\beta-r\beta\ge\frac{\beta^2}2-\frac{\beta^4}{24}-\frac{\beta^3}6\ge0$; for $j=1$, $1+\sin\beta+r\cos\beta\ge1\ge r\beta$; for $j=2$, $1+\cos\beta-r\sin\beta-r\beta\ge1-2r\beta\ge1-2\beta(1-\beta)>0$; for $j=3$, $1-\sin\beta-r\cos\beta-r\beta\ge(1-\beta)-r(1+\beta)\ge0$. (a) For $\beta\le\frac\pi4$ the brackets for $-B$ are $1-\cos\beta-r\sin\beta\ge-r\beta$, $1-\sin\beta+r\cos\beta\ge0$, $1+\cos\beta+r\sin\beta\ge0$ and $1+\sin\beta-r\cos\beta\ge0$. For $\beta>\frac\pi4$ use that the bracket is never below $1-\sqrt{1+r^2}\ge-(\sqrt2-1)r\ge-r\beta$. (c) For $B\le0$ this is (a). For $0\le B\le B_r:=4\,\frac{1-r}{1+r}$ it is (b), and for $B>B_r$ take $C_r=(r+4/B_r)/B_r$.
+\end{proof}
 
-\section{The flux inequality}\label{sec:flux}
-In this section $P=(\Z/L\Z)^2$ is a plane torus, $L\ge3$, $A$ a gauge field on its bonds and $B$ a real function on its plaquettes with $B_p\equiv(\curl A)_p$ mod $2\pi$. The sum of $\curl A$ over $P$ is zero, so $\sum_pB_p=2\pi k$ with an integer $k$. Let $\Delta_{A,P}$ and $M_P(A)$ be defined as in \eqref{Delta}, \eqref{M} for this torus. No quantum mechanics of many particles enters here.
-
-\begin{theorem}[flux inequality]\label{thm:flux}
-\begin{equation}\label{flux}
-\sqrt{\abs k}\ \le\ \sqrt{\half M_P(A)}+\frac1{2\pi}\Bigl(\sum_pB_p^2\Bigr)^{1/2} .
-\end{equation}
-Consequently, for all $a,\varkappa>0$,
-\begin{equation}\label{flux2}
-a\,M_P(A)+\varkappa\sum_pB_p^2\ \ge\ \frac{\abs k}{\frac1{2a}+\frac1{4\pi^2\varkappa}} .
-\end{equation}
-\end{theorem}
-There is equality in \eqref{flux} for $A=0$ and $B=2\pi$ on one plaquette. A uniform field has $\sum B_p^2=(2\pi k)^2/L^2$. If it is weak and has many flux quanta, then numerically $M_P\approx2\pi\abs k$, which is $\pi$ times the least value $2\abs k$ that \eqref{flux} allows without field energy; for $k=1$ it is about $9$. Figure~\ref{fig:flux} shows how far from equality the best fields are.
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=.66\textwidth,height=7.4cm,xmin=0,xmax=2.2,ymin=0,ymax=1.35,xlabel={$X=\sqrt{M_P/(2\abs k)}$ \ (gradient energy)},ylabel={$Y=\sqrt{\sum B_p^2/\abs k}\,/\,(2\pi)$ \ (field energy)},
- tick label style={font=\footnotesize},label style={font=\footnotesize},legend style={font=\scriptsize,at={(.97,.96)},anchor=north east,draw=gray!50},legend cell align=left]
-\addplot[draw=none,fill=gray!25,forget plot] coordinates {(0,0)(1,0)(0,1)} \closedcycle;
-\addplot[thick,black,domain=0:1,samples=2] {1-x};
-\addplot[only marks,mark=*,mark size=1.5pt,blue!60!black] coordinates {(2.122,0.084)(2.054,0.088)(1.967,0.105)(1.868,0.149)(1.453,0.393)(1.236,0.476)(1.077,0.540)(0.859,0.629)(0.715,0.689)(0.613,0.732)(0.478,0.790)(0.360,0.841)(0.256,0.886)(0.137,0.939)(0.043,0.981)(0.009,0.996)};
-\addplot[only marks,mark=triangle*,mark size=2pt,red!65!black] coordinates {(1.729,0.250)(1.227,0.482)(1.073,0.542)(0.857,0.630)(0.715,0.690)(0.613,0.732)(0.478,0.790)(0.360,0.841)(0.256,0.886)(0.137,0.939)(0.043,0.981)(0.009,0.996)};
-\addplot[only marks,mark=square,mark size=2.6pt] coordinates {(0,1)};
-\legend{$X+Y=1$ (Theorem \ref{thm:flux}),minimisers{,} $L=12$ and $k=1$,minimisers{,} $L=8$ and $k=4$,flux $2\pi$ in one plaquette}
-\node[font=\footnotesize] at (axis cs:.34,.28) {excluded};
-\node[font=\scriptsize,anchor=south] at (axis cs:1.98,.17) {uniform field};
-\end{axis}
-\end{tikzpicture}
-\caption{The flux inequality. No field on a plane torus lies in the grey region. The points are the best fields found by numerical minimisation of $aM_P+\varkappa\sum B_p^2$ for $16$ values of $a/\varkappa$ (floating point). They run from the uniform field, right, to a flux quantum squeezed through one plaquette, upper left, which the matter does not see. The inequality is sharp only at this end.}\label{fig:flux}
-\end{figure}
-
-\subsection{Unit vectors with many components}
+By duality this bounds $M$:
 \begin{lemma}\label{lem:dual}
-There are $\ell\ge1$ and unit vectors $\psi_x\in\C^\ell$, $x\in P$, with $\sum_{b=(x,y)}\abs{\psi_x-\ee^{\ii A_b}\psi_y}^2\le M_P(A)$.
-\end{lemma}
-\begin{proof}
-If $\Delta_{A,P}$ has the eigenvalue $0$, there is $v$ with $\abs{v_x}=1$ and $v_x=\ee^{\ii A_b}v_y$, and $\ell=1$, $\psi=v$ will do. Otherwise the linear functional $\sum W_x$ on the convex set $0\le W\le\Delta_{A,P}$ has an interior point, $W=\half l_1$, and is bounded. By duality for semidefinite programs its supremum equals $\min\{\tr\Delta_{A,P}K:K\ge0,\ K_{xx}\ge1\}$, and the minimum is attained. (The multiplier of $W\le\Delta_{A,P}$ is $K\ge0$, that of $W_x\ge0$ is $K_{xx}-1\ge0$.) Write $K$ as the Gram matrix of vectors $r_x\psi_x$ with $\abs{\psi_x}=1$, $r_x\ge1$, so that $\tr\Delta_{A,P}K=\sum_b\abs{r_x\psi_x-\ee^{\ii A_b}r_y\psi_y}^2$. For each bond
-\[\abs{r_x\psi_x-\ee^{\ii A_b}r_y\psi_y}^2=(r_x-r_y)^2+r_xr_y\abs{\psi_x-\ee^{\ii A_b}\psi_y}^2\ \ge\ \abs{\psi_x-\ee^{\ii A_b}\psi_y}^2 .\qedhere\]
-\end{proof}
-Put $e_b=\abs{\psi_x-\ee^{\ii A_b}\psi_y}^2$, so that $\sum_be_b\le M_P(A)$.
-
-\subsection{Horizontal paths}
-Call a path $\psi(t)$ of unit vectors \emph{horizontal} if $\av{\psi,\psi'}=0$ for all $t$.
-
-\begin{lemma}\label{lem:lift}
-For each oriented bond $b=(x,y)$ there are real numbers $\beta_b=-\beta_{-b}$ and $d_b\ge0$ and a horizontal path of length $d_b$ from $\psi_x$ to $\ee^{-\ii\beta_b}\ee^{\ii A_b}\psi_y$, with
-\begin{equation}\label{lift}
-d_b^2+\beta_b^2\ \le\ \tfrac{\pi^2}4\,e_b .
+For the plane torus, $M(A)\ge\sum_p\mu_r(B_p)$ and $M(A)\ge\sum_p\mu_r(-B_p)$. Hence
+\begin{equation}\label{Mflux}
+M(A)\ \ge\ 2\pi r\abs k-C_r\sum_pB_p^2 .
 \end{equation}
 \end{lemma}
 \begin{proof}
-Let $a=\psi_x$, $a'=\ee^{\ii A_b}\psi_y$, and let $\gamma(t)=a\cos t+e\sin t$, $0\le t\le\theta\le\pi$, be a great circle of unit speed from $a$ to $a'$, $\re\av{a,e}=0$. (If $a'=-a$ choose one; for the reversed bond take the reversed path.) Then $\av{a,e}=\ii v$ with $v$ real, $\abs v\le1$, and one computes $\av{\gamma,\gamma'}=\ii v$ for all $t$. So $\ee^{-\ii vt}\gamma(t)$ is horizontal; its speed is $\sqrt{1-v^2}$, and it ends at $\ee^{-\ii v\theta}a'$. Put $\beta_b=v\theta$ and $d_b=\theta\sqrt{1-v^2}$. Then $d_b^2+\beta_b^2=\theta^2$, and $\abs{a-a'}=2\sin\frac\theta2\ge\frac{2\theta}\pi$. For the reversed bond $v$ changes its sign.
+Consider the infimum of $\tr\Delta_AK$ over all $K\ge0$ with $K_{xx}\ge1$ for all $x$. The matrix $K=2\cdot1$ is an interior point, and the infimum is not negative. So there is no duality gap, and the infimum equals the supremum in the dual problem, which is $M(A)$: the multiplier of $K\ge0$ is $\Delta_A-W\ge0$, that of $K_{xx}\ge1$ is $W_x\ge0$. This holds also when $\Delta_A$ has the eigenvalue $0$. Write $K$ as the Gram matrix of vectors $\psi_x$ with $\abs{\psi_x}\ge1$; then $\tr\Delta_AK=\sum_b\abs{\psi_x-\ee^{\ii A_b}\psi_y}^2$ (for a suitable convention of the Gram matrix). Let $\psi_x'$ be the point of the unit ball that is closest to $\psi_x$, $\psi'_x=\psi_x/\abs{\psi_x}$. This map does not increase distances and commutes with phases. So $\tr\Delta_AK\ge\sum_b\abs{\psi'_x-\ee^{\ii A_b}\psi'_y}^2$, and Lemma~\ref{lem:plaq} with $\abs{\psi_x'}=1$ gives the first claim. \eqref{Mflux} follows from Lemma~\ref{lem:mu}(c) and $\sum_pB_p=2\pi k$, if $k<0$ with $-B$ in the place of $B$.
 \end{proof}
+The constant $2\pi$ is the best one for weak fields. Take $k=L$ and $B=2\pi/L$ on every plaquette. The magnetic translations commute with $\Delta_A$ and act transitively on the sites, so the projection on the lowest eigenspace has a constant diagonal, and with a multiple of this projection for $K$ one finds $M(A)=L^2\lambda$, where $\lambda$ is the lowest eigenvalue. A Gaussian trial function gives $\lambda\le B(1+o(1))$ as $L\to\infty$, so $M(A)\le2\pi k(1+o(1))$.
 
-\begin{lemma}[holonomy]\label{lem:hol}
-Let $\psi(t)$, $0\le t\le1$, be a horizontal, piecewise smooth path of length $\ell$ in the unit sphere of $\C^m$ with $\psi(1)=\ee^{\ii X}\psi(0)$ for a real number $X$. Then $2\pi\abs X\le\ell^2+X^2$.
+For numbers at a fixed $g$ we do not want to give away a multiple of $\sum B_p^2$. The next lemma is for lower bounds of the form $\sum_x\Psi(W_x)$ with a concave function $\Psi$, as in Section~\ref{sec:explicit}. The density $\abs{\psi_x}^2$ may then be thinned out where $B$ is large.
+\begin{lemma}[price of flux]\label{lem:price}
+Let $\Psi$ be a bounded concave function on $[0,\infty)$ with $\Psi(0)=0$, $\Psi\ge0$. Let $0<r<1$, $c>0$ and $g>0$ be such that
+\begin{equation}\label{cond}
+\begin{aligned}
+\min\Bigl\{\Psi(\mu),\frac{c\mu}r\Bigr\}+\frac{B^2}{2g^2}\ &\ge\ cB&&\text{for all $B>0$ with $\mu:=\mu_r(B)\ge0$,}\\
+\frac{c\mu}r+\frac{B^2}{2g^2}\ &\ge\ cB&&\text{for all $B>0$ with $\mu:=\mu_r(B)<0$.}
+\end{aligned}
+\end{equation}
+Then for the plane torus
+\[\sup\Bigl\{\sum_x\Psi(W_x):\ 0\le W\le\Delta_A\text{ diagonal}\Bigr\}+\frac1{2g^2}\sum_pB_p^2\ \ge\ 2\pi c\abs k .\]
 \end{lemma}
 \begin{proof}
-Let the speed be constant, $\abs{\psi'}=\ell$. The path $\ee^{-\ii Xt}\psi(t)$ is closed, so $\psi(t)=\sum_{q\in\Z}f_q\,\ee^{\ii(X+2\pi q)t}$ with $\sum\abs{f_q}^2=1$. Let $Y$ be a random variable with the value $X+2\pi q$ with probability $\abs{f_q}^2$. Then $\mathbb EY=\int\av{\psi,-\ii\psi'}\dd t=0$ and $\mathbb EY^2=\int\abs{\psi'}^2\dd t=\ell^2$. No value of $Y$ lies strictly between $X$ and $X\pm2\pi$, so $(Y-X)(Y-X\pm2\pi)\ge0$. The expectation is $\ell^2+X^2\mp2\pi X\ge0$.
-\end{proof}
-It is essential that $X$ is a real number here and is not reduced mod $2\pi$: this is how the integer $k$ enters.
-
-\subsection{Proof of Theorem \ref{thm:flux}}
-Go around a plaquette $p$ with corners $x_1,x_2,x_3,x_4$. Join the four horizontal paths of Lemma~\ref{lem:lift}, each multiplied by the phase collected before; a constant phase changes neither the length nor the property to be horizontal. The path begins at $\psi_{x_1}$ and ends at $\ee^{\ii(\curl A-\curl\beta)_p}\psi_{x_1}=\ee^{\ii X_p}\psi_{x_1}$ with the real number $X_p:=B_p-(\curl\beta)_p$. Its length is $\ell_p=\sum_{b\in p}d_b$. By Lemma~\ref{lem:hol}, $\abs{X_p}\le\abs{B_p}+\sum_{b\in p}\abs{\beta_b}$, Schwarz's inequality and \eqref{lift}, for every $\tau>0$
-\begin{align*}
-2\pi\abs{X_p}\ \le\ \ell_p^2+X_p^2\ &\le\ 4\sum_{b\in p}d_b^2+(1+\tau)\,4\sum_{b\in p}\beta_b^2+\bigl(1+\tfrac1\tau\bigr)B_p^2\\
-&\le\ (1+\tau)\,\pi^2\sum_{b\in p}e_b+\bigl(1+\tfrac1\tau\bigr)B_p^2 .
-\end{align*}
-Sum over all plaquettes. The sum of $\curl\beta$ is zero, so $\sum_pX_p=2\pi k$. Each bond belongs to two plaquettes. Hence
-\[4\pi^2\abs k\ \le\ 2\pi^2(1+\tau)\,M_P(A)+\bigl(1+\tfrac1\tau\bigr)\sum_pB_p^2 .\]
-The minimum over $\tau$ of the right side is $\bigl(\pi\sqrt{2M_P(A)}+(\sum B_p^2)^{1/2}\bigr)^2$. This is \eqref{flux}. For \eqref{flux2} write \eqref{flux} as $\abs k\le\bigl(\frac1{\sqrt{2a}}\sqrt{aM_P}+\frac1{2\pi\sqrt\varkappa}(\varkappa\sum B_p^2)^{1/2}\bigr)^2$ and use Schwarz's inequality. \qed
-
-\section{Proof of Theorem \ref{thm:main}}\label{sec:mainproof}
-\subsection{Uniqueness}
-\begin{lemma}\label{lem:unique}
-Let $d\ge2$ and $L\ge4$ even. Then $E(A)=E(0)$ only if $A$ is gauge equivalent to $0$.
-\end{lemma}
-\begin{proof}
-Let $\psi$ be a normalised ground state of $H_A$ with a fixed number $N$ of particles. In the basis of configurations the matrix element of $H_A$ between two configurations is $-\ee^{\ii A_{xy}}$ if one arises from the other by a hop of one particle from $y$ to $x$, and $0$ if they do not differ by one hop. Therefore
-\[E(A)=\av{\psi,H_A\psi}\ \ge\ \av{\abs\psi,H_{A=0}\abs\psi}\ \ge\ E(0) .\]
-Let $E(A)=E(0)$. Then $\abs\psi$ is a ground state of $H_{A=0}$ among the vectors with $N$ particles, and $N\ne0,V$, because there the energy is $0>E(0)$. Any two configurations with $N$ particles are connected by hops. So $\abs\psi>0$ on all configurations, by the theorem of Perron and Frobenius, and equality in the first step forces for each hop $\mathfrak c\to\mathfrak c'$ of a particle from $y$ to $x$ that
-\[\frac{\psi(\mathfrak c')}{\abs{\psi(\mathfrak c')}}=\ee^{\ii A_{xy}}\,\frac{\psi(\mathfrak c)}{\abs{\psi(\mathfrak c)}} .\]
-Hence the product of the phases along every closed path of configurations is $1$. If $N\le V/2$, move one particle, and if $N>V/2$, move one empty site, which collects the conjugate phases. There are at most $V/2-1$ other particles (empty sites) of the same kind. Move the chosen one around a plaquette whose three other corners do not contain others; there are $V-4\ge V/2-1$ sites for the others. So $\ee^{\ii(\curl A)_p}=1$ for each plaquette. Now move it once around a straight closed line of $L$ sites that contains no others; there are $V-L\ge V/2-1$ sites for them. So the product of $\ee^{\ii A_b}$ along each such line is $1$. Every closed path on the torus is composed of plaquettes and such lines. So $\ee^{\ii A_b}$ has the product $1$ along every closed path, and $A$ is gauge equivalent to $0$.
+Let $k\ge0$; for $k<0$ replace $B$ by $-B$. Let $\Psi_1(y)=\min\{\Psi(y),cy/r\}$ for $y\ge0$, a bounded concave function with $\Psi_1(y)\le cy/r$, and $F(\varrho)=\sup_{y\ge0}(\Psi_1(y)-\varrho y)$ for $\varrho\ge0$ (in this proof $F$ is not the free energy). $F$ is finite, convex, not negative, and $F(\varrho)=0$ for $\varrho\ge c/r$. The problem
+\[\inf_{K\ge0}\Bigl\{\tr\Delta_AK+\sum_xF(K_{xx})\Bigr\}\]
+has the interior point $K=1$, where $F$ is finite and continuous nearby. So there is no duality gap, and the infimum equals $\sup\{\sum_x\Psi_1(W_x):0\le W\le\Delta_A\}$, \emph{also when $\Delta_A$ has the eigenvalue $0$}. (This happens for $k\ne0$: take $A=0$ and $B_p=2\pi$ on one plaquette.) Let $K\ge0$ be the Gram matrix of vectors $\psi_x$. Replace each $\psi_x$ by the closest point of the ball $\abs\psi^2\le c/r$. As before this does not increase the first term, and the second term does not change. So let $\varrho_x=\abs{\psi_x}^2\in[0,c/r]$. By Lemma~\ref{lem:plaq}, and because each site is a corner of four plaquettes,
+\[\tr\Delta_AK+\sum_xF(\varrho_x)\ \ge\ \sum_p\frac14\sum_{x\in p}\bigl[\mu_r(B_p)\varrho_x+F(\varrho_x)\bigr] .\]
+If $\mu=\mu_r(B_p)\ge0$, then $\mu\varrho+F(\varrho)\ge\Psi_1(\mu)$ by the definition of $F$. If $\mu<0$, then $\mu\varrho+F(\varrho)\ge\mu c/r$. Add $\frac1{2g^2}B_p^2$. For $B_p>0$ the sum is at least $cB_p$ by \eqref{cond}. For $B_p\le0$ it is at least $\min\{0,\mu c/r\}\ge cB_p$ by Lemma~\ref{lem:mu}(a). Sum over $p$ and use $\sum_pB_p=2\pi k$ and $\Psi\ge\Psi_1$.
 \end{proof}
 
-\subsection{The price of a flux quantum}
-Let $d=3$. Drop the bonds in direction $3$ from the sum in \eqref{Delta}: $\Delta_A\ge\bigoplus_{z}\Delta_{A,P_z}$, the sum over the $L$ planes $P_z$ orthogonal to direction $3$. If $0\le W^{(z)}\le\Delta_{A,P_z}$ is diagonal for each $z$, then so is $\bigoplus_zW^{(z)}$, and $0\le\bigoplus_zW^{(z)}\le\Delta_A$. Hence $M(A)\ge\sum_zM_{P_z}(A)$. Each plane has the flux $2\pi k$. Let $k\ne0$ and let $a_L=a_3-C\frac{\ln L}{L^2}$ be the bracket in \eqref{all}. If $a_L>0$, Theorem~\ref{thm:all} and \eqref{flux2} with $a=a_L$, $\varkappa=\frac1{2g^2}$ in every plane give
-\begin{align*}
-E(A)-E(0)+\frac1{2g^2}\sum_pB_p^2\ &\ge\ \sum_z\Bigl(a_LM_{P_z}(A)+\frac1{2g^2}\sum_{p\in P_z}B_p^2\Bigr)-\frac CL\\
-&\ge\ c_L\abs kL-\frac CL,\qquad\quad\frac1{c_L}=\frac1{2a_L}+\frac{g^2}{2\pi^2} .
-\end{align*}
-If $a_L\le0$, put $c_L=0$ and use $E(A)\ge E(0)$. With \eqref{G2} this is (ii).
-
-\subsection{End of the proof}
-\emph{(iii).} For $k=0$ \eqref{G2} is $E(A)-E(0)+\frac1{2g^2}\sum B_p^2$, and $E(A)\ge E(0)$.
-
-\emph{(i).} Let $\abs H<H_0=\frac{g^2c}{2\pi}$. Then $c-\frac{2\pi\abs H}{g^2}>0$, and as $c_L\to c$, the bound (ii) is positive for all $k\ne0$ if $L$ is large enough. So a field with $G_H(A,B)\le G_H(0,0)$ has $k=0$. By (iii) $B=0$ on every plaquette, and $E(A)=E(0)$. By Lemma~\ref{lem:unique} $A$ is gauge equivalent to $0$.
-
-\emph{(iv).} Let $A=0$ and let $B_p=\pm2\pi$, with the sign of $H$, on the $L$ plaquettes orthogonal to direction $3$ along one straight line in this direction, and $B_p=0$ elsewhere. This satisfies \eqref{B} with $\abs k=1$, and by \eqref{G2} the energy relative to $G_H(0,0)$ is $\frac{2\pi L}{g^2}(\pi-\abs H)<0$ for $\abs H>\pi$. Every field with $B=0$ has $G_H\ge G_H(0,0)$ by (iii). So no minimiser has $B=0$. The limit of $H_0$ follows from \eqref{H0}.
-
-\emph{Half filling.} $E_{V/2}(A)\ge E(A)$ and $E_{V/2}(0)=E(0)$ by Proposition~\ref{prop:gd}. So all lower bounds hold for $E_{V/2}$, and $E_{V/2}(A)=E_{V/2}(0)$ implies $E(A)=E(0)$. In (iv) only $A=0$ was used.
-
-\emph{Finite size.} With Lemma~\ref{lem:trace} and the numbers $u,v$ of Section~\ref{sec:finite}, Theorem~\ref{thm:local} reads $E(A)-E(0)\ge u\,M(A)-v$. As above, for $\abs k\ge1$ the energy \eqref{G2} is at least $\abs kL\bigl([\frac1{2u}+\frac{g^2}{2\pi^2}]^{-1}-\frac{2\pi\abs H}{g^2}\bigr)-v$, which is positive under the stated condition. \qed
-
-\begin{remark}
-The condition that $B$ has no magnetic charges is not needed for the lower bound. If the planes have different fluxes $2\pi k_z$, the same proof works with $\sum_z\abs{k_z}$ in the place of $\abs kL$.
+\begin{remark}\label{rem:oldflux}
+Version 1 and the companion paper \cite{RM} use another inequality,
+\begin{equation}\label{oldflux}
+\sqrt{\abs k}\ \le\ \sqrt{\half M(A)}+\frac1{2\pi}\Bigl(\sum_pB_p^2\Bigr)^{1/2} .
+\end{equation}
+It has no unknown constant and there is equality for $A=0$, $B=2\pi$ on one plaquette, but for weak fields its constant is $2$ in the place of $2\pi$. It is not needed in the present version. \LeanFluxSentence{} Lemmas~\ref{lem:plaq} to \ref{lem:price} have not been checked by a proof assistant.
 \end{remark}
 
+\section{Three dimensions: an explicit bound for every gauge field}\label{sec:explicit}
+In this section $d=3$ and $T\ge0$. We bound $F(A)-F(0)$ from below by a sum over the sites of a concave function of $W_x$, for every gauge field and every diagonal $W$ with $0\le W\le\Delta_A$. All functions of the hopping matrix are bounded through the following numbers.
+
+\subsection{Diagonals of functions of the hopping matrix}\label{sec:diag}
+For a real function $f$ on $[-6,6]$ let
+\begin{equation}\label{norm}
+\lceil f\rceil_L=\max\Bigl\{0,\ \sup_A\max_x\,f(h_A)_{xx}\Bigr\} ,
+\end{equation}
+the supremum over all gauge fields on the torus of side $L$. If $Y$ is a diagonal matrix with entries $\ge0$, then $\tr Yf(h_A)\le\lceil f\rceil_L\tr Y$. Since $\eta h\eta=-h$, only the even part of $f$ has a diagonal. These numbers can be bounded explicitly:
+\begin{lemma}\label{lem:diag}
+Let the even part of $f$ be $\sum_na_n(t/6)^{2n}$ with a series that converges for $\abs t\le6$, and let $p_{2n}$, $p^L_{2n}$ be the probabilities that the simple random walk on $\Z^3$ and on the torus is at its starting point after $2n$ steps. Then $\lceil f\rceil_L\le\sum_n\abs{a_n}p^L_{2n}$, and $p^L_{2n}\le p_{2n}+CL^{-3}$. If $f\le g$ on $[-6,6]$, then $\lceil f\rceil_L\le\lceil g\rceil_L$.
+\end{lemma}
+\begin{proof}
+The matrix element $(h_A^{2n})_{xx}$ is a sum over closed walks with phases, so $\abs{((h_A/6)^{2n})_{xx}}\le p^L_{2n}$. This is the diamagnetic inequality. Let $\mathsf c(p)=\frac13\sum_\mu\cos p_\mu$. From $1-\cos t\ge2t^2/\pi^2$ for $\abs t\le\pi$ we get $\mathsf c(p)\le\ee^{-2\abs p^2/(3\pi^2)}$, and $-\mathsf c(p)=\mathsf c(p')$ with $p'=p+(\pi,\pi,\pi)$. So $\abs{\mathsf c(p)}^n\le\ee^{-2n\abs p^2/(3\pi^2)}+\ee^{-2n\abs{p'}^2/(3\pi^2)}$ for $n\ge1$. For $n\ge L^2$ the sum over the momenta of the torus gives $L^3p^L_{2n}\le C$. For the walk $\mathsf S_n$ on $\Z^3$ the integral gives $\sup_yP(\mathsf S_n=y)\le Cn^{-3/2}$. If $\mathsf S_{2n}=x$, one of the two halves of the walk moves by at least $\half\abs x_\infty$ in the maximum norm, so by Hoeffding's inequality $P(\mathsf S_{2n}=x)\le Cn^{-3/2}\ee^{-\abs x^2_\infty/(8n)}$. On the torus $p^L_{2n}=\sum_{q\in\Z^3}P(\mathsf S_{2n}=Lq)$. For $1\le n<L^2$ this gives $p^L_{2n}-p_{2n}\le Cn^{-3/2}\ee^{-L^2/(16n)}\le CL^{-3}$. The last statement is clear.
+\end{proof}
+The second program of Section~\ref{sec:numbers} uses the first bound directly. The first one uses functions $g\ge f$ whose power series has coefficients $\ge0$. Examples of such series are $\frac1{k-t/6}$ with $k>1$ and $t^n$, with the mean values $\sum_nk^{-2n-1}p_{2n}$ and $6^np_n$.
+
+\subsection{The functions}\label{sec:functions}
+Fix numbers $b\in(0,\frac16]$, $0<\mu<\frac16$, $j_0>0$, $y_0>1$, let $c_0=1-3b$, $c_1=\frac b2$, assume $6(2c_0c_1+6c_1^2)<c_0^2$, and let
+\begin{equation}\label{functions}
+\begin{gathered}
+c(t)=c_0+c_1t,\qquad m(t)=1+\mu^2t^2,\qquad\kappa_0=c_0^2+\frac{c_1^2}{\mu^2},\\
+\mathsf S(t)=\Bigl[\frac{j_0\,m(t)\,(y_0-t^2/36)}{\kappa_0\bigl(\frac16c_0^2+(2c_0c_1+6c_1^2)\frac{t^2}{36}\bigr)}\Bigr]^{1/2} .
+\end{gathered}
+\end{equation}
+So $c(h)=1-\frac b2\Delta$, $0\le c\le1$, and $\mathsf S>0$ is even. The power series of $\mathsf S$ and $1/\mathsf S$ converge in a disc of radius larger than $6$, by the assumptions on the parameters. Let $j_3=\sqrt{12}$ and
+\begin{gather}
+\mathsf H=\tfrac14\bigl(\kappa_0\,c^2\,\mathsf S+2T\,c^2+T^2m/\mathsf S\bigr),\qquad\theta_0=\max_{\abs t\le6}\bigl(c(t)^2+T\,m(t)/\mathsf S(t)\bigr),\label{Hfun}\\
+\bar{\mathsf S}^2=\sup\Bigl\{\textstyle\int\mathsf S(6\sqrt y)^2\,\dd\mathsf P(y):\ \mathsf P\text{ a probability measure on }[0,1]\text{ with mean }\frac16\Bigr\},\notag\\
+r_0=\min\Bigl\{c_0+c_1j_3,\ \frac1{2b\,\bar{\mathsf S}}\Bigr\},\qquad G_0=r_0c_0-\half r_0^2+r_0c_1j_3 .\notag
+\end{gather}
+Let $0<s<1/\theta_0$, $\zeta>0$, $m_0=\half\lceil m/\mathsf S\rceil_L$ and, for $\sigma\ge0$,
+\begin{equation}\label{psi}
+\begin{split}
+\psi_L(\sigma)=\ &\frac{G_0}{1+s\sigma m_0}-\frac32r_0b\,\ln(1+s\sigma m_0)-\frac{j_3}4\Bigl\lceil\frac m{\mathsf S}\Bigr\rceil_L-\Bigl\lceil\frac{\mathsf H}{6+\zeta-t}\Bigr\rceil_L\\
+&-\frac{s\theta_0}{1-s\theta_0}\,\inf_{\kappa>0}\,(\kappa+\sigma)\Bigl\lceil\frac{\mathsf H}{(6+\zeta-t)(6+\zeta+\kappa-t)}\Bigr\rceil_L .
+\end{split}
+\end{equation}
+This function does not increase with $\sigma$. Let $\Psi_L(y)=s\int_0^y[\psi_L(\sigma)]_+\,\dd\sigma$, a concave function that is constant for large $y$.
+
+\begin{theorem}[explicit local bound, $d=3$, $T\ge0$]\label{thm:explicit}
+For every gauge field $A$, every real diagonal matrix $W$ with $0\le W\le\Delta_A$, every $T\ge0$, all parameters as above and every even $L\ge4$
+\begin{equation}\label{explicit}
+F(A)-F(0)+\tfrac14\zeta L^3\ \ge\ \sum_x\Psi_L(W_x) .
+\end{equation}
+\end{theorem}
+\emph{Meaning of the parameters.} The matrix $\mathsf S(h)$ is the inverse strength of the measurement of a mode. It is small for the slow modes, where $\frac{t^2}{36}$ is close to $1$; they are measured precisely, and the function $\mathsf H$, the price of the noise, is small there. The number $b$ says how much of the destroyed bond energy is regained; $\mu$ gives the strength on the gradient of $S^-$; $s$ is the total time. For fixed parameters $\psi_L$ becomes larger when $T$ becomes smaller, because $\mathsf H$ and $\theta_0$ increase with $T$ and nothing else depends on $T$. So \eqref{explicit} with the function $\Psi_L$ of a temperature $T$ holds at all lower temperatures.
+
+\subsection{Proof of Theorem \ref{thm:explicit}: the choice}
+Let $\Upsilon=\zeta$, $P=\Delta+\zeta$. For a matrix $Y$ let $\mathcal L(Y)=\int_0^\infty\ee^{-u\mathsf S}Y\ee^{-u\mathsf S}\dd u$ with $\mathsf S=\mathsf S(h)$. This is a positive map, $\mathsf S\mathcal L(Y)+\mathcal L(Y)\mathsf S=Y$, and
+\begin{equation}\label{trL}
+\tr\mathcal L(Y)f(h)=\half\tr Y\,\mathsf S^{-1}f(h)\qquad\text{for every function }f .
+\end{equation}
+Let $X_\sigma=\min(W,\sigma)$ and $w_\sigma=s\,\frac{\dd}{\dd\sigma}X_\sigma$, that is $w_\sigma(x)=s$ if $\sigma<W_x$ and $0$ if $\sigma>W_x$. (Add a small constant $\iota>0$ to $w_\sigma$ and let $\iota\to0$ at the end; then the matrix $N$ below is positive.) Leaving out the index $\sigma$, put
+\begin{equation}\label{choice}
+Z=\mathcal L(w),\qquad N=Z+\mu^2hZh,\qquad\mathsf Y=c\,\mathsf S\,Z\,c+T\,N ,
+\end{equation}
+where $c=c(h)$. $\mathsf S$ and $c$ commute, so
+\begin{equation}\label{YY}
+\mathsf Y+\mathsf Y^*=c\,w\,c+2T\,N .
+\end{equation}
+$N_\sigma$ commutes with $\eta$. Let $\ee^{2\lambda_\sigma(x)}=1+\int_0^\sigma N_{\sigma'}(x,x)\dd\sigma'$ and $\Gamma_\sigma=\ee^{-\lambda_\sigma}N_\sigma\ee^{-\lambda_\sigma}$; the diagonal of $\Gamma_\sigma$ is $\gamma_\sigma=\ee^{-2\lambda_\sigma}\diag N_\sigma=2\dot\lambda_\sigma$, in agreement with \eqref{lambda} and \eqref{R}. Let
+\begin{equation}\label{U}
+U_\sigma=P-\int_0^\sigma(\mathsf Y+\mathsf Y^*)\dd\sigma'=P-s\,cX_\sigma c-2Ts\bigl[\mathcal L(X_\sigma)+\mu^2h\mathcal L(X_\sigma)h\bigr],\qquad k_\sigma=U_\sigma^{-1}\mathsf Y_\sigma ,
+\end{equation}
+let $R_\sigma$ be the solution of $\dot R_\sigma=-R_\sigma k_\sigma$, $R_0=1$, and $\Th_\sigma=R_\sigma k_\sigma$. ($U_\sigma>0$ is shown below.) Then $k^*U+Uk=\mathsf Y+\mathsf Y^*=-\dot U$, and $R^*PR$ solves the same linear equation $\dot{\mathsf X}=-(k^*\mathsf X+\mathsf Xk)$ with the same initial value $P=U_0$. Hence $R^*PR=U$ and
+\begin{equation}\label{first}
+\Th^*PR+R^*P\Th-2TN=k^*U+Uk-2TN=c\,w\,c,\qquad\Th^*P\Th=k^*Uk=\mathsf Y^*U^{-1}\mathsf Y .
+\end{equation}
+The information is paid by the term $2TN$ in \eqref{YY}. The inequality \eqref{main} becomes
+\begin{equation}\label{three-terms}
+F(A)-F(0)+\tfrac14\zeta L^3\ \ge\ \int_0^{\sm}\Bigl(\tr\Ch\,c\,w\,c-\half\tr\mathsf Y^*U^{-1}\mathsf YN^{-1}-\sum_x\gamma_x\,\mathsf t(x)\Bigr)\dd\sigma .
+\end{equation}
+
+\subsection{The inverse of $U$}
+Fix $\sigma>0$. The diagonal matrix $X=X_\sigma$ obeys $X\le\sigma$ and $X\le W\le\Delta\le P$. So for $0<\theta<1$ (if $X$ has zeros, use $(1-\tau)X+\tau\min(\sigma,\zeta)$, $\tau\to0$)
+\[X^{-1}\ge(1-\theta)\sigma^{-1}+\theta P^{-1},\qquad X\ \le\ \chi(P):=\frac{\sigma P}{(1-\theta)P+\theta\sigma} .\]
+$\mathcal L$ and the maps $Y\mapsto f(h)Yf(h)$ preserve operator inequalities, and $\chi(P)$, $\mathsf S$, $c$ are functions of $h$. Hence $cXc\le c^2\chi$, $\mathcal L(X)+\mu^2h\mathcal L(X)h\le\frac m{2\mathsf S}\chi$, and
+\begin{equation}\label{Ulow}
+U_\sigma\ \ge\ P-s\Bigl(c^2+\frac{Tm}{\mathsf S}\Bigr)\chi(P)\ \ge\ P-s\theta_0\,\chi(P) .
+\end{equation}
+For $\kappa>0$ choose $\theta$ with $1-\theta=\frac{\sigma(1-s\theta_0)}{\kappa+\sigma}$. Then the right side is positive, and a short computation gives
+\begin{equation}\label{Uinv}
+U_\sigma^{-1}\ \le\ g_\kappa(h):=P^{-1}+\frac{s\theta_0}{1-s\theta_0}\,(\kappa+\sigma)\,P^{-1}(P+\kappa)^{-1} .
+\end{equation}
+(With $\beta_0=s\theta_0$: $P-\beta_0\chi=P\,\frac{(1-\theta)P+(\theta-\beta_0)\sigma}{(1-\theta)P+\theta\sigma}$ and $\frac{(\theta-\beta_0)\sigma}{1-\theta}=\kappa$, so the inverse is $P^{-1}\bigl(1+\frac{\beta_0\sigma}{1-\theta}(P+\kappa)^{-1}\bigr)$.) The condition $X\le W\le\Delta$ alone would give $U^{-1}\le(1-s\theta_0)^{-1}P^{-1}$, and $X\le\sigma$ alone nothing at the slow modes. The two together show that only the slow modes suffer when $\sigma$ grows.
+
+\subsection{The noise}
+Write $\mathsf Y=N_1Z+N_2Zh$ with $N_1=c_0c\mathsf S+T$ and $N_2=c_1c\mathsf S+T\mu^2h$. For positive matrices and any $\mathsf K_i$ one has $(\mathsf K_1+\mathsf K_2)(\mathsf M_1+\mathsf M_2)^{-1}(\mathsf K_1+\mathsf K_2)^*\le\sum_i\mathsf K_i\mathsf M_i^{-1}\mathsf K_i^*$. With $\mathsf M_1=Z$ and $\mathsf M_2=\mu^2hZh$ (or a positive matrix that tends to it)
+\[\mathsf YN^{-1}\mathsf Y^*\ \le\ N_1ZN_1+\mu^{-2}N_2ZN_2,\qquad N_1^2+\mu^{-2}N_2^2=\kappa_0c^2\mathsf S^2+2Tc^2\mathsf S+T^2m=4\,\mathsf S\,\mathsf H .\]
+So by \eqref{Uinv}, \eqref{trL} and \eqref{norm}, for every $\kappa>0$,
+\begin{equation}\label{noiseT}
+\begin{split}
+\half\tr\mathsf Y^*U^{-1}\mathsf YN^{-1}&\le\half\tr g_\kappa\bigl(N_1ZN_1+\mu^{-2}N_2ZN_2\bigr)=\half\tr Z\,4\mathsf{SH}g_\kappa\\
+&=\tr w\,\mathsf Hg_\kappa\ \le\ \lceil\mathsf Hg_\kappa\rceil_L\sum_xw_x .
+\end{split}
+\end{equation}
+$P=6+\zeta-h$, and $\lceil f+g\rceil\le\lceil f\rceil+\lceil g\rceil$. This gives the last two terms of \eqref{psi}.
+
+\subsection{Gain and lost energy}
+Since $\Ch\ge0$, $(c-r_0)\Ch(c-r_0)\ge0$, and therefore $(c\,\Ch c)_{xx}\ge2r_0\re(c\,\Ch)_{xx}-r_0^2\Ch_{xx}$. Here $\Ch_{xx}=\half\ee^{-2\lambda(x)}$ and
+\[\re(h\Ch)_{xx}=\half\sum_{y\sim x}\ee^{-\lambda(x)-\lambda(y)}\tr\rho_\sigma\hop_{(x,y)}\ \ge\ \ee^{-2\lambda(x)}\mathsf t(x)-3\lambda_{\max},\qquad\lambda_{\max}=\max_y\lambda(y) ,\]
+because $\abs{\tr\rho_\sigma\hop_b}\le1$. By \eqref{U} and $X_\sigma\le\sigma$, $\int_0^\sigma N_{xx}\le s\sigma(\frac m{2\mathsf S})_{xx}\le s\sigma m_0$, so $\ee^{2\lambda}\le1+s\sigma m_0$. With $2r_0c_1=r_0b$ and $\gamma_x=\ee^{-2\lambda(x)}N_{xx}$ the gain minus the lost energy is at least
+\begin{equation}\label{gainloss}
+\sum_x\ee^{-2\lambda(x)}\Bigl[w_x\bigl(r_0c_0-\half r_0^2\bigr)+(r_0b\,w_x-N_{xx})\,\mathsf t(x)\Bigr]-\frac32r_0b\ln(1+s\sigma m_0)\sum_xw_x .
+\end{equation}
+The factor of $\mathsf t(x)$ is not positive. Indeed $N_{xx}\ge Z_{xx}\ge w_x\int_0^\infty(\ee^{-u\mathsf S})_{xx}^2\dd u\ge w_x\int_0^\infty\ee^{-2u\mathsf S_{xx}}\dd u=\frac{w_x}{2\mathsf S_{xx}}$ by Jensen's inequality, and $\mathsf S_{xx}\le((\mathsf S^2)_{xx})^{1/2}\le\bar{\mathsf S}$, because the spectral measure of $h$ at the site $x$ has $(h^2)_{xx}=6$ \emph{for every gauge field}. So $N_{xx}\ge\frac{w_x}{2\bar{\mathsf S}}\ge r_0b\,w_x$. Hence the worst case is the largest value $\mathsf t(x)=\half j_3$ of Lemma~\ref{lem:star}; no other information about the energy is needed. The square bracket in \eqref{gainloss} is then at least $w_xG_0-\half j_3N_{xx}$, and $\half j_3\tr N=\frac{j_3}4\tr w\frac m{\mathsf S}\le\frac{j_3}4\lceil\frac m{\mathsf S}\rceil_L\sum w_x$.
+
+Together the integrand in \eqref{three-terms} is at least $\psi_L(\sigma)\sum_xw_\sigma(x)$. Let $\sm$ be the first zero of $\psi_L$ (or $\max W_x$ if this is smaller) and let $\iota\to0$. Since $w_\sigma(x)=s$ for $\sigma<W_x$ and $0$ otherwise, the integral is at least $\sum_x\Psi_L(W_x)$. \qed
+
+\begin{remark}
+If each site is measured independently, that is with a diagonal matrix $\Gamma_\sigma$, the integrand in \eqref{main} can be computed exactly at $T=0$ (compare \eqref{exact3}), and one gets a bound of the same form with a shorter proof and smaller numbers. We do not use it.
+\end{remark}
+
+\section{Three dimensions: proof of Theorem \ref{thm:main}}\label{sec:mainproof}
+\subsection{Uniqueness}
+\begin{lemma}\label{lem:unique}
+Let $L\ge4$ be even and $T\ge0$. Then $F_{V/2}(A)\ge F_{V/2}(0)$. If $F(A)=F(0)$ or $F_{V/2}(A)=F_{V/2}(0)$, then $A$ is gauge equivalent to $0$.
+\end{lemma}
+\begin{proof}
+\emph{The case $T=0$.} Let $\psi$ be a normalised ground state of $H_A$ with a fixed number $N$ of particles. In the basis of configurations the matrix element of $H_A$ between two configurations is $-\ee^{\ii A_{xy}}$ if one arises from the other by a hop of one particle from $y$ to $x$, and $0$ if they do not differ by one hop. Therefore
+\[\av{\psi,H_A\psi}\ \ge\ \av{\abs\psi,H_{A=0}\abs\psi} .\]
+This gives the first claim (with $N=V/2$). Now let $F(A)=F(0)$, or let $F_{V/2}(A)=F_{V/2}(0)$ and $N=V/2$; for $T=0$ the numbers $F(0)$ and $F_{V/2}(0)$ are equal by Proposition~\ref{prop:gd}. Then $\abs\psi$ is a ground state of $H_{A=0}$ among the vectors with $N$ particles, and $N\ne0,V$, because there the energy is $0>F(0)$. Any two configurations with $N$ particles are connected by hops. So $\abs\psi>0$ on all configurations, by the theorem of Perron and Frobenius, and equality in the first step forces for each hop $\mathfrak c\to\mathfrak c'$ of a particle from $y$ to $x$ that
+\[\frac{\psi(\mathfrak c')}{\abs{\psi(\mathfrak c')}}=\ee^{\ii A_{xy}}\,\frac{\psi(\mathfrak c)}{\abs{\psi(\mathfrak c)}} .\]
+Hence the product of the phases along every closed path of configurations is $1$. If $N\le V/2$, move one particle, and if $N>V/2$, move one empty site, which collects the conjugate phases. There are at most $V/2-1$ other particles (empty sites) of the same kind. Move the chosen one around a plaquette whose three other corners do not contain others; there are $V-4\ge V/2-1$ sites for the others. So $\ee^{\ii(\curl A)_p}=1$ for each plaquette. Now move it once around a straight closed line of $L$ sites that contains no others; there are $V-L\ge V/2-1$ sites for them. So the product of $\ee^{\ii A_b}$ along each such line is $1$. Every closed path on the torus is composed of plaquettes and such lines. So $\ee^{\ii A_b}$ has the product $1$ along every closed path, and $A$ is gauge equivalent to $0$.
+
+\emph{The case $T>0$.} Expand $\tr\ee^{-H_A/T}$ in powers of $H_A$ in the basis of configurations. It is a sum over closed paths of configurations with positive weights times the product of the phases of the hops. So the partition function, for each number of particles, is largest for $A=0$, and equality forces the phase of every closed path to be $1$. The paths considered above are among them, for $V/2$ particles and also if all numbers of particles are summed.
+\end{proof}
+
+\subsection{No flux below the threshold}\label{sec:threshold}
+Let $T\ge0$, and choose the parameters $s,b,\mu,j_0,y_0$ of Section~\ref{sec:explicit}. For a function $f$ with even part $\sum_na_n(t/6)^{2n}$ let $\lceil f\rceil=\sum_n\abs{a_n}p_{2n}$, or, if $f\le g$ and the coefficients $a_n$ of the even part of $g$ are $\ge0$, $\lceil f\rceil=\sum_na_np_{2n}$. Let $\psi$ and $\Psi$ be given by \eqref{psi} with $\zeta=0$, with $\lceil\cdot\rceil$ in the place of $\lceil\cdot\rceil_L$, and with the infimum over a fixed finite set of numbers $\kappa$. Let $c>0$ be any number for which \eqref{cond} holds with this $\Psi$ and some $r\in(0,1)$, and
+\begin{equation}\label{cg}
+H_0=g^2\,c .
+\end{equation}
+Table~\ref{tab:H0} and Figure~\ref{fig:temperature} contain such numbers $H_0$. The parameters come from a numerical search and are not optimal. A threshold that is obtained in this way for $T$ and $g$ is also one for the same $g$ and all smaller temperatures, and for the same $T$ and all $g'>g$: multiply \eqref{cond} by $g^2/g'^2$ and use that $\frac{g^2}{g'^2}\Psi\le\Psi$. For $0<g'<g$ the condition \eqref{cond} holds with the same $c$, because $B^2/(2g'^2)\ge B^2/(2g^2)$; so $g'^2c$ is a threshold for $g'$.
+
+\begin{lemma}\label{lem:PsiL}
+Let $\zeta=x/L^2$ with $x>0$. As $L\to\infty$, $\Psi_L\ge(1-e_L)\Psi$ with $e_L\to0$.
+\end{lemma}
+\begin{proof}
+All functions in \eqref{psi} have the form $f_1(t)$, $\frac{f_1(t)}{6+\zeta-t}$ or $\frac{f_1(t)}{(6+\zeta-t)(6+\zeta+\kappa-t)}$, where the power series of $f_1$ converges in a disc of radius larger than $6$. So their coefficients satisfy $\abs{a_n(\zeta)}\le C(1+\frac\zeta6)^{-2n}$ and $a_n(\zeta)\to a_n(0)$ as $\zeta\to0$. By Lemma~\ref{lem:diag}
+\[\sum_n\abs{a_n(\zeta)}\,p^L_{2n}\ \le\ \sum_n\abs{a_n(\zeta)}\,p_{2n}+\frac C{L^3}\sum_n\Bigl(1+\frac\zeta6\Bigr)^{-2n}\ \le\ \sum_n\abs{a_n(0)}\,p_{2n}+o(1)+\frac C{xL} ,\]
+since $\sum_np_{2n}<\infty$. If a majorant $g$ of $f_1(t)/(6-t)$ is used for $\zeta=0$, take $g(t)\frac{6-t}{6+\zeta-t}$ for $\zeta>0$; it is a majorant of $f_1(t)/(6+\zeta-t)$. The majorants of Section~\ref{sec:numbers} have a simple pole at $t=6$ and are otherwise analytic in a larger disc. So the new coefficients are bounded by $C(1+\frac\zeta6)^{-2n}$ and tend to those of $g$, and the estimate is the same. For the third form, where $f_1=\mathsf H\ge0$, the same factor is enough. Hence $\psi_L\ge\psi-o(1)$ uniformly on bounded sets. If $\psi(0)\le0$, then $\Psi=0$. Otherwise let $\sigma_1$ be the first zero of $\psi$ and $0<\sigma_2<\sigma_1$. For $y\le\sigma_2$ we get $\Psi_L(y)\ge\Psi(y)-o(1)\,y\ge(1-o(1))\Psi(y)$, because $\Psi(y)\ge\frac y{\sigma_2}\Psi(\sigma_2)$. For $y>\sigma_2$, $\Psi_L(y)\ge\Psi_L(\sigma_2)\ge(1-o(1))\Psi(\sigma_2)$, and $\Psi(\sigma_2)$ is as close to $\max\Psi=\Psi(\sigma_1)$ as we like.
+\end{proof}
+
+\emph{Proof of Theorem~\ref{thm:main}(i).} Let $\abs H<g^2c$, where $c$ satisfies \eqref{cond} for $\Psi$. Then $(1-e)c$ satisfies it for $(1-e)\Psi$. In Theorem~\ref{thm:explicit} take only matrices $W\le\Delta^\parallel_A$; this is a direct sum over the $L$ planes orthogonal to direction $3$. Lemma~\ref{lem:price} in each plane, Theorem~\ref{thm:explicit}, Lemma~\ref{lem:PsiL} and \eqref{G2} give for $k\ne0$
+\begin{equation}\label{gain}
+G_H(A,B)-G_H(0,0)\ \ge\ 2\pi\abs kL\Bigl((1-e_L)c-\frac{\abs H}{g^2}\Bigr)-\frac x4L .
+\end{equation}
+If first $x$ is chosen small and then $L$ large, this is positive for all $k\ne0$, uniformly in $(A,B)$. So a field with $G_H(A,B)\le G_H(0,0)$ has $k=0$. Then \eqref{G2} and $F(A)\ge F(0)$ (Proposition~\ref{prop:gd}) give
+\begin{equation}\label{kzero}
+G_H(A,B)-G_H(0,0)\ \ge\ \frac1{2g^2}\sum_pB_p^2 ,
+\end{equation}
+so $B=0$ and $F(A)=F(0)$, and $A$ is gauge equivalent to $0$ by Lemma~\ref{lem:unique}. For exactly $V/2$ particles $F_{V/2}(A)-F_{V/2}(0)\ge F(A)-F(0)-T\ln(V+1)$ by Proposition~\ref{prop:gd}. The last term is small against $L$, so $k=0$ follows as before; for $k=0$ use the statements on $F_{V/2}$ in Lemma~\ref{lem:unique}. \qed
+
+\subsection{Flux enters: a trial vortex line}\label{sec:upper}
+Let $\rho$ be the Gibbs state of $H_{A=0}$ at the temperature $T$ (for $T=0$ the ground state with $V/2$ particles, which is unique by the theorem of Perron and Frobenius). It is real and symmetric under translations, rotations and reflections of the lattice. So $\tr\rho S^+_xS^-_y$ is real and has the same value $\half e_0$ for all bonds, and $0\le2d\,e_0\le j_d$ by Lemma~\ref{lem:star}. By the variational principle of Gibbs, for $d=3$,
+\begin{equation}\label{trial}
+F(A)-F(0)\ \le\ \tr\rho(H_A-H_0)=e_0\sum_b(1-\cos A_b),\qquad e_0\le\frac{\sqrt{12}}6 .
+\end{equation}
+No temperature enters on the right side. The same holds for $F_{V/2}$, with the Gibbs state of $V/2$ particles. Now let $A$ depend only on the coordinates in the plane, let it vanish on the bonds in direction $3$ and outside a square of $21\times21$ plaquettes in the plane, and let $B=\curl A$ on all plaquettes except those over one plaquette $p_0$ of the plane, where $B=\curl A+2\pi$. This satisfies \eqref{B} with $k=1$ for every $L\ge24$. By \eqref{G2} the energy relative to $G_H(0,0)$ is at most
+\[L\Bigl\{e_0\sum_{b\text{ in the plane}}(1-\cos A_b)+\frac1{2g^2}\sum_{p\text{ in the plane}}B_p^2-\frac{2\pi H}{g^2}\Bigr\} .\]
+It is negative if $H$ is larger than $\frac{g^2}{2\pi}$ times the first two terms, and then no minimiser has $B=0$, because of \eqref{kzero}. For $H<0$ change the signs of $A$ and $B$. The programs choose the phases $A_b$ as multiples of $10^{-6}$ close to the minimum and enclose the two sums; the values are $0.5063$, $1.9209$ and $2.9410$ for $g^2=1,10,100$, rounded up. With $A=0$ the condition is $\abs H>\pi$, for every $g$ and every even $L\ge4$. This proves Theorem~\ref{thm:main}(ii) and the last sentences of Theorems~\ref{thm:hot} and \ref{thm:weak}; for $d=2$ the plane is the whole torus. \qed
+
+\section{Weights that vary slowly}\label{sec:slow}
+Now $d\in\{2,3\}$. In this section $\ell\ge1$ is a large length, $\dist$ is the graph distance on the torus, and $\mathcal B^2:=\sum_pB_p^2$ is the sum over all plaquettes. We write $C$ for constants that depend only on the parameters that are shown.
+\begin{proposition}\label{prop:slow}
+Let $\ell\ge1$, $0<\delta<1$ and $L\ge L_0(\ell)$. Every gauge field has diagonal matrices $W,\mathsf V\ge0$ with
+\begin{equation}\label{slow}
+\begin{gathered}
+W\le\Delta^\parallel_A+\mathsf V,\qquad W\le C_1\ell^{-2},\qquad\mathsf V\le C_\delta\,\ell^{-2},\qquad W_x\le\Bigl(1+\frac{\dist(x,y)}\ell\Bigr)^{2d+8}W_y,\\
+\sum_x\mathsf V_x\le C_{\ell,\delta}\,\mathcal B^2,\qquad\sum_xW_x\ \ge\ (1-2\delta)M(A)-C_{\ell,\delta}\,\mathcal B^2 .
+\end{gathered}
+\end{equation}
+Here $C_1$ depends only on $d$.
+\end{proposition}
+\begin{proof}
+Let $W^*$ be a matrix for which the supremum in \eqref{M} is attained.
+
+(i) \emph{Mean values.} Let $\mathsf U_\mu$ be the covariant shift, $(\mathsf U_\mu v)(x)=\ee^{\ii A_{x,x+e_\mu}}v(x+e_\mu)$. It is unitary, and $\Delta^\parallel=\sum_{\mu=1,2}(1-\mathsf U_\mu)^*(1-\mathsf U_\mu)$. For $a\in\Z^d$ let $\mathsf U_a=\mathsf U_1^{a_1}\cdots\mathsf U_d^{a_d}$. Since $\mathsf U_\mu \mathsf U_\nu=\ee^{\pm\ii B}\mathsf U_\nu \mathsf U_\mu$ with a diagonal matrix of plaquette phases, $\mathsf U_\mu \mathsf U_a=\Phi_{\mu,a}\mathsf U_a\mathsf U_\mu$, where $\Phi_{\mu,a}$ is diagonal and its entries are phases of the flux through at most $\abs a_1$ plaquettes, $\abs{\Phi_{\mu,a}-1}^2\le\abs a_1\sum\abs{B_p}^2$ over these plaquettes. With $\norm{(1-\mathsf U_\mu)\mathsf U_av}\le\norm{(1-\mathsf U_\mu)v}+\norm{(\Phi_{\mu,a}-1)\mathsf U_a\mathsf U_\mu v}$ we get
+\[\mathsf U_a^*\Delta^\parallel \mathsf U_a\ \le\ (1+\delta)\Delta^\parallel+(1+\tfrac1\delta)\mathsf V_a,\qquad\mathsf V_a\ge0\text{ diagonal},\quad\sum_x\mathsf V_a(x)\le C\abs a^2\mathcal B^2 .\]
+$\mathsf U_a^*W^*\mathsf U_a$ is the diagonal matrix with entries $W^*(x-a)$. Let $K(a)=c(1+\abs a_1/\ell)^{-d-4}$ with $\sum_{a\in\Z^d}K(a)=1$; then $\sum_aK(a)\abs a^2<\infty$. Take the mean with the weight $K$ and divide by $1+\delta$:
+\[W'(x)=\frac1{1+\delta}\sum_aK(a)W^*(x-a),\quad W'\le\Delta^\parallel+\mathsf V',\quad\sum_x\mathsf V'_x\le C_{\ell,\delta}\,\mathcal B^2,\quad\sum_xW'_x=\frac{M(A)}{1+\delta} .\]
+From $K(a)\le(1+\abs{a-a'}_1/\ell)^{d+4}K(a')$ we get $W'_x\le(1+\dist(x,y)/\ell)^{d+4}W'_y$.
+
+(ii) \emph{Small values.} Test $W'\le\Delta^\parallel+\mathsf V'$ at a site $x_0$ with $v(x)=\varphi(x)\times$(parallel transport from $x_0$ to $x$ along the path that uses first direction $1$, then $2$, then $3$), where $\varphi$ is a tent of radius $\ell$ around $x_0$. The transport leaves on each bond the phase of the flux through at most $2\ell$ plaquettes. So $\av{v,\Delta v}\le C\ell^{d-2}+C_\ell\sum_{\rm box}B_p^2$. Since $\sum\varphi^2\ge c\,\ell^d$ and $W'\ge cW'(x_0)$ in the box, $W'(x_0)\le C_1\ell^{-2}+C_\ell\sum_{\rm box}(B_p^2+\mathsf V'_x)$. Let $W''=\min(W',C_1\ell^{-2})$. It has the same bound on ratios, and $\sum W''\ge\sum W'-C_{\ell,\delta}\mathcal B^2$.
+
+(iii) \emph{A small $\mathsf V$.} Let $\widetilde{\mathsf V}(x)=\sum_y(1+\dist(x,y)/\ell)^{-d-4}\,\mathsf V'(y)\ge\mathsf V'(x)$, $X=\ell^2\widetilde{\mathsf V}$ and $\vartheta_x=(1+X_x)^{-1/2}\le1$. For neighbours $\abs{\vartheta_x-\vartheta_y}^2\le C\ell^{-2}\min(1,X_x)=C\min(\ell^{-2},\widetilde{\mathsf V}_x)$, and $\vartheta^2\mathsf V'\le\min(\ell^{-2},\mathsf V')$. So
+\begin{align*}
+\av{v,\vartheta^2W''v}&\le\av{\vartheta v,(\Delta^\parallel+\mathsf V')\vartheta v}\\
+&\le(1+\delta)\av{v,\Delta^\parallel v}+\bigl(1+\tfrac1\delta\bigr)C\av{v,\min(\ell^{-2},\widetilde{\mathsf V})v}+\av{v,\vartheta^2\mathsf V'v} .
+\end{align*}
+Put $W=\vartheta^2W''/(1+\delta)$ and let $\mathsf V$ be the last two terms divided by $1+\delta$. Then $\sum\mathsf V\le C_{\ell,\delta}\mathcal B^2$, the ratios of $\vartheta^2$ are bounded with the exponent $d+4$, and $\sum(1-\vartheta^2)W''\le C_1\ell^{-2}\sum X=C_1\sum\widetilde{\mathsf V}$. Finally $(1+\delta)^{-2}\ge1-2\delta$.
+\end{proof}
+If $M(A)=0$, the theorems below say only $F(A)\ge F(0)$. Otherwise $W^*\ne0$ and $W>0$ everywhere. Then let $\varpi=W^{1/2}$, a positive diagonal matrix with $\varpi_x/\varpi_y\le(1+\dist(x,y)/\ell)^{d+4}$.
+
+\begin{lemma}[kernels]\label{lem:kernels}
+Let $f,f_1,\dots,f_n$ be smooth functions on $[-2d,2d]$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item $\abs{f(h_A)_{xy}}\le\varrho_f(\dist(x,y))$, where $\varrho_f$ decreases faster than every power and does not depend on $A$ or $L$.
+\item Let $\mathsf X=\varpi^{e_0}f_1(h)\varpi^{e_1}f_2(h)\cdots f_n(h)\varpi^{e_n}$ and let $\mathsf X'$ be the same product with other exponents $e_i'$, where $e_i,e_i'$ are integers and $\sum e_i=\sum e'_i=2$. Then $\sum_y\abs{(\mathsf X-\mathsf X')_{xy}}\le o(1)W_x$, where $o(1)\to0$ as $\ell\to\infty$ for fixed $f_i,e_i,e_i'$, uniformly in $A$, $L$, $W$.
+\item For every $\delta>0$ there are $C,\,L_0$, and a radius, which depend on $f$ and $\delta$, such that for $L\ge L_0$ and all $A$
+\[\abs{f(h_A)_{xx}-\overline f}\ \le\ \delta+C\sum_{p\text{ near }x}B_p^2,\qquad\overline f=\int f\bigl(2\textstyle\sum_\mu\cos p_\mu\bigr)\frac{\dd^dp}{(2\pi)^d} .\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Expand $f$ in Chebyshev polynomials, $f=\sum_nc_n\,\mathsf P_n(\cdot/2d)$; the $c_n$ decrease faster than every power. $\mathsf P_n(h/2d)$ has norm at most $1$ and connects only sites with distance at most $n$. So $\abs{f(h)_{xy}}\le\sum_{n\ge\dist(x,y)}\abs{c_n}$. (b) Along a chain of sites $x=x_0,\dots,x_n=y$ each factor $\varpi_{x_i}$ is $\varpi_x$ times a number between $(1+u/\ell)^{-d-4}$ and $(1+u/\ell)^{d+4}$, $u$ the length of the chain. So the difference of the two products is at most $W_x\cdot2[(1+u/\ell)^{C}-1]\prod\varrho_{f_i}$, and the sum over the chains tends to $0$ as $\ell\to\infty$ by dominated convergence. (c) Cut the Chebyshev series off at an error $\delta/4$. The rest is a polynomial; its diagonal is a sum over closed walks of bounded length, and for large $L$ such a walk is contractible and has the phase $\exp(\ii\sum_pn_pB_p)$ with bounded integers $n_p$. So the difference to $A=0$ is at most $C\sum_{p\text{ near }x}\abs{B_p}\le\frac\delta4+C'\sum B_p^2$. For $A=0$ the diagonal is a Riemann sum of $\overline f$.
+\end{proof}
+\emph{How (b) is used.} Let $\mathsf Y=\mathsf X-\mathsf X'$ be Hermitian. The matrix $\varpi^{-1}\mathsf Y\varpi^{-1}$ maps the positive vector $\varpi$ to at most $o(1)\varpi$, entry by entry in absolute value; so its norm is $o(1)$ (Schur's test with the vector $\varpi$), and $\pm\mathsf Y\le o(1)W$. In the same way $\varpi^{-1}\mathsf X\varpi^{-1}$ is bounded. If $\abs{\Ch_{xy}}\le\half$, then $\abs{\tr\Ch\mathsf Y}\le o(1)\sum_xW_x$, and $\abs{\tr\mathsf Y}\le o(1)\sum_xW_x$.
+
+\emph{How (c) is used.} Since $W_x\le C_1$, $\sum_xW_x\abs{f(h)_{xx}-\overline f}\le\delta\sum_xW_x+C\mathcal B^2$. If $f$ is odd, $f(h)_{xx}=0$, because closed walks have even length.
+
+\section{Two dimensions}\label{sec:two}
+\begin{theorem}\label{thm:two}
+Let $d=2$. For every $a<a_2^*$ there is $C<\infty$, and for every $\delta'>0$ there is $L_0$, such that for all even $L\ge L_0$ and all gauge fields
+\begin{equation}\label{two}
+E(A)-E(0)\ \ge\ a\,M(A)-C\sum_pB_p^2-\delta' .
+\end{equation}
+$C$ depends only on $a$, and $L_0$ only on $a$ and $\delta'$.
+\end{theorem}
+The rest of this section is the proof. We choose parameters in the following order: $\delta$, $\kappa$ (small), $m$, $\tau$ (small), $\ell$ (large), then $\zeta=\delta'L^{-2}$, and $L\ge L_0$. We write $o(1)$ for numbers that can be made as small as one likes by choosing in this order. Constants $C$ may depend on all parameters except $\delta'$ and $L$. Let $W,\mathsf V$ be as in Proposition~\ref{prop:slow}, $W>0$, $\varpi=W^{1/2}$, and
+\[\Upsilon=\mathsf V+\zeta,\qquad P=\Delta+\mathsf V+\zeta .\]
+Note that $W\le P$, and that all diagonal matrices and all even functions of $h$ commute with $\eta$.
+
+\subsection{Functions of the hopping matrix}
+Let $\chi_1,\chi_2\in C^\infty(\R)$ be even, $0\le\chi_i\le1$, $\chi_1^2+\chi_2^2=1$, $\chi_1=1$ for $\abs t\ge4-m$ and $\chi_1=0$ for $\abs t\le4-2m$. So $\chi_1$ selects the slow modes and their mirror images under $\eta$, and $\chi_2$ the others. Let
+\[\pl=1-\tfrac16\Delta=\tfrac16(2+h),\qquad\beta(t)=\tfrac12\chi_2(t)^4\Bigl[\frac{(2+t)^2}{36(4-t)}+\frac{(2-t)^2}{36(4+t)}\Bigr],\]
+the even part of $\chi_2^4\pl^2/\Delta$. For $t^2=16u$ the factor of $\chi_2^4$ in $\beta$ is $\frac{1+8u}{36(1-u)}$. Let
+\begin{equation}\label{vartheta}
+\vartheta=\frac{(\beta+\tau)^{1/2}}{\mathsf n},\qquad\mathsf n=\overline{(\beta+\tau)^{1/2}}\ \le\ \tfrac16Y_2+\sqrt\tau ,
+\end{equation}
+with the mean value of Lemma~\ref{lem:kernels}(c). So $\overline\vartheta=1$. Here $h$ has the symbol $2\cos p_1+2\cos p_2=4\cos\alpha\cos\beta'$ with $\alpha,\beta'=\half(p_1\pm p_2)$, which are again uniformly distributed; this explains $Y_2$ in \eqref{astar}. For the slow modes let
+\[\phi=\Bigl(\frac{4+\zeta}{(4+\zeta)^2-h^2}\Bigr)^{1/2},\qquad\Omega=\phi^{-1} ;\qquad\phi^2\text{ is the even part of }(\Delta+\zeta)^{-1} .\]
+
+\subsection{The choice}
+Let
+\begin{equation}\label{Q}
+\begin{gathered}
+Q_1=\chi_1W\chi_1,\qquad Q_2=\chi_2\,\varpi\,\pl\,\varpi\,\chi_2,\qquad Q=Q_1+Q_2,\\
+Z=\int_0^\infty\ee^{-u\Omega}Q_1\ee^{-u\Omega}\dd u\ \ge0,\qquad N=Z+\tfrac16\varpi\vartheta\varpi\ >0 .
+\end{gathered}
+\end{equation}
+Then $\Omega Z+Z\Omega=Q_1$, and $N$ commutes with $\eta$. Let $N_\sigma=N$ for all $\sigma$, that is $\ee^{2\lambda_\sigma(x)}=1+\sigma N_{xx}$ and $\Gamma_\sigma=\ee^{-\lambda_\sigma}N\ee^{-\lambda_\sigma}$; its diagonal is $\gamma_\sigma=\ee^{-2\lambda_\sigma}\diag N=2\dot\lambda_\sigma$. Let $\sm=1-2\kappa$,
+\[U_\sigma=P-\sigma Q,\qquad k_\sigma=U_\sigma^{-1}(\Omega Z+\half Q_2),\qquad\dot R_\sigma=-R_\sigma k_\sigma,\ R_0=1,\qquad\Th_\sigma=R_\sigma k_\sigma .\]
+Since $k^*U+Uk=Q=-\dot U$ and $U_0=P$, we have $R^*PR=U$ as in Section~\ref{sec:explicit}, and in \eqref{main}, for $T=0$,
+\begin{equation}\label{QQ}
+\Th^*PR+R^*P\Th=Q,\qquad\Th^*P\Th=k^*Uk .
+\end{equation}
+
+\subsection{Positivity of $U_\sigma$}
+Since $\chi_1^2+\chi_2^2\pl\le1$, Lemma~\ref{lem:kernels}(b) gives $Q\le(1+o(1))W\le(1+o(1))P$. For $o(1)\le\kappa$ this means
+\begin{equation}\label{Upos}
+U_\sigma\ \ge\ \kappa P\ \ge\ \kappa(\Delta+\zeta)\qquad(0\le\sigma\le\sm) .
+\end{equation}
+For the fast modes there is a better bound. Let $\Pi$ be the spectral projection of $\Delta$ for the interval $[m,\infty)$. If $\ell$ is large enough,
+\begin{equation}\label{Ufast}
+U_\sigma\ \ge\ (1-\delta)\,\Delta\Pi\qquad(0\le\sigma\le\sm) .
+\end{equation}
+\emph{Proof.} Let $\psi=v+v'$ with $v'=\Pi\psi$. Since $\Delta$ commutes with $\Pi$, $\av{\psi,U\psi}=\av{v,Uv}+\av{v',Uv'}+2\re\av{v,(\mathsf V-\sigma Q)v'}$. By $\mathsf V\le C_\delta\ell^{-2}$, by $\norm{\varpi^{-1}Q\varpi^{-1}}\le C$ and $\norm{\varpi v'}^2\le C_1\ell^{-2}\norm{v'}^2$,
+\begin{align*}
+2\abs{\av{v,\mathsf Vv'}}&\le\tfrac\kappa2\av{v,\mathsf Vv}+\tfrac2\kappa C_\delta\ell^{-2}\norm{v'}^2,\\
+2\abs{\av{v,Qv'}}&\le2C\norm{\varpi v}\norm{\varpi v'}\le\tfrac\kappa2\av{v,Wv}+\tfrac C\kappa\ell^{-2}\norm{v'}^2 .
+\end{align*}
+Here $\mathsf V\le P$ and $W\le\Delta+\mathsf V\le P$, so the two terms with $v$ are at most $\kappa\av{v,Pv}\le\av{v,Uv}$, by \eqref{Upos}. Moreover $\av{v',Uv'}\ge\av{v',\Delta v'}-C\ell^{-2}\norm{v'}^2$. Together $\av{\psi,U\psi}\ge\av{v',\Delta v'}-C_{\kappa,\delta}\,\ell^{-2}\norm{v'}^2\ge(1-\delta)\av{v',\Delta v'}$, if $C_{\kappa,\delta}\ell^{-2}\le\delta m$. \qed
+
+The function $\chi_2$ vanishes on the modes with $\Delta<m$, that is $\chi_2(h)=\chi_2(h)\Pi$. So \eqref{Ufast} implies
+\begin{equation}\label{fast}
+\chi_2U_\sigma^{-1}\chi_2\ \le\ (1-\delta)^{-1}\,\chi_2^2\Delta^{-1} ,
+\end{equation}
+and the right side is a smooth function of $h$, without a singularity at $\Delta=0$.
+
+\subsection{The noise}
+For positive matrices $N_1,N_2$ and any $\mathsf K_1,\mathsf K_2$ one has $(\mathsf K_1+\mathsf K_2)(N_1+N_2)^{-1}(\mathsf K_1+\mathsf K_2)^*\le\sum_i\mathsf K_iN_i^{-1}\mathsf K_i^*$. We use this with $\mathsf K_1=U^{-1/2}\Omega Z$, $N_1=Z$ (or $Z+\tau'$, $\tau'\to0$, if $Z$ is singular) and $\mathsf K_2=\half U^{-1/2}Q_2$, $N_2=\frac16\varpi\vartheta\varpi$:
+\begin{equation}\label{noise2}
+\half\tr k^*UkN^{-1}\ \le\ \half\tr\Omega Z\Omega\,U^{-1}+\tfrac34\tr Q_2U^{-1}Q_2\,\varpi^{-1}\vartheta^{-1}\varpi^{-1} .
+\end{equation}
+\emph{Slow modes.} By \eqref{Upos} $U^{-1}\le\kappa^{-1}(\Delta+\zeta)^{-1}$. The matrix $\Omega Z\Omega$ commutes with $\eta$, so only the even part $\phi^2=\Omega^{-2}$ of $(\Delta+\zeta)^{-1}$ counts, and the first term is at most $\frac1{2\kappa}\tr Z$. From $\Omega Z+Z\Omega=Q_1$ we get
+\[\tr Z=\half\tr\phi\,Q_1=\half\sum_xW_x\bigl[\chi_1^2\phi\bigr](h)_{xx} .\]
+Where $\chi_1\ne0$ one has $\Omega^2\le5m$ for large $L$, so $\chi_1^2\phi\le\ee^5\,\phi\,\ee^{-\Omega^2/m}$. Since $\Omega^2=4+\zeta-h^2/(4+\zeta)$, the function on the right is a power series in $h$ with coefficients $\ge0$. So its diagonal is largest for $A=0$. There the momenta $0$ and $(\pi,\pi)$ contribute at most $C/(L\sqrt{\delta'})$, since $\phi\le\zeta^{-1/2}$, and the others at most $C\sqrt m$, since $\phi\,\ee^{-\Omega^2/m}\le\frac C{\abs p}\ee^{-c\abs p^2/m}$ near each of the two points. Hence $\tr Z\le C\sqrt m\,\sum_xW_x$ for $L\ge L_0$, with $C$ independent of $m$, and the first term of \eqref{noise2} is $o(1)\sum_xW_x$.
+
+\emph{Fast modes.} By \eqref{fast} the second term is at most
+\[\frac3{4(1-\delta)}\tr\Bigl[\chi_2\varpi\pl\varpi\;\chi_2^2\Delta^{-1}\,\varpi\pl\varpi\chi_2\;\varpi^{-1}\vartheta^{-1}\varpi^{-1}\Bigr] .\]
+All functions of $h$ in this product are smooth, and the exponents of $\varpi$ have the sum $2$. By Lemma~\ref{lem:kernels}(b) all factors $\varpi$ may be moved to one place, and since only the even part has a diagonal, the trace is $\sum_xW_x[\vartheta^{-1}\beta](h)_{xx}+o(1)\sum_xW_x$. Now $\vartheta^{-1}\beta\le\mathsf n(\beta+\tau)^{1/2}=\mathsf n^2\vartheta$, and $\overline\vartheta=1$. By Lemma~\ref{lem:kernels}(c)
+\begin{equation}\label{noise3}
+\half\tr k^*UkN^{-1}\ \le\ \bigl(\tfrac34\mathsf n^2+o(1)\bigr)\sum_xW_x+C\,\mathcal B^2 .
+\end{equation}
+
+\subsection{Gain and destroyed energy}
+By Lemma~\ref{lem:kernels}(b), and because of $\chi_1^2+\chi_2^2\pl-1+\frac16\Delta=\frac16\chi_1^2\Delta$,
+\begin{equation}\label{Qsym}
+Q=W-\tfrac1{12}(W\Delta+\Delta W)+\tfrac16\varpi\,\chi_1^2\Delta\,\varpi+\mathsf Y,\qquad\abs{\tr\Ch\mathsf Y}\le o(1)\sum_xW_x .
+\end{equation}
+The third term is $\ge0$ and is dropped. Since $W\Delta+\Delta W=8W-(Wh+hW)$, since $\Ch$ has the diagonal $\half\ee^{-2\lambda}$, and since $0\le\lambda\le C\ell^{-2}$ (from $Q_1\le C_1\ell^{-2}\chi_1^2$ follows $Z\le\half C_1\ell^{-2}\chi_1^2\phi$, and $N_{xx}\le C\ell^{-2}$),
+\[\tr\Ch Q\ \ge\ \bigl(\tfrac12-\tfrac13-o(1)\bigr)\sum_xW_x+\tfrac1{12}\tr C(Wh+hW) .\]
+With \eqref{star} we have $\abs{\mathsf t_\sigma(x)}\le2$ and $\half\tr C(gh+hg)=\sum_xg_x\mathsf t_\sigma(x)$ for every diagonal matrix $g$. In \eqref{main} the destroyed energy is $\sum_x\gamma_x\mathsf t_\sigma(x)$, and the last term above is $\frac16\sum_xW_x\mathsf t_\sigma(x)$, with the same state at the same $\sigma$. The difference is small, because $\gamma_x=\ee^{-2\lambda}(Z_{xx}+\frac16W_x\vartheta(h)_{xx})$ and $\overline\vartheta=1$:
+\[\sum_x\bigl(\tfrac16W_x-\gamma_x\bigr)\mathsf t_\sigma(x)\ \ge\ -2\tr Z-\tfrac13\sum_xW_x\abs{\vartheta(h)_{xx}-1}-C\ell^{-2}\sum_xW_x\ \ge\ -o(1)\sum_xW_x-C\,\mathcal B^2 .\]
+
+\subsection{End of the proof}
+The integrand in \eqref{main} is at least
+\[\Bigl(\frac16-\frac34\mathsf n^2-o(1)\Bigr)\sum_xW_x-C\,\mathcal B^2\ \ge\ \bigl(a_2^*-o(1)\bigr)\sum_xW_x-C\,\mathcal B^2 ,\]
+because $\mathsf n\le\frac16Y_2+\sqrt\tau$ and $\frac16-\frac34\cdot\frac{Y_2^2}{36}=\frac{8-Y_2^2}{48}=a_2^*$. Integrate over $0\le\sigma\le1-2\kappa$. On the left side of \eqref{main} we have $\frac14\sum\Upsilon\le C\,\mathcal B^2+\frac14\delta'$. With $\sum_xW_x\ge(1-2\delta)M(A)-C\,\mathcal B^2$ this is \eqref{two}. The constant $C$ depends on $\delta,\kappa,m,\tau,\ell$, hence only on $a$. \qed
+
+\section{Three dimensions at weak coupling}\label{sec:three}
+\begin{theorem}\label{thm:three}
+Let $d=3$. For every $a<a_3^*$ there is $C<\infty$, and for every $\delta'>0$ there is $L_0$, such that for all even $L\ge L_0$ and all gauge fields
+\begin{equation}\label{three}
+E(A)-E(0)\ \ge\ a\,M(A)-C\sum_pB_p^2-\delta'L .
+\end{equation}
+$C$ depends only on $a$, and $L_0$ only on $a$ and $\delta'$.
+\end{theorem}
+In three dimensions the slow modes need no special care, because the entries of $(\Delta+\zeta)^{-1}$ are bounded: by the diamagnetic inequality and Lemma~\ref{lem:diag} they are at most
+\begin{equation}\label{green}
+\GF_L(\zeta):=\frac1{L^3}\sum_p\frac1{\eps(p)+\zeta}\ \longrightarrow\ \GF(0)=\int_{[-\pi,\pi]^3}\frac1{\eps(p)}\frac{\dd^3p}{(2\pi)^3}=0.2527\ldots
+\end{equation}
+for $\zeta=\delta'L^{-2}$ and $L\to\infty$, with $\eps(p)=\sum_\mu(2-2\cos p_\mu)$. And with all of the destroyed energy regained, the right side of \eqref{main} can be computed exactly. The order of the parameters is: $\delta$, $\sm<1$, the function $\vartheta$, $\ell$, then $\zeta=\delta'L^{-2}$, $L\ge L_0$. Let $W^0,\mathsf V$ be the matrices of Proposition~\ref{prop:slow} and
+\[W=(1-C\ell^{-2})W^0,\qquad\varpi=W^{1/2}>0,\qquad\Upsilon=\mathsf V+\zeta,\qquad P=\Delta+\mathsf V+\zeta .\]
+\subsection{An exact computation}\label{sec:closing}
+Let $b=\frac1{12}$, $\vartheta$ a smooth, even, positive function on $[-6,6]$ with $\overline\vartheta=1$, and
+\[\Gamma=b\,\varpi\,\vartheta(h)\,\varpi,\qquad\gamma_x=\Gamma_{xx}=b\,W_x\vartheta(h)_{xx},\qquad\lambda_\sigma=\half\sigma\gamma,\qquad q_\sigma=\sigma W,\]
+all independent of $\sigma$ except the last two. $\Gamma$ commutes with $\eta$, and $0\le\lambda\le C\ell^{-2}$. Let $\mathsf V'=\ee^{-2\lambda}\mathsf V$, $z=\half W+\half\gamma\mathsf V'$ (diagonal), and
+\[\mathsf E=\ee^\lambda(\Delta+\zeta)\ee^\lambda,\qquad U=\mathsf E+\mathsf V-q\,\ee^{2\lambda},\qquad k=U^{-1}\ee^{2\lambda}z-\half\gamma .\]
+Then $k^*U+Uk=\ee^{2\lambda}(W+\gamma\mathsf V'+\gamma q)-\gamma\mathsf V-\dot{\mathsf E}=\ee^{2\lambda}(W+\gamma q)-\dot{\mathsf E}=-\dot U$, and $U_0=P$. As before let $\dot R=-Rk$, $\Th=Rk$; then $R^*PR=U$, so that $\Th^*PR+R^*P\Th=\ee^{2\lambda}(W+\gamma q)-\dot{\mathsf E}$ and $\Th^*P\Th=k^*Uk$. For the destroyed energy use $h=6+\zeta-(\Delta+\zeta)$, $\dot{\mathsf E}=\half\ee^\lambda(\gamma(\Delta+\zeta)+(\Delta+\zeta)\gamma)\ee^\lambda$ and $C(x,x)=\half$:
+\[\sum_x\gamma_x\,\mathsf t(x)=\half\tr C(\gamma h+h\gamma)=\half(6+\zeta)\sum_x\gamma_x-\tr\Ch\,\dot{\mathsf E} .\]
+In \eqref{main} the terms $\tr\Ch\dot{\mathsf E}$ \emph{cancel}, for every gauge field and every state. Only the diagonal $\Ch(x,x)=\half\ee^{-2\lambda(x)}$ is left. With
+\[\widetilde{\mathsf R}=\bigl(\Delta+\zeta+\mathsf V'-\sigma W\bigr)^{-1}=\ee^\lambda U^{-1}\ee^\lambda\]
+the integrand in \eqref{main} is exactly
+\begin{equation}\label{exact3}
+\half\sum_x(W_x+\sigma\gamma_xW_x)-\half(6+\zeta)\sum_x\gamma_x-\half\tr\Gamma^{-1}\mathsf F,\qquad
+\mathsf F=z\widetilde{\mathsf R}z-z\gamma+\tfrac14\gamma\,\widetilde{\mathsf R}^{-1}\gamma .
+\end{equation}
+
+\subsection{The noise}
+We choose $C$ in the definition of $W$ so large that $1-C\ell^{-2}\le\ee^{-2\lambda_\sigma(x)}$ for all $x$ and $\sigma$. Then $W\le(1-C\ell^{-2})(\Delta+\mathsf V)\le\Delta+\mathsf V'\le\widetilde P:=\Delta+\zeta+\mathsf V'$, and $W\le C_1\ell^{-2}$. The computation that led to \eqref{Uinv}, with $W$, $\widetilde P$, $C_1\ell^{-2}$, $\sm$ in the place of $X_\sigma$, $P$, $\sigma$, $s\theta_0$, and with $\kappa=C_1\ell^{-2}$, gives for $\sigma\le\sm$
+\begin{equation}\label{res3}
+\widetilde{\mathsf R}\ \le\ \widetilde P^{-1}+\frac{2\sm}{1-\sm}\bigl[\widetilde P^{-1}-(\widetilde P+\kappa)^{-1}\bigr],\qquad\widetilde P^{-1}\le(\Delta+\zeta)^{-1} .
+\end{equation}
+By the diamagnetic inequality (which also holds with a potential $\mathsf V'\ge0$) the diagonal of the square bracket is at most $\GF_L(\zeta)-\GF_L(\zeta+\kappa)=o(1)$, and $\abs{((\Delta+\zeta)^{-1})_{xy}}\le\GF_L(\zeta)\le1$ for $L\ge L_0$.
+
+(a) \emph{The main term.} $\Gamma^{-1}=b^{-1}\varpi^{-1}\vartheta^{-1}\varpi^{-1}$, and $\vartheta^{-1}\le C$. For every $\delta>0$, $z\widetilde{\mathsf R}z\le\frac{1+\delta}4W\widetilde{\mathsf R}W+\frac{1+1/\delta}4\gamma\mathsf V'\widetilde{\mathsf R}\mathsf V'\gamma$. The last term contributes at most $C\sum_xW_x^{-1}(\gamma_x\mathsf V'_x)^2\widetilde{\mathsf R}_{xx}\le C\sum_x\mathsf V_x\le C\mathcal B^2$. For the first,
+\begin{align*}
+\tr\Gamma^{-1}W(\Delta+\zeta)^{-1}W&=\frac1b\sum_{x,y}\varpi_x\varpi_y\,(\vartheta^{-1})_{xy}\bigl((\Delta+\zeta)^{-1}\bigr)_{yx}\\
+&\le\frac1b\sum_xW_x\bigl[\vartheta^{-1}(\Delta+\zeta)^{-1}\bigr]_{xx}+o(1)\sum_xW_x ,
+\end{align*}
+because the entries of $\vartheta^{-1}(h)$ decrease fast, those of $(\Delta+\zeta)^{-1}$ are bounded and $\varpi$ varies slowly. Write $\vartheta(t)^{-1}=\vartheta(6)^{-1}+(6-t)\,\mathsf r(t)$ with a smooth function $\mathsf r$. Then
+\[\vartheta^{-1}(\Delta+\zeta)^{-1}=\vartheta(6)^{-1}(\Delta+\zeta)^{-1}+\mathsf r(h)-\zeta\,\mathsf r(h)(\Delta+\zeta)^{-1} .\]
+The diagonal of the first part is at most $\vartheta(6)^{-1}\GF_L(\zeta)$, the second is treated by Lemma~\ref{lem:kernels}(c), and the third is at most $C\zeta$. Since $\GF_L(\zeta)\to\GF(0)$, the sum is at most $\overline{\vartheta^{-1}(6-\mathsf h)^{-1}}+o(1)+C\sum_{p\text{ near }x}B_p^2$. The square bracket in \eqref{res3} contributes $o(1)\sum_xW_x$.
+
+(b) \emph{The other terms.} $\Gamma^{-1}$ commutes with $\eta$, so in $\frac14\gamma\widetilde{\mathsf R}^{-1}\gamma=\frac14\gamma(6+\zeta-h+\mathsf V'-\sigma W)\gamma$ the odd matrix $h$ does not contribute. With $(\Gamma^{-1})_{xx}=(\vartheta^{-1})_{xx}/(bW_x)$,
+\[-\half\tr\Gamma^{-1}\bigl(-z\gamma+\tfrac14\gamma\widetilde{\mathsf R}^{-1}\gamma\bigr)\ \ge\ \sum_xW_x(\vartheta^{-1})_{xx}\Bigl[\tfrac14\vartheta_{xx}-\tfrac b8\vartheta_{xx}^2(6+\zeta+\mathsf V'_x)\Bigr] .\]
+By Lemma~\ref{lem:kernels}(c), $\vartheta_{xx}$ and $(\vartheta^{-1})_{xx}$ may be replaced by $1$ and $\overline{\vartheta^{-1}}$ with an error $o(1)\sum_xW_x+C\mathcal B^2$.
+
+\subsection{The best function}
+Let $\phi^2=\frac6{36-h^2}$, the even part of $(6-h)^{-1}$, and drop $\frac\sigma2\sum\gamma_xW_x\ge0$ in \eqref{exact3}. Then the integrand in \eqref{main} is at least
+\[\sum_xW_x\Bigl\{\half-3b-\frac1{8b}\,\overline{\vartheta^{-1}\bigl(\phi^2-2b+6b^2\bigr)}-o(1)\Bigr\}-C\,\mathcal B^2 .\]
+For $b=\frac1{12}$ one has $\phi^2-2b+6b^2=\phi^2-\frac18=\beta:=\frac{12+h^2}{8(36-h^2)}$. By Schwarz's inequality $\overline{\vartheta^{-1}\beta}\ge(\overline{\beta^{1/2}})^2$ if $\overline\vartheta=1$, with equality for $\vartheta\propto\beta^{1/2}$. This function is singular at $h=\pm6$. For $\tau>0$ let
+\[\beta_\tau=\frac{12+h^2}{8(36+\tau-h^2)},\qquad\vartheta=\beta_\tau^{1/2}\big/\,\overline{\beta_\tau^{1/2}} .\]
+As $\tau\to0$, $\overline{\vartheta^{-1}\beta}\to(\overline{\beta^{1/2}})^2=\frac18Y_3^2$, since $\frac1{36-\mathsf h^2}$ is integrable in three dimensions. So the curly bracket tends to $\half-\frac14-\frac32\cdot\frac18Y_3^2=\frac14-\frac3{16}Y_3^2=a_3^*$. Integrate over $0\le\sigma\le\sm$, let $\sm\to1$, and use $\frac14\sum\Upsilon\le C\mathcal B^2+\frac14\delta'L$ and Proposition~\ref{prop:slow}. This proves \eqref{three}. \qed
+
+\subsection{Proof of Theorem \ref{thm:weak}}\label{sec:weakproof}
+Let $a<a_d^*$. Choose $a'\in(a,a_d^*)$ and $r\in(0,1)$ with $a'r>a$. Theorem~\ref{thm:two} or \ref{thm:three} with $a'$, and Lemma~\ref{lem:dual} in each plane, give a constant $C_a$, which depends only on $a$, such that for all $\delta'>0$ and $L\ge L_0(\delta')$
+\begin{equation}\label{priceall}
+E(A)-E(0)\ \ge\ 2\pi a'r\,\abs k\,L^{d-2}-C_a\sum_pB_p^2-\delta'L^{d-2} .
+\end{equation}
+Since $E(A)-E(0)\ge0$, the right side may be multiplied by any $t\in[0,1]$. Take $t=\min\{1,\frac1{2g^2C_a}\}$. Then $tC_a\le\frac1{2g^2}$, and by \eqref{G2}
+\[G_H(A,B)-G_H(0,0)\ \ge\ L^{d-2}\Bigl[2\pi\abs k\Bigl(t\,a'r-\frac{\abs H}{g^2}\Bigr)-t\,\delta'\Bigr] .\]
+The condition \eqref{Hweak} is $\abs H/g^2\le ta$. So for $k\ne0$ the square bracket is at least $t[2\pi(a'r-a)-\delta']$. Let $\delta'=\pi(a'r-a)$; this number and $L_a:=L_0(\delta')$ depend only on $a$, not on $g$ or $H$. The bracket is positive. For $k=0$ \eqref{kzero} holds, and the proof ends as in Section~\ref{sec:threshold}. The statement for $\abs H>\pi$ was proved in Section~\ref{sec:upper}. \qed
+
+\section{Three dimensions: higher temperatures}\label{sec:hot}
+The bound of Section~\ref{sec:explicit} is empty for $T$ above about $0.85$. The reason is the price of information: the measurement also records fast motions, which say nothing about slow variations in space. In this section only the slow part of $S^-$ is measured, and the fast part is treated by linear response. This works up to $T=1.58$, but the constants are not computed. Let $d=3$ and $T>0$.
+
+\subsection{Correlations of the Gibbs state}
+Let $E_n$ be the eigenvalues of $H=H_A$, $p_n$ the weights of its Gibbs state $\rho$, and for operators in the eigenbasis let $O_{mn}$ be the matrix elements. The matrices
+\begin{equation}\label{measure}
+\boldsymbol\mu_{xy}(\{u\})=\sum_{E_n-E_m=u}\half(p_m+p_n)\,(S^-_x)_{mn}\,\cc{(S^-_y)_{mn}},\qquad u\in\R,
+\end{equation}
+define a measure on $\R$ whose values are matrices $\ge0$. Since $p_m-p_n=(p_m+p_n)\tanh\frac{E_n-E_m}{2T}$, one has for all functions $\alpha_1$, $\alpha_2$ of the frequency $u$, with $(S^-_x[\alpha])_{mn}=\alpha(E_n-E_m)(S^-_x)_{mn}$,
+\begin{equation}\label{spectral}
+\tr\rho\,\half\{S^-_x[\alpha_1],S^-_y[\alpha_2]^*\}=\int\alpha_1\cc{\alpha_2}\,\dd\boldsymbol\mu_{xy},\qquad\tr\rho\,\bigl[S^-_x[\alpha_1],S^-_y[\alpha_2]^*\bigr]=\int2\tanh\tfrac u{2T}\,\alpha_1\cc{\alpha_2}\,\dd\boldsymbol\mu_{xy} .
+\end{equation}
+Let
+\[C=\int\dd\boldsymbol\mu,\qquad\mathsf b=\int\frac2u\tanh\frac u{2T}\,\dd\boldsymbol\mu,\qquad\mathsf c=\int2u\tanh\frac u{2T}\,\dd\boldsymbol\mu .\]
+Then $C(x,x)=\half$. Moreover $\mathsf c_{xy}=\tr\rho\,[S^-_x,[H,S^+_y]]$. For $x\ne y$ on the same sublattice this is zero, because $[H,S^+_y]$ contains only products $S^3_yS^+_z$ with neighbours $z$ of $y$. For $x=y$ it is the energy of the star at $x$:
+\begin{equation}\label{cdiag}
+\mathsf c_{xx}=2\,\mathsf t(x),\qquad\mathsf t(x)=\half\sum_{y\sim x}\tr\rho\,\hop_{(x,y)} .
+\end{equation}
+
+\subsection{An averaged infrared bound for every gauge field}
+\begin{proposition}\label{prop:irb}
+Let $T>0$, $C_1<\infty$ and an integer $D_1$ be given. For every $\delta>0$ there are $s_0>0$ and $C$ such that the following holds for all $0<s\le s_0$, all even $L\ge4$ and all gauge fields. Let $\Upsilon\ge0$ be diagonal, $P=\Delta+\Upsilon>0$, let $W$ be diagonal with $0\le W\le C_1$, and let $\mathsf Q$ be a matrix with $0\le\mathsf Q\le C_1P$, $\mathsf Q_{xy}=0$ for $\dist(x,y)>D_1$ and $\abs{\mathsf Q_{xy}}\le C_1\min(W_x,W_y)$. Then
+\begin{equation}\label{irb}
+F(A)-F(0)+\tfrac14\sum_x\upsilon_x\ \ge\ s\Bigl[\tr\mathsf Q\,\mathsf b-\tr\mathsf QP^{-1}-\delta\sum_xW_x\Bigr]-C\,s^{3/2}\,\tr\mathsf QP^{-1} .
+\end{equation}
+\end{proposition}
+Without the errors and without a field this is an average of the infrared bound $\mathsf b\le\Delta^{-1}$ of \cite{FSS,DLS}. That bound is a statement on second derivatives at $A=0$. With flux $F(A)-F(0)$ takes its place, and one needs a finite $s$.
+\begin{proof}
+Let $\nu\in(0,1)$ be a small frequency and $\alpha(u)=\frac{\nu^2}{\nu^2+u^2}$. Let
+\[\mathsf A_x=S^-_x[\alpha],\qquad\mathsf B_x=S^-_x\bigl[\ii(1-\alpha)/u\bigr],\qquad\text{so that}\quad[\mathsf B_x,H]=\ii(S^-_x-\mathsf A_x) .\]
+$\mathsf A_x$ is the slow part of $S^-_x$. It is $\int\frac\nu2\ee^{-\nu\abs\tau}\ee^{\ii\tau H}S^-_x\ee^{-\ii\tau H}\dd\tau$, and $\mathsf B_x$ is an integral of the same kind with an odd kernel; so $\norm{\mathsf A_x}\le1$, $\norm{\mathsf B_x}\le\nu^{-1}$. By the bound of Lieb and Robinson \cite{LR} both are sums of operators on balls of radius $\varrho$ around $x$ with norms at most $C_\nu\ee^{-c_\nu\varrho}$. Here and below $C_\nu$ depends on $\nu,T,C_1,D_1$, but not on $L$, $A$, $W$, $\mathsf Q$, $\Upsilon$: the amplitudes of the hopping have the absolute value $1$ for every gauge field. Consequently sums of norms of repeated commutators of such operators over all sites but one are bounded by $C_\nu$.
+
+\emph{Protocol.} Let $\mathsf M=\frac s{2T^2}\mathsf Q$. During a time interval of length $1$, in many rounds, measure weakly the operators $\sum_x(\mathsf M^{1/2})_{jx}\mathsf A_x$ as in Section~\ref{sec:round}, with $\mathsf A_x$ in the place of $S^-_x$. Combine the outcomes to a vector $\mathbf g\in\C^\Lambda$, whose increments have the mean $2T\,\mathsf M\av{\mathsf A}\dd\tau$ and the covariance $4T^2\cdot\half\mathsf M\,\dd\tau=s\,\mathsf Q\,\dd\tau$. (This is $2T\mathsf M\dd w$ with \eqref{w}. The matrix $\mathsf M$ need not be invertible, and it need not commute with $\eta$, since we shall not use \eqref{r5}.) Start in $\rho$; let $\rho_z$ be the state after the record $z$. Then apply the unitary operator $\ee^{\ii\mathsf J}$, $\mathsf J=\sum_x(\cc{\mathbf g_x}\mathsf B_x+\mathbf g_x\mathsf B_x^*)$. Use \eqref{gdP} for the state $\ee^{\ii\mathsf J}\rho_z\ee^{-\ii\mathsf J}$, which has the entropy $\mathcal S(\rho_z)$, with $f=P^{-1}\mathbf g$, and take the mean over $z$. With $\mathsf K[O]=\sum_x(\cc{\mathbf g_x}O_x+\mathbf g_xO_x^*)$ this reads
+\begin{equation}\label{start}
+\mathbb E\tr\rho_z\,\ee^{-\ii\mathsf J}\bigl(H-\mathsf K[S^-]\bigr)\ee^{\ii\mathsf J}+\mathbb E\av{\mathbf g,P^{-1}\mathbf g}-T\,\mathbb E\mathcal S(\rho_z)\ \ge\ F(0)-\tfrac14\sum_x\upsilon_x .
+\end{equation}
+\emph{Expansion.} $[\mathsf J,H]=\ii\,\mathsf K[S^--\mathsf A]$. Hence
+\[\ee^{-\ii\mathsf J}\bigl(H-\mathsf K[S^-]\bigr)\ee^{\ii\mathsf J}=H-\mathsf K[\mathsf A]+\tfrac\ii2\bigl[\mathsf J,\mathsf K[S^-+\mathsf A]\bigr]+\mathsf{Rem},\qquad\norm{\mathsf{Rem}}\le C_\nu\sum_x\abs{\mathbf g_x}^3 .\]
+The unitary operator thus replaces $S^-$ by its slow part, and the quadratic term is the linear response of the fast part. We evaluate the terms. The Kraus operators of the rounds form completely positive maps whose generator is \eqref{r4} with $\mathsf M$ and $\mathsf A$; applied $j$ times it gives sums over sites with $j$ factors $\mathsf M_{xy}$, $\abs{\mathsf M_{xy}}\le CsW_x$. So all corrections to the first order in $s$ below are at most $C_\nu s^2\sum_xW_x$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item \emph{Energy.} $\mathbb E\tr\rho_zH-\tr\rho H=\int u\tanh\frac u{2T}\,\alpha^2\,\dd\tr\mathsf M\boldsymbol\mu+O(C_\nu s^2\sum W_x)$, by \eqref{spectral}. Since $u\tanh\frac u{2T}\,\alpha^2\le\frac{u^2\alpha^2}{2T}\le\frac{\nu^2}{8T}$ and $\tr\int\dd\mathsf M\boldsymbol\mu=\tr\mathsf MC\le Cs\sum W_x$, this is at most $(C\nu^2+C_\nu s)\,s\sum W_x$ with $C$ independent of $\nu$.
+\item \emph{Linear term.} $-\mathbb E\tr\rho_z\mathsf K[\mathsf A]=-4T\int\alpha^2\,\dd\tr\mathsf M\boldsymbol\mu+O(C_\nu s^2\sum W_x)$.
+\item \emph{Gradient energy.} Write $\mathbf g=\mathbf g'+\mathbf g''$ with a martingale $\mathbf g'$ of covariance $s\mathsf Q$ and the drift $\mathbf g''=2T\int\mathsf M\,\mathsf m_\tau\dd\tau$, $\mathsf m_\tau(x)$ the conditional expectation of $\mathsf A_x$, $\abs{\mathsf m_\tau(x)}\le1$. Then $\mathbb E\av{\mathbf g',P^{-1}\mathbf g'}=s\tr\mathsf QP^{-1}$. From $\mathsf M\le\frac{sC_1}{2T^2}P$ follows $\mathsf MP^{-1}\mathsf M\le\frac{sC_1}{2T^2}\mathsf M$; this is the point where $P^{-1}$, which is not bounded uniformly in $L$, does no harm. So $\mathbb E\av{\mathbf g'',P^{-1}\mathbf g''}\le Cs\sum_{x,y}\abs{\mathsf M_{xy}}\le Cs^2\sum W_x$, and with Schwarz's inequality for the mixed term
+\[\mathbb E\av{\mathbf g,P^{-1}\mathbf g}\ \le\ s\tr\mathsf QP^{-1}+Cs^{3/2}\Bigl(\tr\mathsf QP^{-1}+\sum W_x\Bigr) .\]
+\item \emph{Quadratic term.} $\mathbb E[\mathbf g_x\cc{\mathbf g_y}\tr\rho_zO]=s\,\mathsf Q_{xy}\tr\rho O+O(s^2)$ for local operators $O$, with errors that sum up to $C_\nu s^2\sum W_x$, and the means of $\mathbf g_x\mathbf g_y$ are of order $s^2$. By \eqref{spectral} with $\alpha_1=\ii(1-\alpha)/u$ and $\alpha_2=1+\alpha$ the term is
+\[-s\int\frac2u\tanh\frac u{2T}\,(1-\alpha^2)\,\dd\tr\mathsf Q\boldsymbol\mu+O\Bigl(C_\nu s^2\sum W_x\Bigr) .\]
+\item \emph{Remainder.} $\mathbb E\abs{\mathbf g_x}^4\le C(sW_x)^2$, hence $\mathbb E\norm{\mathsf{Rem}}\le C_\nu s^{3/2}\sum W_x$.
+\item \emph{Information.} By Lemma~\ref{lem:info} for $\mathsf A_x$ in the place of $S^-_x$, $T(\mathcal S(\rho)-\mathbb E\mathcal S(\rho_z))\le2T\int\alpha^2\,\dd\tr\mathsf M\boldsymbol\mu+O(C_\nu s^2\sum W_x)$.
+\end{enumerate}
+Now $F(A)=\tr\rho H-T\mathcal S(\rho)$. In \eqref{start} the terms (b) and (f) add up to $-2T\int\alpha^2\dd\tr\mathsf M\boldsymbol\mu=-\frac sT\int\alpha^2\dd\tr\mathsf Q\boldsymbol\mu\le-s\int\frac2u\tanh\frac u{2T}\,\alpha^2\,\dd\tr\mathsf Q\boldsymbol\mu$, because $\frac2u\tanh\frac u{2T}\le\frac1T$. Together with (d) this is $-s\tr\mathsf Q\mathsf b$. Collecting all terms,
+\[F(A)-F(0)+\tfrac14\sum\upsilon_x\ \ge\ s\bigl[\tr\mathsf Q\mathsf b-\tr\mathsf QP^{-1}\bigr]-Cs^{3/2}\tr\mathsf QP^{-1}-s\bigl(C\nu^2+C_\nu s^{1/2}\bigr)\sum_xW_x .\]
+Choose first $\nu$ and then $s_0$ small. The limit of infinitely many rounds is taken first, for fixed $L$ and $A$.
+\end{proof}
+
+\subsection{From $\mathsf b$ and $\mathsf c$ to $C$}
+\begin{lemma}\label{lem:pq}
+Let $b>0$, and let $\pi_1,\pi_2$ be real polynomials, $\pi_2$ even, both $\ge0$ on $[-1,1]$, with
+\begin{equation}\label{pq}
+\pi_1(x)+u^2\,\pi_2(x)\ \ge\ \bigl(1-6b(1-x)\bigr)\,\frac u2\coth\frac u{2T}\qquad\text{for all }u\ge0,\ -1\le x\le1 .
+\end{equation}
+Then for every diagonal matrix $\varpi\ge0$ and every gauge field, with $\mathsf Q_i=\varpi\,\pi_i(h/6)\,\varpi$,
+\[\tr C\,\varpi(1-b\Delta)\varpi\ \le\ \tr\mathsf Q_1\mathsf b+\tr\mathsf Q_2\mathsf c .\]
+\end{lemma}
+\begin{proof}
+$1-b\Delta=1-6b(1-\frac h6)$. Multiply \eqref{pq} by $\frac2u\tanh\frac u{2T}\ge0$ and insert $x=h/6$: for each $u$ the matrix $\varpi[\frac2u\tanh\frac u{2T}\,\pi_1(\frac h6)+2u\tanh\frac u{2T}\,\pi_2(\frac h6)-(1-b\Delta)]\varpi$ is $\ge0$. Integrate against the matrix measure $\boldsymbol\mu$.
+\end{proof}
+The right side of \eqref{pq} increases with $T$. So polynomials that satisfy \eqref{pq} at a temperature $T^*$ satisfy it for all $T\le T^*$. (If $1-6b(1-x)\ge0$; this holds for the number $b$ below.)
+
+\begin{lemma}\label{lem:polys}
+For $T^*=1.58$ and $b=0.0657138$ there are polynomials $\pi_1$, $\pi_2$ of degree $18$ and $14$ with rational coefficients that satisfy \eqref{pq}, such that, with $\overline f$ the mean of $f(h/6)$ for $A=0$ on $\Z^3$,
+\begin{equation}\label{vstar}
+\overline{\pi_2}=\frac b2,\qquad v_*:=\frac12-3b-\overline{\Bigl(\frac{\pi_1(x)}{6(1-x)}\Bigr)}\ \ge\ 0.00156 .
+\end{equation}
+\end{lemma}
+The coefficients are in the file \texttt{polynomials.json}. The lemma is certified by two programs (Section~\ref{sec:numbers}). The method ends near $T=1.60$, where the largest possible $v_*$ becomes zero (floating point).
+
+\subsection{Proof of Theorem \ref{thm:hot}}
+For $T=0$ the theorem is contained in Theorem~\ref{thm:weak}. Let $0<T\le1.58$.
+
+\emph{Step 1.} Take $\ell$ large and $\delta$ small, $W$, $\mathsf V$ from Proposition~\ref{prop:slow}, $\varpi=W^{1/2}$, $\zeta=\delta'L^{-2}$, $\Upsilon=\mathsf V+\zeta$, $P=\Delta+\mathsf V+\zeta$ and $\mathsf Q=\mathsf Q_1=\varpi\pi_1(h/6)\varpi$. Since $W\le P$, $0\le\mathsf Q\le\max\pi_1\,W\le C_1P$, $\mathsf Q$ has the range $18$, and its entries are at most $C_1\min(W_x,W_y)$, with a constant $C_1$ that does not depend on $\ell$ and $\delta$. So the number $s_0$ of Proposition~\ref{prop:irb} does not depend on $\ell$, $\delta$, $L$, $A$.
+
+\emph{Step 2: traces.} We write $o(1)$ for numbers that become small when $\ell\to\infty$, $\delta\to0$ and then $L\to\infty$. $P^{-1}\le(\Delta+\zeta)^{-1}$, and $\pi_1(x)=\pi_1(1)+(1-x)\,\mathsf r(x)$ with a polynomial $\mathsf r$ and $\pi_1(1)\ge0$. As in Section~\ref{sec:three} (part (a) of the noise), because $\varpi$ varies slowly, $\pi_1$ has finite range and the entries of $(\Delta+\zeta)^{-1}$ are bounded,
+\[\tr\mathsf Q_1P^{-1}\ \le\ \sum_xW_x\Bigl[\overline{\Bigl(\frac{\pi_1(x)}{6(1-x)}\Bigr)}+o(1)\Bigr]+C\,\mathcal B^2 .\]
+$\mathsf Q_2$ commutes with $\eta$, so by \eqref{cdiag}, Lemma~\ref{lem:kernels}(c) and $\overline{\pi_2}=\frac b2$
+\[\tr\mathsf Q_2\mathsf c=\sum_xW_x\,\pi_2(h/6)_{xx}\,2\mathsf t(x)\ \le\ b\sum_xW_x\mathsf t(x)+o(1)\sum_xW_x+C\,\mathcal B^2 .\]
+The matrix $\varpi h\varpi-\half(Wh+hW)$ has the entries $-\half h_{xy}(\varpi_x-\varpi_y)^2$, which are $O(\ell^{-2})W_x$. With $\half\tr C(Wh+hW)=\sum_xW_x\mathsf t(x)$ and $C(x,x)=\half$,
+\[\tr C\varpi(1-b\Delta)\varpi=\sum_xW_x\Bigl(\frac12-3b+b\,\mathsf t(x)\Bigr)+O(\ell^{-2})\sum_xW_x .\]
+\emph{Step 3.} In Lemma~\ref{lem:pq} the terms with $\mathsf t(x)$ cancel. The destroyed energy is regained completely, and no bound for the energy of a star is needed:
+\[\tr\mathsf Q_1\mathsf b-\tr\mathsf Q_1P^{-1}\ \ge\ (v_*-o(1))\sum_xW_x-C\,\mathcal B^2 .\]
+In Proposition~\ref{prop:irb} choose $\delta$ there at most $\frac14v_*$ and then $s\le s_0$ so small that also $Cs^{1/2}\tr\mathsf Q_1P^{-1}\le\frac14v_*\sum W_x+C\mathcal B^2$. With Proposition~\ref{prop:slow} we get, for $L\ge L_0(\delta')$,
+\begin{equation}\label{hot}
+F(A)-F(0)\ \ge\ a_T\,M(A)-C\sum_pB_p^2-\delta'L,\qquad a_T=\tfrac14s\,v_*>0 .
+\end{equation}
+\emph{Step 4.} From here the proof is that of Theorem~\ref{thm:weak} in Section~\ref{sec:weakproof}, with $a_T$ in the place of $a'$: Lemma~\ref{lem:dual} in each plane, multiplication of \eqref{hot} by a number $t\in(0,1]$ (allowed since $F(A)\ge F(0)$), and \eqref{kzero} for $k=0$. For $V/2$ particles the error $T\ln(V+1)$ is small against $L$. \qed
+
+The constant $a_T$ is not computed, because $s_0$ contains the constants of the bound of Lieb and Robinson. It is not uniform in $T$; for $T\le0.8$ use Theorem~\ref{thm:explicit}.
+
+
 \section{The numbers}\label{sec:numbers}
-By \eqref{Yseries}, $\nu_3=12^{1/4}6^{-1/2}\sum_{m\ge0}a_mp_{2m}$. All terms are positive rational numbers. The sum is computed up to $m<6000$, and since the $a_m$ decrease, the rest lies between $0$ and $a_{6000}\bigl(\mathsf W-\sum_{m<6000}p_{2m}\bigr)$, where
-\[\mathsf W=\sum_{m\ge0}p_{2m}=\frac{\sqrt6}{32\pi^3}\,\Gamma(\tfrac1{24})\Gamma(\tfrac5{24})\Gamma(\tfrac7{24})\Gamma(\tfrac{11}{24})=1.51638\ldots=6\int\frac1{\eps(p)}\frac{\dd^3p}{(2\pi)^3}\]
-is Watson's constant \cite{Watson}; the form with Gamma functions is due to Glasser and Zucker \cite{GZ}. This gives $\nu_3\in[0.878896,0.878931]$. The function of $s$ in \eqref{a3} is largest near $s=0.1126$; a lower bound of $a_3$ is its value at $s=0.1127$ with the upper bound of $\nu_3$. Two programs do this. They share no code.
-\begin{itemize}[leftmargin=1.6em]
-\item \texttt{constants\_ball.py}: ball arithmetic (Arb \cite{Arb}). The numbers of closed walks come from the third power of the series $\sum_ku^k/(k!)^2$, Watson's constant from the Gamma function, the integral from a verified quadrature.
-\item \texttt{constants\_integer.py}: integers with directed rounding. The numbers of closed walks come from a recurrence with three terms, Watson's constant from the arithmetic-geometric mean, the integral from lower sums.
-\end{itemize}
-Both certify the statements of Proposition~\ref{prop:numbers}, and both refuse three false statements ($\nu_3\le0.87889$, $a_3\ge0.00346$, $H_0\ge0.1061$ at $g^2=100$). For $d=2$, $p_{2m}=a_m^2$ and $Y_2=\half\sum_ma_m^3=\pi/(2\Gamma(\frac34)^4)$; both programs also check $\nu_2>1.08$ by a partial sum. These constants are the only place where a computer enters the proof.
+The computer enters the proofs only here. Every statement is certified by two programs that were written separately and share no code. They share two files of data: the parameters of the table and the polynomials of Lemma~\ref{lem:polys}.
+
+\emph{Table~\ref{tab:H0} and Figure~\ref{fig:temperature}.} \texttt{one\_table.py} and \texttt{two\_table.py} work in ball arithmetic (Arb \cite{Arb}). For each of $30$ pairs $(T,g^2)$ the parameters $s,b,\mu^2,j_0,y_0$ of Section~\ref{sec:explicit}, the number $r$ and the number $c$ in \eqref{cond} are given as decimals. For example, for $T=0$ and $g^2=1$,
+\begin{gather*}
+s=0.860959,\quad b=0.089922,\quad\mu^2=0.0225,\quad j_0=2.673118,\quad y_0=1.002,\\
+r=0.96,\quad c=0.069051 .
+\end{gather*}
+The first program bounds $\lceil f\rceil$ by functions $g\ge f$ that are combinations with coefficients $\ge0$ of $\frac1{k-t/6}$ and powers of $t$; it finds $g$ by a linear program and then proves $g\ge f$ on $80\,000$ cells. The second one expands the even part of $f$ in powers of $t^2$ and bounds the tail by Cauchy's estimate. Both use the return probabilities
+\[p_{2n}=\binom{2n}n36^{-n}\sum_{j=0}^n\binom nj^2\binom{2j}j\]
+from a recurrence with three terms, and Watson's constant \cite{Watson}
+\[\sum_{n\ge0}p_{2n}=6\,\GF(0)=\frac{\sqrt6}{32\pi^3}\,\Gamma(\tfrac1{24})\Gamma(\tfrac5{24})\Gamma(\tfrac7{24})\Gamma(\tfrac{11}{24})=1.51638\ldots\]
+in the form with Gamma functions of Glasser and Zucker \cite{GZ}. Then they replace $\Psi$ by a concave polygon below it (every such polygon is allowed in Lemma~\ref{lem:price}) and check \eqref{cond} on cells in $B$. For small $B$ the condition follows from its value at one point, since $\Psi$ is concave and $\mu_r(B)\ge rB$ for $B\le4\frac{1-r}{1+r}$ (Lemma~\ref{lem:mu}(b)); for large $B$ from $\mu_r\ge-4(\sqrt{1+r^2}-1)$.
+
+\emph{Lemma~\ref{lem:polys}.} \texttt{one\_polynomials.py} checks \eqref{pq} in interval arithmetic on cells in $(x,u)$, $u\le60$. \texttt{two\_polynomials.py} works in ball arithmetic and uses that $\frac u2\coth\frac u{2T}$ is a concave function of $u^2$, so that for each cell in $x$ one tangent is enough. The means in \eqref{vstar} are rational numbers and a multiple of Watson's constant.
+
+\emph{The constants $a_3^*$ and $a_2^*$.} With $u=(\mathsf h/6)^2$ the integrand of $Y_3$ is $(\frac{1/3+u}{1-u})^{1/2}$, and $u$ has the moments $p_{2n}$. For $Y_2$ the moments of $u$ are $a_n^2$, $a_n=\binom{2n}n4^{-n}$. \texttt{one\_constants.py} bounds the numerators by polynomials in $u$, checks this exactly in rational numbers, and uses intervals for the rest. \texttt{two\_constants.py} works in ball arithmetic and expands in powers of $1-u$. The results are $a_3^*\ge0.1173$ and $a_2^*\ge0.0192$ from both, and the enclosures of Proposition~\ref{prop:numbers} from the second. The same two programs evaluate the trial energy of Section~\ref{sec:upper}.
+
+\emph{By hand for $d=2$.} On $[0,1]$ one has $(1+8u)^{1/2}\le1.08+2.9u-0.97u^2$: the square of the right side minus $1+8u$ is $0.1664-1.736u+6.3148u^2-5.626u^3+0.9409u^4$, and its minimum is larger than $0.02$, near $u=0.17$. The means of $(1-u)^{-1/2}$, $u(1-u)^{-1/2}$, $u^2(1-u)^{-1/2}$ are $\sum_ka_ka_{n+k}^2$ for $n=0,1,2$, that is $\pi/\Gamma(\frac34)^4=1.3932\ldots$, $0.5511\ldots$ and $0.3963\ldots$ So $Y_2\le2.719$, $Y_2^2\le7.393<8$ and $a_2^*\ge0.0126$. The inequality $Y_2^2<8$ is all that is needed for a positive critical field in two dimensions.
+
+\emph{By hand for $d=3$.} The means of $\frac13+u$ and $\frac1{1-u}$ are $\frac12$ and $6\,\GF(0)$. By Schwarz's inequality $Y_3^2\le3\,\GF(0)<0.7582$, so $a_3^*\ge\frac14-\frac3{16}\cdot0.7582>0.107$. So Theorem~\ref{thm:weak} does not depend on a program.
+
+\emph{Controls.} Each program is also run on false statements, and must refuse all of them: the numbers $c$ multiplied by $1.15$ for eight entries of the table; $a_3^*\ge0.1176$, $a_2^*\ge0.0194$; flux enters above $0.500$, $1.90$, $2.93$; the inequality \eqref{pq} at $T=1.62$.
 
 \section{Tests}\label{sec:tests}
 The tests in this section are in floating point. They cannot prove anything; they are attempts to find an error. There are two sets of programs, written separately and without common code: \texttt{tests/one\_*.py} and \texttt{tests/two\_*.py}.
 
-\emph{The measurement protocol} (Sections~\ref{sec:meas} and \ref{sec:localproof}). This is the sharp test, because it compares two sides of an identity and not of an inequality: for every initial state, $2\re\mathbb E\av{f,\Delta S^-}-\mathbb E\av{f,\Delta f}$ must converge to \eqref{gain} minus \eqref{noise} when the number of rounds grows. (The programs take the matrices in the middle of each interval of length $\delta$ and not at its end. This makes the error smaller than the order $1/n$ of Lemma~\ref{lem:limits}.)
+\emph{The protocol of Section~\ref{sec:explicit}.} This is a sharp test, because it compares two sides of an identity and not of an inequality. \texttt{one\_protocol} carries out the measurements with the path $\min(W,\sigma)$ and the feedback $\Th_\sigma$ round by round, on a ring of $4$ sites with random phases (with the constants of one dimension), with exact moments and without estimates. The difference between the final functional and the formula that leads to \eqref{three-terms} is $-1.4\cdot10^{-5}$, $-6.9\cdot10^{-6}$, $-3.4\cdot10^{-6}$, $-1.7\cdot10^{-6}$ for $25$, $50$, $100$, $200$ rounds at $T=0.4$, and similar at $T=1.5$ and for other initial states.
 \begin{itemize}[leftmargin=1.6em]
-\item Set one, ring of $4$ sites with random phases: the difference is $2.4\cdot10^{-5}$, $6.5\cdot10^{-6}$, $1.9\cdot10^{-6}$, $5.9\cdot10^{-7}$ for $25,50,100,200$ rounds; the value is $0.0765$.
-\item Set two, torus $2\times2\times2$ with independent random phases on its $24$ bonds, so that there is flux everywhere: $1.1\cdot10^{-2}$, $3.1\cdot10^{-3}$, $7.9\cdot10^{-4}$ for $4,8,16$ rounds; the value is $3.41$. Ring of $6$: from $1.7\cdot10^{-4}$ to $6.8\cdot10^{-7}$ for $8$ to $64$ rounds; the value is $-0.0327$.
-\item The moments \eqref{l2}, \eqref{l3} for a constant random complex $\Gamma$ on $3$ sites: errors $1.7\cdot10^{-3}$, $4.2\cdot10^{-4}$, $1.0\cdot10^{-4}$ for $50,200,800$ rounds.
-\item Controls that fail as they must. Reversed order of the rounds: $3.9\cdot10^{-4}$ in the place of $1.9\cdot10^{-6}$ on the ring of $4$, and $4.2\cdot10^{-2}$ in the place of $3.1\cdot10^{-3}$ on the torus. Only the real part of $\Gamma$: off by $4.9\cdot10^{-2}$ and $2.3\cdot10^{-2}$. Without the mean over the sublattices in $\Omega_\sigma$ the damping of the bonds is wrong by $10^{-3}$ and more; with it the error is below $10^{-12}$.
-\item A control that does not decide: on the ring of $6$ the reversed order changes the result by $1.7\cdot10^{-5}$ only.
+\item Controls. If $N$ has entries between the sublattices, the difference does not become small ($3\cdot10^{-3}$ and $1\cdot10^{-3}$). If the order of the rounds is reversed, it is $26$ times larger at $T=1.5$, but only $5$ times larger at $T=0.4$: a weak control there.
+\item Lemma~\ref{lem:info}. The true information of one weak round, from exact entropies, is $0.46$, $0.76$, $0.95$ and $0.99$ of the bound at $T=0.4,1,3,8$. So the lemma is sharp at high temperature and loses half at $T=0.4$; this is why Theorem~\ref{thm:explicit} stops near $T=0.85$.
+\item \texttt{two\_records} simulates the protocol with a constant weight record by record ($3000$ records, ring of $4$, $T=0.4$, $0.8$, $3$). Gain, noise and lost energy agree with the formulas within the statistical errors, and \eqref{gd} holds for each single record.
 \end{itemize}
 
-\emph{Theorem~\ref{thm:local} against exact ground states.}
+\emph{The inequalities of Section~\ref{sec:explicit} as inequalities between matrices} (\texttt{two\_matrix}): torus $4\times4\times4$, six gauge fields for each of three entries of the table, some with flux, rough $W$. The smallest eigenvalue of the difference in \eqref{Ulow} is positive; the noise is at most $0.977$ of the bound \eqref{noiseT}, and $0.9$ times the bound is violated; the lower bound for $N_{xx}$ holds with a margin of $1$ per cent.
+
+\emph{Lemma~\ref{lem:pq}} (\texttt{one\_correlations}): exact Gibbs states of the torus $2\times2\times2$ with double bonds and random phases, with the certified polynomials. The left side is at most $0.963$, $0.80$, $0.64$, $0.47$ of the right side at $T=1.58,1.2,0.8,0.4$. With $0.9$ times the first term, or without the second, it fails at $T=1.58$, as it must.
+
+\emph{The calculus of Section~\ref{sec:two}.}
 \begin{itemize}[leftmargin=1.6em]
-\item Set one: rings of $4,6,8$ sites and tori $4\times2$ and $4\times4$, random phases and potentials, three values each of $s$ and $\mu$. No violation; the price that was needed is at most $0.18$ of the price that is allowed.
-\item Set two: a search that climbs over all phases, $W_0$ and $s$, with $2000$ evaluations each on the ring of $4$ and the tori $4\times2$ and $2\times2\times2$. No violation; at most $0.441$ for \eqref{exact} and $0.312$ for \eqref{local}. (If the period is $2$, two bonds join the same neighbours; there the true constants $2.73$ and $4$ take the place of $j_d$. Set one uses $\sqrt6$ on the torus $4\times2$ and so tests more than the theorem says there.)
-\item First order in the strength without a field: at most $0.678$.
-\item With the price and the damping factor $1/(1+\kappa_d\ln\frac1{1-\sigma})$ left out the inequality fails, as it must: the right side is then up to $1.77$ times the energy.
-\item \emph{A control that did not fail.} We had planned to divide the price by $1.3$ and to see a violation. There was none: at first order it needs a factor $1.48$. So the constants in Theorem~\ref{thm:local} are not tested sharply, and these are weak tests. No test in three dimensions with $L\ge4$ was possible; there the theorem rests on the proof.
+\item \texttt{two\_protocol}: the protocol of that section as an identity, ring of $4$, exact moments. The difference halves when the number of rounds doubles, down to $7\cdot10^{-7}$ for $96$ rounds. Controls: reversed order, a hundred times larger; entries between the sublattices, wrong lost energy.
+\item \texttt{one\_smooth}: tori $L_1\times64$, field and weight depend on one coordinate. The error $\mathsf Y$ in \eqref{Qsym}, relative to $\sum W_x$, falls by a factor of $3$ to $4$ when $L_1$ doubles, from $0.42$ at $L_1=32$ to $0.035$ at $L_1=128$ for $m=1.6$. The noise of the fast modes at $\sigma=0.9$ stays below $\frac34\mathsf n^2$: there is no factor $1/(1-\sigma)$, as \eqref{Ufast} says.
+\item \texttt{two\_smooth}: one flux quantum on tori up to $30\times30$, field and weight depend on both coordinates. \eqref{Ufast} holds in all cases. For a rough weight the bound on the noise is violated, as it must be. These sizes are too small to show that the error $\mathsf Y$ tends to $0$.
 \end{itemize}
+\emph{Lemmas~\ref{lem:plaq} and \ref{lem:price}} (\texttt{one\_plaquette}), torus $6\times6$: \eqref{plaq} holds for $3000$ random fields, vectors and numbers $r$ and along twelve descents; with the term $j=0$ alone in the place of the minimum in \eqref{mu} it fails, as it must. For random fields with flux the left side in Lemma~\ref{lem:price} is at least $1.08$ times the right side.
 
-\emph{Gaussian domination.}
-On the rings of $4$ and $6$ sites the lowest eigenvalue of $H_A(\xi)-E(0)$, minimised over $A$ and $\xi$, is $0$ within $10^{-10}$. The planned control, $0.8\sum\abs{\xi_b}^2$ in the place of $\sum\abs{\xi_b}^2$, \emph{did not fail}. The reason: at $A=0$ the factor that is needed is only $0.35$ to $0.61$ (rings of $4$ and $6$, tori $4\times2$ and $2\times2\times2$). With $0.85$ times the needed factor the inequality fails, as it must.
+\emph{The computation of Section~\ref{sec:closing}} (\texttt{one\_closing}): \eqref{exact3} as an identity between matrices, torus $4\times4$, random phases, $W$, $\mathsf V$ and correlation matrices. The relative difference is $10^{-13}$; with one coefficient changed by $0.05$ it is at least $3\cdot10^{-3}$.
 
-\emph{Lemmas \ref{lem:trace} and \ref{lem:unique}.}
-The two sides of Lemma~\ref{lem:trace} were compared on the cubic lattice with $L=4$ and $6$ for six kinds of fields (random, weak random, uniform with $k=1$, flux lines of strength $\pi$, flux $\pi$ everywhere, twist): the ratio is between $0.89$ and $0.97$. A small twist $t$ costs $0.098\,t^2$ on the torus $4\times2$ and $0.605\,t^2$ on the torus $2\times2\times2$; pure gauges cost less than $10^{-13}$.
+\emph{What cannot be tested.} Exact diagonalisation is possible only for very small lattices. There the bounds of Theorems~\ref{thm:explicit}, \ref{thm:two}, \ref{thm:three} are empty, because of the price of the slowest mode or because of the constants. So these theorems rest on their proofs.
 
-\emph{The flux inequality.}
-Both sets minimise over $A$ and the unit vectors together. The smallest ratio of the right side to the left side of \eqref{flux} is $1.014$ in set one ($L=4,6,10$) and $1.076$ in set two ($900$ minimisations, $L$ from $4$ to $12$, $k$ from $1$ to $L^2/2$). With $1/(2.6\pi)$ in the place of $1/(2\pi)$ the inequality fails. Lemma~\ref{lem:hol} holds for $60\,000$ random polygons, with equality in the limit, and on every plaquette of every minimiser; with the wrong sign of $\beta$ it fails by $\pi^2$. The value of the dual program in Lemma~\ref{lem:dual} agrees with $M_P$ in all digits that were printed.
 
 \section{What is open}\label{sec:open}
-\emph{Two dimensions.} Theorem~\ref{thm:local} holds for $d=2$, but $\nu_2=1.0902\ldots>1$, and the price exceeds the gain for every $s$: the bound proved here is empty. This says nothing about the truth of the statement in two dimensions. The constant $j_2$ bounds the energy of a star of four bonds from above. Even with the true energy per bond in the ground state, about $0.549$ according to the numerical work \cite{SH}, in the place of $j_2/4=0.612$, one would get $1.03$. The proof above gives away the following. The measurement destroys part of the kinetic energy, and part of this loss comes back as a gain in the gradient. For twists \cite{FT} this is used and gives a result in two dimensions. For a potential $W_0$ that is not constant one has to control $\gamma\,\Gamma^{-1}\gamma$, with $\gamma$ the diagonal of $\Gamma$, where $W_0$ is small. This is not done here.
+\emph{The logarithm.} For small $g$ a vortex line has an energy per length of about $2\pi\cdot0.26\cdot\ln(\text{radius}/\text{core})$, where $0.26$ is the expected stiffness of the model (see \cite{FT}), and the radius is of order $1/g$. The proved upper bound $H_1$ behaves in the same way. Our lower bound at $T=0$ is $2\pi a_3^*=2\pi\cdot0.117$ per length, without a logarithm. It is lost in \eqref{M}: vectors with two components can screen a flux quantum by a smooth texture whose energy does not grow with its radius. To keep the logarithm one has to use that the order parameter has one component.
 
-\emph{The size of the critical field.} For small $g$ one expects a flux line with an energy per length of about $2\pi\cdot0.26\cdot\ln(\text{radius}/\text{core})$, where $0.26$ is the expected stiffness of the model (see \cite{FT}). Our bound is $c\approx2a_3=0.007$. So the true threshold should be hundreds of times larger than $H_0$, and larger by a logarithm of $1/g$. The logarithm is lost in \eqref{M}: unit vectors with two components can already screen a flux quantum by a smooth texture whose energy does not grow with its radius. To keep the logarithm one has to use that the order parameter has one component.
+\emph{Numbers.} For $d=2$ we have no number for a fixed $g$, and for $d=3$ none for $0.8<T\le1.58$. One would have to make the constants of Section~\ref{sec:slow} and those of the bound of Lieb and Robinson explicit; they would be very bad. Also the sizes $L_0$ are not computed.
 
-\emph{Surface and decay.} A sample with a boundary, the decay of the field from the surface, and currents. Also a uniform field $H$ replaced by a field that varies in space.
+\emph{Temperature.} For $d=3$ the last quarter below the critical temperature is open; for the same model order and stiffness are proved up to $T=1.61$ \cite{FT}. For $d=2$ and $T>0$ there is no order, but the critical field may still be positive below a transition temperature. Our method gives nothing there.
 
-\emph{Temperature, density, a fluctuating field.} We have not tried to extend the present proof to positive temperature. Away from half filling Proposition~\ref{prop:gd} is not available.
+\emph{Surface and decay.} A sample with a boundary, the decay of the field from the surface, and currents. Also a uniform field $H$ replaced by a field that varies in space. For two dimensions the more interesting question is a plane of matter in a three-dimensional field.
 
-\emph{Electrons.} For a lattice model of electrons that form pairs on small blocks, a stiffness against weak fields without net flux is proved in \cite{PS}. To carry the present proof over, at least six things are missing.
+\emph{Density:} away from half filling Proposition~\ref{prop:gd} is not available. \emph{A fluctuating field} is a different problem \cite{TK2}.
+
+\emph{Electrons.} For a lattice model of electrons that form pairs on small blocks, a stiffness against weak fields without net flux is proved in \cite{PS}. To carry the present proof over, at least the following is missing.
 \begin{enumerate}[label=\arabic*.,leftmargin=2em]
 \item \emph{Fields with net flux.} The theorem of \cite{PS} needs a small field on every bond, which excludes net flux. Gaussian domination is not the obstacle; the proof that every state of low energy has order is.
 \item \emph{A sum rule for pairs, site by site.} For hard-core bosons $S^+S^-+S^-S^+=1$. For the pair operator of a block the corresponding operator is not constant. States of the block that are not pair states would have to be bounded locally, in every state and for every field.
-\item \emph{A constant below $1$.} The pairs behave like a magnet that is close to the isotropic one. The measurement then also destroys the energy in the third direction. An estimate by hand gives $\nu\approx1.21$ in the place of $0.879$. So by this estimate the present method fails there as it stands.
-\item \emph{A local form of order.} If one uses order instead of the sum rule, one needs it in every region in which the excess energy is small, and a flux inequality that uses only these regions; near a flux line the energy is not small.
+\item \emph{The energy in the third direction.} The pairs behave like a magnet that is close to the isotropic one. The measurement then also destroys the energy of the products $S^3_xS^3_y$, and this part does not come back in the gradient.
 \item \emph{Errors per block.} The measurement of the pair operators has to be done for many modes at once, with errors that add up to a small number per block.
 \item \emph{A field inside the blocks.} A flux also enters the blocks and acts on the electrons there; in \cite{PS} there is no field inside a block.
 \end{enumerate}
+
+\section*{Changes}
+\emph{Version 1}, 23 December 2026: three dimensions at $T=0$, with the thresholds of Remark~\ref{rem:v1}. The programs for its constants are in the folder of that version.
+
+\emph{Version 2}, 24 December 2026:
+\begin{itemize}[leftmargin=1.6em]
+\item New: positive temperatures in three dimensions (Theorems~\ref{thm:main} and \ref{thm:hot}, Lemma~\ref{lem:info}, Sections~\ref{sec:explicit} and \ref{sec:hot}).
+\item New: two dimensions at $T=0$ (Theorem~\ref{thm:weak}, Sections~\ref{sec:slow} and \ref{sec:two}). Version 1 said that its bound is empty there.
+\item New proof of the local bound in three dimensions with larger constants (Theorem~\ref{thm:explicit}). It replaces Sections 5 and 6 of version 1. For weak coupling at $T=0$ the constant is now $0.117$ in the place of $0.0011$ (Theorem~\ref{thm:three} with Lemma~\ref{lem:dual}).
+\item New flux inequality with the constant $2\pi$ for weak fields and a varying density (Section~\ref{sec:flux}); the older one is quoted in Remark~\ref{rem:oldflux}.
+\item New: proved upper bounds for the critical field (Section~\ref{sec:upper}).
+\item Gaussian domination is proved for all temperatures in one step (Section~\ref{sec:gd}). Unchanged: the model, the measurement (Section~\ref{sec:meas}, up to the last three subsections), uniqueness at $T=0$. No error in version 1 is known to us.
+\item The table of thresholds for finite $L$ of version 1 is left out.
+\end{itemize}
 
 \section*{Statement on the use of AI tools}
 \PaperAIStatement
@@ -649,7 +1032,9 @@ Both sets minimise over $A$ and the unit vectors together. The smallest ratio of
 
 \begin{thebibliography}{99}\small
 \bibitem{BBIJ} $^*$T. Balaban, D. Brydges, J. Imbrie and A. Jaffe, \emph{The mass gap for Higgs models on a unit lattice}, Ann. Phys. \textbf{158}, 281--319 (1984).
+\bibitem{Bog} E. B. Bogomol'nyi, \emph{The stability of classical solutions}, Sov. J. Nucl. Phys. \textbf{24}, 449--454 (1976).
 \bibitem{BP} J.-B. Bru and W. de Siqueira Pedra, \emph{Microscopic foundations of the Mei{\ss}ner effect -- thermodynamic aspects}, Rev. Math. Phys. \textbf{25}, 1350011 (2013), arXiv:1610.02993.
+\bibitem{CR} J. Carrasquilla and M. Rigol, \emph{Superfluid to normal phase transition in strongly correlated bosons in two and three dimensions}, Phys. Rev. A \textbf{86}, 043629 (2012), arXiv:1205.6484.
 \bibitem{DA} $^*$I. D'Ambrosio, \emph{Bose--Einstein condensation implies static superfluidity in the Bose--Hubbard model}, preprint, 22 December 2026, doi:10.5281/zenodo.25542902.
 \bibitem{DLS} F. J. Dyson, E. H. Lieb and B. Simon, \emph{Phase transitions in quantum spin systems with isotropic and nonisotropic interactions}, J. Stat. Phys. \textbf{18}, 335--383 (1978).
 \bibitem{FSS} J. Fr\"ohlich, B. Simon and T. Spencer, \emph{Infrared bounds, phase transitions and continuous symmetry breaking}, Commun. Math. Phys. \textbf{50}, 79--95 (1976).
@@ -658,19 +1043,18 @@ Both sets minimise over $A$ and the unit vectors together. The smallest ratio of
 \bibitem{Arb} F. Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66}, 1281--1292 (2017).
 \bibitem{KLS} T. Kennedy, E. H. Lieb and B. S. Shastry, \emph{The XY model has long-range order for all spins and all dimensions greater than one}, Phys. Rev. Lett. \textbf{61}, 2582--2584 (1988).
 \bibitem{Koma} $^*$T. Koma, \emph{$\pi$ flux phase and superconductivity for lattice fermions coupled to classical gauge fields}, preprint, arXiv:2205.00835 (2022).
-\bibitem{Lieb} E. H. Lieb, \emph{Two theorems on the Hubbard model}, Phys. Rev. Lett. \textbf{62}, 1201--1204 (1989).
+\bibitem{LR} E. H. Lieb and D. W. Robinson, \emph{The finite group velocity of quantum spin systems}, Commun. Math. Phys. \textbf{28}, 251--257 (1972).
 \bibitem{Mattis} D. C. Mattis, \emph{Ground-state symmetry in XY model of magnetism}, Phys. Rev. Lett. \textbf{42}, 1503--1505 (1979).
 \bibitem{Misaki} $^*$K. Misaki, \emph{Ground-state Bose--Einstein condensation and optical Drude weight at all densities in the square-lattice hard-core Bose gas (Lean 4 formalization)}, 19 December 2026, doi:10.5281/zenodo.25408317.
 \bibitem{PWG} $^*$C. A. Piguet, D. F. Wang and C. Gruber, \emph{A remark on off-diagonal long range order}, preprint, arXiv:cond-mat/9603141 (1996).
 \bibitem{Roman} $^*$C. Rom\'an, \emph{On the first critical field in the three dimensional Ginzburg--Landau model of superconductivity}, Commun. Math. Phys. \textbf{367}, 317--349 (2019), arXiv:1802.09390.
-\bibitem{SH} A. W. Sandvik and C. J. Hamer, \emph{Ground-state parameters, finite-size scaling, and low-temperature properties of the two-dimensional $S=\frac12$ XY model}, Phys. Rev. B \textbf{60}, 6588--6593 (1999), arXiv:cond-mat/9904220.
 \bibitem{Sewell} G. L. Sewell, \emph{Off-diagonal long-range order and the Meissner effect}, J. Stat. Phys. \textbf{61}, 415--422 (1990).
 \bibitem{TK1} $^*$Y. Tada and T. Koma, \emph{Two no-go theorems on superconductivity}, J. Stat. Phys. \textbf{165}, 455--470 (2016), arXiv:1605.06586.
 \bibitem{TK2} $^*$Y. Tada and T. Koma, \emph{Decay of superconducting correlations for gauged electrons in dimensions $D\le4$}, J. Math. Phys. \textbf{59}, 031905 (2018), arXiv:1612.00619.
 \bibitem{Watson} G. N. Watson, \emph{Three triple integrals}, Quart. J. Math. \textbf{10}, 266--276 (1939).
 \bibitem{Wr} $^*$W. F. Wreszinski, \emph{The Meissner effect in the ground state of free charged bosons in a constant magnetic field}, preprint, arXiv:1409.0207 (2014).
 \bibitem{RM} \PaperAuthor, \emph{A positive lower critical field for quantum rotors coupled to a classical magnetic field}, companion paper, December 2026, at \PaperLink.
-\bibitem{FT} \PaperAuthor, \emph{The free energy cost of a finite twist for hard-core bosons at half filling}, version 2, 23 December 2026, folder \texttt{finite-twist} at \PaperLink.
+\bibitem{FT} \PaperAuthor, \emph{The free energy cost of a finite twist for hard-core bosons at half filling}, version 3, 23 December 2026, folder \texttt{finite-twist} at \PaperLink.
 \bibitem{PS} \PaperAuthor, \emph{Superfluid stiffness and the flux period $h/2e$ in a lattice model of electrons with repulsion only}, version 2, 23 December 2026, folder \texttt{pair-stiffness} at \PaperLink.
 \end{thebibliography}
 \end{document}
