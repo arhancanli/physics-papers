@@ -103,6 +103,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A steady three-dimensional flow between moving walls with exactly one growing disturbance in its symmetry class: a computer-assisted proof for plane Couette flow at Reynolds number 250 | `couette-one-growing-mode/` | complete |
 | Two steady three-dimensional flows between moving walls merge in a quadratic fold near Reynolds number 218.03: a computer-assisted proof for plane Couette flow in one periodic box and one symmetry class | `couette-fold/` | complete |
 | Two holes bind in the anisotropic t-J model on the square lattice with weak quantum spin flips: a computer-assisted proof, uniform in the volume | `two-holes-spin-flips/` | complete |
+| The local susceptibility of a spin 1/2 coupled to a chain of electrons stays bounded as T goes to 0, for every antiferromagnetic coupling and every filling inside the band | `kondo-bounded-susceptibilities/` | complete |
 
 More papers are added when their last checks are done.
 
