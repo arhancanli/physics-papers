@@ -126,6 +126,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Exponential decay and the tree-level vector mass in the SU(2) lattice Higgs model at weak coupling | `lattice-higgs-su2/` | complete |
 | Long chains separate at weak repulsion: a demixing theorem for dense lattice packings of chains | `long-chains-demix/` | complete |
 | Tunnelling with friction: the exponent of the escape rate from a metastable well coupled to an exactly ohmic transmission line | `tunnelling-with-friction/` | complete |
+| Zero-temperature long-range order of d-wave electron pairs away from half filling in a designed Hubbard lattice with hierarchical hopping | `pair-order-repulsion-tree/` | complete |
 
 More papers are added when their last checks are done.
 
