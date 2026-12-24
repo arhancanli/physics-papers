@@ -1,0 +1,707 @@
+@[reducible] def NoFluxElectrons.Point : ℕ → Type :=
+fun n => Fin 3 → ZMod (2 * n)
+@[reducible] def NoFluxElectrons.Bond : ℕ → Type :=
+fun n => NoFluxElectrons.Point n × Fin 3
+def NoFluxElectrons.next : {n : ℕ} → NoFluxElectrons.Point n → Fin 3 → NoFluxElectrons.Point n :=
+fun {n} x μ => x + Pi.single μ 1
+def NoFluxElectrons.IsField : {n : ℕ} → (NoFluxElectrons.Bond n → ℝ) → (NoFluxElectrons.Bond n → ℝ) → Prop :=
+fun {n} A B =>
+  (∀ (x : NoFluxElectrons.Point n) (ρ : Fin 3),
+      ∃ k,
+        B (x, ρ) =
+          A (x, ρ + 1) + A (NoFluxElectrons.next x (ρ + 1), ρ + 2) - A (NoFluxElectrons.next x (ρ + 2), ρ + 1) -
+              A (x, ρ + 2) +
+            4 * Real.pi * ↑k) ∧
+    ∀ (x : NoFluxElectrons.Point n), ∑ ρ, (B (NoFluxElectrons.next x ρ, ρ) - B (x, ρ)) = 0
+def NoFluxElectrons.Mode : ℕ → Type :=
+fun n => Lex (NoFluxElectrons.Point n × Lex (Fin 3 × Bool))
+@[reducible] def NoFluxElectrons.State : ℕ → Type :=
+fun n => Finset (NoFluxElectrons.Mode n) → ℂ
+@[reducible] def NoFluxElectrons.Op : ℕ → Type :=
+fun n => Matrix (Finset (NoFluxElectrons.Mode n)) (Finset (NoFluxElectrons.Mode n)) ℂ
+def NoFluxElectrons.c : {n : ℕ} → [NeZero n] → NoFluxElectrons.Point n → Fin 3 → Bool → NoFluxElectrons.Op n :=
+fun {n} [NeZero n] x i s =>
+  Matrix.of fun ξ η =>
+    have p := toLex (x, toLex (i, s));
+    if p ∉ ξ ∧ η = insert p ξ then (-1) ^ Finset.card ({x ∈ ξ | x < p}) else 0
+def NoFluxElectrons.cluster : {n : ℕ} → [NeZero n] → NoFluxElectrons.Point n → NoFluxElectrons.Op n :=
+fun {n} [NeZero n] x =>
+  (31 / 224) •
+      ∑ s,
+        (Matrix.conjTranspose (NoFluxElectrons.c x 0 s) * NoFluxElectrons.c x 2 s +
+            Matrix.conjTranspose (NoFluxElectrons.c x 2 s) * NoFluxElectrons.c x 0 s -
+          (Matrix.conjTranspose (NoFluxElectrons.c x 0 s) * NoFluxElectrons.c x 1 s +
+            Matrix.conjTranspose (NoFluxElectrons.c x 1 s) * NoFluxElectrons.c x 0 s)) -
+    ∑ i,
+      (Matrix.conjTranspose (NoFluxElectrons.c x i true) * NoFluxElectrons.c x i true - (1 / 2) • 1) *
+        (Matrix.conjTranspose (NoFluxElectrons.c x i false) * NoFluxElectrons.c x i false - (1 / 2) • 1)
+def NoFluxElectrons.a : {n : ℕ} → [NeZero n] → NoFluxElectrons.Point n → Bool → NoFluxElectrons.Op n :=
+fun {n} [NeZero n] x s => 2 • NoFluxElectrons.c x 0 s + NoFluxElectrons.c x 1 s + NoFluxElectrons.c x 2 s
+def NoFluxElectrons.sgn : {n : ℕ} → NoFluxElectrons.Bond n → ℝ :=
+fun {n} b =>
+  (∏ ν with ν < Prod.snd b, (-1) ^ ZMod.val (Prod.fst b ν)) * if Prod.fst b (Prod.snd b) = -1 then (-1) ^ (n - 1) else 1
+def NoFluxElectrons.H : {n : ℕ} → [NeZero n] → ℝ → (NoFluxElectrons.Bond n → ℝ) → NoFluxElectrons.Op n :=
+fun {n} [NeZero n] lam A =>
+  ∑ x, NoFluxElectrons.cluster x -
+    ↑lam •
+      ∑ b,
+        ↑(NoFluxElectrons.sgn b) •
+          ∑ s,
+            (Complex.exp (Complex.I * (↑(A b) / 2)) •
+                (Matrix.conjTranspose (NoFluxElectrons.a (Prod.fst b) s) *
+                  NoFluxElectrons.a (NoFluxElectrons.next (Prod.fst b) (Prod.snd b)) s) +
+              Complex.exp (-(Complex.I * (↑(A b) / 2))) •
+                (Matrix.conjTranspose (NoFluxElectrons.a (NoFluxElectrons.next (Prod.fst b) (Prod.snd b)) s) *
+                  NoFluxElectrons.a (Prod.fst b) s))
+def NoFluxElectrons.E : (n : ℕ) → [NeZero n] → ℝ → (NoFluxElectrons.Bond n → ℝ) → ℝ :=
+fun n [NeZero n] lam A => sInf {e | ∃ ψ, ψ ≠ 0 ∧ Matrix.mulVec (NoFluxElectrons.H lam A) ψ = ↑e • ψ}
+def NoFluxElectrons.Ehalf : (n : ℕ) → [NeZero n] → ℝ → (NoFluxElectrons.Bond n → ℝ) → ℝ :=
+fun n [NeZero n] lam A =>
+  sInf
+    {e |
+      ∃ ψ,
+        ψ ≠ 0 ∧
+          (∀ (ξ : Finset (NoFluxElectrons.Mode n)), ψ ξ ≠ 0 → Finset.card ξ = 3 * (2 * n) ^ 3) ∧
+            Matrix.mulVec (NoFluxElectrons.H lam A) ψ = ↑e • ψ}
+def NoFluxElectrons.G : {n : ℕ} →
+  [NeZero n] →
+    ((NoFluxElectrons.Bond n → ℝ) → ℝ) → ℝ → ℝ → (NoFluxElectrons.Bond n → ℝ) → (NoFluxElectrons.Bond n → ℝ) → ℝ :=
+fun {n} [NeZero n] W g h A B => W A + 1 / (2 * g ^ 2) * ∑ p, (B p - if Prod.snd p = 2 then h else 0) ^ 2
+def NoFluxElectrons.IsMinimiser : {n : ℕ} →
+  [NeZero n] →
+    ((NoFluxElectrons.Bond n → ℝ) → ℝ) → ℝ → ℝ → (NoFluxElectrons.Bond n → ℝ) → (NoFluxElectrons.Bond n → ℝ) → Prop :=
+fun {n} [NeZero n] W g h A B =>
+  NoFluxElectrons.IsField A B ∧
+    ∀ (A' B' : NoFluxElectrons.Bond n → ℝ),
+      NoFluxElectrons.IsField A' B' → NoFluxElectrons.G W g h A B ≤ NoFluxElectrons.G W g h A' B'
+def NoFluxElectrons.NoFluxBelow : ((n : ℕ) → [NeZero n] → ℝ → (NoFluxElectrons.Bond n → ℝ) → ℝ) → Prop :=
+fun W =>
+  ∃ lam₀,
+    0 < lam₀ ∧
+      ∀ (lam g h : ℝ),
+        0 < lam →
+          lam ≤ lam₀ →
+            0 < g →
+              |h| < 1 / (1 / Real.pi + 10 ^ 4 * Real.pi / (g ^ 2 * lam ^ 2)) →
+                ∃ n₀,
+                  ∀ (n : ℕ) [inst : NeZero n],
+                    n₀ ≤ n →
+                      NoFluxElectrons.IsMinimiser (W n lam) g h 0 0 ∧
+                        ∀ (A B : NoFluxElectrons.Bond n → ℝ),
+                          NoFluxElectrons.IsMinimiser (W n lam) g h A B → ∀ (p : NoFluxElectrons.Bond n), B p = 0
+def NoFluxElectrons.Statement : Prop :=
+NoFluxElectrons.NoFluxBelow NoFluxElectrons.E ∧ NoFluxElectrons.NoFluxBelow NoFluxElectrons.Ehalf
+def NoFluxElectrons.Comparison : Prop :=
+(∀ (n : ℕ) [inst : NeZero n] (lam g h : ℝ),
+    0 ≤ lam →
+      0 < g →
+        2 * Real.pi < |h| →
+          ∀ (A B : NoFluxElectrons.Bond n → ℝ),
+            NoFluxElectrons.IsMinimiser (NoFluxElectrons.E n lam) g h A B → ∃ p, B p ≠ 0) ∧
+  ∀ (h : ℝ),
+    h ≠ 0 →
+      ∃ n₀,
+        ∀ (n : ℕ) [inst : NeZero n],
+          n₀ ≤ n → ∀ (g : ℝ), 0 < g → ¬NoFluxElectrons.IsMinimiser (NoFluxElectrons.E n 0) g h 0 0
+NoFluxElectrons.statement : NoFluxElectrons.Statement
+NoFluxElectrons.comparison : NoFluxElectrons.Comparison
+@NoFluxElectrons.car : ∀ {n : ℕ} [inst : NeZero n] (x y : NoFluxElectrons.Point n) (i j : Fin 3) (s t : Bool),
+  NoFluxElectrons.c x i s * NoFluxElectrons.c y j t + NoFluxElectrons.c y j t * NoFluxElectrons.c x i s = 0 ∧
+    NoFluxElectrons.c x i s * Matrix.conjTranspose (NoFluxElectrons.c y j t) +
+        Matrix.conjTranspose (NoFluxElectrons.c y j t) * NoFluxElectrons.c x i s =
+      if (x, i, s) = (y, j, t) then 1 else 0
+@NoFluxElectrons.E_isLeast : ∀ {n : ℕ} [inst : NeZero n] (lam : ℝ) (A : NoFluxElectrons.Bond n → ℝ),
+  IsLeast {e | ∃ ψ, ψ ≠ 0 ∧ Matrix.mulVec (NoFluxElectrons.H lam A) ψ = ↑e • ψ} (NoFluxElectrons.E n lam A)
+@NoFluxElectrons.Ehalf_isLeast : ∀ {n : ℕ} [inst : NeZero n] (lam : ℝ),
+  0 ≤ lam →
+    ∀ (A : NoFluxElectrons.Bond n → ℝ),
+      IsLeast
+        {e |
+          ∃ ψ,
+            ψ ≠ 0 ∧
+              (∀ (ξ : Finset (NoFluxElectrons.Mode n)), ψ ξ ≠ 0 → Finset.card ξ = 3 * (2 * n) ^ 3) ∧
+                Matrix.mulVec (NoFluxElectrons.H lam A) ψ = ↑e • ψ}
+        (NoFluxElectrons.Ehalf n lam A)
+def ElectronFlux.NoFluxBelow : Prop :=
+∃ lam₀,
+  0 < lam₀ ∧
+    ∀ (lam : ℝ),
+      0 < lam →
+        lam ≤ lam₀ →
+          ∀ (g h : ℝ),
+            0 < g →
+              |h| < NoFlux.H₁ g (lam ^ 2 / 10000) →
+                ∃ n₀,
+                  ∀ (n : ℕ) [inst : NeZero n],
+                    n₀ ≤ n →
+                      NoFlux.IsMinimiser 2 (ElectronFlux.Ee (OpIneq.blockII (31 / 224) 1) lam) g h 0 0 ∧
+                        ∀ (A : NoFlux.Bond (2 * n) → ℝ) (B : NoFlux.Plaq (2 * n) → ℝ),
+                          NoFlux.IsMinimiser 2 (ElectronFlux.Ee (OpIneq.blockII (31 / 224) 1) lam) g h A B →
+                            (∀ (p : NoFlux.Plaq (2 * n)), B p = 0) ∧
+                              ElectronFlux.Ee (OpIneq.blockII (31 / 224) 1) lam A =
+                                ElectronFlux.Ee (OpIneq.blockII (31 / 224) 1) lam 0
+def ElectronFlux.NoFluxBelowHalf : Prop :=
+∃ lam₀,
+  0 < lam₀ ∧
+    ∀ (lam : ℝ),
+      0 < lam →
+        lam ≤ lam₀ →
+          ∀ (g h : ℝ),
+            0 < g →
+              |h| < NoFlux.H₁ g (lam ^ 2 / 10000) →
+                ∃ n₀,
+                  ∀ (n : ℕ) [inst : NeZero n],
+                    n₀ ≤ n →
+                      NoFlux.IsMinimiser 2 (ElectronFlux.Ehalf (OpIneq.blockII (31 / 224) 1) lam) g h 0 0 ∧
+                        ∀ (A : NoFlux.Bond (2 * n) → ℝ) (B : NoFlux.Plaq (2 * n) → ℝ),
+                          NoFlux.IsMinimiser 2 (ElectronFlux.Ehalf (OpIneq.blockII (31 / 224) 1) lam) g h A B →
+                            ∀ (p : NoFlux.Plaq (2 * n)), B p = 0
+def ElectronFlux.OnlySmallPhases : Prop :=
+∃ lam₀,
+  0 < lam₀ ∧
+    ∀ (lam : ℝ),
+      0 < lam →
+        lam ≤ lam₀ →
+          ∃ C,
+            0 ≤ C ∧
+              ∀ (g h : ℝ),
+                0 < g →
+                  |h| < NoFlux.H₁ g (lam ^ 2 / 10000) →
+                    ∃ n₀,
+                      ∀ (n : ℕ) [inst : NeZero n],
+                        n₀ ≤ n →
+                          ∀ (A : NoFlux.Bond (2 * n) → ℝ) (B : NoFlux.Plaq (2 * n) → ℝ),
+                            NoFlux.IsMinimiser 2 (ElectronFlux.Ee (OpIneq.blockII (31 / 224) 1) lam) g h A B →
+                              ∀ (μ : Fin 3) (x : NoFlux.Site (2 * n)),
+                                ‖1 - Complex.exp (Complex.I * ↑(ElectronFlux.turn A μ x))‖ ^ 2 ≤ C / ↑n
+def ElectronFlux.FluxAbove : Prop :=
+∀ (lam g h : ℝ) (n : ℕ) [inst : NeZero n],
+  0 ≤ lam →
+    0 < g →
+      2 * Real.pi < |h| →
+        ∀ (A : NoFlux.Bond (2 * n) → ℝ) (B : NoFlux.Plaq (2 * n) → ℝ),
+          NoFlux.IsMinimiser 2 (ElectronFlux.Ee (OpIneq.blockII (31 / 224) 1) lam) g h A B → ∃ p, B p ≠ 0
+def ElectronFlux.Ee : {k : ℕ} → OpIneq.Block k → ℝ → {n : ℕ} → [NeZero n] → (NoFlux.Bond (2 * n) → ℝ) → ℝ :=
+fun {k} B lam {n} [NeZero n] A => OpIneq.E B lam fun b => A (Prod.fst b, Prod.snd b)
+def ElectronFlux.Ehalf : OpIneq.Block 3 → ℝ → {n : ℕ} → [NeZero n] → (NoFlux.Bond (2 * n) → ℝ) → ℝ :=
+fun B lam {n} [NeZero n] A =>
+  sInf
+    {e |
+      ∃ ψ,
+        ψ ≠ 0 ∧
+          (∀ (ξ : Finset (OpIneq.Mode (fun x => n) 3)), ψ ξ ≠ 0 → Finset.card ξ = 3 * (2 * n) ^ 3) ∧
+            Matrix.mulVec (OpIneq.H B lam fun b => A (Prod.fst b, Prod.snd b)) ψ = ↑e • ψ}
+def ElectronFlux.turn : {N : ℕ} → [NeZero N] → (NoFlux.Bond N → ℝ) → Fin 3 → NoFlux.Site N → ℝ :=
+fun {N} [NeZero N] A μ x => ∑ j, A (x + Pi.single μ j, μ)
+def ElectronFlux.LocalII : Prop :=
+∃ lam₀,
+  0 < lam₀ ∧
+    ∀ (lam : ℝ),
+      0 < lam →
+        lam ≤ lam₀ →
+          ∃ C,
+            0 ≤ C ∧
+              ∀ (n : ℕ) [inst : NeZero n],
+                10000000000 ≤ 2 * n → NoFlux.LocalMatter (EF.Eel EF.κT EF.ωT lam) (lam ^ 2 / 10000) C
+def NoFlux.IsMinimiser : {L : ℕ} →
+  [NeZero L] → ℕ → ((NoFlux.Bond L → ℝ) → ℝ) → ℝ → ℝ → (NoFlux.Bond L → ℝ) → (NoFlux.Plaq L → ℝ) → Prop :=
+fun {L} [NeZero L] q E g h A B =>
+  NoFlux.IsField q A B ∧
+    ∀ (A' : NoFlux.Bond L → ℝ) (B' : NoFlux.Plaq L → ℝ),
+      NoFlux.IsField q A' B' → NoFlux.G E g h A B ≤ NoFlux.G E g h A' B'
+def NoFlux.G : {L : ℕ} →
+  [NeZero L] → ((NoFlux.Bond L → ℝ) → ℝ) → ℝ → ℝ → (NoFlux.Bond L → ℝ) → (NoFlux.Plaq L → ℝ) → ℝ :=
+fun {L} [NeZero L] E g h A B => E A + 1 / (2 * g ^ 2) * ∑ p, (B p - if Prod.snd p = 2 then h else 0) ^ 2
+def NoFlux.IsField : {L : ℕ} → ℕ → (NoFlux.Bond L → ℝ) → (NoFlux.Plaq L → ℝ) → Prop :=
+fun {L} q A B =>
+  (∀ (p : NoFlux.Plaq L), ∃ n, B p = NoFlux.curl A p + 2 * Real.pi * ↑q * ↑n) ∧
+    ∀ (x : NoFlux.Site L), ∑ ρ, (B (NoFlux.tip (x, ρ), ρ) - B (x, ρ)) = 0
+def NoFlux.curl : {L : ℕ} → (NoFlux.Bond L → ℝ) → NoFlux.Plaq L → ℝ :=
+fun {L} A p =>
+  A (Prod.fst p, Prod.snd p + 1) + A (NoFlux.tip (Prod.fst p, Prod.snd p + 1), Prod.snd p + 2) -
+      A (NoFlux.tip (Prod.fst p, Prod.snd p + 2), Prod.snd p + 1) -
+    A (Prod.fst p, Prod.snd p + 2)
+def NoFlux.tip : {L : ℕ} → NoFlux.Bond L → NoFlux.Site L :=
+fun {L} b => Prod.fst b + Pi.single (Prod.snd b) 1
+def NoFlux.H₁ : ℝ → ℝ → ℝ :=
+fun g a => 1 / (1 / Real.pi + Real.pi / (g ^ 2 * a))
+def NoFlux.M : {L : ℕ} → [NeZero L] → (NoFlux.Bond L → ℝ) → ℝ :=
+fun {L} [NeZero L] A => sSup {m | ∃ W, NoFlux.Admissible A W ∧ m = ∑ x, W x}
+def NoFlux.Admissible : {L : ℕ} → [NeZero L] → (NoFlux.Bond L → ℝ) → (NoFlux.Site L → ℝ) → Prop :=
+fun {L} [NeZero L] A W =>
+  (∀ (x : NoFlux.Site L), 0 ≤ W x) ∧
+    ∀ (f : NoFlux.Site L → ℂ),
+      ∑ x, W x * ‖f x‖ ^ 2 ≤ ∑ b, ‖f (Prod.fst b) - Complex.exp (Complex.I * ↑(A b)) * f (NoFlux.tip b)‖ ^ 2
+def NoFlux.LocalMatter : {L : ℕ} → [NeZero L] → ((NoFlux.Bond L → ℝ) → ℝ) → ℝ → ℝ → Prop :=
+fun {L} [NeZero L] E a C =>
+  (∀ (A : NoFlux.Bond L → ℝ), E 0 ≤ E A) ∧ ∀ (A : NoFlux.Bond L → ℝ), a * NoFlux.M A - C ≤ E A - E 0
+def OpIneq.Point : {d : ℕ} → (Fin d → ℕ) → Type :=
+fun {d} L => (μ : Fin d) → ZMod (2 * L μ)
+@[reducible] def OpIneq.Bond : {d : ℕ} → (Fin d → ℕ) → Type :=
+fun {d} L => OpIneq.Point L × Fin d
+def OpIneq.tip : {d : ℕ} → {L : Fin d → ℕ} → OpIneq.Bond L → OpIneq.Point L :=
+fun {d} {L} b => Function.update (Prod.fst b) (Prod.snd b) (Prod.fst b (Prod.snd b) + 1)
+def OpIneq.sgn : {d : ℕ} → {L : Fin d → ℕ} → OpIneq.Bond L → ℝ :=
+fun {d} {L} b =>
+  (∏ ν with ν < Prod.snd b, (-1) ^ ZMod.val (Prod.fst b ν)) *
+    if Prod.fst b (Prod.snd b) = -1 then (-1) ^ (L (Prod.snd b) - 1) else 1
+def OpIneq.ann : {I : Type} → [Fintype I] → [LinearOrder I] → I → Matrix (Finset I) (Finset I) ℂ :=
+fun {I} [Fintype I] [LinearOrder I] p =>
+  Matrix.of fun ξ η => if p ∉ ξ ∧ η = insert p ξ then (-1) ^ Finset.card ({x ∈ ξ | x < p}) else 0
+def OpIneq.Mode : {d : ℕ} → (Fin d → ℕ) → ℕ → Type :=
+fun {d} L n => Lex (OpIneq.Point L × Lex (Fin n × Bool))
+def OpIneq.c : {d n : ℕ} →
+  {L : Fin d → ℕ} → [∀ (μ : Fin d), NeZero (L μ)] → OpIneq.Point L → Fin n → Bool → OpIneq.Op L n :=
+fun {d n} {L} [∀ (μ : Fin d), NeZero (L μ)] x i s => OpIneq.ann (toLex (x, toLex (i, s)))
+structure OpIneq.Block (n : ℕ) : Type
+number of parameters: 1
+fields:
+  OpIneq.Block.t : Fin n → Fin n → ℝ
+  OpIneq.Block.u : ℝ
+  OpIneq.Block.v : Fin n → ℝ
+constructor:
+  OpIneq.Block.mk {n : ℕ} (t : Fin n → Fin n → ℝ) (u : ℝ) (v : Fin n → ℝ) : OpIneq.Block n
+def OpIneq.Block.Mirror : {n : ℕ} → OpIneq.Block n → Prop :=
+fun {n} B =>
+  (∀ (i j : Fin n), OpIneq.Block.t B j i = OpIneq.Block.t B i j) ∧
+    ∃ π ϑ,
+      (∀ (i : Fin n), ϑ i = 1 ∨ ϑ i = -1) ∧
+        (∀ (i j : Fin n), ϑ i * ϑ j * OpIneq.Block.t B (π i) (π j) = -OpIneq.Block.t B i j) ∧
+          ∀ (i : Fin n), ϑ i * OpIneq.Block.v B (π i) = OpIneq.Block.v B i
+def OpIneq.blockH : {d n : ℕ} →
+  {L : Fin d → ℕ} → [∀ (μ : Fin d), NeZero (L μ)] → OpIneq.Block n → OpIneq.Point L → OpIneq.Op L n :=
+fun {d n} {L} [∀ (μ : Fin d), NeZero (L μ)] B x =>
+  ∑ s, ∑ i, ∑ j, ↑(OpIneq.Block.t B i j) • (Matrix.conjTranspose (OpIneq.c x i s) * OpIneq.c x j s) +
+    ↑(OpIneq.Block.u B) •
+      ∑ i,
+        (Matrix.conjTranspose (OpIneq.c x i true) * OpIneq.c x i true - (1 / 2) • 1) *
+          (Matrix.conjTranspose (OpIneq.c x i false) * OpIneq.c x i false - (1 / 2) • 1)
+def OpIneq.a : {d n : ℕ} →
+  {L : Fin d → ℕ} → [∀ (μ : Fin d), NeZero (L μ)] → OpIneq.Block n → OpIneq.Point L → Bool → OpIneq.Op L n :=
+fun {d n} {L} [∀ (μ : Fin d), NeZero (L μ)] B x s => ∑ i, ↑(OpIneq.Block.v B i) • OpIneq.c x i s
+def OpIneq.H : {d n : ℕ} →
+  {L : Fin d → ℕ} → [∀ (μ : Fin d), NeZero (L μ)] → OpIneq.Block n → ℝ → (OpIneq.Bond L → ℝ) → OpIneq.Op L n :=
+fun {d n} {L} [∀ (μ : Fin d), NeZero (L μ)] B lam A =>
+  ∑ x, OpIneq.blockH B x -
+    ↑lam •
+      ∑ b,
+        ↑(OpIneq.sgn b) •
+          ∑ s,
+            (Complex.exp (Complex.I * (↑(A b) / 2)) •
+                (Matrix.conjTranspose (OpIneq.a B (Prod.fst b) s) * OpIneq.a B (OpIneq.tip b) s) +
+              Complex.exp (-(Complex.I * (↑(A b) / 2))) •
+                (Matrix.conjTranspose (OpIneq.a B (OpIneq.tip b) s) * OpIneq.a B (Prod.fst b) s))
+def OpIneq.E : {d n : ℕ} →
+  {L : Fin d → ℕ} → [∀ (μ : Fin d), NeZero (L μ)] → OpIneq.Block n → ℝ → (OpIneq.Bond L → ℝ) → ℝ :=
+fun {d n} {L} [∀ (μ : Fin d), NeZero (L μ)] B lam A =>
+  sInf {e | ∃ ψ, ψ ≠ 0 ∧ Matrix.mulVec (OpIneq.H B lam A) ψ = ↑e • ψ}
+def OpIneq.blockII : ℝ → ℝ → OpIneq.Block 3 :=
+fun t U => { t := ![![0, -t, t], ![-t, 0, 0], ![t, 0, 0]], u := -U, v := ![2, 1, 1] }
+def OpIneq.Inequality : Prop :=
+∀ {n : ℕ} (B : OpIneq.Block n),
+  0 < n →
+    OpIneq.Block.Mirror B →
+      ∀ (d : ℕ) (l ρ₀ κ₀ : ℝ),
+        0 < l →
+          0 ≤ ρ₀ →
+            0 < κ₀ →
+              ∃ lam₀ C,
+                0 < lam₀ ∧
+                  0 ≤ C ∧
+                    ∀ (lam : ℝ),
+                      0 < lam →
+                        lam ≤ lam₀ →
+                          ∀ (r : Bool → Bool → ℝ → ℝ),
+                            OpIneq.IsWeight l ρ₀ r →
+                              κ₀ ≤ OpIneq.kap l r →
+                                ∀ (L : Fin d → ℕ) [inst : ∀ (μ : Fin d), NeZero (L μ)] (A : OpIneq.Bond L → ℝ)
+                                  (h : OpIneq.Bond L → ℂ) (ψ : Finset (OpIneq.Mode L n) → ℂ),
+                                  OpIneq.mean ψ 1 = 1 →
+                                    ∑ b,
+                                        (2 *
+                                            Complex.re
+                                              ((starRingEnd ℂ) (h b) *
+                                                OpIneq.mean ψ
+                                                  (OpIneq.D B lam A l r (Prod.fst b) -
+                                                    Complex.exp (Complex.I * ↑(A b)) •
+                                                      OpIneq.D B lam A l r (OpIneq.tip b))) -
+                                          OpIneq.kap l r * (1 + C * lam ^ 2) / 2 * ‖h b‖ ^ 2) ≤
+                                      l * (Complex.re (OpIneq.mean ψ (OpIneq.H B lam A)) - OpIneq.E B lam 0)
+def OpIneq.NoFieldLowers : Prop :=
+∀ {n : ℕ} (B : OpIneq.Block n),
+  OpIneq.Block.Mirror B →
+    ∀ {d : ℕ} (L : Fin d → ℕ) [inst : ∀ (μ : Fin d), NeZero (L μ)] (lam : ℝ),
+      0 ≤ lam → ∀ (A : OpIneq.Bond L → ℝ), OpIneq.E B lam 0 ≤ OpIneq.E B lam A
+structure EF.PB {A J : Type} [Fintype A] [LinearOrder A] (κ : FreeAlgebra ℝ (A × A)) (ω : J → A → ℝ) : Type
+number of parameters: 6
+fields:
+  EF.PB.R : Matrix A A ℝ
+  EF.PB.herm : EF.Herm κ
+  EF.PB.orth : EF.PB.R self * Matrix.transpose (EF.PB.R self) = 1
+  EF.PB.ph : EF.PHsym (EF.PB.R self) κ
+  EF.PB.fix : ∀ (j : J) (β : A), ∑ α, ω j α * EF.PB.R self α β = ω j β
+  EF.PB.fm : Finset A → ℂ
+  EF.PB.fp : Finset A → ℂ
+  EF.PB.n₀ : ℕ
+  EF.PB.n₀_even : Even (EF.PB.n₀ self)
+  EF.PB.num_m : ∀ (S : Finset A), EF.PB.fm self S ≠ 0 → Finset.card S = EF.PB.n₀ self
+  EF.PB.num_p : ∀ (S : Finset A), EF.PB.fp self S ≠ 0 → Finset.card S = EF.PB.n₀ self + 2
+  EF.PB.real_m : ∀ (S : Finset A), (starRingEnd ℂ) (EF.PB.fm self S) = EF.PB.fm self S
+  EF.PB.real_p : ∀ (S : Finset A), (starRingEnd ℂ) (EF.PB.fp self S) = EF.PB.fp self S
+  EF.PB.unit_m : star (EF.PB.fm self) ⬝ᵥ EF.PB.fm self = 1
+  EF.PB.unit_p : star (EF.PB.fp self) ⬝ᵥ EF.PB.fp self = 1
+  EF.PB.ker_m : Matrix.mulVec (EF.kk κ) (EF.PB.fm self) = 0
+  EF.PB.ker_p : Matrix.mulVec (EF.kk κ) (EF.PB.fp self) = 0
+  EF.PB.g : ℝ
+  EF.PB.g_pos : 0 < EF.PB.g self
+  EF.PB.gap : ↑(EF.PB.g self) • (1 - (EF.kb (EF.PB.fm self) (EF.PB.fm self) + EF.kb (EF.PB.fp self) (EF.PB.fp self))) ≤
+      EF.kk κ
+  EF.PB.anti : ∀ (i j : J) (u : ℝ),
+      0 ≤ u →
+        star (EF.PB.fm self) ⬝ᵥ Matrix.mulVec (EF.oo ω j * EF.ee (EF.kk κ) (-u) * EF.oo ω i) (EF.PB.fp self) =
+          -(star (EF.PB.fm self) ⬝ᵥ Matrix.mulVec (EF.oo ω i * EF.ee (EF.kk κ) (-u) * EF.oo ω j) (EF.PB.fp self))
+constructor:
+  EF.PB.mk {A J : Type} [Fintype A] [LinearOrder A] {κ : FreeAlgebra ℝ (A × A)} {ω : J → A → ℝ} (R : Matrix A A ℝ)
+    (herm : EF.Herm κ) (orth : R * Matrix.transpose R = 1) (ph : EF.PHsym R κ)
+    (fix : ∀ (j : J) (β : A), ∑ α, ω j α * R α β = ω j β) (fm fp : Finset A → ℂ) (n₀ : ℕ) (n₀_even : Even n₀)
+    (num_m : ∀ (S : Finset A), fm S ≠ 0 → Finset.card S = n₀)
+    (num_p : ∀ (S : Finset A), fp S ≠ 0 → Finset.card S = n₀ + 2)
+    (real_m : ∀ (S : Finset A), (starRingEnd ℂ) (fm S) = fm S)
+    (real_p : ∀ (S : Finset A), (starRingEnd ℂ) (fp S) = fp S) (unit_m : star fm ⬝ᵥ fm = 1) (unit_p : star fp ⬝ᵥ fp = 1)
+    (ker_m : Matrix.mulVec (EF.kk κ) fm = 0) (ker_p : Matrix.mulVec (EF.kk κ) fp = 0) (g : ℝ) (g_pos : 0 < g)
+    (gap : ↑g • (1 - (EF.kb fm fm + EF.kb fp fp)) ≤ EF.kk κ)
+    (anti :
+      ∀ (i j : J) (u : ℝ),
+        0 ≤ u →
+          star fm ⬝ᵥ Matrix.mulVec (EF.oo ω j * EF.ee (EF.kk κ) (-u) * EF.oo ω i) fp =
+            -(star fm ⬝ᵥ Matrix.mulVec (EF.oo ω i * EF.ee (EF.kk κ) (-u) * EF.oo ω j) fp)) :
+    EF.PB κ ω
+def EF.PB.J0 : {A J : Type} →
+  [inst : Fintype A] →
+    [inst_1 : LinearOrder A] → [Fintype J] → {κ : FreeAlgebra ℝ (A × A)} → {ω : J → A → ℝ} → EF.PB κ ω → ℝ :=
+fun {A J} [Fintype A] [LinearOrder A] [Fintype J] {κ} {ω} B =>
+  2 * ∑ i, ∑ j, ∫ (u : ℝ) in Set.Ioi 0, EF.PB.rho B i j u ^ 2
+def EF.PB.an : {A J : Type} →
+  [inst : Fintype A] →
+    [inst_1 : LinearOrder A] → [Fintype J] → {κ : FreeAlgebra ℝ (A × A)} → {ω : J → A → ℝ} → EF.PB κ ω → ℝ :=
+fun {A J} [Fintype A] [LinearOrder A] [Fintype J] {κ} {ω} B =>
+  8 / EF.PB.J0 B * ∑ i, ∑ j, ∫ (u : ℝ) in Set.Ioi 0, EF.PB.xi B i j u ^ 2
+ElectronFlux.noFluxBelow : ElectronFlux.NoFluxBelow
+ElectronFlux.noFluxBelowHalf : ElectronFlux.NoFluxBelowHalf
+ElectronFlux.onlySmallPhases : ElectronFlux.OnlySmallPhases
+ElectronFlux.fluxAbove : ElectronFlux.FluxAbove
+ElectronFlux.localII : ElectronFlux.LocalII
+@EM.electrons_local_ex : ∀ {A J : Type} [inst : Fintype A] [inst_1 : LinearOrder A] [Nonempty A] [inst_3 : Fintype J]
+  [LinearOrder J] {κ : FreeAlgebra ℝ (A × A)} {ω : J → A → ℝ} (B : EF.PB κ ω),
+  0 < EF.PB.J0 B →
+    0 ≤ EF.PB.an B →
+      EF.PB.an B ≤ 2 / 5 →
+        ∃ lam₀,
+          0 < lam₀ ∧
+            ∀ (lam : ℝ),
+              0 < lam →
+                lam ≤ lam₀ →
+                  ∃ a,
+                    0 < a ∧
+                      lam ^ 2 * EF.PB.J0 B * ((1 - √(EF.PB.an B + 7 / 2) * (5063 / 10000)) ^ 2 / 228) ≤ a ∧
+                        ∃ C,
+                          0 ≤ C ∧
+                            ∀ (n : ℕ) [inst_5 : NeZero n], 10000000000 ≤ 2 * n → NoFlux.LocalMatter (EF.Eel κ ω lam) a C
+EF.tri_J0 : 33 ≤ EF.PB.J0 EF.tri
+EF.tri_an : 0 ≤ EF.PB.an EF.tri ∧ EF.PB.an EF.tri < 9 / 50
+@OpIneq.inequality : OpIneq.Inequality
+@OpIneq.noFieldLowers : OpIneq.NoFieldLowers
+OpIneq.paperBlocks : OpIneq.PaperBlocks
+@EF.op_all : ∀ {A₀ J : Type} [inst : Fintype A₀] [inst_1 : LinearOrder A₀] [inst_2 : Fintype J] [LinearOrder J]
+  [Nonempty A₀] (d : ℕ) {κ : FreeAlgebra ℝ (A₀ × A₀)},
+  EF.Herm κ →
+    ∀ {R : Matrix A₀ A₀ ℝ},
+      R * Matrix.transpose R = 1 →
+        EF.PHsym R κ →
+          ∀ {ω : J → A₀ → ℝ},
+            (∀ (j : J) (β : A₀), ∑ α, ω j α * R α β = ω j β) →
+              ∀ {ℓ ρ₀ κ₀ : ℝ},
+                0 < ℓ →
+                  0 ≤ ρ₀ →
+                    0 < κ₀ →
+                      ∃ lam₀,
+                        0 < lam₀ ∧
+                          ∃ C,
+                            0 ≤ C ∧
+                              ∀ (lam : ℝ),
+                                0 < lam →
+                                  lam ≤ lam₀ →
+                                    ∀ (r : J → J → ℝ → ℝ),
+                                      (∀ (i j : J), Continuous (r i j)) →
+                                        (∀ (i j : J) (u : ℝ), r j i u = -r i j u) →
+                                          (∀ (i j : J) (u : ℝ), r i j (-u) = r i j u) →
+                                            (∀ (i j : J), ∀ u ∈ Set.Icc (-ℓ) ℓ, |r i j u| ≤ ρ₀) →
+                                              κ₀ ≤ EF.kap ℓ r →
+                                                ∀ (L : Fin d → ℕ) [inst_5 : ∀ (μ : Fin d), NeZero (L μ)]
+                                                  (𝒜 : GD.Bnd L → ℝ) (h : GD.Bnd L → ℂ) (E : ℝ),
+                                                  ↑E • 1 ≤ EF.HA κ ω (fun x => lam) 0 →
+                                                    ∑ β,
+                                                        EF.bt (h β)
+                                                          (EF.Dw (EF.HA κ ω (fun x => lam) 𝒜) ℓ lam r
+                                                              (EF.orb ω (GD.Bnd.B β)) -
+                                                            Complex.exp (Complex.I * ↑(𝒜 β)) •
+                                                              EF.Dw (EF.HA κ ω (fun x => lam) 𝒜) ℓ lam r
+                                                                (EF.orb ω (GD.shift (GD.Bnd.B β) (GD.Bnd.μ β)))) ≤
+                                                      ↑(-(ℓ * E) +
+                                                              (EF.kap ℓ r / 2 + C * lam ^ 2) *
+                                                                ∑ β, Complex.normSq (h β)) •
+                                                          1 +
+                                                        ↑ℓ • EF.HA κ ω (fun x => lam) 𝒜
+@EF.op2 : ∀ {A J : Type} [inst : Fintype A] [inst_1 : LinearOrder A] [inst_2 : Fintype J] [LinearOrder J]
+  {κ : FreeAlgebra ℝ (A × A)} {ω : J → A → ℝ} [Nonempty A] (B : EF.PB κ ω),
+  0 < EF.PB.J0 B →
+    ∀ (d : ℕ) {ℓ : ℝ},
+      0 < ℓ →
+        2 * EF.PB.Ck B / EF.PB.J0 B ≤ ℓ →
+          ∃ lam₀,
+            0 < lam₀ ∧
+              ∃ C,
+                0 ≤ C ∧
+                  ∀ (lam : ℝ),
+                    0 < lam →
+                      lam ≤ lam₀ →
+                        ∀ (L : Fin d → ℕ) [inst_5 : ∀ (μ : Fin d), NeZero (L μ)] (𝒜 : GD.Bnd L → ℝ) (f : GD.Blk L → ℂ)
+                          (E : ℝ),
+                          ↑E • 1 ≤ EF.HA κ ω (fun x => lam) 0 →
+                            ↑(lam ^ 2 * EF.kap ℓ (EF.PB.rho B) / (2 * ℓ)) •
+                                (∑ β,
+                                    EF.bt (f (GD.Bnd.B β) - Complex.exp (Complex.I * ↑(𝒜 β)) * f (EF.nx β))
+                                      (EF.Dn B ℓ lam 𝒜 (GD.Bnd.B β) -
+                                        Complex.exp (Complex.I * ↑(𝒜 β)) • EF.Dn B ℓ lam 𝒜 (EF.nx β)) -
+                                  ↑((1 + C * lam ^ 2) *
+                                        ∑ β,
+                                          Complex.normSq
+                                            (f (GD.Bnd.B β) - Complex.exp (Complex.I * ↑(𝒜 β)) * f (EF.nx β))) •
+                                    1) ≤
+                              EF.HA κ ω (fun x => lam) 𝒜 - ↑E • 1
+@EF.dressing_pb : ∀ {A J : Type} [inst : Fintype A] [inst_1 : LinearOrder A] [inst_2 : Fintype J]
+  {κ : FreeAlgebra ℝ (A × A)} {ω : J → A → ℝ} (B : EF.PB κ ω) (d : ℕ),
+  ∃ lam₃,
+    0 < lam₃ ∧
+      ∃ C,
+        0 ≤ C ∧
+          ∀ (lam : ℝ),
+            0 < lam →
+              lam ≤ lam₃ →
+                ∀ (L : Fin d → ℕ) [inst_3 : ∀ (μ : Fin d), NeZero (L μ)] (𝒜 : GD.Bnd L → ℝ),
+                  ∃ U,
+                    U = NormedSpace.exp (↑lam • EF.WW B 𝒜) ∧
+                      Matrix.conjTranspose U * U = 1 ∧
+                        U * Matrix.conjTranspose U = 1 ∧
+                          (∃ ι x Z t,
+                              (∀ (i : ι), EF.Loc (Z i) (t i)) ∧
+                                (∀ (x_1 : GD.Blk L), (∑ i, if x_1 ∈ Z i then ↑(Finset.card (Z i)) * ‖t i‖ else 0) ≤ C) ∧
+                                  Matrix.conjTranspose U * EF.HA κ ω (fun x => lam) 𝒜 * U =
+                                    ∑ x, (EF.emB x) (EF.kk κ) + ↑lam • ∑ β, EF.Gj B 𝒜 β +
+                                        ↑(lam ^ 2) • ∑ β, ∑ β', EF.V2 B 𝒜 β β' +
+                                      ↑(lam ^ 3) • ∑ i, t i) ∧
+                            ∀ (x : GD.Blk L) (X : EF.Mat A),
+                              ‖Matrix.conjTranspose U * (EF.emB x) X * U - (EF.emB x) X‖ ≤ C * lam * ‖X‖
+@EF.few_broken : ∀ {A J : Type} [inst : Fintype A] [inst_1 : LinearOrder A] [inst_2 : Fintype J]
+  {κ : FreeAlgebra ℝ (A × A)} {ω : J → A → ℝ} (B : EF.PB κ ω) [Nonempty A] (d : ℕ),
+  ∃ lam₂,
+    0 < lam₂ ∧
+      ∃ C,
+        0 ≤ C ∧
+          ∀ (lam : ℝ),
+            0 < lam →
+              lam ≤ lam₂ →
+                ∀ (L : Fin d → ℕ) [inst_4 : ∀ (μ : Fin d), NeZero (L μ)] (𝒜 : GD.Bnd L → ℝ) (E : ℝ)
+                  (ψ : Finset (Lex (GD.Blk L × A)) → ℂ),
+                  XYT.IsLowest (EF.HA κ ω (fun x => lam) 𝒜) E →
+                    Matrix.mulVec (EF.HA κ ω (fun x => lam) 𝒜) ψ = ↑E • ψ →
+                      star ψ ⬝ᵥ ψ = 1 →
+                        ∀ (x : GD.Blk L),
+                          Complex.re (star ψ ⬝ᵥ Matrix.mulVec ((EF.emB x) (1 - EF.PB.p B)) ψ) ≤ C * lam ^ 2
+@EF.Pb_V2 : ∀ {d : ℕ} {L : Fin d → ℕ} [hn : ∀ (μ : Fin d), NeZero (L μ)] {A J : Type} [inst : Fintype A]
+  [inst_1 : LinearOrder A] [inst_2 : Fintype J] {κ : FreeAlgebra ℝ (A × A)} {ω : J → A → ℝ} (B : EF.PB κ ω)
+  (𝒜 : GD.Bnd L → ℝ) (β : GD.Bnd L),
+  EF.PB.J0 B ≠ 0 → EF.Pj B β * EF.V2 B 𝒜 β β * EF.Pj B β = EF.hb B 𝒜 β + ↑(EF.PB.c0 B) • EF.Pj B β
+@EF.half_ground : ∀ {Λ A σ : Type} [inst : Fintype Λ] [inst_1 : LinearOrder Λ] [inst_2 : Fintype A]
+  [inst_3 : LinearOrder A] [inst_4 : Fintype σ] {B : Type} [inst_5 : Fintype B] {p q' : B → Λ} {s : B → ℝ}
+  {κ : FreeAlgebra ℝ (A × A)},
+  EF.Herm κ →
+    ∀ {R : Matrix A A ℝ},
+      R * Matrix.transpose R = 1 →
+        EF.PHsym R κ →
+          ∀ {ω : σ → A → ℝ},
+            (∀ (τ : σ) (β : A), ∑ α, ω τ α * R α β = ω τ β) →
+              ∀ {J : σ → ℝ},
+                (∀ (τ : σ), 0 ≤ J τ) →
+                  (∀ (i : B), p i ≠ q' i) →
+                    ∀ (K : EF.Cut p q' s) {E : ℝ},
+                      XYT.IsLowest (EF.Hb κ ω J p q' s fun x => 1) E →
+                        ∃ v,
+                          v ≠ 0 ∧
+                            (∀ (S : Finset (Lex (Λ × A))), v S ≠ 0 → 2 * Finset.card S = Fintype.card (Lex (Λ × A))) ∧
+                              Matrix.mulVec (EF.Hb κ ω J p q' s fun x => 1) v = ↑E • v
+@EM.basic_err : ∀ {n Λ U : Type} [inst : Fintype n] [inst_1 : DecidableEq n] [Nonempty n] [inst_3 : Fintype Λ]
+  [inst_4 : Fintype U] {a t : U → Λ → ℂ} {S P : Λ → Matrix n n ℂ} [inst_5 : DecidableEq Λ],
+  EM.Spin S P →
+    EM.Bi a t →
+      (∀ (x : Λ), ∑ m, t m x * a m x = 1 / 2) →
+        ∀ {Z : Matrix Λ Λ ℂ},
+          Matrix.PosSemidef Z →
+            ∀ {W : Λ → ℝ},
+              (∀ (x : Λ), 0 ≤ W x) →
+                ∀ {b : ℝ},
+                  0 ≤ b →
+                    Matrix.PosSemidef ((Matrix.diagonal fun x => ↑(b * W x)) - Z) →
+                      ∀ {X1 X2 R2 : Λ → Matrix n n ℂ} {c e r : ℝ},
+                        0 < c →
+                          0 < e →
+                            0 < r →
+                              r ≤ 1 →
+                                (∀ (x : Λ), ‖X1 x‖ ≤ c) →
+                                  (∀ (x : Λ), ‖X2 x‖ ≤ c) →
+                                    (∀ (x : Λ), ‖R2 x‖ ≤ e) →
+                                      ∀ {u0 : Matrix n n ℂ},
+                                        (u0, fun x =>
+                                              ↑(-(W x / 2)) • (S x + ((1 - P x) * X1 x + X2 x * (1 - P x) + R2 x)), 1) ∈
+                                            EM.Cone Z →
+                                          ∀ {ψ : n → ℂ},
+                                            Complex.re (EF.ev ψ 1) = 1 →
+                                              (∀ (x : Λ), Complex.re (EF.ev ψ (1 - P x)) ≤ r ^ 2) →
+                                                ∀ {s : ℝ},
+                                                  0 ≤ s →
+                                                    (1 / 2 *
+                                                              ∑ x,
+                                                                W x *
+                                                                  (Real.exp (-(Complex.re (EM.Gam a x x) / 2 * s)) *
+                                                                      (1 - r ^ 2) -
+                                                                    (4 * c * r + 4 * e)) -
+                                                            s * (b * ∑ x, W x) -
+                                                          2 * ∑ m, Complex.re (EF.ev (t m) Z)) *
+                                                        s ≤
+                                                      Complex.re (EF.ev ψ ((EM.fl (EM.Gen a S) s) u0))
+@EM.feed : ∀ {n : Type} [inst : Fintype n] [inst_1 : DecidableEq n] [Nonempty n] {L : ℕ} [inst_3 : NeZero L],
+  Even L →
+    ∀ {S P R X1 X2 R2 : XYT.Site 3 L → Matrix n n ℂ},
+      EM.Spin S P →
+        ∀ {A : XYT.Bond 3 L → ℝ},
+          Matrix.PosDef (XYT.Lap A) →
+            ∀ {W : XYT.Site 3 L → ℝ},
+              (∀ (x : XYT.Site 3 L), 0 ≤ W x) →
+                Matrix.PosSemidef (XYT.Lap A - Matrix.diagonal fun x => ↑(W x)) →
+                  ∀ {H : Matrix n n ℂ} {J e₁ E₀ K c₁ e r c s : ℝ},
+                    0 ≤ J →
+                      0 ≤ e₁ →
+                        e₁ ≤ 1 →
+                          0 ≤ K →
+                            0 < c₁ →
+                              0 < e →
+                                0 < r →
+                                  r ≤ 1 →
+                                    0 < c →
+                                      0 ≤ s →
+                                        (∀ (x : XYT.Site 3 L), R x = (1 - P x) * X1 x + X2 x * (1 - P x) + R2 x) →
+                                          (∀ (x : XYT.Site 3 L), ‖X1 x‖ ≤ c₁) →
+                                            (∀ (x : XYT.Site 3 L), ‖X2 x‖ ≤ c₁) →
+                                              (∀ (x : XYT.Site 3 L), ‖R2 x‖ ≤ e) →
+                                                (∀ (f : XYT.Site 3 L → ℂ) (φ : n → ℂ),
+                                                    J *
+                                                        (2 *
+                                                            Complex.re
+                                                              (∑ b,
+                                                                (starRingEnd ℂ)
+                                                                    (f (Prod.fst b) -
+                                                                      Complex.exp (Complex.I * ↑(A b)) *
+                                                                        f (XYT.tip b)) *
+                                                                  (EF.ev φ (S (Prod.fst b) + R (Prod.fst b)) -
+                                                                    Complex.exp (Complex.I * ↑(A b)) *
+                                                                      EF.ev φ (S (XYT.tip b) + R (XYT.tip b)))) -
+                                                          ((1 + e₁) *
+                                                              ∑ b,
+                                                                Complex.normSq
+                                                                  (f (Prod.fst b) -
+                                                                    Complex.exp (Complex.I * ↑(A b)) * f (XYT.tip b))) *
+                                                            Complex.re (EF.ev φ 1)) ≤
+                                                      Complex.re (EF.ev φ H) - E₀ * Complex.re (EF.ev φ 1)) →
+                                                  ∀ {ψ : n → ℂ},
+                                                    Complex.re (EF.ev ψ 1) = 1 →
+                                                      (∀ (x : XYT.Site 3 L), Complex.re (EF.ev ψ (1 - P x)) ≤ r ^ 2) →
+                                                        (∀ (a t : XYT.Site 3 L → XYT.Site 3 L → ℂ),
+                                                            EM.Bi a t →
+                                                              (∀ (x : XYT.Site 3 L), ∑ m, t m x * a m x = 1 / 2) →
+                                                                (∀ (b : XYT.Bond 3 L),
+                                                                    EM.Gam a (Prod.fst b) (XYT.tip b) = 0 ∧
+                                                                      EM.Gam a (XYT.tip b) (Prod.fst b) = 0) →
+                                                                  ∀ (τ : ℝ),
+                                                                    0 ≤ τ →
+                                                                      Complex.re
+                                                                          (EF.ev ψ
+                                                                            ((EM.fl (EM.Gen a S) τ) ((EM.Gen a S) H))) ≤
+                                                                        K * ∑ x, Complex.re (EM.Gam a x x)) →
+                                                          s *
+                                                              (1 / 2 * J *
+                                                                      (1 - 5 / 2 * c * s - r ^ 2 -
+                                                                          (4 * c₁ * r + 4 * e) -
+                                                                        s) *
+                                                                    ∑ x, W x -
+                                                                  J * (1 + e₁) / (8 * c) * ∑ x, W x * √(EM.Rx A x) -
+                                                                K * (c * (∑ x, W x * √(EM.Rx A x) + 1))) ≤
+                                                            Complex.re (EF.ev ψ H) - E₀
+@EM.star_torus : ∀ {n : Type} [inst : Fintype n] [inst_1 : DecidableEq n] {L : ℕ} [inst_2 : NeZero L]
+  {S P : XYT.Site 3 L → Matrix n n ℂ},
+  EM.Spin S P →
+    3 ≤ L →
+      ∀ (A : XYT.Bond 3 L → ℝ) {a : ℝ},
+        0 ≤ a →
+          a ≤ 1 / 2 →
+            ∀ (φ : n → ℂ) (l : XYT.Site 3 L → ℝ),
+              (∀ (x : XYT.Site 3 L), 0 ≤ l x) →
+                ∑ b,
+                    (l (Prod.fst b) + l (XYT.tip b)) *
+                      Complex.re (EF.ev φ (EM.bd S a (Complex.exp (Complex.I * ↑(A b))) (Prod.fst b) (XYT.tip b))) ≤
+                  ((a + 7 / 2) * ∑ x, l x) * Complex.re (EF.ev φ 1)
+@EM.sqrtR_three : ∀ {L : ℕ} [inst : NeZero L],
+  Even L →
+    10000000000 ≤ L →
+      ∀ (A : XYT.Bond 3 L → ℝ),
+        Matrix.PosDef (XYT.Lap A) →
+          ∀ {W : XYT.Site 3 L → ℝ},
+            (∀ (x : XYT.Site 3 L), 0 ≤ W x) →
+              Matrix.PosSemidef (XYT.Lap A - Matrix.diagonal fun x => ↑(W x)) →
+                ∑ x, W x * √(EM.Rx A x) ≤ 5063 / 10000 * ∑ x, W x + 152
+@NoFlux.noFlux_H₀ : ∀ {q : ℕ} {E : (L : ℕ) → (NoFlux.Bond L → ℝ) → ℝ} {g h : ℝ},
+  0 < g →
+    |h| < NoFlux.H₀ q E g →
+      ∃ L₀,
+        ∀ (L : ℕ) [inst : NeZero L],
+          Even L →
+            L₀ ≤ L →
+              NoFlux.IsMinimiser q (E L) g h 0 0 ∧
+                ∀ (A : NoFlux.Bond L → ℝ) (B : NoFlux.Plaq L → ℝ),
+                  NoFlux.IsMinimiser q (E L) g h A B → (∀ (p : NoFlux.Plaq L), B p = 0) ∧ E L A = E L 0
+'NoFluxElectrons.statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFluxElectrons.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFluxElectrons.car' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFluxElectrons.E_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFluxElectrons.Ehalf_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ElectronFlux.noFluxBelow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ElectronFlux.noFluxBelowHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ElectronFlux.onlySmallPhases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ElectronFlux.fluxAbove' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ElectronFlux.localII' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EM.electrons_local_ex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EF.tri_J0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EF.tri_an' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpIneq.inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpIneq.noFieldLowers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OpIneq.paperBlocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EF.op_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EF.op2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EF.dressing_pb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EF.few_broken' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EF.Pb_V2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EF.half_ground' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EM.basic_err' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EM.feed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EM.star_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EM.sqrtR_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoFlux.noFlux_H₀' depends on axioms: [propext, Classical.choice, Quot.sound]

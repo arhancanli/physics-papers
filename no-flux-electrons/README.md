@@ -2,14 +2,26 @@
 
 | file | content |
 |---|---|
-| `no-flux-electrons.pdf`, `no-flux-electrons.tex` | the paper (version 3, 24 December 2026) and its source |
+| `no-flux-electrons.pdf`, `no-flux-electrons.tex` | the paper (version 4, 24 December 2026) and its source |
 | `programs/` | six programs that the proof uses, with controls, seven separate sets of tests, reference logs, and a README of its own |
-| `LICENSE` | CC BY 4.0 |
+| `lean/` | a proof in Lean 4 of a short form of Theorem 2.4 for **one** block with attraction, with a README of its own; begin with `NoFluxElectronsStatement.lean`, one page |
+| `LICENSE` | CC BY 4.0; the folder `lean/` is under the Apache License 2.0, see `lean/LICENSE` |
 | `SHA256SUMS` | checksums of all other files in this folder |
 
-Author: Arhan Canli. Use of AI tools: The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.. Programs: https://github.com/arhancanli/physics-papers.
+Author: Arhan Canli. Use of AI tools: The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction. Programs: https://github.com/arhancanli/physics-papers.
 
 ## Changes
+
+**Version 4, 24 December 2026**
+
+1. New: the folder `lean/` and Section 15.3. For block (II) (three orbitals with an on-site **attraction** U) at the hopping t = 31/224 U a short form of Theorem 2.4 with (2.14), (2.15) is proved in Lean 4,
+   from the Hamiltonian to the state of least energy (units: U = 1):
+   there is lambda_0 > 0 such that for 0 < lambda <= lambda_0, every g > 0 and every |H| < H_1, 1/H_1 = 1/pi + 10^4 pi/(g^2 lambda^2), **every** state of least total energy has B = 0 on **every** square
+   of the block lattice, once the lattice is large. This holds for all numbers of electrons together and at exactly half filling. lambda_0 is **not** computed, and the constant is about 140 times smaller than in the paper.
+   **Not** in Lean: this theorem for blocks with repulsion or for block (III), the field H_0, Theorem 2.5 (second model), Theorem 2.6 (explicit threshold).
+2. Brought up to date: version 3 said in Section 2.12 that only Theorem 12.1 had been proved in Lean, and here that the proofs are proofs on paper.
+
+No theorem, proof or number of version 3 is changed, all its theorems, equations and sections keep their numbers, and the programs are unchanged.
 
 **Version 3, 24 December 2026**
 
@@ -70,7 +82,8 @@ energy (1/2g^2) sum (B_p - H_p)^2 acts on the hops between blocks; the total ene
 - The field is static and classical, acts only between blocks, and does not act on the spin. No Coulomb force between different sites.
 - Vanishing bulk induction in a microscopic lattice model of fermions was proved before, for a different model (Bru and de Siqueira Pedra, 2013).
   The search for earlier work was limited.
-- No specialist from outside has reviewed the proofs. They are proofs on paper. The programs certify five sets of numbers; for the fifth, block (II), some sums
+- No specialist from outside has reviewed the proofs. Except for what is in `lean/`, they are proofs on paper. The Lean proof has been accepted by the kernel of Lean and by a second proof checker, `nanoda`; the unchanged proof is refused for
+  changed statements. Its statement is written on one page. It has been read by two AI systems and by no human specialist. It covers one block with attraction and says nothing about the absence of flux for blocks with repulsion. The programs certify five sets of numbers; for the fifth, block (II), some sums
   and one maximum are in double precision with a safety factor (Section 15.1). The tests are floating point.
   Block (I) rests on a computer-assisted statement of the paper in the folder `pair-order-triangles` of the same collection.
 
@@ -82,3 +95,5 @@ energy (1/2g^2) sum (B_p - H_p)^2 acts on the hops between blocks; the total ene
     sh verify_all.sh python3 1           # 60 runs, about 20 minutes, up to 630 MB of memory; last line: ALL VERIFIED
 
 Without a working Python with these packages the script prints FAILED and ends with exit status 1.
+
+The Lean proof is compiled as described in `lean/README.md` (about 100 minutes, up to 11.6 GB of memory, after the download of Mathlib).

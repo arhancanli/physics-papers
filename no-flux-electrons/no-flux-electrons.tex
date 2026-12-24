@@ -1,7 +1,7 @@
 \newcommand{\PaperAuthor}{Arhan Canli}
 \newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
 \newcommand{\PaperLink}{\url{https://github.com/arhancanli/physics-papers}}
-\newcommand{\PaperLean}{\emph{Machine check of one step.} Theorem~\ref{thm:flux} has also been proved in Lean~4 with Mathlib, by a different argument: \eqref{flux} for the maximum over admissible $W$ (which is attained), the duality of Lemma~\ref{lem:dual}, and \eqref{flux2}. The formal proofs use only the three standard axioms of Lean. A second, separate check, not by a human specialist, compared the formal definitions and statements with the ones printed here. This is the last and most elementary step. Nothing else in this paper has been checked by a proof assistant, in particular not Theorem~\ref{thm:all}, not Sections~\ref{sec:gd} to~\ref{sec:regain} and not Appendix~\ref{sec:threshold}.}
+\newcommand{\PaperLean}{\emph{Checked by a proof assistant.} A short form of Theorem~\ref{thm:explicit} for one block with attraction has also been proved in Lean~4 with Mathlib, from the Hamiltonian to the minimisers. So have Theorem~\ref{thm:all}(i), Theorem~\ref{thm:op} and Theorem~\ref{thm:flux}. Section~\ref{sec:lean} says exactly what is proved there, what is not, and how it was checked.}
 \documentclass[11pt]{amsart}
 \usepackage[a4paper,margin=1.05in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,array,booktabs,enumitem,xcolor,microtype,tikz}
@@ -32,12 +32,16 @@
 \emergencystretch=2.5em
 \title[No magnetic flux below a positive applied field]{No magnetic flux in the ground state\\ below a positive applied field,\\ for designed lattices of electrons\\ with on-site repulsion or attraction}
 \author{\PaperAuthor}
-\date{Version 3, 24 December 2026 (versions 1 and 2: 24 December 2026). Changes: Section~\ref{sec:changes}}
+\date{Version 4, 24 December 2026 (versions 1 to 3: 24 December 2026). Changes: Section~\ref{sec:changes}}
 \begin{document}
 \begin{abstract}
 We study electrons with spin on a periodic cubic lattice of small blocks, at exact half filling and temperature zero. The blocks, the orbitals through which they touch, and the signs of the real hopping amplitudes are designed. Electrons hop inside a block, and with a much smaller amplitude $\lambda$ between neighbouring blocks. The only interaction is an on-site one. In the first example it is a repulsion in a narrow window of strength, and a block of two opposite triangles binds a pair by the motion of its electrons. A second repulsive block needs site energies of nearly half the repulsion; its pairs are bound more strongly and, relative to their hopping, repel three times less. In the other examples it is an attraction $U$, strong against the hopping in the block, which by itself binds two electrons on one orbital. In all examples the pairs exist before the blocks are coupled. A classical static magnetic field with its own energy acts on the hopping between blocks. We prove that no field lowers the energy of the electrons, and that for applied fields below some $H_0>0$, independent of the volume, the state of lowest total energy has no flux through any square of the block lattice, once the volume is large.
 
-This holds for every block with a certain mirror symmetry whose pairs hop more easily between blocks than they repel each other there, and for $\lambda$ below a threshold. For one of the blocks with attraction, with a hopping $U/8$ in the block, we prove with computer assistance that $\lambda\le10^{-4}U$ is small enough; at $\lambda=10^{-4}U$, for $U=1$~eV and blocks at a distance of $0.4$~nm, the bound for $H_0$ is about $3\cdot10^{-11}$~tesla, and it says something new only for samples larger than about $9$~mm. For the other blocks we do not compute the threshold. For the first block our proof makes it astronomically small, by a rough count below $10^{-1280}$ in units of the hopping in a block; for the second repulsive block the same count excludes only values above about $10^{-5}$ of this unit. $H_0$ is of order $\lambda^2$, far below anything measurable: what we prove is that a positive bound exists. The hopping of pairs between blocks is not put in; it arises in second order in $\lambda$. In a second model pair hopping is put in; there the condition on the couplings and the bound for the field are explicit. There is no surface. Currents, penetration depth, positive temperature, spin coupling and Coulomb repulsion between different sites are not treated. No specialist from outside has reviewed the proofs.
+This holds for every block with a certain mirror symmetry whose pairs hop more easily between blocks than they repel each other there, and for $\lambda$ below a threshold. For one of the blocks with attraction, with a hopping $U/8$ in the block, we prove with computer assistance that $\lambda\le10^{-4}U$ is small enough; at $\lambda=10^{-4}U$, for $U=1$~eV and blocks at a distance of $0.4$~nm, the bound for $H_0$ is about $3\cdot10^{-11}$~tesla, and it says something new only for samples larger than about $9$~mm. For the other blocks we do not compute the threshold. For the first block our proof makes it astronomically small, by a rough count below $10^{-1280}$ in units of the hopping in a block; for the second repulsive block the same count excludes only values above about $10^{-5}$ of this unit. $H_0$ is of order $\lambda^2$, far below anything measurable: what we prove is that a positive bound exists. The hopping of pairs between blocks is not put in; it arises in second order in $\lambda$. In a second model pair hopping is put in; there the condition on the couplings and the bound for the field are explicit.
+
+For one block, three orbitals with an attraction $U$ and the hopping $\frac{31}{224}U$, a short form of one of our theorems has also been proved in the proof assistant Lean~4: for every sufficiently small $\lambda>0$ (how small is not computed) and every applied field below $H_1=\bigl[\frac1\pi+10^4\pi U/(g^2\lambda^2)\bigr]^{-1}$, where $1/(2g^2)$ is the prefactor of the field energy, every state of lowest total energy has zero field on every square of the block lattice, once the volume is large. The absence of flux for the blocks with repulsion, the explicit threshold and the second model are not proved in Lean.
+
+There is no surface. Currents, penetration depth, positive temperature, spin coupling and Coulomb repulsion between different sites are not treated. No specialist from outside has reviewed the proofs or the formal statement.
 \end{abstract}
 \maketitle
 \setcounter{tocdepth}{1}
@@ -56,6 +60,8 @@ Three things make it hard. The minimisation chooses the field, so the energy of 
 
 \subsection{What was known}\label{sec:known}
 A proof of vanishing bulk induction in a microscopic lattice model of fermions is not new. Bru and de Siqueira Pedra \cite{BP} gave one in 2013, at positive temperature and with surface currents, for an attraction of infinite range and without hopping between sites. Sewell \cite{Sewell} showed that off-diagonal long-range order, if it is assumed in a state with a uniform magnetic field, excludes that field. Koma \cite{Koma} proved that the flux $\pi$ per square is the best classical field for a class of lattice fermions with a pairing interaction, and that order survives there; the flux $\pi$ goes back to Lieb \cite{Lieb94}. Without a field, order of pairs is known for several models of electrons, by now also for the attractive Hubbard model with one orbital per site, at half filling and strong attraction, without any design \cite{MS}. That a small cluster of electrons with on-site repulsion can bind a pair is known from work of Chakravarty, Kivelson and coworkers \cite{WCGK}. What we add is a price for a flux line that holds for every field and does not depend on the volume, for electrons that hop, feel the vector potential, and interact only on the same site. Section~\ref{sec:objections} lists what we do not have, Section~\ref{sec:earlier} compares in more detail.
+
+\emph{A proof assistant.} For one of the blocks with attraction, a short form of one of our theorems has also been proved in Lean~4: no flux below a positive applied field, for a sufficiently small hopping between the blocks. Section~\ref{sec:lean} says what is proved there and what is not. For the blocks with repulsion the absence of flux has only the proof in this paper.
 
 \section{Models and results}\label{sec:results}
 \subsection{Blocks on a lattice}\label{sec:model}
@@ -257,6 +263,8 @@ Theorem~\ref{thm:main}\textup{(i)} then holds for $\abs H<H_1$ with, for $a_E=\h
 \end{theorem}
 For (II) and (III) the order of limits is $\lambda\ll t\ll U$: first $t/U\le\tau_0$, then $\lambda\le\lambda_0$, and $\lambda_0\to0$ as $t/U\to0$, because the motion of pairs between blocks must not mix the levels of one block, whose distance is $4t^2/U$ and $8t^2/U$. The limit $t/U\to0$ at fixed $\lambda$ is not covered. For (II) at the fixed value $t=U/8$ Theorem~\ref{thm:threshold} makes all constants explicit.
 
+\emph{In Lean.} For block (II) at $t=\frac{31}{224}U$, a little more than $U/8=\frac{28}{224}U$, the statement of Theorem~\ref{thm:explicit} with a smaller constant in the place of $a_1(\an)-\eta$ is proved in Lean~4, see Section~\ref{sec:lean}. There $\lambda_0$ is not computed.
+
 \subsection{A second model, with pair hopping put in}\label{sec:modelB}
 \emph{Model B} has one orbital at every point, $b_x=c_{x\dn}c_{x\up}$, and
 \begin{equation}\label{HB}
@@ -321,7 +329,7 @@ as $\abs k\ge2$. For $L<(2\pi/H_2)^{1/2}$ part (ii) follows from this without an
 \item \emph{``No temperature.''} Only the state of lowest total energy is treated. Nothing is said about cooling in a field, trapped flux, or resistance.
 \item \emph{``A classical field, no Coulomb force, no coupling to the spin.''} Yes. With a fluctuating field even the meaning of order changes, see Tada and Koma \cite{TK2}.
 \end{enumerate}
-No specialist from outside has reviewed the proofs.
+No specialist from outside has reviewed the proofs. A proof assistant has checked a short form of Theorem~\ref{thm:explicit} for one block with attraction (Section~\ref{sec:lean}). It has not checked Theorem~\ref{thm:main} for a block with repulsion, nor Sections \ref{sec:smooth} to~\ref{sec:regain}, on which the result for block (I) rests.
 
 \subsection{Earlier work}\label{sec:earlier}
 \emph{Vanishing induction in a microscopic model.} Bru and de Siqueira Pedra \cite{BP} proved for lattice fermions with an attraction of infinite range and without hopping between sites, in a field with its own energy, that the total induction vanishes in the limit of a large box, at positive temperature, with currents at the boundary. There the field acts on the spins of the electrons. So a proof of vanishing bulk induction in a microscopic lattice model of fermions is not new. In the present paper the interactions are on-site, the field acts on the motion of the electrons, and $B=0$ holds on every square. On the other hand there is no temperature and no surface here, and the hopping between blocks is extremely weak.
@@ -1141,7 +1149,32 @@ All other programs are tests in floating point. They support the text but are no
 \item \emph{Appendix~\ref{sec:threshold}, steps.} Lemma~\ref{lem:Tcluster} by enumeration of all families of sets on a ring of six points, $300$ random weights (largest ratio to the bound $0.990$). The identities \eqref{Tfb} and the noise bound on a torus with $L=4$ and random fields, \eqref{bond1}, and the star over all patterns of weights. The inequality \eqref{Tbasic} for pair magnets on rings of four and six blocks, integrated exactly with the matrix $\Gamma$ that is not even, in $60$ and $72$ random cases: no violation.
 \item \emph{Blocks (II) at $t=U/8$, coupled.} Two blocks ($2^{12}$ states) and an open chain of three ($2^{18}$): the dressed ground state has broken pairs with the amplitudes $r_{\rm e}\approx551\lambda^2$, $r_{\rm o}\approx70\lambda^2$, against the bounds $29455\lambda^2$ and $7078\lambda^2$ of Lemma~\ref{lem:Trare}. A ring of four at half filling ($853776$ states) with a pair flux $\pi$: $E(A)-E(0)=0.35\,K\,M(A)$ at $\lambda=10^{-4}U$, and $0.62\,K\,M(A)$ at $0.1\,U$. If all signs $\sg_b$ are $+$, the flux \emph{lowers} the energy at $0.1\,U$ by $0.44\,U$. The pair magnet with the $\an$ of this block on $4\times4$ sites, eleven fields: $E(A)-E(0)\ge0.22\,K\,M(A)$.
 \end{itemize}
-\emph{Not tested by anybody}: Theorems \ref{thm:all}, \ref{thm:explicit} and \ref{thm:threshold} as a whole; blocks (I) to (IV) coupled in three dimensions (two blocks (I) or (III) have $2^{20}$ states, three have $2^{30}$; for (II) it is $2^{12}$ and $2^{18}$, for (IV) $2^{28}$ and $2^{42}$; the smallest torus has $64$ blocks); more than two bonds at one block in the dressed frame; the size of $\lambda_0$, except for the numbers of Appendix~\ref{sec:threshold}. A test on $4\times4$ sites of the pair magnet cannot distinguish $\an=0.977$ from $\an=1$, so it says nothing about the step that matters there.
+\emph{Not tested numerically by anybody}: Theorems \ref{thm:all}, \ref{thm:explicit} and \ref{thm:threshold} as a whole; blocks (I) to (IV) coupled in three dimensions (two blocks (I) or (III) have $2^{20}$ states, three have $2^{30}$; for (II) it is $2^{12}$ and $2^{18}$, for (IV) $2^{28}$ and $2^{42}$; the smallest torus has $64$ blocks); more than two bonds at one block in the dressed frame; the size of $\lambda_0$, except for the numbers of Appendix~\ref{sec:threshold}. A test on $4\times4$ sites of the pair magnet cannot distinguish $\an=0.977$ from $\an=1$, so it says nothing about the step that matters there.
+
+\subsection{What a proof assistant has checked}\label{sec:lean}
+The folder \texttt{lean} contains formal proofs in Lean~4 with the library Mathlib. They are an addition: no proof in this paper uses them.
+
+\emph{The statement} concerns \emph{one} block, (II) with the hopping $t=\frac{31}{224}U$, and is a short form of Theorem~\ref{thm:explicit} with \eqref{all1} and \eqref{H1}. In units with $U=1$ let
+\[\frac1{H_1}=\frac1\pi+\frac{10^4\,\pi}{g^2\lambda^2}.\]
+\emph{There is $\lambda_0>0$ such that for all $0<\lambda\le\lambda_0$, $g>0$ and $\abs H<H_1$ there is $L_0$ with the following property. For every even $L\ge L_0$, $(A,B)=(0,0)$ is a minimiser of $G_H$, and every minimiser of $G_H$ has $B=0$ on every square of the block lattice. The same holds if $E(A)$ in $G_H$ is replaced by the lowest energy at exactly half filling.}
+
+Here $E(A)$ belongs to the Hamiltonian \eqref{HA}, and the minimum is taken over all pairs $(A,B)$ as in \eqref{B}, also those with net flux. No property of the block is left as a hypothesis: (P1), (P2), $J_0\ge33$ and $0\le\an<0.18$ are proved in Lean for this block. For all numbers of electrons together three more facts are proved there: Theorem~\ref{thm:main}(iii), with $H_1$ in the place of $H_0$; Theorem~\ref{thm:main}(iv); and that for $\lambda=0$ and every $H\ne0$ the state without field is \emph{not} a minimiser if $L$ is large.
+
+\emph{What the numbers mean.} $\lambda_0$ exists; it is \emph{not} computed. From the constants in the formal proof it is extremely small, and $H_1\le g^2\lambda^2/(10^4\pi)$ is then smaller still. The formal theorem is a statement of existence without a physical size. It has $a_E=10^{-4}\lambda^2$ in \eqref{H1}, about $140$ times less than Theorem~\ref{thm:explicit} gives for this block (floating point: $J_0=33.50$, $\an=0.0245$). Its inequality \eqref{all1} holds for every even $L\ge10^{10}$; this size comes from the estimate of a lattice sum and not from physics.
+
+\emph{More general parts} that are also proved in Lean:
+\begin{itemize}[leftmargin=1.5em]
+\item Theorem~\ref{thm:all}(i) and the operator inequality of Theorem~\ref{thm:op}, for every block with (P1), so for all four blocks of Section~\ref{sec:examples};
+\item the inequality \eqref{all1} with a smaller constant, for every block with (P1), (P2), $J_0>0$ and $\an\le\frac25$. In Lean the antisymmetry of $\rho_{\sigma\sigma'}$ in the two spins, which here follows from the spin symmetry, is one of the hypotheses;
+\item Theorem~\ref{thm:flux}, by a different argument: \eqref{flux} for the maximum over admissible $W$ (which is attained), the duality of Lemma~\ref{lem:dual}, and \eqref{flux2};
+\item the step from an inequality of the form \eqref{all} to Theorem~\ref{thm:main}(i) with the field \eqref{H0}. The inequality is a hypothesis there. It is not proved in Lean for electrons.
+\end{itemize}
+
+\emph{Not in Lean}: the absence of flux for a block with repulsion, that is for (I) and (IV); block (III), and (II) at other values of $t/U$; Theorem~\ref{thm:all}(ii), the field $H_0$ for electrons, Theorem~\ref{thm:main}(ii) and Sections \ref{sec:smooth} to~\ref{sec:regain}; model B with Theorem~\ref{thm:B}; the explicit threshold, Theorem~\ref{thm:threshold}, with Appendix~\ref{sec:threshold}. For all this there is only the proof in this paper.
+
+\emph{How it was checked.} All files were compiled together, starting from an empty folder. The kernel of Lean accepts them, and the theorems depend only on its three standard axioms. A second proof checker, \texttt{nanoda}, written independently of this kernel, accepts the main theorems together with everything from Mathlib that they use. If the statement is changed and the proof is not, the kernel refuses it. This was tried with six changes: $10^2$ for $10^4$, $\frac1{2\pi}$ for the term $\frac1\pi$ in $1/H_1$, and $B$ modulo $2\pi$ in the place of $4\pi$; and at half filling $10^2$, $B$ modulo $2\pi$, and two electrons per block in the place of three. Such a refusal shows that these numbers belong to the statement that was proved. It does not show that the changed statement is false.
+
+What a kernel cannot check is whether the formal statement says what is meant. The statement and all its definitions stand on one page, \texttt{NoFluxElectronsStatement.lean}, which needs only Mathlib. An AI system that had not written the proofs compared every definition with this paper and wrote this page, and a second one read the page line by line. No human specialist has read it. The file \texttt{README.md} in the folder has a table that compares this paper with the formal theorems.
 
 \section{What is open}\label{sec:open}
 \begin{itemize}[leftmargin=1.5em]
@@ -1150,9 +1183,17 @@ All other programs are tests in floating point. They support the text but are no
 \item One orbital per site with attraction, $\an=1$, where order without a field is known \cite{MS}: an arbitrarily weak pair hopping or another small term that favours coherence should be enough. The operator inequality of Section~\ref{sec:op} would have to be proved with both kinds of hopping on the same bond.
 \item Two dimensions, with the field and its energy in the plane. For model B the argument of Section~\ref{sec:regain} can be adapted. For blocks the error terms of the electrons cost a logarithm of the size that we cannot remove.
 \item Other fillings, positive temperature, a surface, a fluctuating field, the Coulomb force: nothing of this is touched here.
+\item A formal proof for a block with repulsion. The part of Section~\ref{sec:lean} that holds for general blocks covers $\an\le\frac25$, so for block (IV) the certificate of the block, that is (P2) and the bounds for $J_0$ and $\an$, is what is missing in Lean. Block (I) needs Sections \ref{sec:smooth} to~\ref{sec:regain} as well.
 \end{itemize}
 
 \section{Changes}\label{sec:changes}
+\emph{Changes in version 4, 24 December 2026.}
+\begin{enumerate}[leftmargin=2em]
+\item \emph{New: the folder \texttt{lean} and Section~\ref{sec:lean}.} For block (II) at $t=\frac{31}{224}U$ a short form of Theorem~\ref{thm:explicit} is proved in Lean~4, with a smaller constant and without a value for $\lambda_0$. For the blocks with repulsion the absence of flux is not proved in Lean.
+\item \emph{Brought up to date}: version 3 said in Section~\ref{sec:earlier} that only Theorem~\ref{thm:flux} had been proved in Lean and that nothing else in the paper had been checked by a proof assistant, and in the README file that the proofs are proofs on paper. This is now corrected there; the abstract and Sections \ref{sec:known}, \ref{sec:explicitform}, \ref{sec:objections}, \ref{sec:tests} and~\ref{sec:open} mention the formal proof.
+\end{enumerate}
+No theorem, proof or number of version 3 is changed. All its theorems, equations and sections keep their numbers. The programs are unchanged.
+
 \emph{Version 3, 24 December 2026.}
 \begin{enumerate}[leftmargin=2em]
 \item \emph{New: Theorem~\ref{thm:threshold}}, an explicit threshold $\lambda_0=10^{-4}U$, an explicit field $H_2$ and an explicit size of the box for block (II) at $t=U/8$, with remarks on what the numbers mean, in Section~\ref{sec:size}; a row for this block in the table of Section~\ref{sec:main} and a line in Section~\ref{sec:point}; its proof in Appendix~\ref{sec:threshold}; the programs \texttt{block2\_constants}, \texttt{block2\_sum} with six controls, and the sixth and seventh set of tests.
@@ -1452,7 +1493,7 @@ $k$ is even, so $\abs k\ge2$, and $\frac K{2c}=\frac1{4a}+\frac{g^2K}{4\pi^2}\le
 \section*{Remarks}
 \emph{Use of AI tools.} \PaperAIStatement
 
-\emph{Programs.} \PaperLink. The folder contains the programs named in Section~\ref{sec:tests}, their logs, and a script that runs them and fails if one of them fails.
+\emph{Programs.} \PaperLink. The folder contains the programs named in Section~\ref{sec:tests}, their logs, and a script that runs them and fails if one of them fails. The formal proofs of Section~\ref{sec:lean} are in the subfolder \texttt{lean}, with a README file of its own.
 
 \begin{thebibliography}{99}\small
 \bibitem{BP} J.-B. Bru and W. de Siqueira Pedra, \emph{Microscopic foundations of the Mei{\ss}ner effect -- thermodynamic aspects}, Rev. Math. Phys. \textbf{25}, 1350011 (2013), arXiv:1610.02993.$^*$
