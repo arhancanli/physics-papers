@@ -1,0 +1,587 @@
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were made by AI systems under the author's direction. No human specialist has checked them.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,graphicx,microtype,array}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={Model stars of all masses from 0.70 to 1.40 solar masses and the birth of a convective core: a computer-assisted proof}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\Ms}{M_\odot}
+\newcommand{\Ls}{L_\odot}
+\newcommand{\Rs}{R_\odot}
+\newcommand{\gr}{\nabla_{\mathrm{rad}}}
+\newcommand{\ga}{\nabla_{\mathrm{ad}}}
+\newcommand{\Mo}{M_*}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Fr}{F_{\mathrm{rad}}}
+\newcommand{\ur}{u_{\mathrm{rad}}}
+\newcommand{\KK}{K_0}
+\newcommand{\Teff}{T_{\mathrm{eff}}}
+\emergencystretch=1.5em
+\setlength{\abovecaptionskip}{7pt}
+\title[Model stars from 0.70 to 1.40 solar masses]{Model stars of all masses from 0.70 to 1.40 solar masses\\ and the birth of a convective core:\\ a computer-assisted proof}
+\author{\PaperAuthor}
+\date{24 December 2026}
+\begin{document}
+\begin{abstract}
+A star that burns hydrogen is a ball of gas in balance: at every depth the pressure carries the weight above it, and the energy that is set free inside flows out, carried by light or by moving gas. We study a textbook model of such a star, with printed laws for the opacity and for nuclear burning, an ideal ionised gas and one fixed composition. We prove that the model has a star for every mass between 0.70 and 1.40 solar masses, that these stars form one continuously differentiable curve, and that each of them is the only one in an explicit neighbourhood; a second star of the same mass far away from the curve is not excluded. Luminosity and radius are given as functions of the mass with proved error bounds: $\dd\ln L/\dd\ln M$ lies between $4.978$ and $5.442$. Along the curve a convective core appears at exactly one mass, $\Mo=1.31839636$ solar masses. We prove how it appears: its radius grows like $(M-\Mo)^{1/2}$, the star changes without a jump and no other branch starts there, and the luminosity and the radius of the star notice it only in the order $(M-\Mo)^{7/2}$, with coefficients that are not zero. The numbers belong to the printed laws of the model and not to real stars: compared with a fit to published stellar models the stars are too faint by a factor between 1.4 and 2.1, and their core appears at a mass that is too high. The proof of the curve is computer-assisted: one program covers every mass; a second and a third, written separately, confirm the curve at 85 and at 4 masses, the second also on two short intervals, one of which contains $\Mo$. The orders at the birth of the core are proved on paper, under conditions that two of the programs check. The proofs were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+\subsection{The question}
+Most stars in the sky belong to one family. If one plots their luminosity $L$ against the temperature $\Teff$ of their surface, they lie on a narrow strip, the main sequence, and the place on the strip is fixed by the mass. Eddington~\cite{Ed} explained in the 1920s why a ball of gas in equilibrium must radiate, and why more massive ones are much more luminous. Vogt~\cite{Vo} and Russell~\cite{Ru} proposed that mass and composition determine the star completely. The source of the energy was found later: Bethe and Critchfield~\cite{BC} and Bethe~\cite{Be} identified the two chains of nuclear reactions, the pp chain and the CNO cycle, that turn hydrogen into helium; von Weizs\"acker~\cite{We} found the cycle independently. The equations that came out of this work are in every textbook~\cite{Ch,Sc,KW,CO}. They are four ordinary differential equations with conditions at the centre and at the surface, a boundary value problem with a free boundary, and they are solved on computers every day.
+
+What is missing is a proof that the computed stars exist as solutions of the equations. A mathematical theory of the subject exists (Section~\ref{prior}): existence is known for simplified stars that are radiative throughout, and there is an argument by topological degree under general assumptions. But for a star with nuclear burning, radiative transport and convective zones, with concrete laws, we know of no theorem that says: there is a solution, here are its luminosity and its radius with error bounds, and here is how they change with the mass. We give such a theorem for one model.
+
+\subsection{The results in plain words}
+The model is written out in Section~\ref{model}. It has hydrostatic balance, gas and radiation pressure, burning by the pp chain and the CNO cycle, transport by radiation with a printed opacity law, convection by Schwarzschild's criterion, and a photosphere. The composition is the same everywhere (70 per cent hydrogen, 2 per cent heavy elements by mass).
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item For \emph{every} mass $M$ with $0.70\le M\le1.40$ (in solar masses) there is a star, and these stars form one continuously differentiable curve (Theorem~\ref{thmA}, Figure~\ref{fighr}). Each star is the only one of its mass whose central pressure, central temperature, radius and luminosity are close to its own, with an explicit meaning of ``close''.
+\item Luminosity, radius, central temperature and surface temperature increase with the mass, with proved bounds for the slopes.
+\item Every star has a radiative zone and a convective envelope. A convective core exists exactly for $M>\Mo$, $\Mo=1.31839636$ (Theorem~\ref{thmB}).
+\item At $\Mo$ the core grows from radius zero like $(M-\Mo)^{1/2}$. The central temperature changes its behaviour in the order $(M-\Mo)^2$, the central pressure in the order $(M-\Mo)^3$ at the earliest, and $\ln R$ and $\ln L$ exactly in the order $(M-\Mo)^{7/2}$ (Theorem~\ref{thmC}).
+\end{enumerate}
+``Birth'' refers to the mass: we compare stars of different masses, and nothing evolves in time. The orders in the fourth point do not depend on the numbers of the model: they hold for every model of this type whose laws are analytic near the state at the centre, if certain numbers are not zero.
+
+\subsection{How far the model is from real stars}\label{honest}
+A theorem about equations is only as good as the laws in them, and the laws here are simple.
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{Opacity:} electron scattering, two formulas of Kramers' type for bound-free and free-free absorption, and a power law for the negative hydrogen ion. Real calculations use tables.
+\item \emph{Energy:} the usual printed rates of the pp chain and of the CNO cycle, without electron screening and without the correction for the branches of the pp chain.
+\item \emph{Gas:} an ideal, completely ionised gas with radiation pressure, up to the surface. In real stars of this kind hydrogen is neutral at the surface, and the zone where it becomes ionised makes the convective envelope much deeper.
+\item \emph{Convection:} exactly adiabatic wherever Schwarzschild's criterion asks for it. \emph{Surface:} grey, at optical depth $2/3$.
+\item \emph{Composition:} homogeneous, so the stars have no age.
+\end{itemize}
+We compared the curve with the analytic fit of Tout, Pols, Eggleton and Han~\cite{TPEH} to published models of stars that have just begun to burn hydrogen (Table~\ref{tabfit}). The model is too faint, by a factor $2.1$ at $M=0.70$ and $1.4$ at $M=1.40$. Its exponent $k=\dd\ln L/\dd\ln M$ is $5.0$ to $5.4$ in place of $4.4$ to $4.9$. Its radius grows too slowly with the mass; it is too large below about $1.2$ and too small above. Its convective core appears at $1.318$, in published models near $1.1$ to $1.2$, depending on the composition and the age~\cite{BCC}. Section~\ref{compare} says which simplifications are responsible. So the paper proves something about a model that has all parts of a hydrogen-burning star, with numbers that are wrong for real stars by the amounts just given.
+
+``Locally unique'' also has a precise and limited meaning. We exclude a second star of the same mass \emph{near} the one we found. We do not prove that there is only one star for each mass and composition. That sentence, often called the Vogt--Russell theorem, is false in general; for other stars counterexamples have been known since the 1970s~\cite{Ga2}.
+
+\subsection{Which statement rests on which program}\label{which}
+There are three programs, written separately; they share the formulas of Section~\ref{model} and nothing else. Table~\ref{tabwhich} says what each of them certifies.
+\begin{table}[ht]\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}@{}}
+\toprule
+statement & program A & program B & program C\\
+\midrule
+a star at every mass in $[0.70,1.40]$, one $C^1$ curve, local uniqueness & yes, 115 cells that cover the interval & 85 single masses; all masses in $[0.998,1.002]$ and in $[1.3183,1.3225]$ & $M=0.75,\,1,\,1.35$ and $\Mo$\\
+bounds for the slopes & yes & weaker bounds on the two subintervals & values at the four masses\\
+one onset at $\Mo$ & yes, to $6\cdot10^{-9}$ & the curve through the onset & yes, to 28 digits\\
+layers & yes & at the same masses (just above the onset the small core is only bounded) & at the four masses\\
+orders $\frac12,2,\frac72$ at the onset & \multicolumn{3}{l}{proved on paper (Section~\ref{onset}); hypotheses checked by A and C}\\
+coefficients of order $\frac72$ not zero & -- & -- & yes\\
+\bottomrule
+\end{tabular}
+\caption{What is certified by which program. Program~A is the only one that covers the whole interval.}\label{tabwhich}
+\end{table}
+
+So the statement for \emph{every} mass rests on one program, and a second and a third program confirm it at 85 and at 4 masses and on two subintervals, one of which contains the onset. The coefficients of order $7/2$ are certified by program~C; an ordinary floating-point calculation by a separate short program agrees with them to $2\cdot10^{-8}$.
+
+\subsection{Idea of the proof}
+For given values of the central pressure and temperature the equations can be integrated outward, for given radius and luminosity inward. The two solutions must meet: four equations $F(u,M)=0$ for the four numbers $u=(\ln P_c,\ln T_c,\ln R,\ln L)$. A test of Newton--Kantorovich type turns an approximate zero into an exact one, if the errors of the integration are bounded. To treat all masses at once, the mass is a variable of the calculation: the state of the star is represented by polynomials in place \emph{and} mass, with one bound for the error, and the ends of the integration pieces move with the edges of the convective zones. In these variables the star is analytic, and 115 cells suffice.
+
+For the birth of the core the natural picture is misleading. In the radius $r$, the quantity that decides about convection is $g=g_0-cr^2+\dots$; when $g_0$ passes through zero, a zero of $g$ appears at $r=0$ with a horizontal tangent, as in a fold. In the variable $x=r^2$ it is an ordinary crossing with slope $-c$. The core has $x_c\approx g_0/c$. Inside it the temperature is changed by about $x_c^2$, and what the rest of the star can notice is the integral of this change over the mass of the core, $x_c^{3/2}\cdot x_c^{2}=x_c^{7/2}$. This is where the exponent comes from.
+
+\begin{figure}[t]
+\includegraphics[width=0.74\textwidth]{fig-hr.pdf}
+\caption{The certified curve in the diagram of luminosity against surface temperature (Hertzsprung--Russell diagram); the numbers are masses in units of the solar mass. The certified band is far thinner than the line; the inset shows it near $M=1$, magnified $10^9$ times. Dashed: the fit~\cite{TPEH} to published models, for comparison; nothing is proved about it.}\label{fighr}
+\end{figure}
+
+\section{The model and the theorems}\label{model}
+\subsection{Equations}
+Units are cgs; $r$ is the radius, $P$ the pressure, $T$ the temperature, $m(r)$ the mass and $L(r)$ the luminosity inside $r$:
+\begin{equation}\label{star}
+\begin{gathered}
+\frac{\dd P}{\dd r}=-\frac{Gm\rho}{r^2},\qquad \frac{\dd m}{\dd r}=4\pi r^2\rho,\qquad \frac{\dd L}{\dd r}=4\pi r^2\rho\,\eps,\\
+\frac{\dd\ln T}{\dd r}=\min(\gr,\ga)\,\frac{\dd\ln P}{\dd r}.
+\end{gathered}
+\end{equation}
+The last equation is Schwarzschild's criterion: energy is carried by radiation where the radiative gradient is smaller than the adiabatic one, otherwise by convection, and convection makes the gradient adiabatic. We write
+\[
+ g=\gr/\ga-1,
+\]
+so a layer is convective where $g>0$. The gradients are
+\begin{equation}\label{grads}
+\gr=\frac{3\kappa LP}{16\pi acGmT^4},\qquad \ga=\frac{1+z}{\frac52+4z},\quad z=\frac{P_r(4P+P_g)}{P_g^2},
+\end{equation}
+with $P=P_g+P_r$, $P_r=aT^4/3$, $P_g=\mathcal R\rho T/\mu$, $1/\mu=2X+\frac34Y+\frac12Z$, $Y=1-X-Z$. The formula for $\ga$ is the usual one for a monatomic gas with radiation, written without the ratio $P_g/P$. Note that $\frac14<\ga\le\frac25$. We use $X=0.70$ and $Z=0.02$ throughout.
+
+\begin{table}[ht]\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+constants & $G=6.6743\cdot10^{-8}$, $c=2.99792458\cdot10^{10}$, $a=7.565733\cdot10^{-15}$, $\mathcal R=8.314462618\cdot10^{7}$,\\
+ & $\Ms=1.98841\cdot10^{33}$, $\Ls=3.828\cdot10^{33}$, $\Rs=6.957\cdot10^{10}$, $\sigma=ac/4$\\
+opacity & $1/\kappa=1/\kappa_H+1/(\kappa_e+\kappa_{bf}+\kappa_{f\!f})$, \quad $\kappa_e=0.2(1+X)$,\\
+ & $\kappa_{bf}=4.34\cdot10^{25}Z(1+X)\,\rho T^{-3.5}/\bigl(2.82[\rho(1+X)]^{0.2}\bigr)$,\\
+ & $\kappa_{f\!f}=3.68\cdot10^{22}(1-Z)(1+X)\,\rho T^{-3.5}$, \quad $\kappa_H=2.5\cdot10^{-31}(Z/0.02)\,\rho^{0.5}T^9$\\
+burning & $\eps=2.38\cdot10^6\rho X^2T_6^{-2/3}g_1e^{-33.80\,T_6^{-1/3}}+8.67\cdot10^{27}\rho X\tfrac Z2T_6^{-2/3}g_2e^{-152.28\,T_6^{-1/3}}$,\\
+ & $g_1=1+0.0123\,T_6^{1/3}+0.0109\,T_6^{2/3}+0.0009\,T_6$, \quad $T_6=T/10^6$,\\
+ & $g_2=1+0.0027\,T_6^{1/3}-0.00778\,T_6^{2/3}-0.000149\,T_6$\\
+\bottomrule
+\end{tabular}
+\caption{The laws. The decimals are exact numbers and part of the model.}\label{tablaws}
+\end{table}
+
+The laws are standard fits. Electron scattering, $\kappa_{bf}$ (with the constant $2.82$ for the guillotine factor), $\kappa_{f\!f}$, $\kappa_H$ and the two burning rates have the form printed in~\cite{CO} and~\cite{KW}; $X_{CNO}=Z/2$ is the convention of~\cite{CO}. The coefficient $2.38\cdot10^6$ is that of older editions; later ones have $2.41\cdot10^6$, which changes $L$, $R$ and $T_c$ by $0.2$ per cent. We compared the numbers with public copies of the textbook programs that quote the equation numbers, and the physical constants with the CODATA and IAU values; we did not have the printed books. To combine $\kappa_H$ with the other opacities harmonically is a choice; there are programs that add them.
+
+\begin{definition}\label{defstar}
+A \emph{star} of mass $M$ and radius $R$ consists of continuous functions $P,T,m,L$ on $[0,R]$ with $T>0$, $P>aT^4/3$, $m(0)=L(0)=0$ and $m,L>0$ on $(0,R]$ that satisfy \eqref{star} on $(0,R]$ and
+\begin{equation}\label{surface}
+ m(R)=M,\qquad L(R)=4\pi R^2\sigma T(R)^4,\qquad \kappa P_g\big|_{r=R}=\frac{2GM}{3R^2}.
+\end{equation}
+Its \emph{numbers} are $u=(\ln P_c,\ln T_c,\ln R,\ln L)$ with $P_c=P(0)$, $T_c=T(0)$, $L=L(R)$, and its surface temperature is $\Teff=T(R)$.
+\end{definition}
+The conditions \eqref{surface} are those of a grey photosphere. In what follows $M$, $L$ and $R$ are in units of $\Ms$, $\Ls$ and $\Rs$, the logarithms $\ln P$ and $\ln T$ refer to cgs units, and $\abs{\cdot}$ of a vector is the largest component.
+
+\subsection{Theorems}
+\begin{theorem}[all masses]\label{thmA}
+There is a continuously differentiable curve $u:[0.70,1.40]\to\R^4$ with the following properties.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item For every $M$ the numbers $u(M)$ belong to a star of mass $M$.
+\item Any star of mass $M$ whose numbers $v$ satisfy $\abs{v-u(M)}\le\varrho(M)$ is this star. Here $\varrho(M)\ge9.9\cdot10^{-7}$ for $0.70\le M\le1.318$ and for $1.329\le M\le1.396$; $\varrho(M)\ge9\cdot10^{-9}$ for $1.3185\le M\le1.40$; and $\varrho(M)\ge1.9\cdot10^{-9}$ everywhere.
+\item For $k(M)=\dd\ln L/\dd\ln M$ and the other slopes,
+\begin{gather*}
+ 4.978\le k(M)\le5.442,\qquad 0.153\le\frac{\dd\ln R}{\dd M}\le1.055,\qquad 0.802\le\frac{\dd\ln\Teff}{\dd M}\le1.416,\\
+ 0.576\le\frac{\dd\ln T_c}{\dd M}\le1.135,\qquad 0.541\le\frac{\dd\ln P_c}{\dd M}\le1.751 .
+\end{gather*}
+In particular $(M_2/M_1)^{4.978}\le L(M_2)/L(M_1)\le(M_2/M_1)^{5.442}$ for $0.70\le M_1<M_2\le1.40$, and in the plane of $\Teff$ and $L$ the stars form the graph of an increasing function.
+\item Each star has, from the centre to the surface, a convective core or none (Theorem~\ref{thmB}), a radiative zone, one convective zone, and a thin radiative layer that contains the photosphere.
+\item The values of $L$, $R$, $T_c$, $\Teff$ and $k$ in Table~\ref{tabstars} hold.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]\small
+\begin{tabular}{@{}lllllllll@{}}
+\toprule
+$M$ & $L$ & $R$ & $T_c$ (K) & $\Teff$ (K) & $k$ & $r_b/R$ & $m_{\rm env}/M$ & $r_c$\\
+\midrule
+0.70 & 0.06117820 & 0.91748000 & \phantom{0}9487691.78 & 2996.9 & 5.432 & 0.870 & $1.4\cdot10^{-3}$ & --\\
+0.80 & 0.12641244 & 0.99934231 & 10563507.96 & 3442.8 & 5.434 & 0.913 & $2.1\cdot10^{-4}$ & --\\
+0.90 & 0.23961398 & 1.05679541 & 11639985.05 & 3928.3 & 5.422 & 0.942 & $3.0\cdot10^{-5}$ & --\\
+1.00 & 0.42380035 & 1.09717433 & 12718051.01 & 4446.1 & 5.400 & 0.961 & $4.7\cdot10^{-6}$ & --\\
+1.10 & 0.70793844 & 1.12616969 & 13798418.35 & 4989.1 & 5.363 & 0.974 & $8.1\cdot10^{-7}$ & --\\
+1.20 & 1.12606880 & 1.14802283 & 14881371.64 & 5549.4 & 5.298 & 0.982 & $1.6\cdot10^{-7}$ & --\\
+1.30 & 1.71329028 & 1.16642663 & 15966288.32 & 6114.4 & 5.175 & 0.987 & $3.5\cdot10^{-8}$ & --\\
+$\Mo$ & 1.84211390 & 1.16974639 & 16165863.34 & 6217.4 & 5.143 & 0.988 & $2.7\cdot10^{-8}$ & 0\\
+1.35 & 2.07934101 & 1.17557144 & 16503501.28 & 6392.7 & 5.083 & 0.989 & $1.8\cdot10^{-8}$ & 0.0450\\
+1.40 & 2.49695122 & 1.18538063 & 17011891.04 & 6664.2 & 4.981 & 0.991 & $9.3\cdot10^{-9}$ & 0.0721\\
+\bottomrule
+\end{tabular}
+\caption{Stars of the curve; $L$, $R$, $T_c$, $\Teff$: error at most one unit in the last printed digit; $k$: error at most $0.005$. The last three columns ($r_b$: base of the convective envelope, $m_{\rm env}$: mass above it, $r_c$: radius of the convective core in $\Rs$) are rounded values of the approximate star of program~A; program~C encloses them at $0.75$, $1$, $1.35$ and $\Mo$.}\label{tabstars}
+\end{table}
+
+\begin{theorem}[one onset]\label{thmB}
+There is exactly one $\Mo\in[0.70,1.40]$ with $\gr=\ga$ at the centre of the star $u(\Mo)$, and
+\[1.318396354\le\Mo\le1.318396360 .\]
+For $M\le\Mo$ the star is radiative near the centre and has no convective core. For $M>\Mo$ there is exactly one convective core, a ball $0\le r<r_c(M)$. At $\Mo$ no other branch of stars leaves the curve, in the sense of Theorem~\ref{thmA}(b).
+\end{theorem}
+
+Program~C gives $\Mo=1.3183963570992731804\ldots$\ For the next theorem let $\ur(M)$, for $M$ near $\Mo$, be the numbers of the star in which the innermost zone is kept radiative even where $\gr>\ga$ (Section~\ref{onset}); it is an analytic function of $M$ and equals $u(M)$ for $M\le\Mo$. Let $\delta=M-\Mo$.
+
+\begin{theorem}[orders at the onset]\label{thmC}
+As $\delta\to0$, $\delta>0$,
+\begin{align*}
+ r_c^2&=\beta\,\delta+O(\delta^2), & \beta&=0.0640328095\ldots,\\
+ \ln T_c&=(\ln T_c)_{\rm rad}+\tau\,\delta^2+O(\delta^3), & \tau&=-0.273875\ldots,\\
+ \ln P_c&=(\ln P_c)_{\rm rad}+O(\delta^3),\\
+ \ln R&=(\ln R)_{\rm rad}+c_R\,\delta^{7/2}+O(\delta^{9/2}), & c_R&=-0.0895952508\ldots,\\
+ \ln L&=(\ln L)_{\rm rad}+c_L\,\delta^{7/2}+O(\delta^{9/2}), & c_L&=\phantom{-}1.4487960051\ldots
+\end{align*}
+Hence $r_c=0.25305\,\delta^{1/2}(1+O(\delta))$, the mass of the core is $0.860\,\delta^{3/2}(1+o(1))$ solar masses, $\ln T_c$ is not twice differentiable at $\Mo$, and $\ln R$ and $\ln L$ are not four times differentiable at $\Mo$, although their Taylor polynomials of degree~$3$ from the two sides agree.
+\end{theorem}
+All masses here are in units of $\Ms$ and radii in units of $\Rs$. The digits of $\beta$, $\tau$, $c_R$, $c_L$ are proved by program~C.
+
+\subsection{What the onset means}\label{meaning}
+At the centre $L/m\to\eps$, so $\gr(0)=3\kappa P\eps/(16\pi acGT^4)$ depends on $P_c$ and $T_c$ alone. When the mass grows, the CNO cycle begins to contribute. It depends on temperature much more steeply than the pp chain, the energy is set free closer to the centre, and the flux there becomes too large for radiation. In this model $\gr(0)$ is $0.368$ at $M=0.75$, falls to $0.364$ at $M=1$ and then rises to $\ga=0.3987$ at $\Mo$. At $\Mo$ the CNO cycle gives $0.199$ of the pp energy at the centre, that is $17$ per cent of the total (evaluated from the certified $T_c$). So in the model the core is born well before the cycle overtakes the chain; at $M=1.40$ the ratio is $0.44$. Theorem~\ref{thmC} says how quiet this birth is: a star that is $10^{-3}\Ms$ above the onset already has a core of radius $0.008\Rs$, while its luminosity differs by less than $5\cdot10^{-11}$ of itself from that of a star without convection in the core.
+
+\section{Reduction to four equations}\label{reduction}
+\subsection{The centre}
+Put $x=r^2$, $p=\ln P$, $t=\ln T$, $q=m/r^3$, $\ell=L/r^3$. Then \eqref{star} with $m(0)=L(0)=0$ is equivalent to
+\begin{equation}\label{centre}
+\begin{gathered}
+ p'=-\frac G2\,\frac{q\rho}{P},\qquad t'=\min(\gr,\ga)\,p',\\
+ q(x)=\tfrac12x^{-3/2}\!\int_0^x4\pi\rho\,s^{1/2}\dd s,\qquad \ell(x)=\tfrac12x^{-3/2}\!\int_0^x4\pi\rho\eps\,s^{1/2}\dd s,
+\end{gathered}
+\end{equation}
+where $'=\dd/\dd x$ and $\rho,\eps,\gr,\ga$ are functions of $(p,t,q,\ell)$; $\gr$ contains only the quotient $\ell/q$. Let $\mathcal A f(x)=\frac12x^{-3/2}\int_0^xf(s)s^{1/2}\dd s=\frac12\int_0^1f(xw)w^{1/2}\dd w$ be the averaging operator in \eqref{centre}. It has norm $\frac13$ in the supremum norm, and $(\mathcal Af)'=\frac12\int_0^1f'(xw)w^{3/2}\dd w$ is an average of $f'$ with total weight $\frac15$. At $x=0$ we get $q=\frac{4\pi}3\rho_c$, $\ell/q=\eps(P_c,T_c)$; so $\gr(0)$, $\ga(0)$ and
+\[ g_0=g_0(p_0,t_0)\qquad\text{(the value of $g$ at the centre)}\]
+are explicit functions of $p_0=\ln P_c$ and $t_0=\ln T_c$.
+
+\begin{lemma}[centre]\label{lemcentre}
+Let $(p_0,t_0)$ lie in a compact set on which $P>aT^4/3$. There is $h>0$ such that for each such $(p_0,t_0)$ the system \eqref{centre} has exactly one continuous solution on $[0,h]$. It is continuously differentiable, with Lipschitz derivative, and depends in a Lipschitz way on $(p_0,t_0)$. If $\min(\gr,\ga)$ is replaced by $\gr$ (or by $\ga$) on all of $[0,h]$, the solution is real analytic in $(x,p_0,t_0)$.
+\end{lemma}
+\begin{proof}
+Write \eqref{centre} as a fixed point equation $y=\Phi(y)$ for $y=(p,t,q,\ell)$, with $p=p_0+\int_0^xp'$, $t=t_0+\int_0^xt'$. The functions on the right are Lipschitz near the central state (a minimum of two smooth functions is Lipschitz). In the norm $\sup(\abs p+\abs t)+\eta\sup(\abs q+\abs\ell)$ the map has Lipschitz constant at most $C(h/\eta+\eta)$, which is below $\frac12$ for $\eta$ small and then $h$ small. This gives existence, uniqueness (every continuous solution is close to the central state for small $x$) and Lipschitz dependence. Then $p'$ is continuous, so $\rho,\rho\eps\in C^1$, and $q,\ell\in C^1$; hence $p'$ and $t'$ are Lipschitz, and so are $q',\ell'$, which are averages of $(4\pi\rho)'$ and $(4\pi\rho\eps)'$. With one analytic law the same contraction works for bounded analytic functions on the complex disc $\abs x<h$, with $(p_0,t_0)$ in a small complex neighbourhood, because $\mathcal A$ has norm $\frac13$ there as well.
+\end{proof}
+
+\subsection{The surface and the outer zone}
+For given $(R,L,M)$ the second condition in \eqref{surface} fixes $\Teff$. Every term of $\kappa$ that depends on $\rho$ grows with $\rho$, so $\kappa P_g$ is strictly increasing in $P_g$ from $0$ to $\infty$ at fixed $T$. Thus the third condition fixes $P_g(R)$, and the state at the surface is an analytic function of $(\ln R,\ln L,M)$. Since $\min(\gr,\ga)>0$ and $\dd P/\dd r<0$, the temperature decreases strictly with $r$. Away from the centre we can therefore use $t=\ln T$ as the independent variable, with state $(p,\ln r,m,L)$:
+\begin{equation}\label{outer}
+ \frac{\dd p}{\dd t}=\max\Bigl(\frac1\gr,\frac1\ga\Bigr),\quad \frac{\dd\ln r}{\dd t}=-\frac{rP}{Gm\rho}\,\frac{\dd p}{\dd t},\quad \frac{\dd m}{\dd t}=4\pi r^3\rho\,\frac{\dd\ln r}{\dd t},\quad \frac{\dd L}{\dd t}=\eps\,\frac{\dd m}{\dd t}.
+\end{equation}
+
+\subsection{Edges of convective zones}
+\begin{lemma}[edges]\label{lemedge}
+Let a solution of \eqref{outer} (or of \eqref{centre} away from $x=0$) pass from one law to the other at finitely many points, with $\dd g/\dd s\ne0$ along the solution at each of them, where $s$ is the independent variable. Then near this solution the state at the end is a continuously differentiable function of the state at the start and of parameters, and its derivative solves the linearised equation with the coefficients of the law that is in force, without a jump at the edges.
+\end{lemma}
+\begin{proof}
+At $g=0$ the two laws give the same right-hand side $f$. So $\dd g/\dd s=\nabla g\cdot f$ has the same value from both sides, and near the edge every neighbouring solution crosses $\{g=0\}$ exactly once, at a point $s_e$ that is a $C^1$ function of the data (implicit function theorem). Let $\varphi_1,\varphi_2$ be the smooth flows of the two laws. The state at the end is $\varphi_2(s_1,s_e;\varphi_1(s_e,s_0;y))$. In its derivative $\dd s_e$ is multiplied by $D\varphi_2\,(f_1-f_2)$, taken at the edge, and this is zero.
+\end{proof}
+
+\subsection{Matching}
+Fix the radius $r_m=0.165\,\Rs$. For $u=(\ln P_c,\ln T_c,\ln R,\ln L)$ let $y_i=(p,\ln r_m,m,L)$ be the state at $r_m$ of the solution that starts at the centre, let $t_m$ be the value of $\ln T$ there, and let $y_o(t)$ be the solution of \eqref{outer} that starts at the surface. Put
+\begin{equation}\label{F}
+ F(u,M)=y_i(u)-y_o(t_m(u);u,M)\in\R^4 .
+\end{equation}
+
+\begin{lemma}[matching]\label{lemmatch}
+Let $U$ be a set of pairs $(u,M)$ for which both solutions exist and meet only edges as in Lemma~\ref{lemedge}, with $R>r_m$. For $(u,M)\in U$ there is a star of mass $M$ with the numbers $u$ if and only if $F(u,M)=0$, and there is then only one. The function $F$ is $C^1$ in the interior of $U$, as long as $g_0\neq0$.
+\end{lemma}
+\begin{proof}
+A star with the numbers $u$ satisfies \eqref{centre} on $[0,r_m^2]$; the mass and the luminosity are the integrals in \eqref{centre} because they vanish at $0$. By Lemma~\ref{lemcentre} and uniqueness for Lipschitz equations its inner part is the solution from the centre. By \eqref{surface} its state at $R$ is the initial state of \eqref{outer}, so its outer part is $y_o$. Hence $F=0$. Conversely, if $F=0$, the two parts fit together at $r_m$ to continuous functions that satisfy \eqref{star}, \eqref{surface}. The last statement follows from Lemmas~\ref{lemcentre} and~\ref{lemedge}; for $g_0\ne0$ no edge lies near $x=0$.
+\end{proof}
+What happens at $g_0=0$ is the subject of Section~\ref{onset}: $F$ is $C^1$ there too (Lemma~\ref{lemC1}).
+
+\section{All masses at once}\label{allmasses}
+\subsection{A test for a cell of masses}
+A \emph{cell} is an interval of masses $M=M_0+\theta\mu$, $\abs\mu\le1$. Inequalities between vectors and matrices are meant entry by entry, and $\abs\cdot$ of a matrix or vector is taken entry by entry in this section.
+
+\begin{proposition}[cell]\label{propcell}
+Let $\hat u(\mu)\in\R^4$ and $C(\mu)\in\R^{4\times4}$ be polynomials, $\pi\in\R^4$, $\pi>0$, and let $b\in\R^4$ and a non-negative matrix $E$ be such that for all $\abs\mu\le1$ and all $v,w\in\R^4$ with $\abs v,\abs w\le\pi$
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item $F$ is defined and continuous at $(\hat u+v,M)$, and $\abs{C\,F(\hat u,M)}\le b$;
+\item $F(\hat u+v,M)-F(\hat u+w,M)=J\,(v-w)$ with a matrix $J$ that satisfies $\abs{I-CJ}\le E$;
+\item $b+E\pi<\pi$.
+\end{enumerate}
+Then for every $\mu$ there is exactly one zero $u=\hat u+v$ of $F(\cdot,M)$ with $\abs v\le\pi$. It satisfies $\abs v\le r$ for every $r\le\pi$ with $b+Er\le r$. If $F$ is $C^1$ near these zeros, then $u$ is a $C^1$ function of $\mu$, and if moreover $G(\mu)$ is a polynomial vector with $\abs{C(\partial_uF\,G+\partial_\mu F)}\le c$ along the zeros, then $\abs{\dd u/\dd\mu-G}\le z$ for every $z\ge0$ with $c+Ez\le z$.
+\end{proposition}
+\begin{proof}
+Let $N(v)=v-C\,F(\hat u+v,M)$. By (ii) $\abs{N(v)-N(w)}\le E\abs{v-w}$, and by (i), (iii) $\abs{N(v)}\le b+E\pi<\pi$ for $\abs v\le\pi$. In the norm $\max_i\abs{v_i}/\pi_i$ the map $N$ is a contraction with factor $\max_i(E\pi)_i/\pi_i<1$ of the box into itself. In the same norm $\norm{I-CJ}<1$, so $C$ is invertible, and fixed points of $N$ are zeros of $F$. If $b+Er\le r\le\pi$, the box $\abs v\le r$ is mapped into itself, so it contains the fixed point. The fixed point is continuous in $\mu$ because $N$ is and the factor does not depend on $\mu$. Now let $F$ be $C^1$ near the zeros. With $w\to v$ in (ii), $\abs{I-C\,\partial_uF}\le E$; so $\partial_uF$ is invertible, and the zero is $C^1$ in $\mu$ by the implicit function theorem. Finally $\zeta=\dd u/\dd\mu-G$ satisfies $\partial_uF\,\zeta=-(\partial_uF\,G+\partial_\mu F)$, that is $\zeta=(I-C\,\partial_uF)\zeta-C(\partial_uF\,G+\partial_\mu F)$, so $\abs\zeta\le E\abs\zeta+c$; since $E$ has spectral radius below $1$, $\abs\zeta\le(1-E)^{-1}c\le z$.
+\end{proof}
+
+\subsection{How program A bounds the integration}\label{progA}
+Program~A represents a function on the square $\abs s\le1$, $\abs\mu\le1$ ($s$: place inside one piece of the star, $\mu$: mass inside the cell) by a polynomial of degree $18$ in $s$ and $8$ in $\mu$ and one number $e$; the pair stands for all functions that differ from the polynomial by at most $e$. Sums, products, exponentials, powers, logarithms, integrals and the operator $\mathcal A$ are carried out with such pairs. The number $e$ takes up the terms of higher degree, the remainders of the series and all rounding errors of the double precision arithmetic, which are bounded for each operation; the exponential and the logarithm are the program's own, with proved error bounds.
+
+A star is cut into 128 to 185 pieces. Near the centre $s$ is proportional to $x$, then to $\ln x$, and from the surface inward to $\ln T$. The ends of the pieces are polynomials in $\mu$: they follow the two edges of the convective envelope and, above the onset, the edge $x_c$ of the core. In every piece the star is thus analytic in $s$ \emph{and} $\mu$. This is why cells of width up to $0.01$ are possible; an ordinary validated integrator, which carries the mass as an uncertain parameter (program~B), needs cells of width about $10^{-5}$ to $6\cdot10^{-5}$.
+
+In one piece the state solves $y=y_0+\mathcal I f(\cdot,y)$, where $\mathcal I$ is $\int_{-1}^s$, or near the centre $\int_0^s$ for $p,t$ and $\mathcal A$ for $q,\ell$. Let $K_i$ be the norm of $\mathcal I$ in component $i$, that is $2$, or $1$ and $\frac13$ near the centre. The program finds, without any rigour, a polynomial $\bar y$ close to the solution and a polynomial matrix $\bar S$ close to its derivative with respect to $y_0$.
+
+\begin{lemma}[one piece]\label{lempiece}
+Let $\bar y$ start at $\bar y(\cdot,\mu)=\bar y_0$ and let $\abs{\bar y_0+\mathcal If(\cdot,\bar y)-\bar y}\le D$ on the square. Let $T_\tau$ be the tube $\abs{y-\bar y}\le\tau$, $B=K\sup_{T_\tau}\abs{\partial_yf}$ (row $i$ multiplied by $K_i$), and let $\abs{\,\mathrm{Id}_0+\mathcal I(A\bar S)-\bar S}\le Q$ for every matrix function $A$ with values in the enclosure of $\partial_yf$ over $T_\tau$, where $\mathrm{Id}_0$ is the derivative of the data with respect to the start. Let $d\ge0$ and let $\varrho,R$ be non-negative with $D+B\varrho\le\varrho$, $Q+BR\le R$ and
+\[ \varrho+Rd+\sup\abs{\bar S}\,d<\tau .\]
+Then for every start $\bar y_0+\delta$ with $\abs\delta\le d$ the solution exists in the whole piece, stays in $T_\tau$, and
+$\abs{y-\bar y-\bar S\delta}\le\varrho+R\abs\delta$. The difference of two such solutions with starts $\delta_1,\delta_2$ is $(\bar S+\Theta)(\delta_1-\delta_2)$ with $\abs\Theta\le R$.
+\end{lemma}
+\begin{proof}
+As long as $y$ stays in the tube, $f(\cdot,y)-f(\cdot,\bar y)=A(y-\bar y)$ with a mean value $A$ of $\partial_yf$ on the segment between $\bar y$ and $y$, which has values in the enclosure. (Where both laws are possible, $f$ is Lipschitz and piecewise analytic, and $A$ is a mean value of the derivatives of both laws; see below.) So $e=y-\bar y-\bar S\delta$ satisfies
+\[ e=[\bar y_0+\mathcal If(\bar y)-\bar y]+[\mathrm{Id}_0+\mathcal I(A\bar S)-\bar S]\delta+\mathcal I(Ae),\]
+and its supremum $\abs e$ up to any place $s$ satisfies $\abs e\le D+Q\abs\delta+B\abs e$. The operator is of Volterra type, and the bounds hold up to every $s$. If $D$ and the columns of $Q$ are positive (which the program ensures by a small addition), the inequalities for $\varrho$ and $R$ show that $B$ has spectral radius below~$1$; hence $\abs e\le(1-B)^{-1}(D+Q\abs\delta)\le\varrho+R\abs\delta$. This bound is stronger than $\abs{y-\bar y}<\tau$, so the solution cannot leave the tube. For the difference $w$ of two solutions, $w-\bar S(\delta_1-\delta_2)$ satisfies the same equation without $D$, with $A$ taken between the two solutions.
+\end{proof}
+
+\emph{The sign of $g$.} In each piece the program encloses $g$ along all solutions in the tube and checks that it has the sign that belongs to the law in use. In a piece that ends (or begins) at an edge, at $s=s_e$, it writes $g=g(s_e)+(s-s_e)\,h(s,\mu)$ and checks that $h$ has one sign and $\abs h\ge h_0>0$. Since $g(s_e)$ is not exactly zero, the wrong law can be used only on a zone of length $\abs{g(s_e)}/h_0$. There $\abs g$ is small, and the two laws differ by at most $\abs f\abs g/(1-\abs g)$; this enters $D$ as an additional defect, and the length of the zone times the difference of the two derivatives enters $B$ and $Q$. By Lemma~\ref{lemedge} no other correction is needed. These zones are short in units of $s$: at most $10^{-3}$ for $M\le1.318$ and at most $0.02$ for $M\ge1.33$ (the smaller box: $5\cdot10^{-6}$ and $2\cdot10^{-4}$), and at most $0.13$ in the cells next to the onset, where the piece itself is tiny. The program also checks that $\dd g/\dd s$ along the solution has one sign, under both laws, on the whole zone: so there is exactly one edge.
+
+\emph{The cell that contains the onset.} There the innermost piece uses the radiative law, and the part $0\le x\le x_c$ in which $g>0$ is a zone of the same kind, at $s_e=0$. Its effect is of order $x_c^2$ by the argument just given.
+
+\emph{Transport.} At the end of a piece the true state is written as $\bar y+Vv+W\omega$, where $v$ is the deviation of the parameters, $V$ is a polynomial matrix, $W$ is a constant, nearly orthogonal matrix, chosen anew after each piece, and $\abs\omega\le a+O\abs v$ with non-negative $a$ and $O$. The part $a$ bounds the error at $v=0$, the part $O$ the error of the derivative; so \emph{differences} of two stars are bounded as (ii) of Proposition~\ref{propcell} needs. At the surface the state and its derivatives come from the photosphere by an implicit equation with an enclosure of the solution.
+
+\emph{Matching.} The state from the centre is known at $r_m$, that is, at its own value of $\ln T$, which depends on $v$. The program carries it along \eqref{outer} to the value $\bar t_m$ of the polynomial star and compares the two states there; this replaces $F$ by a function with the same zeros, and Proposition~\ref{propcell} is applied to that function. If $y$ is the state at $t_m$ and $f$ the right-hand side of \eqref{outer}, the derivative of the transported state is $\Phi\,(\dd y-f\,\dd t_m)$, where $\abs{\Phi-I}\le e^{A}-I$ entry by entry with $A=\abs{t_m-\bar t_m}\sup\abs{\partial_yf}$. The program adds this to the error, the terms of higher order in $A$ included. The suprema are taken over a box that contains the states from both sides. The sums of the rows of $A$ are below $9\cdot10^{-6}$ in the runs with $\pi=10^{-8}$ and below $9\cdot10^{-4}$ in the runs with $\pi=10^{-6}$. With $F$ and enclosures for $J$ and $\partial_\mu F$ the program then checks (iii) and prints $\hat u$, $r$, $G$ and $z$.
+
+\subsection{Cells and links}
+The interval $[0.70,1.40]$ is covered by 115 cells: 65 with a radiative centre, one that contains the onset, $[1.31837636,1.31841636]$, and 49 with a convective core, whose widths grow in proportion to $M-\Mo$. (One more, very small cell around $\Mo$ sharpens the value of $\Mo$.) Neighbouring cells overlap. At a mass in the overlap the program \texttt{check\_cells.py} verifies, in exact rational arithmetic, that the star of one cell lies in the box of uniqueness of the other. So the two cells contain the same star there, and by uniqueness and continuity the same curve near this mass. Two sets of cells were computed, with boxes $\pi=10^{-8}$ (small errors) and $\pi=10^{-6}$ (large region of uniqueness, reduced to $10^{-4}(M_0-\Mo)$ just above the onset). In the last cell, $[1.3963,1.40]$, the box $10^{-6}$ did not pass, and the smaller box is used.
+
+\begin{proof}[Proof of Theorem~\ref{thmA}]
+In each of the 115 cells the program verifies the hypotheses of Proposition~\ref{propcell}; $F$ is $C^1$ near the zeros by Lemma~\ref{lemmatch} if $g_0\ne0$, and by Lemma~\ref{lemC1} if $g_0=0$. The hypotheses of the latter, $c>0$ and $\nabla g_0\ne0$, are checked in the cell of the onset by the enclosures of $\dd g/\dd x$ at the centre and of $\dd g_0/\dd M$. The links make one $C^1$ curve out of the pieces. This gives (a) and, with Lemma~\ref{lemmatch}, (b), where $\varrho$ is the half width of the box minus the distance between the star and the centre of the box. For (c) and (e) the program \texttt{check\_cells.py} evaluates the polynomials and their errors over the cells; $\dd\ln\Teff/\dd M=\frac14(\dd\ln L/\dd M-2\,\dd\ln R/\dd M)$ by \eqref{surface}. The inequality for $L(M_2)/L(M_1)$ is the integral of the bound for $k$ over $\ln M$. All slopes in (c) are positive, which gives the last statement of (c). Part (d) is the check of the sign of $g$ in all pieces and of the slope of $g$ at the edges.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thmB}]
+The program encloses $g_0(\ln P_c,\ln T_c)$ along the curve. It is negative in the 65 cells with a radiative centre and positive in the 49 cells with a core. In the cell $[1.31837636,1.31841636]$ it changes sign and $\dd g_0/\dd M\in[0.912,0.936]$; so there is exactly one zero, and the small cell gives the bounds for $\Mo$. (On the whole interval $g_0$ is not monotone: it decreases with $M$ near $0.75$. So the sign must be checked in every cell.) In the 49 cells the star has one core with one edge $x_c(M)$. In the cell of the onset $g$ is strictly decreasing in $x$ on the innermost piece, with slope between $-14.44$ and $-14.43$ at the centre, and negative at its end; so there is no core for $g_0\le0$ and exactly one for $g_0>0$.
+\end{proof}
+
+\begin{figure}[t]
+\includegraphics[width=0.95\textwidth]{fig-layers.pdf}
+\caption{Left: the layers of the stars; convective zones are grey. Right: the square of the radius of the core just above the onset, and the straight line of Theorem~\ref{thmC}.}\label{figlayers}
+\end{figure}
+
+\section{The birth of the convective core}\label{onset}
+\subsection{Setting}
+In this section $C$ denotes constants that do not depend on $x$, on the central values and on $\delta$, and may change from line to line. For $(p_0,t_0)$ near the central values $(p_*,t_*)$ of the star at the onset let $y=(p,t,q,\ell)(x;p_0,t_0)$ be the solution of \eqref{centre} on $[0,h]$, and let
+\[ z(x;p_0,t_0) \]
+be the solution with $\gr$ in place of $\min(\gr,\ga)$, whatever the sign of $g$ (the \emph{radiative extension}). By Lemma~\ref{lemcentre} it is analytic in all variables. For small $h$ the map $(p_0,t_0)\mapsto(p,t)(h)$ of the radiative extension is a diffeomorphism near $(p_*,t_*)$, because its derivative is $I+O(h)$. Let $\Fr(u,M)$ be the function \eqref{F} in which the innermost zone is integrated with the radiative law; the other zones keep their laws. Near the onset $\Fr$ is real analytic: it is composed of analytic flows, of the analytic state at the surface and of the points of crossing, which are analytic functions of the data. We write $-c(p_0,t_0)$ for $\dd g/\dd x$ at $x=0$ along $z$, and at the onset
+\[ c=c(p_*,t_*),\qquad \KK=\ga\,\abs{p'(0)}\,c .\]
+The hypotheses are:
+\begin{equation}\label{hyp}
+\begin{gathered}
+ \Fr(u_*,\Mo)=0,\qquad \partial_u\Fr(u_*,\Mo)\ \text{invertible},\qquad g_0(u_*)=0,\\
+ c>0,\qquad b=\frac{\dd}{\dd M}g_0(\ur(M))\Big|_{M=\Mo}>0,
+\end{gathered}
+\end{equation}
+where $\ur(M)$ is the analytic curve of zeros of $\Fr$ through $u_*$ (implicit function theorem). We also assume that at the other edges of the star $u_*$ the slope of $g$ is not zero, as in Lemma~\ref{lemedge}.
+
+\subsection{The core and what it does to the rest of the star}
+\begin{lemma}[size of the core]\label{lemcore}
+Let $c(p_0,t_0)$ be bounded below by a positive number. If $h$ and $g_0>0$ are small, $g$ has exactly one zero $x_c$ in $(0,h]$ along $y(\cdot;p_0,t_0)$, and it is positive before and negative after it;
+\[ x_c=\frac{g_0}{c(p_0,t_0)}+O(g_0^2),\qquad g(x)=c(p_0,t_0)\,(x_c-x)+O(x_c^2)\ \text{ on }[0,x_c].\]
+If $g_0\le0$, then $g<0$ on $(0,h]$ and $y=z$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lemcentre} $y$ has a Lipschitz derivative. At $x=0$ the two laws give values of $t'$ that differ by the factor $1+g_0$. Hence $\dd g/\dd x=-c(p_0,t_0)+O(\abs{g_0}+x)$, which is negative on $[0,h]$ if $h$ and $\abs{g_0}$ are small.
+\end{proof}
+
+\begin{lemma}[$F$ is $C^1$]\label{lemC1}
+Let $(\bar u,\bar M)$ be a point with $g_0(\bar u)=0$, $\nabla g_0(\bar u)\ne0$ and $c(\bar p_0,\bar t_0)>0$, at which the edges of the other zones are as in Lemma~\ref{lemedge}. Then $F$ of \eqref{F} is continuously differentiable near $(\bar u,\bar M)$, and at every point with $g_0=0$ its derivative is that of $\Fr$. Under \eqref{hyp} this holds at $(u_*,\Mo)$.
+\end{lemma}
+\begin{proof}
+For $g_0(u)\le0$ we have $F=\Fr$ by Lemma~\ref{lemcore}. For $g_0(u)>0$ the edge $x_c(u)$ is a simple zero of $g$, and as in Lemma~\ref{lemedge} $F$ is $C^1$ there, and the derivative $Y=\partial y/\partial(p_0,t_0)$ on $[0,h]$ solves the linearised equations, with the adiabatic coefficients on $[0,x_c]$ and the radiative ones beyond. Compare it with $Y^{z}=\partial z/\partial(p_0,t_0)$. The solutions $y$ and $z$ differ by $O(x_c^2)$, because the two right-hand sides differ by $O(g)=O(x_c)$ on an interval of length $x_c$. So the coefficients differ by $O(1)$ on $[0,x_c]$ and by $O(x_c^2)$ beyond. The components $q,\ell$ of $Y$ are averages $\mathcal A$ of functions that are linear in its components $p,t$; so in the supremum norm, by the contraction of Lemma~\ref{lemcentre}, $\abs{Y-Y^{z}}\le C(x_c+h\abs{Y-Y^{z}})$, that is $Y-Y^z=O(x_c)$. Beyond $h$ both follow the same smooth flow. So $\partial_uF=\partial_u\Fr+O(x_c)$, and the same holds for $\partial_MF$. Since $\nabla g_0\ne0$, $\{g_0=0\}$ is a smooth surface near $\bar u$; $F$ is continuous, it is $C^1$ on both sides, and the derivatives have the same limits on the surface. Hence $F$ is $C^1$. (One can also see this directly: $F-\Fr$ vanishes for $g_0\le0$ and is $O(x_c^2)=O(g_0^2)$ for $g_0>0$, with a derivative of size $O(g_0)$.) Under \eqref{hyp}, $\nabla g_0(u_*)\ne0$ because $b\ne0$.
+\end{proof}
+
+\begin{lemma}[effect of the core]\label{lemkick}
+Let $g_0>0$ be small, let $z$ be the radiative extension for the central values $(p_0',t_0')$ for which $(p,t)(h)$ is the same as for $y(\cdot;p_0,t_0)$. Then
+\begin{gather*}
+ p_0'-p_0=O(x_c^3),\qquad t_0=t_0'-\tfrac12\KK x_c^2+O(x_c^2(x_c+\abs{(p_0,t_0)-(p_*,t_*)})),\\
+ \abs{q_y-q_z}(h)+\abs{\ell_y-\ell_z}(h)=O(x_c^{7/2}).
+\end{gather*}
+With $\Delta=y-z$ one has moreover, on $[x_c,h]$, $\abs{\Delta_p}+\abs{\Delta_t}\le Cx_c^{7/2}x^{-1/2}$ and $\abs{\Delta_q}+\abs{\Delta_\ell}\le Cx_c^{7/2}x^{-3/2}$, and on $[0,x_c]$
+\[ \Delta_p=O(x_c^3),\qquad \Delta_t=-\tfrac12\KK(x_c-x)^2+O(x_c^2(x_c+\abs{(p_0,t_0)-(p_*,t_*)})).\]
+\end{lemma}
+\begin{proof}
+The values $(p_0',t_0')$ exist by the diffeomorphism above. Put $\alpha(x)=\abs{\Delta_p}+\abs{\Delta_t}$, $\beta(x)=x^{3/2}(\abs{\Delta_q}+\abs{\Delta_\ell})$ and $B=\sup_{[0,h]}\beta$.
+
+\emph{On $[x_c,h]$} both functions follow the radiative law. So $\abs{\Delta_p'}+\abs{\Delta_t'}\le C(\alpha+x^{-3/2}\beta)$, and $\abs{(x^{3/2}\Delta_q)'}+\abs{(x^{3/2}\Delta_\ell)'}\le Cx^{1/2}\alpha$ because $(x^{3/2}q)'=2\pi\rho x^{1/2}$ and the same for $\ell$. Since $\alpha(h)=0$ and $\int_x^hs^{-3/2}\dd s\le2x^{-1/2}$, Gronwall's inequality from $h$ downward gives $\alpha(x)\le CBx^{-1/2}$.
+
+\emph{On $[0,x_c]$} the averages give $\abs{\Delta_q}+\abs{\Delta_\ell}\le C\sup_{[0,x]}\alpha$. The two laws differ by $\gr p'-\ga p'=-g\,\ga\abs{p'}$, which is $O(x_c)$. So $S=\sup_{[0,x_c]}\alpha$ satisfies $S\le\alpha(x_c)+Cx_cS+Cx_c^2$, hence $S\le C(Bx_c^{-1/2}+x_c^2)$, and $\beta\le Cx_c^{3/2}S\le C(x_cB+x_c^{7/2})$ on $[0,x_c]$.
+
+\emph{Together:} on $[x_c,h]$, $\beta(x)\le\beta(x_c)+C\int_{x_c}^xs^{1/2}Bs^{-1/2}\dd s\le\beta(x_c)+ChB$. So $B\le C(x_c+h)B+Cx_c^{7/2}$, where $C$ does not depend on $h$. We fix $h$ so small that $Ch\le\frac14$; then for small $x_c$ we get $B\le Cx_c^{7/2}$. This gives the bounds on $[x_c,h]$, $\alpha(x_c)\le Cx_c^3$ and $S\le Cx_c^2$.
+
+On $[0,x_c]$, $\Delta_p'$ is a difference of values of one smooth function, so $\Delta_p'=O(S)$ and $\Delta_p=O(x_c^3)$. For $t$ we have $t_y'=\ga p'=\gr p'+g\,\ga\abs{p'}$, so $\Delta_t'=g\,\ga\abs{p'}+O(S)$ and $\Delta_t(x)=\Delta_t(x_c)-\int_x^{x_c}g\,\ga\abs{p'}\dd s+O(x_c^3)$. Insert $g=c(p_0,t_0)(x_c-s)+O(x_c^2)$ from Lemma~\ref{lemcore}; the values of $c$ and $\ga\abs{p'}$ at $(p_0,t_0)$ differ from those at $(p_*,t_*)$ by $O(\abs{(p_0,t_0)-(p_*,t_*)})$. At $x=0$ this is the statement on $t_0-t_0'$.
+\end{proof}
+
+\subsection{The theorem}
+\begin{theorem}\label{thmonset}
+Assume \eqref{hyp}. For $M$ near $\Mo$ there is exactly one zero $u(M)$ of $F(\cdot,M)$ near $u_*$, and $u(M)$ is $C^1$. For $M\le\Mo$ it is $\ur(M)$ and the star has no convective core. For $\delta=M-\Mo>0$ it has exactly one, $0\le r<r_c$, and
+\begin{align*}
+ r_c^2&=x_c=\frac bc\,\delta+O(\delta^2),\\
+ \ln T_c&=(\ln T_c)_{\rm rad}-\frac{\KK}2\Bigl(\frac bc\Bigr)^2\delta^2+O(\delta^3),\qquad \ln P_c=(\ln P_c)_{\rm rad}+O(\delta^3),\\
+ \ln R&=(\ln R)_{\rm rad}+O(\delta^{7/2}),\qquad\ \ \ln L=(\ln L)_{\rm rad}+O(\delta^{7/2}).
+\end{align*}
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lemC1} $F$ is $C^1$ with $\partial_uF(u_*,\Mo)=\partial_u\Fr(u_*,\Mo)$ invertible. The implicit function theorem gives exactly one zero $u(M)$ near $u_*$, a $C^1$ curve. For $M\le\Mo$ the point $\ur(M)$ has $g_0\le0$ because $b>0$; there $F=\Fr$, so $\ur(M)$ is a zero of $F$ and equals $u(M)$. For $M>\Mo$ suppose that $g_0(u(M))\le0$. Then $u(M)$ is a zero of $\Fr$, that is $\ur(M)$; but this has $g_0>0$, a contradiction. So $g_0(u(M))>0$, and by Lemma~\ref{lemcore} there is one core.
+
+For the expansions replace the central values in $u=u(M)$ by $(p_0',t_0')$ of Lemma~\ref{lemkick} and call the result $u'$; it has the same $\ln R$ and $\ln L$. At $x=h$ the state from the centre for $u$ and the radiative one for $u'$ differ by $O(x_c^{7/2})$; beyond $h$ they follow the same smooth flow. So $\Fr(u',M)=O(x_c^{7/2})$, and since $\partial_u\Fr$ is invertible, $u'=\ur(M)+O(x_c^{7/2})$. With Lemma~\ref{lemkick}, $u=\ur(M)+O(x_c^2)$. Therefore $g_0(u)=b\delta+O(\delta^2)+O(x_c^2)$, and Lemma~\ref{lemcore} gives $x_c=(b/c)\delta+O(\delta^2)$. Insert this into the formulas for $p_0$ and $t_0$ in Lemma~\ref{lemkick}, where $\abs{(p_0,t_0)-(p_*,t_*)}=O(\delta)$.
+\end{proof}
+
+So $M\mapsto u(M)$ does not fold and does not branch at the onset. The naive picture of a singular bifurcation is an effect of the coordinate $r$.
+
+\subsection{The term of order $7/2$}
+In the linearised radiative equations at the star of the onset a point mass and a point source of energy at the centre are represented by singular solutions. For $\kappa_0\in\R^2$ consider
+\begin{equation}\label{w}
+ w=\bigl(x^{-1/2}\alpha(x),\,x^{-3/2}\beta(x)\bigr),\qquad \beta(0)=\kappa_0,
+\end{equation}
+with $\alpha=(w_p,w_t)x^{1/2}$ and $\beta=(w_q,w_\ell)x^{3/2}$. Let $A_{11}$, $A_{12}$ be the derivatives of the right-hand side of $(p',t')$ with respect to $(p,t)$ and $(q,\ell)$ along the star, and let $A_{21}$ be the derivative of $(4\pi\rho,4\pi\rho\eps)$ with respect to $(p,t)$. The equations become $x\alpha'=\frac12\alpha+xA_{11}\alpha+A_{12}\beta$ and $\beta'=\frac12A_{21}\alpha$, or for the Taylor coefficients
+\[ (k-\tfrac12)\alpha_k=[xA_{11}\alpha+A_{12}\beta]_k,\qquad k\,\beta_k=\tfrac12[A_{21}\alpha]_{k-1}. \]
+Since $k-\frac12$ is never zero there is exactly one solution with analytic $\alpha,\beta$, and the series converge near $0$ (regular singular point).
+
+\begin{proposition}\label{propseven}
+Assume \eqref{hyp}. Let $\partial_t$ denote the derivative with respect to $\ln T$ at fixed $P$, and
+\begin{equation}\label{kappa}
+ \kappa_0=-\frac4{105}\,\KK\,\partial_t\bigl(4\pi\rho,\,4\pi\rho\eps\bigr)\Big|_{\text{centre},\,M=\Mo}.
+\end{equation}
+Let $W\in\R^4$ be the change of $\Fr$ at $(u_*,\Mo)$, to linear order, when $w$ of \eqref{w}, continued to $r_m$ as a solution of the linearised equations, is added to the state from the centre, and let $e\in\R^4$ solve $\partial_u\Fr(u_*,\Mo)\,e+W=0$. Then for $\delta>0$
+\[ \bigl(\ln R,\ln L\bigr)=\bigl(\ln R,\ln L\bigr)_{\rm rad}+(e_R,e_L)\Bigl(\frac bc\Bigr)^{7/2}\delta^{7/2}+O(\delta^{9/2}). \]
+\end{proposition}
+\begin{proof}
+Let $y$ be the inner part of the star $u(M)$, and compare it with
+\[ \tilde y(x)=z(x;\tilde p_0,\tilde t_0)+x_c^{7/2}w(x)\qquad\text{on }[x_c,h],\]
+where $(\tilde p_0,\tilde t_0)$ is chosen so that $y$ and $\tilde y$ have the same $(p,t)$ at $h$. This differs from the choice in Lemma~\ref{lemkick} by $O(x_c^{7/2})$, so the estimates of that lemma hold for $\Delta=y-z(\cdot;\tilde p_0,\tilde t_0)$ too. Let $D=y-\tilde y$. Both $y$ and $z$ follow the radiative law on $[x_c,h]$, and $w$ solves the equations linearised at the star of the onset. So $D$ solves the linear equations with an additional right-hand side from two sources: the terms that are quadratic in $\Delta$, and the difference between the coefficients along $z$ and along the star at the onset, which is $O(\delta)=O(x_c)$, multiplied by $x_c^{7/2}w$. By the bounds of Lemma~\ref{lemkick}
+\begin{align*}
+ \abs{D_p'}+\abs{D_t'}&\le C\bigl(\abs{D_p}+\abs{D_t}+\abs{D_q}+\abs{D_\ell}+x_c^{7}x^{-3}+x_c^{9/2}x^{-3/2}\bigr),\\
+ \abs{(x^{3/2}D_q)'}+\abs{(x^{3/2}D_\ell)'}&\le C\,x^{1/2}\bigl(\abs{D_p}+\abs{D_t}+x_c^{7}x^{-1}+x_c^{9/2}x^{-1/2}\bigr).
+\end{align*}
+Let $\tilde B=\sup_{[x_c,h]}x^{3/2}(\abs{D_q}+\abs{D_\ell})$. Since $(D_p,D_t)(h)=0$ and $x_c^7x^{-2}\le x_c^{11/2}x^{-1/2}$ for $x\ge x_c$, Gronwall's inequality gives $\abs{D_p}+\abs{D_t}\le C(\tilde B+x_c^{9/2})x^{-1/2}$. The second line then gives $\tilde B\le\tilde\beta_c+Ch\tilde B+Cx_c^{9/2}$ with $\tilde\beta_c=x_c^{3/2}(\abs{D_q}+\abs{D_\ell})(x_c)$.
+
+It remains to bound $\tilde\beta_c$. By \eqref{centre} and the formulas for $\Delta$ on $[0,x_c]$, where now $\abs{(p_0,t_0)-(p_*,t_*)}=O(x_c)$,
+\begin{align*}
+ x_c^{3/2}\Delta_q(x_c)&=\tfrac12\int_0^{x_c}s^{1/2}\bigl(4\pi\rho(y)-4\pi\rho(z)\bigr)\dd s\\
+ &=\tfrac12\,\partial_t(4\pi\rho)\int_0^{x_c}s^{1/2}\bigl(-\tfrac12\KK(x_c-s)^2\bigr)\dd s+O(x_c^{9/2})\\
+ &=-\frac{\KK}4\cdot\frac{16}{105}\,\partial_t(4\pi\rho)\,x_c^{7/2}+O(x_c^{9/2}),
+\end{align*}
+because $\int_0^1s^{1/2}(1-s)^2\dd s=\frac{16}{105}$. The same holds for $\ell$ with $4\pi\rho\eps$. This is $\kappa_0x_c^{7/2}+O(x_c^{9/2})$ with \eqref{kappa}. On the other side $x_c^{3/2}\cdot x_c^{7/2}(w_q,w_\ell)(x_c)=x_c^{7/2}\beta(x_c)=\kappa_0x_c^{7/2}+O(x_c^{9/2})$. So $\tilde\beta_c=O(x_c^{9/2})$, and for $Ch\le\frac12$ we get $\tilde B=O(x_c^{9/2})$.
+
+Therefore $y(h)=z(h;\tilde p_0,\tilde t_0)+x_c^{7/2}w(h)+O(x_c^{9/2})$, where the error is only in the components $q$ and $\ell$. Beyond $h$ all states follow the same smooth flow. Let $\tilde u$ be $u$ with the central values $(\tilde p_0,\tilde t_0)$. Then $0=F(u,M)=\Fr(\tilde u,M)+x_c^{7/2}W+O(x_c^{9/2})$, so $\tilde u=\ur(M)+x_c^{7/2}e+O(x_c^{9/2})$. The components $\ln R$ and $\ln L$ of $\tilde u$ are those of $u$, and $x_c=(b/c)\delta(1+O(\delta))$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thmC}]
+Program~C verifies \eqref{hyp} and encloses the numbers
+\begin{gather*}
+ b=0.924228011180\ldots,\quad c=14.43366328353\ldots,\quad \ga=0.39874033968\ldots,\\
+ \tau=-\tfrac12\KK(b/c)^2=-0.27387531732\ldots
+\end{gather*}
+as well as $e_R(b/c)^{7/2}$ and $e_L(b/c)^{7/2}$ (see Section~\ref{progC}); program~A verifies \eqref{hyp} as well. So Theorem~\ref{thmonset} and Proposition~\ref{propseven} apply. The mass of the core is $\frac{4\pi}3\rho_cr_c^3(1+o(1))$ with $\rho_c=74.784$ g/cm$^3$ at the onset. If $\ln L$ were four times differentiable at $\Mo$, its Taylor polynomial of degree $4$ would be that of $(\ln L)_{\rm rad}$, seen from the left, and from the right the difference would be $o(\delta^4)$; but it is $c_L\delta^{7/2}(1+o(1))$ with $c_L\ne0$. The same argument applies to $\ln R$, and to $\ln T_c$ with $\tau\delta^2$.
+\end{proof}
+
+\begin{table}[ht]\small
+\begin{tabular}{@{}lllllllll@{}}
+\toprule
+$\delta$ & \multicolumn{4}{l}{local exponent of the difference in} & \multicolumn{4}{l}{difference divided by its power of $\delta$}\\
+ & $\ln T_c$ & $\ln P_c$ & $\ln R$ & $\ln L$ & $\ln T_c$ & $\ln P_c$ & $\ln R$ & $\ln L$\\
+\midrule
+$10^{-3}$ & 2.0065 & 3.0831 & 3.5182 & 3.5020 & $-0.274882$ & 0.6273 & $-0.090477$ & 1.450351\\
+$10^{-4}$ & 2.0007 & 3.0303 & 3.5018 & 3.5002 & $-0.273979$ & 0.5713 & $-0.089683$ & 1.448952\\
+$10^{-5}$ & 2.0001 & 3.0101 & 3.5002 & 3.5000 & $-0.273886$ & 0.5534 & $-0.089604$ & 1.448812\\
+$10^{-6}$ & 2.0000 & 3.0032 & 3.5000 & 3.5000 & $-0.273876$ & 0.5477 & $-0.089596$ & 1.448798\\
+$10^{-7}$ & 2.0000 & 3.0010 & 3.5000 & 3.5000 & $-0.273875$ & 0.5459 & $-0.089595$ & 1.448796\\
+\midrule
+theorem & 2 & $\ge3$ & 7/2 & 7/2 & $-0.273875$ & & $-0.089595$ & 1.448796\\
+\bottomrule
+\end{tabular}
+\caption{Test of Theorem~\ref{thmC} in 320-bit floating point: the star at $\Mo+\delta$ minus the star with radiative innermost zone. This is a check and not part of the proof.}\label{taborders}
+\end{table}
+
+\begin{figure}[t]
+\includegraphics[width=0.66\textwidth]{fig-onset.pdf}
+\caption{The differences of Table~\ref{taborders}. The lines have the slopes $2$, $3$ and $7/2$.}\label{figonset}
+\end{figure}
+
+\section{Programs and results}\label{programs}
+\subsection{Program A: every mass}
+C++, double precision with its own error bounds, no library (Section~\ref{progA}). It produces the two sets of cells and the small cell at the onset; a run of one set takes about five minutes on two threads of a laptop and uses less than 4 MB of memory. The program \texttt{check\_cells.py} (exact rational arithmetic) checks cover, links and signs, and evaluates the bounds of Theorem~\ref{thmA}. The largest errors of the polynomials are $7\cdot10^{-9}$ for $\ln P_c$ and $\ln T_c$ (in the cell of the onset; below $10^{-9}$ elsewhere) and $1.6\cdot10^{-9}$ for $\ln R$ and $\ln L$.
+
+\emph{Controls.} Four inputs that must not be certified are refused: a start that is moved by $10^{-3}$ in $\ln T_c$ after the search; a cell of half width $0.06$; a convective core at $M=1.31$; a radiative centre at $M=1.36$.
+
+Two internal readings found gaps in earlier versions of this program. The factor $\Phi$ of the transport to the matching point was missing; then its terms of second order were missing, and the box for $\partial_yf$ at the matching point was not shown to contain the states from the centre. These points matter for the uniqueness and the slopes. They were repaired, together with the checks that each edge is crossed once, and all runs quoted here were made with the corrected program. The bounds found before remained true.
+
+\subsection{Program B: single stars and two subintervals}
+C++, a validated integrator with its own interval arithmetic: Taylor expansion of the solution with a remainder on an a priori enclosure, sets in moving frames as in Lohner's method, and a Krawczyk test of the conditions $F=0$. For single stars it integrates in $r^2$ from both sides to $r=0.3\Rs$; for intervals of masses it uses multiple shooting with about 160 nodes, with $r^2$ inside and $\ln T$ outside, and an uncertain mass. It shares no code with program~A; its remainders, its treatment of errors and its arithmetic are different.
+\begin{itemize}[leftmargin=1.6em]
+\item At 85 masses between $0.70$ and $1.3975$, among them $1.3183$ to $1.3225$ in steps of about $5\cdot10^{-4}$, it proves that there is exactly one star in a box of half width $10^{-8}$. At each of them the star of program~A lies in this box, so both programs found the same star. The centres differ by at most $5\cdot10^{-13}$ in the four logarithms.
+\item On $[0.998,1.002]$ (98 cells) and on $[1.3183,1.3225]$ (112 cells) it certifies the curve for all masses. The second interval contains the onset; there a small core is treated as a perturbation of order $x_c^2$ of the radiative centre.
+\end{itemize}
+Just above $1.3225$ this program needs cells of width $10^{-6}$, because the core is then too large for the perturbation and too small for the ordinary treatment of an edge.
+
+\subsection{Program C: high precision}\label{progC}
+Python with the ball arithmetic of the library Arb~\cite{Jo}. The idea is different: a Taylor expansion of order 150 with 560 bits, Cauchy's estimate on complex discs for the remainder, a crude exponential bound for the growth of errors, and a box of half width $10^{-60}$. In the outer part the variable is $\ln P$, and the two sides meet at $r=0.2\Rs$. It gives 26 to 30 digits:
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$M$ & $L$ & $R$ & $T_c$ (K) & $k$\\
+\midrule
+0.75 & 0.08900954324560 & 0.96195671051569 & 10025553.147283 & 5.436077839712\\
+1 & 0.42380035462482 & 1.09717433051777 & 12718051.009065 & 5.399949983955\\
+$\Mo$ & 1.84211389890174 & 1.16974638713417 & 16165863.344401 & 5.143262486131\\
+1.35 & 2.07934101409131 & 1.17557143547748 & 16503501.284240 & 5.083033682296\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the star at the onset $M$ is a fifth unknown and $g_0=0$ a fifth equation:
+\[ \Mo=1.3183963570992731804397874\ldots \]
+All these numbers lie inside the enclosures of program~A. At $M=1$ the convective envelope lies between $r=1.0545302\Rs$ ($T=212342.318$~K) and $1.0969921\Rs$ ($T=4935.579$~K); at $M=1.35$ the core has $r_c=0.04499250493\Rs$.
+
+At the onset the program also computes the solution \eqref{w} from its recursion, with a bound for the tail of the series, and encloses the coefficients of Theorem~\ref{thmC}:
+\[ c_R=-0.0895952508160\ldots,\qquad c_L=1.4487960050785\ldots,\qquad\beta=0.0640328094832\ldots\]
+A separate short program (\texttt{coefficient.py}, ordinary floating point, Runge--Kutta method, derivatives by complex steps), written from the formulas of this paper only, gives $-0.08959525$, $1.44879599$ and $0.0640328095$. Table~\ref{taborders} is a third calculation, which does not use Proposition~\ref{propseven} at all.
+
+\emph{Controls.} After a shift of the start by $10^{-55}$ the test fails, as it must; a radiative centre at $M=1.35$ is refused because $g$ has the wrong sign.
+
+\subsection{How independent are the programs?}
+They were written separately, for different methods, and share the formulas and constants of Section~\ref{model}; their agreement speaks against errors of coding and of rounding, not against a wrong formula in the model. All three were written by AI systems of the same kind. The compilers, the processor and, for program~C, the library Arb are trusted.
+
+\section{Comparison with real stars}\label{compare}
+\begin{table}[ht]\small
+\begin{tabular}{@{}lllllllll@{}}
+\toprule
+$M$ & $L$ & $L_{\rm fit}$ & ratio & $R$ & $R_{\rm fit}$ & $k$ & $k_{\rm fit}$ & $\Teff$ / fit (K)\\
+\midrule
+0.70 & 0.061 & 0.128 & 2.08 & 0.917 & 0.652 & 5.43 & 4.42 & 2997 / 4272\\
+0.80 & 0.126 & 0.236 & 1.87 & 0.999 & 0.729 & 5.43 & 4.77 & 3443 / 4713\\
+0.90 & 0.240 & 0.418 & 1.74 & 1.057 & 0.801 & 5.42 & 4.87 & 3928 / 5186\\
+1.00 & 0.424 & 0.698 & 1.65 & 1.097 & 0.888 & 5.40 & 4.85 & 4446 / 5597\\
+1.10 & 0.708 & 1.105 & 1.56 & 1.126 & 1.004 & 5.36 & 4.78 & 4989 / 5906\\
+1.20 & 1.126 & 1.669 & 1.48 & 1.148 & 1.140 & 5.30 & 4.70 & 5549 / 6144\\
+1.30 & 1.713 & 2.422 & 1.41 & 1.166 & 1.272 & 5.17 & 4.61 & 6114 / 6385\\
+1.40 & 2.497 & 3.397 & 1.36 & 1.185 & 1.372 & 4.98 & 4.52 & 6664 / 6689\\
+\bottomrule
+\end{tabular}
+\caption{The curve and the analytic fit of~\cite{TPEH} for $Z=0.02$ (fit: floating point). The coefficients of the fit were taken from the data file of a public code that uses it; its stated error is below 3 per cent in $L$ and about 1 per cent in $R$.}\label{tabfit}
+\end{table}
+
+\begin{figure}[t]
+\includegraphics[width=0.95\textwidth]{fig-laws.pdf}
+\caption{The exponent $k$ of the relation between mass and luminosity, and the radius, for the model (certified) and for the fit~\cite{TPEH}. The dotted line marks $\Mo$.}\label{figlaws}
+\end{figure}
+
+At one solar mass a published detailed model of a star that has just begun to burn hydrogen has $L=0.677$, $R=0.87$, $T_c=1.35\cdot10^7$~K and a convective envelope that begins at $0.72R$~\cite{BPB}; our star has $0.424$, $1.097$, $1.27\cdot10^7$~K and $0.96R$. Tests in floating point, with one law changed at a time, show where this comes from.
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{Too faint: the opacity of the interior.} With half the bound-free opacity one gets $L=0.737$, $R=1.017$, $T_c=1.375\cdot10^7$~K. The luminosity depends strongly on this law: another textbook combination (formulas of Kramers' type with other constants) gives $L=0.096$ in place of $0.424$. We chose the law of Table~\ref{tablaws} after seeing these two values; so the agreement of $L$ with real stars within a factor of two is no success of the model.
+\item \emph{Envelope too shallow: the equation of state.} The gas is taken as completely ionised up to the surface, where it is really neutral. The ionisation zone, which would lower $\ga$ and raise the opacity there, is missing.
+\item \emph{The surface condition is irrelevant} at this level: with half the pressure at the photosphere $L$ stays the same to four digits and $R$ becomes $1.101$.
+\end{itemize}
+That $\Mo$ is too high has probably the same reason: at given mass the centre of the model star is too cool, and the CNO cycle comes in late.
+
+What should carry over to better models is the structure of the result. Theorem~\ref{thmonset} and Proposition~\ref{propseven} use only that the laws are analytic near the states that occur, that the edges of the other zones are crossed with a definite slope, and that $b$, $c$ and $\det\partial_u\Fr$ are not zero. With other analytic laws $\Mo$ and the coefficients change, the exponents do not; that $c_R$ and $c_L$ are not zero has to be checked in each model. With tables of opacity that are interpolated with finite smoothness the order $7/2$ can be hidden.
+
+\section{Earlier work}\label{prior}
+\emph{Physics.} The equations, the relation between mass and luminosity and the proposal that mass and composition determine a star go back to Eddington~\cite{Ed}, Vogt~\cite{Vo} and Russell~\cite{Ru}; the nuclear reactions to Bethe~\cite{Be}, whose work was honoured with the Nobel Prize in Physics in 1967. The classical textbooks are those of Chandrasekhar~\cite{Ch}, Schwarzschild~\cite{Sc} and Kippenhahn and Weigert~\cite{KW}. Stars with a convective core and a radiative envelope are due to Cowling~\cite{Co}; which stars on the main sequence have such a core was studied by Naur and Osterbrock~\cite{NO}. Nothing in the picture of these stars is new here.
+
+\emph{Existence and uniqueness.} K\"ahler~\cite{Ka72} related the local uniqueness of a star to a determinant of the linearised conditions; hypothesis (iii) of Proposition~\ref{propcell} is a quantitative form of it. A topological argument for the existence of a star model under general assumptions is given in~\cite{Ka75}; see also~\cite{Ka78}. Perdang~\cite{Pe} proved existence, and uniqueness for small radius, for stars that are radiative throughout, with general laws; there the radius and not the mass is given. We know these papers through the account of Gautschy~\cite{Ga1,Ga2}, who also describes the counterexamples to the so-called Vogt--Russell theorem. Liu~\cite{Li} proved existence for a model of radiative gas stars as a free boundary problem.
+
+\emph{Computer-assisted proofs.} Computer-assisted existence proofs are established for boundary value problems of many kinds, among them equations of Emden's type on plane domains~\cite{PPR}. We know of none for a star with energy transport and nuclear burning.
+
+\emph{Search.} On 24 December 2026 we searched the web, a register of research data, public code repositories, a public forum for physics problems and a public collection of pull requests with neutral words. We found no enclosure of a star with energy transport, no certified sequence of stars and no statement of the orders $3$ and $7/2$ at the onset. That the radius of the core grows like the square root of $M-\Mo$ is elementary, since $g=g_0-cr^2+\dots$. A search is not a proof of priority.
+
+\emph{Relation to other papers of the same collection.} The collection contains two other papers on stars: ``Existence of the self-similar core collapse in the conducting-gas model of a star cluster'' (folder \texttt{star-cluster-collapse}) and ``A comparison theorem for static relativistic stars and the largest mass allowed by causality'' (folder \texttt{neutron-star-mass}). They have other equations, and no theorem or program is shared.
+
+\section{What is not proved}
+\begin{itemize}[leftmargin=1.6em]
+\item Nothing is proved about real stars. The errors of the printed laws are not part of the theorems.
+\item A second star with the same mass and composition, far from the curve, is not excluded.
+\item Nothing is said about stability or about evolution in time. The stars are homogeneous; nuclear burning would change this.
+\item The interval of masses ends where we stopped. Below $0.70$ the convective envelope becomes deep, above $1.40$ the cells of program~A become narrow.
+\item For the masses that program~B or~C did not reach, Theorem~\ref{thmA} rests on one program (Table~\ref{tabwhich}). The non-vanishing of $c_R$ and $c_L$ is certified by program~C alone.
+\item In Theorem~\ref{thmC} we did not prove that the coefficient of $\delta^3$ in $\ln P_c$ is not zero; Table~\ref{taborders} suggests the value $0.545$.
+\end{itemize}
+The most useful next steps would be an equation of state with ionisation and an interior opacity taken from modern tables, fixed before the star is computed.
+
+\section*{Statement on the use of AI}
+\PaperAIStatement{} The model, the theorems and the text should be read with this in mind.
+
+\section*{Data and programs}
+The programs, the logs of all runs quoted here and a script \texttt{verify.sh} that repeats them are in \PaperDataLink.
+
+\begin{thebibliography}{99}\small
+\bibitem{BCC} I. M. Brand\~ao, M. S. Cunha, J. Christensen-Dalsgaard, On the inference of stellar ages and convective-core properties in main-sequence solar-like pulsators, arXiv:1311.7600 (2013).
+\bibitem{BPB} J. N. Bahcall, M. H. Pinsonneault, S. Basu, Solar models: current epoch and time dependences, neutrinos, and helioseismological properties, Astrophys. J. 555 (2001), 990--1012, arXiv:astro-ph/0010346.
+\bibitem{Be} H. A. Bethe, Energy production in stars, Phys. Rev. 55 (1939), 434--456.
+\bibitem{BC} H. A. Bethe, C. L. Critchfield, The formation of deuterons by proton combination, Phys. Rev. 54 (1938), 248--254.
+\bibitem{CO} B. W. Carroll, D. A. Ostlie, An Introduction to Modern Astrophysics, 2nd ed., Addison-Wesley, 2007.
+\bibitem{Ch} S. Chandrasekhar, An Introduction to the Study of Stellar Structure, University of Chicago Press, 1939.
+\bibitem{Co} T. G. Cowling, The stability of gaseous stars (second paper), Mon. Not. R. Astron. Soc. 96 (1935), 42--60.
+\bibitem{Ed} A. S. Eddington, The Internal Constitution of the Stars, Cambridge University Press, 1926.
+\bibitem{Ga1} A. Gautschy, The theorem that was none -- I. Early history, arXiv:1504.08188 (2015).
+\bibitem{Ga2} A. Gautschy, The theorem that was none -- II. The profound 70s, arXiv:1812.11864 (2018).
+\bibitem{Jo} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, IEEE Trans. Comput. 66 (2017), 1281--1292.
+\bibitem{Ka72} H. K\"ahler, Astron. Astrophys. 20 (1972), 105.
+\bibitem{Ka75} H. K\"ahler, Astron. Astrophys. 43 (1975), 443.
+\bibitem{Ka78} H. K\"ahler, The Vogt--Russell theorem, and new results on an old problem, in: The HR Diagram, IAU Symposium 80 (1978), 303--311.
+\bibitem{KW} R. Kippenhahn, A. Weigert, Stellar Structure and Evolution, Springer, 1990.
+\bibitem{Li} X. Liu, A model of radiational gaseous stars, arXiv:1612.07936 (2016).
+\bibitem{NO} P. Naur, D. E. Osterbrock, Convective cores in stars, Astrophys. J. 117 (1953), 306.
+\bibitem{PPR} F. Pacella, M. Plum, D. R\"utters, A computer-assisted existence proof for Emden's equation on an unbounded L-shaped domain, arXiv:1601.01543 (2016).
+\bibitem{Pe} J. Perdang, Existence and uniqueness of stellar equilibrium models, Astrophys. Space Sci. 36 (1975), 111--135.
+\bibitem{Ru} H. N. Russell, R. S. Dugan, J. Q. Stewart, Astronomy, vol. 2, Ginn, 1927.
+\bibitem{Sc} M. Schwarzschild, Structure and Evolution of the Stars, Princeton University Press, 1958.
+\bibitem{TPEH} C. A. Tout, O. R. Pols, P. P. Eggleton, Z. Han, Zero-age main-sequence radii and luminosities as analytic functions of mass and metallicity, Mon. Not. R. Astron. Soc. 281 (1996), 257--262.
+\bibitem{We} C. F. von Weizs\"acker, \"Uber Elementumwandlungen im Innern der Sterne II, Phys. Z. 39 (1938), 633--646.
+\bibitem{Vo} H. Vogt, Die Beziehung zwischen den Massen und den absoluten Leuchtkr\"aften der Sterne, Astron. Nachr. 226 (1926), 301--304.
+\end{thebibliography}
+\end{document}
