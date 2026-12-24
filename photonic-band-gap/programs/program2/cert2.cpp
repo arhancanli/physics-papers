@@ -3,6 +3,7 @@
 //   COEF = coefficient file to compare with; TILES = output file for the list of cubes found by division;
 //   LIST, FIRST, COUNT: check the cubes FIRST,...,FIRST+COUNT-1 (from 0) of the file LIST instead, without division; LIST=cube: the one cube CUBE="x y z h" (units 1/1024)
 #include <cstdio>
+#include <string>
 #include <cstdlib>
 #include <cmath>
 #include <vector>
