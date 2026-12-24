@@ -2,7 +2,7 @@
 
 | file | content |
 |---|---|
-| `ice-residual-entropy.pdf`, `ice-residual-entropy.tex` | the paper (version 2) and its source |
+| `ice-residual-entropy.pdf`, `ice-residual-entropy.tex` | the paper (version 3) and its source |
 | `programs/` | all programs, reference logs, controls and a README of its own |
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
@@ -18,6 +18,8 @@ In the ice model every oxygen has two arrows in and two arrows out. The number o
 | ice Ih (hexagonal) | 1.5070250 <= W <= 1.5109874 |
 | ice Ic (cubic, diamond lattice) | 1.5069533 <= W <= 1.5107897 |
 
+- For Ic, and through W(Ih) >= W(Ic) for the lower bound of Ih, better bounds were public before version 1 of this paper, which missed them: W(Ic) >= 1.5070449 (20 December 2026,
+  https://github.com/lefttosolve2/open-math-agents/pull/329546) and W(Ic) <= 1.5102130 (22 December 2026, https://github.com/lefttosolve2/open-math-agents/pull/335260); not refereed, not checked by us.
 - Each of these four bounds is proved by two separate programs, at least one of them in exact integers.
 - A larger computation gives W <= 1.5106977 (Ih) and W <= 1.5104573 (Ic). These two bounds are proved by one exact program and confirmed by a
   second program in single precision, which is not a proof. They are stated apart, as Proposition 1.2.
