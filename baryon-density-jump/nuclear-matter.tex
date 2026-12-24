@@ -1,0 +1,765 @@
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperLink}{\url{https://github.com/arhancanli/physics-papers}}
+\newcommand{\PaperCompanion}{\url{https://github.com/arhancanli/physics-papers/tree/main/chiral-condensate}}
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,hmargin=0.95in,vmargin=0.82in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,microtype,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Saturated lattice and heavy quarks at infinite coupling: a proof that at zero temperature the baryon density jumps from 0 to 1 per site in SU(3) lattice gauge theory}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\EE}{\mathbb E}\newcommand{\TT}{\mathbb T}
+\newcommand{\abs}[1]{\lvert #1\rvert}\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\av}[1]{\langle #1\rangle}\newcommand{\cc}[1]{\overline{#1}}
+\newcommand{\bpsi}{\bar\psi}\newcommand{\eps}{\varepsilon}\newcommand{\ii}{\mathrm i}\newcommand{\ee}{\mathrm e}\newcommand{\dd}{\mathrm d}
+\newcommand{\Lam}{\Lambda}\newcommand{\SU}{\mathrm{SU}(3)}\newcommand{\YM}{\mathrm{YM}}
+\newcommand{\Ext}{\mathrm{Ext}}\newcommand{\Int}{\mathrm{Int}}\newcommand{\cR}{\mathcal R}\newcommand{\cY}{\mathcal Y}
+\newcommand{\file}[1]{\texttt{\small #1}}
+\DeclareMathOperator{\tr}{tr}\DeclareMathOperator{\Tr}{Tr}\DeclareMathOperator{\re}{Re}
+\emergencystretch=2em
+\title[Saturated lattice and heavy quarks at infinite coupling]{Saturated lattice and heavy quarks\\ at infinite coupling: a proof that at zero\\ temperature the baryon density jumps from\\ 0 to 1 per site in SU(3) lattice gauge theory\\ with one staggered quark field of mass $am\ge3$}
+\author{\PaperAuthor}
+\date{Version 1, December 2026}
+\begin{document}
+\begin{abstract}
+We study SU(3) lattice gauge theory in four dimensions at infinite coupling, with one staggered quark field and a chemical potential $\mu$ for the quarks. The quarks are heavy: their mass in lattice units is $am\ge3$. At temperature zero we prove that the baryon density is exactly $0$ below and exactly $1$ per lattice site above a critical value $\mu_c$, and that $3\mu_c$ equals the pressure of the vacuum. The dense phase is the saturated lattice, with one baryon on every site. The transition is of first order because the baryons attract each other: two static neighbours gain $3/(4a^2m^2)$ to leading order for heavy quarks, and we prove for every number of baryons that a droplet has a positive surface energy, with explicit constants. One numerical inequality enters; it is certified by three programs. For larger masses two more statements hold, with constants that exist but are not computed. There is a jump of at least $0.9$ also at low positive temperature. At temperature zero the jump from $0$ to $1$ persists for finite coupling, if $\beta=6/g^2$ is small. The transition is known from mean-field theory and simulations; we give a proof. Nothing is proved about light quarks, about the theory without lattice, or about nuclei in nature.
+\end{abstract}
+\maketitle
+
+\section{The question and the results}\label{sec:intro}
+\subsection{In plain words}
+The nucleus of an atom consists of protons and neutrons that touch each other. Protons repel electrically, so something stronger must hold them together, and it must act only at very short distance. In 1935 Yukawa proposed that the particles in the nucleus exchange another particle, about two hundred times as heavy as the electron \cite{Yukawa}. Such particles, the mesons, were found later, and Yukawa received the Nobel Prize in Physics for 1949. Today we know that protons, neutrons and mesons are made of quarks. The force between nucleons should follow from the theory of quarks and gluons, quantum chromodynamics, and with it a striking fact: nuclear matter is a liquid. If one fills nucleons into a box, they do not spread out like a gas. They form drops of a fixed density, and the drops have a surface energy, as water has.
+
+We know of no proof that derives this from the theory. Even the big computer simulations have trouble here: with more quarks than antiquarks the quantities that one would like to use as probabilities become negative or complex. This is called the sign problem.
+
+There is a corner of the theory where the question becomes simple enough for a proof and still makes sense. Replace space and time by a lattice, make the coupling as strong as possible, and take one kind of quark, very heavy and described by the simplest lattice field, which carries a colour but no spin index. Then quarks can move only in threes (as baryons) or together with an antiquark (as mesons). The vacuum is not empty: mesons flicker on all bonds of the lattice, and each bond on which they may flicker lowers the energy a little. A baryon that sits on a site forbids the mesons on the bonds around it. Two baryons far apart forbid twelve bonds in space. Two baryons on neighbouring sites share one of them and forbid only eleven (Figure~\ref{fig:one}). So neighbours have a lower energy, and baryons attract each other. Mesons are behind this, but not as in Yukawa's picture: no meson is exchanged, and what counts is the mesons that are \emph{missing} around the baryons. De Forcrand and Fromm \cite{dFF} found this mechanism in simulations with massless quarks and compared it with the Casimir effect.
+
+If one raises the chemical potential, that is, the energy gained for each baryon that is put in, there comes a point at which a baryon in the company of others pays off while a single one does not yet. At this point the lattice fills at once. We prove that this is what happens: the density is exactly zero, and then exactly one baryon on every site. The full lattice is called saturated: no more baryons fit in. This is an artefact of the lattice. In nature nuclear matter has about $0.16$ nucleons in a cube of side $10^{-15}$ metres, and its density is set by a balance of attraction and repulsion that this model does not have.
+
+So the model can say: in SU(3) gauge theory, with the quarks as the only matter field, there is a regime in which baryons attract, droplets have a surface energy and matter appears by a jump, and all this can be proved with all signs taken into account. It cannot say why real nuclei have the density and the binding energy that they have.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=.6]
+\begin{scope}
+\foreach \x in {0,...,5}\foreach \y in {0,...,3}{\fill[gray!60](\x,\y)circle(.05);}
+\foreach \y in {0,...,3}\foreach \x in {0,...,4}{\draw[gray!45,line width=2.2pt](\x+.14,\y)--(\x+.86,\y);}
+\foreach \x in {0,...,5}\foreach \y in {0,...,2}{\draw[gray!45,line width=2.2pt](\x,\y+.14)--(\x,\y+.86);}
+\foreach \a/\b in {1/1,4/2}{\draw[white,line width=3.4pt](\a-.9,\b)--(\a+.9,\b);\draw[white,line width=3.4pt](\a,\b-.9)--(\a,\b+.9);
+\draw[red!70!black,densely dotted,thick](\a-.86,\b)--(\a+.86,\b);\draw[red!70!black,densely dotted,thick](\a,\b-.86)--(\a,\b+.86);\fill[blue!70!black](\a,\b)circle(.2);}
+\node[font=\footnotesize]at(2.5,-.8){apart: $4+4$ bonds forbidden};
+\end{scope}
+\begin{scope}[xshift=7.4cm]
+\foreach \x in {0,...,5}\foreach \y in {0,...,3}{\fill[gray!60](\x,\y)circle(.05);}
+\foreach \y in {0,...,3}\foreach \x in {0,...,4}{\draw[gray!45,line width=2.2pt](\x+.14,\y)--(\x+.86,\y);}
+\foreach \x in {0,...,5}\foreach \y in {0,...,2}{\draw[gray!45,line width=2.2pt](\x,\y+.14)--(\x,\y+.86);}
+\draw[white,line width=3.4pt](1.1,1)--(3.9,1);\foreach \a in {2,3}{\draw[white,line width=3.4pt](\a,.1)--(\a,1.9);\draw[red!70!black,densely dotted,thick](\a,.14)--(\a,1.86);}
+\draw[red!70!black,densely dotted,thick](1.14,1)--(3.86,1);\foreach \a in {2,3}{\fill[blue!70!black](\a,1)circle(.2);}
+\node[font=\footnotesize]at(2.5,-.8){neighbours: $7$ bonds forbidden};
+\end{scope}
+\begin{scope}[xshift=15.2cm]
+\draw[->](0,0)--(5,0)node[below,font=\small]{$3\mu$};\draw[->](0,0)--(0,3.3)node[left,font=\small]{$\rho$};
+\draw[blue!70!black,very thick](0,0)--(2.4,0);\draw[blue!70!black,very thick](2.4,2.3)--(4.7,2.3);\draw[blue!70!black,densely dotted](2.4,0)--(2.4,2.3);
+\node[left,font=\small]at(0,2.3){$1$};\node[below,font=\small]at(2.4,0){$3\mu_c$};
+\node[font=\small]at(2.4,-1.2){};
+\end{scope}
+\end{tikzpicture}
+\caption{Left and middle: a slice of the lattice at one time, drawn in two space dimensions. Mesons may occupy the grey bonds; the baryons (dots) block the dotted ones. In three space dimensions the numbers are $6+6$ and $11$. Right: the baryon density per site at temperature zero (Theorem~\ref{thm:one}).}
+\label{fig:one}
+\end{figure}
+
+\subsection{The model}\label{sec:model}
+The conventions are those of the companion paper \cite{Chiral}, which treats the chiral condensate of the same theory at $\mu=0$. Let $\Lam=\Z/N_t\times(\Z/L)^3$ with $N_t\ge4$ even and $L$ a multiple of $4$; $V=L^3$. The direction $0$ is time, and $T=1/N_t$ is the temperature in lattice units. Each link $(x,x+\nu)$ carries $U_\nu(x)\in\SU$ with Haar measure, each site Grassmann variables $\psi_a(x),\bpsi_a(x)$, $a=1,2,3$. Let $\sigma_x=\sum_a\bpsi_a(x)\psi_a(x)$. The weight is $\ee^{A}$ with
+\begin{multline}\label{action}
+A=\sum_{x,\nu}\eta_\nu(x)\bigl[\ee^{\mu\delta_{\nu0}}\bpsi(x)U_\nu(x)\psi(x+\nu)-\ee^{-\mu\delta_{\nu0}}\bpsi(x+\nu)U_\nu(x)^\dagger\psi(x)\bigr]\\
++M\sum_x\sigma_x+\frac\beta3\sum_p\re\tr U_p,\qquad\eta_\nu(x)=(-1)^{x_0+\dots+x_{\nu-1}},
+\end{multline}
+$U_p$ being the product of the matrices around the plaquette $p$. The quark fields are antiperiodic in all four directions. In the usual normalisation the hopping has a factor $\frac12$; then the mass is
+\begin{equation}\label{mass}
+am=M/2 .
+\end{equation}
+(The companion paper writes $m$ for our $M$.) Here $a$ is the lattice spacing; from now on energies are in units of $1/a$. The real number $\mu\ge0$ is the chemical potential of the quarks, so a baryon has $3\mu$. The Grassmann integral is normalised by $\int\ee^{\bpsi K\psi}=\det K$, and
+\[
+Z(\mu)=\int\dd U\int\dd\bpsi\,\dd\psi\;\ee^{A},\qquad P(\mu)=\frac{\ln Z(\mu)}{VN_t},\qquad P_0=P(0),\qquad\rho=\frac13\frac{\partial P}{\partial\mu}.
+\]
+$P$ is the pressure (divided by $T$ and per site of the space-time lattice) and $\rho$ the number of baryons per site of space. The value of $P$ depends on the normalisation of the Grassmann integral; with ours the saturated lattice has exactly the pressure $3\mu$ at $\beta=0$, and only differences to it matter below. We shall see that $Z(\mu)=\sum_N\ee^{3\mu NN_t}Z_N$ with $Z_N=Z_{-N}\ge0$; the integer $N$ is the baryon number, and $\abs N\le V$. The lowest energy with baryon number $N$ is
+\begin{equation}\label{EN}
+E_N=-\lim_{N_t\to\infty}\frac1{N_t}\ln Z_N\in(-\infty,\infty].
+\end{equation}
+
+\subsection{Results}\label{sec:results}
+For $M>0$ and $d=0,\dots,7$ put $c=(M^2+1)^{-1/2}$, $g=(-c-\ln(1-c))/c^2$ and
+\begin{gather}
+G_d=\frac32\ln\Bigl(1+\frac1{M^2+d}\Bigr)-\frac{3gd}{(M^2+1)(M^2+1+d)},\qquad z=M^{-3}\ee^{-G_0-\dots-G_7},\qquad\alpha=\frac{G_7}6,\label{Gd}\\
+\kappa(y)=\frac y{1-7y}+\frac{7y^3}{(1-7y)^2},\qquad b=\alpha-\kappa(z\ee^{12\alpha}).\label{b}
+\end{gather}
+By Lemma~\ref{lem:cert} below, $M^2b\ge0.02$ for $6\le M\le7$, $M^2b\ge0.04$ for $7\le M\le10$, $M^2b\ge0.1$ for $M\ge10$, and $M^2b\to\frac14$ as $M\to\infty$. For a set $D$ of sites (of space or of space-time) $\abs{\partial D}$ is the number of bonds in space directions with exactly one end in $D$. Let $s(N)$ be the smallest $\abs{\partial A}$ among the sets $A\subset(\Z/L)^3$ with $N$ elements; $s(1)=6$.
+
+\begin{theorem}[infinite coupling, $am\ge3$]\label{thm:one}
+Let $\beta=0$ and $M=2am\ge6$. For all $\mu\ge0$ and all $L,N_t$ as above:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item $\displaystyle\max(P_0,3\mu)\le P(\mu)\le P_0+\frac1{N_t}\ln\bigl(1+\ee^{(3\mu-P_0)N_t}+\ee^{-P_0N_t}\bigr)\le\max(P_0,3\mu)+\frac{\ln3}{N_t}.$
+\item At temperature zero ($N_t\to\infty$ with $L$ fixed, or $L,N_t\to\infty$ in any order) $P_0$ converges and $P(\mu)=\max(P_0,3\mu)$. Thus with $\mu_c=P_0/3$ the baryon density is exactly $0$ for $\mu<\mu_c$ and exactly $1$ per site for $\mu>\mu_c$.
+\item For fixed $L$ and $0<N<V$
+\[
+E_N-E_0\ \ge\ 3\mu_cN+b\,s(N),\qquad E_V-E_0=3\mu_cV .
+\]
+So a droplet of $N$ baryons in the vacuum has a positive surface energy, at least $b$ for each bond of the smallest boundary that $N$ sites can have. In particular a single baryon has an energy of at least $3\mu_c+6b$ above the vacuum, while in the saturated lattice each baryon has $3\mu_c$: it is bound by at least $6b\ge0.03/(am)^2$.
+\item Let $T=1/N_t>0$ and $\eps=\ee^{-3bN_t}+\ee^{-P_0N_t}+(\ln2)(L^{-1}+L^{-3})$. Then $\rho\le\sqrt\eps$ if $3\mu\le P_0-T\sqrt\eps$, and $\rho\ge1-\sqrt\eps$ if $3\mu\ge P_0+T\sqrt\eps$.
+\end{enumerate}
+\end{theorem}
+
+For $T\ll b$ part (d) says that in a large box the density passes from almost $0$ to almost $1$ within an extremely small interval of $\mu$. This alone does not exclude a very steep but continuous curve. For large $M$ we can exclude it.
+
+\begin{theorem}[infinite coupling, low positive temperature]\label{thm:two}
+Let $\beta=0$. There are absolute constants $M_1$ and $c_1$ such that for every $M\ge M_1$ and every even $N_t\ge c_1M^2$ there is a $\mu_c(M,N_t)$ with the following property. In an open interval around $\mu_c$ the pressure has a limit as $L\to\infty$, and at $\mu_c$ the baryon density of the infinite system jumps: its limit from the left is at most $0.05$ and its limit from the right at least $0.95$.
+\end{theorem}
+
+\begin{theorem}[small $\beta$, temperature zero]\label{thm:three}
+Let $P_\YM(\beta)$ be the pressure of the gauge field alone,
+\[
+P_\YM(\beta)=\frac1{VN_t}\ln\int\dd U\,\exp\Bigl(\frac\beta3\sum_p\re\tr U_p\Bigr).
+\]
+There are absolute constants $M_2$, $\beta_2>0$ and $C$ such that for $M\ge M_2$, $0\le\beta\le\beta_2$, $\mu\ge0$ and all $L,N_t$ as above
+\[
+\max(P_0,3\mu+P_\YM)\ \le\ P(\mu)\ \le\ \max(P_0,3\mu+P_\YM)+\frac C{N_t} .
+\]
+So at temperature zero ($N_t\to\infty$, for every $L$) the density is exactly $0$ below and exactly $1$ above $\mu_c$, where $3\mu_c=P_0-P_\YM$ is the pressure that the quarks give to the vacuum. Moreover, for fixed $L$ and $0<N<V$,
+\[
+E_N-E_0\ \ge\ 3\mu_cN+\frac1{2M^2}=3\mu_cN+\frac1{8(am)^2} .
+\]
+\end{theorem}
+
+The number $\beta_2$ does not depend on $M$. We have not computed $M_1,c_1,M_2,\beta_2$ and $C$; the proofs give very large $M_1,M_2$ and a very small $\beta_2$. In what follows we speak of the inequalities of Theorem~\ref{thm:one} as certified; for Theorems~\ref{thm:two} and \ref{thm:three} there is a proof on paper only.
+
+\subsection{Size of the attraction}\label{sec:size}
+The numbers behind the theorems follow from the expansion in $1/M$ (Section~\ref{sec:polymer}). For large $M$ and $\beta=0$
+\begin{equation}\label{expansion}
+3\mu_c=P_0=3\ln M+\frac{12}{M^2}-\frac{90}{M^4}+O(M^{-6}).
+\end{equation}
+Each bond contributes $3\ln(1+M^{-2})\approx3/M^2$ to the logarithm of $Z$ if it is free, and nothing if a baryon sits at one of its ends. To leading order the energy of $N$ static baryons on a set $A$ is therefore $3\mu_cN+\frac3{2M^2}\abs{\partial A}$. Hence two neighbours attract each other with the energy
+\begin{equation}\label{attraction}
+\frac3{M^2}=\frac3{4(am)^2}\quad\text{per bond},
+\end{equation}
+a single baryon has the energy $3\mu_c+9/M^2+\dots$, and in the saturated lattice each baryon gains $9/M^2$, the attraction of three bonds, since each of its six bonds is shared by two baryons. The motion of the baryons is weaker: a step to a neighbouring site costs a factor of about $M^{-3}$. This is why attraction wins at temperature zero, and the whole difficulty is to show it for all shapes of the droplet and all signs at once. At a fixed positive temperature $T$ the opposite is to be expected for very heavy quarks: when $3/M^2$ is small against $T$, the baryons hardly feel each other and the jump disappears. This is the reason for the condition $N_t\ge c_1M^2$ in Theorem~\ref{thm:two}. The constant $b$ of Theorem~\ref{thm:one} is about one sixth of the true surface energy $3/(2M^2)$ for large $M$, and much smaller near $M=6$ (Table~\ref{tab:energies}).
+
+\subsection{What is not proved}\label{sec:not}
+\begin{itemize}[leftmargin=1.6em]
+\item The quarks are heavy: $am\ge3$ means a mass of three or more in units of the inverse lattice spacing, that is, heavier than the cutoff of the lattice. Nothing is proved for light quarks. There the vacuum is quite different, with light pions and a broken chiral symmetry \cite{Chiral}.
+\item The coupling is infinite or very strong. Simulations that aim at the theory without lattice use $\beta$ of about $6$ and more. No statement about that theory follows, and no binding energy of nature is computed.
+\item The dense phase is the saturated lattice, an effect of the lattice. The model has no nuclear matter at the density found in nuclei, no spin and no distinction of protons and neutrons.
+\item At positive temperature nothing is proved for $\beta>0$, and for $\beta=0$ only for $M\ge M_1$ with a constant that we have not computed.
+\item The sign problem of simulations is not solved. We avoid it here because each negative sign sits on a closed quark line that winds around the lattice in time, and the sizes of all these lines can be summed.
+\end{itemize}
+
+\subsection{Earlier work}\label{sec:earlier}
+\emph{The transition in physics.} Rossi and Wolff \cite{RW} showed that the theory with the gauge group U($N$) is a gas of monomers and dimers at $\beta=0$. For SU(3) there are closed baryon lines in addition; Karsch and M\"utter \cite{KM} gave a form of the partition function that is suited to simulations at nonzero baryon density, and saw a clear signal of a transition of first order. Dagotto, Karsch and Moreo \cite{DKM} studied the gauge group SU(2), where a baryon consists of two quarks; that is another problem, and they found no chiral transition there. De Forcrand and Fromm \cite{dFF} determined the phase diagram of SU(3) for massless quarks by simulation. At temperature zero they find that the baryon density jumps from $0$ to the saturation value $1$, at $3\mu_c=1.78$ in lattice units, far below the baryon mass $2.88$. They explain this, as we do for heavy quarks, by a strong attraction between nearest neighbours, which comes from the rearrangement of the mesons around the baryons. They measure the potential, estimate the surface tension, and compare with mean-field theory (references there). That the critical value lies about $30$ per cent below the baryon mass had been noted by de Forcrand and Kim \cite{dFK}, with a strong nuclear attraction as a possible reason. For the limit of continuous time see Klegrewe and Unger \cite{KU}. Kim, Pattanaik and Unger \cite{KPU} simulate the model of the present paper, with a quark mass, at $\beta=0$ and in leading order in $\beta$. For $am\le1$ the critical chemical potential depends only weakly on $\beta$. At $\beta=0$ and the temperature $aT=\frac18$ the transition of first order ends at about $am=1.7$; for heavier quarks the density rises continuously. This does not contradict our theorems, which for $am\ge3$ concern temperature zero: the attraction \eqref{attraction} decreases like $1/M^2$, so heavier quarks need lower temperatures. For heavy quarks of Wilson's type, Fromm, Langelage, Lottini, Neuman and Philipsen \cite{FLLNP} and Langelage, Neuman and Philipsen \cite{LNP} derived an effective theory from expansions in the coupling and in the hopping. Its evaluation shows the onset of nuclear matter as a transition of first order at low temperature, near the point where the chemical potential of a baryon equals its mass, and a binding energy that decreases exponentially as the mesons get heavier. So the transition itself is known, also its dependence on the mass and on $\beta$. What we add is a proof. (Of \cite{dFF} we read the text, of \cite{KPU} the parts used here, of the other papers in this paragraph the abstracts.)
+
+\emph{Proofs at nonzero chemical potential.} Tomboulis \cite{T13} treats SU($N$) lattice gauge theory at infinite coupling with any number of \emph{massless} staggered fields. If $\mu$ is sufficiently large, an expansion in the links in space directions converges in infinite volume at every temperature, and there is no spontaneous breaking of chiral symmetry. In \cite{T14} this is extended to small $\beta$. Since chiral symmetry is broken at $\mu=0$ (see \cite{Chiral} for a proof and for earlier ones), Tomboulis concludes that there is a chiral transition at some critical $\mu$. These are theorems about the dense side of the phase diagram for massless quarks. They do not determine the order or the place of the transition and say nothing about the baryon density. For Wilson's quarks a recent record of Eriksson \cite{Er} states a bound from the other side: the density decreases exponentially with $N_t$, uniformly in $\beta$ and in the volume, as long as $\varkappa$ and $\ee^{\mu}$ are so small that the hopping series converges; this range ends below the onset. (Of \cite{T13} and \cite{T14} we read introduction, results and conclusion, of \cite{Er} only the abstract.)
+
+\emph{Proofs about baryons at strong coupling.} Faria da Veiga and O'Carroll study lattice QCD at strong coupling with Wilson's action, $4\times4$ spin matrices, two or three flavours and small hopping parameter $\varkappa$ by the methods of constructive field theory. We read \cite{FO1} in the parts that are used here, and \cite{FO2} in abstract. In \cite{FO1} the baryons have the mass $-3\ln\varkappa+O(\varkappa^3)$, and two baryons feel a potential between nearest neighbours of size $\varkappa^2$, which results from an exchange of a quark and an antiquark that the authors do not interpret as the exchange of a meson. In a ladder approximation they find bound states with binding energies of about $12\varkappa^2$ and $4\varkappa^2$ in the sector of isospin $0$. The potential is attractive or repulsive depending on spin and isospin. If one reads $1/M$ as the hopping parameter, our baryon has the mass $3\ln M+O(M^{-2})$ and neighbours attract with $3/M^2$: the same orders and the same range. The numbers $12$, $4$ and $3$ cannot be compared directly, since the models differ. With one staggered field there is a single baryon state per site, and the sign is always attractive. The two papers treat one and two baryons in the vacuum and not a density or a transition.
+
+\emph{Methods.} Reflection positivity for lattice gauge theory with fermions is due to Osterwalder and Seiler \cite{OS}, chessboard estimates to Fr\"ohlich, Israel, Lieb and Simon \cite{FILS}. For Theorem~\ref{thm:two} we use the theory of phase transitions at low temperature of Pirogov and Sinai \cite{PS} in the form of Zahradn\'\i k \cite{Zah} and of Borgs and Imbrie \cite{BI}, who allow weights with signs, together with the expansion of Koteck\'y and Preiss \cite{KP}. The proof is written out for our case.
+
+We searched on 24 December 2026 (web, arXiv, DataCite, public code repositories) and found no proof of this transition. The search is not exhaustive, and we may have missed one.
+
+\subsection{The idea of the proof}\label{sec:idea}
+Integrate out the gauge field at $\beta=0$. What remains are mesons and closed baryon lines with signs. Only a line that winds around the time direction knows about $\mu$, through the factor $\ee^{3\mu wN_t}$ with its winding number $w$. Write this factor as $1+(\ee^{3\mu wN_t}-1)$ and sum the $1$ back with everything else. The rest is the partition function at $\mu=0$ of the sites that the chosen lines leave free (formula~\eqref{exact}). It is an integral of positive determinants. All negative signs now sit on winding lines, and there we may take absolute values.
+
+Two estimates finish the job. The free partition function pays for each boundary bond of the lines: this follows from reflection positivity at $\mu=0$ (Section~\ref{sec:cost}). And the number of ways in which the lines can move sideways is controlled by the same boundary, because a baryon in the interior of a droplet has no free neighbour to go to. For this we cut each line at its last passage through each time (Section~\ref{sec:last}). The payment beats the number of ways if $b>0$. No expansion is needed, and the bounds hold for all $L$ and $N_t$.
+
+\section{Closed lines and an exact formula}\label{sec:loops}
+In this section $\beta=0$. Write $s_{xy}=-s_{yx}=\pm1$ for the signs of the links (the $\eta_\nu$ and the antiperiodic signs) and $U_{yx}=U_{xy}^\dagger$.
+
+\begin{lemma}\label{lem:link}
+For a link $(x,y)$ and numbers $u,u'$ with $uu'=1$,
+\begin{multline*}
+\int\dd U\exp\bigl(s_{xy}[u\,\bpsi(x)U\psi(y)-u'\,\bpsi(y)U^\dagger\psi(x)]\bigr)=\sum_{k=0}^3\frac{(3-k)!}{3!\,k!}(\sigma_x\sigma_y)^k\\
++s_{xy}\,u^3\prod_a\bpsi_a(x)\psi_a(y)+s_{yx}\,u'^3\prod_a\bpsi_a(y)\psi_a(x).
+\end{multline*}
+\end{lemma}
+\begin{proof}
+Expand both exponentials. At each end there are only three $\bpsi$ and three $\psi$, so a term contains $j\le3$ factors $U$ and $k\le3$ factors $U^\dagger$, and it vanishes unless $j-k\in\{0,\pm3\}$. For $j=3$, $k=0$ the term is $\det U=1$ times the product of the three pairs. For $j=k$ we use $\int U_{ab}\cc{U_{cd}}\,\dd U=\frac13\delta_{ac}\delta_{bd}$; the same formula for the minors of order two, which are up to signs the complex conjugates of the entries of $U$; and $\det U=1$. This gives the coefficients $1$, $\frac13$, $\frac13(\frac1{2!})^2=\frac1{12}$ and $(\frac1{3!})^2=\frac1{36}$ of $(\sigma_x\sigma_y)^k$ for $k=0,1,2,3$.
+\end{proof}
+
+Now integrate over the $\psi,\bpsi$. A site is either passed by one baryon line (one factor $\prod_a\bpsi_a$ from one link, one $\prod_a\psi_a$ from another), or it carries $n$ factors of the mass term and mesons on its bonds. The result is a gas of monomers, dimers and baryon lines as in \cite{RW,KM}. A \emph{loop} is a closed directed path of nearest neighbours that visits each of its sites once and has at least four sites; $w(C)\in\Z$ is the number of times that the loop $C$ winds around the time direction. Then
+\begin{equation}\label{loopform}
+Z(\mu)=\sum_{F}\Bigl(\prod_{C\in F}s(C)\,\ee^{3\mu w(C)N_t}\Bigr)Z_{\mathrm{md}}(\Lam\setminus F),\qquad s(C)=-\prod_{(x,y)\in C}s_{xy}=\pm1 .
+\end{equation}
+$F$ runs over all families of pairwise disjoint loops, and $Z_{\mathrm{md}}(D)>0$ is the monomer-dimer sum: a multiplicity $k_e\in\{0,1,2,3\}$ on each bond inside $D$ with weight $(3-k_e)!/(3!\,k_e!)$, and at each site a number $n_x\ge0$ of monomers with weight $3!\,M^{n_x}/n_x!$, such that $n_x+\sum_{e\ni x}k_e=3$. (Loops have an even number of sites; the sign of such a cycle in a determinant is $-1$, which gives $s(C)$. For a straight line in time the product of the $s_{xy}$ is $-1$, so $s(C)=+1$.)
+
+For $D\subset\Lam$ let $Z(D)$ be the partition function of the theory at $\mu=0$ on the sites $D$ with the links inside $D$. If $K_D$ is the antihermitian matrix of the hopping inside $D$, then
+\begin{equation}\label{ZD}
+Z(D)=\int\dd U\det(M+K_D)\ \ge\ M^{3\abs D}>0,
+\end{equation}
+because $K_D$ connects even with odd sites, its nonzero eigenvalues come in pairs $\pm\ii\lambda$, and each pair contributes $M^2+\lambda^2$.
+
+\begin{lemma}\label{lem:exact}
+Let $W$ run over all families of pairwise disjoint loops that all have $w(C)\ne0$, and let $\abs W$ be the number of sites of $W$. Then
+\begin{equation}\label{exact}
+Z(\mu)=\sum_W\Bigl(\prod_{C\in W}s(C)\bigl(\ee^{3\mu w(C)N_t}-1\bigr)\Bigr)\,Z(\Lam\setminus W).
+\end{equation}
+\end{lemma}
+\begin{proof}
+In \eqref{loopform} write $\ee^{3\mu wN_t}=1+(\ee^{3\mu wN_t}-1)$ for each loop with $w\ne0$, and multiply out. Let $W$ be the set of loops for which the second term is chosen. The sum over all other loops, each now with the weight $s(C)$, and over the monomers and dimers is the loop form of $Z(\Lam\setminus W)$ at $\mu=0$.
+\end{proof}
+
+For $\mu\ge0$ the factor of a loop is at most $\ee^{3\mu w(C)N_t}$ if $w(C)>0$ and at most $1$ if $w(C)<0$. Let $n_+(W)$ be the sum of the positive $w(C)$ and $n_-(W)$ the sum of the $\abs{w(C)}$ with $w(C)<0$. Then
+\begin{equation}\label{absolute}
+\abs{Z(\mu)}\le\sum_W\ee^{3\mu N_tn_+(W)}\,Z(\Lam\setminus W).
+\end{equation}
+
+\section{Reflection positivity at zero chemical potential}\label{sec:rp}
+Here $\beta\ge0$ is arbitrary and $\mu=0$. The argument is that of \cite{OS}; we give it in the form in which we need it.
+
+\emph{Signs.} Replacing $\psi(x),\bpsi(x)$ by $\pm\psi(x),\pm\bpsi(x)$ at some sites (the same sign for both) changes the signs $s_{xy}$ but no integral. Two sets of signs are related in this way if and only if they have the same product around each plaquette and around each straight closed line. For \eqref{action} these products are $-1$ and $-1$. So all directions are alike, and for a given direction $i$ we may take $s=1$ for all links in direction $i$ except for those between two neighbouring layers, which can be placed where we want, where $s=-1$, and signs $s_{x,x+j}$ proportional to $(-1)^{x_i}$ for the other directions $j$.
+
+\emph{Reflection.} Let $\theta$ be the reflection $x_i\to1-x_i$. It has two planes, between the layers $0$ and $1$ and between $\ell/2$ and $\ell/2+1$, where $\ell$ is the length of the torus in direction $i$; put the sign $-1$ at the second plane. Let $\Lam_+$ be the half $1\le x_i\le\ell/2$, which has at least two layers. Extend $\theta$ to an antilinear map that reverses products, with
+\[
+\theta\psi_a(x)=\bpsi_a(\theta x),\quad\theta\bpsi_a(x)=\psi_a(\theta x),\quad(\theta f)(U)=\cc{f(\theta U)},\quad(\theta U)_{xy}=U_{\theta x\,\theta y}.
+\]
+\begin{lemma}\label{lem:rp}
+Let $F$ be an even element of the algebra generated by the fields in $\Lam_+$ and the functions of the links in $\Lam_+$, invariant under gauge transformations. Then $\int\theta(F)F\,\ee^A\ge0$.
+\end{lemma}
+\begin{proof}
+Let $A_\pm$ be the terms of $A$ inside the two halves. For a link in direction $i$ from $x$ to $y$ inside $\Lam_+$, $\theta(\bpsi(x)U_{xy}\psi(y))=\bpsi(\theta y)U_{\theta y\,\theta x}\psi(\theta x)$, which is the hopping term of the reflected link in the forward direction, and the same holds for the backward term. For the other directions the forward term becomes a backward term, which has the opposite sign in \eqref{action}; the factor $(-1)^{x_i}$ also changes its sign under $\theta$, so the two signs cancel. The mass term and the plaquettes go over into themselves. Hence $\theta A_+=A_-$.
+
+By a gauge transformation in the layers $0$ and $\ell/2+1$ the matrices on all links that cross the planes become $1$. The crossing terms of the first plane are, for $x$ in layer $1$, $\bpsi(\theta x)\psi(x)-\bpsi(x)\psi(\theta x)=\sum_a[\theta(\psi_a(x))\psi_a(x)+\theta(\bpsi_a(x))\bpsi_a(x)]$. At the second plane one finds the same with the sign $-1$, which the sign $s=-1$ on these links turns into $+1$. A plaquette that crosses a plane gives $\re\tr U_{xy}U_{\theta x\,\theta y}^\dagger=\frac12\sum_{ab}[\theta(u_{ab})u_{ab}+\theta(\cc{u_{ab}})\cc{u_{ab}}]$ with $u=U_{xy}$. So the exponential of all crossing terms is a sum of products $\theta(f)f$ with coefficients $\ge0$; for the fields, $\prod_j(1+\theta(c_j)c_j)=\sum_I\theta(c_I)c_I$ with $c_I=\prod_{j\in I}c_j$. Since $F$ and $A_\pm$ are even, the integral is a sum with positive coefficients of terms $\int\theta(H)H$ with $H=c_IfF\ee^{A_+}$. The Grassmann integral over both halves gives $\cc{h(\theta U)}h(U)$, where $h$ is the coefficient of $\prod\bpsi_a(x)\psi_a(x)$ in $H$, and the integral over the links gives $\abs{\int h}^2\ge0$.
+\end{proof}
+
+\begin{lemma}\label{lem:canonical}
+For all $\beta\ge0$ and real $\mu$ we have $Z(\mu)=\sum_Q\ee^{\mu QN_t}Z_{(Q)}$ with integers $\abs Q\le3V$, $Z_{(Q)}=Z_{(-Q)}\ge0$, and $Z_{(Q)}=0$ unless $3$ divides $Q$. So with $Z_N=Z_{(3N)}$
+\[
+Z(\mu)=\sum_{N=-V}^V\ee^{3\mu NN_t}Z_N .
+\]
+$\ln Z$ is convex in $\mu$, $Z(\mu)\ge Z(0)$, and $Z_V=\int\dd U\exp(\frac\beta3\sum_p\re\tr U_p)$, which is $1$ for $\beta=0$. Moreover the limits \eqref{EN}, $\lim_{N_t}P_0$ and $\lim_{N_t}P_\YM$ exist for fixed $L$.
+\end{lemma}
+\begin{proof}
+By a rescaling of the fields we can move all factors $\ee^{\pm\mu}$ to the links of one time plane, where they become $\ee^{\pm\mu N_t}$. Replace $\mu N_t$ by $\ii\phi$ and choose this plane as the reflection plane between the layers $0$ and $1$. The crossing term becomes $\sum_a[\ee^{\ii\phi}\theta(\psi_a)\psi_a+\ee^{-\ii\phi}\theta(\bpsi_a)\bpsi_a]$, and the sum over $I$ in the last proof acquires the factors $\ee^{\ii\phi Q}$, $Q$ being the number of $\psi$ minus the number of $\bpsi$ in $c_I$ at this plane. So the Fourier coefficients $Z_{(Q)}$ are sums of squares. Complex conjugation of all matrices, together with $K\to K^{\mathsf T}$ and the change of sign at all odd sites, exchanges $\phi$ and $-\phi$. Multiplying all time links of one plane by $\ee^{2\pi\ii/3}$ changes neither the Haar measure nor the plaquettes, and multiplies $Z_{(Q)}$ by $\ee^{2\pi\ii Q/3}$. Convexity and $Z(\mu)\ge Z(0)$ follow at once. For $Q=3V$ the $V$ links of each time plane carry $3V$ quarks forward, that is, the term $\prod_a\bpsi_a(x)\psi_a(x+0)$ with coefficient $\det U=1$ and a sign on every time link. This leaves one term $\pm1$ for each $U$, and since $Z_{(3V)}\ge0$ the sign is $+$.
+
+For the limits, let $Y(2j)$ be $Z_N$, $Z(0)$ or $Z_V$ on the torus with $N_t=2j$. If we cut it into parts with $j-1$ and $j+1$ layers instead of two halves, the representation in the last proof, a sum of products of a function of one part and a function of the other, and the Schwarz inequality give $Y(2j)^2\le Y(2j-2)\,Y(2j+2)$ for $j\ge3$. So $\ln Y(2j)$ is convex in $j$ and bounded by a constant times $j$, and $\ln Y(2j)/2j$ converges (to $-\infty$ if $Y$ vanishes).
+For $\beta=0$ the limits \eqref{EN} can also be seen as follows. Choose the signs such that $\eta_0(x)$ is the parity of the point of space and all $\eta_j$ are independent of time. Then the operator $T_N$ of one time slice in the sector $N$ does not depend on time, it is real and symmetric after a scaling by the weights of the dimers, and $Z_N=\Tr T_N^{N_t}$ for even $N_t$. The programs of Section~\ref{sec:tests} use this form.
+\end{proof}
+
+\section{The cost of a boundary}\label{sec:cost}
+We return to $\beta=0$. For a direction $i\in\{1,2,3\}$ of space and a parity $p\in\{0,1\}$ let $J(i,p)$ be the set of all links $(x,x+i)$ with $x_i\equiv p\pmod2$. Each site has exactly one end of a link of $J(i,p)$. Let $P_s$ be the pressure per site of the lattice $\Lam$ at $\mu=0$ from which the links $J(i,p)$ have been taken away; by symmetry it does not depend on $i$ and $p$.
+
+\begin{lemma}\label{lem:chess}
+For every $D\subset\Lam$
+\[
+Z(D)\le\exp\Bigl(P_0\abs D-\frac{P_0-P_s}6\,\abs{\partial D}\Bigr).
+\]
+\end{lemma}
+\begin{proof}
+Removing a site $x$ from the lattice is the same as inserting $q_x=\prod_a\bpsi_a(x)\psi_a(x)$ into the integral, since $q_x$ leaves no room for any other field at $x$. Here $q_x$ is even and gauge invariant, and $\theta q_x=q_{\theta x}$. Fix $(i,p)$ and divide $\Lam$ into the pairs $J(i,p)$. The numbers of pairs in direction $i$ (this is $L/2$) and of sites in the other directions are even, and all reflections in the planes between the pairs satisfy Lemma~\ref{lem:rp}. So the chessboard estimate \cite{FILS} applies: $Z(D)$ is at most the product over all pairs of $z(\tau)$, where $\tau\in\{\text{in},\text{out}\}^2$ tells which of the two sites lie in $D$, and $z(\tau)^{\abs\Lam/2}$ is the partition function for the pattern obtained from this one pair by all reflections. If both sites are in $D$ this is $Z(\Lam)$, so $z=\ee^{2P_0}$. If both are out, $z=1$. If one is in and one is out, the reflections produce slabs of two layers inside $D$, separated by two empty layers. In such a slab the layers are joined by links of $J(i,1-p)$ only, so $z=\ee^{P_s}$. Let $n(i,p)$ be the number of mixed pairs. Then $\ln Z(D)\le P_0\abs D-(P_0-P_s)n(i,p)$. Take the mean over the six choices; $\sum_{i,p}n(i,p)=\abs{\partial D}$.
+\end{proof}
+
+\begin{lemma}\label{lem:gain}
+Let $H$ be a union of $d$ of the eight sets of links $J(\nu,p)$, $\nu=0,\dots,3$, and $J$ another of these sets. If $Z_H$ is the partition function at $\mu=0$ of the lattice with the links $H$ only, then $\ln Z_{H\cup J}-\ln Z_H\ge\abs\Lam\,G_d$ with $G_d$ from \eqref{Gd}. Consequently
+\begin{equation}\label{gains}
+P_0-P_s\ge G_7,\qquad P_0\ge3\ln M+G_0+\dots+G_7,\qquad\ee^{-P_0}\le z .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $K_H$, $K_J$ be the hopping matrices, $h=-K_H^2\ge0$ and $B=M^2+1+h$. Each site has one neighbour in $J$, so $K_J^2=-1$. The diagonal entries of $h$ are $d$. Let $\EE$ be the mean with the probability density $\det(M+K_H)/Z_H$ for the matrices on $H$. By Jensen's inequality
+\[
+\ln\frac{Z_{H\cup J}}{Z_H}\ge\EE\int\dd U_J\,\bigl[\ln\det(M+K_H+K_J)-\ln\det(M+K_H)\bigr].
+\]
+As in \eqref{ZD}, $\ln\det(M+K)=\frac12\Tr\ln(M^2-K^2)$. Put $Q=-(K_HK_J+K_JK_H)$ and $Y=B^{-1/2}QB^{-1/2}$. Then $M^2-(K_H+K_J)^2=B+Q$, and the bracket is
+\begin{equation}\label{bracket}
+\tfrac12\Tr\ln\bigl(1+(M^2+h)^{-1}\bigr)+\tfrac12\Tr\ln(1+Y).
+\end{equation}
+\emph{Lower bound for the first term.} The function $t\mapsto\ln(1+1/(M^2+t))$ is convex for $t\ge0$. Apply Jensen's inequality to the spectral measure of $h$ in each basis vector, which has the mean $d$: the term is at least $\frac32\ln(1+1/(M^2+d))$ per site.
+
+\emph{Second term.} For every vector $v$, $\abs{\av{v,Qv}}\le2\norm{K_Hv}\norm v$ and $\av{v,Bv}=(M^2+1)\norm v^2+\norm{K_Hv}^2\ge2\sqrt{M^2+1}\,\norm v\,\norm{K_Hv}$. So $\norm Y\le c=(M^2+1)^{-1/2}<1$. Since $(y-\ln(1+y))/y^2$ decreases in $y$, $\ln(1+y)\ge y-gy^2$ for $y\ge-c$. The mean of $\Tr Y$ over $U_J$ is $0$, because $Q$ is linear in the matrices $U_J$. For $\Tr Y^2=\Tr RQRQ$ with $R=B^{-1}$ we use that for a matrix $X$ which does not depend on $U_J$
+\[
+\int\dd U_J\;K_JXK_J=-\bigoplus_x\tfrac13(\tr X_{x'x'})\,1_3 ,
+\]
+where $x'$ is the partner of $x$ in $J$; the entries with $y=x'$ contain $\int U_{ab}U_{cd}\,\dd U=0$. Of the four terms of $\Tr RQRQ$ two contain diagonal blocks of $RK_H$, which vanish because $R$ connects sites of equal parity. The other two are equal, and
+\[
+\int\dd U_J\Tr Y^2=2\sum_x\tr(Rh)_{xx}\cdot\tfrac13\tr R_{x'x'}\le\sum_x\frac{6d}{(M^2+1+d)(M^2+1)},
+\]
+because $t/(M^2+1+t)$ is concave and $R\le(M^2+1)^{-1}$. Now \eqref{bracket} is at least $\abs\Lam G_d$ in the mean.
+
+For \eqref{gains} take $d=7$, and start from $H=\emptyset$ with $Z_\emptyset=M^{3\abs\Lam}$ and add the eight sets one after the other.
+\end{proof}
+
+\begin{lemma}\label{lem:limit}
+For fixed $M\ge6$, $P_0$ converges when $L,N_t\to\infty$ in any manner, and for fixed $N_t$ when $L\to\infty$.
+\end{lemma}
+\begin{proof}
+Let $p_*$ be the supremum of $\ln Z(D)/\abs D$ over all finite boxes $D$ of $\Z^4$. A given box fits into every large torus, and $P_0>P_s$ by \eqref{gains}, so Lemma~\ref{lem:chess} gives $\ln Z(D)/\abs D\le P_0$ for large $L,N_t$ and $p_*\le\liminf P_0$. Conversely, cut the torus open to a box by taking away the links across one plane in each direction. For $n$ links the matrix $\ii K$ changes by a hermitian matrix of rank at most $6n$, and $\ln\det(M+K)=\Tr f(\ii K)$ with $f(\lambda)=\frac12\ln(M^2+\lambda^2)$ changes by at most $6n$ times the variation of $f$ on $[-8,8]$, for each choice of the matrices $U$. Hence $P_0\le p_*+C(M)(L^{-1}+N_t^{-1})$. For fixed $N_t$ take boxes in space times $\Z/N_t$.
+\end{proof}
+
+\section{Last passages and the proof of Theorem~\ref{thm:one}}\label{sec:last}
+\subsection{Excursions}
+Let $W$ be a family as in Lemma~\ref{lem:exact}. Give each loop the orientation in which it winds upwards, and attach the label $+$ if this is its own orientation and $-$ if it has been reversed. Lift all loops to $(\Z/L)^3\times\Z$. One gets $n=n_++n_-$ infinite paths from height $-\infty$ to height $+\infty$, pairwise disjoint; the whole picture is invariant under a shift by $N_t$ in height.
+
+For each integer $t$ every path has a \emph{last} step from height $t-1$ to height $t$. Let $A_t\subset(\Z/L)^3$ be the set of the points $x$ such that $(x,t)$ is the end of such a last step. The paths are disjoint, so $\abs{A_t}=n$ for all $t$. We call the points $(x,t)$ with $x\in A_t$ \emph{base sites} and all other sites of $W$ \emph{extra sites}, and we write $e(W)$ for the number of extra sites (in one period), so that
+\begin{equation}\label{count}
+\abs W=nN_t+e(W).
+\end{equation}
+Consider one path between its last step to height $t$ and its last step to height $t+1$ (Figure~\ref{fig:last}). It starts at the base site $(x,t)$, it stays at heights $\ge t$, and it ends at a point $(x',t)$, from where the last step leads to $(x',t+1)$. This piece is an \emph{excursion} with $r\ge0$ extra sites. If $r=0$ then $x'=x$. The family $W$ is determined by the labelled set $A_0$ and all excursions at the heights $0,\dots,N_t-1$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=.68]
+\foreach \y in {0,...,4}{\draw[gray!45](-.4,\y)--(9.4,\y);\node[left,font=\footnotesize]at(-.4,\y){$t{+}\y$};}
+\node[left,font=\footnotesize,fill=white]at(-.4,0){$t\phantom{{+}0}$};
+\draw[blue!70!black,thick](1,-.6)--(1,4.6);
+\draw[blue!70!black,thick](3,-.6)--(3,1);\draw[red!70!black,very thick](3,1)--(5,1);\draw[blue!70!black,thick](5,1)--(5,4.6);
+\draw[blue!70!black,thick](2,-.6)--(2,4.6);
+\draw[blue!70!black,thick](7,-.6)--(7,1);\draw[red!70!black,very thick](7,1)--(7,3)--(8,3)--(8,1);\draw[red!70!black,very thick](8,1)--(9,1);\draw[blue!70!black,thick](9,1)--(9,4.6);
+\foreach \x/\y in {1/0,1/1,1/2,1/3,1/4,2/0,2/1,2/2,2/3,2/4,3/0,3/1,5/2,5/3,5/4,7/0,7/1,9/2,9/3,9/4}\fill[blue!70!black](\x,\y)circle(.11);
+\foreach \x/\y in {4/1,5/1,7/2,7/3,8/3,8/2,8/1,9/1}\draw[red!70!black,fill=white,thick](\x,\y)circle(.12);
+\end{tikzpicture}
+\caption{Base sites (full dots) and extra sites (circles) of four lines, time upwards. At height $t+1$ the third line makes an excursion with $r=2$ extra sites, the fourth one with $r=6$. The two lines on the left cannot start an excursion to each other's place: an excursion must cross the boundary of the set $A_{t+1}$.}
+\label{fig:last}
+\end{figure}
+
+\begin{lemma}\label{lem:count}
+Let $A=A_t$ be given. For $0<7y<1$ the sum of $y^r$ over all excursions with $r\ge1$ extra sites that can start at height $t$ is at most $\kappa(y)\,\abs{\partial A}$, with $\kappa$ from \eqref{b}. The same bound holds for the excursions that can end at height $t$ in a given set $A'$ of end points.
+\end{lemma}
+\begin{proof}
+All sites of an excursion at height $t$ except its start are extra sites. So their projections to space are not in $A$, since $(x,t)$ with $x\in A$ is a base site and no site is visited twice.
+
+If the first step goes sideways, it crosses a boundary bond of $A$ from the inside to the outside. After it there are at most $7^{r-1}$ ways to continue, as a path does not turn back at once. The sum is $\sum_{r\ge1}7^{r-1}y^r=y/(1-7y)$ for each boundary bond.
+
+If the first step goes up, let $k$ be the step that leads back to height $t$ for the first time. It ends at a point outside $A$, so the projected path has crossed a boundary bond in one of the steps $j=2,\dots,k-1$, and $k\le r$; hence $r\ge3$. Given the bond and $j$, there are at most $7^{r-j}$ ways for the steps after $j$ and $7^{j-2}$ ways for the steps $j-1,\dots,2$, read backwards; step $1$ goes up, and this fixes the start. The sum is $\sum_{r\ge3}(r-2)7^{r-2}y^r=7y^3/(1-7y)^2$ for each boundary bond.
+
+For given end points read the excursions backwards. All sites at height $t$ except the last one, including the start, are not end points of other excursions, and the same count applies.
+\end{proof}
+
+\subsection{The numerical inequality}
+\begin{lemma}[three programs]\label{lem:cert}
+For $M\ge6$ we have $7z\ee^{12\alpha}<1$ and $M^2b\ge0.02$ for $6\le M\le7$, $\ge0.04$ for $7\le M\le10$, $\ge0.1$ for $M\ge10$; $M^2b\to\frac14$.
+\end{lemma}
+\begin{proof}
+For $6\le M\le100$ this is checked by interval arithmetic with adaptive bisection (\file{certificate\_1.py}, ball arithmetic), again by exact rational arithmetic with our own series for logarithm and exponential on monotone cells (\file{certificate\_2.py}), and by a third program that was written separately when the proof was checked (\file{certificate\_3.py}). Some values of $M^2b$ are $0.0255$ ($M=6$), $0.0603$ ($7$), $0.1230$ ($10$), $0.1920$ ($20$), $0.2396$ ($100$). For $M\ge100$ we have $\ln(1+x)\ge x-x^2/2$ and $g\le0.504$, so all $G_d$ are positive, $G_7\ge\frac{3}{2M^2}-\frac{23.4}{M^4}\ge1.497/M^2$, $0.2495/M^2\le\alpha\le0.25/M^2$, $z\le M^{-3}$ and $\kappa(z\ee^{12\alpha})\le1.001M^{-3}\le0.0101/M^2$; hence $M^2b\ge0.239$. The limit is clear.
+\end{proof}
+The constant $b$ changes its sign near $M=5.43$; there the present proof ends.
+
+\subsection{Proof of (a) and (b)}
+By \eqref{absolute}, Lemma~\ref{lem:chess} for $D=\Lam\setminus W$, \eqref{gains} and \eqref{count}, with $h=(3\mu-P_0)N_t$,
+\begin{equation}\label{start}
+\abs{Z(\mu)}\le\ee^{P_0VN_t}\sum_W\ee^{hn_+-P_0N_tn_-}\;z^{e(W)}\ee^{-\alpha\abs{\partial W}} .
+\end{equation}
+At height $t$ (modulo $N_t$) the sites of $W$ are those of $A_t$ and some extra sites, and each extra site changes the boundary by at most $6$. So $\abs{\partial W}\ge\sum_t\abs{\partial A_t}-6e(W)$. Fix the labelled set $A_0$ and sum over the excursions, those at the last height first. We may drop the condition that the lines close and are disjoint. At height $t$ the sum over all sets of excursions is at most $\exp(\kappa(z\ee^{6\alpha})\abs{\partial A_t})$ by Lemma~\ref{lem:count}. It is multiplied by $\ee^{-\alpha\abs{\partial A_t}}$, and the product is at most $1$ since $b>0$. So the whole sum is at most $\ee^{hn_+-P_0N_tn_-}$. The sum over all labelled sets $A_0$ is $(1+\ee^h+\ee^{-P_0N_t})^V$. This is the upper bound in (a).
+
+The lower bound follows from Lemma~\ref{lem:canonical}: $Z(\mu)\ge Z(0)$ and $Z(\mu)\ge\ee^{3\mu VN_t}Z_V=\ee^{3\mu VN_t}$. Part (b) follows with Lemmas~\ref{lem:canonical} and \ref{lem:limit}.
+
+\subsection{Proof of (c) and (d)}
+To keep the boundary term we need a matrix. For subsets $A,A'$ of $(\Z/L)^3$ let
+\[
+\mathcal K(A,A')=\ee^{-\alpha(\abs{\partial A}+\abs{\partial A'})/2}\sum(z\ee^{6\alpha})^{\text{number of extra sites}},
+\]
+where the sum runs over all sets of excursions that lead from $A$ to $A'$. Each excursion with $r\ge1$ moves one point and changes the boundary by at most $12\le12r$. So the sum of a row is at most $\ee^{-\alpha\abs{\partial A}}\exp(\kappa(z\ee^{12\alpha})\abs{\partial A})=\ee^{-b\abs{\partial A}}$, and by the second half of Lemma~\ref{lem:count} the sum of the column $A'$ is at most $\ee^{-b\abs{\partial A'}}$. The entries are $\ge0$; hence, as quadratic forms, $\bigl(\begin{smallmatrix}0&\mathcal K\\\mathcal K^{\mathsf T}&0\end{smallmatrix}\bigr)$ is at most the diagonal matrix of the row sums and column sums. Comparing the ordered eigenvalues we get for the singular values $s_j$ of $\mathcal K$
+\[
+\Tr\mathcal K^{N_t}\le\sum_js_j^{N_t}\le2\sum_A\ee^{-bN_t\abs{\partial A}} .
+\]
+The numbers $n_+,n_-$ are the same at all heights, so the same holds for labelled sets, separately for each pair $(n_+,n_-)$. With \eqref{start}
+\begin{equation}\label{trace}
+\sum_{W:\,n_\pm(W)=n_\pm}Z(\Lam\setminus W)\le2\,\ee^{P_0VN_t}\sum_{A}\ee^{-P_0N_t(n_++n_-)-bN_t\abs{\partial A}},
+\end{equation}
+where $A$ runs over the sets with $n_++n_-$ elements and labels.
+
+\emph{Part (c).} Here $L$ is fixed and $P_0$ stands for its limit as $N_t\to\infty$. The product in \eqref{exact} mixes the baryon numbers, and we have to take the coefficient of $\ee^{3\mu NN_t}$:
+\[
+Z_N=\sum_W\Bigl(\prod_{C\in W}s(C)\Bigr)Z(\Lam\setminus W)\sum_{W'\subset W,\;w(W')=N}(-1)^{\abs{W\setminus W'}},
+\]
+where $w(W')$ is the sum of the windings and $\abs{W\setminus W'}$ here is the number of loops. There are at most $V$ loops in $W$, since each of them passes through height $0$. So the inner sum is at most $2^V$, and it is empty unless $n_+(W)\ge N$. By \eqref{trace}
+\[
+Z_N\le2^{V+1}\ee^{P_0VN_t}\sum_{\text{labelled }A,\;n_+\ge N}\ee^{-P_0N_t(n_++n_-)-bN_t\abs{\partial A}} .
+\]
+Taking $j$ points away from a set of $N+j$ points changes the boundary by at most $6j$, so $s(N+j)\ge s(N)-6j$. As $P_0>6b$, the smallest exponent belongs to $\abs A=N$, and in the limit $N_t\to\infty$, in which the number of terms and $2^{V+1}$ do not matter,
+\[
+E_N\ge-P_0V+P_0N+b\,s(N).
+\]
+For $N\ne0$ the right side is larger than $-P_0V$, and $Z(0)=\sum_NZ_N=\ee^{P_0VN_t}$. So $E_0=-P_0V$, and (c) follows with $3\mu_c=P_0$. For $N=V$ we have $E_V=0$.
+
+\emph{Part (d).} Sum \eqref{absolute} with \eqref{trace} over all labels: with $\delta=\ee^{-P_0N_t}$ each point of $A$ contributes $\ee^h+\delta$, and $(\ee^h+\delta)^{\abs A}\le\exp(V(\max(h,0)+\delta))$. By H\"older's inequality for the three directions,
+\[
+\sum_A\ee^{-bN_t\abs{\partial A}}\le\bigl[(1+q)^L+(1-q)^L\bigr]^{L^2},\qquad q=\ee^{-3bN_t},
+\]
+because for one direction the sum factorises into the $L^2$ lines, each of which is an Ising ring. Hence the function $f=N_t(P-P_0)$ of $h$ satisfies $\max(h,0)\le f\le\max(h,0)+\eps$ with the $\eps$ of the theorem. It is convex, and $f'(h)=\rho$. For $h\le-\sqrt\eps$ we get $f'(h)\le(f(0)-f(h))/\abs h\le\eps/\abs h\le\sqrt\eps$, and for $h\ge\sqrt\eps$ we get $f'(h)\ge(f(h)-f(0))/h\ge1-\eps/h\ge1-\sqrt\eps$. This proves Theorem~\ref{thm:one}.\qed
+
+\section{Low positive temperature: supports and their weights}\label{sec:polymer}
+In this and the next section $\beta=0$, and $C,C_0$ are absolute constants. We prove Theorem~\ref{thm:two}. The plan is the one of Pirogov and Sinai: write the partition function as a sum over ``defects'' that separate regions of vacuum and regions of saturated lattice, show that defects have small weights, and conclude that the two pure phases exchange their roles at one value of $\mu$.
+
+\subsection{The free partition function for large $M$}
+In the loop form \eqref{loopform} of $Z(D)$ at $\mu=0$ divide by $M^{3\abs D}$, the weight without dimers and loops. What remains is a gas of pairwise disjoint polymers. A polymer is a connected set $g$ of at least two sites, either the support of a connected cluster of dimers or the set of sites of a loop. A cluster of dimers on $g$ has at least $\abs g-1\ge\abs g/2$ occupied bonds with a factor $M^{-2}$ each, and a loop has the weight $\pm M^{-3\abs g}$; the number of configurations on $g$ is at most $C^{\abs g}$. So the weight of $g$ is at most $(C/M)^{\abs g}$. By the theorem of Koteck\'y and Preiss \cite{KP}, for $M\ge C_0$ there are real numbers $\Phi(X)$ for the connected sets $X$ with $\abs X\ge2$, invariant under translations, such that for all $D$
+\begin{equation}\label{Phi}
+\ln Z(D)=3\ln M\,\abs D+\sum_{X\subset D}\Phi(X),\qquad\sum_{X\ni v}\abs{\Phi(X)}\Bigl(\frac M{C_0}\Bigr)^{\abs X}\le1\quad\text{for each site }v .
+\end{equation}
+$\Phi(X)$ depends only on the theory on $X$. For a bond, $Z(\{x,y\})=(M^2)^3(1+M^{-2})^3$, so $\Phi(\text{bond})=3\ln(1+M^{-2})$. In particular $P_0=3\ln M+\sum_{X\ni v}\Phi(X)/\abs X$. (To second order one can expand under the integral: $\ln\det(1+K/M)=\frac1{2M^2}\Tr h-\frac1{4M^4}\Tr h^2+\dots$ with $h=-K^2$; per site $\Tr h=24$, and the mean of $\Tr h^2$ is $3(64+56)=360$. This gives \eqref{expansion}.)
+
+For a family $W$ of winding loops insert \eqref{Phi} for $D=\Lam\setminus W$ and the formula for $P_0$. Each $X$ occurs in $P_0\abs{\Lam\setminus W}$ with the weight $\abs{X\setminus W}/\abs X$. Hence
+\begin{equation}\label{UX}
+\ln Z(\Lam\setminus W)=P_0\abs{\Lam\setminus W}-\sum_XU_X(W),\qquad U_X(W)=\begin{cases}\Phi(X)\frac{\abs{X\setminus W}}{\abs X}&\text{if }X\cap W\ne\emptyset\ne X\setminus W,\\0&\text{otherwise.}\end{cases}
+\end{equation}
+Call two nearest neighbours in space-time a \emph{broken pair} if exactly one of them is in $W$, and let $B(W)$ be their number. A bond $X$ has $U_X\ne0$ if and only if it is a broken pair, and then $U_X=\tau:=\frac32\ln(1+M^{-2})$. Every connected $X$ with $U_X(W)\ne0$ contains a broken pair. For a set $Y$ of points in space let $V_Y(W)$ be the sum of $U_X(W)$ over all $X$ with $\abs X\ge3$ whose projection to space is $Y$. Then $Y$ is connected, $V_Y(W)$ depends only on $W$ above $Y$, and
+\begin{equation}\label{split}
+Z(\Lam\setminus W)=\ee^{P_0\abs{\Lam\setminus W}}\;\ee^{-\tau B(W)}\prod_Y\bigl(1+(\ee^{-V_Y(W)}-1)\bigr).
+\end{equation}
+
+\subsection{Columns, supports, contents}
+Let $\TT=(\Z/L)^3$. The \emph{column} over $x\in\TT$ is $\Z/N_t\times\{x\}$. Put $\theta=3\mu N_t$ and
+\begin{equation}\label{hdef}
+\ee^h=\ee^{-P_0N_t}(\ee^\theta-1),\qquad\abs h\le1 ;
+\end{equation}
+this $h$ differs from the one of Section~\ref{sec:last} only by a term of order $\ee^{-P_0N_t}$.
+A straight upward line has in \eqref{exact}, together with the factor $\ee^{-P_0N_t}$ of its sites, exactly the weight $\ee^h$. For given $W$ a column has \emph{type} $0$ if $W$ does not meet it, type $1$ if it is one straight upward line of $W$, and type $2$ in all other cases. A column is \emph{mixed} if it has type $2$ or if one of the $26$ columns at $\ell_\infty$-distance $1$ has another type than it has. We say that a set of columns is $*$-connected if it is connected with respect to steps of $\ell_\infty$-length $1$. The $*$-connected components of the set of mixed columns are the \emph{contours} of $W$. A loop that is not a straight upward line lies over columns of type $2$ of one contour. The two sites of a broken pair lie over columns of one contour as well: either in one column, which then has type $2$, or in neighbouring columns, which then have different types or both the type $2$.
+
+Multiply out the product in \eqref{split}. A term is given by $W$ and a finite set $\cY$ of sets $Y$ with $V_Y(W)\ne0$; each of these $Y$ is connected and meets a contour. Let the \emph{supports} be the $*$-connected components of the union of all contours and all $Y\in\cY$. All $X$ with at least three sites enter in this way, also those that touch one contour only and those that wind around the torus in space; so the weight of a support in \eqref{rho} depends on $L$ only through $P_0$. Different supports have $\ell_\infty$-distance at least $2$. A column outside all supports has type $0$ or $1$, and so have its neighbours, with the same type. The \emph{content} of a support $S$ consists of the part of $W$ over $S$ and of the $Y\in\cY$ with $Y\subset S$; its weight is
+\begin{equation}\label{rho}
+\rho(S)=\ee^{-P_0\abs{W_S}-\tau B_S}\prod_{C\in W_S}s(C)\bigl(\ee^{\theta w(C)}-1\bigr)\prod_{Y}\bigl(\ee^{-V_Y}-1\bigr),
+\end{equation}
+where $B_S$ is the number of broken pairs that lie over columns of $S$. Then
+\begin{equation}\label{contourgas}
+Z(\mu)\,\ee^{-P_0VN_t}=\sum_{\text{families of supports with contents}}\ \prod_S\rho(S)\cdot\ee^{h\,\cdot\,\#\{\text{columns of type 1 outside the supports}\}} .
+\end{equation}
+The sum runs over all sets of supports at mutual distance at least $2$ whose contents fit together: on each connected component of the space outside the supports the type is constant, and it is the type that the contents prescribe there. We call this type a \emph{label}.
+
+\begin{lemma}\label{lem:small}
+For every $t\ge1$ there are $M(t)$ and $c(t)$ such that for $M\ge M(t)$, even $N_t\ge c(t)M^2$, $\abs h\le1$ and every support $S$, on the torus $\TT$ and in $\Z^3$,
+\[
+\sum_{\text{contents}}\abs{\rho(S)}\le\ee^{-t\abs S},\qquad\sum_{\text{contents}}\abs{\partial_h\rho(S)}\le\abs S\,\ee^{-t\abs S}.
+\]
+\end{lemma}
+\begin{proof}
+Let $s=t+3$. We continue $W_S$ outside $S$ by the labels, that is, by straight upward lines over the components with label $1$. For the resulting family let $A_j$ (at height $j$), $n_\pm$ and $e$ be as in Section~\ref{sec:last}, with $n_\pm$ and $e$ counted over $S$ only. Let $G\subset S$ be the set of mixed columns.
+
+\emph{Loops.} Put $E=\ee^\theta$. For $w\ge1$ we have $\ee^{-P_0wN_t}(E^w-1)\le(\ee^{-P_0N_t}E)^w=(\ee^h+\ee^{-P_0N_t})^w\le(2\ee)^w$, and for $w\le-1$ the factor is at most $\ee^{-P_0\abs wN_t}$. The derivative $\partial_h=(E-1)\partial_E$ gives in both cases at most an additional factor $\abs w$. So the loops in $\rho(S)$, with the factor $\ee^{-P_0}$ for each of their sites, contribute at most $(2\ee)^{n_+}\ee^{-P_0N_tn_-}\ee^{-P_0e}$, and $n_++n_-\le\abs S$.
+
+\emph{Sum over the $Y$.} We have $\abs{\ee^{-V}-1}\le\abs V\ee^{\abs V}$, and by \eqref{Phi}
+\[
+\sum_Y\abs{V_Y}\ee^{s\abs Y}\le\sum_{\substack{\abs X\ge3,\ X\text{ contains a}\\\text{broken pair}}}\abs{\Phi(X)}\ee^{s\abs X}\le B_S\Bigl(\frac{C_0\ee^s}M\Bigr)^3\qquad(M\ge C_0\ee^s).
+\]
+Here all $Y$ are included, also those that wind around the torus. The product of the factors $\ee^{\abs{V_Y}}$ is at most $\exp(\sum_Y\abs{V_Y})$. Hence the sum over all sets of $Y$ of $\prod\abs{\ee^{-V_Y}-1}\ee^{s\abs Y}$ is at most $\exp(2B_SC_0^3\ee^{3s}M^{-3})\le\exp(B_S/4M^2)$ for $M\ge8C_0^3\ee^{3s}$. Since $\tau\ge\frac5{4M^2}$, a factor $\ee^{-B_S/M^2}$ is left.
+
+\emph{Number of mixed columns.} A column of type $2$ contains an extra site, or the start of an excursion with $r\ge1$, or it is a straight downward line; for otherwise the line through one of its base sites goes straight up for ever and is upward. So there are at most $2e+n_-$ columns of type $2$. Let $F$ be the number of pairs of neighbouring columns of types $0$ and $1$. If a mixed column $x$ has no column of type $2$ within distance $1$, then it has a neighbour $y$ at distance $1$ of the other type, and on a path from $x$ to $y$ that changes one coordinate after the other, and so stays within distance $1$ of $x$, there is a pair counted by $F$. Hence
+\begin{equation}\label{G}
+\abs G\le27(2e+n_-)+27F\le54(e+n_-+F).
+\end{equation}
+
+\emph{Broken pairs.} Each pair counted by $F$ gives $N_t$ broken pairs, so $B_S\ge N_tF$; and $B_S\ge\sum_j\abs{\partial A_j}-6e$. We use half of each:
+\[
+\ee^{-B_S/M^2}\le\ee^{-N_tF/2M^2}\,\ee^{3e/M^2}\,\ee^{-\sum_j\abs{\partial A_j}/2M^2} .
+\]
+
+\emph{Sum.} Since $\abs S\le\abs G+\sum\abs Y$, we may distribute $\ee^{s\abs S}$. Altogether $\ee^{s\abs S}\sum\abs{\rho(S)}$ is at most
+\[
+(2\ee)^{\abs S}\sum_{A_0}\sum_{\text{excursions}}\ee^{(54s-N_t/2M^2)F}\;\ee^{(54s-P_0N_t)n_-}\;y^{e}\;\ee^{-\sum_j\abs{\partial A_j}/2M^2}
+\]
+with $y=\ee^{54s+3/M^2-P_0}\le\ee^{54s+1}M^{-3}$, since $P_0\ge3\ln M$. If $N_t\ge108\,sM^2$, the first two exponents are not positive. If $M\ge4\ee^{54s+1}$, then $y\le1/4M^2$ and $\kappa(y)\le2y\le1/2M^2$. As in the proof of Theorem~\ref{thm:one}(a), the sum over the excursions is then at most $1$ for each labelled set $A_0\cap S$, and there are at most $3^{\abs S}$ of those. So $\sum\abs{\rho(S)}\le(6\ee)^{\abs S}\ee^{-s\abs S}\le\ee^{-t\abs S}$. For the derivative there is the additional factor $n_++n_-\le\abs S$.
+\end{proof}
+
+This is where $N_t\ge c_1M^2$ is used: the wall between vacuum and saturated lattice costs a constant over $M^2$ for each time step, and it must be longer than $M^2$ steps to be suppressed.
+
+\section{Two phases: end of the proof of Theorem~\ref{thm:two}}\label{sec:ps}
+Fix a large number $t$; the finitely many conditions on $t$ below hold for all $t\ge t_0$. Let $M\ge M(t)$, $N_t\ge c(t)M^2$, $u=\ee^{-t/3}$, and write $\partial_h$ for the derivative with respect to $h\in[-1,1]$.
+
+\subsection{Geometry}
+In $\Z^3$ let $d_\infty$ be the $\ell_\infty$-distance. For a finite $*$-connected set $S$ let $\Int_1S,\Int_2S,\dots$ be the finite connected components of $\Z^3\setminus S$ (with respect to steps to nearest neighbours) and $V(S)=S\cup\bigcup_j\Int_jS$. Let $\cR$ be the class of all finite sets $R\subset\Z^3$ with $*$-connected complement, and $\partial R=\{x\in R:d_\infty(x,\Z^3\setminus R)=1\}$. We use the following facts.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item For each component $K$ of $\Z^3\setminus S$ the set of the points of $K$ at $d_\infty$-distance $1$ from $S$ is $*$-connected (\cite[Theorem 4]{Timar}, which gives even connectedness by steps to nearest neighbours; see also \cite{DP}). So the type next to $S$ is constant in $K$, and each component has one label.
+\item If $S,S'$ are $*$-connected and $d_\infty(S,S')\ge2$, then $S'$ lies in one component of $\Z^3\setminus S$. (Two points at $d_\infty$-distance $1$ in different components would have a point of $S$ within distance $1$.)
+\item $\Int_jS$ and $V(S)$ belong to $\cR$. If $R\in\cR$, $S\subset R$ and $d_\infty(S,\Z^3\setminus R)\ge2$, then $V(S)\subset R$, by (ii) for the infinite set $\Z^3\setminus R$.
+\item $\abs{V(S)}\le\abs S^{3/2}$, since each of the three projections of $V(S)$ is contained in that of $S$, and by the inequality of Loomis and Whitney $\abs V^2$ is at most the product of the sizes of the projections. Also $\sum_j\abs{\partial\Int_jS}\le26\abs S$.
+\item The number of $*$-connected sets with $n$ elements that contain a given point is at most $\ee^{5n}$.
+\end{enumerate}
+
+\subsection{Truncated weights}
+Put $e_0=0$, $e_1=-h$: a column outside the supports with label $q$ has the weight $\ee^{-e_q}$. For $R\in\cR$ and $q\in\{0,1\}$ let $Z^q(R)$ be the sum \eqref{contourgas} over all families of supports $S\subset R$ with $d_\infty(S,\Z^3\setminus R)\ge2$ and with label $q$ next to the complement of $R$; only the columns of $R$ are counted. Grouping the families by the supports $S_1,S_2,\dots$ that are not inside another one,
+\begin{equation}\label{rec}
+Z^q(R)=\sum_{\{S_i\}}\ee^{-e_q\abs\Ext}\prod_i\ \sum_{\text{contents of }S_i}\rho(S_i)\prod_jZ^{q_j}(\Int_jS_i),\qquad\Ext=R\setminus\bigcup_iV(S_i),
+\end{equation}
+$q_j$ being the label that the content prescribes in $\Int_jS_i$. (By (i) and (iii) the columns of $\Ext$ outside the supports have the label $q$.) Define by recursion on the size of $V(S)$
+\begin{equation}\label{kq}
+k_q(S)=\sum_{\substack{\text{contents with}\\\text{outer label }q}}\rho(S)\,\ee^{e_q\abs S}\prod_j\frac{Z^{q_j}(\Int_jS)}{\widehat Z^q(\Int_jS)},\qquad\widehat Z^q(R)=\ee^{-e_q\abs R}\sum_{\{S\}}\prod_S\hat k_q(S),
+\end{equation}
+where $\hat k_q(S)$ is the number closest to $k_q(S)$ in the interval $[-\ee^{-t\abs S/2},\ee^{-t\abs S/2}]$. The last sum runs over all families of supports in $R$ at mutual distance $\ge2$ and at distance $\ge2$ from the complement, without any condition on labels. If $k_q=\hat k_q$ for all supports in $R$, then $Z^q(R)=\widehat Z^q(R)$, as one sees by inserting the second formula for the interiors.
+
+The gas in $\widehat Z^q$ has small weights. By \cite{KP} and (v), $\ln(\ee^{e_q\abs R}\widehat Z^q(R))$ is an absolutely convergent sum of terms $\varphi_q(\Gamma)$ over clusters $\Gamma$ of supports in $R$, and $\sum_{\Gamma\ni0}\abs{\varphi_q(\Gamma)}\ee^{t\abs\Gamma/8}\le u$, where $\abs\Gamma$ is the sum of the sizes of the supports in $\Gamma$. So $\widehat Z^q(R)>0$, the limit $f_q=-\lim\abs R^{-1}\ln\widehat Z^q(R)$ exists, and
+\begin{equation}\label{fq}
+\abs{f_q-e_q}\le u,\qquad\bigl|\ln\widehat Z^q(R)+f_q\abs R\bigr|\le u\abs{\partial R}.
+\end{equation}
+All $\hat k_q$ and $f_q$ are continuous in $h$. Let
+\[
+f=\min(f_0,f_1),\qquad a_q=f_q-f\in[0,2] .
+\]
+We call $S$ \emph{small for $q$} (at $h$) if $a_q\abs{V(S)}^{1/3}\le t/8$, and otherwise \emph{large}. A support inside a small one is small. A large support has $\abs S\ge\abs{V(S)}^{2/3}>(t/8a_q)^2$.
+
+\begin{proposition}\label{prop:ps}
+For all $h\in[-1,1]$, $q\in\{0,1\}$, all $S$, and all $R\in\cR$:
+\begin{enumerate}[label=(A\arabic*),leftmargin=2.6em]
+\item if $S$ is small for $q$, then $k_q(S)=\hat k_q(S)$;
+\item $\abs{Z^q(R)}\le\exp(-f\abs R+2u\abs{\partial R})$;
+\item $\abs{\partial_hZ^q(R)}\le2\abs R\exp(-f\abs R+2u\abs{\partial R})$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The proof is by induction on $\abs{V(S)}$ and $\abs R$.
+
+\emph{(A1).} By (A2) for the interiors and \eqref{fq}, each quotient in \eqref{kq} is at most $\exp(a_q\abs{\Int_jS}+3u\abs{\partial\Int_jS})$. With Lemma~\ref{lem:small} and $\abs{e_q}\le1$
+\begin{equation}\label{A1}
+\abs{k_q(S)}\le\exp\bigl(-(t-1-78u)\abs S+a_q\abs{V(S)}\bigr),
+\end{equation}
+and $a_q\abs{V(S)}=a_q\abs{V(S)}^{1/3}\abs{V(S)}^{2/3}\le\frac t8\abs S$. So $\abs{k_q(S)}\le\ee^{-t\abs S/2}$ for large $t$.
+
+\emph{(A2).} If $a_q=0$, all supports are small for $q$, $Z^q(R)=\widehat Z^q(R)$, and \eqref{fq} gives the claim. Let $a_q>0$. Let now $S_1,\dots,S_n$ be those \emph{large} supports of a family that are not inside another large one. They are not inside any support, since a support around a large one is large. In $\Ext=R\setminus\bigcup V(S_i)$ there are only small supports with outer label $q$, and none of them surrounds an $S_i$. By (A1) the sum over them, with everything inside them, is $\ee^{-e_q\abs\Ext}\sum\prod\hat k_q$ over the small supports in $\Ext$. This is a gas as in \eqref{kq} without the large supports; its free energy $f_q'$ differs from $f_q$ only by clusters with at least one large support, so by at most $u\exp(-\frac t8(\frac t{8a_q})^2)\le\frac14a_q$, and $f_q'\ge f+\frac34a_q$. With (A2) for the interiors, $\abs f\le2$ and $\abs{\partial\Ext}\le\abs{\partial R}+26\sum\abs{S_i}$,
+\begin{equation}\label{A2}
+\abs{Z^q(R)}\le\ee^{-f\abs R+u\abs{\partial R}}\sum_{\{S_i\}}\ee^{-\frac34a_q\abs\Ext}\prod_i\ee^{-(t-3)\abs{S_i}} .
+\end{equation}
+To bound the sum, compare it with the gas of large supports in $R$ with the positive weights $\ee^{-(t-5)\abs S}$ and without labels. Let $\Xi(R)$ be its partition function and $p'\ge0$ its pressure; as before $p'\le\frac14a_q$ and $\abs{\ln\Xi(R)-p'\abs R}\le u\abs{\partial R}$ for $R\in\cR$. Grouping by outermost supports,
+\[
+\Xi(R)=\sum_{\{S_i\}}\prod_i\ee^{-(t-5)\abs{S_i}}\prod_j\Xi(\Int_jS_i)\ge\sum_{\{S_i\}}\prod_i\ee^{-(t-5)\abs{S_i}-26u\abs{S_i}+p'\abs{V(S_i)\setminus S_i}} .
+\]
+Since $\frac34a_q\ge p'+\frac12a_q$ and $\abs\Ext=\abs R-\sum\abs{V(S_i)}$, each term in \eqref{A2} is at most $\ee^{-p'\abs R}$ times the corresponding term here, times
+\begin{equation}\label{extra}
+\ee^{-\frac12a_q\abs\Ext}\prod_i\ee^{-\frac12\abs{S_i}} ;
+\end{equation}
+note that $p'\le\frac12$ and $26u\le\frac12$. So the sum in \eqref{A2} is at most $\ee^{-p'\abs R}\Xi(R)\le\ee^{u\abs{\partial R}}$.
+
+\emph{(A3).} Fix $h_0$, and call supports small or large according to $a_q(h_0)$. For $S$ small, the $Z^q(\Int_jS)$ are at $h_0$ equal to $\widehat Z^q(\Int_jS)>0$, by (A1). They are finite sums of products of analytic functions of $h$, so they do not vanish near $h_0$, and there we may define $\tilde k_q(S)$ by \eqref{kq} with $Z^q$ in place of $\widehat Z^q$. The formula for $Z^q(R)$ used in (A2), with $\tilde k_q$ in place of $\hat k_q$, is an identity near $h_0$, and we may differentiate it at $h_0$. We claim that at $h_0$, for small $S$ and every finite set $Q$,
+\begin{equation}\label{A4}
+\abs{\partial_h\tilde k_q(S)}\le4\abs{V(S)}\ee^{-t\abs S/2},\qquad\Bigl|\partial_h\ln\sum_{\text{small }S\text{ in }Q}\prod\tilde k_q(S)\Bigr|\le u\abs Q .
+\end{equation}
+For the left part, the derivative of $\rho$ and that of $\ee^{e_q\abs S}$ give at most a factor $\abs S$ each compared with the estimate of (A1), that of $Z^{q_j}(\Int_jS)$ a factor $2\abs{\Int_jS}$ by (A3), and that of $\ln Z^q(\Int_jS)$ at most $(1+u)\abs{\Int_jS}$ by the right part for the smaller set. For the right part, the derivative is the sum over $S\subset Q$ of $\partial_h\tilde k_q(S)$ times a quotient of two partition functions, one of them without the supports that touch $S$. The quotient is at most $\ee^{27u\abs S}\le\ee^{\abs S}$, and $\sum_{S\ni0}4\abs S^{3/2}\ee^{-(t/2-1)\abs S}\le u$ by (iv) and (v). This proves \eqref{A4}. Now the derivative of a term of the sum for $Z^q(R)$ gives, compared with the bound for the term itself, at most the factors $(1+u)\abs\Ext\le2\abs\Ext$ for the small supports and $\ee^{-e_q\abs\Ext}$, $\abs{S_i}$ for $\rho(S_i)$, and $2\abs{\Int_jS_i}$ by (A3) for the interiors. Their sum is at most $2\abs R$, and (A3) follows as (A2).
+\end{proof}
+
+\subsection{The pressure}
+\begin{lemma}\label{lem:torus}
+If $f_0(h)\ne f_1(h)$, then $\lim_{L\to\infty}\frac1V\ln\bigl(Z(\mu)\ee^{-P_0VN_t}\bigr)=-f(h)$, where $\mu$ depends on $h$ by \eqref{hdef}.
+\end{lemma}
+\begin{proof}
+The torus enters the weights $\rho(S)$ of supports $S\subset\Z^3$ only through $P_0=P_0(L,N_t)$, which by \eqref{Phi} differs from its limit by $O((C_0/M)^L)$. All results above hold for each $L$ with this $P_0$, and the functions $f_q$ belonging to $L$ converge uniformly to those of the limit. We drop $L$ from the notation. Let $a>0$ be the larger one of $a_0(h),a_1(h)$.
+
+Call a support on the torus \emph{short} if $\abs S<L/4$, and \emph{long} otherwise. A short support lies in a cube of side less than $L/4$; so its interior and $V(S)$ are defined, and all that has been proved for $\Z^3$ holds inside. Consider the families in \eqref{contourgas} according to the long supports $S_1,\dots,S_n$ that are not inside a short one. Let $K_1,K_2,\dots$ be the connected components of $\TT\setminus\bigcup S_i$. In $K_j$ all supports that are not inside others are short, and all of them have the same outer label (go along a path in $K_j$ and avoid each $V(S)$ by its outer boundary, which is $*$-connected by (i)). So the sum over everything in $K_j$ is a sum of the form \eqref{rec} with short outermost supports. The proof of (A2) applies and gives the bound $\exp(-f\abs{K_j}+2u\abs{\partial K_j}+\eps_L\abs{K_j})$, where $\eps_L=\ee^{-tL/40}$ takes account of the clusters that are left out because of the restriction to short supports. (For the comparison one takes all large supports that lie in cubes of side less than $L/4$; the pressure of this gas is at most $p'$.) With Lemma~\ref{lem:small} the families with $n\ge1$ contribute at most
+\[
+\ee^{-fV+\eps_LV}\sum_{n\ge1}\frac1{n!}\Bigl(\sum_{S\subset\TT\text{ long}}\ee^{-(t-3)\abs S}\Bigr)^n\le\ee^{-fV+\eps_LV}\bigl(\exp(V\ee^{-tL/8})-1\bigr),
+\]
+and this is $\ee^{-fV}o(1)$ as $L\to\infty$.
+
+The families with $n=0$ have an outer label $q$ on the whole torus. If $a_q=0$, all supports are small and the sum is the partition function of the gas of the $\hat k_q$ on the torus, which is $\exp(-f_qV+O(\eps_LV))$ and positive. If $a_q=a>0$, use \eqref{A2} without boundary, with the factor \eqref{extra}. Either $\abs\Ext\ge V/2$, and \eqref{extra} is at most $\ee^{-aV/4}$; or $\sum\abs{V(S_i)}\ge V/2$, and since $\abs{V(S_i)}\le\abs{S_i}^{3/2}\le L^{1/2}\abs{S_i}$, we have $\sum\abs{S_i}\ge L^2/2$, and \eqref{extra} is at most $\ee^{-L^2/4}$. So this sum is $\ee^{-fV}o(1)$. Since $f_0\ne f_1$, exactly one label has $a_q=0$, and $Z(\mu)\ee^{-P_0VN_t}=\ee^{-fV+o(V)}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two}]
+Let $\mathcal H_q=\{h\in[-1,1]:a_q(h)=0\}$. These are closed sets, and their union is $[-1,1]$. By \eqref{fq}, $f_0(-1)\le u<1-u\le f_1(-1)$ and $f_1(1)\le-1+u<-u\le f_0(1)$. On an open interval contained in $\mathcal H_0$ all supports are small for $q=0$, and by \eqref{A4} the function $f_0$ has the Lipschitz constant $u$; on an open interval contained in $\mathcal H_1$ the same holds for $f_1+h$. So $\mathcal H_0\cap \mathcal H_1$ contains no interval, because there $f_0=f_1$ would have slopes in $[-u,u]$ and in $[-1-u,-1+u]$. Hence $\{f_0\ne f_1\}$ is open and dense.
+
+By Lemma~\ref{lem:canonical} the functions $\mathcal P_L(\theta)=\frac1V\ln Z(\mu)-P_0N_t$ of $\theta=3\mu N_t$ are convex. For fixed $\theta$ the number $h$ depends on $L$ through $P_0$, but it converges as $L\to\infty$, and the error terms in the proof of Lemma~\ref{lem:torus} depend only on $L$, $t$ and a lower bound for $a$. So the $\mathcal P_L$ converge on a dense set of $\theta$ in the interval that belongs to $\abs h\le1$, hence on the whole open interval to a convex function $\mathcal P$, and $\mathcal P=-f(h)$. With Lemma~\ref{lem:limit} this is the existence of the limit of the pressure in this interval. The derivative of $\mathcal P$ with respect to $\theta$ is the density $\rho$. From \eqref{hdef}, $\dd h/\dd\theta=(1-\ee^{-\theta})^{-1}\in[1,1+2\ee^{-\theta}]$. So $\mathcal P$ has slopes at most $u(1+2\ee^{-\theta})\le2u$ where $f_0<f_1$, and at least $1-u$ where $f_1<f_0$. Both sets are nonempty, their union is dense, and the slopes of a convex function increase. So the set $\{f_0<f_1\}$ lies on the left of the set $\{f_1<f_0\}$, and there is exactly one $\theta_c$ between them. The slope of $\mathcal P$ is at most $2u$ on the left and at least $1-u$ on the right of $\theta_c$. Take $t$ so large that $2u\le0.05$, and $M_1=M(t)$, $c_1=c(t)$, $\mu_c=\theta_c/3N_t$.
+\end{proof}
+
+Outside the interval $\abs h\le1$ we do not discuss the limit of the pressure. But the density in a finite box increases with $\mu$. So for large $L$ it stays below $3u$ for all smaller $\mu\ge0$, and above $1-2u$ for all larger $\mu$.
+
+\section{Finite coupling: proof of Theorem~\ref{thm:three}}\label{sec:beta}
+Now $\beta\ge0$ is small and $N_t$ arbitrary. The baryon form is no longer available, since each matrix occurs in six plaquettes. We work with single quark lines and keep the matrices. Let $S_g=\frac\beta3\sum_p\re\tr U_p$, $Z_\YM=\int\dd U\ee^{S_g}=\ee^{P_\YM VN_t}$, and
+\[
+\mu_0=\tfrac13(P_0-P_\YM)\ge\ln M ,
+\]
+where the inequality follows from \eqref{ZD} for each $U$. In the limit $N_t\to\infty$, $\mu_0$ is the $\mu_c$ of the theorem. $C$ denotes absolute constants, which may change from line to line.
+
+\subsection{Lower bound and exact formula}
+By Lemma~\ref{lem:canonical}, $Z(\mu)\ge Z(0)$ and $Z(\mu)\ge\ee^{3\mu VN_t}Z_V=\ee^{(3\mu+P_\YM)VN_t}$. This is the lower bound of the theorem.
+
+Let $\mathcal X=\Lam\times\{1,2,3\}$ be the set of \emph{coloured sites}. For given $U$ expand $\det(M+K_\mu)$, where $K_\mu$ is the hopping matrix, into permutations of $\mathcal X$: a sum over disjoint directed loops of coloured sites and mass terms. A loop $C$ has a sign $s(C)$, a product $U(C)$ of matrix elements and the factor $\ee^{\mu w(C)N_t}$. As in Lemma~\ref{lem:exact}
+\begin{equation}\label{exactq}
+\det(M+K_\mu)=\sum_W\Bigl(\prod_{C\in W}s(C)U(C)\bigl(\ee^{\mu w(C)N_t}-1\bigr)\Bigr)\,\det\nolimits_E(M+K_0),\qquad E=\mathcal X\setminus W,
+\end{equation}
+where $W$ runs over the families of disjoint loops with $w\ne0$ and $\det_E$ is the principal minor. $\det_E(M+K_0)\ge M^{\abs E}$ for every $U$, as in \eqref{ZD}.
+
+\subsection{The free part}
+Let $Z(E)=\int\dd U\,\ee^{S_g}\det_E(M+K_0)$, and let $j(v)$ be the number of colours of $W$ at the site $v$.
+
+\begin{lemma}\label{lem:ZE}
+There is an $M_0$ such that for $M\ge M_0$ and all $\beta\ge0$
+\[
+Z(E)\le\exp\Bigl(P_0\abs\Lam-\mu_0\abs W-\frac{\abs{\partial_{03}W}}{5M^2}+\frac{24}{M^2}\#\{v:j(v)\in\{1,2\}\}\Bigr),
+\]
+where $\abs{\partial_{03}W}$ is the number of bonds in space directions between a site with $j=0$ and a site with $j=3$.
+\end{lemma}
+\begin{proof}
+Taking away the coloured sites $(v,a)$, $a\in J$, is the same as inserting $\prod_{a\in J}\bpsi_a(v)\psi_a(v)$. The integral does not change if we rotate the matrices at $v$ by an element of $\SU$ and take the mean; this turns the insertion into $\sigma_v^j/(j!\binom3j)$ with $j=\abs J$, because this is the only invariant of its degree up to a factor. So $Z(E)$ depends only on the numbers $j(v)$, and the insertions are even, gauge invariant and go over into each other under $\theta$. As in Lemma~\ref{lem:chess}, for each $(i,p)$ we get $\ln Z(E)\le\sum q(j,j')$ over all pairs of $J(i,p)$, where $\ee^{q(j,j')\abs\Lam/2}$ is the partition function of the pattern reflected from one pair. We have $q(0,0)=2P_0$ and $q(3,3)=2P_\YM$. We claim that
+\begin{align}
+q(j,j')&\le\Bigl(2-\frac{j+j'}3\Bigr)P_0+\frac{j+j'}3P_\YM+\frac{24}{M^2}\quad\text{in all cases},\label{q1}\\
+q(0,3)&\le P_0+P_\YM-\frac3{2M^2}+\frac C{M^4}.\label{q2}
+\end{align}
+For all $U$ and $E$ we have $0\le\ln\det_E-\abs E\ln M=\frac12\Tr\ln(1+h_E/M^2)\le\Tr h_E/2M^2\le12\abs\Lam/M^2$ with $h_E=-K_E^2$. This gives \eqref{q1}, because $\abs E=(6-j-j')\abs\Lam/2$ and $P_0\ge3\ln M+P_\YM$. For \eqref{q2} let $D$ be the union of the full slabs and $D^c$ the rest, which is a translate of $D$. Then $\Tr h_E$ is $6$ times the number of bonds in $E$, for every $U$, and the terms of higher order are at most $C\abs\Lam/M^4$. Between $D$ and $D^c$ there are $\abs\Lam/2$ bonds. Hence, for every $U$, $\det_D\det_{D^c}\le\det_\Lam\exp(-\frac{3\abs\Lam}{2M^2}+\frac{C\abs\Lam}{M^4})$, and $\det_D$ is a number that does not depend on $U$ times $\ee^{O(\abs\Lam/M^4)}$. So
+\[
+Z(D)^2=Z(D)Z(D^c)\le\ee^{C\abs\Lam/M^4}Z_\YM\int\dd U\,\ee^{S_g}\det\nolimits_D\det\nolimits_{D^c}\le Z_\YM Z(\Lam)\,\ee^{-3\abs\Lam/2M^2+C\abs\Lam/M^4},
+\]
+which is \eqref{q2}. Take the mean over the six choices of $(i,p)$. The linear terms add up to $P_0\abs\Lam-\mu_0\abs W$. Each bond of $\partial_{03}W$ is counted once among the six, with $\frac16(\frac3{2M^2}-\frac C{M^4})\ge\frac1{5M^2}$ for large $M$.
+\end{proof}
+
+The number $\beta_2$ will not depend on $M$ for the following reason. Where the lattice is full, there are no free quarks, and the gauge field is a pure gauge field; and the leading term $3/M^2$ of a bond comes from a step forward and back, on which the matrix cancels.
+
+\subsection{Links with an open colour}
+\begin{lemma}\label{lem:open}
+Let $U_0$ be a set of links and $\Pi(U)$ a function with $\abs\Pi\le1$ that is multiplied by $\prod_{l\in U_0}\omega_l^{t_l}$ if the matrices $U_l$, $l\in U_0$, are multiplied by third roots of unity $\omega_l$, where no $t_l$ is divisible by $3$. Let $\eps_1=\max(\beta^{1/4},16/M)\le\frac12$. Then
+\[
+\Bigl|\int\dd U\,\Pi(U)\,\ee^{S_g}\det\nolimits_E(M+K_0)\Bigr|\le(C\eps_1)^{\abs{U_0}}Z(E).
+\]
+\end{lemma}
+\begin{proof}
+The Haar measure is invariant under $U_l\to\omega_lU_l$. So we may replace the positive function $\mathcal F(U)=\ee^{S_g}\det_E$ by the mean over all $\omega$ of $\prod\omega_l^{t_l}\mathcal F(\omega U)$. The logarithm of $\mathcal F$ is $\abs E\ln M$ plus a sum of terms $J_\gamma(U)$, one for each plaquette and one for each closed walk in the expansion $\ln\det(1+K_E/M)=\sum_n\frac{(-1)^{n+1}}n\Tr(K_E/M)^n$; a walk with $n$ steps has $\abs{J_\gamma}\le3M^{-n}$. Write $\mathcal F(\omega U)=\mathcal F(U)\prod_\gamma(1+g_\gamma)$ with $g_\gamma=\exp(J_\gamma(\omega U)-J_\gamma(U))-1$. Walks with two steps have $g_\gamma=0$, a plaquette has $\abs{g_\gamma}\le4\beta$, and a walk $\abs{g_\gamma}\le12M^{-n}$ with $n\ge4$. Multiply out. The mean over $\omega$ of a term vanishes unless each link of $U_0$ belongs to at least one of its $\gamma$: otherwise the mean over this $\omega_l$ contains only the factor $\omega_l^{t_l}$. In the remaining terms the numbers $\abs{\gamma\cap U_0}$ of links add up to at least $\abs{U_0}$. So the mean is, for each $U$, at most
+\[
+\mathcal F(U)\,\eps_1^{\abs{U_0}}\prod_{\gamma\cap U_0\ne\emptyset}\bigl(1+\abs{g_\gamma}\eps_1^{-\abs{\gamma\cap U_0}}\bigr)\le\mathcal F(U)\,\eps_1^{\abs{U_0}}\exp\Bigl(\abs{U_0}\Bigl[6\cdot4\beta\eps_1^{-4}+\sum_{n\ge4}n8^n\cdot12M^{-n}\eps_1^{-n}\Bigr]\Bigr),
+\]
+and the bracket is at most $24+12\sum n2^{-n}\le48$.
+\end{proof}
+
+\subsection{Last passages of quark lines}
+Apply the construction of Section~\ref{sec:last} to the loops of coloured sites in \eqref{exactq}. The base sites at height $t$ form a set $A_t$ of points $(x,a)$ with labels, $\abs{A_t}=n_++n_-$ for all $t$, and $\abs W=(n_++n_-)N_t+e(W)$. An excursion with $r\ge1$ extra sites ends at a coloured point that is not in $A_t$. There is one difference to baryon lines: a quark line may go up in one colour and come back at once in another. We need the following count.
+
+\begin{lemma}\label{lem:vertical}
+An excursion with $r\ge1$ extra coloured sites uses at most $r-1$ \emph{distinct} links in the time direction.
+\end{lemma}
+\begin{proof}
+It has $r$ steps. If one of them is horizontal, this is clear. If all are vertical, the excursion begins and ends at the same point of space and at the same height, so it uses each of its links at least twice, $r\ge2$, and there are at most $r/2\le r-1$ of them.
+\end{proof}
+
+Let $J_t(x)$ be the number of base sites over $x$ at height $t$, together with their labels. We call $x$ \emph{partial} at height $t$ if $J_t(x)\in\{1,2\}$ or if a label $-$ occurs there; $p(J)$ is the number of partial points of $J$, and $\abs{\partial_{03}J}$ is the number of bonds between points with no quark and points with three. We now collect the factors of a family $W$ relative to $\ee^{P_0\abs\Lam}\ee^{(\mu-\mu_0)N_tn_+}$. By Lemma~\ref{lem:ZE} and $\mu_0\ge\ln M$:
+\begin{itemize}[leftmargin=1.6em]
+\item a factor $M^{-1}$ for each extra site and for each base site with label $-$;
+\item a factor $\ee^{-\abs{\partial_{03}J_t}/5M^2}$ for each height, up to a constant for each extra site and each partial point (an extra site can destroy at most six bonds of $\partial_{03}$);
+\item a factor $C\eps_1$ from Lemma~\ref{lem:open} for the link that leads to a partial $(x,t)$ from below, if the net number of passages of $W$ through it is not divisible by $3$. If no excursion uses this link, this number is the number of labels $+$ minus the number of labels $-$ at $(x,t)$. For a partial point it is divisible by $3$ only if a label $-$ occurs there, and then we have a factor $M^{-1}$ already.
+\end{itemize}
+Finally, by Lemma~\ref{lem:vertical}
+\[
+M^{-r}\le M^{-1}\,M^{-(r-1)/2}\,\bigl(M^{-1/2}\bigr)^{\text{number of distinct vertical links of the excursion}} .
+\]
+So each partial $(x,t)$ gets a factor $\eps_1$, $M^{-1}$ or $M^{-1/2}$: from the open link below it, from a label $-$, or from an excursion that uses the link below it. Altogether each partial $(x,t)$ has a factor
+\[
+q_0=C\max(\eps_1,M^{-1/2}),
+\]
+and each excursion still has the factor $M^{-1}M^{-(r-1)/2}$.
+
+\emph{Colours.} The number of ways to colour the lines must not grow with $N_t$ where the lattice is full. Consider a point $x$ and an interval of heights in which $J(x)$ consists of three labels $+$ and the three lines go straight up. Keep the connection of the lines fixed; signs, windings and the set $E$ do not depend on the colours inside the interval. The sum over these colours is a matrix element of the product $\mathcal P(U\otimes U\otimes U)\mathcal P(U'\otimes U'\otimes U')\mathcal P\cdots$, where $\mathcal P$ is the projection onto the span of the vectors $e_a\otimes e_b\otimes e_c$ with $a,b,c$ distinct. Its modulus is at most $1$, and it can be used as part of $\Pi$ in Lemma~\ref{lem:open}, since on these links $t_l=3$. For all other sites we sum absolute values. This costs a constant for each extra site, each partial point and each end of such an interval, and the ends are at excursions or partial points; and a constant for each column that is full for all times, together at most $C^V$.
+
+\subsection{The transfer bound}
+Let $a_1=1/5M^2$. For two sets $J,J'$ of labelled base points let
+\[
+\mathcal K(J,J')=q_0^{p(J)}\,\ee^{-a_1\abs{\partial_{03}J}}\sum_{\text{sets of excursions }J\to J'}\ \prod\bigl(C^rM^{-1}M^{-(r-1)/2}\bigr).
+\]
+We have shown: the part of $\abs{Z(\mu)}$ with given $n_+,n_-$ is at most $\ee^{P_0\abs\Lam}C^V\ee^{(\mu-\mu_0)N_tn_+}\Tr\mathcal K^{N_t}$, the trace being over the $J$ with these numbers.
+
+\begin{lemma}\label{lem:transfer}
+There are absolute constants $c_3,\beta_2,M_2>0$ such that for $M\ge M_2$, $0\le\beta\le\beta_2$ and $\phi(J)=v^{p(J)}$ with $v^2=c_3/M$
+\[
+\sum_{J'}\mathcal K(J,J')\phi(J')\le f(J)\phi(J),\qquad f(J)=\begin{cases}\ee^{-a_1\abs{\partial_{03}J}/2}&\text{if }p(J)=0,\\\frac12&\text{if }p(J)\ge1.\end{cases}
+\]
+\end{lemma}
+\begin{proof}
+The sum over $r$ converges for large $M$, and an excursion with a given step at a given place has the total weight $C/M$. We say that an excursion \emph{touches} $J$ if it starts, ends or passes over a partial point of $J$. If it does not touch, it starts at a point with three quarks and ends at a point without quarks, and somewhere on its way it crosses a bond of $\partial_{03}J$.
+
+\emph{Excursions that do not touch.} Join two excursions if they have a starting or end point in common. Consider a connected group of $k$ excursions, none of which touches. If $k\le2$, at least two of the points involved are partial in $J'$, because one or two quarks are missing from a full point or have come to an empty one, and $\phi$ gives a factor $v^2$. The sum over these groups is at most $Cv^2/M=Cc_3M^{-2}$ for each bond of $\partial_{03}J$. If $k\ge3$, the sum is at most $CM^{-3}$ for each bond. Choose $c_3$ so small and then $M$ so large that both together are at most $a_1/2$. The sum over all sets of such groups is at most $\exp(\frac12a_1\abs{\partial_{03}J})$. This proves the claim for $p(J)=0$.
+
+\emph{Excursions that touch.} The sum over all excursions that touch a given partial point is at most $C/M$. Each of them changes at most two partial points of $J$ into points that are not partial, which costs at most $v^{-2}=M/c_3$. Excursions that do not touch, but are joined to one that touches, get no factor $v^2$. Each point of space is the start of at most three excursions and the end of at most three. So such a group grows like a tree from the excursions that touch, with a bounded number of branches at each step, and the sum over the branches is at most $C/M$ each time; this gives at most a constant factor for each excursion that touches. So the sum over all sets of these excursions is at most $\exp(p(J)\,C/c_3)=:C_4^{p(J)}$, where $C_4$ depends only on $c_3$. For $p(J)\ge1$ the whole sum is at most $\phi(J)\,(q_0C_4)^{p(J)}$. Choose $\beta_2$ so small and $M_2$ so large that $q_0\le1/2C_4$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:three}]
+The entries of $\mathcal K$ are $\ge0$. By Lemma~\ref{lem:transfer}, $\mathcal K^{N_t}(J,J)\phi(J)\le(\mathcal K^{N_t}\phi)(J)\le\phi(J)$, so $\mathcal K^{N_t}(J,J)\le1$. There are at most $C^V$ sets $J$, and $0\le n_+\le3V$. Hence
+\[
+Z(\mu)\le C^V\ee^{P_0VN_t}\max_{0\le n_+\le3V}\ee^{(\mu-\mu_0)N_tn_+}=C^V\exp\bigl(VN_t\max(P_0,3\mu+P_\YM)\bigr),
+\]
+which is the upper bound. In the limit $N_t\to\infty$ the pressure is $\max(P_0,3\mu+P_\YM)$, with the slopes $0$ and $3$ in $\mu$.
+
+For the energies take, as in the proof of Theorem~\ref{thm:one}(c), the coefficient of $\ee^{3\mu NN_t}$ in \eqref{exactq}. It is a sum over the $W$ with $n_+(W)\ge3N$, and the sum over the partial families $W'\subset W$ costs at most the factor $2^{3V}$ and does not concern the colours. If $0<n_+<3V$, then each $J$ with this $n_+$ has a partial point, or it is a union of full and empty points and $\abs{\partial_{03}J}\ge6$. So $f(J)\le\ee^{-3a_1}$ in this sector, $\Tr\mathcal K^{N_t}\le C^V\ee^{-3a_1N_t}$, and
+\[
+E_N\ge-P_0V+\min\Bigl(\min_{3N\le n_+<3V}(\mu_0n_++3a_1),\ 3\mu_0V\Bigr)=-P_0V+3\mu_0N+\frac3{5M^2}\qquad(0<N<V),
+\]
+since $\mu_0\ge\ln M$ is larger than $3a_1$. As before $E_0=-P_0V$, and $\mu_0=\mu_c$ in the limit.
+\end{proof}
+
+\section{Programs, tests and controls}\label{sec:tests}
+\subsection{What is certified}
+The only place where a computer enters a proof is Lemma~\ref{lem:cert}, an inequality for a function of the single variable $M\in[6,100]$. Three programs prove it. They share the formulas \eqref{Gd}, \eqref{b} and no code. The first uses ball arithmetic and $121$ boxes, the second exact rational numbers and $986$ cells, the third interval arithmetic with formulas rewritten in the variable $M^2+1$. As a control, the first two are asked for the same inequality on $[5,7]$, where it is false, and they refuse it.
+
+\subsection{Tests of the formulas and signs}
+The following tests are not part of a proof. They would have shown an error in the formulas. Except for the count of excursions, all of them use fewer dimensions or smaller boxes than the theorems.
+
+\emph{All subsets of the $4\times4$ torus} (one space, one time dimension; \file{loops\_4x4.cpp}). For $M=1,2,3,6,20$ all $29408$ directed loops and all $65536$ sets $D$ are summed, with signs. Formula \eqref{exact} agrees with the direct sum \eqref{loopform} to $12$ digits. The $Z_N$ are positive and $Z_4=1$. The bound of Lemma~\ref{lem:chess}, for each parity separately, holds for every $D$. The bound $G_3$ of Lemma~\ref{lem:gain} (in two dimensions the lattice with one set of links removed has $d=3$) stays below the true value of $P_0-P_s$: $0.034556$ against $0.035417$ at $M=6$ and $0.0036887$ against $0.0036902$ at $M=20$. The bounds of Theorem~\ref{thm:one}(a) hold; at $3\mu=P_0$, $M=6$ one finds $N_t(P-P_0)=0.6241$, and the bound is $\ln2=0.6931$.
+
+\emph{Transfer matrix with signs} (\file{transfer\_matrix.py}, \file{slice.h}). This program was written separately, when the proof was checked. It builds the operator of one time slice directly from the Grassmann integral and knows nothing about loops. The traces $\Tr T^4$ in the sectors $N=0,\dots,4$ agree with the $Z_N$ of the loop sums to a relative error of $6\cdot10^{-13}$ for $M=1,2,3,6$. So all signs of the loops are right in two dimensions. As a control we leave out the staggered signs of the time links; then the numbers disagree by up to $33$ per cent.
+
+\emph{Average of the determinant} (\file{determinant\_average.py}). The mean of $\det(M+K_\mu)$ over $30000$ random sets of $\SU$ matrices on the $4\times4$ torus agrees with \eqref{loopform} for $M=1,2$ and three values of $\mu$ each, within $1.6$ standard errors.
+
+\emph{Steps of Lemma~\ref{lem:gain}} (\file{gain.py}). On a $4^3$ lattice with random matrices the mean of $\Tr Y^2$ agrees with the formula in the proof, $\norm Y$ stays below $(M^2+1)^{-1/2}$, and the mean of $\Tr h^2$ has the value behind \eqref{expansion}.
+
+\emph{Last passages and excursions} (\file{last\_passages.py}, \file{excursions.py}). On the $4\times4$ torus all $8660$ loops that wind upwards are listed. For each set $A_0$ of base sites the sum over all families, with a boundary weight chosen as in the proof, is at most $1$ (for example $0.84$ and $0.59$). In $3+1$ dimensions, for ten random sets $A$, the number of excursions with $r=1,2,3,4$ extra sites is at most $1.000$, $0.714$, $0.464$, $0.306$ times the bound used in Lemma~\ref{lem:count}. The count of vertical links in Lemma~\ref{lem:vertical} is checked up to $r=5$.
+
+\emph{Positive $\beta$} (\file{beta\_positive.py}). On the $4\times4$ torus with $\beta=0,\frac12,1$ and $M=1,2$ the sums $Z_{(Q)}$ are computed by a Fourier transform from $6000$ random sets of matrices. $Z_{(3N)}$ is positive, the $Z_{(Q)}$ with $Q$ not divisible by $3$ vanish within the noise (at most $0.08\,Z_0$), $Z_{(12)}=Z_\YM$ to $8$ digits, and the pointwise bounds of Lemma~\ref{lem:ZE} hold.
+
+\begin{table}[t]
+\caption{Energies $M^2(E_N-E_0-NP_0)$ of $N$ baryons at $N_t=\infty$ in small boxes of $8$ sites, from the largest eigenvalues of the slice operator with all signs (Lanczos method, double precision, no error bounds). Cube: torus $2\times2\times2$, each bond double. Ring: one space dimension. For large $M$ the values tend to $\frac32s(N)$. Theorem~\ref{thm:one} proves only that such numbers are at least $M^2b\,s(N)$ in larger boxes, for example $0.15$ for $N=1$, $M=6$.}
+\label{tab:energies}
+\centering\small
+\begin{tabular}{llrrrrrrr}\toprule
+box&$M$&$N=1$&$2$&$3$&$4$&$5$&$6$&$7$\\\midrule
+cube&$1$&$0.89$&$1.12$&$1.51$&$1.10$&$1.54$&$1.19$&$0.98$\\
+cube&$3$&$4.00$&$5.27$&$6.86$&$5.24$&$7.05$&$5.70$&$4.76$\\
+cube&$6$&$6.68$&$8.90$&$11.31$&$8.88$&$11.47$&$9.24$&$7.24$\\
+cube&$20$&$8.71$&$11.62$&$14.55$&$11.62$&$14.58$&$11.67$&$8.80$\\
+cube&$\infty$&$9$&$12$&$15$&$12$&$15$&$12$&$9$\\\midrule
+ring&$1$&$0.46$&$0.46$&$0.47$&$0.47$&$0.47$&$0.44$&$0.47$\\
+ring&$6$&$2.55$&$2.55$&$2.55$&$2.55$&$2.55$&$2.55$&$2.61$\\
+ring&$20$&$2.95$&$2.95$&$2.95$&$2.95$&$2.95$&$2.95$&$2.96$\\
+ring&$\infty$&$3$&$3$&$3$&$3$&$3$&$3$&$3$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Energies of droplets} (\file{energies.cpp}). Table~\ref{tab:energies} shows the surface energies in small boxes. They are positive also for masses far below $M=6$, and for $M=20$ they are close to the leading order $\frac32s(N)/M^2$. For $M=6$ the proved bound is about $40$ times smaller than the numbers. So there is much room between the theorem and the truth.
+
+No program checks the proofs of Theorems~\ref{thm:two} and \ref{thm:three}, apart from the two tests named above, and nothing in $3+1$ dimensions with $L\ge4$ is tested except the count of excursions.
+
+\section{What is open}\label{sec:open}
+\emph{Smaller masses.} With $b$ from \eqref{b} the proof ends near $M=5.43$, that is $am\approx2.7$. Pairs of neighbours lose a factor $6$ against the true surface energy, because each pattern is compared in one direction at a time. Blocks of $2\times2\times2$ sites would lose less and might reach $M\approx3$. For light quarks the picture is different: the vacuum is full of long meson lines, and it is not clear that a boundary has a cost of the same kind. Table~\ref{tab:energies} suggests that the attraction persists down to $M=1$.
+
+\emph{Positive temperature and $\beta>0$ together.} Theorem~\ref{thm:two} needs contours with small weights, Theorem~\ref{thm:three} avoids them. To combine the two one has to include plaquettes in the contours. We expect no new phenomenon, but we have no proof.
+
+\emph{Constants.} Explicit values of $M_1,c_1,M_2,\beta_2$ would need a more economical version of Sections~\ref{sec:polymer} to \ref{sec:beta}. In particular it is open whether the jump at positive temperature holds for all $M\ge6$.
+
+\emph{Nuclei.} We have a lower bound for the energy of $N$ baryons, and the leading order \eqref{attraction} of the attraction. An upper bound for $E_2$ that proves a bound state of two baryons, with its binding energy, would be the next step. Such a bound state is suggested by the numbers: $E_2-2E_1+E_0=-2.95/M^2$ on the ring for $M=20$.
+
+\emph{The theory without lattice.} As $\beta$ grows and the lattice becomes finer, the saturated phase moves to infinite density. The nuclear matter of nature must then appear between the vacuum and the saturated lattice. Nothing in the present method reaches this region.
+
+\subsection*{Status of the proof}
+Theorem~\ref{thm:one} rests on a proof on paper and on the certified Lemma~\ref{lem:cert}. Theorems~\ref{thm:two} and \ref{thm:three} rest on proofs on paper. The steps have been derived again in an internal check; it found gaps in an earlier version (among them the mixing of baryon numbers in part (c) and the count in Lemma~\ref{lem:vertical}), which are repaired here. After this check Sections~\ref{sec:polymer} and \ref{sec:ps} were written out in more detail, and Lemma~\ref{lem:limit} was added. All proofs of the present text were then derived once more in a second internal check. No specialist from outside has reviewed the proof.
+
+\subsection*{Use of AI tools} \PaperAIStatement
+
+\subsection*{Programs} The programs, their outputs and instructions are at \PaperLink.
+
+\begin{thebibliography}{99}\small
+\bibitem{BI} C. Borgs and J. Z. Imbrie, \emph{A unified approach to phase diagrams in field theory and statistical mechanics}, Commun. Math. Phys. \textbf{123}, 305--328 (1989).
+\bibitem{Chiral} \PaperAuthor, \emph{A lower bound for the chiral condensate in strongly coupled SU(3) lattice gauge theory with one staggered fermion field, for all $0\le\beta\le\frac12$}, companion paper, \PaperCompanion.
+\bibitem{DKM} E. Dagotto, F. Karsch and A. Moreo, \emph{The strong-coupling limit of SU(2) QCD at finite baryon density}, Phys. Lett. B \textbf{169}, 421--427 (1986).
+\bibitem{dFF} Ph. de Forcrand and M. Fromm, \emph{Nuclear physics from lattice QCD at strong coupling}, Phys. Rev. Lett. \textbf{104}, 112005 (2010), arXiv:0907.1915.
+\bibitem{dFK} Ph. de Forcrand and S. Kim, \emph{The spectrum of lattice QCD with staggered fermions at strong coupling}, Phys. Lett. B \textbf{645}, 339--344 (2007), arXiv:hep-lat/0608012.
+\bibitem{DP} J.-D. Deuschel and A. Pisztora, \emph{Surface order large deviations for high-density percolation}, Probab. Theory Relat. Fields \textbf{104}, 467--482 (1996).
+\bibitem{Er} L. Eriksson, \emph{Exact all-coupling finite-density SU($N$) lattice QCD at chemical potential mu: \dots}, Zenodo, doi:10.5281/zenodo.24659503 (2026). Read in abstract only.
+\bibitem{FO1} P. A. Faria da Veiga and M. O'Carroll, \emph{Baryon-baryon bound states from first principles}, arXiv:hep-lat/0610070 (2006).
+\bibitem{FO2} P. A. Faria da Veiga and M. O'Carroll, \emph{Dynamical eightfold way in strongly coupled lattice QCD}, arXiv:0707.1677 (2007). Read in abstract only.
+\bibitem{FILS} J. Fr\"ohlich, R. Israel, E. H. Lieb and B. Simon, \emph{Phase transitions and reflection positivity. I. General theory and long range lattice models}, Commun. Math. Phys. \textbf{62}, 1--34 (1978).
+\bibitem{FLLNP} M. Fromm, J. Langelage, S. Lottini, M. Neuman and O. Philipsen, \emph{Onset transition to cold nuclear matter from lattice QCD with heavy quarks}, Phys. Rev. Lett. \textbf{110}, 122001 (2013), arXiv:1207.3005.
+\bibitem{KM} F. Karsch and K.-H. M\"utter, \emph{Strong coupling QCD at finite baryon-number density}, Nucl. Phys. B \textbf{313}, 541--559 (1989).
+\bibitem{KPU} J. Kim, P. Pattanaik and W. Unger, \emph{Nuclear liquid-gas transition in the strong coupling regime of lattice QCD}, Phys. Rev. D \textbf{107}, 094514 (2023), arXiv:2303.01467.
+\bibitem{KU} M. Klegrewe and W. Unger, \emph{Strong coupling lattice QCD in the continuous time limit}, Phys. Rev. D \textbf{102}, 034505 (2020), arXiv:2005.10813.
+\bibitem{KP} R. Koteck\'y and D. Preiss, \emph{Cluster expansion for abstract polymer models}, Commun. Math. Phys. \textbf{103}, 491--498 (1986).
+\bibitem{LNP} J. Langelage, M. Neuman and O. Philipsen, \emph{Heavy dense QCD and nuclear matter from an effective lattice theory}, J. High Energy Phys. \textbf{09} (2014) 131, arXiv:1403.4162.
+\bibitem{OS} K. Osterwalder and E. Seiler, \emph{Gauge field theories on a lattice}, Ann. Phys. \textbf{110}, 440--471 (1978).
+\bibitem{PS} S. A. Pirogov and Ya. G. Sinai, \emph{Phase diagrams of classical lattice systems}, Theor. Math. Phys. \textbf{25}, 1185--1192 (1975) and \textbf{26}, 39--49 (1976).
+\bibitem{RW} P. Rossi and U. Wolff, \emph{Lattice QCD with fermions at strong coupling: a dimer system}, Nucl. Phys. B \textbf{248}, 105--122 (1984).
+\bibitem{Timar} \'A. Tim\'ar, \emph{Boundary-connectivity via graph theory}, Proc. Amer. Math. Soc. \textbf{141}, 475--480 (2013).
+\bibitem{T13} E. T. Tomboulis, \emph{Chiral symmetry restoration at large chemical potential in strongly coupled SU($N$) gauge theories}, J. Math. Phys. \textbf{54}, 122301 (2013), arXiv:1304.4678.
+\bibitem{T14} E. T. Tomboulis, \emph{Chiral symmetry in SU($N_c$) gauge theories at high density}, Int. J. Mod. Phys. A \textbf{29}, 1445004 (2014), arXiv:1403.0664.
+\bibitem{Yukawa} H. Yukawa, \emph{On the interaction of elementary particles. I}, Proc. Phys.-Math. Soc. Japan \textbf{17}, 48--57 (1935).
+\bibitem{Zah} M. Zahradn\'\i k, \emph{An alternate version of Pirogov--Sinai theory}, Commun. Math. Phys. \textbf{93}, 559--581 (1984).
+\end{thebibliography}
+\end{document}
