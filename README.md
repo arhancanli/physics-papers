@@ -95,6 +95,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | The recoil-free line of a nucleus in anharmonic quantum crystals with convex nearest-neighbour forces: at moderate momentum infinite-size limits have it for d >= 3 at every temperature and for d = 2 at T = 0, and, for a class of bounded stiffness, not for d = 1, 2 at T > 0 | `recoil-free-line/` | complete |
 | Screening of a spin 1/2 by a half-filled chain of electrons: finite local susceptibility at zero temperature for every antiferromagnetic coupling | `kondo-screening/` | complete |
 | Infinite-chain limits of the ground states of even Heisenberg rings with half-odd-integer spin have no spectral gap | `half-odd-infinite-chain/` | complete |
+| A weak plane in a ring of hard-core lattice bosons at zero temperature: ordered surfaces and a Josephson current at every density | `josephson-ring/` | complete |
 
 More papers are added when their last checks are done.
 
