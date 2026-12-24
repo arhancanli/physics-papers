@@ -1,0 +1,625 @@
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,hmargin=1.05in,top=0.95in,bottom=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,array,booktabs,enumitem,tikz,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Two holes bind in the Falicov-Kimball limit of the Hubbard model on the square lattice}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathbb T}
+\newcommand{\lam}{\lambda}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Del}{\Delta}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\trans}{^{\mathsf T}}
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\MoreCells}{375}
+\newcommand{\MoreGain}{0.01}
+\emergencystretch=2em
+\raggedbottom
+\setlength{\abovecaptionskip}{7pt}
+\title[Two holes in the Falicov-Kimball limit of the Hubbard model]{Two holes bind in the Falicov-Kimball limit of the Hubbard model on the square lattice: a computer-assisted proof for $7\le U\le50$}
+\author{\PaperAuthor}
+\date{Version 1, 24 December 2026}
+\begin{document}
+\begin{abstract}
+One of the two kinds of electrons does not move in the model of this paper, only the total number of particles is prescribed, and nothing is proved about equal hopping. The model is the Falicov-Kimball limit of the Hubbard model on the square lattice: light particles hop with amplitude $1$, heavy particles are at rest, and a light and a heavy particle on the same site repel each other with strength $U$. There is no other interaction. Let $E_n$ be the lowest energy with $n$ particles fewer than lattice sites on an even torus of side $L$. We prove $2E_1-E_2-E_0\ge b(U)>0$ for every $U$ in $[7,50]$ and every even $L\ge2U+20$, with explicit constants that do not depend on $L$; for example $b=0.1$ for all $U\ge9$ and $b=0.16$ for $10\le U\le14$. A hole here is a patch from which some heavy particles are missing, so that light particles can move in it, and two holes save energy by sharing one patch. This is the onset of segregation, the separation of the two kinds of particles, which is known at positive hole density for large $U$. It is not the formation of pairs: in a numerical search two pairs attract each other more strongly than two holes do, and eight holes in one patch have less energy per hole than two. For $U\ge7.4$ we also prove that three to eight holes have less energy together than the same number of single holes. For equal hopping of both kinds binding of two holes at every sufficiently large $U$, without a value, was proved by Goel. The proof is on paper up to finite tables, which are computed for whole intervals of $U$ in ball arithmetic and in integers; a separately written second program confirms them at sixteen values of $U$. AI systems made the proofs, the programs and the internal checks. No human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{The question in plain words}\label{sec:intro}
+Take a square lattice with one electron on every site and a strong repulsion between two electrons on the same site. Now remove two electrons. Do the two holes stay together or do they go separate ways? For the Hubbard model, in which electrons with spin up and spin down hop equally well, this is an old question, and at a given moderate repulsion on the whole lattice it is open, as far as we know.
+
+We answer the same question in a simpler model. One of the two kinds of electrons is made so heavy that it does not move at all. What is left is the Falicov-Kimball model \cite{FK}: light particles that hop between neighbouring sites, heavy particles that sit still, and a repulsion $U$ on each site. The heavy particles choose their places so that the total energy is lowest. This model has been the test bed for rigorous work on interacting electrons since Kennedy and Lieb \cite{KL}.
+
+The picture behind the proof is easy to draw (Figure~\ref{fig:patch}). Without holes, the best arrangement is a chessboard: heavy particles on the black sites, light ones on the white sites. Each light particle can visit its neighbours only at a high price, because all its neighbours are occupied, and this small freedom is the largest one if the pattern is a perfect chessboard. Every pair of neighbouring sites of equal colour, a \emph{bad bond}, costs an energy of order $1/U$. A hole that sits in the perfect chessboard gains nothing. But if a few heavy particles are taken away, there is an empty room in which light particles move freely, and kinetic energy is won. For one hole the best room lacks two heavy particles if $U$ is between $7$ and $11$, and four if $U$ is between $12$ and about $40$ (these are results of a search). The room costs bad bonds, and it pays back kinetic energy.
+
+Two holes can build two rooms far from each other, or they can share one larger room. A shared room has less boundary and gives more freedom, so sharing should be cheaper. This is what we prove, with numbers:
+
+\smallskip
+\emph{For every $U$ between $7$ and $50$ and on every large even torus, two holes together have less energy than twice one hole, by an amount that does not depend on the size of the torus.}
+\smallskip
+
+The upper bound for two holes is one explicit room. The difficult half is the lower bound for one hole: it must hold for \emph{every} arrangement of the heavy particles. We need two things for this. One is a price for each bad bond that is valid in every surrounding. The other is a proof that among all rooms with a given number of bonds the compact ones give the most freedom; this is done by sorting rows and columns, and it reduces infinitely many shapes to a finite table.
+
+\emph{Status of this paper.} AI systems made the proofs, the programs and the internal checks. No human specialist has checked them, and nothing is formalised in a proof assistant. The programs do the finite tables; they do not check the proofs on paper.
+
+\begin{figure}[t]
+\centering
+\newcommand{\board}[3]{% columns, rows, list of removed sites
+\foreach \x in {0,...,#1} \foreach \y in {0,...,#2} { \pgfmathtruncatemacro{\z}{mod(\x+\y,2)}
+ \ifnum\z=1 \filldraw[black] (\x,\y) circle (.17); \else \filldraw[fill=white,draw=black!55] (\x,\y) circle (.17); \fi }
+\foreach \x/\y in {#3} { \foreach \a/\b in {1/0,-1/0,0/1,0/-1} \draw[line width=1.5pt,blue!65!black] (\x,\y)--(\x+\a,\y+\b); }
+\foreach \x/\y in {#3} { \filldraw[fill=blue!25,draw=blue!65!black,thick] (\x,\y) circle (.2); \foreach \a/\b in {1/0,-1/0,0/1,0/-1} \filldraw[fill=white,draw=blue!65!black,thick] (\x+\a,\y+\b) circle (.17); }}
+\begin{tikzpicture}[scale=.47]
+\begin{scope}\board{7}{6}{2/3,3/4} \node at (3.5,-1.1) {\small (a) one hole};\end{scope}
+\begin{scope}[xshift=9.6cm]\board{7}{6}{3/2,4/3,5/4} \node at (3.5,-1.1) {\small (b) two holes, $U=7$};\end{scope}
+\begin{scope}[xshift=19.2cm]\board{7}{6}{3/2,4/3,5/4,2/3,3/4,4/5} \node at (3.5,-1.1) {\small (c) two holes, $U=12$};\end{scope}
+\end{tikzpicture}
+\caption{Arrangements of the heavy particles. Black: heavy particle. White: no heavy particle; light particles live there. Outside the patch the pattern is a chessboard. Blue: sites from which a heavy particle has been removed, and the bad bonds, along which light particles move freely. (a) The best arrangement found for one hole at $U=7$ to $11$: two heavy particles are removed and one light one is added. (b) Two holes at $U=7$: three heavy particles removed, one light added. (c) Two holes at $U=12$: six removed, four added.}\label{fig:patch}
+\end{figure}
+
+\section{Model, theorem and meaning}\label{sec:model}
+\subsection{The model}
+Let $\T$ be the torus $(\Z/L\Z)^2$ with $L$ even and $N=L^2$ sites. The Hamiltonian is
+\begin{equation}\label{eq:H}
+ H=-\sum_{\langle xy\rangle}(c^*_xc_y+c^*_yc_x)+U\sum_{x}c^*_xc_x\,n_x ,
+\end{equation}
+where $c_x$ are fermion operators of the light particles, $n_x\in\{0,1\}$ is the number of heavy particles at $x$, and $\langle xy\rangle$ are pairs of neighbours. Energies are measured in units of the hopping amplitude of the light particles. This is the Hubbard model with hopping amplitudes $1$ for one kind of spin and $0$ for the other. For $n=0,1,2,\dots$ let $E_n$ be the lowest eigenvalue of $H$ among all states with
+\[
+ (\text{number of light particles})+(\text{number of heavy particles})=N-n .
+\]
+\emph{Only the sum is prescribed.} In other words the two kinds have the same chemical potential.
+
+\begin{theorem}\label{thm:main}
+Let $7\le U\le50$ and let $L\ge2U+20$ be even. Then $2E_1-E_2-E_0\ge b(U)$ with
+\begin{center}
+\begin{tabular}{lccccccc}
+\toprule
+$U$ in & $[7,7.1]$ & $[7.1,7.2]$ & $[7.2,7.4]$ & $[7.4,9]$ & $[9,10]$ & $[10,14]$ & $[14,50]$\\
+\midrule
+$b(U)$ & $0.01$ & $0.03$ & $0.05$ & $0.08$ & $0.10$ & $0.16$ & $0.10$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\begin{theorem}\label{thm:more}
+Let $7.4\le U\le50$, let $L\ge2U+20$ be even and $3\le n\le8$. Then
+\[
+ nE_1-E_n-(n-1)E_0\ \ge\ n\bigl(\tfrac12\,b(U)+\MoreGain\bigr).
+\]
+\end{theorem}
+
+In words: $n$ holes have less energy together than $n$ holes far from each other, and the proof uses one common patch for all $n$. Theorem~\ref{thm:more} does \emph{not} say that one patch is better than several pairs. For even $n$, pairs far from each other would give the bound $\frac n2b(U)$ already by Theorem~\ref{thm:main}, up to a term that is exponentially small in $L$ (we do not carry this out). The additional $\MoreGain$ per hole is the gain of the common patch over the pair patch that is used in the proof of Theorem~\ref{thm:main}. The search found no patch for two holes that is better by more than $0.001$ per hole; that there is none is not proved. The constants do not depend on $L$. So the inequalities pass to the limits of the energies $E_n-E_0$ along any sequence of tori for which these exist. Figure~\ref{fig:b} compares $b(U)$ with the values of $2E_1-E_2-E_0$ that a numerical search gives. Between $U=18$ and $U=30$ the search gives $0.119$ to $0.112$, so there the bound $0.10$ is close to the true value, if the search has found the best patches.
+
+\begin{figure}[t]
+\centering
+%FIGB
+\begin{tikzpicture}[x=.262cm,y=15cm]
+\draw[->] (5.4,0)--(52,0) node[right] {\small $U$}; \draw[->] (5.4,0)--(5.4,.31);
+\foreach \x in {7,10,14,20,25,30,35,40,45,50} \draw (\x,0)--(\x,-.006) node[below] {\scriptsize $\x$};
+\foreach \y in {.05,.1,.15,.2,.25,.3} \draw (5.4,\y)--(5.1,\y) node[left] {\scriptsize $\y$};
+\fill[blue!12] (7,0.01)--(7.1,0.01)--(7.1,0.03)--(7.2,0.03)--(7.2,0.05)--(7.4,0.05)--(7.4,0.08)--(9,0.08)--(9,0.1)--(10,0.1)--(10,0.16)--(14,0.16)--(14,0.1)--(50,0.1)--(50,0)--(7,0)--cycle;
+\draw[blue!65!black,thick] (7,0.01)--(7.1,0.01)--(7.1,0.03)--(7.2,0.03)--(7.2,0.05)--(7.4,0.05)--(7.4,0.08)--(9,0.08)--(9,0.1)--(10,0.1)--(10,0.16)--(14,0.16)--(14,0.1)--(50,0.1);
+\fill[red!70!black] (7,0.1978) circle (1.6pt);
+\fill[red!70!black] (7.5,0.1773) circle (1.6pt);
+\fill[red!70!black] (8,0.158) circle (1.6pt);
+\fill[red!70!black] (9,0.1509) circle (1.6pt);
+\fill[red!70!black] (10,0.2017) circle (1.6pt);
+\fill[red!70!black] (11,0.245) circle (1.6pt);
+\fill[red!70!black] (12,0.2667) circle (1.6pt);
+\fill[red!70!black] (13,0.2267) circle (1.6pt);
+\fill[red!70!black] (14,0.1913) circle (1.6pt);
+\fill[red!70!black] (15,0.1596) circle (1.6pt);
+\fill[red!70!black] (16,0.1312) circle (1.6pt);
+\fill[red!70!black] (18,0.1189) circle (1.6pt);
+\fill[red!70!black] (20,0.1176) circle (1.6pt);
+\fill[red!70!black] (22,0.1163) circle (1.6pt);
+\fill[red!70!black] (24,0.1152) circle (1.6pt);
+\fill[red!70!black] (27,0.1136) circle (1.6pt);
+\fill[red!70!black] (30,0.1122) circle (1.6pt);
+\fill[red!70!black] (34,0.1311) circle (1.6pt);
+\fill[red!70!black] (38,0.1535) circle (1.6pt);
+\fill[red!70!black] (42,0.1376) circle (1.6pt);
+\fill[red!70!black] (46,0.1266) circle (1.6pt);
+\fill[red!70!black] (50,0.1452) circle (1.6pt);
+\node[blue!65!black] at (30,.075) {\small proved};
+\node[red!70!black] at (31,.21) {\small found by the search};
+\end{tikzpicture}
+%ENDFIGB
+\caption{The line is the proved lower bound $b(U)$ of Theorem~\ref{thm:main}. The dots are values of $2E_1-E_2-E_0$ from the best patches found by a search on a torus of side $20$ (floating point, no bounds). The jumps of the slope come from changes of the best patch.}\label{fig:b}
+\end{figure}
+
+\subsection{What a hole is, and what the theorem means}\label{sec:meaning}
+The heavy particles do not move, so both particle numbers are conserved, and it is a real choice to leave them free. The numerical minimisers are these: for one hole, two heavy particles are removed and one light particle is \emph{added} ($U=7$ to $11$), or four are removed and three added ($U=12$ to about $40$). For two holes, three are removed and one is added at $U=7$, and eight removed and six added at $U=20$. So twice one hole and one pair of holes do not have the same numbers of heavy particles. The theorem says: \emph{two patches, each with one hole, are more expensive than the best common patch with two holes.} If the numbers of both kinds are prescribed separately, we prove nothing.
+
+This attraction does not stop at two. Theorem~\ref{thm:more} shows it for up to eight holes, compared with single holes. A search with trial patches (Section~\ref{sec:more}) goes further: at the five values of $U$ in Table~\ref{tab:many} the energy per hole falls with every step up to eight holes. (A shorter search with up to four holes shows an exception: for $U=14$ to $16$ four holes have slightly more energy per hole than three.) The state towards which this points is known from numerical work \cite{LFB,LFBa}: a mixture of a region with a chessboard and a region without heavy particles, in which light particles move freely. \emph{The theorems describe the onset of this segregation, not the formation of pairs.} If pairs were the stable units, two pairs would have to stay apart from each other. Here, in the search, two pairs attract each other more strongly than two holes do.
+
+\subsection{Limits}\label{sec:limits}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item One kind of particle does not move. For equal hopping the theorem says nothing. For a small hopping $t_d$ of the heavy particles we have only a bound that is useless in a large volume, see Section~\ref{sec:td}.
+\item The numbers of both kinds are free (Section~\ref{sec:meaning}).
+\item At most eight holes. Nothing is proved about a density of holes or about positive temperature. For $n\ge3$ we compare with single holes only; we prove neither that a pair and a single hole attract each other nor that two pairs do. There is no statement on correlation functions or on the state itself.
+\item The range $7\le U\le50$ is that of the method. In a separate small search, which is not among the data, binding is still visible at $U=4$; below $U\approx6.95$ our lower bound for one hole is too weak. Above $50$ the tables grow.
+\item The proof is written on paper, with finite tables computed in ball arithmetic and integers. AI systems made it, together with the programs and the internal checks. It is not formalised in a proof assistant, and no human specialist has checked it.
+\end{enumerate}
+
+\subsection{Earlier work}\label{sec:earlier}
+\emph{Half filling.} Kennedy and Lieb \cite{KL} proved in 1986 that for every $U>0$ the chessboard is the ground state of the Falicov-Kimball model on bipartite lattices at the symmetric point, and that the order persists at low temperature. The step from $\Tr\abs{h}$ to the chessboard in Section~\ref{sec:background} is theirs. Quantitative versions, in which every deviation from the chessboard costs a positive energy, belong to the same circle of ideas (see \cite{LM}); we do not call the inequality $\Del\ge c\,n_{\mathrm{bad}}$ of Section~\ref{sec:generic} new, only its constant is adapted to our purpose. For reviews of the model see \cite{GM,FZ}.
+
+\emph{Segregation.} Freericks, Lieb and Ueltschi \cite{FLU,FLUa} proved that, away from half filling and for large enough $U$, light and heavy particles segregate in the ground state, in every dimension. Ueltschi \cite{U} extended this to heavy particles with a small hopping amplitude. These theorems are about densities, and they are stronger in kind than ours: they describe the state of a whole system. On the other hand their condition ties the densities to $U$: for fixed $U$ the hole density must stay away from zero. Two holes on a large lattice are outside this range. In a recent record Goel \cite{GoelFK} proves that the same separation persists at low positive temperature, again for densities away from half filling and for $U$ large depending on them. Kennedy \cite{K} proved phase separation in the neutral model at certain densities; in our language this is half filling with other numbers of heavy particles.
+
+\emph{Numerical work.} Lemanski, Freericks and Banach \cite{LFB,LFBa} computed the phase diagram on the square lattice for equal densities of both kinds, with unit cells of up to $16$ sites. Next to half filling they find mixtures that contain the chessboard and, for some $U$, the lattice without heavy particles. So the gathering of holes near half filling is known numerically for this model.
+
+\emph{Two holes with equal hopping.} Kremer \cite{Kremer} proved that two holes bind on an infinite strip of weakly coupled Hubbard rings of four sites at $U/t=3/2$. Goel \cite{Goel} proved that two holes bind in the Hubbard model on the square and the simple cubic lattice at every sufficiently large $U$, on sufficiently large even tori; the holes share one ferromagnetic region. Later records of the same author treat any fixed number of holes for $U\to\infty$ \cite{GoelMany} and light doping at every fixed large $U$ \cite{GoelLight}, where the system separates into an undoped phase and a phase rich in holes, as proposed for the $t$-$J$ model by Emery, Kivelson and Lin \cite{EKL}. The mechanism of Theorem~\ref{thm:main} is the same as Goel's: one shared room. The difference is a simpler model on our side, and explicit values of $U$.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{>{\raggedright}p{.14\textwidth}>{\raggedright}p{.25\textwidth}>{\raggedright}p{.22\textwidth}>{\raggedright\arraybackslash}p{.29\textwidth}}
+\toprule
+work & model & repulsion & statement\\
+\midrule
+\cite{KL} 1986 & light and fixed heavy particles, $d\ge1$ & every $U>0$ & chessboard at half filling\\
+\cite{FLU,FLUa} 2002 & the same & large, depending on the densities & segregation at positive hole density\\
+\cite{GoelFK} 2026 & light and fixed heavy particles, $d\ge2$ & large, depending on the densities & separation at low positive temperature, away from half filling\\
+\cite{U} 2004 & heavy particles with small hopping & large, depending on the densities & segregation at positive hole density\\
+\cite{LFB,LFBa} 2002--04 & fixed heavy particles, $d=2$ & $1$ to $8$ & numerical phase diagram, mixtures next to half filling\\
+\cite{Kremer} 2026 & equal hopping, strip of coupled rings & $3/2$ & two holes bind\\
+\cite{Goel} 2026 & equal hopping, $d=2,3$ & sufficiently large, no value & two holes bind\\
+\cite{GoelMany,GoelLight} 2026 & equal hopping, $d=2,3$ & $U\to\infty$; sufficiently large, no value & fixed number of holes gathers; phase separation at light doping\\
+this paper & fixed heavy particles, $d=2$ & every $U$ in $[7,50]$ & two holes bind, explicit constant\\
+\bottomrule
+\end{tabular}
+\caption{Results on holes near the chessboard and in related models. We read the abstracts and parts of these papers and did not check the proofs.}\label{tab:works}
+\end{table}
+
+\emph{Is the theorem contained in the known results?} We think not, for three reasons. The rigorous segregation theorems have conditions that exclude the neighbourhood of half filling at fixed $U$. Segregation means that \emph{many} holes have less energy per hole than one, and this does not imply $2E_1-E_2-E_0>0$ for two. And no range of $U$ is given in the works that prove binding on the whole lattice. The physical content is not new, as said above. We found no earlier proof of binding of two holes in the Falicov-Kimball model at a given $U$. Our search was short (web, preprint registries, public repositories, December 2026), and we may have missed one.
+
+\section{The energy of an arrangement of heavy particles}\label{sec:background}
+\subsection{Notation}
+An arrangement of the heavy particles is a function $s:\T\to\{1,-1\}$, with $s_x=1$ if there is a heavy particle at $x$. Let $W=\{s=1\}$ and $F=\{s=-1\}$; the sites of $F$ are called \emph{free}. Let $A$ be the adjacency matrix of $\T$, so $\norm A\le4$, and
+\begin{equation}\label{eq:h}
+ h_s=-A+\tfrac U2\,s,\qquad K=\bigl(A^2+\tfrac{U^2}4\bigr)^{1/2}.
+\end{equation}
+Let $\eps$ be multiplication by $(-1)^{x_1+x_2}$. It is well defined since $L$ is even, and $\eps A\eps=-A$. The two chessboards are $s=\pm\eps$. A bond with $s_x=s_y$ is called \emph{bad}; $A_b$ is the adjacency matrix of the graph of bad bonds and $n_{\mathrm{bad}}$ their number. The free clusters are the connected components of $F$ and the heavy clusters those of $W$; in both cases we mean connection by bonds of the lattice, which are then bad bonds.
+
+If the arrangement is $s$ and there are $n$ holes, there are $\abs F-n$ light particles. Each of them has the one-particle operator $-A+\frac U2(1+s)=h_s+\frac U2$. Let $m_1\le\dots\le m_N$ be the levels of $h_s$ and let $E(s;n)$ be the lowest energy. It is convenient to subtract $\frac U2$ for each particle. Put
+\[
+ E'(s;n)=E(s;n)-\tfrac U2(N-n)=\sum_{k\le\abs F-n}m_k-\tfrac U2\abs W,\qquad E'_n=\min_sE'(s;n)=E_n-\tfrac U2(N-n).
+\]
+Then $2E'_1-E'_2-E'_0=2E_1-E_2-E_0$. Let
+\[
+ l_i(s)=-m_{\abs F+1-i}(s)\qquad(1\le i\le\abs F)
+\]
+be the depths of the highest levels that are filled without holes.
+
+\subsection{The deficit}
+\begin{lemma}\label{lem:Delta}
+Let $\Del(s)=\frac12(\Tr K-\Tr\abs{h_s})$. Then $\Del(s)\ge0$, with equality for the chessboards. Moreover $E'_0=-\frac12\Tr K-\frac{UN}4$, and for $0\le n\le\abs F$
+\begin{equation}\label{eq:En}
+ E'(s;n)-E'_0\ \ge\ \Del(s)+\sum_{i\le n}l_i(s),
+\end{equation}
+with equality if exactly $\abs F$ levels of $h_s$ are negative.
+\end{lemma}
+\begin{proof}
+The sum of any number of lowest levels is at least the sum of all negative levels, which is $\frac12(\Tr h_s-\Tr\abs{h_s})$. Since $\Tr h_s=\frac U2(\abs W-\abs F)$,
+\begin{equation}\label{eq:low}
+ \sum_{k\le\abs F}m_k-\tfrac U2\abs W\ \ge\ -\tfrac12\Tr\abs{h_s}-\tfrac{UN}4,
+\end{equation}
+with equality if exactly $\abs F$ levels are negative. Next,
+\begin{equation}\label{eq:Y}
+ h_s^2=K^2+Y,\qquad Y=-\tfrac U2(As+sA)=-U\,s\,A_b ,
+\end{equation}
+because $(As+sA)_{xy}=A_{xy}(s_x+s_y)$. The matrices $s$ and $A_b$ commute. Since $\eps h_s\eps=A+\frac U2s=-h_{-s}$, the matrices $\abs{h_s}$ and $\abs{h_{-s}}$ have the same trace, so
+\begin{equation}\label{eq:sym}
+ \Tr\abs{h_s}=\tfrac12\Tr\bigl[(K^2+Y)^{1/2}+(K^2-Y)^{1/2}\bigr]\le\Tr K
+\end{equation}
+by concavity of the square root. For a chessboard $A_b=0$ and there is equality; its levels are symmetric about $0$ (a translation by one site exchanges the two chessboards) and none is zero, so exactly $N/2=\abs F$ of them are negative. This gives $E'_0=-\frac12\Tr K-\frac{UN}4$. For $n$ holes the $n$ highest of the $\abs F$ filled levels are left empty, which adds $\sum_{i\le n}l_i$.
+\end{proof}
+
+This lemma is due, in substance, to Kennedy and Lieb \cite{KL}. It holds for all $U>0$, also when levels cross zero; then \eqref{eq:En} is only an inequality, which is the direction needed for one hole.
+
+\begin{proposition}\label{prop:plan}
+Suppose that for a given $U$ there are numbers $\tau$ and $d>0$ such that
+\begin{align}
+ &\tfrac12\bigl(U-\Del(s')-l_1(s')-l_2(s')\bigr)\ge\tau\quad\text{for one $s'$ with exactly $\abs F$ negative levels},\label{eq:two}\\
+ &\Del(s)+l_1(s)\ge\tfrac U2-\tau+d\quad\text{for every $s$ with $F\neq\emptyset$}.\label{eq:one}
+\end{align}
+Then $2E_1-E_2-E_0\ge2d$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:Delta}, $E'_2-E'_0\le U-2\tau$ and $E'_1-E'_0\ge\frac U2-\tau+d$. (With one hole there are $\abs F-1\ge0$ light particles, so $F\ne\emptyset$.)
+\end{proof}
+
+If moreover $\Del(s'')+\sum_{i\le n}l_i(s'')\le n(\frac U2-\tau)$ for some $s''$ with exactly $\abs F$ negative levels, then in the same way $nE_1-E_n-(n-1)E_0\ge nd$. The rest of the paper proves \eqref{eq:two} and \eqref{eq:one}; the condition for more holes is checked in Section~\ref{sec:more}. In the chessboard $l_1\ge\frac U2$. The number $\tau$ is about $1.4$ at $U=7$ and $2.8$ at $U=50$. It measures what each of two holes gains in the common patch.
+
+\section{The price of bad bonds}\label{sec:price}
+\subsection{A formula}
+For $w\in\mathbb R$ let $a=w^2+K^2=m^2+A^2$ with $m^2=w^2+\frac{U^2}4$, and let $R=a^{-1}$, $X=a-YRY$.
+
+\begin{lemma}\label{lem:formula}
+For $w\ne0$ we have $X>0$, and
+\begin{equation}\label{eq:formula}
+ \Del(s)=\frac1{2\pi}\int_{-\infty}^\infty w^2\,\Tr\bigl[RY\,X^{-1}\,YR\bigr]\,dw .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $M\ge0$ we have $M^{1/2}=\frac1\pi\int_{-\infty}^\infty(1-w^2(w^2+M)^{-1})\,dw$. By \eqref{eq:sym}, $\Del=\frac14\Tr[2K-(K^2+Y)^{1/2}-(K^2-Y)^{1/2}]$, so
+\[
+ \Del=\frac1{4\pi}\int w^2\,\Tr\bigl[(a+Y)^{-1}+(a-Y)^{-1}-2a^{-1}\bigr]\,dw .
+\]
+Here $a\pm Y=w^2+K^2\pm Y>0$, since $K^2\pm Y=h_{\pm s}^2$ up to unitary equivalence. The matrix $\bigl(\begin{smallmatrix}a&Y\\Y&a\end{smallmatrix}\bigr)$ is unitarily equivalent to $(a+Y)\oplus(a-Y)$. So it is positive, its Schur complement $X$ is positive, and the upper left block of its inverse is $X^{-1}=\frac12[(a+Y)^{-1}+(a-Y)^{-1}]$. Finally $X^{-1}-R=RYX^{-1}YR$, by $X^{-1}=(a-YRY)^{-1}=R+RY(a-YRY)^{-1}YR$.
+\end{proof}
+
+\subsection{The price of one cluster}
+Let $C$ be a free or heavy cluster with at least two sites, $P$ the projection on $\ell^2(C)$, and write $M_C=PMP$ for matrices restricted to $C$. Define
+\begin{equation}\label{eq:DC}
+ D(C)=\frac1{2\pi}\int_{-\infty}^\infty w^2\,\Tr_C\Bigl[\bigl(m^2+(A^2)_C-U^2A_CR_CA_C\bigr)^{-1}\,U^2A_C(R^2)_CA_C\Bigr]dw .
+\end{equation}
+
+\begin{lemma}\label{lem:DC}
+$\Del(s)\ge D(C)$ for every cluster $C$ of $s$. If all bad bonds of $s$ belong to $C$, then
+\begin{equation}\label{eq:patch}
+ \Del(s)=\frac1{2\pi}\int_{-\infty}^\infty w^2\,\Tr_C\Bigl[\bigl((R_C)^{-1}-U^2A_CR_CA_C\bigr)^{-1}\,U^2A_C(R^2)_CA_C\Bigr]dw .
+\end{equation}
+\end{lemma}
+\begin{proof}
+All bad bonds with an end in $C$ have both ends in $C$. So $P$ commutes with $Y$, and $PY=\mp UA_C$. For a positive matrix $X$ one has $X^{-1}\ge P(X_C)^{-1}P$. Since $YR^2Y\ge0$, the integrand in \eqref{eq:formula}, which is $w^2\Tr[X^{-1}YR^2Y]$, is at least $w^2\Tr_C[(X_C)^{-1}(YR^2Y)_C]$, and $X_C=m^2+(A^2)_C-U^2A_CR_CA_C$. If all bad bonds are in $C$, then $Y=PYP$ and $X=R^{-1}-P(U^2A_CR_CA_C)P$; hence $(X^{-1})_C=((R_C)^{-1}-U^2A_CR_CA_C)^{-1}$.
+\end{proof}
+
+The number $D(C)$ depends only on $C$, on $U$ and, very weakly, on $L$, not on the arrangement elsewhere. Its value is of order $1/U$ per bond; for example $D=0.60$ for the patch in Figure~\ref{fig:patch}(a) at $U=12$.
+
+\subsection{A price per bond}\label{sec:generic}
+For clusters with many bonds we need a bound that is proportional to the number of bad bonds.
+
+\begin{lemma}\label{lem:generic}
+For $\omega>0$, $\delta\in\{1,2,3,4\}$, and functions $z=z(w)\ge0$, $\varrho=\varrho(w)>0$ let
+\begin{equation}\label{eq:Phi}
+ \Phi_{\delta,\omega}=\frac1\pi\int_0^\infty w^2\Bigl\{2zU^2\Bigl[\frac2\varrho-\frac{m^2+\omega}{\varrho^2}\Bigr]-z^2\Bigl[U^2(m^2+\omega)-\frac{(2\delta-1)U^4}{m^2+16}\Bigr]\Bigr\}dw .
+\end{equation}
+Then $\Del(s)\ge c\,n_{\mathrm{bad}}(s)$ for every $s$, where $c=2\min\Phi_{\delta,\omega}$ over the five pairs $(\delta,\omega)=(1,4)$, $(2,5)$, $(2,6)$, $(3,\frac{22}3)$, $(4,9)$.
+\end{lemma}
+\begin{proof}
+For $V=YR$, $Z=zY$ the inequality $(X^{-1/2}V-X^{1/2}Z)^*(X^{-1/2}V-X^{1/2}Z)\ge0$ gives
+\[
+ \Tr[RYX^{-1}YR]\ge2z\Tr(RY^2)-z^2\Tr(YXY).
+\]
+We have $Y^2=U^2A_b^2$. Let $d_y$ be the number of bad bonds at $y$. Then $\Tr A_b^2=\sum_yd_y$. By $a^{-1}\ge\frac2\varrho-\frac a{\varrho^2}$,
+\[
+ \Tr(RA_b^2)\ge\sum_y\Bigl(\frac2\varrho-\frac{m^2}{\varrho^2}\Bigr)d_y-\frac1{\varrho^2}\Tr(A_b^2A^2).
+\]
+Now $\Tr(A_b^2A^2)=\sum_y\norm{AA_b\delta_y}^2$, and $AA_b\delta_y$ is the sum of the indicator functions of the neighbourhoods of the $d_y$ sites joined to $y$ by bad bonds. Counting the overlaps of these neighbourhoods gives $\norm{AA_b\delta_y}^2=4$ for $d_y=1$, $10$ or $12$ for $d_y=2$ (opposite or perpendicular bonds), $22$ for $d_y=3$ and $36$ for $d_y=4$. In short, $\norm{AA_b\delta_y}^2=\omega d_y$ with $(d_y,\omega)$ from the list. Next,
+\[
+ \Tr(YXY)=U^2\bigl[m^2\Tr A_b^2+\Tr(A_b^2A^2)\bigr]-U^4\Tr(A_b^2RA_b^2),\qquad \Tr(A_b^2RA_b^2)\ge\frac{\Tr A_b^4}{m^2+16},
+\]
+since $A^2\le16$, and $\Tr A_b^4\ge\sum_y(2d_y^2-d_y)$: this counts the closed walks $y,u,y,u',y$ and $y,u,y',u,y$ with $y'\neq y$. Altogether the integrand of \eqref{eq:formula} is bounded below by a sum over $y$, and $\Del(s)\ge\sum_yd_y\Phi_{d_y,\omega_y}\ge\frac c2\sum_yd_y=c\,n_{\mathrm{bad}}$.
+\end{proof}
+We use $\varrho=m^2+p_0$ and $z=\varrho^{-1}\bigl(m^2+p_2-\frac{p_1U^2}{m^2+16}\bigr)^{-1}$ with three positive numbers $p_0,p_1,p_2$ fitted for each $U$; any choice with $z\ge0$ is allowed. The values are $c\approx0.081$ at $U=7$, $0.071$ at $12$, $0.047$ at $20$ and $0.020$ at $50$.
+
+\section{The highest filled level}\label{sec:level}
+For a free cluster $C$ let $\lam(C)$ be the largest eigenvalue of $A_C$. If a light particle could not leave $F$, the depth $l_1$ would be $\frac U2-\max_C\lam(C)$. It can leave $F$, and this pushes the level down.
+
+\begin{lemma}\label{lem:theta}
+Let $C$ be a free cluster of $s$ with the largest $\lam(C)$. Let $r$ be an upper bound of $\lam$ for all other free clusters and $\alpha$ one for all heavy clusters. Let $H$ be the set of sites outside $C$ that are neighbours of $C$, and $Q$ the set of sites outside $C\cup H$ that are neighbours of $H$. Let $B$ ($C\times H$) and $B_1$ ($Q\times H$) be the matrices of the bonds between these sets. Suppose that $r<\theta$, $\kappa=1/(U+\alpha-\theta)>0$ and
+\begin{equation}\label{eq:theta}
+ A_C-\kappa\,B\Bigl(1+\frac\kappa{\theta-r}B_1\trans B_1\Bigr)^{-1}B\trans\le\theta .
+\end{equation}
+Then $l_1(s)\ge\frac U2-\theta$. Also $l_1(s)\ge\frac U2-\lam(C)$. If \eqref{eq:theta} holds for some $U$, $r$, $\alpha$, it holds for all smaller values as well, as long as $\kappa>0$.
+\end{lemma}
+\begin{proof}
+$h_s$ has the same levels as $\eps h_s\eps=A+\frac U2s$. By the min-max principle $m_{\abs F}$ is at most the maximum of the quadratic form of $A+\frac U2s$ on unit vectors of any space of dimension $\abs F$. We take the space of all $\varphi=\psi-\kappa B_F\trans\psi$ with $\psi\in\ell^2(F)$, where $B_F$ ($F\times W$) is the matrix of the bonds between $F$ and $W$. The form of $A+\frac U2s+\frac U2-\theta$ at $\varphi$ is
+\[
+ \ip\psi{(A_F-\theta)\psi}-2\kappa\norm{B_F\trans\psi}^2+\kappa^2\ip{B_F\trans\psi}{(A_W+U-\theta)B_F\trans\psi}\le\ip\psi{(A_F-\theta)\psi}-\kappa\norm{B_F\trans\psi}^2 .
+\]
+It suffices that the right side is $\le0$. All sites of $H$ are heavy. Let $u$ be the restriction of $\psi$ to $C$ and $v$ the one to the other free sites. In $\norm{B_F\trans\psi}^2$ we keep only the components on $H$, which are $B\trans u+B_1\trans v$, with $v=0$ on the heavy sites of $Q$. By $A_F\le r$ on the other clusters the right side is at most
+\[
+ \ip u{(A_C-\theta)u}-(\theta-r)\norm v^2-\kappa\norm{B\trans u+B_1\trans v}^2 .
+\]
+The maximum over all $v\in\ell^2(Q)$ is $\ip u{(A_C-\theta)u}-\kappa\ip{B\trans u}{(1+\frac\kappa{\theta-r}B_1\trans B_1)^{-1}B\trans u}$, which is $\le0$ by \eqref{eq:theta}. With $\kappa=0$ and $\theta=\lam(C)$ one gets the second bound. The left side of \eqref{eq:theta} decreases with $\kappa$ and increases with $r$, and $\kappa$ decreases with $U$ and $\alpha$.
+\end{proof}
+
+\section{Geometry}\label{sec:geometry}
+\subsection{Forced bad bonds}
+Let $C$ be a free cluster with $e$ bonds. All sites of $H$ are heavy; let $f$ be the number of bonds between sites of $H$. These $e+f$ bonds are bad. Let $j=n_{\mathrm{bad}}-e-f$ be the number of all other bad bonds.
+
+\begin{lemma}\label{lem:parity}
+Every row, every column and every plaquette of $\T$ contains an even number of bad bonds. So $e+f+j$ is even; $j$ is at least the number of rows and columns that contain an odd number of the $e+f$ known bonds; and $j$ is at least half the number of plaquettes with an odd number of known bonds. If there are no such plaquettes, then $j=0$ or $j\ge4$. The other free clusters have at most $j$ bonds each and the heavy clusters at most $f+j$.
+\end{lemma}
+\begin{proof}
+On a closed path of even length the number of changes of $s$ is even, so the number of bonds without a change is even. Rows and columns have length $L$, plaquettes $4$. A bond lies in one row or column and in two plaquettes. In the last case the dual edges of the $j$ other bonds form a graph on the dual torus with even degree everywhere, and such a graph is empty or contains a cycle, which has at least $4$ edges. The last sentence follows since every bond of another free cluster is one of the $j$ bonds, and every bond of a heavy cluster is one of the $f+j$.
+\end{proof}
+
+\subsection{Compact shapes are best}
+Order the integers as $0,1,-1,2,-2,\dots$ and call them place $1,2,3,\dots$ The bonds of $\Z$, in the order $\{0,1\},\{0,-1\},\{1,2\},\{-1,-2\},\{2,3\},\dots$, are the $1$st, $2$nd, \dots\ bond of the line. A finite set $S$ of bonds of $\Z^2$ is called \emph{monotone} if there are numbers $m_1\ge m_2\ge\dots$ and $n_1\ge n_2\ge\dots$ such that $S$ consists of the first $m_i$ bonds of the row at place $i$ and the first $n_i$ bonds of the column at place $i$, for all $i$. Let $\lam(S)$ be the largest eigenvalue of the adjacency matrix of $S$ and
+\[
+ G(e)=\max\{\lam(S):S\text{ monotone},\ \abs S\le e\}.
+\]
+
+\begin{proposition}\label{prop:shape}
+$\lam(C)\le G(e)$ for every finite $C\subset\Z^2$ with $e$ bonds.
+\end{proposition}
+\begin{proof}
+Let $\psi\ge0$ be a normalised eigenvector for $\lam(C)$, extended by $0$. Let $\psi^*$ arise from $\psi$ by sorting the values of every row so that they decrease with the place, and then sorting every column in the same way. The norm does not change. After the second step the rows are still sorted: if every entry of one column is at least the entry of another column in the same row, then the $k$th largest value of the one is at least the $k$th largest value of the other.
+
+\emph{Claim.} For every $c\ge0$ the sum over all bonds of $(2\psi_x\psi_y-c)_+$ does not decrease in either step.
+
+The function $g(u,v)=(2uv-c)_+$ on $[0,\infty)^2$ vanishes on the axes, and its mixed derivative is a nonnegative measure $\mu$. So $g(u,v)=\int1[u>\alpha]\,1[v>\beta]\,d\mu(\alpha,\beta)$. It is therefore enough to compare, for all $\alpha,\beta$, the numbers of ordered pairs of neighbours $x,y$ with $\psi_x>\alpha$, $\psi_y>\beta$. We treat the step in which rows are sorted. \emph{Two sites in the same row:} the sets $M=\{\psi>\alpha\}$ and $M'=\{\psi>\beta\}$ in this row are nested, say $M\subset M'$, with $p\ge1$ and $q\ge p$ elements. The points $\max M+1$ and $\min M-1$ are different and not in $M$, so at most $q-p$ of them are in $M'$, and the number of pairs $x\in M$, $y\in M'$ with $\abs{x-y}=1$ is at most $2p-\max(0,2-(q-p))$. If $M$ and $M'$ are the first $p$ and $q$ places, they are intervals and this number is attained. Sorting replaces the sets by the first places. \emph{Two sites above each other:} the number of common columns of a set with $p$ and a set with $q$ elements is at most $\min(p,q)$, with equality for first places. This proves the claim for rows, and for columns it is the same.
+
+Now let $c$ be the $e$th largest of the products $2\psi^*_x\psi^*_y$ over all bonds, and let $\Sigma$ be the sum of the $e$ largest products. Then
+\[
+ \Sigma=ec+\sum(2\psi^*_x\psi^*_y-c)_+\ge ec+\sum_{\text{bonds of }C}(2\psi_x\psi_y-c)_+\ge\sum_{\text{bonds of }C}2\psi_x\psi_y=\lam(C).
+\]
+In a sorted function the product at the $k$th bond of the row at place $i$ does not increase with $k$ or with $i$, and similarly for columns. So the $e$ largest products can be chosen on a monotone set $S$: in case of ties, choose along a fixed linear order that extends the order of the bonds just described. Then $\lam(S)\ge\ip{\psi^*}{A_S\psi^*}=\Sigma\ge\lam(C)$.
+\end{proof}
+
+A connected set $C\subset\T$ with $e\le L-2$ bonds has at most $L-1$ sites. So it misses a row and a column, it can be moved to $\Z^2$ with all its bonds, and Proposition~\ref{prop:shape} applies. The values of $G$ up to $e=40$ are the maxima over $19.7$ million monotone sets; Table~\ref{tab:G} shows some.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lccccccccccc}
+\toprule
+$e$ & $1$ & $2$ & $4$ & $8$ & $12$ & $16$ & $20$ & $24$ & $30$ & $36$ & $40$\\
+\midrule
+$G(e)$ & $1$ & $1.4142$ & $2$ & $2.5243$ & $2.8284$ & $3$ & $3.1353$ & $3.2361$ & $3.3388$ & $3.4256$ & $3.4647$\\
+\bottomrule
+\end{tabular}
+\caption{The largest eigenvalue $G(e)$ of monotone sets with $e$ bonds (rounded). For $e=4$ the maximum is attained by a site with its four neighbours, for $e=12$ by the square with $3\times3$ sites, for $e=16$ by the $2\times2$ patch, that is, four removed heavy particles and their neighbours.}\label{tab:G}
+\end{table}
+
+For larger $e$ we use lines: for certain numbers $a$ we compute $p_a$ with
+\begin{equation}\label{eq:lines}
+ \lam(S)\le p_a+a\,\abs S\qquad\text{for every monotone $S$ with $\abs S\ge41$.}
+\end{equation}
+Since $\lam(S)<4$, this is a finite problem for each $a>0$. It suffices to treat sets whose rows and columns hang together: otherwise the rows (or columns) that are cut off are paths that are not longer than a path in the rest, and without them one has a smaller monotone set with the same $\lam$; if it has at most $40$ bonds, $p_a+41a\ge G(40)$ is enough, and this holds for the lines used. Table~\ref{tab:lines} lists the six lines that we use.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+$a$ & $0.0325$ & $0.0288$ & $0.0259$ & $0.0235$ & $0.0215$ & $0.0198$\\
+$p_a$ & $2.442$ & $2.518$ & $2.580$ & $2.631$ & $2.674$ & $2.7265$\\
+\bottomrule
+\end{tabular}
+\caption{Lines \eqref{eq:lines} for monotone sets with at least $41$ bonds.}\label{tab:lines}
+\end{table}
+
+\section{One hole: the finite check}\label{sec:one}
+Fix $U$, $\tau$ and $d$, let $c$ be the constant of Lemma~\ref{lem:generic} and $\tau'=\tau-d$. We have to show $\Del(s)+l_1(s)\ge\frac U2-\tau'$ for every $s$. Let $C$ be a free cluster of $s$ with the largest $\lam(C)$, and $e,f,j$ as in Section~\ref{sec:geometry}. By Lemmas~\ref{lem:generic} and~\ref{lem:theta} the inequality holds if
+\begin{equation}\label{eq:easy}
+ \lam(C)\le\tau'+c\,(e+f+j).
+\end{equation}
+
+\emph{Many bonds.} In all cases below $\tau'+c(L-1)\ge4$; this is where $L\ge2U+20$ is used. So \eqref{eq:easy} holds if $e\ge L-1$. If $41\le e\le L-2$, it follows from \eqref{eq:lines}, if there is a line with $a\le c$ and $p_a+41a\le\tau'+41c$.
+
+\emph{At most $40$ bonds.} If $G(e)\le\tau'+ce$, then \eqref{eq:easy} holds by Proposition~\ref{prop:shape}. In all cases below this settles all $e$ above some $e_*\le39$ with $e_*+5\le L$. So the rest is a finite list, and it is computed completely: all connected $C\subset\Z^2$ with
+\begin{equation}\label{eq:list}
+ \lam(C)>\tau'+c\,(e+f+j_0),
+\end{equation}
+where $j_0$ is the number of rows and columns with an odd number of known bad bonds. The program builds $C$ site by site. Each site next to $C$ is decided to be in $C$ or heavy; then $e$ and $f$ can only grow, and a branch is cut if no final value $e'\ge e$ satisfies $G(e')>\tau'+c(e'+f)$. The list has between $0$ and $45$ clusters, up to symmetries.
+
+\emph{Clusters of the list.} For each of them and each $j$ allowed by Lemma~\ref{lem:parity} for which \eqref{eq:easy} fails, we use the better of the two prices and the improved level. Then $e+f+j\le L-2$, since $\tau'+c(L-1)\ge4$, so Proposition~\ref{prop:shape} also applies to the other clusters, which have at most $j$ or $f+j$ bonds. Let $\theta$ satisfy \eqref{eq:theta} with $r=G(j)$ and $\alpha=G(f+j)$. Then
+\begin{equation}\label{eq:final}
+ \Del(s)+l_1(s)\ge\max\{D(C),c\,(e+f+j)\}+\tfrac U2-\theta ,
+\end{equation}
+and the check is that the right side is at least $\frac U2-\tau'$. For large $j$, \eqref{eq:easy} holds, so finitely many $j$ remain.
+
+The smallest surplus comes from the cluster of Figure~\ref{fig:patch}(a), with $8$ bonds, for $U$ up to about $11$, then from the $2\times2$ patch with $16$ bonds, and for $U$ above $40$ from the $3\times2$ patch of Figure~\ref{fig:patch}(c), with $24$ bonds. These are the best shapes for one hole, as they should be.
+
+\section{Two holes: the upper bound}\label{sec:two}
+Let $C$ be the set of the $pq$ sites $(i+k,i-k)$, $0\le i<p$, $0\le k<q$, and of their neighbours, for one of the pairs $(p,q)=(3,1),(3,2),(4,2),(5,2),(5,3)$. Take the chessboard in which these $pq$ sites are heavy and remove the heavy particles there. In the new arrangement $s'$ all bad bonds belong to the free cluster $C$, so $\Del(s')$ is given by \eqref{eq:patch}.
+
+\begin{lemma}\label{lem:levels}
+Suppose $\lam(C)<\frac U2$. Then exactly $\abs F$ levels of $h_{s'}$ are negative. Let $0<l<\frac U2$, $g=\bigl((K^2-l^2)^{-1}\bigr)_C$, and suppose that there are $k$ linearly independent vectors on whose span the form of $g+U\,g\,A_C\,g$ is negative. Then $l_k(s')\le l$.
+\end{lemma}
+\begin{proof}
+In $s'$ no two heavy particles are neighbours. So the form of $A+\frac U2s'$, which has the levels of $h_{s'}$, is at least $\frac U2$ on $\ell^2(W)$ and at most $\lam(C)-\frac U2<0$ on $\ell^2(F)$. By the min-max principle $\abs W$ levels are $\ge\frac U2$ and $\abs F$ are negative. So the levels in $(-l,l)$ are negative ones, and their number is the number of negative eigenvalues of $h_{s'}^2-l^2=S+UPA_CP$ with $S=K^2-l^2>0$, see \eqref{eq:Y}. This is the number of negative eigenvalues of $1+US^{-1/2}PA_CPS^{-1/2}$. The eigenvalues $\ne0$ of $S^{-1/2}PA_CPS^{-1/2}$ are those of $g^{1/2}A_Cg^{1/2}$, and $1+Ug^{1/2}A_Cg^{1/2}$ is congruent to $g+UgA_Cg$.
+\end{proof}
+
+\section{The computation}\label{sec:comp}
+All tables are computed for \emph{intervals} of $U$ and for \emph{all} tori at once. Numbers are balls (centre and radius) with $80$ bits, in the library Arb \cite{Arb} through its Python interface. The tables $G$, the lines \eqref{eq:lines} and the lists \eqref{eq:list} are certified in integers.
+
+\subsection{Intervals of $U$}
+Put $x=4/U^2$ and $w=\frac U2\tan\frac\vartheta2$, $\zeta=\cos^2\frac\vartheta2$. With $\varrho_\zeta=(1+x\zeta A^2)^{-1}$ the formulas \eqref{eq:DC} and \eqref{eq:patch} become
+\begin{equation}\label{eq:T}
+ D(C)\ \text{or}\ \Del(s')=\frac1{\pi U}\int_0^\pi\sin^2\!\vartheta\;T(\zeta)\,d\vartheta,\qquad T(\zeta)=\Tr_C\bigl[J(\zeta)^{-1}A_C(\varrho_\zeta^2)_CA_C\bigr],
+\end{equation}
+where $J=1+x\zeta(A^2)_C-4x\zeta^2A_C(\varrho_\zeta)_CA_C$ for $D(C)$ and $J=((\varrho_\zeta)_C)^{-1}-4x\zeta^2A_C(\varrho_\zeta)_CA_C$ for $\Del(s')$. For $U\in[U_1,U_2]$, $x$ lies in $[x_1,x_2]=[4/U_2^2,4/U_1^2]$. The matrices $\varrho_\zeta$ and $\varrho_\zeta^2$ decrease in $x$. So one obtains a lower bound of $D(C)$ on the whole interval with $x_2$ in $\varrho_\zeta$ and in $x\zeta(A^2)_C$, $x_1$ in the factor $4x\zeta^2$, and $U_2$ in front; and an upper bound of $\Del(s')$ with $x_1$ in $\varrho_\zeta$, $x_2$ in $4x\zeta^2$ and $U_1$ in front. In the same way each term of \eqref{eq:Phi} is monotone in $x$ if $U^4z$ and $U^{-2}\varrho$ are fixed as functions of $w/U$. Finally each level $m_k$ changes with $U$ at a rate between $-\frac12$ and $\frac12$, so $\frac U2-l_i$ is nondecreasing in $U$, and the levels in \eqref{eq:two} are computed at $U_1$; by Lemma~\ref{lem:theta}, $\theta$ is computed at $U_2$.
+
+\subsection{Quadrature}
+The function $T$ is analytic near $[0,1]$. So the rule with $\nu$ nodes $\vartheta_k=\frac{k\pi}{\nu+1}$, which is Gauss quadrature with Chebyshev polynomials of the second kind, converges fast.
+
+\begin{lemma}\label{lem:quad}
+Let $T$ be analytic and $\abs T\le M$ in the open ellipse with foci $0,1$ whose half axes have the sum $\frac\rho2$, $\rho>1$. Then
+\[
+ \Bigl|\frac1\pi\int_0^\pi\sin^2\!\vartheta\,T(\cos^2\tfrac\vartheta2)\,d\vartheta-\frac1{\nu+1}\sum_{k=1}^\nu\sin^2\!\vartheta_k\,T(\cos^2\tfrac{\vartheta_k}2)\Bigr|\le\frac{2M\rho^{-(2\nu-1)}}{\rho-1}.
+\]
+\end{lemma}
+\begin{proof}
+The rule is exact for polynomials of degree $\le2\nu-1$ in $y=\cos\vartheta=2\zeta-1$, its weights are positive, and both functionals have total mass $\frac12$. So the error is at most the distance of $T$ from these polynomials. The Chebyshev coefficients of $T$ satisfy $\abs{a_k}\le2M\rho^{-k}$, and $\sum_{k\ge2\nu}2M\rho^{-k}=2M\rho^{-(2\nu-1)}/(\rho-1)$.
+\end{proof}
+
+\begin{lemma}\label{lem:M}
+Let $n=\abs C$ and let $\beta\in(0,1)$ be such that
+\begin{align*}
+ &\beta+x(A^2)_C-4xA_C\bigl((\beta+xA^2)^{-1}\bigr)_CA_C>0&&\text{in the case of }D(C),\\
+ &g-2\sqrt x\,g\,A_C\,g>0,\quad g=\bigl((\beta+xA^2)^{-1}\bigr)_C&&\text{in the case of }\Del(s').
+\end{align*}
+In the ellipse with parameter $\rho$ put $h=\frac12(\rho+\rho^{-1})$. If $\mu_1=\min\{1-\beta\frac{1+h}2,\,1-(16x+8\sqrt x)\frac{h-1}2\}$ and $\mu_2=1-16x\frac{h-1}2$ are positive, then $\abs T\le16n/(\mu_1\mu_2^2)$.
+\end{lemma}
+\begin{proof}
+Consider, on $\ell^2(C)\oplus\ell^2(\T)$ for $D(C)$ and on $\ell^2(\T)\oplus\ell^2(\T)$ for $\Del(s')$,
+\[
+ \mathcal N=\begin{pmatrix}x(A^2)_C&2\sqrt x\,A_CP\\2\sqrt x\,PA_C&xA^2\end{pmatrix},\qquad\mathcal N=\begin{pmatrix}xA^2&2\sqrt x\,PA_CP\\2\sqrt x\,PA_CP&xA^2\end{pmatrix}.
+\]
+By the Schur complement $J(\zeta)^{-1}$ is the block of $(1+\zeta\mathcal N)^{-1}$ that belongs to the first copy of $C$. We have $\mathcal N\le16x+8\sqrt x$. In the first case $\beta+\mathcal N\ge0$ is the first condition. In the second case $\beta+\mathcal N$ is equivalent to $(\beta+xA^2+2\sqrt xPA_CP)\oplus(\beta+xA^2-2\sqrt xPA_CP)$; the two summands are unitarily equivalent through $\eps$, and as in Lemma~\ref{lem:levels} they are positive if and only if $g-2\sqrt xgA_Cg>0$. So the spectrum of $\mathcal N$ lies in $[-\beta,16x+8\sqrt x]$. The ellipse meets the real axis in $\frac{1\pm h}2$, and the point of an ellipse that is closest to a point on its long axis outside is a vertex. So $\abs{1+\zeta\nu}\ge1-\abs\nu\frac{1+h}2$ for $\nu<0$ and $\ge1-\nu\frac{h-1}2$ for $\nu>0$. This gives $\norm{J^{-1}}\le1/\mu_1$ and $\norm{\varrho_\zeta}\le1/\mu_2$, and $\norm{A_C}\le4$.
+\end{proof}
+
+If $x$ is replaced by $x_1$ in some places and $x_2$ in others, as above, the same proof works with $\mathcal N$ changed accordingly, with $x_2$ in $\mu_1$ and $\mu_2$; the programs check the conditions on $\beta$ with exactly the numbers used in $J$. The programs choose the number of nodes so that this bound of the error is below $10^{-8}$; between $10$ and $140$ nodes were enough in the cases that we looked at. (The program for the constant $c$ uses the integrals \eqref{eq:Phi}, which have explicit integrands, and the enclosures of the library.)
+
+\subsection{All tori at once}
+The only quantities that depend on $L$ are the kernels $(\mu+xA^2)^{-1}(u,v)$ and $(\mu+xA^2)^{-2}(u,v)$ for $u,v\in C$.
+
+\begin{lemma}\label{lem:images}
+Let $\mu,x>0$, and let $q>1$ satisfy $x(q-q^{-1})^2\le\frac\mu2$. For the kernels on tori of sides $L,L'\ge L_0$ and points at distance $\abs{u-v}_\infty=\ell<L_0$,
+\[
+ \abs{(\mu+xA^2)^{-1}_L-(\mu+xA^2)^{-1}_{L'}}\le\frac2\mu\cdot\frac{16\,q^{\ell-L_0}}{(1-q^{-L_0})^2},
+\]
+and the same with $\frac4{\mu^2}$ in place of $\frac2\mu$ for the squares.
+\end{lemma}
+\begin{proof}
+On $\Z^2$ the kernel is the integral of $e^{ik\cdot(u-v)}/(\mu+x\epsilon(k)^2)$ with $\epsilon=2\cos k_1+2\cos k_2$. Move the momentum in the direction of the larger component to $k\pm i\log q$ (Combes and Thomas \cite{CT}). Then $\abs{\operatorname{Im}\epsilon}\le q-q^{-1}$, so $\operatorname{Re}(\mu+x\epsilon^2)\ge\frac\mu2$, no pole is crossed, and the kernel is bounded by $\frac2\mu q^{-\abs{u-v}_\infty}$, the one of the square by $\frac4{\mu^2}q^{-\abs{u-v}_\infty}$. The kernel on a torus is the sum over all images $v+Ln$, $n\in\Z^2$; the image $n=0$ cancels in the difference. There are $8k$ values of $n$ with $\abs n_\infty=k$, at distance at least $L_0k-\ell$, and $\sum_k8kq^{\ell-L_0k}=8q^{\ell-L_0}/(1-q^{-L_0})^2$, for each of the two tori.
+\end{proof}
+Since $L\ge2U+20\ge34$ we take $L_0=L'=34$, compute the kernels on this torus by finite Fourier sums, and enlarge the balls by the bound of the lemma. This changes the results by less than $10^{-9}$.
+
+\subsection{Integers}
+If $X$ is a vector with positive entries and $(A_SX)_i\le gX_i$ for all $i$, then $\lam(S)\le g$. All upper bounds of eigenvalues of clusters and of monotone sets are proved in this way, with integer $X$ and $g$ in units of $10^{-12}$. The program for the lines \eqref{eq:lines} discards most pairs of partitions beforehand: a monotone set with rows $m_1\ge m_2\ge\dots$ has $\lam(S)$ at most the largest eigenvalue of the chain with diagonal entries $2\cos\frac\pi{m_i+2}$ and couplings $1$. This is a continued fraction. It is evaluated in double precision at an argument lowered by $10^{-9}$, which is far more than all rounding errors together, since each computed step is exact for a chain with entries changed by less than $10^{-13}$.
+
+\subsection{Results}
+%TABLE
+Table~\ref{tab:cells} shows the certificate. The range is divided into $650$ intervals of $U$. In each of them $\tau$ is computed from a patch, then $c$, then the list \eqref{eq:list} for the wanted $d$, and then \eqref{eq:final} for each cluster of the list and each $j$. The lists contain $5405$ clusters together, up to symmetries, at most $45$ in one interval. Every condition holds. The column ``surplus'' is the smallest value of
+\[
+ \max\{D(C),c\,(e+f+j)\}+\tau-\theta
+\]
+over the listed clusters; it must be at least $d$, and $b=2d$. The smallest difference between surplus and $d$ is more than $0.0012$, far above the radii of the balls, which are below $10^{-7}$.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcccccccc}
+\toprule
+$U$ in & width & cells & patches for two holes & $e_*$ & clusters & surplus & $d$ & $b=2d$\\
+\midrule
+$[7,7.1]$ & $0.01$ & $10$ & $3\times1$ & $22$ & $438$ & $0.0067$ & $0.005$ & $0.01$\\
+$[7.1,7.2]$ & $0.01$ & $10$ & $3\times1$ & $22$ & $421$ & $0.0188$ & $0.015$ & $0.03$\\
+$[7.2,7.4]$ & $0.01$ & $20$ & $3\times1$ & $22$ & $755$ & $0.0303$ & $0.025$ & $0.05$\\
+$[7.4,9]$ & $0.02$ & $80$ & $3\times1$, $3\times2$ & $22$ & $1896$ & $0.0413$ & $0.04$ & $0.08$\\
+$[9,10]$ & $0.02$ & $50$ & $3\times2$ & $20$ & $638$ & $0.0522$ & $0.05$ & $0.10$\\
+$[10,11]$ & $0.02$ & $50$ & $3\times2$ & $20$ & $471$ & $0.0854$ & $0.08$ & $0.16$\\
+$[11,14]$ & $0.05$ & $60$ & $3\times2$ & $20$ & $298$ & $0.0870$ & $0.08$ & $0.16$\\
+$[14,20]$ & $0.05$ & $120$ & $3\times2$, $4\times2$ & $20$ & $237$ & $0.0540$ & $0.05$ & $0.10$\\
+$[20,40]$ & $0.1$ & $200$ & $4\times2$, $5\times2$ & $29$ & $205$ & $0.0526$ & $0.05$ & $0.10$\\
+$[40,50]$ & $0.2$ & $50$ & $5\times2$, $5\times3$ & $34$ & $46$ & $0.0592$ & $0.05$ & $0.10$\\
+\bottomrule
+\end{tabular}
+\caption{The certificate. ``Patches'' are the pairs $p\times q$ of Section~\ref{sec:two} that are used; $e_*$ is the largest number of bonds that a cluster of the list could have.}\label{tab:cells}
+\end{table}
+%ENDTABLE
+
+\subsection{A second program}
+%SECOND
+Program 2 was written separately and works at single values of $U$. It lists the clusters in another order (that of Redelmeier \cite{Red}, with a queue of undecided sites) with its own table of $G$. It computes the integrals over $w$ by adaptive complex enclosures instead of Lemma~\ref{lem:quad}, the levels and \eqref{eq:theta} by congruence and Gershgorin discs, and the constant $c$ with other trial functions; it checks all $e\ge41$ separately and uses no monotonicity in $U$. Its own table of $G$ is in double precision, so it is a check and not a second proof. At all $16$ values of Table~\ref{tab:second} it confirms the constants of Theorem~\ref{thm:main}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{cccc@{\qquad\qquad}cccc}
+\toprule
+$U$ & $b$ & clusters & surplus & $U$ & $b$ & clusters & surplus\\
+\midrule
+$7$ & $0.01$ & $41$ & $0.0104$ & $14$ & $0.16$ & $3$ & $0.0931$\\
+$7.1$ & $0.03$ & $41$ & $0.0224$ & $17$ & $0.10$ & $2$ & $0.0587$\\
+$7.2$ & $0.05$ & $39$ & $0.0338$ & $20$ & $0.10$ & $1$ & $0.0583$\\
+$7.4$ & $0.08$ & $35$ & $0.0546$ & $25$ & $0.10$ & $1$ & $0.0571$\\
+$8$ & $0.08$ & $22$ & $0.0528$ & $30$ & $0.10$ & $1$ & $0.0560$\\
+$9$ & $0.10$ & $16$ & $0.0592$ & $35$ & $0.10$ & $1$ & $0.0685$\\
+$10$ & $0.16$ & $12$ & $0.0902$ & $40$ & $0.10$ & $1$ & $0.0735$\\
+$12$ & $0.16$ & $4$ & $0.1283$ & $50$ & $0.10$ & $0$ & --\\
+\bottomrule
+\end{tabular}
+\caption{Program 2: values of $U$, confirmed constant $b$, number of listed clusters, smallest surplus (a dash: no cluster is listed).}\label{tab:second}
+\end{table}
+%ENDSECOND
+
+\subsection{Tests and controls}
+We used direct diagonalisation on small tori to look for violations of single steps. On $1120$ random arrangements on a torus of side $14$, at seven values of $U$, the inequalities of Lemmas~\ref{lem:DC}, \ref{lem:generic}, \ref{lem:theta} and~\ref{lem:parity} and the final bound \eqref{eq:one} hold; the smallest reserves in Lemma~\ref{lem:theta} are about $10^{-3}$ to $10^{-5}$, so the test is sharp. On a torus of side $28$ the certified $\Del(s')$ and the two levels agree with diagonalisation to $10^{-8}$ and $10^{-6}$. All $691\,277$ connected sets with at most $12$ sites satisfy $\lam(C)\le G(e)$. These tests are not part of the proof. The verification script also runs controls that must be refused: a surplus that is too large, an upper bound for two holes that is raised by $0.1$, half the constant $c$, the trivial level bound $\theta=\lam(C)$ at $U=7.4$, and a damaged table $G$.
+
+\section{More than two holes}\label{sec:more}
+\emph{Proof of Theorem~\ref{thm:more}.} Let $3\le n\le8$. For each of $\MoreCells$ intervals that cover $[7.4,50]$ the program \file{more.py} takes the largest number $\tau$ that was used in Section~\ref{sec:comp} for a part of this interval. For each $n$ it finds a patch $s''$ as in Section~\ref{sec:two}, with $pq$ removed heavy particles, $3\times2$ up to $6\times6$, and proves
+\[
+ \Del(s'')+\sum_{i\le n}l_i(s'')\le n\bigl(\tfrac U2-\tau-\MoreGain\bigr)
+\]
+for all $U$ in the interval, with \eqref{eq:patch} and Lemma~\ref{lem:levels} for the levels up to the $n$th. A larger $\tau$ only weakens \eqref{eq:one}, so $E'_1-E'_0\ge\frac U2-\tau+\frac12b(U)$ holds with this $\tau$ on the whole interval, and the theorem follows as in the remark after Proposition~\ref{prop:plan}.\qed
+
+\medskip
+\emph{A search.} The rest of this section is not proved. For $n\le8$ holes we computed $E'(s;n)-E'_0$ on a torus of side $20$ for patches of $pq$ removed heavy particles, for discs, and for all changes of single sites near the best of them, until nothing improved. Table~\ref{tab:many} shows the lowest energies per hole.
+
+%MANY
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{ccccccccccc}
+\toprule
+ & \multicolumn{6}{c}{$(E'_n-E'_0)/n$ for $n=$} & empty & \multicolumn{3}{c}{differences}\\
+$U$ & $1$ & $2$ & $3$ & $4$ & $6$ & $8$ & region & $\delta_1$ & $\delta_2$ & $\delta_3$\\
+\midrule
+$7$ & $2.226$ & $2.127$ & $2.090$ & $2.033$ & $2.015$ & $1.980$ & $1.857$ & $0.198$ & $-0.012$ & $0.378$\\
+$8.5$ & $2.821$ & $2.751$ & $2.666$ & $2.619$ & $2.596$ & $2.582$ & $2.441$ & $0.140$ & $-0.183$ & $0.526$\\
+$12$ & $4.314$ & $4.180$ & $4.117$ & $4.112$ & $4.070$ & $4.043$ & $3.902$ & $0.267$ & $-0.056$ & $0.274$\\
+$20$ & $7.828$ & $7.769$ & $7.736$ & $7.709$ & $7.672$ & $7.656$ & $7.515$ & $0.118$ & $-0.039$ & $0.240$\\
+$40$ & $17.415$ & $17.342$ & $17.284$ & $17.274$ & $17.232$ & $17.214$ & $17.091$ & $0.147$ & $-0.099$ & $0.272$\\
+\bottomrule
+\end{tabular}
+\caption{Lowest energies found by the search (floating point, no bounds). ``Empty region'' is the value for a very large region without heavy particles, without the energy of its boundary. The differences are $\delta_1=2E_1-E_2-E_0$, $\delta_2=E_1+E_3-2E_2$ and $\delta_3=2E_2-E_4-E_0$.}\label{tab:many}
+\end{table}
+%ENDMANY
+
+At these five values of $U$ the energy per hole falls with $n$, and it stays above the value of a large region without heavy particles. A group of three holes and a single one have together less energy than two pairs, and two pairs attract each other more strongly than two single holes. So, in the search, a pair is not a stable unit. This agrees with the numerical phase diagrams \cite{LFB,LFBa} and with the theorems on segregation \cite{FLU,U}. To prove, for example, that three holes have less energy than a pair and a single hole one would need a lower bound for two holes that is as good as ours for one; we do not have it.
+
+\section{Heavy particles that move: an open problem}\label{sec:td}
+Give the heavy particles a small hopping amplitude $t_d>0$. The added term $-t_d\sum_{\langle xy\rangle}(d^*_xd_y+d^*_yd_x)$ has norm at most $t_d$ times the sum of the positive eigenvalues of $A$, which is $\frac12\Tr\abs A\le\frac12(N\Tr A^2)^{1/2}=N$. So each $E_n$ changes by at most $t_dN$, and
+\begin{equation}\label{eq:td}
+ 2E_1-E_2-E_0\ge b(U)-4\,t_d\,L^2 .
+\end{equation}
+This is positive for $t_d<b(U)/(4L^2)$, a range that shrinks with the volume. \emph{We expect, and do not prove, that a range of $t_d$ independent of the volume exists.} Neutral fluctuations of the chessboard change every $E_n$ by an amount proportional to $L^2$, and one must show that they cancel in the difference.
+
+A natural route is the stability theory of gapped ground states. At $t_d=0$ and fixed $U$ in $[7,50]$ the two chessboards are separated from all other states with $N$ particles by a gap, by Lemmas~\ref{lem:Delta} and~\ref{lem:generic}. One can try to transport the ground states at $t_d>0$ back to $t_d=0$ by a quasi-local unitary (the spectral flow) and to bound what remains relative to $H$, as Michalakis and Zwolak \cite{MZ} do for spin systems. We went through this plan and found no wrong step, but seven parts are missing. They form an open problem:
+\begin{enumerate}[label=\textup{(M\arabic*)},leftmargin=3em]
+\item versions of the Lieb-Robinson bound and of the spectral flow for even fermion interactions, for two nearly degenerate lowest levels and all particle numbers together, with constants uniform in $U\in[7,50]$ and in $L$;
+\item a bound of the sum of the local defects of the vacuum, counted in balls of radius $r$, by the number of bad bonds and of excited light particles, with a power of $r$, for arrangements that differ from the chessboard outside the ball;
+\item the proof that each of the two vacua is determined locally, with heavy particles included and mixed terms between the two vacua controlled;
+\item the decay of the transported interaction terms, fast enough to be summed against the powers of $r$ in (M2);
+\item a bound of the total error for the $L^2$ terms, and of the matrix elements between the two vacua;
+\item the treatment of balls that are larger than half the torus;
+\item a continuity argument in $t_d$ whose constants do not depend on the length of the interval.
+\end{enumerate}
+Segregation at positive hole density is known for small $t_d$ \cite{U}, with a different method. For $t_d=1$, the Hubbard model, two holes bind at large $U$ \cite{Goel}. An explicit $U$ for $t_d=1$ is an open question there, and the present paper does not touch it.
+
+\section{Data and programs}\label{sec:data}
+All programs, tables and logs, and a script that repeats every computation, are at \PaperDataLink. The programs repeat the computations; they do not check the proofs on paper. The complete certificate for Theorem~\ref{thm:main} takes about one hour on one core of a laptop, most of it for $U>40$, and about $100$\,MB of memory; the part for Theorem~\ref{thm:more} takes a quarter of an hour, and the second program half an hour. The programs are in Python and C++; the only library beyond numpy is python-flint, which contains Arb.
+
+\subsection*{Use of AI}
+\PaperAIStatement
+
+\begin{thebibliography}{99}\small
+\bibitem{Arb} F.~Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, IEEE Trans. Comput. \textbf{66} (2017), 1281--1292.
+\bibitem{CT} J.~M.~Combes and L.~Thomas, Asymptotic behaviour of eigenfunctions for multiparticle Schr\"odinger operators, Commun. Math. Phys. \textbf{34} (1973), 251--270.
+\bibitem{EKL} V.~J.~Emery, S.~A.~Kivelson and H.~Q.~Lin, Phase separation in the $t$-$J$ model, Phys. Rev. Lett. \textbf{64} (1990), 475--478.
+\bibitem{FK} L.~M.~Falicov and J.~C.~Kimball, Simple model for semiconductor-metal transitions: SmB$_6$ and transition-metal oxides, Phys. Rev. Lett. \textbf{22} (1969), 997--999.
+\bibitem{FLUa} J.~K.~Freericks, E.~H.~Lieb and D.~Ueltschi, Phase separation due to quantum mechanical correlations, Phys. Rev. Lett. \textbf{88} (2002), 106401, arXiv:cond-mat/0110251.
+\bibitem{FLU} J.~K.~Freericks, E.~H.~Lieb and D.~Ueltschi, Segregation in the Falicov-Kimball model, Commun. Math. Phys. \textbf{227} (2002), 243--279, arXiv:math-ph/0107003.
+\bibitem{FZ} J.~K.~Freericks and V.~Zlati\'c, Exact dynamical mean-field theory of the Falicov-Kimball model, Rev. Mod. Phys. \textbf{75} (2003), 1333--1382.
+\bibitem{Goel} D.~Goel, Two holes bind and magnetic phases coexist in the repulsive Hubbard model, version 6, Zenodo, 23 December 2026 (version 1: 20 December 2026), doi:10.5281/zenodo.25442552.
+\bibitem{GoelFK} D.~Goel, Strong repulsion separates heavy and light particles in the Falicov-Kimball model at low positive temperature, Zenodo, 24 December 2026, doi:10.5281/zenodo.25604179.
+\bibitem{GoelMany} D.~Goel, Strong enough repulsion gathers any fixed number of holes in the Hubbard model into one connected ferromagnetic region, Zenodo, 24 December 2026, doi:10.5281/zenodo.25587910.
+\bibitem{GoelLight} D.~Goel, Light doping splits the Hubbard model into an undoped phase and a hole-rich phase at every fixed strong repulsion $U$, Zenodo, 24 December 2026, doi:10.5281/zenodo.25599281.
+\bibitem{GM} C.~Gruber and N.~Macris, The Falicov-Kimball model: a review of exact results and extensions, Helv. Phys. Acta \textbf{69} (1996), 850--907.
+\bibitem{K} T.~Kennedy, Phase separation in the neutral Falicov-Kimball model, J. Stat. Phys. \textbf{91} (1998), 829--843, arXiv:cond-mat/9705315.
+\bibitem{KL} T.~Kennedy and E.~H.~Lieb, An itinerant electron model with crystalline or magnetic long range order, Physica A \textbf{138} (1986), 320--358.
+\bibitem{Kremer} C.~Kremer, Certified two-hole binding on an infinite repulsive Hubbard strip, Zenodo, 12 December 2026, doi:10.5281/zenodo.25124466.
+\bibitem{LM} J.~L.~Lebowitz and N.~Macris, Long range order in the Falicov-Kimball model: extension of Kennedy-Lieb theorem, Rev. Math. Phys. \textbf{6} (1994), 927--946.
+\bibitem{LFB} R.~Lemanski, J.~K.~Freericks and G.~Banach, Stripe phases in the two-dimensional Falicov-Kimball model, Phys. Rev. Lett. \textbf{89} (2002), 196403, arXiv:cond-mat/0204503.
+\bibitem{LFBa} R.~Lemanski, J.~K.~Freericks and G.~Banach, Charge stripes due to electron correlations in the two-dimensional spinless Falicov-Kimball model, J. Stat. Phys. \textbf{116} (2004), 699--718, arXiv:cond-mat/0307186.
+\bibitem{MZ} S.~Michalakis and J.~P.~Zwolak, Stability of frustration-free Hamiltonians, Commun. Math. Phys. \textbf{322} (2013), 277--302.
+\bibitem{Red} D.~H.~Redelmeier, Counting polyominoes: yet another attack, Discrete Math. \textbf{36} (1981), 191--203.
+\bibitem{U} D.~Ueltschi, Segregation in the asymmetric Hubbard model, J. Stat. Phys. \textbf{116} (2004), 681--697, arXiv:math-ph/0311049.
+\end{thebibliography}
+\end{document}
