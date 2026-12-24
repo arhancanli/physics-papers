@@ -11,7 +11,17 @@ Arhan Canli
 
 Programs: https://github.com/arhancanli/physics-papers
 
-Version 1, 24 December 2026.
+Version 2, 24 December 2026.
+
+## Changes in version 2
+
+- **A correction on earlier work.** Version 1 named, for three dimensions at half filling and zero field, only the ranges 0 <= D < 0.29 and D = 1. This was incomplete.
+  There the order has been known since 1988 and 1989 for all 0 <= D <= 1: K. Kubo and T. Kishi, Phys. Rev. Lett. 61, 2585; Y. Ozeki, H. Nishimori and Y. Tomita, J. Phys. Soc. Jpn. 58, 82;
+  see the review of H. Tasaki, J. Stat. Phys. 174, 735 (2019), arXiv:1807.05847, Section 3. At zero field and 0 <= D <= 1 the paper adds nothing.
+  What was read: the abstracts of the two papers and the section of the review; the two papers themselves were not opened.
+- Section 12 is new: a corollary on electrons in a designed model, in which the hopping of pairs is put in by hand.
+- Sections 10 and 11.3 say that the obstacle at D = 1 described there can be removed (separate paper).
+- No theorem, proof or program of version 1 has changed.
 
 The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.
 
@@ -26,6 +36,10 @@ an attraction (D < 0) or a repulsion (D > 0). This is the spin-1/2 XXZ model in 
 3. For every density rho strictly between 0 and 1 there is a D_2 > 0 such that for |D| <= D_2 the infinite system has a translation invariant ground state of density rho
    with a condensate. (Where the density jumps as a function of mu, if this happens, it may be a mixture of two such states.)
 4. In every large box there is a state with this order whose total energy is at most one hopping energy above the minimum.
+
+5. (Section 12.) In a designed model of electrons, in which pairs hop as a whole by a term of the Hamiltonian and a single electron hops only if the number of pairs does not change,
+   there is a ground state of the infinite system with on-site pair order at every density between 0 and 2, for a sufficiently weak interaction between neighbours of either sign.
+   This ground state contains no single electrons. Nothing is said about the Hubbard model.
 
 In magnetic language: the order in the plane exists in every field below saturation, for a sufficiently small coupling of the third components, of either sign.
 
@@ -45,6 +59,9 @@ In magnetic language: the order in the plane exists in every field below saturat
 - Everything else is proved in the paper. Appendix A repeats the proof of Theorem 2.3 of the folder `twist-every-density`.
 
 ## Credit
+
+Half filling, zero field, 0 <= D <= 1: Dyson, Lieb and Simon; Kennedy, Lieb and Shastry; Kubo and Kishi; Ozeki, Nishimori and Tomita (see above). Electrons with pair hopping: Penson and Kolb;
+de Boer, Korepin and Schadschneider; Montorsi and Campbell, who found exact ordered ground states on certain surfaces of the parameters.
 
 The closest earlier result in three dimensions: A. Mishra and A. Senthilkumar, 16 December 2026, doi:10.5281/zenodo.25267559. For every repulsion D >= 0 they prove condensation at
 sufficiently small density (or on a nearly full lattice), in the ground state of finite boxes without a source and at low temperature. This paper adds, for small |D| only, the other densities
