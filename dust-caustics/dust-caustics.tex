@@ -1,0 +1,645 @@
+% The author line, the statement on the use of AI tools and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,xcolor,microtype,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Exact nonlinear plane waves of the streaming instability: in the inviscid two-fluid model without self-gravity every drift equilibrium is unstable, and in dust-rich mixtures some arbitrarily small waves reach infinite dust density in finite time}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\theoremstyle{definition}
+\newtheorem{remark}[lemma]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}\newcommand{\eps}{\varepsilon}\newcommand{\ii}{\mathrm i}\newcommand{\ee}{\mathrm e}\newcommand{\dd}{\mathrm d}
+\newcommand{\abs}[1]{\lvert #1\rvert}\newcommand{\norm}[1]{\lVert #1\rVert}\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\bV}{\mathbf V}\newcommand{\bU}{\mathbf U}\newcommand{\bF}{\mathbf F}\newcommand{\bS}{\mathbf S}\newcommand{\bW}{\mathbf W}\newcommand{\bQ}{\mathbf Q}\newcommand{\bE}{\mathbf E}\newcommand{\bN}{\mathbf N}\newcommand{\bH}{\mathbf H}
+\newcommand{\cA}{\mathcal A}\newcommand{\cD}{\mathcal D}\newcommand{\ba}{\mathbf a}\newcommand{\Res}{\mathbf R}
+\newcommand{\hV}{\widehat{\mathbf V}}\newcommand{\hU}{\widehat{\mathbf U}}\newcommand{\hv}{\hat v}\newcommand{\hx}{\hat x}
+\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\sgn}{sgn}
+\emergencystretch=2em
+\title[Nonlinear plane waves of the streaming instability]{Exact nonlinear plane waves\\ of the streaming instability:\\ in the inviscid two-fluid model without self-gravity\\ every drift equilibrium is unstable,\\ and in dust-rich mixtures some arbitrarily small waves\\ reach infinite dust density in finite time}
+\author{\PaperAuthor}
+\date{Version 1, December 2026}
+\begin{document}
+\begin{abstract}
+Gas and dust that orbit a young star and exchange momentum by drag have a steady state in which the dust drifts inwards and the gas outwards (Nakagawa, Sekiya and Hayashi). Youdin and Goodman found in 2005 that it is linearly unstable. We study the standard local model: a rotating shearing box, incompressible gas without viscosity, dust as a pressureless second fluid, linear drag, axial symmetry. The full nonlinear equations have solutions that depend on space only through one phase $k\cdot x$, and written in the labels of the dust they stay regular up to the instant at which the dust density becomes infinite. We prove: (1) for every dust-to-gas ratio $\eps$ and every stopping time $\tau$ the steady state is linearly and nonlinearly unstable, in a periodic box that is fitted to a suitable wave; an exact, real analytic plane wave leaves it exponentially. (2) For every $\tau$ there is $\eps_0(\tau)$, not explicit, such that for all $\eps\ge\eps_0(\tau)$ there are, arbitrarily close to the steady state in every $C^m$ norm, solutions whose dust density becomes infinite in finite time. (3) The same holds for the published test case linA ($\eps=3$, $\tau=0.1$); this proof is computer-assisted. The singularity occurs when the wave would have the amplitude $r^*\in[1.0490,1.0492]$ if its linear growth had continued.
+
+Limits: only exact plane waves are treated, a one-dimensional reduction of the full equations. The singularity is a caustic, where dust streams begin to cross; in the computed profile the infinitely dense sheets carry no mass. Near the wave general two-dimensional data look ill-posed, with growth rates like $\abs k^{1/4}$. Dust-poor mixtures such as the test case linB are not covered by (2) and (3). There is no gravity of the dust, no viscosity, no diffusion, and only one grain size. Nothing is said about the formation of planetesimals. All proofs and checks were made by AI systems, and no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{The question}\label{sec:question}
+\subsection{Dust in a disc of gas}
+A young star is surrounded by a disc of gas with some dust in it. The pressure of the gas decreases outwards and carries a small part of its weight, so the gas orbits a little more slowly than a free body would. Dust grains do not feel the pressure. They run into a headwind, lose angular momentum to the gas and drift inwards, and the gas is pushed outwards. Nakagawa, Sekiya and Hayashi wrote down the steady state in which both components drift with constant velocities \cite{NSH}. We call it the NSH equilibrium. Youdin and Goodman found that it is linearly unstable \cite{YG}: small waves grow, and the density of the dust grows with them. This is the \emph{streaming instability}. In simulations with particles it produces dense filaments and, together with self-gravity, bound clumps \cite{JY,JOMK}. It is one of the most studied candidates for a step on the way from dust to planets.
+
+A simulation has a finite resolution. We ask what the equations of the model themselves say. Does the nonlinear solution leave the equilibrium, and for which parameters? Is there a bound for the density of the dust?
+
+\subsection{What we prove, in words}\label{sec:words}
+The two parameters are the ratio $\eps$ of the mean densities of dust and gas, and the stopping time $\tau$ of a grain in units of the inverse orbital frequency.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item For all $\eps,\tau>0$ the equilibrium is unstable, not only for the linearised but for the full equations. There is an exact solution, a plane wave, that starts at the equilibrium in the infinite past and moves away from it at an exponential rate (Theorems~\ref{thm:lin} and~\ref{thm:nl}).
+\item For every $\tau$, if there is enough dust, there are arbitrarily small disturbances of the equilibrium for which the dust density becomes \emph{infinite in finite time} (Theorem~\ref{thm:rich}).
+\item The same is true for $\eps=3$, $\tau=0.1$, a much used test case for computer codes (Theorem~\ref{thm:linA}). Starting from a density contrast of one part in a thousand it takes $16.6$ inverse orbital frequencies, or $2.64$ orbits.
+\end{enumerate}
+Figure~\ref{fig:one} shows the case (3). The crests become narrow and high while the troughs become wide and flat. At the time $T^*$ neighbouring grains meet: the density on the crest is infinite, and the dust begins to stream through itself.
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[name=a,ymode=log,width=.49\textwidth,height=.42\textwidth,xmin=-3.2,xmax=3.2,ymin=.4,ymax=200,xlabel={phase $k\cdot x$},ylabel={$\rho/\eps$},title={\small density of the dust},tick label style={font=\footnotesize},label style={font=\small},title style={yshift=-4pt},log ticks with fixed point,legend style={font=\scriptsize,draw=none,fill=none,at={(0.02,.98)},anchor=north west},legend cell align=left]
+\addplot[densely dotted,line width=.9pt] coordinates {(-3.300,0.768) (-3.050,0.766) (-2.798,0.770) (-2.546,0.782) (-2.296,0.801) (-2.045,0.830) (-1.794,0.870) (-1.543,0.923) (-1.293,0.990) (-1.041,1.075) (-0.791,1.174) (-0.540,1.281) (-0.290,1.373) (-0.040,1.417) (0.211,1.394) (0.461,1.317) (0.712,1.217) (0.962,1.119) (1.212,1.032) (1.463,0.960) (1.715,0.903) (1.965,0.857) (2.216,0.823) (2.466,0.797) (2.717,0.779) (2.969,0.769)};
+\addplot[densely dashed,line width=.9pt] coordinates {(-3.348,0.581) (-3.095,0.576) (-2.844,0.576) (-2.591,0.582) (-2.340,0.595) (-2.088,0.617) (-1.837,0.648) (-1.586,0.694) (-1.335,0.761) (-1.089,0.858) (-0.901,0.968) (-0.751,1.092) (-0.628,1.232) (-0.524,1.391) (-0.436,1.570) (-0.360,1.771) (-0.291,1.998) (-0.227,2.255) (-0.165,2.544) (-0.094,2.870) (0.156,2.613) (0.224,2.317) (0.293,2.053) (0.368,1.820) (0.452,1.613) (0.549,1.429) (0.664,1.267) (0.801,1.123) (0.969,0.995) (1.177,0.883) (1.428,0.788) (1.679,0.721) (1.929,0.673) (2.181,0.637) (2.433,0.611) (2.684,0.593) (2.936,0.581)};
+\addplot[dash dot,line width=.9pt] coordinates {(-3.391,0.501) (-3.138,0.495) (-2.887,0.493) (-2.636,0.496) (-2.384,0.504) (-2.132,0.518) (-1.879,0.540) (-1.627,0.572) (-1.376,0.618) (-1.124,0.687) (-0.911,0.775) (-0.748,0.875) (-0.621,0.987) (-0.519,1.112) (-0.435,1.256) (-0.367,1.416) (-0.309,1.601) (-0.262,1.806) (-0.223,2.037) (-0.190,2.299) (-0.161,2.597) (-0.137,2.933) (-0.117,3.308) (-0.100,3.735) (-0.085,4.218) (-0.072,4.760) (-0.060,5.379) (-0.050,6.078) (-0.041,6.873) (-0.032,7.752) (-0.024,8.746) (-0.015,9.870) (0.025,8.754) (0.033,7.746) (0.042,6.860) (0.052,6.066) (0.063,5.375) (0.076,4.754) (0.091,4.216) (0.108,3.731) (0.127,3.308) (0.151,2.933) (0.178,2.597) (0.211,2.302) (0.250,2.042) (0.298,1.809) (0.355,1.602) (0.424,1.421) (0.509,1.258) (0.612,1.115) (0.740,0.988) (0.899,0.876) (1.099,0.777) (1.351,0.691) (1.603,0.631) (1.853,0.588) (2.104,0.556) (2.355,0.532) (2.608,0.514) (2.858,0.503)};
+\addplot[solid,line width=.9pt] coordinates {(-3.408,0.477) (-3.156,0.470) (-2.905,0.468) (-2.653,0.470) (-2.401,0.477) (-2.150,0.489) (-1.897,0.507) (-1.647,0.534) (-1.397,0.574) (-1.146,0.632) (-0.916,0.713) (-0.743,0.804) (-0.609,0.907) (-0.501,1.024) (-0.414,1.156) (-0.343,1.304) (-0.286,1.472) (-0.238,1.661) (-0.199,1.873) (-0.167,2.112) (-0.139,2.386) (-0.116,2.698) (-0.097,3.053) (-0.082,3.442) (-0.068,3.893) (-0.057,4.400) (-0.048,4.964) (-0.040,5.612) (-0.034,6.360) (-0.029,7.183) (-0.024,8.123) (-0.020,9.309) (-0.016,10.974) (-0.012,13.577) (-0.008,18.431) (-0.004,31.877) (0.000,118.741) (0.000,114.786) (0.004,29.746) (0.008,18.188) (0.012,13.700) (0.016,11.185) (0.021,9.560) (0.025,8.437) (0.029,7.465) (0.035,6.620) (0.042,5.861) (0.050,5.184) (0.060,4.584) (0.072,4.055) (0.086,3.591) (0.104,3.184) (0.125,2.819) (0.150,2.496) (0.181,2.210) (0.218,1.960) (0.263,1.737) (0.318,1.540) (0.385,1.364) (0.467,1.209) (0.568,1.073) (0.694,0.950) (0.851,0.843) (1.049,0.747) (1.299,0.665) (1.550,0.607) (1.802,0.564) (2.055,0.533) (2.305,0.509) (2.557,0.492) (2.809,0.479)};
+\legend{$r=0.3$,$r=0.7$,$r=0.95$,$r=1.04$}
+\end{axis}
+\begin{axis}[at={(a.right of south east)},xshift=19mm,ymode=log,width=.47\textwidth,height=.42\textwidth,xmin=0,xmax=10,ymin=.01,ymax=200,xlabel={time $t$ (inverse orbital frequency)},ylabel={$\max\rho/\eps-1$},title={\small growth from two per cent},tick label style={font=\footnotesize},label style={font=\small},title style={yshift=-4pt},log ticks with fixed point]
+\addplot[solid,line width=.9pt] coordinates {(0.000,0.0204) (0.473,0.0249) (0.945,0.0306) (1.418,0.0375) (1.890,0.0461) (2.363,0.0567) (2.835,0.0699) (3.308,0.0865) (3.780,0.1073) (4.253,0.1338) (4.725,0.1677) (5.198,0.2117) (5.670,0.2699) (6.143,0.3485) (6.615,0.4579) (7.088,0.6168) (7.560,0.8627) (8.033,1.2828) (8.505,2.1385) (8.789,3.2493) (8.978,4.7367) (9.120,6.9726) (9.214,9.9568) (9.290,14.8747) (9.346,23.2599) (9.384,36.8377) (9.413,64.8435) (9.431,130.1926)};
+\addplot[densely dashed,line width=.7pt] coordinates {(0,0.02) (9.45,1.0491)};
+\addplot[dotted,line width=.7pt] coordinates {(9.45,.01) (9.45,200)};
+\node[font=\footnotesize,anchor=south] at (axis cs:8.6,.012) {$T^*$};\node[font=\footnotesize] at (axis cs:6.1,1.4) {nonlinear};\node[font=\footnotesize] at (axis cs:7.3,.12) {linear};
+\end{axis}
+\end{tikzpicture}
+\caption{The wave for $\eps=3$, $\tau=0.1$, $k=(30,0,30)$, from its power series (floating point). Left: the density of the dust, relative to its mean, over one wave length, for four values of the linear amplitude $r=\ee^{\sigma t}$. The highest value for $r=1.04$ is $119$. Right: the largest relative excess of the density as a function of time, with the exponential growth of the linear theory. The nonlinear curve goes to infinity at $T^*$.}\label{fig:one}
+\end{figure}
+
+\subsection{The idea}
+\emph{Plane waves.} Let all fields depend on space only through $\xi=n\cdot x$, where $n$ is a unit vector in the direction of the wave vector. An incompressible gas then has a uniform velocity $c(t)$ along $n$, and the nonlinear terms of the gas equations collapse to $c\,\partial_\xi$. Nothing is neglected; these are exact solutions of the full system. Each grain is described by its label $a$ and its position $X(a,t)$. In these variables the equations of the dust are linear, and the density is $\eps/J$ with $J=\partial X/\partial a$. The density is infinite where $J=0$. In the equations for $X$, the velocities and $c$ this is not a singular point.
+
+\emph{Leaving the equilibrium.} We look for a solution as a power series in $r=\ee^{\sigma t}$, where $\sigma$ is a growth rate of the linear theory. The coefficients follow one after the other, and the series converges. No existence theory for the nonlinear equations is needed for this, because the solution is built from the infinite past.
+
+\emph{Reaching the caustic.} We truncate the series and bound the distance to the exact solution as long as $J>0$. The bound uses norms with the weight $\ee^{(P+1)\sigma t}$; every integration in time gains a factor $1/((P+1)\sigma)$. A combination of the errors removes the one derivative that seems to be lost. If the truncated wave turns over ($J<0$ somewhere) at some amplitude $r_1$, then the exact wave cannot be smooth up to $r_1$. For large $\eps$ this can be done by hand, because all nonlinear terms carry a factor $1/\eps$; for the test case it is a finite computation with error bounds.
+
+\subsection{What we do not prove}\label{sec:not}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{General motions.} The solutions are plane waves, functions of one phase and time. We show that such solutions exist arbitrarily close to the equilibrium. We do not say that every, or a typical, small disturbance does the same. The full axisymmetric problem near the wave looks ill-posed in Sobolev spaces (Section~\ref{sec:twod}); this is a formal computation and not a theorem.
+\item \emph{Clumps.} The infinite density is reached on planes $k\cdot x=\mathrm{const}$ and not at points. In the computed profile the fraction of the dust that is denser than $A$ times the mean is about $A^{-1/2}/2$, so the sheet itself has no mass. The dust has no gravity here, and nothing in this paper forms a bound body.
+\item \emph{After $T^*$.} At the caustic the description of the dust by one velocity at each point ends. Particles, a velocity dispersion or a diffusion must then be added.
+\item \emph{Other effects.} Viscosity, diffusion and pressure of the dust, compressibility and vertical stratification of the gas, collisions and a distribution of grain sizes are left out. Viscosity and diffusion act on short waves, and our proof of Theorem~\ref{thm:lin} uses short vertical wave lengths. With them neither this proof nor the caustics can be expected to survive unchanged.
+\item \emph{Dust-poor mixtures.} Theorems~\ref{thm:rich} and~\ref{thm:linA} say nothing about small $\eps$, for instance the test case linB with $\eps=0.2$, $\tau=0.1$. In our floating-point integration its density rises to $4.5$ times the mean, still increasing, with ever finer structure (Section~\ref{sec:linB}). Whether a caustic follows is open. The number $\eps_0(\tau)$ in Theorem~\ref{thm:rich} is not computed.
+\item \emph{Large disturbances are not the point.} A pressureless gas with drag forms caustics without any instability if the velocity gradients are large enough. The content of (2) and (3) is that arbitrarily \emph{small} disturbances get there (Section~\ref{sec:frozen}).
+\end{itemize}
+
+\subsection{Related work}\label{sec:related}
+\emph{Linear theory.} We have read the paper of Youdin and Goodman \cite{YG} in its preprint version in full. It derives the dispersion relation of sixth order, solves it numerically, and reports growth for all values of $\tau$ and $\eps$ that it considers ($\tau\le1$). It describes the limit of short vertical wave lengths, in which the relation no longer depends on $K_z$. It gives a cubic approximation for small $\tau$ and an expansion of its secular root; the leading growth rate obtained there vanishes at equal densities. It also states that with the full equations the two epicyclic modes can grow for $K_z\gg K_x$. According to its abstract the paper of Jaupart and Laibe \cite{JL} finds growing epicyclic modes by an expansion of third order in $\tau$. Our Theorem~\ref{thm:lin} is a short proof, for all $\eps$ and $\tau$, that an epicyclic mode grows in this limit. We claim nothing else for it. Jacquet, Balbus and Latter \cite{JBL}, Squire and Hopkins \cite{SH} and Magnan, Heinemann and Latter \cite{MHL} explain the mechanism; Squire and Hopkins identify the instability as a resonance of the drift with epicyclic oscillations and give growth rates for small $\eps$. Several grain sizes are treated in \cite{Krapp,PMC}, turbulent viscosity and diffusion in \cite{UEC,CL}. Of the papers in this paragraph other than \cite{YG} we have read at most the abstracts.
+
+\emph{Nonlinear evolution.} The test cases linA and linB were introduced by Youdin and Johansen \cite{YJ}, and the nonlinear state was studied in the companion paper \cite{JY}. The literature on simulations is large; recent examples are \cite{HO,WCB,YHCB}. A comparison of particles and fluid for the dust is made in \cite{HO}. Closest to a blow-up in this field are two results on other instabilities. Gerbig and Lin \cite{GL} study a one-dimensional model of the diffusive instability in dusty discs and find in numerical calculations a collapse of the dust into sharp spikes in finite time; there the cause is a diffusion coefficient that decreases with the density. Zhuravlev \cite{Zh} finds explosive three-wave interactions for dust that settles vertically, by an expansion for a small dust fraction.
+
+\emph{Mathematics.} Choi \cite{Choi} proves blow-up in finite time for kinetic and fluid models of particles in a viscous gas, among them the pressureless Euler equations coupled by drag to the Navier--Stokes equations. According to the abstract the initial data satisfy suitable assumptions; the question of small disturbances of a drifting equilibrium in a rotating frame does not occur there. In the opposite direction, Li, Shou and Zhang \cite{LSZ} prove for these coupled equations with viscosity, without rotation and without a driving force, that solutions that start close to equilibrium stay regular for all times. For damped or forced pressureless flows in one dimension there are thresholds between global smoothness and blow-up \cite{ELT,CCTT}. That a cold medium develops surfaces of infinite density, and that this is seen exactly in particle labels, is known from Zel'dovich's approximation in cosmology \cite{Zel} and from Dawson's work on cold plasmas \cite{Daw}. Exact nonlinear plane waves of the shearing box are known in magnetised discs \cite{GX}. The geometry of our caustics is therefore the ordinary one; the point is that arbitrarily small disturbances of the NSH equilibrium lead to it. The papers of this and of the preceding paragraph are cited from their abstracts or from general knowledge. In a limited search (web, arXiv, DataCite, public repositories, December 2026) we found neither a proof of Theorems~\ref{thm:nl}--\ref{thm:linA} nor the plane-wave reduction for this system. Such a search cannot exclude earlier work.
+
+\section{The model and the results}\label{sec:model}
+\subsection{Equations}
+We use the standard local model \cite{YG,YJ}. The coordinate $x_1$ is radial, $x_2$ azimuthal, $x_3$ vertical; we also write $x,y,z$ for these directions. Nothing depends on $x_2$. Units: the orbital frequency is $1$; velocities are measured in units of $\eta v_K$ and lengths in units of $\eta v_K/\Omega$, where $\eta v_K$ is the difference between the Keplerian velocity and the velocity of gas without dust; densities in units of the density of the gas. The velocities $u$ of the gas and $w$ of the dust are deviations from the Keplerian shear, $\rho$ is the density of the dust, $f=1/\tau$, and $e_x,e_y$ are unit vectors. The equations are
+\begin{align}
+&\nabla\cdot u=0,\qquad u_t+(u\cdot\nabla)u=2u_y\,e_x-\tfrac12u_x\,e_y+2e_x-\nabla P+f\rho\,(w-u),\label{G}\\
+&w_t+(w\cdot\nabla)w=2w_y\,e_x-\tfrac12w_x\,e_y-f\,(w-u),\qquad \rho_t+\nabla\cdot(\rho w)=0.\label{D}
+\end{align}
+The term $2e_x$ is the force of the mean pressure gradient. The fields and $P$ are periodic in $x_1$ and $x_3$. With $D=(1+\eps)^2+\tau^2$ the NSH equilibrium is $\rho=\eps$, $P=0$,
+\begin{equation}\label{NSH}
+u^0=\Bigl(\frac{2\eps\tau}D,\;-1+\frac{\eps(1+\eps)}D,\;0\Bigr),\qquad w^0=\Bigl(-\frac{2\tau}D,\;-\frac{1+\eps}D,\;0\Bigr).
+\end{equation}
+One checks $2w^0_y=f(w^0_x-u^0_x)$, $-\frac12w^0_x=f(w^0_y-u^0_y)$, and
+\begin{equation}\label{facts}
+u^0_x+\eps w^0_x=0,\quad u^0_y+\eps w^0_y=-1,\quad w^0_x-u^0_x=-\frac{2\tau(1+\eps)}D,\quad w^0_y-u^0_y=\frac{\tau^2}D.
+\end{equation}
+
+\subsection{Theorems}
+\begin{theorem}[linear instability]\label{thm:lin}
+For all $\eps,\tau>0$ there are wave vectors $(K_x,0,K_z)$ with $K_x,K_z>0$ for which the equations \eqref{G}, \eqref{D}, linearised at \eqref{NSH}, have an exponentially growing mode. More precisely, for $K_x=K$ fixed and $K_z\to\infty$ the six eigenvalues of the linear problem converge; for small $K$ the real part of one of the limits is
+\begin{equation}\label{slope}
+\frac{\eps^2\tau^2}{(1+\eps)(1+\tau^2)\bigl((1+\eps)^2+\tau^2\bigr)}\,K+O(K^2).
+\end{equation}
+\end{theorem}
+\begin{theorem}[nonlinear instability]\label{thm:nl}
+For all $\eps,\tau>0$ there are a wave vector $k=(k_x,0,k_z)$, a rate $\sigma>0$ and a solution $(u,w,\rho,P)$ of \eqref{G}, \eqref{D} for $-\infty<t\le t_0$, real analytic in space and time, that depends on space only through $k\cdot x$, such that, with $r(t)=\ee^{\sigma t}$ and a real $\omega$,
+\[
+\rho=\eps\bigl(1-r(t)\cos(k\cdot x+\omega t)+O(r(t)^2)\bigr)\qquad(t\to-\infty)
+\]
+and for every $m$ the distance to the NSH equilibrium in $C^m$ is at most $C_m\,r(t)$. In particular the equilibrium is nonlinearly unstable: there is a $d_0>0$ such that for every $m$ and every sufficiently small $d>0$ there is a solution whose distance from the equilibrium is at most $d$ in $C^m$ at $t=0$ and reaches $d_0$ in the maximum norm after a time of at most $\sigma^{-1}\ln(C_m'/d)$.
+\end{theorem}
+Theorems~\ref{thm:lin} and~\ref{thm:nl} hold for the inviscid equations, in a periodic box that is fitted to a suitable wave vector. With viscosity or dust diffusion the proof of Theorem~\ref{thm:lin} does not apply.
+\begin{theorem}[infinite density, dust-rich mixtures]\label{thm:rich}
+Let $\tau>0$ and let $n=(n_x,0,n_z)$ be a unit vector with $n_x,n_z>0$. For every sufficiently large $h$ there is a number $\eps_0$, depending on $\tau$, $n$ and $h$, such that for all $\eps\ge\eps_0$ the following holds with $k=\eps h\,n$. The solution of Theorem~\ref{thm:nl} exists for this $k$. It remains smooth up to a finite time $T^*$, the velocities and the pressure remain bounded, and
+\begin{equation}\label{blow}
+\max\rho(\cdot,t)\ \ge\ \frac{\mathrm{const}}{T^*-t}\ \longrightarrow\ \infty\qquad(t\to T^*).
+\end{equation}
+Moreover $r(T^*)=1+O(1/\eps)$ as $\eps\to\infty$.
+\end{theorem}
+\begin{theorem}[infinite density, test case linA; computer-assisted]\label{thm:linA}
+Let $\eps=3$, $\tau=0.1$ and $k=(30,0,30)$. The solution of Theorem~\ref{thm:nl} exists for this $k$, with $\sigma=0.41903111\ldots$ It has the properties stated in Theorem~\ref{thm:rich} up to \eqref{blow}, with
+\[
+r(T^*)\in[1.0490,\,1.0492].
+\]
+\end{theorem}
+The number $r(t)=\ee^{\sigma t}$ is the relative amplitude that the density wave would have if the linear growth had continued. It is not the true amplitude, which is infinite at $T^*$. For linA the caustic comes when $r$ is five per cent larger than in a purely linear displacement, which turns over at $r=1$. The solution of Theorem~\ref{thm:nl} that has $r=d$ at the start becomes singular after the time $\ln(r(T^*)/d)/\sigma$. For linA and $d=10^{-3}$ this is $16.60$ inverse orbital frequencies, or $2.64$ orbits. For a pure linear wave of amplitude $d$ in place of the exact one the time is slightly different, in our tests by about $0.01$.
+\begin{corollary}\label{cor}
+Let $(\eps,\tau)$ be as in Theorem~\ref{thm:rich} or~\ref{thm:linA}. For every $m$ and $d>0$ there is a smooth solution that is $d$-close to the NSH equilibrium in $C^m$ at $t=0$ and whose dust density becomes infinite in finite time. Among the periodic solutions that depend on space only through ${n\cdot x}$ it is the only smooth one with its initial data. Uniqueness or well-posedness for general axisymmetric data is not claimed.
+\end{corollary}
+\begin{proof}
+Shift the time in the solution of the theorem so that $r(0)$ is small and $C_mr(0)\le d$. Now take any smooth periodic solution with the same initial data that depends on space only through $n\cdot x$. Its total momentum $M$ obeys \eqref{mom}. At $t=0$ it has the NSH value, because this holds for our wave by the proof of Lemma~\ref{lem:mom}. So it has this value always, and $M_n=0$ is \eqref{L5}. Choose the labels at $t=0$ as for our wave. Then both solutions, together with $J$, $V_{n,a}$ and $\bQ$ from \eqref{Q}, solve the closed system in the proof of Lemma~\ref{lem:cont} with the same initial values, and this system has only one smooth solution.
+\end{proof}
+So in these cases no norm that controls the maximum of the density has a bound for solutions with small data. The proofs are in Sections~\ref{sec:linear} (Theorem~\ref{thm:lin}), \ref{sec:series} (Theorem~\ref{thm:nl}), \ref{sec:rich} (Theorem~\ref{thm:rich}) and \ref{sec:cert} (Theorem~\ref{thm:linA}).
+
+\section{Exact reduction to plane waves}\label{sec:reduction}
+\subsection{One space variable}
+Let $n=(n_x,0,n_z)$ be a unit vector with $n_x,n_z>0$, and $q=(n_z,0,-n_x)$, $\xi=n\cdot x$. Let the velocities and $\rho$ depend on $(\xi,t)$ only, with period $2\pi/\kappa$ in $\xi$, where $\kappa=\abs k$. Write $v_n=n\cdot v$, $v_m=q\cdot v$ for a vector $v$, so $v_x=n_xv_n+n_zv_m$. Then $\nabla\cdot u=0$ says that $u_n=c(t)$ does not depend on $\xi$, and $(u\cdot\nabla)=c\,\partial_\xi$, $(w\cdot\nabla)=w_n\partial_\xi$ on such fields. Hence \eqref{G}, \eqref{D} are \emph{equivalent} to
+\begin{equation}\label{R1}
+\begin{aligned}
+u_{m,t}+c\,u_{m,\xi}&=2n_z(u_y+1)+f\rho(w_m-u_m),\\
+u_{y,t}+c\,u_{y,\xi}&=-\tfrac12(n_xc+n_zu_m)+f\rho(w_y-u_y),\\
+(\partial_t+w_n\partial_\xi)w_n&=2n_xw_y-f(w_n-c),\\
+(\partial_t+w_n\partial_\xi)w_m&=2n_zw_y-f(w_m-u_m),\\
+(\partial_t+w_n\partial_\xi)w_y&=-\tfrac12(n_xw_n+n_zw_m)-f(w_y-u_y),\\
+\rho_t+(\rho w_n)_\xi&=0,\qquad P_\xi=2n_x(u_y+1)+f\rho(w_n-c)-c'.
+\end{aligned}
+\end{equation}
+The pressure is periodic if and only if the mean of the last right-hand side vanishes. With $\av\cdot$ for the mean over one period this is
+\begin{equation}\label{cprime}
+c'=2n_x(\av{u_y}+1)+f\av{\rho(w_n-c)}.
+\end{equation}
+
+\subsection{Labels of the dust}\label{sec:labels}
+Let $a$ be the label of a grain and $X(a,t)=a+w^0_nt+x(a,t)$ its position, $X_t=w_n(X,t)$, with $x$ periodic in $a$. We write $V(a,t)=w(X,t)$ and $U(a,t)=u(X,t)$ for the velocities of dust and gas at this position, $\bV=(V_m,V_y)$, $\bU=(U_m,U_y)$, and
+\[
+J=X_a=1+x_a,\qquad g=c-V_n,\qquad \bF=\bigl(2n_z(U_y+1),\,-\tfrac12(n_xc+n_zU_m)\bigr).
+\]
+An upper index $0$ denotes the NSH values. If the labels are chosen such that $\rho(X,t)J=\eps$, then $\rho J$ keeps this value, by the continuity equation. As $U_t=(u_t+w_nu_\xi)(X,t)$ and $U_a=J\,u_\xi(X,t)$, the equations \eqref{R1} become
+\begin{align}
+&x_t=V_n-V_n^0,\label{L1}\\
+&\begin{aligned}&V_{n,t}=2n_xV_y-f(V_n-c),\qquad V_{m,t}=2n_zV_y-f(V_m-U_m),\\&V_{y,t}=-\tfrac12(n_xV_n+n_zV_m)-f(V_y-U_y),\end{aligned}\label{L2}\\
+&J\,\bU_t+g\,\bU_a=J\,\bF+\eps f\,(\bV-\bU),\label{L6}
+\end{align}
+and $\av{\rho\varphi}=\eps\av{\varphi(X)}$, where the right mean is over labels. Only \eqref{L6} is nonlinear.
+\begin{lemma}\label{lem:mom}
+(a) Let a solution of \eqref{R1}, \eqref{cprime} on $(-\infty,t_1]$ converge uniformly to the NSH values as $t\to-\infty$. Then
+\begin{equation}\label{L5}
+c=c^0-\eps\,\av{V_n-V_n^0}.
+\end{equation}
+(b) Conversely, let \eqref{L1}--\eqref{L5} hold on $(-\infty,t_1]$ with $J>0$, and let $V,U$ converge to the NSH values and $x_a\to0$. Then $\rho=\eps/J$ and the velocities, as functions of $\xi=X(a,t)$, solve \eqref{R1} and \eqref{cprime}, with a periodic pressure.
+\end{lemma}
+\begin{proof}
+(a) The total momentum $M=\av u+\av{\rho w}$ has the components $M_n=c+\eps\av{V_n}$, $M_m$, $M_y$. In its equation the drag cancels, by \eqref{cprime} for the component $n$, and so
+\begin{equation}\label{mom}
+M_n'=2n_x(M_y+1),\qquad M_m'=2n_z(M_y+1),\qquad M_y'=-\tfrac12(n_xM_n+n_zM_m).
+\end{equation}
+By \eqref{facts} the NSH value is $(0,0,-1)$, a stationary point. The difference solves a linear system with the eigenvalues $0,\pm\ii$ (because $n_x^2+n_z^2=1$), which is diagonalisable and has no nonzero solution that tends to $0$ as $t\to-\infty$. So $M_n=0$ for all times, which is \eqref{L5}.
+(b) Since $J>0$ and $x$ is periodic, $a\mapsto X(a,t)$ is a diffeomorphism of the circle, and \eqref{R1} holds by the computation above. It remains to prove \eqref{cprime}. By \eqref{L5}, $M_n=0$. The other two equations in \eqref{mom} do not use \eqref{cprime}. So $(M_m,M_y+1)$ solves the equations of an oscillator with frequency $n_z$ and tends to $0$ as $t\to-\infty$; hence it vanishes. Then $\eps\av{V_y}=-1-\av{u_y}$, and \eqref{L5}, \eqref{L2} give $c'=-\eps\av{V_n}'=-2n_x\eps\av{V_y}+\eps f\av{V_n-c}=2n_x(\av{u_y}+1)+f\av{\rho(w_n-c)}$.
+\end{proof}
+From now on we study \eqref{L1}--\eqref{L5}. The NSH values that occur are, by \eqref{NSH} and \eqref{facts},
+\begin{equation}\label{base}
+g^0=n_x(u_x^0-w_x^0)=\frac{2n_x\tau(1+\eps)}D>0,\qquad \bF^0=\Bigl(\frac{2n_z\eps(1+\eps)}D,\,-\frac{\eps\tau}D\Bigr)=-\eps f(\bV^0-\bU^0).
+\end{equation}
+We also use $\cA(U_m,U_y)=(2n_zU_y,-\frac12n_zU_m)$ and $\ba=(0,-\frac12n_x)$, so that $\bF-\bF^0=\cA(\bU-\bU^0)+\ba(c-c^0)$.
+
+\section{Linear theory}\label{sec:linear}
+\subsection{Proof of Theorem \ref{thm:lin}}
+Let the perturbations of $\rho/\eps$, $w$, $u$ and $P$ be $\delta,w',u',P'$ times $\ee^{\mu t+\ii(K_xx+K_zz)}$, and put $W=K\cdot w'$, $s=\mu+\ii K_xw^0_x$, $s_g=\mu+\ii K_xu_x^0$. The linear equations are $K\cdot u'=0$ and
+\[
+s\,\delta=-\ii W,\quad s\,w'=Rw'-f(w'-u'),\quad s_gu'=Ru'-\ii KP'+\eps f(w'-u')+\eps f\delta\,(w^0-u^0),
+\]
+with $R(v_x,v_y,v_z)=(2v_y,-\frac12v_x,0)$. The scalar products of the last two with $K$ give
+\[
+(s+f)W=2K_xw'_y,\qquad \ii\abs K^2P'=2K_xu_y'+\eps fW+\eps f\delta K_x(w_x^0-u_x^0).
+\]
+So the six variables $\delta,W,w'_x,w'_y,u'_x,u'_y$ obey a closed linear system, and $K_z$ occurs only in the pressure term $-\ii K_xP'$ of the equation for $u'_x$, which is $O(K_x/\abs K^2)$ times the variables. As $K_z\to\infty$ with $K_x=K$ fixed the matrix converges, and so do the eigenvalues. In the limit, with two-component vectors $(x,y)$ and $R(v_x,v_y)=(2v_y,-\frac12v_x)$,
+\begin{gather*}
+s\delta=-\ii W,\qquad (s+f)W=2Kw_y',\qquad sw'=Rw'-f(w'-u'),\\
+s_gu'=Ru'+\eps f(w'-u')+\eps f\delta\,(w^0-u^0).
+\end{gather*}
+For $K=0$ the eigenvalues are $0$ and $-f$ (from $\delta$ and $W$), $\pm\ii$ (from $u'+\eps w'$) and $-(1+\eps)f\pm\ii$ (from $w'-u'$). So $\mu=\ii$ is a simple eigenvalue, with $w'=u'=(1,\frac\ii2)$, $\delta=W=0$. For small $K$ it has an analytic continuation $\mu=\ii+\mu_1K+O(K^2)$. To the order $K$ we get $W=2K\frac\ii2/(\ii+f)$ and
+\[
+\delta=-\ii W/\ii=-\frac{\ii K}{\ii+f}=-\frac{\ii K\tau}{1+\ii\tau}.
+\]
+Add the gas equation and $\eps$ times the dust equation; the drag cancels. Take the product with $\ell=(1,-2\ii)$, for which $\ell\cdot Rv=\ii\,\ell\cdot v$ and $\ell\cdot(1,\frac\ii2)=2$. With $u_x^0+\eps w^0_x=0$ the order $K$ is
+\[
+2(1+\eps)\mu_1K=\eps f\delta\,\bigl[(w_x^0-u_x^0)-2\ii(w_y^0-u_y^0)\bigr],
+\]
+and since $\re\bigl(-\ii(A-2\ii B)/(1+\ii\tau)\bigr)=-(\tau A+2B)/(1+\tau^2)$ for real $A,B$, \eqref{facts} gives
+\[
+\re\mu_1=-\frac{\eps\bigl[\tau(w_x^0-u_x^0)+2(w_y^0-u_y^0)\bigr]}{2(1+\eps)(1+\tau^2)}=\frac{\eps^2\tau^2}{(1+\eps)(1+\tau^2)D}>0.
+\]
+Eigenvalues are continuous in $1/K_z$, so there are growing modes with finite $K_z$.\qed
+
+\subsection{Modes in dust labels}
+A perturbation $(x,V',U')=\ee^{mt+\ii j\kappa a}(\hx,\hv,\hat u)$ of the equilibrium solves the linearisation of \eqref{L1}--\eqref{L5} if and only if
+\begin{equation}\label{Z}
+\begin{aligned}
+&m\hx=\hv_n,\quad (m+f)\hv_n=2n_x\hv_y+f\hat c,\quad (m+f)\hv_m=2n_z\hv_y+f\hat u_m,\\
+&(m+f)\hv_y=-\tfrac12(n_x\hv_n+n_z\hv_m)+f\hat u_y,\\
+&(m+\ii j\kappa g^0+\eps f)\hU=\cA\hU+\ba\hat c+\eps f\hV+\ii j\kappa\hx\,\bF^0,
+\end{aligned}
+\end{equation}
+where $\hat c=-\eps\hv_n$ if $j=0$ and $\hat c=0$ otherwise. We write this as $Z(m,j)(\hx,\hv,\hat u)=0$ with a $6\times6$ matrix $Z(m,j)$; more generally $Z(m,j)(\hx,\hv,\hat u)=(0,0,0,0,\bN)$ if a vector $\bN$ is added on the right of the last line. For $j\ne0$ these are the modes of the preceding subsection with the wave vector $jk$ ($\delta=-\ii j\kappa\hx$, and $\mu=m-\ii j\kappa w^0_n$), so the growth rates are the same.
+\begin{lemma}\label{lem:bounded}
+(a) For $j=0$ the roots $m$ of $\det Z(m,0)$ are $0,\pm\ii n_z,-(1+\eps)f,-(1+\eps)f\pm\ii$. (b) There is a constant $R_0$, depending on $\eps,\tau,n$ but not on $\kappa$ and $j$, such that $\det Z(m,j)\neq0$ for $j\ne0$ and $\re m\ge R_0$. (c) If $\re m>0$, $j\ne0$ and $Z(m,j)(\hx,\hv,\hat u)=0$ with $\hx=0$, then $\hv=\hat u=0$.
+\end{lemma}
+\begin{proof}
+(a) The first row gives $m=0$. In the other rows put $\hat M=\hU+\eps\hV$. Then $m\hat M_m=2n_z\hat M_y$, $m\hat M_y=-\frac12n_z\hat M_m$, which gives $\pm\ii n_z$. On the invariant subspace $\hat M=0$ the rows are $m\hv=R'\hv-(1+\eps)f\hv$ with $R'\hv=(2n_x\hv_y,2n_z\hv_y,-\frac12(n_x\hv_n+n_z\hv_m))$, which has the eigenvalues $0,\pm\ii$.
+(b) $C$ denotes constants that depend on $\eps,\tau,n$ only. Let $\re m=R$ be large and $Z(m,j)(\hx,\hv,\hat u)=0$. The dust rows give $\abs\hv\le C\abs\hU/R$. In the last row $\abs{m+\ii j\kappa g^0+\eps f}\ge R$ and $\abs m\ge R$, and one of these two numbers is at least $\abs j\kappa g^0/2$, because their difference has at least the modulus $\abs j\kappa g^0$. So their product is at least $R\abs j\kappa g^0/2$, and
+\[
+\abs\hU\le\frac{C(\abs\hU+\abs\hV)}R+\frac{\abs j\kappa\abs{\hv_n}\abs{\bF^0}}{\abs m\,\abs{m+\ii j\kappa g^0+\eps f}}\le\frac{C(\abs\hU+\abs\hv)}R .
+\]
+For large $R$ this forces $\hU=0$, then $\hv=0$ and $\hx=0$.
+(c) From $\hx=0$ we get $\hv_n=0$, $\hv_y=0$, $f\hat u_y=\frac12n_z\hv_m$, $(m+f)\hv_m=f\hat u_m$. If $\hat u_m\neq0$, the last component of \eqref{Z} gives $(m+\ii j\kappa g^0+\eps f)\frac{n_z}{2(m+f)}=-\frac{n_z}2$, that is $2m+(1+\eps)f+\ii j\kappa g^0=0$, which contradicts $\re m>0$. So $\hat u_m=0$ and all other components vanish.
+\end{proof}
+
+\begin{lemma}\label{lem:nr}
+For all $\eps,\tau>0$ there are a wave vector $k$ and a root $\mu=\sigma+\ii\nu$ of $\det Z(\cdot,1)$ with $\sigma>0$ such that the following non-resonance condition holds.
+\begin{equation}\label{NR}\tag{NR}
+Z(p\sigma+\ii j\nu,j)\ \text{is invertible for all integers}\ p\ge2,\ \abs j\le p,\ j\equiv p\ (\mathrm{mod}\ 2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take $k'$ with a growing mode, by Theorem~\ref{thm:lin}. For $j\ge1$ let $\sigma_j$ be the largest real part of a root of $\det Z(\cdot,j)$, for the wave vector $k'$. By Lemma~\ref{lem:bounded}(b) $s_*=\sup_{j\ge1}\sigma_j$ is finite, and $s_*\ge\sigma_1>0$. Choose $j_0$ with $\sigma_{j_0}>s_*/2$ and take $k=j_0k'$. For this $k$ the growth rate of the harmonic $j$ is the old $\sigma_{jj_0}\le s_*$. Let $\mu$ be a root for $j=1$ with real part $\sigma=\sigma_{j_0}$. For $p\ge2$ we have $p\sigma\ge2\sigma>s_*$, so $p\sigma+\ii j\nu$ is not a root for the harmonic $j\ge1$. For $j=0$ use Lemma~\ref{lem:bounded}(a), for $j<0$ complex conjugation.
+\end{proof}
+
+\section{The wave that leaves the equilibrium}\label{sec:series}
+\subsection{The series}
+Let $k$ and $\mu=\sigma+\ii\nu$ satisfy \eqref{NR}, and let $(\hx,\hv,\hat u)$ be an eigenvector, $Z(\mu,1)(\hx,\hv,\hat u)=0$. By Lemma~\ref{lem:bounded}(c) we may normalise $\ii\kappa\hx=1$. Put $r=\ee^{\sigma t}$, $\zeta=\kappa a+\nu t$, and look for
+\begin{equation}\label{ser}
+(x,\,V-V^0,\,U-U^0)=\sum_{p\ge1}r^p\sum_{\abs j\le p,\;j\equiv p\,(2)}v_{p,j}\,\ee^{\ii j\zeta},\qquad v_{p,-j}=\overline{v_{p,j}},\quad v_{1,1}=\tfrac12(\hx,\hv,\hat u),
+\end{equation}
+with $c$ defined by \eqref{L5}. Then $x_a=r\cos\zeta+O(r^2)$. Write $g'=g-g^0$ and
+\begin{equation}\label{H}
+\bH=\bU_t-\cA(\bU-\bU^0)-\ba(c-c^0)=\bU_t-\bF+\bF^0.
+\end{equation}
+By \eqref{base}, equation \eqref{L6} reads $(1+x_a)(\bH-\bF^0)+(g^0+g')\bU_a=\eps f(\bV-\bU)$, that is
+\begin{equation}\label{nonl}
+\bH-x_a\bF^0+g^0\bU_a-\eps f(\bV'-\bU')=\bN,\qquad \bN=-x_a\bH-g'\bU_a,
+\end{equation}
+where $\bV'=\bV-\bV^0$, $\bU'=\bU-\bU^0$. So \eqref{ser} is a formal solution of \eqref{L1}--\eqref{L5} if and only if $v_{1,\pm1}$ are as above and, for $p\ge2$,
+\begin{equation}\label{rec}
+Z(p\sigma+\ii j\nu,j)\,v_{p,j}=(0,0,0,0,\bN_{p,j}),\qquad \bN_p=-\sum_{q+s=p}\bigl[(x_a)_q\bH_s+g'_q(\bU_a)_s\bigr].
+\end{equation}
+The products keep the parity and the range of $j$. By \eqref{NR} the coefficients are uniquely determined.
+\subsection{Convergence}
+For a trigonometric polynomial let $\norm\cdot$ be the sum of the moduli of its coefficients. We claim that there is a $C$ with
+\begin{equation}\label{gain}
+\norm{\bU_p}+\norm{V_p}+p\norm{x_p}\le\frac Cp\norm{\bN_p}\qquad(p\ge2).
+\end{equation}
+Let $m=p\sigma+\ii j\nu$ with $\abs j\le p$. Since $\abs{m+f}\ge p\sigma$, the dust rows of \eqref{Z} give $\abs{\hv}\le C\abs\hU/p$ if $p\ge p_0$, and $\abs{\hx}=\abs{\hv_n}/\abs m\le\abs{\hv_n}/(p\sigma)$; so $\abs{\ii j\kappa\hx}\le(\kappa/\sigma)\abs{\hv_n}$. As $\abs{m+\ii j\kappa g^0+\eps f}\ge p\sigma$, the last row gives $\abs{\hU}\le\frac1{p\sigma}(C\abs{\hU}+C\abs{\hv}+\abs{\bN_{p,j}})$, and \eqref{gain} follows for $p\ge p_0$ with a larger $p_0$. For the finitely many $p<p_0$ it follows from \eqref{NR}.
+
+Let $y_p=\norm{\bU_p}+\norm{V_p}+p\norm{x_p}$. Then $\norm{(x_a)_q}\le\kappa y_q$, $\norm{g'_q}\le(1+\eps)y_q$, $\norm{\bH_s}\le Csy_s$ and $\norm{(\bU_a)_s}\le\kappa sy_s$. With \eqref{gain}
+\[
+y_p\le\frac Cp\sum_{q+s=p}y_q\,s\,y_s\le C\sum_{q+s=p}y_qy_s\qquad(p\ge2).
+\]
+The derivative in \eqref{L6} costs a factor $s\le p$, and the factor $1/p$ in \eqref{gain} pays for it. By comparison with the Catalan numbers $y_p\le(4C)^{p-1}y_1^p$. Hence the series \eqref{ser} converges for $r<R_0:=(4Cy_1)^{-1}$, also for complex $a$ and $t$ near the real axis, to a real analytic solution of \eqref{L1}--\eqref{L5}. All derivatives of the difference to the NSH values are $O(r)$.
+\begin{proof}[Proof of Theorem \ref{thm:nl}]
+Take $k$ from Lemma~\ref{lem:nr} and the series above, for $t\le t_0$ with $\ee^{\sigma t_0}<R_0$ so small that $J>\frac12$. Lemma~\ref{lem:mom}(b) gives a solution of the full equations. The inverse of $a\mapsto X(a,t)$ is analytic, and so are the fields as functions of $\xi$; their distance to the equilibrium in $C^m$ is at most $C_mr$. Further $\rho=\eps/J=\eps(1-r\cos\zeta+O(r^2))$ and $\zeta=\kappa a+\nu t=\kappa\xi+(\nu-\kappa w_n^0)t+O(r)$, which is the stated form with $\omega=\nu-\kappa w^0_n$. For small $d_0$ the maximum of $\abs{\rho-\eps}$ exceeds $d_0$ as soon as $r\ge2d_0/\eps$. For small $d$ a shift of the time gives $C_mr(0)=d$, and the last statement follows with $C_m'=2d_0C_m/\eps$.
+\end{proof}
+
+\section{Up to the caustic}\label{sec:caustic}
+In this section $k$ and $\mu$ satisfy \eqref{NR}, and ``the wave'' is the solution \eqref{ser} for small $r$ together with its smooth continuation, which is unique by the proof of Lemma~\ref{lem:cont}. Let $T^*\in(-\infty,\infty]$ be the supremum of all $T$ such that the wave extends to a smooth solution of \eqref{L1}--\eqref{L5} with $J>0$ on $(-\infty,T)$.
+
+Fix an integer $P\ge1$ and $r_1=\ee^{\sigma t_1}>0$. A bar denotes the series cut after the order $P$. The barred functions are trigonometric polynomials for all $r$. They solve \eqref{L1}, \eqref{L2}, \eqref{L5} exactly, since these are linear, and by \eqref{nonl}
+\begin{equation}\label{resid}
+\bar J\,\bar\bU_t+\bar g\,\bar\bU_a=\bar J\,\bar\bF+\eps f(\bar\bV-\bar\bU)+\Res,\qquad
+\Res=\sum_{p=P+1}^{2P}r^p\Res_p,\quad \Res_p=\sum_{\substack{q+s=p\\ q,s\le P}}\bigl[(x_a)_q\bH_s+g'_q(\bU_a)_s\bigr].
+\end{equation}
+We assume that there are numbers $0<g_m\le g_M$ with
+\begin{equation}\label{gm}
+g_m\le\bar g\le g_M\qquad\text{for all}\ 0\le r\le r_1\ \text{and all}\ \zeta .
+\end{equation}
+Nothing is assumed about the sign of $\bar J$. All suprema below are over $0\le r\le r_1$ and $\zeta$. Let
+\[
+\bS=\bar\bU_t-\bar\bF=\bar\bH-\bF^0,\qquad \boldsymbol\kappa=\frac{\bS}{\bar g},\qquad \boldsymbol\beta=\frac{\bar\bV-\bar\bU}{\bar g},\qquad \lambda=(P+1)\sigma,
+\]
+and for the components $i=m,y$ let $A_i\ge\sup\abs{\kappa_i}$, $A_i^t\ge\sup\abs{\partial_t\kappa_i}$, $A_i^a\ge\sup\abs{\partial_a\kappa_i}$, $B_i\ge\sup\abs{\beta_i}$, $\rho_i\ge\sum_{p=P+1}^{2P}\norm{\Res_{p,i}}r_1^p$.
+
+\subsection{Distance between the exact and the truncated wave}
+Let $e_x,e_n,e_m,e_y,e_c,e_g$ and $e_\bU=(e_{Um},e_{Uy})$ be the differences exact minus barred of $x,V_n,V_m,V_y,c,g$ and $\bU$, and $e_J=\partial_ae_x$. For $t'\le t_1$ and a function $e$ on $(-\infty,t']$ let
+\begin{equation}\label{norm}
+N[e]=\sup_{t\le t',\,a}\ee^{\lambda(t'-t)}\abs{e(a,t)} .
+\end{equation}
+Consider the vector $\mathcal N=(N_x,N_n,N_m,N_y,N_c,N_g,N_{Em},N_{Ey},N_{Um},N_{Uy})$, where $\bE=e_\bU+\boldsymbol\kappa\,e_x$, and the linear system of inequalities
+\begin{equation}\label{sys}
+\begin{gathered}
+N_x\le\frac{N_n}\lambda,\;\; N_n\le\frac{2n_xN_y+fN_c}{\lambda+f},\;\; N_m\le\frac{2n_zN_y+fN_{Um}}{\lambda+f},\;\; N_y\le\frac{\frac12(n_xN_n+n_zN_m)+fN_{Uy}}{\lambda+f},\\
+N_c\le\frac{2n_x\eps N_y}{\lambda+(1+\eps)f},\quad N_g\le N_c+N_n,\quad N_{Um}\le N_{Em}+A_mN_x,\quad N_{Uy}\le N_{Ey}+A_yN_x,\\
+N_{Em}\le\frac{2n_zN_{Uy}+A_mN_c+A_m^tN_x}\lambda+N_m+B_mN_g+A_mN_x+\frac{3\tau}{2\eps}\bigl(g_MA_m^aN_x+\rho_m\bigr),\\
+N_{Ey}\le\frac{\frac12n_zN_{Um}+\frac12n_xN_c+A_yN_c+A_y^tN_x}\lambda+N_y+B_yN_g+A_yN_x+\frac{3\tau}{2\eps}\bigl(g_MA_y^aN_x+\rho_y\bigr).
+\end{gathered}
+\end{equation}
+We write it as $\mathcal N\le\mathcal M\mathcal N+b$ with a matrix $\mathcal M\ge0$ and a vector $b\ge0$.
+\begin{lemma}\label{lem:apriori}
+Let \eqref{gm} hold and let $z\in(0,\infty)^{10}$ satisfy $\mathcal Mz+b<z$ in every component, and $z_g\le\frac12g_m$. Then for every $t'\le t_1$ with $t'<T^*$ the wave satisfies
+\[
+\abs{e_Y(a,t)}\le z_Y\,\ee^{-\lambda(t'-t)}\quad(t\le t')\qquad\text{for}\ Y=x,V_n,V_m,V_y,c,g,U_m,U_y,\qquad\text{and}\quad g\ge\tfrac12g_m .
+\]
+\end{lemma}
+\begin{proof}
+\emph{Finite norms.} For $t\to-\infty$ the differences are the tails of the convergent series, hence $O(r^{P+1})=O(\ee^{\lambda t})$. On compact time intervals they are bounded. So all norms are finite.
+
+\emph{Dust.} From $\partial_te_x=e_n$ and $e_x\to0$ we get $\abs{e_x(t)}\le\int_{-\infty}^t\abs{e_n}\dd s\le N_n\ee^{-\lambda(t'-t)}/\lambda$. The equations \eqref{L2} hold for the differences without the constants, and the damping $f$ turns $1/\lambda$ into $1/(\lambda+f)$. By \eqref{L5} $e_c=-\eps\av{e_n}$ and $\av{e_n}'=2n_x\av{e_y}-f\av{e_n}+fe_c=2n_x\av{e_y}-(1+\eps)f\av{e_n}$, which gives the bound for $N_c$. Finally $e_g=e_c-e_n$.
+
+\emph{Gas.} Let $\cD=J\partial_t+g\partial_a$ with the exact $J$ and $g$. The difference of \eqref{L6} and \eqref{resid} is
+\[
+\cD e_\bU=J(\cA e_\bU+\ba e_c)+\eps f(e_\bV-e_\bU)-e_J\bS-e_g\bar\bU_a-\Res .
+\]
+The term $e_J\bS$ contains the derivative $e_J=\partial_ae_x$, for which we have no bound. But $\cD e_x=Je_n+ge_J$, and therefore $\cD(\boldsymbol\kappa e_x)=\boldsymbol\kappa(Je_n+ge_J)+(J\boldsymbol\kappa_t+g\boldsymbol\kappa_a)e_x$. By \eqref{resid} $\bar g\bar\bU_a=-\bar J\bS+\eps f(\bar\bV-\bar\bU)+\Res$, so
+\[
+-e_J\bS+\boldsymbol\kappa ge_J=\boldsymbol\kappa e_Je_g,\qquad -e_g\bar\bU_a=\boldsymbol\kappa\bar Je_g-\eps f\boldsymbol\beta e_g-\frac{e_g}{\bar g}\Res .
+\]
+The sum of $\boldsymbol\kappa e_Je_g$, $\boldsymbol\kappa\bar Je_g$ and $\boldsymbol\kappa Je_n$ is $\boldsymbol\kappa J(e_g+e_n)=\boldsymbol\kappa Je_c$. The derivative has disappeared:
+\begin{equation}\label{DE}
+\begin{aligned}
+\cD\bE={}&J\bigl[\cA e_\bU+\ba e_c+\boldsymbol\kappa e_c+\boldsymbol\kappa_te_x\bigr]+g\,\boldsymbol\kappa_ae_x\\
+&+\eps f\bigl[e_\bV-\boldsymbol\beta e_g+\boldsymbol\kappa e_x-\bE\bigr]-\frac g{\bar g}\Res .
+\end{aligned}
+\end{equation}
+Suppose for the moment that $\abs{e_g}\le\frac12g_m$ on $(-\infty,t']$. Then $\frac12g_m\le g\le\frac32g_M$ and $g/\bar g\le\frac32$. Follow a gas line, that is $\dd t=J\dd s$, $\dd a=g\dd s$. Since $J$ is bounded and bounded below on $(-\infty,t']$, the line runs back to $t=-\infty$ as $s\to-\infty$, and
+\[
+\bE(s)=\int_{-\infty}^s\ee^{-\eps f(s-s')}\bigl(\text{right side of \eqref{DE} without}\ -\eps f\bE\bigr)\dd s' .
+\]
+In the terms with the factor $J$ we use $J\dd s'=\dd t$ and integrate the weight, which gives the factor $1/\lambda$. In all other terms we use $\int\eps f\ee^{-\eps f(s-s')}\dd s'=1$ and that $t$ increases with $s$, so that the weight is preserved; terms without $\eps f$ get the factor $\tau/\eps$. For the remainder note $\abs{\Res_i(t)}\le\rho_i\ee^{-\lambda(t'-t)}$, as every term has the order $p\ge P+1$ in $r$. This gives the last two lines of \eqref{sys}, and $e_\bU=\bE-\boldsymbol\kappa e_x$ gives the bounds for $N_{Um}$ and $N_{Uy}$.
+
+\emph{Conclusion.} Let $\theta=\max_YN_Y/z_Y$, attained at $Y$. If $\theta\ge1$, then $\theta z_Y=N_Y\le(\mathcal M\mathcal N+b)_Y\le\theta(\mathcal Mz+b)_Y<\theta z_Y$, a contradiction. So $N_Y<z_Y$ for all $Y$, provided $\abs{e_g}\le\frac12g_m$ on $(-\infty,t']$. The set of $t'$ with this property contains a half line, is closed, and is open because $\abs{e_g}\le N_g<z_g\le\frac12g_m$. So it contains all $t'\le t_1$ with $t'<T^*$.
+\end{proof}
+\begin{remark}\label{rem:nr}
+The same estimate proves \eqref{NR} for $p>P$. Let $Z(m,j)(\hx,\hv,\hat u)=0$ with $m=p\sigma+\ii j\nu$ and $p>P$. The function $\ee^{mt+\ii j\kappa a}(\hx,\hv,\hat u)$ solves the linearised equations, and its norms \eqref{norm} are finite because $p\sigma\ge\lambda$. The proof above applies with the constants $\bar\bU=\bU^0$, $\bar g=g^0$, $J=1$ and $\Res=0$. The corresponding matrix is not larger than $\mathcal M$ if the bounds $A_i$, $B_i$, $g_M$, $g_m$ include the values at $r=0$, as they do by definition. So $\mathcal N\le\mathcal M\mathcal N$, and $\mathcal Mz<z$ gives $\mathcal N=0$. In this way a finite computation settles \eqref{NR} for all $p$.
+\end{remark}
+
+\subsection{Derivatives stay bounded up to $J=0$}
+\begin{lemma}\label{lem:der}
+Let $T^*<\infty$ and $t_0<T^*$. Suppose that on $[t_0,T^*)$ the functions $U,V,c$ are bounded and $g\ge\gamma_0>0$. Then $J$, $J_t$, $V_a$, $\bU_t$ and $\bU_a$ are bounded on $[t_0,T^*)$.
+\end{lemma}
+\begin{proof}
+Write $\widehat\bU=\bU-\bU^0$, $G=V_{n,a}=J_t$, $\bW=(V_m,V_y)_a$ and
+\begin{equation}\label{Q}
+\bQ=\bW+\frac{fJ\widehat\bU}g .
+\end{equation}
+By \eqref{L2} $\bW_t=(2n_zW_y,-\frac12(n_xG+n_zW_m))-f\bW+f\bU_a$, and \eqref{L6} gives $f\bU_a=\frac fg[J\bF+\eps f(\bV-\bU)-J\bU_t]$. In the time derivative of $\bQ$ the terms with $\bU_t$ cancel:
+\begin{equation}\label{Qt}
+\bQ_t=\Bigl(2n_zW_y,-\tfrac12(n_xG+n_zW_m)\Bigr)-f\bW+\frac fg\bigl[J\bF+\eps f(\bV-\bU)\bigr]+f\widehat\bU\Bigl(\frac Gg-\frac{Jg_t}{g^2}\Bigr).
+\end{equation}
+Here $g_t=c_t-V_{n,t}$, and $V_{n,t}=2n_xV_y+fg$ and $c_t=-\eps\av{V_{n,t}}$ are bounded. Together with $J_t=G$, $G_t=2n_xW_y-fG$ and $\bW=\bQ-fJ\widehat\bU/g$, equation \eqref{Qt} is, for each fixed label $a$, a linear system of ordinary differential equations for $(J,G,\bQ)$ with bounded coefficients. So $J,G,\bQ,\bW$ are bounded on the bounded interval $[t_0,T^*)$.
+
+Let $\boldsymbol\Xi=\bU_t$ and $\mathbf B=J\bF+\eps f(\bV-\bU)$, so that $J\boldsymbol\Xi+g\bU_a=\mathbf B$. The time derivative of this identity is
+\begin{equation}\label{Xi}
+\cD\boldsymbol\Xi=\mathbf B_t-G\boldsymbol\Xi-\frac{g_t}g(\mathbf B-J\boldsymbol\Xi).
+\end{equation}
+$\mathbf B_t$ is linear in $\boldsymbol\Xi$ with bounded coefficients. So \eqref{Xi} is a linear equation along gas lines in the parameter $s$. The position $X$ of a gas line moves with the bounded velocity $c$, and $X(a,t)=a+w_n^0t+x(a,t)$ with a bounded $x$; so the labels that a line meets in $[t_0,T^*)$ lie in a bounded interval, and $\dd s=\dd a/g$ shows that the length in $s$ is bounded. Hence $\boldsymbol\Xi$ is bounded, and so is $\bU_a=(\mathbf B-J\boldsymbol\Xi)/g$.
+\end{proof}
+\begin{lemma}\label{lem:cont}
+Suppose that $T^*<\infty$ and that on some interval $[t_0,T^*)$ the functions $U,V,c$ are bounded and $g\ge\gamma_0>0$. Then there is a constant $C$ with
+\[
+\min_aJ(a,t)\le C(T^*-t)\qquad(t_0\le t<T^*),
+\]
+so $\max\rho=\eps/\min J\ge\eps/(C(T^*-t))$. The velocities $u,w$ and the pressure remain bounded.
+\end{lemma}
+\begin{proof}
+The functions $(x,V,J,G,\bQ,\bU)$ solve a closed system: \eqref{L1}, \eqref{L2}, $J_t=G$, $G_t=2n_xW_y-fG$, \eqref{Qt} with $\bW$ defined by \eqref{Q}, and
+\begin{equation}\label{Ut}
+\bU_t+\frac gJ\bU_a=\bF+\frac{\eps f}J(\bV-\bU),
+\end{equation}
+where $c$ is given by \eqref{L5} and $g_t$ by the expression above. It is a system of transport equations in diagonal form with the speeds $0$ and $g/J$. The right sides are smooth functions of the unknowns, without derivatives, as long as $J,g>0$; $c$ and $c_t$ are means over the circle, that is, bounded functionals. For initial data in $H^\ell$ of the circle, $\ell\ge2$, there is a unique local solution in $H^\ell$, and it can be continued as long as its $C^1$ norm stays bounded and $J$, $g$ stay away from $0$ \cite{Kato,Majda}. The relations between the variables are preserved. Indeed, let $J,G,\bQ$ start with the values given by the wave, and put $d_1=J-1-x_a$, $d_2=G-V_{n,a}$, $d_3=\bW-(V_m,V_y)_a$. The equations give $\partial_td_1=d_2$, $\partial_td_2=2n_xd_{3,y}-fd_2$, $\partial_td_3=(2n_zd_{3,y},-\frac12(n_xd_2+n_zd_{3,m}))-fd_3$, where \eqref{Ut} was used in the last one. So $d_1=d_2=d_3=0$, and the solution of the extended system is a solution of \eqref{L1}--\eqref{L5}.
+
+By Lemma~\ref{lem:der} the functions $J,G,\bQ,\bW,\bU_a$, $V_a$ are bounded on $[t_0,T^*)$. Differentiate the linear system for $(J,G,\bQ)$ with respect to $a$. The derivatives of the coefficients contain only $\bU_a$, $V_a$ and $g_{ta}=-G_t$, which are bounded, so $J_a,G_a,\bQ_a$ are bounded too. Hence the $C^1$ norm of the extended solution is bounded on $[t_0,T^*)$. If $J$ had a positive lower bound there, the wave could be continued beyond $T^*$ with $J>0$, and as a smooth function, because the criterion with the $C^1$ norm is the same for every $\ell$. This contradicts the definition of $T^*$. So $\inf J=0$ on $[t_0,T^*)$. As $J_t=G$ is bounded, $\min_aJ(\cdot,t)$ is Lipschitz continuous in $t$; it is positive for $t<T^*$, so its limit at $T^*$ is $0$ and it is at most $C(T^*-t)$. The pressure, with mean zero, is bounded because $\int\abs{P_\xi}\dd\xi$ is bounded: the mass $\int\rho\,\dd\xi$ is constant.
+\end{proof}
+\begin{remark}
+The wave itself passes through $J=0$ without any large velocity. What becomes infinite is the compression $\partial_\xi w_n=J_t/J$, and with it the density.
+\end{remark}
+
+\subsection{Two criteria}
+\begin{lemma}[upper end]\label{lem:upper}
+Let the assumptions of Lemma~\ref{lem:apriori} hold. If there are labels $a<b$ with
+\[
+\bar X(b,t_1)-\bar X(a,t_1)<-2z_x,\qquad \bar X(a,t)=a+w_n^0t+\bar x(a,t),
+\]
+then $T^*\le t_1$, and the conclusions of Lemma~\ref{lem:cont} hold.
+\end{lemma}
+\begin{proof}
+If $T^*>t_1$, then Lemma~\ref{lem:apriori} holds with $t'=t_1$ and gives $X(b,t_1)-X(a,t_1)<0$. But $X_a=J>0$. So $T^*\le t_1$, and Lemma~\ref{lem:apriori} for $t'\to T^*$ gives the assumptions of Lemma~\ref{lem:cont}.
+\end{proof}
+For the lower end we bound $e_J$. Let $g_s=\frac12g_m$, and let $U_*,F_*,g_*,J_*,G_*,D_*$ be upper bounds, up to the time $t_1$, for $\abs{\widehat\bU}$, $\abs\bF$, $\abs{g_t}$ (each for the exact and the truncated wave), $\abs{\bar J}$, $\abs{\bar G}$ and $\abs{\bar\bV-\bar\bU}$, in the maximum norm of the components. Put $z_U=\max(z_{Um},z_{Uy})$, $z_V=\max(z_m,z_y)$, $\rho_*=\max(\rho_m,\rho_y)$, and
+\begin{equation}\label{ds}
+\begin{gathered}
+\Delta_1=\frac{z_U}{g_s}+\frac{U_*z_g}{g_s^2},\qquad \Delta_2=\frac{2z_U+z_c}{g_s}+\frac{F_*z_g}{g_s^2},\qquad \Delta_3=\frac{z_V+z_U}{g_s}+\frac{D_*z_g}{g_s^2},\\
+\Delta_4=\frac{z_Ug_*}{g_s^2}+\frac{U_*z_{gt}}{g_s^2}+\frac{2U_*g_*z_g}{g_s^3},\qquad z_{gt}=(1+\eps)(2z_y+fz_g).
+\end{gathered}
+\end{equation}
+These numbers bound the differences exact minus truncated of $\widehat\bU/g$, $\bF/g$, $(\bV-\bU)/g$ and $\widehat\bU g_t/g^2$. Let further $c_G=2n_x/(\lambda+f)$, $c_J=c_G/\lambda$,
+\begin{align}
+\alpha&=\frac{fU_*}{g_s}c_J+\frac1\lambda\Bigl[2+f+\frac{c_G}2+\frac{fF_*}{g_s}c_J+\frac{fU_*}{g_s}c_G+\frac{fU_*g_*}{g_s^2}c_J\Bigr],\label{alpha}\\
+\beta&=fJ_*\Delta_1+\frac1\lambda\Bigl[fJ_*(\Delta_2+\Delta_4)+\eps f^2\Delta_3+fG_*\Delta_1+\frac{2f\rho_*}{g_s}\Bigr].\label{beta}
+\end{align}
+\begin{lemma}[lower end]\label{lem:lower}
+Let the assumptions of Lemma~\ref{lem:apriori} hold, let $r_0=\ee^{\sigma t_0}<r_1$, and let $j_0>0$ be such that $\bar J\ge j_0$ for all $r\le r_0$ and all $\zeta$. If $\alpha<1$ and $c_J\beta/(1-\alpha)<j_0$, then $T^*>t_0$.
+\end{lemma}
+\begin{proof}
+Suppose $T^*\le t_0$ and take $t'<T^*$. The norms $N_J,N_G,N_W,N_Q$ of the differences of $J,G,\bW,\bQ$ are finite. The truncated functions satisfy \eqref{Qt} with the additional term $(f/\bar g)\Res$, by \eqref{resid}. From $J_t=G$, $G_t=2n_xW_y-fG$, \eqref{Q} and \eqref{Qt} we get, as in the proof of Lemma~\ref{lem:apriori}, $N_J\le N_G/\lambda$, $N_G\le2n_xN_W/(\lambda+f)$, $N_W\le N_Q+f(U_*/g_s)N_J+fJ_*\Delta_1$ and
+\[
+\begin{aligned}
+\lambda N_Q\le{}&(2+f)N_W+\tfrac12N_G+\frac{fF_*}{g_s}N_J+fJ_*\Delta_2+\eps f^2\Delta_3+\frac{fU_*}{g_s}N_G+fG_*\Delta_1\\
+&+\frac{fU_*g_*}{g_s^2}N_J+fJ_*\Delta_4+\frac{2f\rho_*}{g_s}.
+\end{aligned}
+\]
+In the products the differences of $J$ and $G$ are multiplied by exact quantities, and $\bar J$ and $\bar G$ by differences; for instance $J\bF/g-\bar J\bar\bF/\bar g=e_J\bF/g+\bar J(\bF/g-\bar\bF/\bar g)$. With $N_G\le c_GN_W$ and $N_J\le c_JN_W$ this gives $N_W\le\alpha N_W+\beta$. So $\abs{J-\bar J}\le N_J\le c_J\beta/(1-\alpha)$ up to $t'$, and $J\ge j_0-c_J\beta/(1-\alpha)>0$ on $(-\infty,T^*)$ with a bound that does not depend on $t'$. By Lemma~\ref{lem:apriori} the assumptions of Lemma~\ref{lem:cont} hold, so $\min J\to0$ at $T^*$. This is a contradiction.
+\end{proof}
+
+\section{The test case linA}\label{sec:cert}
+\subsection{What is computed}
+Theorem~\ref{thm:linA} follows from Lemmas~\ref{lem:upper} and~\ref{lem:lower} with $r_1=1.0492$ and $r_0=1.0490$, once the finitely many numbers in their assumptions are bounded. This is done by computer with error bounds:
+\begin{enumerate}[leftmargin=2em,itemsep=1pt]
+\item an enclosure of a root $\mu=\sigma+\ii\nu$ of $\det Z(\cdot,1)$ with $\sigma>0$, and of the eigenvector;
+\item enclosures of all $v_{p,j}$ with $p\le P$ from \eqref{rec}. The linear systems are solved in ball arithmetic; the successful solution proves that the matrices are invertible, which is \eqref{NR} for $p\le P$. For $p>P$ see Remark~\ref{rem:nr};
+\item $\rho_i$ from \eqref{resid}, and upper bounds for the norms of $\bar\bH$, $\bar\bU'$, $\bar\bV'-\bar\bU'$, $\bar g'$ and of their derivatives, by sums of absolute values of coefficients times $r_1^p$. The quotient rule gives $A_i,A_i^t,A_i^a,B_i$;
+\item $g_m$: the strip $0\le r\le r_1$, $0\le\zeta\le2\pi$ is covered by cells, on each of which the value at the centre and explicit Lipschitz constants bound $\bar g$ from below;
+\item a vector $z>0$ with $\mathcal Mz+b<z$, in outward rounded arithmetic, and $z_g\le\frac12g_m$;
+\item for the upper end two labels $a<b$ and an enclosure of $\bar X(b,t_1)-\bar X(a,t_1)$;
+\item for the lower end a covering that shows $\bar J\ge j_0$ for $r\le r_0$, and the numbers $\alpha$, $\beta$.
+\end{enumerate}
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lcc@{}}\toprule
+&program one&program two\\\midrule
+order $P$ of the truncation&$125$&$130$\\
+$\lambda=(P+1)\sigma$&$52.80$&$54.89$\\
+lower bound $g_m$ of $\bar g$&$0.0103$&$0.0098$\\
+remainder $\rho_m,\ \rho_y$&$6.6\cdot10^{-41},\ 3.5\cdot10^{-41}$&$8.6\cdot10^{-42},\ 4.4\cdot10^{-42}$\\
+closing factor of $\mathcal N\le\mathcal M\mathcal N+b$&$0.62$&$0.32$\\
+error $z_x$ of the positions&$6.8\cdot10^{-44}$&$5.1\cdot10^{-47}$\\
+$\bar X(b,t_1)-\bar X(a,t_1)$ at $r_1=1.0492$&$-1.7\cdot10^{-8}$&$-1.8\cdot10^{-8}$\\
+lower bound $j_0$ of $\bar J$ for $r\le1.0490$&$4.4\cdot10^{-5}$&$3.3\cdot10^{-5}$\\
+$\alpha$&$0.87$&$0.85$\\
+bound for $\abs{J-\bar J}$&$1.5\cdot10^{-39}$&$3.9\cdot10^{-41}$\\\bottomrule
+\end{tabular}\\[5pt]
+\caption{The certificate for linA. The closing factor is the spectral radius of $\mathcal M$ in program one and the factor that remains after elimination of all variables but $\max(N_{Um},N_{Uy})$ in program two. The two programs use different labels $a,b$ and different values of $j_0$. All printed numbers are rounded.}\label{tab:cert}
+\end{table}
+Table~\ref{tab:cert} shows the numbers. The errors of the truncated wave are many orders of magnitude smaller than the margins: $\bar X(b)-\bar X(a)\approx-10^{-8}$ has to be compared with $2z_x<10^{-40}$, and $\bar J\ge j_0\approx10^{-5}$ with an error below $10^{-38}$. The interval for $r(T^*)$ could be made much shorter. In floating point $r(T^*)=1.049144$.
+
+\subsection{The two programs}
+Program one uses the ball arithmetic of Arb \cite{Arb} for every step. The eigenvalue is enclosed by a test of Krawczyk type \cite{Kra} for the six equations \eqref{Z}. The spectral radius is printed in floating point, but the inequality $\mathcal Mz+b<z$ is checked in ball arithmetic. Program two uses its own fixed-point arithmetic for complex numbers with an error radius, built on the integers of Python. It eliminates the dust variables by hand, encloses the eigenvalue by an argument of Rouch\'e type for the remaining $2\times2$ determinant, and solves \eqref{sys} by substitution. The coefficients, the remainder and the difference in (6) are enclosed in both programs. The coverings in (4) and (7) are done in ball arithmetic by program one. Program two evaluates the trigonometric sums there in ordinary double precision and allows for a flat error of $10^{-9}$; rounding errors in such sums are below $10^{-11}$, but this is not an enclosure. So the theorem rests on program one, and program two is an independent check that shares the estimates of Section~\ref{sec:caustic} but no code. Both programs were run again for this paper, including the lower end, in two separate runs; the outputs are in the folder of the programs. The programs do not verify the proofs in Section~\ref{sec:caustic}.
+\begin{remark}
+All conditions in the certificate are strict inequalities between functions that are continuous in $(\eps,\tau,k_x,k_z)$ for fixed $P$; the root $\mu$ is simple by the uniqueness in the test of Krawczyk. So the statement of Theorem~\ref{thm:linA}, with the same interval for $r(T^*)$ and the corresponding $\sigma$, holds in a neighbourhood of the parameters of linA. We have not computed its size.
+\end{remark}
+
+\section{Dust-rich mixtures}\label{sec:rich}
+In this section $\tau$ and $n$ are fixed, $\delta=1/\eps$, and $\kappa=\abs k=\eps h$ with a fixed $h$. By $C,C_1,\dots$ we denote constants that depend on $\tau,n,h$ but not on $\delta$, and $O(\cdot)$ is meant in this sense for $\delta\to0$. By \eqref{base}
+\begin{equation}\label{small}
+g^0=2n_x\tau\delta\,(1+O(\delta)),\quad \kappa g^0=2n_x\tau h+O(\delta),\quad \bF^0=(2n_z,0)+O(\delta).
+\end{equation}
+\subsection{Scaling}
+Put $x=\delta x_*$, $V'=\delta v$, $\bU'=\delta\hat{\mathbf u}$, and $\bN=\delta\bN_*$ in \eqref{Z} with the right side $\bN$. For a mode $\ee^{mt+\ii j\zeta}$ we have $x_a=\ii jhx_*$, and \eqref{Z} becomes, after division of the last row by $\eps f\delta=f$,
+\begin{equation}\label{Zs}
+\begin{aligned}
+&mx_*=v_n,\qquad(m+f)v_n=2n_xv_y+f\hat c/\delta,\qquad(m+f)v_m=2n_zv_y+f\hat u_m,\\
+&(m+f)v_y=-\tfrac12(n_xv_n+n_zv_m)+f\hat u_y,\\
+&\bigl[1+\tau\delta(m+\ii j\kappa g^0)\bigr]\hat{\mathbf u}=\mathbf v+\tau x_a\bF^0+\tau\delta\bigl(\cA\hat{\mathbf u}+\ba\,\hat c/\delta\bigr)+\tau\delta\,\bN_* .
+\end{aligned}
+\end{equation}
+For $j=0$ we have $\hat c/\delta=-\eps v_n$, so the second equation gives $v_n=2n_xv_y/(m+(1+\eps)f)=O(\delta)v_y$, and $\hat c/\delta$ is bounded by a constant times $\abs{v_y}$ for $\re m\ge0$. For $j\ne0$, $\hat c=0$. In \eqref{nonl} we have $\bH=\delta\bH_*$ with $\bH_*=(m-\cA)\hat{\mathbf u}-\ba\hat c/\delta$ for a mode, $g'=\delta\gamma$ with $\gamma=\hat c/\delta-v_n$, and $\bU_a=\ii jh\,\hat{\mathbf u}$, hence
+\begin{equation}\label{nstar}
+\bN_*=-x_a\bH_*-\gamma\,\bU_a .
+\end{equation}
+All quantities in \eqref{nstar} are of the order one, and $\bN_*$ enters \eqref{Zs} with the factor $\tau\delta$. This is why large $\eps$ is a weakly nonlinear problem even at amplitudes $r$ of order one.
+
+\subsection{The limit $\delta\to0$}
+For $\delta=0$ the last row of \eqref{Zs} is $\hat{\mathbf u}=\mathbf v+\tau x_a(2n_z,0)$. Insert this into the rows for $v_m$ and $v_y$. For $j\neq0$ the result is
+\[
+mx_*=v_n,\quad(m+f)v_n=2n_xv_y,\quad mv_m=2n_zv_y+2\ii n_zjhx_*,\quad mv_y=-\tfrac12(n_xv_n+n_zv_m).
+\]
+A solution with $x_*=0$ vanishes if $\re m>0$. With $x_*=1$ one finds $v_n=m$, $v_y=m(m+f)/(2n_x)$, $mv_m=2n_z(v_y+\ii jh)$, and the last equation, multiplied by $2n_xm$, becomes with $n_x^2+n_z^2=1$
+\begin{equation}\label{quartic}
+m^4+fm^3+m^2+fn_z^2\,m+2\ii n_xn_z^2\,jh=0.
+\end{equation}
+For $j=0$ the roots are $0$ and $\pm\ii n_z$, because $v_n=0$.
+\begin{lemma}\label{lem:quartic}
+There is an $h_0=h_0(\tau,n)$ such that for $h\ge h_0$: for $j=1$ the root $\mu_0$ of \eqref{quartic} with the largest real part $\sigma_0$ is simple, $\sigma_0>0$, $\abs{\mu_0}\le2(2n_xn_z^2h)^{1/4}$; and for all $p\ge2$ and $1\le\abs j\le p$ every root of \eqref{quartic} has a real part of at most $\frac23p\,\sigma_0$.
+\end{lemma}
+\begin{proof}
+Let $\Lambda_j=(2n_xn_z^2\abs jh)^{1/4}$ and $m=\Lambda_j\varpi$. The equation for $\varpi$ is $\varpi^4+\ii\sgn j+O(\Lambda_1^{-1})=0$, uniformly in $j\ne0$ for bounded $\varpi$. The four roots of $\varpi^4=\mp\ii$ are simple, and the largest real part is $\cos(\pi/8)$, attained once. So for large $h$ the largest real part of a root is $\Lambda_1\abs j^{1/4}(\cos(\pi/8)+o(1))$, uniformly in $j$. For $\abs j\le p$ and $p\ge2$ we have $\abs j^{1/4}/p\le p^{-3/4}\le2^{-3/4}<0.6$.
+\end{proof}
+Fix $h\ge h_0$, so large that also \eqref{gapsmall} below holds; this is a condition on $\tau$, $n$ and $h$ only. By continuity the matrix $Z(\cdot,1)$ has for small $\delta$ a root $\mu=\sigma+\ii\nu$ close to $\mu_0$, and an eigenvector with $x_a=1$, that is $\ii hx_*=1$, close to the limit one. In particular $\sigma\ge\sigma_0/2$.
+
+\begin{lemma}\label{lem:resolvent}
+There are $\delta_0>0$ and $C$ such that for $\delta\le\delta_0$, all $p\ge2$, $\abs j\le p$, $j\equiv p$ $(2)$ and $m=p\sigma+\ii j\nu$ the system \eqref{Zs} has exactly one solution for each $\bN_*$, and $\abs{\hat{\mathbf u}}+\abs v+p\abs{x_*}\le C\delta\abs{\bN_*}$. In particular \eqref{NR} holds.
+\end{lemma}
+\begin{proof}
+Let first $p\ge p_0$. Since $\abs{m+f}\ge p\sigma$, the dust rows give $\abs v\le C\abs{\hat{\mathbf u}}/p$ if $p_0$ is large, and $\abs{x_a}\le h\abs j\abs{v_n}/\abs m\le(h/\sigma)\abs{v_n}$. In the last row $\abs{1+\tau\delta(m+\ii j\kappa g^0)}\ge1$, because $\re m>0$. Hence $\abs{\hat{\mathbf u}}\le C\abs v+C\delta(\abs{\hat{\mathbf u}}+\abs v)+\tau\delta\abs{\bN_*}\le(C/p_0+C\delta)\abs{\hat{\mathbf u}}+\tau\delta\abs{\bN_*}$, and the claim follows for a suitable $p_0$ and small $\delta$. For each of the finitely many pairs $(p,j)$ with $2\le p<p_0$ the coefficients of \eqref{Zs} converge as $\delta\to0$ (for $j=0$ after elimination of $\hat c$), and the limit system is invertible at $m=p\sigma+\ii j\nu$ for small $\delta$, by Lemma~\ref{lem:quartic} and, for $j=0$, because $p\sigma\ne0$ and $\pm\ii n_z$ are not real. So the inverse is bounded, and $\bN_*$ enters with the factor $\tau\delta$.
+\end{proof}
+
+\subsection{The coefficients up to the order $c_0/\delta$}
+Let $y_p=\norm{\hat{\mathbf u}_p}+\norm{v_p}+p\norm{x_{*,p}}$ for the scaled coefficients of the series \eqref{ser}. By \eqref{nstar} and Lemma~\ref{lem:resolvent}, as in Section~\ref{sec:series},
+\begin{equation}\label{yp}
+y_p\le C_1\delta\sum_{q+s=p}y_q\,s\,y_s\le C_1\delta\,p\sum_{q+s=p}y_qy_s\qquad(p\ge2),
+\end{equation}
+and $y_1\le C_2$. Let $P=\lfloor c_0/\delta\rfloor$ with a constant $c_0>0$. For $p\le P$ the factor $C_1\delta p$ is at most $C_1c_0$, so $y_p\le(4C_1c_0)^{p-1}y_1^p$. We choose $c_0$ such that $4.4\,C_1c_0C_2\le\frac18$. Then
+\begin{equation}\label{geom}
+(1.1)^py_p\le C\,8^{-p}\quad(1\le p\le P),\qquad \sum_{2\le p\le P}p^2(1.1)^py_p\le C\delta ,
+\end{equation}
+where the second bound follows if the first is inserted in \eqref{yp}. Let $r_1\le1.1$. The truncated wave then has the following properties, uniformly for $r\le1.1$.
+\begin{equation}\label{Jbar}
+\abs{\bar J-1-r\cos\zeta}\le K\delta .
+\end{equation}
+Further $\bar g=g^0-\delta r\re(v_{n}\ee^{\ii\zeta})+O(\delta^2)$, where $v_n=\mu x_*$ and $\abs{x_*}=1/h$ for the mode of order one, so $\abs{v_n}=\abs\mu/h$, which is at most of the order $h^{-3/4}$ by Lemma~\ref{lem:quartic}. The condition on $h$ announced above is
+\begin{equation}\label{gapsmall}
+1.1\,\abs{\mu_0}/h\le\tfrac14n_x\tau ,\qquad\text{and it gives}\qquad g_m:=\tfrac12g^0\le\bar g\le2g^0=:g_M
+\end{equation}
+for small $\delta$. The other quantities of Section~\ref{sec:caustic} are $\bS=\delta\bar\bH_*-\bF^0=O(1)$, $\partial_t\bS=O(\delta)$, $\partial_a\bS=O(1)$, $\partial_t\bar g=O(\delta)$, $\partial_a\bar g=O(1)$, because $\partial_a$ gives a factor $j\kappa=jh/\delta$. The quotient rule and $g_m\ge\delta/C$ give
+\[
+A_i=O(\delta^{-1}),\quad A_i^t=O(\delta^{-1}),\quad A_i^a=O(\delta^{-2}),\quad B_i=O(1),\quad g_M=O(\delta),
+\]
+where for $B_i$ we used $\bV^0-\bU^0=O(\delta)$ from \eqref{facts}. By \eqref{resid} and \eqref{geom}
+\[
+\rho_i\le C\delta\sum_{p>P}p^2\,8^{-p}\le C\ee^{-c_1/\delta}\qquad\text{with some}\ c_1>0 .
+\]
+
+\subsection{Proof of Theorem \ref{thm:rich}}
+Now $1/\lambda=1/((P+1)\sigma)\le C\delta$. Let $\theta=\frac{3\tau}{2\eps}\max(\rho_m,\rho_y)+\ee^{-c_1/\delta}$. We look for $z$ in the form
+\[
+\begin{gathered}
+z_{Um}=z_{Uy}=4\theta,\quad z_{Em}=z_{Ey}=2\theta,\quad z_m=z_y=K_1\delta\theta,\quad z_c=K_2\delta\theta,\\
+z_n=K_3\delta^2\theta,\quad z_x=K_4\delta^3\theta,\quad z_g=K_5\delta\theta .
+\end{gathered}
+\]
+We go through \eqref{sys}. With $\frac1{\lambda+f}\le C\delta$ and $\frac{2n_x\eps}{\lambda+(1+\eps)f}\le2\tau$ the constants $K_1,\dots,K_5$ can be chosen one after the other such that the lines for $N_m,N_y,N_c,N_n,N_x,N_g$ hold with strict inequality for small $\delta$. In the lines for $N_{Em}$, $N_{Ey}$ the terms are, in units of $\theta$: $O(\delta)$ from $z_U/\lambda$; $O(\delta)(1+\delta^{-1})\delta$ from $z_c/\lambda$; $O(\delta)\delta^{-1}\delta^3$ from $A_i^tz_x/\lambda$; $O(\delta)$ from $z_m,z_y$ and $B_iz_g$; $O(\delta^{-1}\delta^3)$ from $A_iz_x$; $O(\delta\cdot\delta\cdot\delta^{-2}\cdot\delta^3)$ from $\frac{3\tau}{2\eps}g_MA_i^az_x$; and at most $1$ from the remainder. The sum is $1+O(\delta)<2$. Finally $z_{Em}+A_mz_x=(2+O(\delta^2))\theta<4\theta$. So $\mathcal Mz+b<z$, and $z_g\le\frac12g_m$ for small $\delta$, because $\theta=O(\ee^{-c_2/\delta})$ with some $c_2>0$. Lemma~\ref{lem:apriori} applies. All errors $z_Y$ are $O(\ee^{-c_2/\delta})$.
+
+\emph{Upper end.} Let $r_1=1+2K\delta\le1.1$, with $K$ from \eqref{Jbar}. For $\abs{\zeta-\pi}\le\sqrt{K\delta/1.1}$ we have $1+r_1\cos\zeta\le1-r_1+\frac{r_1}2(\zeta-\pi)^2\le-\frac32K\delta$, hence $\bar J\le-\frac12K\delta$. In labels this interval has the length $2\sqrt{K\delta/1.1}\;\delta/h$. So for its end points $a<b$
+\[
+\bar X(b,t_1)-\bar X(a,t_1)=\int_a^b\bar J\,\dd a\le-c_3\delta^{5/2}<-2z_x
+\]
+for small $\delta$. Lemma~\ref{lem:upper} gives $T^*\le t_1$ and all statements of the theorem except the last.
+
+\emph{Lower end.} Let $r_0=1-2K\delta$. For $r\le r_0$ we have $\bar J\ge1-r_0-K\delta=K\delta=:j_0$. In Lemma~\ref{lem:lower} $g_s\ge\delta/C$, $U_*,g_*,D_*=O(\delta)$, $F_*,J_*=O(1)$, $G_*=O(1)$ since $G=V_{n,a}$ has the factor $\delta\kappa=h$, $c_G=O(\delta)$ and $c_J=O(\delta^2)$. So \eqref{alpha} gives $\alpha=O(\delta)$, and $\beta$ is $O(\ee^{-c_2/\delta})$ times a power of $1/\delta$. For small $\delta$ the assumptions of Lemma~\ref{lem:lower} hold and $T^*>t_0$. Together $\abs{r(T^*)-1}\le2K\delta$.\qed
+
+\begin{remark}
+For $\tau=0.1$, $h=30$ and $n_x=n_z=2^{-1/2}$ the series gives in floating point $r(T^*)=1.0265$, $1.0032$, $1.0003$ and $\sigma=0.8457$, $0.9485$, $0.9580$ for $\eps=10$, $100$, $1000$; the limit root of \eqref{quartic} has the real part $0.9590$. The difference $r(T^*)-1$ decreases like $1/\eps$, as stated.
+\end{remark}
+
+\section{What the singularity is, and what it is not}\label{sec:remarks}
+The numbers in this section are floating-point results. They are not part of any proof.
+\subsection{Large and small disturbances}\label{sec:frozen}
+Without shear, dust in a gas at rest forms a caustic if its velocity gradient is below $-1/\tau$ somewhere. For linA this threshold is $10$ orbital frequencies, and the wave has velocity gradients of $0.84\,r$; free steepening alone does not explain the caustic. A sharper comparison is to keep the gas at its equilibrium velocity and to follow the dust from the dust part of the linear wave of amplitude $r$. Its equations are then linear in the labels and can be solved. The displacement gradient never exceeds $1.09\,r$, so a caustic forms only if $r>0.918$, and for smaller $r$ the velocities die out while the density contrast stays finite. The back-reaction of the dust on the gas changes this: on the unstable wave \emph{every} amplitude, however small, leads to the caustic. This is the content of Theorems~\ref{thm:rich} and~\ref{thm:linA}.
+
+\subsection{The sheet}
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{axis}[name=a,width=.5\textwidth,height=.4\textwidth,xmin=-3.15,xmax=3.15,ymin=0,ymax=2.4,xlabel={label $\kappa a$},ylabel={$J=\partial X/\partial a$},title={\small linA},tick label style={font=\footnotesize},label style={font=\small},title style={yshift=-4pt},legend style={font=\scriptsize,draw=none,fill=none,at={(0.5,.99)},anchor=north},legend columns=3]
+\addplot[densely dotted,line width=.9pt] coordinates {(-3.142,1.301) (-2.985,1.306) (-2.827,1.303) (-2.670,1.292) (-2.513,1.273) (-2.356,1.247) (-2.199,1.214) (-2.042,1.175) (-1.885,1.132) (-1.728,1.086) (-1.571,1.038) (-1.414,0.989) (-1.257,0.941) (-1.100,0.894) (-0.942,0.852) (-0.785,0.813) (-0.628,0.779) (-0.471,0.751) (-0.314,0.730) (-0.157,0.715) (0.000,0.707) (0.157,0.705) (0.314,0.711) (0.471,0.723) (0.628,0.742) (0.785,0.766) (0.942,0.796) (1.100,0.831) (1.257,0.869) (1.414,0.911) (1.571,0.954) (1.728,1.000) (1.885,1.045) (2.042,1.090) (2.199,1.134) (2.356,1.174) (2.513,1.211) (2.670,1.243) (2.827,1.269) (2.985,1.289) (3.142,1.301)};
+\addplot[densely dashed,line width=.9pt] coordinates {(-3.142,1.720) (-2.985,1.737) (-2.827,1.734) (-2.670,1.710) (-2.513,1.665) (-2.356,1.599) (-2.199,1.516) (-2.042,1.417) (-1.885,1.307) (-1.728,1.189) (-1.571,1.068) (-1.414,0.947) (-1.257,0.831) (-1.100,0.722) (-0.942,0.624) (-0.785,0.538) (-0.628,0.465) (-0.471,0.408) (-0.314,0.365) (-0.157,0.337) (0.000,0.325) (0.157,0.328) (0.314,0.344) (0.471,0.374) (0.628,0.417) (0.785,0.472) (0.942,0.538) (1.100,0.614) (1.257,0.698) (1.414,0.789) (1.571,0.886) (1.728,0.987) (1.885,1.091) (2.042,1.194) (2.199,1.295) (2.356,1.392) (2.513,1.482) (2.670,1.562) (2.827,1.630) (2.985,1.683) (3.142,1.720)};
+\addplot[solid,line width=.9pt] coordinates {(-3.142,2.107) (-2.985,2.142) (-2.827,2.144) (-2.670,2.110) (-2.513,2.040) (-2.356,1.934) (-2.199,1.797) (-2.042,1.633) (-1.885,1.451) (-1.728,1.259) (-1.571,1.064) (-1.414,0.874) (-1.257,0.695) (-1.100,0.533) (-0.942,0.390) (-0.785,0.269) (-0.628,0.170) (-0.471,0.095) (-0.314,0.041) (-0.157,0.010) (0.000,0.000) (0.157,0.010) (0.314,0.039) (0.471,0.086) (0.628,0.150) (0.785,0.230) (0.942,0.325) (1.100,0.433) (1.257,0.553) (1.414,0.684) (1.571,0.824) (1.728,0.970) (1.885,1.121) (2.042,1.274) (2.199,1.425) (2.356,1.573) (2.513,1.712) (2.670,1.840) (2.827,1.951) (2.985,2.042) (3.142,2.107)};
+\legend{$r=0.3$,$r=0.7$,$r=r(T^*)$}
+\end{axis}
+\begin{axis}[at={(a.right of south east)},xshift=17mm,width=.47\textwidth,height=.4\textwidth,xmin=0,xmax=190,ymin=1,ymax=5,xlabel={time $t$ (inverse orbital frequency)},ylabel={$\max\rho/\eps$},title={\small linB},tick label style={font=\footnotesize},label style={font=\small},title style={yshift=-4pt}]
+\addplot[solid,line width=.9pt] coordinates {(0,1.250) (5,1.226) (10,1.248) (15,1.296) (20,1.302) (25,1.318) (30,1.376) (35,1.400) (40,1.409) (45,1.489) (50,1.514) (55,1.542) (60,1.627) (65,1.673) (70,1.711) (75,1.817) (80,1.881) (85,1.934) (90,2.069) (95,2.148) (100,2.224) (105,2.388) (110,2.486) (115,2.585) (120,2.785) (125,2.888) (130,3.018) (135,3.245) (140,3.334) (145,3.505) (150,3.730) (155,3.784) (160,4.010) (165,4.182) (170,4.199) (175,4.473) (180,4.545) (185,4.564) (190,4.831)};
+\end{axis}
+\end{tikzpicture}
+\caption{Left: the function $J=\eps/\rho$ in the labels of the dust for linA (floating point). It is smooth and touches zero at $T^*$; this is why the equations can be followed up to the caustic. Right: the largest density in the test case linB, from a linear wave of amplitude $0.2$. No caustic is seen while the computation is resolved, and no saturation either.}\label{fig:two}
+\end{figure}
+Figure~\ref{fig:two} (left) shows that $J$ touches zero at $T^*$ like a parabola. The mass fraction of the dust that is denser than $A$ times the mean is then $0.36$, $0.16$, $0.050$, $0.016$ for $A=2,10,100,1000$, about $\frac12A^{-1/2}$. So the sheet of infinite density has no mass at $T^*$. For linA $\max\rho/\eps\approx2.47/(T^*-t)$. We have not proved the parabolic shape, and with it the zero mass, for the exact solution.
+
+\subsection{Other plane waves}
+The wave of Theorem~\ref{thm:linA} is not the fastest one: the growth rates for $k,2k,3k,4k$ are $0.42$, $0.58$, $0.64$, $0.65$. A pure linear wave of amplitude $d$ is not exactly on the unstable wave, and its $T^*$ differs from $\ln(r(T^*)/d)/\sigma$ by $0.012$ for $d=0.01$ and by $0.005$ for $d=0.003$. Three random plane-wave disturbances of size $0.02$ also reached a caustic, at $t=8.6$, $8.6$, $8.7$. So in the class of plane waves the caustic does not seem to need special data. We have no proof of this.
+
+\subsection{Two-dimensional disturbances of the wave}\label{sec:twod}
+Inside the wave the drift $w-u$ has a vertical component. Take a point of the wave, freeze the coefficients, and consider disturbances with a wave vector $K$ orthogonal to $w-u$ and $K_x\ne0$. Gas and dust then see the same Doppler shift. For large $\abs K$ the linear equations give to leading order $s\,\delta=-\ii W$, $s\,W=2K_xw_y'$, $s\,w_y'=fu_y'$, $s\,u_y'=\eps f(w_y-u_y)\delta$, hence $s^4=-2\ii\eps f^2(w_y-u_y)K_x$. So growth rates increase like $\abs K^{1/4}$ without bound. For the drift of linA with an added vertical velocity of $0.02$ of the dust the numerical growth rates are $0.72$, $4.13$, $16.6$, $57.4$, $183$ for $\abs K=10^2,10^4,10^6,10^8,10^{10}$. This indicates that the axisymmetric Cauchy problem of the inviscid model near the wave is not well posed in Sobolev spaces. (At the NSH equilibrium itself the drift is horizontal, and $K$ orthogonal to it has $K_x=0$.) The theorems are not affected, because they exhibit solutions. But they do not allow statements on typical two-dimensional data, and a computation in two dimensions depends on what replaces the missing viscosity or diffusion at small scales.
+
+\subsection{The test case linB}\label{sec:linB}
+For $\eps=0.2$, $\tau=0.1$, $k=(6,0,6)$ the growth rate is only $0.0155$. We integrated the plane-wave equations from a linear wave of amplitude $0.2$ with $192$ and $256$ points in the label (Figure~\ref{fig:two}, right). The largest density over the mean is $2.49$, $3.33$, $4.20$ and $4.53$ at $t=110$, $140$, $170$ and $184$; up to there the two resolutions agree to $10^{-4}$. The density still increases, and the wave develops ever finer structure. No caustic occurs while the computation is resolved. A grid of $64$ points shows a caustic near $t=223$; the wave is far from resolved there, and this result cannot be trusted. Whether the true solution has a caustic, a thin gas layer or a finite limit is open.
+
+\subsection{Tests}
+The growth rates agree with the literature: with isothermal gas of sound speed $20$ in our units, and drag and driving force divided by the mean gas density, the linear problem for linA and linB gives $0.4190204$ and $0.0154764$, which are the digits published for these test cases \cite{YJ}; for incompressible gas the values are $0.4190311$ and $0.0154567$. The slope \eqref{slope} was compared with the determinant for $K_z=10^6$ at three pairs $(\eps,\tau)$. An independent integration in time by trigonometric collocation in the labels, started from the wave at $r=0.1$ and at $r=0.6$, reaches $J=0$ at $r=1.049144$, the same as the series. The identities \eqref{DE}, \eqref{Qt} and \eqref{Xi} were tested with two truncations of the series; the defects are those of the difference quotients. As a control, the certificate is run with ends of the interval that are wrong, and it fails.
+
+\section{Open questions}\label{sec:open}
+(1) Dust-poor mixtures with short stopping times: is there a caustic, or a wave of finite height? (2) An open set of plane-wave data that reach the caustic, and the parabolic shape of $J$ at $T^*$ for the exact solution. (3) An explicit number $\eps_0(\tau)$. (4) A small viscosity of the gas, which may remove the ill-posedness of Section~\ref{sec:twod}; does the wave still reach a caustic, and what do nearby two-dimensional solutions do? (5) A velocity dispersion of the grains or a diffusion of the dust limits the density. How does the largest density depend on it? (6) The gravity of the dust near the caustic. This last question is the one that matters for planetesimals, and nothing in this paper answers it.
+
+\section*{Use of AI tools, programs}
+\PaperAIStatement{} No human specialist has checked them. The programs, their reference outputs, and a script that repeats the runs and compares the numbers with this text are in the folder \texttt{programs} at \PaperDataLink.
+
+\begin{thebibliography}{99}\small
+\bibitem{CCTT} J. A. Carrillo, Y.-P. Choi, E. Tadmor and C. Tan, \emph{Critical thresholds in 1D Euler equations with non-local forces}, Math. Models Methods Appl. Sci. \textbf{26}, 185--206 (2016).
+\bibitem{CL} K. Chen and M.-K. Lin, \emph{How efficient is the streaming instability in viscous protoplanetary disks?}, Astrophys. J. \textbf{891}, 132 (2020).
+\bibitem{Choi} Y.-P. Choi, \emph{Finite-time blow-up phenomena of Vlasov/Navier--Stokes equations and related systems}, J. Math. Pures Appl. \textbf{108}, 991--1021 (2017), arXiv:1606.07158.
+\bibitem{Daw} J. M. Dawson, \emph{Nonlinear electron oscillations in a cold plasma}, Phys. Rev. \textbf{113}, 383--387 (1959).
+\bibitem{ELT} S. Engelberg, H. Liu and E. Tadmor, \emph{Critical thresholds in Euler--Poisson equations}, Indiana Univ. Math. J. \textbf{50}, 109--157 (2001).
+\bibitem{GL} K. Gerbig and M.-K. Lin, \emph{Diffusive instabilities in dusty disks: linear growth and nonlinear breakdown}, Astrophys. J. \textbf{1000}, 135 (2026), arXiv:2602.16043.
+\bibitem{GX} J. Goodman and G. Xu, \emph{Parasitic instabilities in magnetized, differentially rotating disks}, Astrophys. J. \textbf{432}, 213--223 (1994).
+\bibitem{HO} D. Hetzel Ostertag, M. Flock, P. Rosendahl, A. Mignone, J. Lim and J. B. Simon, \emph{A comparison of particle and fluid approaches for modeling the streaming instability in global patch simulations}, Astron. Astrophys. \textbf{716}, A82 (2026), arXiv:2610.09575.
+\bibitem{JBL} E. Jacquet, S. Balbus and H. Latter, \emph{On linear dust--gas streaming instabilities in protoplanetary discs}, Mon. Not. R. Astron. Soc. \textbf{415}, 3591--3598 (2011).
+\bibitem{JL} E. Jaupart and G. Laibe, \emph{Channels for streaming instability in dusty discs}, Mon. Not. R. Astron. Soc. (2020), doi:10.1093/mnras/staa057, arXiv:2001.02692.
+\bibitem{JOMK} A. Johansen, J. S. Oishi, M.-M. Mac Low, H. Klahr, T. Henning and A. Youdin, \emph{Rapid planetesimal formation in turbulent circumstellar disks}, Nature \textbf{448}, 1022--1025 (2007).
+\bibitem{JY} A. Johansen and A. Youdin, \emph{Protoplanetary disk turbulence driven by the streaming instability: nonlinear saturation and particle concentration}, Astrophys. J. \textbf{662}, 627--641 (2007).
+\bibitem{Arb} F. Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66}, 1281--1292 (2017).
+\bibitem{Kato} T. Kato, \emph{The Cauchy problem for quasi-linear symmetric hyperbolic systems}, Arch. Ration. Mech. Anal. \textbf{58}, 181--205 (1975).
+\bibitem{Krapp} L. Krapp, P. Ben\'itez-Llambay, O. Gressel and M. E. Pessah, \emph{Streaming instability for particle-size distributions}, Astrophys. J. Lett. \textbf{878}, L30 (2019).
+\bibitem{Kra} R. Krawczyk, \emph{Newton-Algorithmen zur Bestimmung von Nullstellen mit Fehlerschranken}, Computing \textbf{4}, 187--201 (1969).
+\bibitem{LSZ} H.-L. Li, L.-Y. Shou and Y. Zhang, \emph{Large-friction and incompressible limits for pressureless Euler--Navier--Stokes flows}, arXiv:2508.20730 (2025).
+\bibitem{MHL} N. Magnan, T. Heinemann and H. N. Latter, \emph{The physical mechanism of the streaming instability}, arXiv:2408.07441 (2024).
+\bibitem{Majda} A. Majda, \emph{Compressible Fluid Flow and Systems of Conservation Laws in Several Space Variables}, Applied Mathematical Sciences 53, Springer (1984).
+\bibitem{NSH} Y. Nakagawa, M. Sekiya and C. Hayashi, \emph{Settling and growth of dust particles in a laminar phase of a low-mass solar nebula}, Icarus \textbf{67}, 375--390 (1986).
+\bibitem{PMC} S.-J. Paardekooper, C. P. McNally and F. Lovascio, \emph{Polydisperse streaming instability -- II. Methods for solving the linear stability problem}, Mon. Not. R. Astron. Soc. \textbf{502}, 1579--1595 (2021).
+\bibitem{SH} J. Squire and P. F. Hopkins, \emph{Resonant drag instabilities in protoplanetary discs: the streaming instability and new, faster growing instabilities}, Mon. Not. R. Astron. Soc. \textbf{477}, 5011--5040 (2018).
+\bibitem{UEC} O. M. Umurhan, P. R. Estrada and J. N. Cuzzi, \emph{Streaming instability in turbulent protoplanetary disks}, Astrophys. J. \textbf{895}, 4 (2020).
+\bibitem{WCB} Y. Wu, X. Chen and J. Bromley, \emph{Saturation level of the streaming instability}, arXiv:2610.28736 (2026).
+\bibitem{YHCB} J. Yang, K. W. Ho, Z. Chen and X.-N. Bai, \emph{GRACE-DG II: extending dust collisional dynamics with momentum transfer and its implication on streaming instability}, arXiv:2612.26416 (2026).
+\bibitem{YG} A. N. Youdin and J. Goodman, \emph{Streaming instabilities in protoplanetary disks}, Astrophys. J. \textbf{620}, 459--469 (2005), arXiv:astro-ph/0409263.
+\bibitem{YJ} A. Youdin and A. Johansen, \emph{Protoplanetary disk turbulence driven by the streaming instability: linear evolution and numerical methods}, Astrophys. J. \textbf{662}, 613--626 (2007).
+\bibitem{Zel} Ya. B. Zel'dovich, \emph{Gravitational instability: an approximate theory for large density perturbations}, Astron. Astrophys. \textbf{5}, 84--89 (1970).
+\bibitem{Zh} V. V. Zhuravlev, \emph{Explosive instability of dust settling in a protoplanetary disc}, arXiv:2203.04792 (2022).
+\end{thebibliography}
+\end{document}
