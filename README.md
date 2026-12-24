@@ -124,6 +124,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Saddle shapes of the charged liquid drop for every fissility between 0.6992 and 0.9531: a computer-assisted proof | `fission-saddle-shapes/` | complete |
 | Stationary spherical accretion below a standing shock: one critical polytropic constant without heating, and exactly one fold of the solution curve with neutrino heating and cooling at four accretion rates. A simplified model of a stalled supernova shock, with a computer-assisted proof | `accretion-fold/` | complete |
 | Exponential decay and the tree-level vector mass in the SU(2) lattice Higgs model at weak coupling | `lattice-higgs-su2/` | complete |
+| Long chains separate at weak repulsion: a demixing theorem for dense lattice packings of chains | `long-chains-demix/` | complete |
 
 More papers are added when their last checks are done.
 

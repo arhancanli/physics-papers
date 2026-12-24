@@ -1,0 +1,458 @@
+% The author line is set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.35cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{fillbetween}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\PA}{P^{\mathrm A}}
+\newcommand{\PB}{P^{\mathrm B}}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\sA}{t_{\mathrm A}}
+\newcommand{\sB}{t_{\mathrm B}}
+\newcommand{\om}{\omega}
+\newcommand{\Lam}{\Lambda}
+\DeclareMathOperator{\artanh}{artanh}
+
+\title[Long chains separate at weak repulsion]{Long chains separate at weak repulsion:\\ a demixing theorem for dense lattice packings of chains}
+\author{\PaperAuthor}
+\date{Version 1, 24 December 2026}
+\subjclass[2020]{Primary 82B20; Secondary 82B26, 82D60, 60K35}
+\keywords{polymer mixtures, demixing, Flory--Huggins theory, lattice polymers, random-cluster model, percolation}
+\begin{document}
+\begin{abstract}
+Two liquids made of small molecules often mix. Two liquids made of long chain molecules hardly ever do. The classical explanation (Flory and Huggins, 1942) is an estimate of mean-field type: the gain of mixing is counted per chain, the cost per contact, so chains with $N$ links should separate as soon as the repulsion per contact exceeds a number of order $1/N$. We study a lattice version of this statement without approximation. The cubic lattice is completely filled by chains of $N$ sites of two kinds, and each contact between chains of different kinds costs an energy $\chi$ (in units of the temperature). For \emph{every} such packing, fixed or rearranging itself under the repulsion, we prove: the kinds mix if $\chi(2N+1)<1$, and they separate into an A-rich and a B-rich state if $\chi\ge(2\ln N+20.4)/N^{2/3}$, $N\ge1000$. So the critical repulsion tends to zero as the chains grow, uniformly over all dense packings. The power $2/3$ is the right one for this class, because compact chains still mix at $0.4/N^{2/3}$. For chains that bend freely but advance along a fixed diagonal, and for straight rods in any mixture of directions, a repulsion of order $\ln N/N$ is enough; for parallel rods $2.198/N$ is enough.
+
+\emph{Not proved.} For flexible coils without a preferred direction, the case of real polymer melts, the order $1/N$ remains open. The only solvent we allow consists of isolated vacant sites. We say nothing about dynamics, about the shape of droplets, or about real chemistry, and we do not prove that the critical repulsion decreases with $N$ at every step. The proofs were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{The question in plain words}\label{sec:intro}
+
+Sugar dissolves in tea and alcohol mixes with water. Plastics behave differently. A shopping bag of polyethylene and a bottle cap of polypropylene consist of the same two elements, joined in almost the same way; melted together and stirred they still do not form one liquid, but droplets of one plastic inside the other. This is one reason why mixed plastic waste has to be sorted before it is recycled. What the plastics have in common, and what sugar and alcohol do not have, is the length of their molecules: thousands of links in a chain.
+
+The usual explanation is a count. Suppose that a chain does not like to touch chains of the other kind, and that each such contact costs a small energy. In a mixed liquid a chain of $N$ links has a number of foreign contacts proportional to $N$, so the cost of mixing is proportional to $N$. The gain of mixing is a matter of entropy: each chain is free to be here or there. But the $N$ links of one chain are tied together and make this choice once, not $N$ times. So the gain does not grow with $N$. If the cost per contact is $\chi$ (energy divided by temperature), the two sides balance when $\chi$ is of order $1/N$. For long chains almost any dislike, however weak, is enough to keep them apart. Flory \cite{Fl42} and Huggins \cite{Hu42} turned this count into a formula, which is still the starting point of the theory of polymer mixtures \cite{dG79}.
+
+The count treats every contact as if its partners were chosen at random from the whole liquid. In reality chains have neighbours, neighbours have neighbours, and the arrangement of the chains in space can react to the repulsion. Could the chains arrange themselves cleverly, so that long chains with a fixed weak repulsion stay mixed after all? In this paper we show that they cannot, in the lattice picture in which Flory and Huggins thought, without solvent. Whatever the arrangement is, the repulsion needed for separation tends to zero as the chains grow. The cleverest arrangement is known up to a logarithm: the chains curl up into compact balls that touch only with their surfaces, which consist of about $N^{2/3}$ links. For chains that advance along a fixed diagonal, and for straight rods in any directions, we come within a logarithm of the order $1/N$, and for parallel rods we reach it. For ordinary coils, which have no direction, the order is open.
+
+\section{Model and results}\label{sec:results}
+
+\subsection{Packings, contacts, shadows} A \emph{packing} is a partition of $\Z^3$ into finite connected sets, called \emph{chains}. (Connected means: by nearest-neighbour bonds of $\Z^3$.) Self-avoiding chains of $N$ sites, which are traversed from one end to the other, are the case we have in mind, but rings, branched molecules and other connected shapes are allowed. A \emph{contact} is a nearest-neighbour bond of $\Z^3$ between two different chains, and $w_{xy}$ is the number of contacts between the chains $x$ and $y$. Every chain is of kind A or of kind B. Each contact between chains of different kinds costs $\chi\ge0$, in units of the temperature; contacts between chains of the same kind cost nothing. The two kinds differ in nothing else.
+
+The quantity that decides how well a chain is exposed to its neighbours is its \emph{shadow}
+\begin{equation}\label{eq:shadow}
+ s(x)=\abs{\pi_1x}+\abs{\pi_2x}+\abs{\pi_3x},
+\end{equation}
+where $\pi_i$ forgets the $i$-th coordinate and $\abs{\cdot}$ counts sites: the three areas of shadow that the chain throws along the axes. The inequality of Loomis and Whitney \cite{LW49}, $\abs{\pi_1x}\abs{\pi_2x}\abs{\pi_3x}\ge N^2$ for a set of $N$ sites, gives
+\begin{equation}\label{eq:LW}
+ s(x)\ge3N^{2/3}\qquad\text{for every chain of at least $N$ sites.}
+\end{equation}
+A straight rod has $s=2N+1$.
+
+\subsection{States}\label{ssec:states} Fix a packing $\om$ and a finite set $\Lam$ of its chains. The chains outside $\Lam$ get kind A; the chains in $\Lam$ choose their kinds at random, with probability proportional to $\ee^{-\chi U}$, where $U$ is the number of contacts between unlike chains. This probability law is called $\PA_\Lam$, and $\PB_\Lam$ is the same with B outside. As $\Lam$ grows to the set of all chains, the laws converge to states $\PA$ and $\PB$ of the infinite system (Section~\ref{sec:tools}). There are two possibilities. If $\PA=\PB$, the infinite system has exactly one state, every chain is of kind A with probability $1/2$, and we say that the kinds \emph{mix}. If $\PA\ne\PB$, there is an A-rich state and a B-rich state at the same parameters, and we say that the kinds \emph{separate}. By Griffiths' inequality the probability that a given chain is A under $\PA$ does not decrease with $\chi$; so every packing has a critical value $\chi_c(\om)\in[0,\infty]$, with mixing below and separation above.
+
+\subsection{Theorems}
+\begin{theorem}[Mixing]\label{thm:mix}
+Let every chain of the packing have at most $N$ sites and let $a=\chi(2N+1)<1$. Then the kinds mix, and for every finite $\Lam$ and $x\in\Lam$
+\[ \tfrac12\le\PA_\Lam(x\text{ is A})\le\tfrac12+\tfrac12a^{d},\]
+where $d$ is the least number of steps from chain to neighbouring chain that lead from $x$ out of $\Lam$.
+\end{theorem}
+
+No chain of $N$ sites has more than $4N+2$ contacts. For chains with this number of contacts $\chi(2N+1)=1$ is the critical value of the theory of Flory and Huggins, if the neighbours along the chain are not counted as contacts (Section~\ref{sec:compare}). So no packing separates below this value.
+
+\begin{theorem}[Separation in every packing]\label{thm:sep}
+Let every chain have at least $N$ sites, and let $s$ be a number with $s\ge300$, $s\ge3N^{2/3}$ and $s(x)\ge s$ for all chains $x$; for example the least shadow, if it is at least $300$. (By \eqref{eq:LW} the least shadow satisfies the second condition; the condition only rules out a needlessly small choice of $s$.) If
+\begin{equation}\label{eq:sep}
+ \chi\ \ge\ \frac{12\ln s-2\ln N+48}{s},
+\end{equation}
+then $\PA_\Lam(x\text{ is A})\ge0.9999$ for every finite $\Lam$ and every $x\in\Lam$, and $\PB_\Lam(x\text{ is B})\ge0.9999$. In particular, for every packing by chains of at least $N\ge1000$ sites,
+\begin{equation}\label{eq:every}
+ \chi\ \ge\ \frac{2\ln N+20.4}{N^{2/3}}\qquad\text{suffices.}
+\end{equation}
+As $s\to\infty$, $\chi\ge(6\ln s-2\ln N+O(\ln\ln s))/s$ suffices; for every packing this is $(\tfrac23+o(1))\,\ln N/N^{2/3}$.
+\end{theorem}
+
+The bound does not depend on the packing. So it also holds for packings that rearrange themselves; see Theorem~\ref{thm:annealed}.
+
+Call a chain a \emph{staircase} if it can be traversed so that every step adds one of the three unit vectors $e_1,e_2,e_3$, or, more generally, one of $\pm e_1,\pm e_2,\pm e_3$ with signs that are fixed for the chain. Straight rods are staircases. But staircases can also bend at every site; Section~\ref{sec:stairs} describes such packings. There are exponentially many in the volume, and in a random one of them every single chain is a random walk in the two directions perpendicular to its axis.
+
+\begin{theorem}[Staircases and rods]\label{thm:stairs}
+Let all chains be staircases of $N$ sites, for example straight rods in any mixture of directions. Then every chain has shadow $2N+1$ and exactly $4N+2$ contacts. The kinds mix for $\chi(2N+1)<1$. They separate, with probability $0.9999$ as in Theorem~\ref{thm:sep}, for
+\begin{equation}\label{eq:stairs}
+ \chi\ \ge\ \frac{5\ln N+28.2}{N},\qquad N\ge150,
+\end{equation}
+and for $\chi\ge(2+o(1))\ln N/N$ as $N\to\infty$.
+\end{theorem}
+
+\begin{theorem}[Parallel rods]\label{thm:rods}
+Let all chains be straight rods in one common direction, of any lengths $\ge N$, shifted against each other in any way. Then the kinds separate for $\chi>2\ln3/N$, where $2\ln3=2.1972\ldots<2.198$. If all lengths are equal to $N$, then $1/(2N+1)\le\chi_c\le2.198/N$.
+\end{theorem}
+
+\begin{theorem}[What cannot be improved]\label{thm:sharp}
+(a) Let $N=l^3$, $l\ge2$, and let the chains fill the cubes of side $l$ of the lattice $l\Z^3$. Then $0.405\le\chi_cN^{2/3}\le0.882$.
+
+(b) Let $N=l^2$, $l\ge2$, and let the chains fill square plates $l\times l\times1$, stacked in register. Their shadow is $N+2\sqrt N$, but $\chi_c\ge(\frac12\ln N-\ln\ln N)/N$.
+\end{theorem}
+
+By (a) the power $2/3$ in \eqref{eq:every} cannot be increased if the statement is to hold for every packing. The order $1/N$ is a property of chains that expose most of their sites to other chains, not of all dense packings. By (b) the logarithm cannot be removed for the class of all packings with shadows of order $N$.
+
+\begin{theorem}[Isolated vacant sites]\label{thm:vac}
+Let the chains fill $\Z^3\setminus V$, where the vacant sites $V$ are isolated: any two of them differ by at least $2$ in some coordinate. (Then $V$ contains at most $1/8$ of all sites.) Theorem~\ref{thm:mix} holds without change. Theorem~\ref{thm:sep} holds with \eqref{eq:sep} replaced by $\chi\ge(24\ln s-4\ln N+105)/s$; for every such packing and $N\ge1000$, $\chi\ge(4\ln N+43.8)/N^{2/3}$ suffices.
+\end{theorem}
+
+\subsection{Packings that rearrange themselves}\label{ssec:annealed} In a liquid the arrangement of the chains is not given in advance, and it reacts to the repulsion. Let all chains have exactly $N$ sites and let $\om_0$ be any packing. For the box $B_M=\{-M,\dots,M\}^3$ let $\Omega_M$ be a non-empty set of packings by chains of $N$ sites that agree with $\om_0$ on all chains of $\om_0$ which are not contained in $B_M$; for example the set of all these packings, or all those that consist of self-avoiding chains, or of staircases. $\Omega_M$ is finite. The chains contained in $B_M$ are called free. Give every $\om\in\Omega_M$ a weight $W_M(\om)>0$ that does not look at the kinds; it may contain a bending energy or anything else. Choose packing and kinds together, with probability proportional to
+\begin{equation}\label{eq:annealed}
+ W_M(\om)\,\ee^{-\chi U(\om,\text{kinds})},
+\end{equation}
+where the chains that are not free are A (law $\PA_M$) or B (law $\PB_M$).
+
+\begin{theorem}\label{thm:annealed}
+(a) If $\chi(2N+1)<1$, then $\abs{\PA_M(\text{the chain of the origin is A})-\frac12}\le\frac12(\chi(2N+1))^{(M+2)/N-1}$, uniformly in $\om_0$ and $W_M$.
+(b) If $N\ge1000$ and \eqref{eq:every} holds, or if all packings in $\Omega_M$ consist of staircases and \eqref{eq:stairs} holds, then for every site of $B_M$ the chain through it is A with $\PA_M$-probability at least $0.9999$, and with $\PB_M$-probability at most $0.0001$. The packing has the same distribution under $\PA_M$ and $\PB_M$.
+\end{theorem}
+
+Since a site has only finitely many possible chains of $N$ sites, limits of $\PA_M$ and $\PB_M$ along subsequences of $M\to\infty$ exist. In case (b) limits along the same subsequence are two different laws with the same distribution of the packing and with opposite composition. If $\Omega_M$ and $W_M$ come from one fixed local rule (all packings with equal weight, say, or a bending energy), both are states of the same infinite system.
+
+\begin{corollary}[The composition jumps]\label{cor:jump}
+In the situation of Theorem~\ref{thm:annealed}(b), let every A-chain have in addition the weight $\ee^{h}$ and every B-chain the weight $\ee^{-h}$. Let $Z_M(h)$ be the partition function with either boundary condition, $n_M$ the number of free chains, and $f(h)$ any limit of $(\ln Z_M(h)-\ln Z_M(0))/n_M$ along a subsequence. Then
+\begin{equation}\label{eq:jump}
+ 0.9998\,\abs h\le f(h)\le\abs h .
+\end{equation}
+So at $h=0$ the fraction $\frac12(1+f'(h))$ of A-chains jumps from at most $0.0001$ to at least $0.9999$, and the Legendre transform $\sup_h(hm-f(h))$, the free energy per chain as a function of the composition $\frac12(1+m)$, is constant for $\abs m\le0.9998$.
+\end{corollary}
+
+This is phase separation in the sense of thermodynamics. The geometry of the two phases at a fixed composition (droplets, interfaces) is not treated.
+
+\subsection{Numbers}
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & mixing below & \multicolumn{3}{c}{separation proved above}\\ \cmidrule(l){3-5}
+$N$ & every packing & parallel rods & staircases, rods & every packing\\
+ & $1/(2N+1)$ & $2\ln3/N$ & $(5\ln N+28.2)/N$ & $(2\ln N+20.4)/N^{2/3}$\\ \midrule
+$10^3$ & $4.99\cdot10^{-4}$ & $2.20\cdot10^{-3}$ & $6.28\cdot10^{-2}$ & $3.43\cdot10^{-1}$\\
+$10^4$ & $4.99\cdot10^{-5}$ & $2.20\cdot10^{-4}$ & $7.43\cdot10^{-3}$ & $8.37\cdot10^{-2}$\\
+$10^6$ & $4.99\cdot10^{-7}$ & $2.20\cdot10^{-6}$ & $9.73\cdot10^{-5}$ & $4.81\cdot10^{-3}$\\
+$10^9$ & $4.99\cdot10^{-10}$ & $2.20\cdot10^{-9}$ & $1.32\cdot10^{-7}$ & $6.19\cdot10^{-5}$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The bounds on the repulsion $\chi$ per contact. Mixing: rounded down; separation: rounded up.}\label{tab:numbers}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.93\textwidth,height=9.6cm,xmode=log,ymode=log,xmin=1e3,xmax=1e9,ymin=1e-10,ymax=1,
+ xlabel={number $N$ of sites per chain},ylabel={repulsion $\chi$ per contact},domain=1e3:1e9,samples=60,axis on top,
+ ytick={1e-10,1e-8,1e-6,1e-4,1e-2,1},every axis plot/.append style={mark=none}]
+\addplot[name path=top,draw=none] {1};
+\addplot[name path=bot,draw=none] {1e-10};
+\addplot[name path=every,thick,red!70!black] {(2*ln(x)+20.4)/x^(2/3)};
+\addplot[name path=mix,thick,blue!60!black] {1/(2*x+1)};
+\addplot[red!16] fill between[of=every and top];
+\addplot[blue!13] fill between[of=mix and bot];
+\addplot[densely dashed,thick,red!70!black] {(5*ln(x)+28.2)/x};
+\addplot[densely dotted,very thick,red!70!black] {2.1973/x};
+\addplot[densely dashed,blue!60!black] {0.405/x^(2/3)};
+\node[align=center,font=\small] at (axis cs:4e7,4e-2) {SEPARATION proved\\ for every packing};
+\node[align=center,font=\small] at (axis cs:1.3e4,1.2e-9) {MIXING proved\\ for every packing};
+\node[font=\footnotesize,rotate=-12.5,red!70!black] at (axis cs:2.2e5,3.6e-2) {$(2\ln N+20.4)/N^{2/3}$};
+\node[font=\footnotesize,rotate=-13.5,blue!60!black] at (axis cs:1.1e8,4.6e-6) {compact cubes mix below};
+\node[font=\footnotesize,rotate=-18.5,red!70!black] at (axis cs:3.2e4,7.2e-3) {rods, staircases separate above};
+\node[font=\footnotesize,rotate=-19.5,red!70!black] at (axis cs:4e6,1.4e-6) {parallel rods separate above};
+\node[font=\footnotesize,rotate=-19.5,blue!60!black] at (axis cs:3e6,5.5e-8) {Flory--Huggins value $\chi(2N+1)=1$};
+\end{axis}
+\end{tikzpicture}
+\caption{What is proved, in double logarithmic scale. In the lower shaded region the kinds mix in every dense packing, in the upper one they separate in every dense packing. The solid blue line is the critical value of Flory and Huggins for chains with the largest possible number $4N+2$ of contacts; it is at the same time the bound of Theorem~\ref{thm:mix}. (Neighbours along the chain are not counted as contacts.) Between the shaded regions the answer depends on the packing: compact cubes mix below the dashed blue line (Theorem~\ref{thm:sharp}), staircases and rods separate above the dashed red line (Theorem~\ref{thm:stairs}), parallel rods above the dotted red line (Theorem~\ref{thm:rods}). For flexible coils without a preferred direction, this region is open.}\label{fig:phase}
+\end{figure}
+
+Table~\ref{tab:numbers} and Figure~\ref{fig:phase} show the bounds. The constants are not good. At $N=1000$ the bound for every packing, $0.343$, is better by a factor $2.6$ only than the value $\ln(1+\sqrt2)=0.8814$, which suffices for every packing for a trivial reason: for chains of one site it is the critical value in a plane, and joining sites to chains only helps. The bounds for mixing and for separation are a factor $700$ apart. The content of the theorems is the behaviour for long chains.
+
+\subsection{What is not proved}\label{ssec:not}
+(1) The order $1/N$, or $1/N$ up to a logarithm, for flexible coils without a preferred direction. This is the case of polymer melts and the main point that stays open; for coils we have only the general bound \eqref{eq:every}. In Section~\ref{sec:open} we say what is missing.
+(2) Solvent. Isolated vacant sites are allowed, clusters of vacant sites are not.
+(3) The two kinds have the same shapes and the same length and differ in nothing but the cost of a contact. Real pairs of polymers differ in stiffness, size of the links and packing.
+(4) Nothing is shown about the critical point itself, about droplets, or about the time a real mixture needs to separate.
+(5) We do not prove that $\chi_c$ decreases when $N$ is increased by one; ``tends to zero'' is a statement about upper bounds.
+
+\section{Earlier work}\label{sec:earlier}
+
+\emph{Theory of mixtures.} The lattice theory of long chains is due to Flory \cite{Fl42} and Huggins \cite{Hu42}, for a polymer in a solvent; Scott \cite{Sc49} treated two polymers. In its symmetric form the free energy per site is
+\begin{equation}\label{eq:FH}
+ \frac{\phi_A}N\ln\phi_A+\frac{\phi_B}N\ln\phi_B+\chi_F\,\phi_A\phi_B,\qquad\phi_A+\phi_B=1,
+\end{equation}
+with critical value $\chi_FN=2$ at $\phi_A=\frac12$. De Gennes \cite{dG79} argued that mean-field theory should be accurate for long interpenetrating coils because each coil is in contact with many others. The question was tested many times. Early simulations of lattice chains with up to $32$ links and $20$ per cent vacant sites by Sariban, Binder and Heermann \cite{SBH87,SB87} disagreed strongly with the numbers of the theory. Later simulations of longer chains by Deutsch and Binder \cite{DB92} and scattering experiments by Gehlsen et al.\ \cite{Ge92}, who found $\chi_c\sim N^{-\delta}$ with $\delta=1.01\pm0.05$, support the order $1/N$.
+
+\emph{Integral equations.} The dependence on $N$ was not always undisputed. Schweizer and Curro \cite{SC89,SC90} applied the integral equations of liquid theory to mixtures of long chains. With a closure of ``atomic'' type (mean spherical approximation) the critical temperature of a symmetric mixture of ideal coils in three dimensions came out proportional to $N^{1/2}$, not to $N$; for fractal molecules of dimension $d_f$ in $D<2d_f$ dimensions it was $N^{(D-d_f)/d_f}$, and a general argument independent of the closure was offered for this \cite{SC91}. Two years later Schweizer, an author of this theory, and Yethiraj \cite{SY93} traced the difference from mean-field theory to the closure: it does not account for the strong correlations between segments of two interpenetrating coils that are close in space but far apart along the chains. Their new ``molecular'' closures give a critical temperature proportional to $N$ \cite{SY93,YS93}, and so does a recent closure of Donley \cite{Do24}. We come back to this in Section~\ref{sec:compare}.
+
+\emph{Theorems.} Demixing has been proved for many models of small particles: by Ruelle \cite{Ru71} for the model of Widom and Rowlinson \cite{WR70}, by Lebowitz and Gallavotti \cite{LG71} for binary lattice gases; Wheeler and Widom \cite{WW68} mapped a model of two-ended molecules to the Ising model. For long molecules, theorems concern mostly the alignment of rods: Heilmann and Lieb \cite{HL79}, Ioffe, Velenik and Zahradn\'\i k \cite{IVZ06}, Disertori and Giuliani \cite{DG13}. In our problem every chain interacts weakly with many others. For such systems there are methods that show closeness to mean-field theory, for example for Kac potentials \cite{LMP99} or by reflection positivity (Biskup and Chayes \cite{BC03}). They need a regular arrangement of the interactions; here the graph of chains is arbitrary. We searched for a rigorous demixing theorem for chains of length $N$ with a threshold that tends to zero as $N$ grows, and found none.
+
+\emph{Tools.} Theorem~\ref{thm:mix} is a case of Dobrushin's criterion \cite{Do68} and of Fisher's bound by self-avoiding paths \cite{Fi67}; that mean-field theory bounds the critical point of ferromagnets from one side is classical. For separation we use the random-cluster representation \cite{FK72,ES88,Gr06} and a comparison with percolation. The case $N=\infty$ of our problem belongs to percolation theory: if every vertex of $\Z^d$ lies in an infinite cluster of some fixed subgraph, then adding an arbitrarily small density of random bonds connects everything. This was conjectured by Benjamini, H\"aggstr\"om and Schramm \cite{BHS00}, who proved a planar case, and proved by Benjamini and Tassion \cite{BT17}. From \cite{BT17} we take the idea to halve the number of clusters in successive annuli; the counting for finite chains, with its constants, is new in this paper as far as we know. The lifting argument for parallel rods is that of Benjamini and Schramm \cite{BS96} for covering graphs.
+
+\section{Tools}\label{sec:tools}
+
+\subsection{Ising form} Let $\sigma_x=+1$ if $x$ is A and $-1$ if $x$ is B. The cost of the contacts between $x$ and $y$ is $\chi w_{xy}\frac{1-\sigma_x\sigma_y}2$. So, given the packing, the kinds form an Ising model without field on the graph of chains, with couplings
+\begin{equation}\label{eq:K}
+ K_{xy}=\tfrac12\chi w_{xy}\ge0 .
+\end{equation}
+Every chain has finitely many neighbours. We use the standard facts on ferromagnets \cite{Gri67,Gr06}: $\av{\sigma_x}^{\mathrm A}_\Lam=2\PA_\Lam(x\text{ is A})-1\ge0$ is non-decreasing in every coupling and in a field $h\ge0$, and non-increasing in $\Lam$; the limits $\PA$, $\PB$ exist; every state lies between them in the stochastic order; so there is exactly one state if and only if $\av{\sigma_x}^{\mathrm A}=0$ for all $x$.
+
+\begin{lemma}[Upper bound by paths]\label{lem:paths}
+For finite $\Lam$ and $x\in\Lam$, $\av{\sigma_x}^{\mathrm A}_\Lam\le\sum_\gamma\prod_{e\in\gamma}\tanh K_e$. The sum is over the self-avoiding paths $\gamma$ of the graph of chains that start at $x$ and stop when they leave $\Lam$.
+\end{lemma}
+\begin{proof}
+Contract all chains outside $\Lam$ to one vertex $g$ and write $t_e=\tanh K_e$, $t(F)=\prod_{e\in F}t_e$. Expanding $\ee^{K\sigma\sigma'}=\cosh K(1+\sigma\sigma'\tanh K)$ gives $\av{\sigma_x}^{\mathrm A}_\Lam=\sum_{\partial F=\{x,g\}}t(F)/\sum_{\partial F=\emptyset}t(F)$, where $F$ runs over sets of edges and $\partial F$ is the set of vertices of odd degree. A set $F$ with $\partial F=\{x,g\}$ contains a self-avoiding path from $x$ to $g$; choose one, $\gamma(F)$, by a fixed rule. The rest $F\setminus\gamma(F)$ has no vertex of odd degree, and $F$ is known if $\gamma(F)$ and the rest are known. So the numerator is at most $\sum_\gamma t(\gamma)\sum_{\partial F'=\emptyset}t(F')$.
+\end{proof}
+
+\subsection{Comparison with percolation} Open every contact independently with probability $1-\ee^{-\chi/2}$, and consider two neighbouring sites of the same chain as always joined. Let $\theta(x)$ be the probability that the chain $x$ lies in an infinite open cluster.
+\begin{lemma}[Lower bound by percolation]\label{lem:perc}
+For every finite $\Lam$ and $x\in\Lam$, $\PA_\Lam(x\text{ is A})\ge\frac12(1+\theta(x))$. This remains true if any two chains $x,y$ are joined with probability $\tanh(\chi w_{xy}/2)$, independently for different pairs.
+\end{lemma}
+\begin{proof}
+In the random-cluster representation with $q=2$ \cite{FK72,ES88,Gr06}, $\av{\sigma_x}^{\mathrm A}_\Lam$ is the probability that $x$ is connected to the outside of $\Lam$, where the edge $xy$ has the parameter $p=1-\ee^{-2K_{xy}}=1-\ee^{-\chi w_{xy}}$. For $q=2$ the random-cluster measure dominates independent edges with probability $p/(p+2(1-p))=p/(2-p)=\tanh(\chi w_{xy}/2)$ \cite{Gr06}. An infinite cluster of $x$ leaves $\Lam$. This proves the second statement. With $v=\ee^{-\chi w_{xy}/2}\le1$ we have $\tanh(\chi w_{xy}/2)=\frac{1-v^2}{1+v^2}\ge1-v$, because $1+v\ge1+v^2$; and $1-v$ is the probability that at least one of the $w_{xy}$ contacts is open.
+\end{proof}
+
+\subsection{Shadows count contacts}
+\begin{lemma}\label{lem:shadow}
+Let $S$ be a non-empty finite union of chains of a packing of $\Z^3$ and let $x$ be a chain in $S$. Then there are at least $2s(x)$ contacts between $S$ and the chains outside $S$.
+\end{lemma}
+\begin{proof}
+Every line parallel to the $i$-th axis that meets $S$ contains at least two bonds between $S$ and its complement, one at each end. There are $\abs{\pi_iS}\ge\abs{\pi_ix}$ such lines. Every site is occupied by a chain and $S$ is a union of chains, so each of these bonds is a contact.
+\end{proof}
+This is the place where the shape of the chains enters. However many chains are put together, whatever their arrangement, they cannot hide more of their surface than this.
+
+\section{Mixing: proof of Theorem~\ref{thm:mix}}\label{sec:mix}
+A connected set of $n\le N$ sites contains at least $n-1$ bonds, so at most $6n-2(n-1)=4n+2$ bonds lead out of it. Hence a chain has at most $4N+2$ contacts and
+\[\sum_y\tanh K_{xy}\le\sum_yK_{xy}\le\tfrac12\chi(4N+2)=a<1.\]
+Let $\chi>0$; for $\chi=0$ there is nothing to prove. The sum over all paths (self-avoiding or not) that start at $x$ and stop when they leave $\Lam$ equals $\E[a^\tau;\tau<\infty]$, where $\tau$ is the exit time from $\Lam$ of a walk that starts at $x$, moves from $x'$ to $y'$ with probability $a^{-1}\tanh K_{x'y'}$ and dies with the remaining probability. Since $\tau\ge d$, this is at most $a^d$, and Lemma~\ref{lem:paths} gives $0\le\av{\sigma_x}^{\mathrm A}_\Lam\le a^d$. As $\Lam$ grows, $d\to\infty$; so there is one state. \qed
+
+In this state the correlation of two chains at distance $d$ (in steps from chain to chain) is at most $a^d$, by the same argument with $g$ replaced by the second chain.
+
+\section{Separation: proof of Theorem~\ref{thm:sep}}\label{sec:sep}
+Write $B_R=\{\nrm x\le R\}$ and $S_R=\{\nrm x=R\}$ for the box and its surface, $\nrm x=\max_i\abs{x_i}$. Let $x$ be the chain in question and place the origin in one of its sites. By Lemma~\ref{lem:perc} it is enough to show that $\theta(x)$ is close to $1$. Put $t=\chi/2$ and let every contact open at a random time with exponential distribution of rate $1$; we look at time $t$. We split $t=\sA+\sB$: a contact is open if it opens in stage A, of duration $\sA$, or independently in stage B, of duration $\sB$.
+
+\emph{The idea.} A cluster of finitely many chains has at least $2s$ contacts to other clusters, all waiting to open. So the number of finite clusters in a box decays at least like $\ee^{-su}$ with the time $u$, and a time of order $\ln(\text{number of chains in the box})/s$ is enough to connect every chain with the surface of the box. We do not count surfaces of clusters, of which there are exponentially many; we count clusters. A very short second stage joins the remaining clusters, and a comparison of blocks passes to infinite volume.
+
+\subsection{Stage A: every chain reaches the surface of the box}\label{ssec:A} Fix $R$. All chains that meet $S_R$ or the outside of $B_R$ get one common name, ``the outside''. The other chains lie in $B_{R-1}$. There are at most $(2R-1)^3/N$ of them, and all their contacts lie in $B_R$. Open these contacts as time runs, and let $n(u)$ be the number of clusters of such chains at time $u$ that are not connected to the outside. Each of these clusters is a finite union of chains and has at least $2s$ contacts to other chains by Lemma~\ref{lem:shadow}; all these are still closed, and a contact is counted by at most two clusters. So at least $s\,n(u)$ closed contacts lead from one cluster to a different one or to the outside. Each of them opens at rate $1$, and when one opens, $n$ drops by exactly $1$. Therefore
+\begin{equation}\label{eq:decay}
+ \frac{\dd}{\dd u}\E\,n(u)\le-s\,\E\,n(u),\qquad \PP(n(\sA)\ge1)\le\E\,n(\sA)\le\frac{(2R-1)^3}N\,\ee^{-s\sA}.
+\end{equation}
+If $n(\sA)=0$, then every site of $B_R$ is connected with $S_R$ by an open path inside $B_R$: walk through chains in $B_{R-1}$ until a chain of ``the outside'' is reached, and follow this chain until it meets $S_R$. (A connected set that contains a site of $B_R$ and meets $S_R$ or the outside of $B_R$ meets $S_R$ before it leaves $B_R$.)
+
+\subsection{Stage B: one cluster near the centre}\label{ssec:B} Assume $n(\sA)=0$. Let the \emph{classes} be the open clusters after stage A inside $B_R$: two sites of $B_R$ are in the same class if they are joined by an open path in $B_R$. Each class meets $S_R$, so there are at most $n_*=\abs{S_R}=24R^2+2$ classes. Put
+\[ m=\lfloor\log_2n_*\rfloor,\qquad h=\Big\lfloor\frac{R-1}{2m}\Big\rfloor,\qquad \rho_i=R-ih\quad(0\le i\le m), \]
+and let the annulus $A_i$ consist of the $h$ surfaces $S_r$ with $\rho_i<r\le\rho_{i-1}$. We need $h\ge1$. In round $i=1,\dots,m$ we open the contacts inside the surfaces of $A_i$, each with probability $1-\ee^{-\sB}$. Different rounds use different contacts. Let $n_i$ be the number of classes after round $i$ that meet $B_{\rho_i}$; $n_0\le n_*$.
+
+Before round $i$, let $D$ be a class that meets $B_{\rho_i}$. As $D$ is connected and meets $S_R$, it meets every $S_r$, $\rho_i\le r\le R$. If some $S_r$ in $A_i$ is contained in $D$, then every class that meets $B_{\rho_i}$ meets this $S_r$, so there is only the class $D$, and $n_i=1$. Otherwise, by Lemma~\ref{lem:spheres} below, each of the $h$ surfaces $S_r$ in $A_i$ contains at least $3$ bonds between $D$ and other classes. These bonds are contacts, since neighbouring sites of one chain are in one class, and the other classes meet $S_r\subset B_{\rho_{i-1}}$. The probability that none of the $3h$ contacts opens in round $i$ is at most $\ee^{-3h\sB}$. If at least one opens for every such $D$, then every class that meets $B_{\rho_i}$ after round $i$ contains at least two of the $n_{i-1}$ old ones, and $n_i\le n_{i-1}/2$. So, as long as no round fails, $n_i\le\max(1,2^{-i}n_*)$, and
+\begin{equation}\label{eq:fail}
+ \PP(\text{some round fails})\le\sum_{i=1}^m2^{1-i}n_*\ee^{-3h\sB}\le2n_*\ee^{-3h\sB}.
+\end{equation}
+If no round fails, $n_m\le\max(1,2^{-m}n_*)<2$, so $n_m=1$: all sites of $B_{\rho_m}$ are connected with each other inside $B_R$. Moreover $\rho_m=R-mh\ge(R+1)/2$.
+
+\begin{lemma}\label{lem:spheres}
+For $r\ge1$ the graph $S_r$ (sites of $S_r$, nearest-neighbour bonds between them) is $3$-edge-connected: at least $3$ bonds join any proper non-empty subset $D$ to its complement in $S_r$.
+\end{lemma}
+\begin{proof}
+For an axis $i$ and an integer $\abs c<r$ the sites of $S_r$ with $x_i=c$ form a cycle, which we call a belt. No bond lies in two belts: a bond of $S_r$ parallel to $e_j$ can lie only in belts of the other two axes, and one of the two other coordinates of its sites is $\pm r$. Two belts of different axes have a common site. Every site except the $8$ corners lies on a belt. A belt is \emph{cut} if it contains sites of $D$ and of the complement; then it contributes at least $2$ bonds.
+
+If two belts are cut, we have at least $4$ bonds.
+
+If no belt is cut, all belts are on the same side, because belts of different axes intersect. So $D$ or its complement consists of corners only. Corners are not neighbours of each other and have $3$ neighbours each: at least $3$ bonds.
+
+Suppose that exactly one belt is cut, say $x_1=c$. The other belts are all on one side; exchanging $D$ and its complement we may assume that they are in the complement. They cover the cut belt except for its four sites $(c,\pm r,\pm r)$. So $D$ consists of some of these four sites and of corners, and it contains one of the four, $y$. The two neighbours of $y$ in the belt lie on other belts, hence not in $D$. The two neighbours $y\pm e_1$ belong to $S_r$. Each of them is either not in $D$, or a corner in $D$; in the latter case this corner has two more neighbours, which lie on belts of the axes $2$ and $3$ and so are not in $D$. This gives at least $4$ bonds.
+\end{proof}
+
+\subsection{Blocks}\label{ssec:C} For $z\in\Z^2\times\{0\}$ consider the box $(R+1)z+B_R$. Call $z$ \emph{good} if both stages succeed in this box. The estimates above are uniform in the packing, so they hold for every box, and
+\begin{equation}\label{eq:q}
+ \PP(z\text{ is bad})\le q:=\frac{(2R-1)^3}N\ee^{-s\sA}+2n_*\ee^{-3h\sB}.
+\end{equation}
+If $\nrm{z-z'}\ge2$, the boxes are disjoint and the events are independent. If $z$ and $z'$ are neighbours, their inner boxes, of radius $\rho_m\ge(R+1)/2$, have a common site; if both are good, their central clusters are therefore connected. So an infinite path of good $z$ gives an infinite open cluster that contains all sites of the inner boxes on the path.
+
+Suppose that $z=0$ does not belong to an infinite cluster of good points of $\Z^2$. Then $0$ is bad, or it is surrounded by a circuit of $n\ge4$ different bad points in which successive points have distance $\nrm\cdot=1$. Such a circuit meets the positive $1$-axis at one of the points $1,\dots,\lfloor n/2\rfloor$. So there are at most $\frac n2\cdot8\cdot7^{n-2}$ of them. The points of a circuit fall into four classes modulo $2$, one of which contains at least $n/4$ points, and these are independent. With $y=7q^{1/4}$,
+\begin{equation}\label{eq:peierls}
+ 1-\theta(x)\le q+\sum_{n\ge4}4n\,7^{n-2}q^{n/4}=q+\frac4{49}\,\frac{y^4(4-3y)}{(1-y)^2}\le900\,q\qquad\text{if }q\le4\cdot10^{-8};
+\end{equation}
+indeed $y^4=2401q$ and $y\le0.099$, so the last fraction is at most $4.57\,y^4$, and the sum is at most $897\,q$. By Lemma~\ref{lem:perc}, $\PA_\Lam(x\text{ is A})\ge1-450q\ge1-1.8\cdot10^{-5}$.
+
+\subsection{Constants}\label{ssec:const} Let $R=\lfloor s^2\rfloor$ and choose $\sA$, $\sB$ such that both summands of $q$ are equal to $2\cdot10^{-8}$. (Then $\sA>0$, because $N\le(s/3)^{3/2}$.) We get
+\begin{equation}\label{eq:tA}
+ 2s\sA=2\ln\frac{(2R-1)^3}{2\cdot10^{-8}N}\le12\ln s-2\ln N+2\ln(4\cdot10^8)\le12\ln s-2\ln N+39.62 .
+\end{equation}
+Next $\sB=\frac1{3h}\ln\frac{48R^2+4}{2\cdot10^{-8}}$, and $m\le\log_2(24s^4+2)\le4\log_2s+4.59$, $h\ge\frac{R-1}{2m}-1\ge\frac{s^2-2-2m}{2m}$. Hence
+\begin{equation}\label{eq:tB}
+ 2s\sB\le\frac23\cdot\frac{(4\ln s+21.61)(8\log_2s+9.18)}{s-(8\log_2s+11.18)/s}\le7.42 .
+\end{equation}
+At $s=300$ the middle term is $7.412$. It is decreasing for $s\ge300$: the logarithmic derivatives of the two factors with respect to $\ln s$ are at most $0.091$ and $0.16$, that of the denominator is at least $1$. In particular $h\ge1$. So $\chi s=2s(\sA+\sB)\le12\ln s-2\ln N+47.04$ is enough, and a larger $\chi$ only increases $\theta$. This proves \eqref{eq:sep}.
+
+For \eqref{eq:every} take $s=3N^{2/3}\ge300$, which is allowed by \eqref{eq:LW}: $12\ln(3N^{2/3})-2\ln N+48\le6\ln N+61.2$, divided by $3N^{2/3}$. For the asymptotic statement take $R=\lfloor s(\ln s)^3\rfloor$ and fixed $q$. Then $\ln n_*$ and $m$ are of order $\ln s$, $h$ is of order $s(\ln s)^2$, so $s\sB=O(1/\ln s)$, while $2s\sA=6\ln s-2\ln N+O(\ln\ln s)$. For $s=3N^{2/3}$ this gives $(2\ln N+O(\ln\ln N))/(3N^{2/3})$. \qed
+
+\section{Staircases, rods, and other directed chains}\label{sec:stairs}
+\begin{proof}[Proof of Theorem~\ref{thm:stairs}]
+Let the steps of the chain be among $e_1,e_2,e_3$ (other signs are the same by reflection). A step along $e_i$ leaves $\pi_i$ unchanged and moves the two other projections. Since all coordinates are non-decreasing, a projection that has moved never returns to an old value. So $\abs{\pi_1x}+\abs{\pi_2x}+\abs{\pi_3x}=3+2(N-1)=2N+1$. Two sites of the chain that are neighbours in $\Z^3$ are successive sites, because the sum of the coordinates grows by $1$ in every step. So exactly $N-1$ bonds lie inside the chain and exactly $6N-2(N-1)=4N+2$ bonds lead out of it. Mixing is Theorem~\ref{thm:mix}. For separation put $s=2N+1\ge301$ in \eqref{eq:sep}. As $\ln(2N+1)\le\ln N+\ln2+\frac1{2N}$,
+\[ \frac{12\ln(2N+1)-2\ln N+48}{2N+1}\le\frac{10\ln N+56.32+6/N}{2N}\le\frac{5\ln N+28.2}N .\]
+The asymptotic form of Theorem~\ref{thm:sep} gives $(6\ln2N-2\ln N+o(\ln N))/(2N)=(2+o(1))\ln N/N$.
+\end{proof}
+
+\emph{Many flexible packings.} Call $T_k=\{x\in\Z^3:x_1+x_2+x_3=k\}$ the $k$-th layer. The graph of the bonds between $T_k$ and $T_{k+1}$ is the honeycomb lattice: every $x\in T_k$ has the three neighbours $x+e_i$, every $y\in T_{k+1}$ the three neighbours $y-e_i$. Choose a perfect matching (dimer covering) of this graph for every $k$. The matchings link the sites to infinite paths that climb one layer in every step and visit every site once; cut each path into pieces of $N$ sites, wherever we like. This is a packing by staircases. For an explicit random choice, take for each $k$ a residue $c_k\in\{0,1,2\}$. Every $x\in T_k$ can be written in exactly one way as $x=w+e_i$ with $w\in T_{k-1}$, $w_1-w_2\equiv c_k$ modulo $3$, because $w_1-w_2$ takes the values $x_1-x_2-1$, $x_1-x_2+1$, $x_1-x_2$ for $i=1,2,3$. The six sites $w+e_i$ and $w+e_i+e_j$ $(i\ne j)$ form a hexagon, which has the two matchings $w+e_i\mapsto w+e_i+e_{i+1}$ and $w+e_i\mapsto w+e_i+e_{i-1}$ (indices modulo $3$). Throw a fair coin for every such $w$. Each site of $T_{k+1}$ is reached exactly once, since the hexagons with $w_1-w_2\equiv c_k$ also cover every $y\in T_{k+1}$ exactly once ($y=w+e_i+e_j$ means $w=y-(1,1,1)+e_l$ with $l\ne i,j$, and $w_1-w_2$ takes three values that are different modulo $3$). If all paths are cut between the same layers, the coins of the uncut layers can be read off from the packing; so there are at least $2^{(1-1/N)V/3}$ packings of a volume of $V$ sites, up to boundary terms. If the residues $c_k$ are chosen at random as well, uniformly and independently, then every step of a given path is $e_1$, $e_2$ or $e_3$ with probability $1/3$ each, independently of the steps before. Perpendicular to its axis each single chain is then a random walk, with a sideways extension of order $N^{1/2}$.
+
+\begin{remark}[Chains with diagonal steps]\label{rem:diag}
+Theorem~\ref{thm:sep} remains true if the chains are connected only in the weaker sense that sites with $\nrm{x-y}=1$ count as neighbours inside a chain, while contacts are nearest-neighbour bonds as before. The proof uses the connectedness of a chain or class only to conclude that it meets $S_R$ or $S_r$ on its way, and this holds for steps of size $\nrm\cdot=1$; Lemmas~\ref{lem:shadow} and~\ref{lem:spheres} use only that all sites are occupied. An example are chains that climb one horizontal layer in each step and move by $-1$, $0$ or $1$ in each of the two horizontal directions. Two of their projections have $N$ sites, so $s\ge2N+1$, and \eqref{eq:stairs} suffices for separation. Such a chain can have up to $6N$ contacts, so Theorem~\ref{thm:mix} becomes: mixing for $3N\chi<1$.
+\end{remark}
+
+\section{Parallel rods: proof of Theorem~\ref{thm:rods}}\label{sec:rods}
+Let the rods be parallel to $e_3$. Every vertical column $c\in\Z^2$ of sites is divided into rods, which are intervals of length at least $N$. Let $X$ be a rod in column $c$ and $c'$ one of the four neighbouring columns. If $X$ touches three or more rods of $c'$, one of them lies between two others and touches $X$ along its whole length, at least $N$. If $X$ touches at most two rods of $c'$, one of them has at least $N/2$ contacts with $X$. In both cases $X$ has in the column $c'$ a partner $X'$ with $w_{XX'}\ge N/2$. Fix one partner for every $X$ and $c'$.
+
+Use the second form of Lemma~\ref{lem:perc}: $X$ and its partner are joined with probability at least $p=\tanh(\chi N/4)$, and $p>\frac12$ if $\chi N>4\artanh\frac12=2\ln3$. Now explore the cluster of a rod $X_0$ in the following way, step by step. At every moment we have a finite set $C$ of columns that contains the column of $X_0$, and for each $c\in C$ a rod $X(c)$ which is known to be connected with $X_0$. Take a bond $(c,c')$ of $\Z^2$ with $c\in C$, $c'\notin C$ that has not been examined, examine the edge between $X(c)$ and its partner in $c'$, and if it is open, add $c'$ to $C$ with this partner as $X(c')$. Each bond of $\Z^2$ is examined at most once, and different bonds of $\Z^2$ belong to different edges of the graph of rods. So the successive answers are independent and positive with probability at least $p$, and the final set $C$ is at least as large, in distribution, as the cluster of a site in bond percolation on $\Z^2$ with parameter $p$. This cluster is infinite with a probability $\theta_{\Z^2}(p)>0$ for $p>\frac12$ (Harris \cite{Ha60}, Kesten \cite{Ke80}). By Lemma~\ref{lem:perc}, $\PA_\Lam(X_0\text{ is A})\ge\frac12(1+\theta_{\Z^2}(p))$ for every finite $\Lam$. So $\PA\ne\PB$. The lower bound for $\chi_c$ is Theorem~\ref{thm:mix}. \qed
+
+\section{Cubes and plates: proof of Theorem~\ref{thm:sharp}}\label{sec:cubes}
+(a) A cube of side $l$ can be filled by a self-avoiding path (layer by layer, each layer row by row). Neighbouring cubes have $l^2=N^{2/3}$ contacts, so the kinds form the nearest-neighbour Ising model on $\Z^3$ with $K=\frac12\chi N^{2/3}$. There are at most $6\cdot5^{k-1}$ self-avoiding paths of $k$ steps, so by Lemma~\ref{lem:paths} the kinds mix if $5\tanh K<1$, that is $\chi N^{2/3}<2\artanh\frac15=\ln\frac32=0.4054\ldots$ On the other side, a plane of cubes is the Ising model on $\Z^2$, which is ordered for $2K>\ln(1+\sqrt2)=0.8813\ldots$ (Onsager \cite{On44}), and by Griffiths' inequality the other couplings only help. (Numerically $\chi_cN^{2/3}=0.443$, twice the critical coupling $0.2217$ of the cubic Ising model.)
+
+(b) Plates in register also form $\Z^3$, now with $K_\parallel=\frac12\chi N$ along the stacks and $K_\perp=\frac12\chi\sqrt N$ sideways. A self-avoiding path is a sequence of straight runs along stacks, separated by sideways steps, for which there are $4$ directions. The runs from a given plate contribute at most $E=1+2\sum_{j\ge1}(\tanh K_\parallel)^j=\ee^{2K_\parallel}=\ee^{\chi N}$. So the sum over all self-avoiding paths that start at a given plate, of any length, is at most $\sum_{k\ge0}E\,(4E\tanh K_\perp)^k$. It is finite if $2\chi\sqrt N\,\ee^{\chi N}<1$. Then the part of the paths that leave $\Lam$ tends to $0$ as $\Lam$ grows, and by Lemma~\ref{lem:paths} the kinds mix. For $\chi N=\frac12\ln N-\ln\ln N$, which is positive, the left side is $1-2\ln\ln N/\ln N$, and this is less than $1$ since $N\ge4>\ee$. \qed
+
+The reason for the logarithm in (b) is that a stack is almost a one-dimensional system: thermal fluctuations break it at a density $\ee^{-\chi N}$, and the weak sideways contacts must repair this. Parallel rods have no such weak direction.
+
+\section{Isolated vacant sites: proof of Theorem~\ref{thm:vac}}\label{sec:vac}
+Every $2\times2\times2$ cube contains at most one vacant site, so the density is at most $1/8$. All neighbours of a vacant site are occupied, also the diagonal ones. A chain has at most $4N+2$ contacts as before, so Theorem~\ref{thm:mix} and its proof hold. For separation we go through the proof of Section~\ref{sec:sep}.
+
+\begin{lemma}\label{lem:vac}
+A non-empty finite union $S$ of chains, among them $x$, has at least $s(x)$ contacts with the chains outside $S$.
+\end{lemma}
+\begin{proof}
+Let $c(S)$ be the number of these contacts. For $v\in V$ let $k_v$ be the number of its six neighbours in $S$, and let $S'$ be $S$ together with all $v\in V$ with $k_v\ge4$. Bonds between $S'$ and its complement are either contacts of $S$ or bonds at a vacant site, so their number is
+\begin{equation}\label{eq:vac1}
+ \abs{\partial S'}=c(S)+\sum_{v\in V}\min(k_v,6-k_v).
+\end{equation}
+Let $c_v$ be the number of pairs $(a,b)$ of neighbours of $v$ with $a\in S$, $b\notin S$ and $a,b$ not opposite to each other. If $\min(k_v,6-k_v)=1$, then $c_v=4$. If it is $2$, then $c_v=8$ or $6$. If it is $3$, then $c_v=8$ or $6$. In all cases $\min(k_v,6-k_v)\le\frac12c_v$.
+
+For such a pair the site $m=a+b-v$ is a neighbour of both $a$ and $b$, and it is occupied because $\nrm{m-v}=1$. If $m\in S$, the bond $mb$ is a contact of $S$, otherwise the bond $am$ is. We count how often a contact, say between $p\in S$ and $p'\notin S$, is obtained in this way. The vacant site $v$ must be one of the sites $p+u$, $p'+u$ with a unit vector $u$ perpendicular to the bond, and then $(a,b)$ is determined: $(a,b)=(p,p'+u)$ if $v=p+u$, and $(p+u,p')$ if $v=p'+u$. For one $u$ at most one of $p+u,p'+u$ is vacant. If $u$ and $u'$ are perpendicular, the sites $p+u,p'+u$ have distance $\nrm\cdot\le1$ from the sites $p+u',p'+u'$, so only one of these pairs contains a vacant site. So at most two vacant sites use the same contact, and $\sum_vc_v\le2c(S)$. With \eqref{eq:vac1}, $\abs{\partial S'}\le2c(S)$. As in Lemma~\ref{lem:shadow}, $\abs{\partial S'}\ge2(\abs{\pi_1S'}+\abs{\pi_2S'}+\abs{\pi_3S'})\ge2s(x)$.
+\end{proof}
+
+Stage A: the rate is now $s/2$ instead of $s$, and $\E\,n(\sA)\le\frac{(2R-1)^3}N\,\ee^{-s\sA/2}$. Stage B: $S_r\setminus V$ is connected for $r\ge1$, because the unit squares of the surface $S_r$ that contain a vacant site $v$ (three at a corner, otherwise four) form a disc whose boundary is a closed path of occupied sites through all neighbours of $v$ in $S_r$; so every path in $S_r$ can avoid the vacant sites. Therefore a class $D$ that does not contain $S_r\setminus V$ has at least $1$ contact in $S_r$ with other classes, and $3h$ is replaced by $h$ in \eqref{eq:fail}. Blocks: the inner boxes of neighbouring blocks have at least two neighbouring sites in common, one of which is occupied. Constants, again with $R=\lfloor s^2\rfloor$: $2s\sA\le2(12\ln s-2\ln N+39.62)=24\ln s-4\ln N+79.24$ and $2s\sB\le3\cdot7.42=22.26$, in total less than $24\ln s-4\ln N+105$. For $s=3N^{2/3}$ this is at most $12\ln N+131.4$, divided by $3N^{2/3}$. \qed
+
+\section{Packings that rearrange themselves, and the jump of the composition}\label{sec:annealed}
+\begin{proof}[Proof of Theorem~\ref{thm:annealed}]
+Given the packing $\om\in\Omega_M$, the law $\PA_M$ of the kinds is $\PA_\Lam$ for the packing $\om$, with $\Lam$ the set of its free chains. The bounds of Theorems~\ref{thm:mix}, \ref{thm:sep} and~\ref{thm:stairs} hold for each $\om$, hence for the average. This proves (b); for a chain that is not free there is nothing to prove. Exchanging the names A and B maps $\PA_M$ to $\PB_M$ and does not change the packing. For (a) we need a bound for the number $d$ of steps. Let $x_0,x_1,\dots,x_d$ be chains, each a neighbour of the one before, such that $x_0$ contains the origin and $x_d$ is not free. Their union is connected, has $(d+1)N$ sites, and contains the origin and a site outside $B_M$. So $(d+1)N\ge M+2$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:jump}]
+Let $Z^{\mathrm A}_M(h)$, $Z^{\mathrm B}_M(h)$ be the sums of $W_M(\om)\exp(-\chi U+h\sum_x\sigma_x)$, the last sum over the free chains, for the two boundary conditions. The number $n_M$ of free chains is the same for all $\om\in\Omega_M$, since all chains have $N$ sites. For $h\ge0$,
+\[ \frac{\dd}{\dd h}\ln Z^{\mathrm A}_M(h)=\E\Big[\sum_x\sigma_x\Big]\ge0.9998\,n_M , \]
+because for every packing the mean of $\sigma_x$ does not decrease with $h$ and is at least $2\cdot0.9999-1$ at $h=0$. The derivative is at most $n_M$ in absolute value for all $h$. By symmetry $Z^{\mathrm B}_M(h)=Z^{\mathrm A}_M(-h)$. A chain that meets $B_{M-N}$ is contained in $B_M$; so a contact between a free chain and a chain that is not free has an end in $B_{M+1}\setminus B_{M-N}$. There are at most $C_NM^2$ such contacts, and changing the kinds of the chains that are not free changes $U$ by at most this number. So $\abs{\ln Z^{\mathrm A}_M(h)-\ln Z^{\mathrm B}_M(h)}\le\chi C_NM^2$ for all $h$, while $n_M\ge(2M-2N+1)^3/N$. Therefore a limit $f$ along a subsequence is the same for both boundary conditions, it is even, and $0.9998\,h\le f(h)\le h$ for $h\ge0$. This is \eqref{eq:jump}. (Limits exist because the functions are Lipschitz with constant $1$.) As a limit of convex functions, $f$ is convex; by \eqref{eq:jump} its one-sided derivatives at $0$ are at least $0.9998$ and at most $-0.9998$. For $\abs m\le0.9998$ we have $hm-f(h)\le0$ with equality at $h=0$, so the Legendre transform is $0$.
+\end{proof}
+For parallel rods of equal length above $2.198/N$ in a fixed packing the same proof gives a jump, with $\theta_{\Z^2}(p)$ in place of $0.9998$.
+
+\section{Comparison with the theories of mixtures}\label{sec:compare}
+\emph{Flory and Huggins.} In the mean-field picture each contact of a chain is unlike with probability $\phi_B$ or $\phi_A$. If every chain has $4N+2$ contacts, there are $(4N+2)/(2N)$ contacts per site, a fraction $2\phi_A\phi_B$ of them unlike. So in \eqref{eq:FH} $\chi_F=\chi(4N+2)/N$, and the critical value $\chi_FN=2$ reads $\chi(2N+1)=1$. Here $(4N+2)/N=6-2+2/N$ is the coordination number $6$ of the lattice without the two neighbours along the chain, corrected for the two ends. A cruder count, $\chi_F=6\chi$, ignores that the chain occupies these neighbours itself; it gives $3N\chi=1$, a value at which by Theorem~\ref{thm:mix} every packing by chains of $N\ge2$ sites still mixes. In what follows we use the count with $4N+2$. For staircases and rods, which have exactly this number of contacts, Theorem~\ref{thm:mix} says that they do not separate below the value of Flory and Huggins, and Theorem~\ref{thm:stairs} that they do separate a factor of order $\ln N$ above it; for parallel rods the factor is $4.4$. A chain that touches itself has fewer contacts with others, and its own mean-field value is higher. For compact cubes it is $\chi\cdot3N^{2/3}=1$. So our results are consistent with the theory of Flory and Huggins if the contacts are counted for the packing at hand. That this is also right for coils, with the constant $2$, is not shown here.
+
+\emph{The square-root law.} Suppose that an unlike contact costs a fixed energy $\varepsilon$, so $\chi=\varepsilon/kT$. The critical temperature $T_c$ of a packing by chains of $N$ sites then satisfies
+\begin{equation}\label{eq:Tc}
+ \frac{\varepsilon\,N^{2/3}}{2\ln N+20.4}\ \le\ kT_c\ \le\ \varepsilon\,(2N+1),\qquad N\ge1000,
+\end{equation}
+in every dense packing of the model of Section~\ref{sec:results}, by Theorems~\ref{thm:mix} and~\ref{thm:sep}. A law $T_c\sim N^{1/2}$, as in \cite{SC89,SC90}, is therefore impossible for long chains in this class, whatever the shape of the chains is. (With our constants the lower bound exceeds $\varepsilon N^{1/2}$ only for $N$ above about $1.4\cdot10^{11}$; for staircases and rods, with \eqref{eq:stairs}, for $N$ above about $5\cdot10^3$.) This is a statement about our lattice model, not a test of the integral equations, which describe a different system: a liquid in continuous space, with coils that are assumed to be ideal. The result was corrected within the same theory in 1993 \cite{SY93,YS93}, and simulations and experiments \cite{DB92,Ge92} agree with $T_c\sim N$. What the theorem adds is a reason that does not depend on an approximation: the surface of $N$ sites is at least of the order $N^{2/3}$, and only a chain that hides all but its surface could come near to this bound.
+
+\section{Programs, and a numerical illustration}\label{sec:num}
+The proofs above are complete without a computer. The programs that come with this paper are small tests; they can refute a lemma, not prove one. \texttt{check\_lemmas.py} tests Lemma~\ref{lem:spheres} for $r\le4$ by removing all pairs of bonds, Lemmas~\ref{lem:shadow} and~\ref{lem:vac} on $3000$ random sets, the shadows and packings of Section~\ref{sec:stairs}, the decay \eqref{eq:decay} in a simulation, and Lemmas~\ref{lem:paths} and~\ref{lem:perc} by exact enumeration of small systems. \texttt{check\_constants.py} compares the closed forms with the choice of $R,m,h$ in Section~\ref{ssec:const} on a grid of values of $s$ and $N$ and computes Table~\ref{tab:numbers}.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lrrrrll@{}}\toprule
+packing & $N$ & $L$ & chains & contacts & $\chi_cN$ & $\chi_c\times$ contacts$/2$\\ \midrule
+cubes in register & $8$ & $32$ & $4096$ & $24$ & $0.88$--$0.89$ & $1.33$\\
+ & $64$ & $32$ & $512$ & $96$ & $1.76$--$1.78$ & $1.32$--$1.33$\\
+\addlinespace
+parallel rods, random shifts & $4$ & $32$ & $8192$ & $18$ & $0.58$ & $1.30$\\
+ & $8$ & $32$ & $4096$ & $34$ & $0.63$ & $1.33$--$1.34$\\
+ & $16$ & $32$ & $2048$ & $66$ & $0.69$ & $1.43$\\
+\addlinespace
+staircases, random coins & $4$ & $24$ & $3456$ & $18$ & $0.55$ & $1.23$\\
+ & $8$ & $24$ & $1728$ & $34$ & $0.56$--$0.57$ & $1.19$--$1.21$\\
+ & $16$ & $48$ & $6912$ & $66$ & $0.56$--$0.57$ & $1.15$--$1.17$\\
+ & $24$ & $48$ & $4608$ & $98$ & $0.55$--$0.56$ & $1.13$--$1.15$\\
+\addlinespace
+coils (one path, cut) & $8$ & $32$ & $4096$ & $32$ & $0.61$ & $1.22$\\
+ & $32$ & $32$ & $1024$ & $109$ & $0.68$--$0.69$ & $1.16$--$1.17$\\
+ & $64$ & $32$ & $512$ & $208$ & $0.70$ & $1.13$--$1.14$\\
+ & $128$ & $32$ & $256$ & $400$ & $0.71$--$0.72$ & $1.12$\\
+ & $256$ & $32$ & $128$ & $780$ & $0.72$--$0.74$ & $1.11$--$1.12$\\
+\addlinespace
+plates in register & $16$ & $32$ & $2048$ & $48$ & $0.99$ & $1.48$--$1.49$\\
+ & $64$ & $32$ & $512$ & $160$ & $1.37$--$1.39$ & $1.72$--$1.74$\\
+ & $256$ & $32$ & $128$ & $576$ & $1.88$--$1.90$ & $2.12$--$2.13$\\
+\bottomrule\end{tabular}
+\medskip
+\caption{Estimates of $\chi_c$ by simulation in floating point, on periodic boxes of side $L$, three runs for each row (with different random packings in the case of rods, staircases and coils). ``Contacts'' is the mean number of contacts per chain; the last column is $\chi_c$ divided by the mean-field value for this number. An illustration, without error analysis and without extrapolation to large boxes.}\label{tab:num}
+\end{table}
+
+\texttt{colours.c} estimates $\chi_c$ for a fixed packing of a periodic box by cluster updates \cite{SW87}: it finds the $\chi$ at which $\av{\mu^2}^2/\av{\mu^4}=0.62$, $\mu$ the mean of $\sigma_x$ over the chains. Table~\ref{tab:num} shows the results. For cubes the exact mapping to the Ising model gives $\chi_cN^{2/3}=0.443$, which the program reproduces. The ``coils'' are pieces of one random path through all sites of the box. In all cases the estimates lie between the proved bounds. For plates $\chi_cN$ grows, as Theorem~\ref{thm:sharp}(b) says it must. For staircases and for coils $\chi_cN$ changes little, and the last column comes close to $1$: this is what Flory and Huggins predict. For staircases it is proved up to the factor $\ln N$, for coils it is not proved.
+
+\section{Open questions}\label{sec:open}
+(i) \emph{Coils.} Take a natural law of dense packings by flexible chains, for example all packings by self-avoiding chains with equal weight. Is $\chi_c$ of order $1/N$? Two things are missing. One is a proof that typical chains have large shadows: a random walk of $N$ steps has a shadow of order $N/\ln N$, which with Theorem~\ref{thm:sep} would give $(\ln N)^2/N$, but for chains in a dense packing nothing of this kind is known to us. The other is a version of stage A that tolerates a small density of compact chains; a well exposed chain could be surrounded by compact ones.
+
+(ii) \emph{The logarithm.} Theorem~\ref{thm:sharp} suggests that the true bound for a packing with shadows $s$ is of order $(1+\ln(s^{3/2}/N))/s$. This would have no logarithm for compact chains and keep it for plates.
+
+(iii) \emph{Solvent.} Clusters of vacant sites can screen chains from each other. How dilute may the system be?
+
+(iv) \emph{Two phases in one box.} At fixed composition one expects droplets with a surface tension. Our two states and the jump of the composition are the starting point for this, not the answer.
+
+\emph{Sources.} The papers \cite{SC89,SC90,SC91,SY93,YS93,Ge92} were available to us only through their published abstracts (\cite{SC90} only through its description in the abstract of \cite{YS93}); what we say about them rests on these. The papers \cite{SB87,SBH87} were also read as abstracts only, and \cite{DB92} is cited from the secondary literature. The article \cite{Do24} was consulted in its arXiv version. The other references are cited for well-known statements.
+
+\begin{thebibliography}{99}\small
+\bibitem{BHS00} I. Benjamini, O. H\"aggstr\"om, O. Schramm, On the effect of adding $\varepsilon$-Bernoulli percolation to everywhere percolating subgraphs of $\Z^d$, J. Math. Phys. \textbf{41} (2000), 1294--1297.
+\bibitem{BS96} I. Benjamini, O. Schramm, Percolation beyond $\Z^d$, many questions and a few answers, Electron. Commun. Probab. \textbf{1} (1996), 71--82.
+\bibitem{BT17} I. Benjamini, V. Tassion, Homogenization via sprinkling, Ann. Inst. Henri Poincar\'e Probab. Stat. \textbf{53} (2017), 997--1005; arXiv:1505.06069.
+\bibitem{BC03} M. Biskup, L. Chayes, Rigorous analysis of discontinuous phase transitions via mean-field bounds, Commun. Math. Phys. \textbf{238} (2003), 53--93.
+\bibitem{dG79} P.-G. de Gennes, \emph{Scaling Concepts in Polymer Physics}, Cornell University Press, 1979.
+\bibitem{DB92} H.-P. Deutsch, K. Binder, Critical behavior and crossover scaling in symmetric polymer mixtures: a Monte Carlo investigation, Macromolecules \textbf{25} (1992), 6214--6230.
+\bibitem{DG13} M. Disertori, A. Giuliani, The nematic phase of a system of long hard rods, Commun. Math. Phys. \textbf{323} (2013), 143--175.
+\bibitem{Do68} R. L. Dobrushin, The description of a random field by means of conditional probabilities and conditions of its regularity, Theory Probab. Appl. \textbf{13} (1968), 197--224.
+\bibitem{Do24} J. P. Donley, Closure to the PRISM equation derived from nonlinear response theory, J. Chem. Phys. \textbf{161} (2024), 124902; arXiv:2407.20392.
+\bibitem{ES88} R. G. Edwards, A. D. Sokal, Generalization of the Fortuin--Kasteleyn--Swendsen--Wang representation and Monte Carlo algorithm, Phys. Rev. D \textbf{38} (1988), 2009--2012.
+\bibitem{Fi67} M. E. Fisher, Critical temperatures of anisotropic Ising lattices. II. General upper bounds, Phys. Rev. \textbf{162} (1967), 480--485.
+\bibitem{Fl42} P. J. Flory, Thermodynamics of high polymer solutions, J. Chem. Phys. \textbf{10} (1942), 51--61.
+\bibitem{FK72} C. M. Fortuin, P. W. Kasteleyn, On the random-cluster model. I. Introduction and relation to other models, Physica \textbf{57} (1972), 536--564.
+\bibitem{Ge92} M. D. Gehlsen, J. H. Rosedale, F. S. Bates, G. D. Wignall, L. Hansen, K. Almdal, Molecular weight scaling in critical polymer mixtures, Phys. Rev. Lett. \textbf{68} (1992), 2452--2455.
+\bibitem{Gri67} R. B. Griffiths, Correlations in Ising ferromagnets. I, J. Math. Phys. \textbf{8} (1967), 478--483.
+\bibitem{Gr06} G. Grimmett, \emph{The Random-Cluster Model}, Springer, 2006.
+\bibitem{Ha60} T. E. Harris, A lower bound for the critical probability in a certain percolation process, Proc. Cambridge Philos. Soc. \textbf{56} (1960), 13--20.
+\bibitem{HL79} O. J. Heilmann, E. H. Lieb, Lattice models for liquid crystals, J. Stat. Phys. \textbf{20} (1979), 679--693.
+\bibitem{Hu42} M. L. Huggins, Some properties of solutions of long-chain compounds, J. Phys. Chem. \textbf{46} (1942), 151--158.
+\bibitem{IVZ06} D. Ioffe, Y. Velenik, M. Zahradn\'\i k, Entropy-driven phase transition in a polydisperse hard-rods lattice system, J. Stat. Phys. \textbf{122} (2006), 761--786.
+\bibitem{Ke80} H. Kesten, The critical probability of bond percolation on the square lattice equals $\frac12$, Commun. Math. Phys. \textbf{74} (1980), 41--59.
+\bibitem{LG71} J. L. Lebowitz, G. Gallavotti, Phase transitions in binary lattice gases, J. Math. Phys. \textbf{12} (1971), 1129--1133.
+\bibitem{LMP99} J. L. Lebowitz, A. Mazel, E. Presutti, Liquid--vapor phase transitions for systems with finite-range interactions, J. Stat. Phys. \textbf{94} (1999), 955--1025.
+\bibitem{LW49} L. H. Loomis, H. Whitney, An inequality related to the isoperimetric inequality, Bull. Amer. Math. Soc. \textbf{55} (1949), 961--962.
+\bibitem{On44} L. Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, Phys. Rev. \textbf{65} (1944), 117--149.
+\bibitem{Ru71} D. Ruelle, Existence of a phase transition in a continuous classical system, Phys. Rev. Lett. \textbf{27} (1971), 1040--1041.
+\bibitem{SB87} A. Sariban, K. Binder, Critical properties of the Flory--Huggins lattice model of polymer mixtures, J. Chem. Phys. \textbf{86} (1987), 5859--5873.
+\bibitem{SBH87} A. Sariban, K. Binder, D. W. Heermann, Monte Carlo test of the Flory--Huggins theory for polymer mixtures, Phys. Rev. B \textbf{35} (1987), 6873--6876.
+\bibitem{SC89} K. S. Schweizer, J. G. Curro, Integral equation theory of the structure and thermodynamics of polymer blends, J. Chem. Phys. \textbf{91} (1989), 5059--5081.
+\bibitem{SC90} K. S. Schweizer, J. G. Curro, RISM theory of polymer liquids: Analytical results for continuum models of melts and alloys, Chem. Phys. \textbf{149} (1990), 105--127.
+\bibitem{SC91} K. S. Schweizer, J. G. Curro, Analytic reference interaction site model--mean spherical approximation theory of flexible polymer blends: Effects of spatial and fractal dimensions, J. Chem. Phys. \textbf{94} (1991), 3986--4000.
+\bibitem{SY93} K. S. Schweizer, A. Yethiraj, Polymer reference interaction site model theory: New molecular closures for phase separating fluids and alloys, J. Chem. Phys. \textbf{98} (1993), 9053--9079.
+\bibitem{Sc49} R. L. Scott, The thermodynamics of high polymer solutions. V. Phase equilibria in the ternary system: polymer 1--polymer 2--solvent, J. Chem. Phys. \textbf{17} (1949), 279--284.
+\bibitem{SW87} R. H. Swendsen, J.-S. Wang, Nonuniversal critical dynamics in Monte Carlo simulations, Phys. Rev. Lett. \textbf{58} (1987), 86--88.
+\bibitem{WW68} J. C. Wheeler, B. Widom, Phase transitions and critical points in a model three-component system, J. Amer. Chem. Soc. \textbf{90} (1968), 3064--3071.
+\bibitem{WR70} B. Widom, J. S. Rowlinson, New model for the study of liquid--vapor phase transitions, J. Chem. Phys. \textbf{52} (1970), 1670--1684.
+\bibitem{YS93} A. Yethiraj, K. S. Schweizer, Integral equation theory of polymer blends: Numerical investigation of molecular closure approximations, J. Chem. Phys. \textbf{98} (1993), 9080--9093.
+\end{thebibliography}
+\end{document}
