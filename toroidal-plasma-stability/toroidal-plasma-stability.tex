@@ -1,0 +1,499 @@
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,graphicx,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A sufficient condition for ideal MHD stability of toroidal plasmas without mode numbers},pdfauthor={}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[lemma]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\B}{\mathbf B}\newcommand{\J}{\mathbf J}\newcommand{\Q}{\mathbf Q}\newcommand{\V}{\mathbf V}\newcommand{\A}{\mathbf A}
+\newcommand{\X}{\boldsymbol\xi}\newcommand{\n}{\mathbf n}\newcommand{\W}{\mathbf W}
+\newcommand{\g}{\nabla\psi}\newcommand{\gp}{\nabla\varphi}
+\newcommand{\abs}[1]{\lvert #1\rvert}\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\dW}{\delta W}\newcommand{\ms}{\mu_*}\newcommand{\eps}{\varepsilon}
+\newcommand{\cH}{\mathcal H}
+\DeclareMathOperator{\curl}{curl}\DeclareMathOperator{\divv}{div}\DeclareMathOperator{\sgn}{sgn}
+\emergencystretch=2em
+\raggedbottom
+\title[Ideal MHD stability without mode numbers]{A sufficient condition for ideal magnetohydrodynamic stability of toroidal plasmas without mode numbers, and a computer-assisted proof of internal stability for explicit Solov'ev equilibria}
+\author{\PaperAuthor}
+\date{Version 1, December 2026}
+\begin{document}
+\begin{abstract}
+A plasma in a toroidal magnetic field can be in equilibrium and still be lost, because a small displacement grows. In ideal magnetohydrodynamics (MHD) an equilibrium is linearly stable if the potential energy $\dW$, a quadratic form, is non-negative for every displacement. For toroidal plasmas that carry a current this is normally examined by codes that minimise $\dW$ over finitely many trial displacements. Such a calculation gives upper bounds for the minimum. It can prove instability, but not stability.
+
+We prove $\dW\ge0$ for three explicit axisymmetric equilibria with pressure and with a current on the magnetic axis. Their aspect ratios are $3.07$, $3.14$ and $1.61$, their elongations $1.77$, $1.92$ and $1.52$, the ratio $\beta$ of plasma pressure to magnetic pressure is $2.95$, $2.21$ and $3.51$ per cent, and the safety factor runs from $1.50$, $2.08$ and $1.97$ on the axis to $2.12$, $3.09$ and $3.85$ at the edge. The result also holds for every stronger toroidal field at the same poloidal field, for every smaller plasma bounded by a magnetic surface of the same field, and for all axisymmetric equilibria that are close enough in $C^3$.
+
+\emph{The model.} Ideal MHD, linearised. The plasma touches a perfectly conducting wall (fixed boundary). This assumption matters: without the wall, numerical work finds closely related equilibria highly unstable. The equilibria are of Solov'ev type: the toroidal current density does not fall off towards the edge, unlike in a real tokamak, and the pressure falls linearly with the poloidal flux to zero at the wall. Nothing is shown for a free plasma boundary, for resistivity and tearing modes, for kinetic effects, turbulence or large disturbances, or for real machines and their pressure limits.
+
+The proof has two parts. A sufficient condition, valid for toroidal equilibria with or without symmetry and free of mode numbers, reduces the question to one inequality for a function of three variables. Two programs with interval arithmetic then prove this inequality. Numerical work of the 1970s already indicated that such plasmas are stable when the wall is on the plasma; what we add is a proof for explicit cases. Sufficient criteria for toroidal plasmas were published in 1971 and 1973; we could read only their abstracts, and we claim no priority for our condition. The proofs and the programs were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+\subsection{The question}
+In a tokamak a hot gas of ions and electrons is held away from the wall by a magnetic field. The field lines wind around nested surfaces, each of the shape of a torus. The field has a strong component the long way round, made by coils outside, and a weaker component the short way round, made by an electric current in the plasma itself. The number of turns the long way that a field line makes during one turn the short way is called the safety factor~$q$. The plasma pressure pushes outwards and the electromagnetic force pushes back. If the two balance at each point, the plasma is in equilibrium.
+
+Equilibrium is not enough. A pencil on its tip is in equilibrium too. The question is what happens after a small push. The simplest useful model is ideal magnetohydrodynamics, in which the plasma is a perfectly conducting gas. In this model Bernstein, Frieman, Kruskal and Kulsrud \cite{BFKK} gave the answer in 1958 in the form of an energy principle: displace the plasma by a small vector field $\X$ and compute the change $\dW[\X]$ of the potential energy to second order. If $\dW[\X]\ge0$ for all $\X$, no small disturbance grows exponentially; if $\dW[\X]<0$ for some $\X$, some small disturbance does \cite{Laval}.
+
+For a torus there are infinitely many shapes of the disturbance to be tested. They are usually sorted by the number $n$ of periods the long way round. Computer codes take one $n$ at a time and minimise $\dW$ over a finite set of trial functions. The minimum over a finite set is never below the true minimum, so a negative value proves instability, while positive values prove nothing. The most dangerous disturbances are often concentrated in thin layers or have very large $n$, exactly where a finite set is poor. This is a question of logic and not of the quality of the codes, which agree well with each other and are used with success. But it leaves room for a different kind of statement: a \emph{proof} that $\dW\ge0$ for a given toroidal plasma with pressure and current and for \emph{every} displacement that the model admits.
+
+\subsection{The result}
+We prove such a statement for explicit equilibria. Figure~\ref{fig:cross} shows their cross-sections.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\textwidth]{figure.pdf}
+\caption{The three equilibria. Magnetic surfaces in the half plane $(R,Z)$, where $R$ is the distance from the axis of symmetry in units of the radius of the magnetic axis (cross); the thick line is the wall. Right: the safety factor as a function of the normalised poloidal flux, for the weakest toroidal field that is allowed in Theorem~\ref{thm:2}. The figure is an illustration and plays no role in the proof.}\label{fig:cross}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{A sufficient condition} (Theorem~\ref{thm:1}). Split the current density of an equilibrium into a constant multiple of the magnetic field and a rest: $\J=\ms\B+\g\times\V$, where $\psi$ labels the magnetic surfaces. If $\ms$ is small enough compared with the inverse height of the plasma, and if one can choose the field $\V$ such that a certain function $C$, built from $\V$ and its derivatives, is positive in the whole plasma, then $\dW[\X]\ge0$ for every displacement. No symmetry is assumed and no mode number occurs.
+\item \emph{Three explicit equilibria} (Theorem~\ref{thm:2}). For three equilibria in closed form we give $\V$ in closed form. Two programs with interval arithmetic, written with different methods, show $C>\frac1{20}$.
+\item \emph{An open set} (Theorem~\ref{thm:3}). Because $C$ has room to spare, all axisymmetric equilibria in a neighbourhood are stable in the same sense. The size of the neighbourhood is not computed.
+\end{itemize}
+
+\subsection{What is not shown}\label{sec:not}
+The word \emph{stable} is used in this paper only in the following sense: linearly stable in ideal MHD, with the plasma boundary fixed at a perfectly conducting wall. In particular:
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Free boundary.} In a real machine there is a gap between plasma and wall. Disturbances that move the plasma surface, such as external kinks and the vertical displacement of the whole plasma, are excluded here by assumption. They are not shown to be harmless. On the contrary, the calculations of Kerner \cite{Kerner77} find closely related equilibria highly unstable to external kinks once the wall is taken away.
+\item \emph{Flat current.} In a real tokamak the toroidal current density falls to a small value at the edge. In our examples it does not. In A and B it differs over the cross-section by less than $18$ per cent from its value on the axis, in C it is twice as large at the inner edge as on the axis. In a real tokamak the safety factor at the edge is usually about three times its value at the centre or more. Our examples have the ratios $1.41$, $1.49$ and $1.96$.
+\item \emph{Effects outside the model.} Resistivity and with it tearing modes (each of the three plasmas contains a surface with $q=2$ or $q=3$, where such modes can occur), viscosity, kinetic effects, fast particles, plasma flow and turbulence are left out. The statement is about small disturbances and says nothing about large ones.
+\item \emph{Pressure limits of machines.} The numbers for $\beta$ below are values at which our proof works for special equilibria. They are neither the largest possible values nor a prediction for a device.
+\end{itemize}
+
+\subsection{Earlier work}\label{sec:earlier}
+For the straight cylinder Newcomb \cite{Newcomb} solved the problem completely in 1960. In toroidal geometry with an additional ring conductor \emph{inside} the plasma Rebhan \cite{Rebhan69} showed in 1969 that axisymmetric equilibria with a purely poloidal field are stable against all perturbations if the pressure profile is chosen suitably (the pressure must not fall to zero at the wall), and that without the ring such equilibria are unstable near the magnetic axis if the surfaces there are ``reasonably'' shaped.
+
+\emph{Sufficient criteria.} Writing $\dW$ as a sum of squares plus a remainder goes back to \cite{BFKK}. Lortz, Rebhan and Spies \cite{LRS} described in 1971 a class of sufficient criteria that contains the earlier ones. An application of this criterion by Rebhan \cite{Rebhan72} notes that it requires the current density to vanish on the magnetic axis, and the study of Correa \cite{Correa} makes this assumption. In 1973 Lortz \cite{Lortz73} published a sufficient criterion which, according to its abstract, admits a non-vanishing current on the axis together with a decreasing pressure and applies to axisymmetric plasmas without interior conductors. Lortz and N\"uhrenberg \cite{LN73} compared it with the necessary criterion of Mercier \cite{Mercier}; the abstract says that the comparison is restricted to the neighbourhood of the magnetic axis, and Kerner \cite{Kerner75} describes it in the same way. See also \cite{LN76} for three-dimensional configurations, \cite{DobrottChu} for axisymmetric perturbations, and \cite{TT07} for a condition of this type that includes flow along the field.
+
+\emph{We could read only the abstracts of \cite{LRS,Lortz73,LN73,LN76}.} So we cannot exclude that Theorem~\ref{thm:1}, or a statement that implies it, is contained in them, or that the criterion of 1973 has been evaluated for a whole plasma of our type. We therefore make no claim of priority for the sufficient condition. For thin plasmas around the magnetic axis a proof of stability may well be contained in \cite{LN73}: Kerner \cite{Kerner77} notes that for large elongations the sufficient criterion of that paper coincides with the necessary one. What we have not found in the literature is a proof of $\dW\ge0$ for all displacements of an explicit toroidal equilibrium of finite aspect ratio that has pressure, a current on the axis and no conductor inside.
+
+\emph{Numerical work.} Kerner \cite{Kerner77,Kerner78} studied a class of Solov'ev equilibria with a normal-mode code. It is the family of Section~\ref{sec:family} with $d=0$ (our examples have $d>0$). For disturbances that leave the boundary at rest, with $n\ne0$, the report states ``strong numerical evidence'' that Mercier's necessary criterion is also sufficient, and that stable equilibria of high $\beta$ exist in this model. It also notes that in this method the lowest eigenvalue ``is always approximated from above''. Three codes were compared on equilibria of the same type in \cite{Chance}. So the physical fact that such plasmas are stable with a wall on the plasma has been known numerically since the 1970s. Our contribution is a proof for explicit cases, with a condition short enough to be checked rigorously on the whole plasma. A recent public record \cite{Stapleton} contains formal proofs about exact equilibria of a related type; for stability it treats a local interchange condition, which is necessary but does not cover all displacements.
+
+\emph{Other recent proofs.} Maeda \cite{Maeda} proves ideal stability of a line-tied, not toroidal, equilibrium in reduced MHD up to a certain length, also with ball arithmetic. Toroidal equilibria \emph{without} symmetry are known in closed form since autumn 2026 \cite{Issan1,Issan2}. Xie \cite{Xie} proves ideal instability for several of them and reports instability for every published explicit example whose stability could be determined. We know these works from their abstracts.
+
+\emph{Constant $\ms$.} That a force-free field $\curl\B=\ms\B$ with small constant $\ms$ in a given domain is stable is classical; see Woltjer \cite{Woltjer}, Voslamber and Callebaut \cite{VC} and Taylor \cite{Taylor}. We use the same mechanism for a part of the current only (Lemma~\ref{lem:hel}).
+
+\subsection{Status of the proofs}
+The proofs, the programs and this text were made by AI systems; no human specialist has checked them. Lemmas and theorems are proved in the text. The inequality of Proposition~\ref{prop:cert} rests on programs, which are part of this publication (\PaperLink). Running the programs does not verify the rest of the proof. Statements in Section~\ref{sec:compare} are floating-point results and are marked as such.
+
+\section{Equilibrium and energy}\label{sec:setting}
+Units are chosen with $\mu_0=1$. Let $\Omega\subset\R^3$ be a bounded domain with $C^1$ boundary and outer normal $\n$. An equilibrium consists of $\B\in C^1(\overline\Omega;\R^3)$, $\psi\in C^2(\overline\Omega)$ and $p=p(\psi)\ge0$ with
+\begin{equation}\label{eq:eq}
+\divv\B=0,\quad \J=\curl\B,\quad \J\times\B=\nabla p,\quad \B\cdot\g=0\ \text{ in }\Omega,\qquad \B\cdot\n=0\ \text{ on }\partial\Omega .
+\end{equation}
+We write $P(\psi):=-p'(\psi)$ and assume $P\in C^1$. Where $p'(\psi)\neq0$ the condition $\B\cdot\g=0$ follows from the force balance; for axisymmetric equilibria with flux function $\psi$ it always holds.
+
+Admissible displacements are the fields $\X\in H^1(\Omega;\R^3)$ with $\X\cdot\n=0$ on $\partial\Omega$. Put
+\[
+\A:=\X\times\B,\qquad \Q:=\curl\A,\qquad X:=\X\cdot\g .
+\]
+$\Q$ is the change of the magnetic field. With the adiabatic index $\gamma>0$ the energy is \cite{BFKK,Freidberg}
+\begin{equation}\label{eq:dW}
+2\dW[\X]=\int_\Omega\Big(\abs{\Q}^2-\X\cdot(\J\times\Q)+(\X\cdot\nabla p)\divv\X+\gamma p\,(\divv\X)^2\Big)\,dV .
+\end{equation}
+For complex displacements the form splits into the sum for the real and the imaginary part, so real $\X$ suffice.
+
+\section{A sufficient condition without mode numbers}\label{sec:crit}
+\begin{theorem}\label{thm:1}
+Let $(\B,\psi,p)$ be an equilibrium as in Section~\ref{sec:setting}, and let the set where $\g=0$ have measure zero. Suppose that there are a constant $\ms$ and a field $\V\in C^1(\overline\Omega;\R^3)$ with
+\begin{equation}\label{eq:split}
+\J=\ms\B+\g\times\V .
+\end{equation}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item Then $\V\cdot\B=P$, and $\curl\V\times\B=\lambda\,\g$ with a function $\lambda$ defined where $\g\ne0$.
+\item If $\lambda$ is bounded, then for every admissible $\X$
+\begin{equation}\label{eq:new}
+2\dW[\X]=\int_\Omega\Big(\abs{\Q}^2-\ms\,\A\cdot\Q+2X\,\V\cdot\Q+(P'+\lambda)X^2+\gamma p\,(\divv\X)^2\Big)dV .
+\end{equation}
+\item Suppose in addition that each line parallel to the $z$-axis meets $\Omega$ in a set of diameter at most $h$, and that $\eta:=1-\abs{\ms}h/\pi>0$. Then
+\begin{equation}\label{eq:crit}
+2\dW[\X]\ \ge\int_\Omega C\,X^2\,dV+\int_\Omega\gamma p\,(\divv\X)^2\,dV,\qquad
+C:=P'+\lambda-\frac{V_x^2+V_y^2}{\eta}-V_z^2 .
+\end{equation}
+\item If $C\ge c_0>0$, then $\dW[\X]\ge0$ for every admissible $\X$, and $\dW[\X]=0$ only if $\Q=0$, $X=0$ and $p\divv\X=0$, that is, only if $\X$ changes neither the magnetic field nor the pressure.
+\end{enumerate}
+\end{theorem}
+
+The direction called $z$ is arbitrary. The only global information about the plasma that enters is the length $h$. Because no Fourier decomposition is made, all toroidal mode numbers and all their superpositions are treated at once.
+
+\subsection{Proof of (i) and (ii)}
+\emph{(i)} Since $\g\cdot\B=0$,
+\[
+\J\times\B=(\g\times\V)\times\B=\V(\g\cdot\B)-\g(\V\cdot\B)=-(\V\cdot\B)\g ,
+\]
+and $\J\times\B=\nabla p=-P\g$. So $\V\cdot\B=P$ where $\g\ne0$. This set is dense, because its complement has measure zero, and both sides are continuous. The field $\g\times\V$ is $C^1$, because both factors are, and it is equal to $\J-\ms\B$, which has no divergence, so
+\[
+0=\divv(\g\times\V)=-\g\cdot\curl\V .
+\]
+Hence $\curl\V$ and $\B$ are both orthogonal to $\g$, and where $\g\neq0$ their cross product is parallel to $\g$.
+
+\emph{(ii)} We use $(\mathbf a\times\mathbf b)\times\mathbf c=\mathbf b(\mathbf a\cdot\mathbf c)-\mathbf a(\mathbf b\cdot\mathbf c)$ and $-\X\cdot(\J\times\Q)=\J\cdot(\X\times\Q)$. By \eqref{eq:split} the latter has two parts:
+\[
+\ms\B\cdot(\X\times\Q)=\ms\Q\cdot(\B\times\X)=-\ms\A\cdot\Q,\qquad
+(\g\times\V)\cdot(\X\times\Q)=X\,\V\cdot\Q-(\g\cdot\Q)(\V\cdot\X).
+\]
+Next, $\A\times\g=(\X\times\B)\times\g=X\B$ and therefore
+\[
+\g\cdot\Q=\g\cdot\curl\A=\divv(\A\times\g)=\divv(X\B)=\B\cdot\nabla X .
+\]
+Here $\A$ and $X$ are in $H^1$, because $\B$ and $\g$ are $C^1$. The product $X(\V\cdot\X)$ is in $W^{1,1}$, and since $\B\cdot\n=0$ and $\divv\B=0$,
+\begin{equation}\label{eq:parts}
+-\int_\Omega(\B\cdot\nabla X)(\V\cdot\X)\,dV=\int_\Omega X\,\B\cdot\nabla(\V\cdot\X)\,dV .
+\end{equation}
+The pressure term is $(\X\cdot\nabla p)\divv\X=-PX\divv\X=-X(\V\cdot\B)\divv\X$. From $\Q=(\B\cdot\nabla)\X-(\X\cdot\nabla)\B-\B\divv\X$ we get
+\[
+-(\V\cdot\B)\divv\X=\V\cdot\Q-\V\cdot(\B\cdot\nabla)\X+\V\cdot(\X\cdot\nabla)\B .
+\]
+We collect everything that is multiplied by $X$, except for the terms with $\ms$ and $\gamma$:
+\[
+\V\cdot\Q+\B\cdot\nabla(\V\cdot\X)+\V\cdot\Q-\V\cdot(\B\cdot\nabla)\X+\V\cdot(\X\cdot\nabla)\B
+=2\V\cdot\Q+\X\cdot(\B\cdot\nabla)\V+\V\cdot(\X\cdot\nabla)\B .
+\]
+By (i), $\V\cdot(\X\cdot\nabla)\B=\X\cdot\nabla(\V\cdot\B)-\B\cdot(\X\cdot\nabla)\V=P'X-\B\cdot(\X\cdot\nabla)\V$. Finally
+\[
+\X\cdot(\B\cdot\nabla)\V-\B\cdot(\X\cdot\nabla)\V=\sum_{i,j}\xi_iB_j(\partial_jV_i-\partial_iV_j)=-\curl\V\cdot(\X\times\B)=\X\cdot(\curl\V\times\B)=\lambda X ,
+\]
+almost everywhere. This proves \eqref{eq:new}. Before integration the two integrands differ by $\divv\big(X(\V\cdot\X)\B\big)$. This pointwise identity holds for every smooth $\X$, without boundary condition; the program \texttt{identity\_test.py} compares both sides at random points.\qed
+
+\subsection{The helicity lemma and proof of (iii) and (iv)}
+\begin{lemma}\label{lem:hel}
+Let $\Omega$ and $h$ be as in Theorem~\ref{thm:1}\,\textup{(iii)}, $\B\in C^1(\overline\Omega)$ with $\B\cdot\n=0$ on $\partial\Omega$, and $\X$ admissible. Then
+\[
+\Big|\int_\Omega\A\cdot\Q\,dV\Big|\le\frac h\pi\int_\Omega(Q_x^2+Q_y^2)\,dV .
+\]
+\end{lemma}
+\begin{proof}
+On $\partial\Omega$ both $\X$ and $\B$ are tangential, so $\A=\X\times\B$ is normal, that is $\n\times\A=0$. Let $\widetilde\A,\widetilde\Q$ be the extensions of $\A,\Q$ by zero to $\R^3$. For a test field $\boldsymbol\phi$, integration by parts gives $\int\widetilde\A\cdot\curl\boldsymbol\phi=\int_\Omega\Q\cdot\boldsymbol\phi$, because the boundary term contains only $\n\times\A$. So $\curl\widetilde\A=\widetilde\Q$ and $\divv\widetilde\Q=0$ as distributions on $\R^3$.
+
+Define for almost every $(x,y)$
+\[
+A'_x=\tfrac12\int_\R\sgn(z-z')\,\widetilde Q_y(x,y,z')\,dz',\qquad A'_y=-\tfrac12\int_\R\sgn(z-z')\,\widetilde Q_x(x,y,z')\,dz',\qquad A'_z=0 .
+\]
+Then $\A'\in L^2_{\rm loc}(\R^3)$. We have $-\partial_zA'_y=\widetilde Q_x$, $\partial_zA'_x=\widetilde Q_y$, and since $\partial_x\widetilde Q_x+\partial_y\widetilde Q_y=-\partial_z\widetilde Q_z$,
+\[
+\partial_xA'_y-\partial_yA'_x=\tfrac12\int_\R\sgn(z-z')\,\partial_{z'}\widetilde Q_z\,dz'=\widetilde Q_z .
+\]
+So $\curl\A'=\widetilde\Q$. The difference $\widetilde\A-\A'$ is a curl-free field in $L^2_{\rm loc}(\R^3)$ and hence a gradient $\nabla\chi$ with $\chi\in H^1_{\rm loc}(\R^3)$. As $\widetilde\Q$ has compact support and no divergence, $\int\nabla\chi\cdot\widetilde\Q=0$. Therefore
+\[
+\int_\Omega\A\cdot\Q\,dV=\int_\Omega(A'_xQ_x+A'_yQ_y)\,dV .
+\]
+Consider one vertical line that meets $\Omega$, and an interval $I$ of length $l\le h$ which contains the intersection. For $f\in L^2(I)$ let $g(z)=\frac12\int_I\sgn(z-z')f(z')\,dz'$. Then $g'=f$ on $I$, and $g$ has opposite values at the two ends of $I$. Continue $g$ by $g(z+l)=-g(z)$. The result is continuous and $2l$-periodic, and its Fourier series contains only the frequencies $\pi(2j+1)/l$, $j\in\mathbb Z$. So $\norm{g}_{L^2(I)}\le(l/\pi)\norm{f}_{L^2(I)}$. We apply this with $f=\widetilde Q_y$ and $f=\widetilde Q_x$. By the Cauchy--Schwarz inequality the integral of $A'_xQ_x+A'_yQ_y$ over the line is at most
+\[
+\frac{2l}\pi\norm{Q_x}_{L^2(I)}\norm{Q_y}_{L^2(I)}\le\frac h\pi\int_I(\widetilde Q_x^2+\widetilde Q_y^2)\,dz
+\]
+in absolute value. Integration over $(x,y)$ proves the lemma.
+\end{proof}
+
+\emph{Proof of (iii).} By \eqref{eq:new} and Lemma~\ref{lem:hel},
+\begin{equation}\label{eq:inter}
+2\dW[\X]\ge\int_\Omega\Big(\eta(Q_x^2+Q_y^2)+Q_z^2+2X\,\V\cdot\Q+(P'+\lambda)X^2+\gamma p\,(\divv\X)^2\Big)dV .
+\end{equation}
+Pointwise, $\eta Q_x^2+2XV_xQ_x\ge-X^2V_x^2/\eta$, and in the same way for $y$ and, with $1$ instead of $\eta$, for $z$. This is \eqref{eq:crit}.
+
+\emph{Proof of (iv).} If $\dW[\X]=0$, then \eqref{eq:crit} gives $X=0$ and $p\divv\X=0$. With $X=0$ the bound \eqref{eq:inter} gives $0\ge\eta\int\abs{\Q}^2$, so $\Q=0$. The change of the pressure is $-\X\cdot\nabla p-\gamma p\divv\X=PX-\gamma p\divv\X=0$.\qed
+
+\subsection{Remarks}
+\begin{remark}[Energy space and time evolution]\label{rem:form}
+Suppose that $\partial\Omega$ is of class $C^3$, $\B\in C^2(\overline\Omega)$, $p>0$ in $\Omega$, and that the hypotheses of (iii) hold with $C\ge0$. Consider the norm
+\begin{equation}\label{eq:norm}
+\norm{\X}_\cH^2=\int_\Omega\big(\abs{\X}^2+\abs{\Q}^2+p\,(\divv\X)^2\big)dV .
+\end{equation}
+The right-hand side of \eqref{eq:new} is continuous in this norm, because $\abs{\A}\le\abs\B\abs\X$ and $\abs X\le\abs{\g}\abs\X$, and it is at least $\int(\frac12\abs{\Q}^2+\gamma p(\divv\X)^2-K\abs\X^2)$ for some constant $K$. So $\dW$ extends to the closure $\cH$ of the admissible fields in this norm. The form is closable in $L^2$: if $\X_j\to0$ in $L^2$ and $\Q_j\to\Q$, $\sqrt p\divv\X_j\to D$ in $L^2$, then testing with functions of compact support in $\Omega$ gives $\Q=0$ and $D=0$. Hence $\dW$ is a closed form on $\cH$, and it is non-negative by \eqref{eq:crit}. Let the mass density $\rho$ be bounded and bounded below by a positive constant. Let $\mathcal L$ be the self-adjoint operator in $L^2(\Omega,\rho\,dV)$ that belongs to the form $2\dW$. Then $\mathcal L\ge0$.
+
+This $\mathcal L$ is the Friedrichs extension of $-\rho^{-1}\mathcal F$, where $\mathcal F\X=\nabla(\X\cdot\nabla p+\gamma p\divv\X)+\J\times\Q+\curl\Q\times\B$ is the linearised force, defined for the fields $\X\in C^2(\overline\Omega)$ with $\X\cdot\n=0$ on $\partial\Omega$. Indeed, for such $\X$ all terms are continuous, and integration by parts gives $2\dW[\X]=-\int\X\cdot\mathcal F\X$, because $\n\times\A=0$ and $\X\cdot\n=0$ on the wall. These fields are dense in the admissible fields in $H^1$, and so in the norm \eqref{eq:norm}: near the wall split $\X$ into its part along a $C^2$ extension of $\n$, whose coefficient vanishes on the wall, and the rest, and approximate both parts separately.
+
+The solutions of $\X_{tt}=-\mathcal L\X$ are $\cos(t\sqrt{\mathcal L})\X_0+\mathcal L^{-1/2}\sin(t\sqrt{\mathcal L})\X_1$, where $s^{-1/2}\sin(t\sqrt s)$ means $t$ at $s=0$. For $\X_0\in\cH$ and $\X_1\in L^2$ the kinetic energy stays bounded by its value at the start plus $\dW[\X_0]$, and the norm of $\X(t)$ in $L^2$ grows at most linearly. There is no exponentially growing solution. This is what \emph{linearly stable} means in this paper. Linear growth does occur: rotation of an axisymmetric plasma about the axis of symmetry and motion along the field, $\X=\B$, cost no energy.
+\end{remark}
+
+\begin{remark}[Relation to older sufficient criteria]\label{rem:old}
+Let $\sigma=\J\cdot\B/\abs\B^2$. The force balance gives $\J=\sigma\B+P\,\g\times\B/\abs\B^2$, and the solutions of \eqref{eq:split} are exactly
+\begin{equation}\label{eq:allV}
+\V=\frac{P}{\abs\B^2}\,\B+(\sigma-\ms)\,\frac{\B\times\g}{\abs{\g}^2}+g\,\g
+\end{equation}
+with an arbitrary function $g$ (where $\g\neq0$). For $\ms=0$ this is singular on a magnetic axis that carries a current, because $\g=0$ there while $\sigma\ne0$. This explains why criteria of the form $\ms=0$ need a vanishing current on the axis or a conductor inside the plasma. We subtract the constant $\ms$, equal to the value of $\sigma$ on the axis, and pay for it with the factor $\eta$ from Lemma~\ref{lem:hel}. For an axisymmetric plasma with $\psi,F,p$ of class $C^3$, $F\ne0$ (notation of Section~\ref{sec:examples}), whose magnetic axis is a non-degenerate minimum and the only critical point of $\psi$, a $C^1$ field $\V$ then exists; see Step~3 in the proof of Theorem~\ref{thm:3}. The freedom that remains is the function $g$. It is used to make $C$ positive.
+\end{remark}
+
+\begin{remark}[What the terms mean]
+In $C$ the three squares are losses. The gain must come from $P'+\lambda$. Here $\lambda$ contains the derivative of $\V$ across the magnetic surfaces and with it the shear, the curvature and the shape of the surfaces. For the examples below $P'=0$.
+\end{remark}
+
+\section{Three explicit equilibria}\label{sec:examples}
+\subsection{The family}\label{sec:family}
+Let $(R,\varphi,Z)$ be cylinder coordinates and put $r=R^2$, $z=Z^2$. The unit of length is the radius of the magnetic axis. For parameters $\alpha,k,d$ with $k\ge0$, $d>0$ let
+\begin{gather}
+\psi=w(r)\,z+U(r),\qquad w(r)=\alpha r+1-\alpha,\qquad U(r)=\tfrac k4(r-1)^2+d\,(r\ln r-r+1),\label{eq:psi}\\
+P=2(\alpha+k),\qquad N=2(1-\alpha)+4d,\qquad M=N+P,\notag\\
+\B=F\,\gp+\gp\times\g,\qquad F(\psi)=\big(F_0^2-2N\psi\big)^{1/2},\qquad p(\psi)=P\,(\psi_b-\psi).\label{eq:B}
+\end{gather}
+The plasma is the component around the point $R=1$, $Z=0$ of the set $\{\psi\le\psi_b\}$, rotated about the axis of symmetry. Its boundary is the wall. These are equilibria of the Solov'ev type \cite{Solovev}; the term with $r\ln r$ occurs in \cite{Zheng}. Table~\ref{tab:par} lists the parameters. The constants $r_l,r_h,Z_B$ are used in the proof only. A scaling $\B\to s\B$, $p\to s^2p$ and a scaling of all lengths change nothing in what follows, so each entry stands for plasmas of every size and field strength.
+
+\begin{table}[ht]\centering\small
+\caption{Parameters (exact numbers).}\label{tab:par}
+\setlength{\tabcolsep}{5pt}\begin{tabular}{@{}lccccccccccc@{}}\toprule
+& $\alpha$ & $k$ & $d$ & $P$ & $N$ & $M$ & $\psi_b$ & $F_*^2$ & $r_l$ & $r_h$ & $Z_B$\\\midrule
+A & $7/5$ & $0$ & $5/4$ & $14/5$ & $21/5$ & $7$ & $1/4$ & $45/2$ & $0.438$ & $1.697$ & $0.569$\\
+B & $7/5$ & $4/5$ & $11/10$ & $22/5$ & $18/5$ & $8$ & $7/25$ & $52$ & $0.436$ & $1.668$ & $0.598$\\
+C & $7/10$ & $2/5$ & $9/10$ & $11/5$ & $21/5$ & $32/5$ & $16/25$ & $34$ & $0.119$ & $2.217$ & $0.867$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}\label{thm:2}
+Let $(\alpha,k,d)$, $\psi_b$ and $F_*^2$ be one of the rows of Table~\ref{tab:par}. For every $F_0$ with $F_0^2\ge F_*^2$, for every wall $\{\psi=\psi_b'\}$ with $0<\psi_b'\le\psi_b$ (and $p=P(\psi_b'-\psi)$), and for every $\gamma>0$, the equilibrium \eqref{eq:psi}--\eqref{eq:B} satisfies
+\begin{equation}\label{eq:thm2}
+2\dW[\X]\ \ge\ \frac1{20}\int_\Omega(\X\cdot\g)^2\,dV+\gamma\int_\Omega p\,(\divv\X)^2\,dV
+\end{equation}
+for all $\X\in H^1(\Omega;\R^3)$ with $\X\cdot\n=0$ on the wall, and for all $\X$ in the energy space of Remark~\ref{rem:form}. Hence it is linearly stable in ideal MHD against all displacements whose normal component vanishes at the wall, for all toroidal mode numbers at once, $n=0$ included.
+\end{theorem}
+
+The function $p(\psi)$ is the same for all $F_0$. As $F_0$ grows from $F_*$ to infinity at fixed poloidal field, $\beta$ falls from the value in Table~\ref{tab:facts} to $0$, and $q$ rises.
+
+\begin{table}[ht]\centering\small
+\caption{Properties of the three equilibria at the weakest allowed toroidal field, $F_0=F_*$. $R_g$ is the mean of the smallest and the largest radius of the plasma, $a$ half their difference; $q_{95}$ belongs to $\psi=0.95\,\psi_b$; $\beta=2\langle p\rangle/B^2$ with the volume average of $p$ and $B=F_0/R_g$. The value $F_0=RB_\varphi$ belongs to the magnetic axis; with the slightly weaker field $F(\psi_b)/R_g$ of the coils alone one gets the numbers in brackets. $\beta_N$ is $\beta$ in per cent divided by $I/(aB)$ in MA/(m\,T). Triangularity: floating point. All other entries: from rigorous enclosures (\texttt{facts.py}), correct up to one unit in the last digit.}\label{tab:facts}
+\begin{tabular}{@{}lcccccccc@{}}\toprule
+& $R_g/a$ & elongation & triangularity & $q$ axis & $q_{95}$ & $q$ edge & $\beta$ & $\beta_N$\\\midrule
+A & $3.069$ & $1.774$ & $0.46$ & $1.500$ & $2.07$ & $2.12$ & $2.95\,\%$ ($3.26\,\%$) & $1.445$\\
+B & $3.139$ & $1.922$ & $0.43$ & $2.082$ & $3.01$ & $3.09$ & $2.21\,\%$ ($2.30\,\%$) & $1.395$\\
+C & $1.607$ & $1.517$ & $0.24$ & $1.966$ & $3.65$ & $3.85$ & $3.51\,\%$ ($4.16\,\%$) & $1.446$\\\bottomrule
+\end{tabular}
+\end{table}
+
+A and B have the aspect ratio, elongation, triangularity and $\beta$ of a conventional tokamak, C has the aspect ratio of a compact one. The current profile is not that of a real machine (Section~\ref{sec:not}).
+
+\subsection{Equilibrium and geometry}
+\begin{lemma}\label{lem:gs}
+The fields \eqref{eq:psi}, \eqref{eq:B} satisfy \eqref{eq:eq}, and $\J=-F'\B+P R^2\gp$ with $F'=-N/F$.
+\end{lemma}
+\begin{proof}
+With $\Delta^*\psi:=R\,\partial_R(\psi_R/R)+\psi_{ZZ}$ one has $\curl\B=F'\g\times\gp+\Delta^*\psi\,\gp=-F'\B+(FF'+\Delta^*\psi)\gp$. Since $\partial_R=2R\,\partial_r$, $R\,\partial_R(\psi_R/R)=4r\,\partial_r^2\psi=4rU''=2kr+4d$, and $\psi_{ZZ}=2w$. So $\Delta^*\psi=2(\alpha+k)r+2(1-\alpha)+4d=Pr+N$, while $FF'=-N$. This gives the formula for $\J$. As $\B\cdot\g=0$, $\J\times\B=PR^2\gp\times(\gp\times\g)=-P\g=\nabla p$. The remaining conditions are clear.
+\end{proof}
+
+\begin{lemma}\label{lem:geo}
+Suppose that $w>0$ on $[r_l,r_h]$, $r_l<1<r_h$, $U(r_l)>\psi_b$, $U(r_h)>\psi_b$ and
+\begin{equation}\label{eq:chord}
+w(r)Z_B^2+U(r)>\psi_b\qquad(r_l\le r\le r_h).
+\end{equation}
+Then for $0<\psi_b'\le\psi_b$ the plasma has the cross-section $\{r_l<r<r_h,\ wz+U\le\psi_b'\}$, it is a solid torus with smooth boundary, $\g$ vanishes only on the magnetic axis $R=1$, $Z=0$, and $\abs Z<Z_B$ in the plasma.
+\end{lemma}
+\begin{proof}
+$U'(r)=\frac k2(r-1)+d\ln r$ is increasing and vanishes at $r=1$, so $U$ is convex with minimum $U(1)=0$. For $r\in[r_l,r_h]$ the set $\{wZ^2\le\psi_b'-U\}$ is an interval symmetric about $0$, or empty; it is empty at $r_l$ and $r_h$. The $r$ with $U(r)\le\psi_b'$ form an interval around $1$ inside $(r_l,r_h)$. So the set in the lemma is connected and closed, does not touch the lines $r=r_l,r_h$, and is the component in question. At a critical point $\psi_Z=2wZ=0$, hence $Z=0$, and then $U'(r)=0$, hence $r=1$. So $\psi_b'$ is a regular value. The bound for $\abs Z$ follows from \eqref{eq:chord}.
+\end{proof}
+
+\subsection{The choice of the field \texorpdfstring{$\V$}{V}}
+Let $u=1/F_0^2$, $x=r-1$, and
+\begin{gather*}
+f=\frac F{F_0}=(1-2Nu\psi)^{1/2},\quad f_U=(1-2NuU)^{1/2},\quad L(r)=\frac{\ln r}{r-1}\ (L(1)=1),\\
+Y=\tfrac k2+dL,\qquad \frac Ux=\tfrac k4x+d(rL-1),\qquad \psi_r=\alpha z+xY .
+\end{gather*}
+$L$ is positive and real analytic for $r>0$. Let $\ms=M/F_0$, and let $m_1(r,z)$ be the polynomial
+\begin{align*}
+\text{A:}\quad m_1&=\tfrac{29}{20}+\tfrac{13}5z,\\
+\text{B:}\quad m_1&=\tfrac{17}{10}+\tfrac{47}5z-35z^2+\tfrac{151}{10}z^3-\tfrac{13}5x+\tfrac{14}5xz-60xz^2+\tfrac1{10}x^2-\tfrac{84}5x^2z+\tfrac{27}{10}x^3,\\
+\text{C:}\quad m_1&=\tfrac25+\tfrac{14}5z-\tfrac{37}{10}z^2+\tfrac95z^3-\tfrac3{10}x+\tfrac35xz-\tfrac{23}{10}xz^2+\tfrac32x^2-\tfrac{17}5x^2z-x^3 .
+\end{align*}
+These polynomials were found by numerical optimisation. How they were found plays no role in the proof. Define
+\begin{gather}
+m_0(r)=\frac{1}{2rY}\Big(P+\frac{2NMu\,(U/x)}{1+f_U}\Big),\qquad m=m_0+z\,m_1,\label{eq:m}\\
+b=\frac{NMu}{f_U+f}-\frac rw\big(\alpha m_0+\psi_r\,m_1\big),\qquad \ell=\ms-\frac NF=\sqrt u\Big(M-\frac Nf\Big),\label{eq:b}\\
+V_R=\frac{Zb}R,\qquad V_\varphi=\frac\ell R,\qquad V_Z=-m .\label{eq:V}
+\end{gather}
+
+\begin{lemma}\label{lem:V}
+Under the hypotheses of Lemma~\ref{lem:geo}, and if $2Nu\psi_b<1$, the field $\V$ is smooth on the plasma, $\J=\ms\B+\g\times\V$, and
+\begin{equation}\label{eq:lam}
+\lambda=-2\,\partial_rm-\frac{b+2z\,\partial_zb}r+\frac{N^2u}{f^2r} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+On the plasma $r,w,Y,f,f_U$ are positive, since $0\le U\le\psi\le\psi_b$. So $\V$ is smooth there. By Lemma~\ref{lem:gs}, $\J-\ms\B=-\ell\B+PR^2\gp$.
+
+\emph{Poloidal part.} The part of $\g\times\V$ in the $(R,Z)$ plane is $\g\times\ell\gp=-\ell\,\gp\times\g$, as required.
+
+\emph{Toroidal part.} The $\varphi$-component of $\g\times\V$ is $\psi_ZV_R-\psi_RV_Z$, where $\psi_Z=2wZ$ and $\psi_R=2R\psi_r$. It must be equal to $PR-\ell F/R=T/R$ with $T:=Pr+N-Mf$. So the condition is
+\begin{equation}\label{eq:T}
+2wz\,b+2r\psi_r\,m=T .
+\end{equation}
+For $z=0$ we have $\psi=U$, $\psi_r=xY$, and
+\[
+T|_{z=0}=Px+M(1-f_U)=Px+\frac{2NMuU}{1+f_U}=2rxY\,m_0 ,
+\]
+so \eqref{eq:T} holds there. For general $z$,
+\[
+T-T|_{z=0}=M(f_U-f)=\frac{2NMu\,wz}{f_U+f},\qquad
+2r\psi_rm-2rxY\,m_0=2rz\,(\alpha m_0+\psi_rm_1),
+\]
+and \eqref{eq:T} becomes the definition of $b$ after division by $2wz$.
+
+\emph{The function $\lambda$.} Since $RV_\varphi=\ell(\psi)$, $\curl\V=\ell'\,\g\times\gp+(\partial_ZV_R-\partial_RV_Z)R\gp$. With $\B=F\gp+\gp\times\g$ and $\abs{\gp}^2=1/r$,
+\[
+\curl\V\times\B=-\Big(\frac{\ell'F}{r}+\frac{\partial_ZV_R-\partial_RV_Z}R\Big)\g .
+\]
+Here $\ell'=NF'/F^2=-N^2/F^3$, $\partial_RV_Z/R=-2\partial_rm$ and $\partial_ZV_R/R=(b+2z\partial_zb)/r$. As $F^2=f^2/u$, \eqref{eq:lam} follows.
+\end{proof}
+
+\subsection{The inequality that remains}
+By Lemma~\ref{lem:geo} each line parallel to the axis of symmetry meets the plasma in a segment shorter than $h:=2Z_B$. So with
+\begin{equation}\label{eq:C}
+\eta=1-\frac{2Z_BM\sqrt u}\pi,\qquad C(r,z,u)=\lambda-m^2-\frac{z\,b^2+\ell^2}{r\,\eta}
+\end{equation}
+the function $C$ is the one of Theorem~\ref{thm:1}, because $P'=0$, $V_R^2+V_\varphi^2=(zb^2+\ell^2)/r$ and $V_Z=-m$. It is an explicit elementary function of three real variables.
+
+\begin{proposition}[proved by the programs of Section~\ref{sec:prog}]\label{prop:cert}
+For each row of Table~\ref{tab:par}:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item $w(r_l)>0$, $U(r_l)>\psi_b$, $U(r_h)>\psi_b$, and \eqref{eq:chord} holds;
+\item $C(r,z,u)>\frac1{20}$ for all $r\in[r_l,r_h]$, $z\in[0,Z_B^2]$ with $wz+U\le\psi_b$ and all $u\in[0,1/F_*^2]$, and $\eta>0.39$ for these $u$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:2}]
+Since $\alpha>0$, $w>0$ on $[r_l,r_h]$ by (a), and Lemma~\ref{lem:geo} applies. The numbers $2N\psi_b/F_*^2$ are $0.094$, $0.039$ and $0.159$ (rounded up), so Lemma~\ref{lem:V} applies. The set where $\g=0$ is a circle. By \eqref{eq:lam}, $\lambda$ is bounded. So the hypotheses of Theorem~\ref{thm:1} hold with $c_0=\frac1{20}$, and \eqref{eq:crit} is \eqref{eq:thm2}. For a smaller wall $\psi_b'$ the fields $\B$ and $\V$ and the functions $\lambda$ and $C$ are the same, and the domain is smaller, so the same bound for $C$ and the same $h$ can be used. The extension to the energy space is Remark~\ref{rem:form}: the wall is smooth, and $p>0$ inside.
+\end{proof}
+
+\section{Nearby equilibria}\label{sec:open}
+The examples have special profiles. The next theorem says that this is not essential. Let $D$ be the closed cross-section of one of the equilibria of Theorem~\ref{thm:2} with wall $\psi_b'$ and a fixed $F_0\ge F_*$, let $K$ be a compact neighbourhood of $D$ in $\{R>0\}$, and $I$ a compact interval that contains $[0,\psi_b']$ in its interior.
+
+\begin{theorem}\label{thm:3}
+There is $\eps>0$ with the following property. Let $\tilde\psi\in C^3(K)$, $\tilde F,\tilde p\in C^3(I)$ and $\tilde\psi_b\in\R$ satisfy
+\[
+\norm{\tilde\psi-\psi}_{C^3(K)}+\norm{\tilde F-F}_{C^3(I)}+\norm{\tilde p-p}_{C^3(I)}+\abs{\tilde\psi_b-\psi_b'}<\eps ,
+\]
+and let $\widetilde\B=\tilde F(\tilde\psi)\gp+\gp\times\nabla\tilde\psi$ and $\tilde p(\tilde\psi)$ be an equilibrium with $\tilde p\ge0$ in the plasma $\widetilde\Omega$, whose cross-section $\widetilde D$ is the component of $\{\tilde\psi\le\tilde\psi_b\}$ near $D$. Then $2\dW[\X]\ge\frac1{40}\int(\X\cdot\nabla\tilde\psi)^2+\gamma\int\tilde p\,(\divv\X)^2$ for every admissible $\X$ and every $\gamma>0$. If $\tilde p>0$ in $\widetilde\Omega$, then by Remark~\ref{rem:form} the equilibrium is linearly stable in the same sense as in Theorem~\ref{thm:2}. The number $\eps$ is not computed.
+\end{theorem}
+\begin{proof}
+``Small'' and ``close'' mean: tending to zero with $\eps$, uniformly. Write points of the half plane as $y=(R,Z)$, and $\widetilde P=-\tilde p'$.
+
+\emph{Step 1: the domain.} The Hessian of $\psi$ at the axis $y_0=(1,0)$ is positive definite and $\g\ne0$ elsewhere in $D$. After shrinking $K$ we may assume that $y_0$ is the only critical point of $\psi$ in $K$, that $\psi>\psi_b'$ in $K\setminus D$, that $\psi(K)$ lies in the interior of $I$, that $K$ lies in the domain where the formulas of Section~\ref{sec:examples} define smooth functions, and that $\abs Z<Z_B$ in $K$. By the implicit function theorem $\tilde\psi$ has for small $\eps$ exactly one critical point $\tilde y$ in $K$, it is close to $y_0$, and $\widetilde D$ is a closed disc with $C^3$ boundary in the interior of $K$, close to $D$. Also $\tilde\psi(K)\subset I$, so that $\tilde F(\tilde\psi)$ and $\tilde p(\tilde\psi)$ are defined in $K$, and vertical chords of $\widetilde\Omega$ are shorter than $h=2Z_B$.
+
+\emph{Step 2: the equation for $\widetilde\V$.} As in Lemma~\ref{lem:gs}, $\widetilde\J=-\tilde F'\widetilde\B+(\tilde F\tilde F'+\Delta^*\tilde\psi)\gp$, and the force balance $\widetilde\J\times\widetilde\B=-\widetilde P\nabla\tilde\psi$ says that $\tilde F\tilde F'+\Delta^*\tilde\psi=\widetilde PR^2$ where $\nabla\tilde\psi\ne0$, hence in all of $\widetilde D$ by continuity. So $\widetilde\J=-\tilde F'\widetilde\B+\widetilde PR^2\gp$. Choose the constant $\tilde\mu$ such that
+\[
+\widetilde S:=R\,\widetilde P(\tilde\psi)-\frac1R\big(\tilde\mu+\tilde F'(\tilde\psi)\big)\tilde F(\tilde\psi)
+\]
+vanishes at $\tilde y$. This is possible because $\tilde F\ne0$, and $\tilde\mu$ is close to $\ms$, since for the unperturbed equilibrium this choice gives $P/F_0+N/F_0=\ms$. The computation in the proof of Lemma~\ref{lem:V} shows: if $W=(W_R,W_Z)$ satisfies
+\begin{equation}\label{eq:lin}
+\tilde\psi_Z(V_R+W_R)-\tilde\psi_R(V_Z+W_Z)=\widetilde S ,
+\end{equation}
+then $\widetilde\V:=(V_R+W_R,\ (\tilde\mu+\tilde F'(\tilde\psi))/R,\ V_Z+W_Z)$ satisfies $\widetilde\J=\tilde\mu\widetilde\B+\nabla\tilde\psi\times\widetilde\V$.
+
+\emph{Step 3: a small solution of \eqref{eq:lin}.} Let $E:=\widetilde S-(\tilde\psi_ZV_R-\tilde\psi_RV_Z)$. For the unperturbed equilibrium the corresponding expression is zero by \eqref{eq:T}. Now $\widetilde S$ contains $\tilde\psi$, $\tilde F$, $\tilde F'$ and $\tilde p'$, all of which are close in $C^2$ to the unperturbed functions, so $E$ is small in $C^2(K)$. Moreover $E(\tilde y)=0$. We need $W$ small in $C^1$ with $\tilde\psi_ZW_R-\tilde\psi_RW_Z=E$.
+
+Consider a disc $K_1$ around $y_0$ of a fixed small radius. Since $E(\tilde y)=0$ and $\nabla\tilde\psi(\tilde y)=0$, we have in $K_1$
+\begin{align*}
+E(y)&=\mathbf e(y)\cdot(y-\tilde y),&\mathbf e(y)&=\int_0^1\nabla E(\tilde y+s(y-\tilde y))\,ds,\\
+\nabla\tilde\psi(y)&=H(y)(y-\tilde y),&H(y)&=\int_0^1D^2\tilde\psi(\tilde y+s(y-\tilde y))\,ds .
+\end{align*}
+The vector $\mathbf e$ is small in $C^1$. The matrix $H$ is symmetric, bounded in $C^1$ and close to the matrix for $\psi$, which is positive definite in $K_1$ if the radius is small. So $E=(H^{-1}\mathbf e)\cdot\nabla\tilde\psi=:\mathbf g\cdot\nabla\tilde\psi$ with $\mathbf g$ small in $C^1(K_1)$, and $W^{(1)}:=(g_Z,-g_R)$ solves the equation in $K_1$. Outside the disc of half the radius $\abs{\nabla\tilde\psi}$ is bounded below, and $W^{(2)}:=E\,(\tilde\psi_Z,-\tilde\psi_R)/\abs{\nabla\tilde\psi}^2$ is a solution that is small in $C^1$. With a smooth cut-off function $\chi$ that is $1$ in the disc of half the radius and has support in $K_1$, $W:=\chi W^{(1)}+(1-\chi)W^{(2)}$ solves the equation in $K$, because the equation is linear in $W$.
+
+\emph{Step 4: conclusion.} The hypotheses of Theorem~\ref{thm:1} hold: $\widetilde\B$ is $C^2$, $\widetilde P$ is $C^2$, $\widetilde\V$ is $C^1$. As in Lemma~\ref{lem:V}, with $\tilde\ell(\psi)=\tilde\mu+\tilde F'(\psi)$,
+\[
+\tilde\lambda=\frac{\partial_R\widetilde V_Z-\partial_Z\widetilde V_R}R-\frac{\tilde F''(\tilde\psi)\,\tilde F(\tilde\psi)}{R^2} .
+\]
+This formula has no denominator $\nabla\tilde\psi$, so $\tilde\lambda$ is bounded and uniformly close to $\lambda$. Also $\widetilde P'$ is close to $P'=0$, $\widetilde\V$ to $\V$ and $\tilde\eta=1-\abs{\tilde\mu}h/\pi$ to $\eta>0$. Hence $\widetilde C$ is uniformly close to $C$ on $\widetilde D$. As $C$ is continuous on $K$ and at least $\frac1{20}$ on $D$, we have $\widetilde C\ge\frac1{40}$ on $\widetilde D$ for small $\eps$.
+\end{proof}
+
+\begin{remark}
+The theorem is not about the Solov'ev family alone. For the equilibria \eqref{eq:psi}, \eqref{eq:B} the right-hand side of the equilibrium equation $\Delta^*\psi=R^2P-FF'$ does not depend on $\psi$. Its linearisation is the operator $\Delta^*$ with zero boundary values, which is invertible. By the usual argument with the implicit function theorem in H\"older spaces, changes of the profile functions $P(\psi)$ and $FF'(\psi)$ that are small in $C^2$, at a fixed wall, lead to nearby equilibria. After a $C^3$ extension of $\tilde\psi$ across the wall, Theorem~\ref{thm:3} applies to them. This is a sketch; nothing else in the paper depends on it.
+\end{remark}
+
+\section{The programs}\label{sec:prog}
+\subsection{How Proposition~\ref{prop:cert} is proved}
+Both programs cover the box $[r_l,r_h]\times[0,Z_B^2]\times[0,1/F_*^2]$ by smaller boxes. A box is dropped if an interval bound shows $wz+U>\psi_b$ in it. It is accepted if an interval bound shows $C>\frac1{20}$. Otherwise it is cut into two halves. The program ends when no box is left, and it stops with the word \texttt{FAIL} if a box becomes too small. In the programs $\alpha$, $k$, $N$ are called \texttt{al}, \texttt{k2}, \texttt{A}.
+\begin{itemize}[leftmargin=1.5em]
+\item \texttt{cert1.py} uses ball arithmetic with $128$ bits from the library Arb \cite{Arb} and the variables $(r,z,u)$. It bounds $C$ by the mean value form, with derivatives of $C$ by automatic differentiation. The derivatives of $m_0$ and of the square roots inside $C$ are written out by hand. The factor $\eta$ is replaced by its smallest value in the box, which can only lower $C$.
+\item \texttt{cert2.py} uses its own interval arithmetic: double precision numbers with each operation rounded outwards to the next number. It calls no logarithm; $L$ is computed from $L(r)=\frac2{r+1}\sum_{j\ge0}\frac{y^{2j}}{2j+1}$, $y=\frac{r-1}{r+1}$, with a bound for the tail. The variables are $(r,z,1/F_0)$, the derivatives inside $C$ come from jets, and boxes are evaluated directly.
+\end{itemize}
+Both use that $L(r)=\int_0^1\frac{dt}{1+t(r-1)}$ is decreasing and convex, with a decreasing second derivative. In both, part (a) is proved by a subdivision of $[r_l,r_h]$, with $U$ bounded by its monotonicity on both sides of $r=1$. The two programs share the formula \eqref{eq:C} and the numbers in Table~\ref{tab:par} and in the polynomials $m_1$, but no code. Table~\ref{tab:cert} shows the results. The accepted boxes have lower bounds just above $0.05$ because the programs stop refining as soon as the bound is reached. In floating point the smallest value of $C$ is about $0.065$ for A, $0.13$ for B and $0.134$ for C.
+
+\begin{table}[ht]\centering\small
+\caption{Results of the two programs.}\label{tab:cert}
+\begin{tabular}{@{}lccccc@{}}\toprule
+& $\eta\ge$ & boxes accepted, \texttt{cert1} & dropped & boxes accepted, \texttt{cert2} & dropped\\\midrule
+A & $0.4654$ & $1\,479$ & $238$ & $223\,402$ & $15\,518$\\
+B & $0.5776$ & $3\,048$ & $321$ & $2\,393\,219$ & $158\,439$\\
+C & $0.3941$ & $5\,920$ & $536$ & $2\,016\,047$ & $94\,937$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Controls.} A program that always says yes would be useless. Both programs were given equilibrium A with the weaker field $F_*^2=21$ and the bound $0$ instead of $\frac1{20}$. There the grid shows negative values of $C$, and both programs refuse the input.
+
+\subsection{Tests of the formulas}
+Three further programs use floating-point numbers. They are tests, not proofs. \texttt{identity\_test.py} works in Cartesian coordinates and differentiates numerically without truncation error (complex steps). At about $2900$ random points of each plasma, for three values of $F_0$ each, it confirms the force balance, the decomposition \eqref{eq:split}, $\V\cdot\B=P$, formula \eqref{eq:lam}, and the pointwise form of the identity \eqref{eq:new} for random displacement fields; the largest relative error is below $10^{-10}$. \texttt{grid\_test.py} computes $C$ from the vector fields alone, without formula \eqref{eq:C}. \texttt{profile\_test.py} recomputes Table~\ref{tab:facts} by a different quadrature.
+
+\section{Comparison with calculations and with necessary criteria}\label{sec:compare}
+All numbers in this section are floating-point results. They are not used in any proof. A sufficient condition must not contradict necessary ones, and we checked this.
+
+\emph{Upper bounds for the minimum.} We computed the minimum of $2\dW[\X]/\int X^2$ without the $\gamma$-term over finite sets of trial functions, for single toroidal mode numbers $n$ (Table~\ref{tab:modes}). Each number is an upper bound for the true minimum, up to rounding and quadrature errors. Theorem~\ref{thm:2} says that the true minimum is at least $0.05$. The numbers are far above it. For $n\le5$ the last of three refinements still lowers them by up to about $7$ per cent, so they are not converged; for $n=10$ and $n=20$ only one discretisation was used. As a control, the same program, with a radial grid refined near the surface $q=1$, finds negative energies for shape A with $n=1$ when $F_0$ is lowered so far that a surface with $q=1$ lies in the plasma ($q$ on the axis $0.990$, $0.970$, $0.938$ and $0.889$).
+
+\begin{table}[ht]\centering\small
+\caption{Upper bounds for $\min 2\dW/\int X^2$ at $F_0=F_*$ (floating point).}\label{tab:modes}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+$n$ & $1$ & $2$ & $3$ & $5$ & $10$ & $20$\\\midrule
+A & $3.18$ & $1.07$ & $1.53$ & $1.36$ & $1.21$ & $1.45$\\
+B & $4.02$ & $2.83$ & $2.39$ & $2.19$ & $2.12$ & --\\
+C & $0.92$ & $0.92$ & $0.93$ & $0.95$ & $1.06$ & --\\\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Local criteria.} Mercier's criterion \cite{Mercier} and the ballooning equation \cite{CHT} are necessary conditions for disturbances with $n\to\infty$. At $F_0=F_*$ both are satisfied on all nine surfaces that we tested in each plasma.
+
+\emph{How far from sharp?} Lower $F_0$ at fixed shape and fixed poloidal field, so that $\beta$ grows like $1/F_0^2$. Table~\ref{tab:sharp} shows where our condition, with the given polynomials $m_1$, ends, and where Mercier's criterion is violated near the axis. For $n=2$ and $n=3$ the trial functions give negative energies below $q\approx1.00$ on the axis for A, $1.01$ for B and between $1.02$ and $1.03$ for C, close to Mercier's limit; for $n=1$ the same scan gives $1.02$ for B and $1.05$ for C. This agrees with the picture in \cite{Kerner77}. Our condition fails much earlier. Theorem~\ref{thm:2} reaches about $45$, $27$ and $32$ per cent of the value of $\beta$ at Mercier's limit. Between the two lies a range where the calculations indicate stability and where we have no proof.
+
+\begin{table}[ht]\centering\small
+\caption{Limits when $F_0^2$ is lowered (floating point); in brackets $q$ on the axis.}\label{tab:sharp}
+\begin{tabular}{@{}lccc@{}}\toprule
+& Theorem~\ref{thm:2} & condition $C>0$ ends & Mercier's limit near the axis\\\midrule
+A & $22.5$ ($1.50$) & $21.1$ ($1.45$) & $10.20$ ($1.01$)\\
+B & $52$ ($2.08$) & $49.1$ ($2.02$) & $13.80$ ($1.07$)\\
+C & $34$ ($1.97$) & $32.2$ ($1.91$) & $10.95$ ($1.12$)\\\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The current profile.} The toroidal current density is $PR+N/R$. It has the values $7.00$ (A), $8.00$ (B), $6.40$ (C) on the axis, and over the plasma it lies between $6.85$ and $8.21$, between $7.95$ and $8.47$, and between $6.07$ and $12.89$. The ratio $\J\cdot\B/\abs\B^2$ varies over the plasma between $0.80$ and $1.25$ times its value on the axis for A, between $0.70$ and $1.31$ for B, and between $0.76$ and $1.36$ for C. Its average over a surface, $\langle\J\cdot\B\rangle/\langle\abs\B^2\rangle$, falls from the axis to the edge by only $8$, $14$ and $13$ per cent. In numerical experiments with shape A and a constant $\ms$ (not among the published programs) the condition failed when the toroidal current density at the edge was about $14$ per cent below its value on the axis. This is a limit of the method and says nothing about instability.
+
+\section{What would be needed next}
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{A peaked current.} The constant $\ms$ in \eqref{eq:split} fits a flat current. One would like to replace it by a function of $\psi$, at the price of a new version of Lemma~\ref{lem:hel}.
+\item \emph{A vacuum gap.} With a gap between plasma and wall the energy contains a surface term and the field energy in the gap. For a wall close to the plasma a proof may be possible. The calculations of \cite{Kerner77} for related equilibria suggest that for flat currents a distant wall would not suffice.
+\item \emph{Plasmas without symmetry.} Theorem~\ref{thm:1} does not need symmetry. It could be tried on the exact three-dimensional equilibria of \cite{Issan1,Issan2}. But by \cite{Xie} every published explicit example whose stability could be determined is unstable, and then no field $\V$ with $C>0$ exists; other examples are needed.
+\item \emph{The old criteria.} The full texts of \cite{LRS,Lortz73,LN73} should be compared with Theorem~\ref{thm:1}.
+\end{itemize}
+
+\begin{thebibliography}{99}\small
+\bibitem{Arb} F. Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66} (2017), 1281--1292.
+\bibitem{BFKK} I. B. Bernstein, E. A. Frieman, M. D. Kruskal, R. M. Kulsrud, \emph{An energy principle for hydromagnetic stability problems}, Proc. R. Soc. Lond. A \textbf{244} (1958), 17--40.
+\bibitem{Chance} M. S. Chance, J. M. Greene, R. C. Grimm, J. L. Johnson, J. Manickam and others, \emph{Comparative numerical studies of ideal magnetohydrodynamic instabilities}, J. Comput. Phys. \textbf{28} (1978), 1--13; report version 1977, doi:10.2172/7318743.
+\bibitem{CHT} J. W. Connor, R. J. Hastie, J. B. Taylor, \emph{Shear, periodicity, and plasma ballooning modes}, Phys. Rev. Lett. \textbf{40} (1978), 396--399.
+\bibitem{Correa} D. Correa, \emph{On the stability of high-$\beta$, helically symmetric hydromagnetic equilibria with decreasing pressure profile}, Report IPP 1/149, Max-Planck-Institut f\"ur Plasmaphysik, Garching, 1974.
+\bibitem{DobrottChu} D. Dobrott, M. S. Chu, \emph{Sufficient condition for magnetohydrodynamic stability against axially symmetric perturbations}, Phys. Fluids \textbf{16} (1973), 1371--1372. (Abstract only.)
+\bibitem{Freidberg} J. P. Freidberg, \emph{Ideal MHD}, Cambridge University Press, 2014.
+\bibitem{Issan1} O. Issan, J. Citrin, M. Landreman, B. Tracey, \emph{Analytic non-axisymmetric 3D MHD equilibria without stellarator symmetry}, preprint, 2026, arXiv:2610.07304; it generalises two families found by M. Landreman, arXiv:2609.26742. (Abstract only.)
+\bibitem{Issan2} O. Issan, L. Jos\'e, M. Landreman, J. Citrin, B. Tracey, \emph{Non-axisymmetric MHD equilibria with an arbitrary number of field periods}, preprint, 2026, arXiv:2611.07672. (Abstract only.)
+\bibitem{Kerner75} W. Kerner, \emph{Magnetohydrodynamic instabilities for tokamaks with noncircular cross sections}, Report IPP 6/134, Max-Planck-Institut f\"ur Plasmaphysik, Garching, 1975.
+\bibitem{Kerner77} W. Kerner, \emph{MHD stability for a class of tokamak equilibria with fixed boundary}, report, 1977, doi:10.2172/5160519.
+\bibitem{Kerner78} W. Kerner, \emph{MHD stability for a class of tokamak equilibria with fixed boundaries}, Z. Naturforsch. \textbf{33a} (1978), 792--798. (We read the report version \cite{Kerner77}.)
+\bibitem{Laval} G. Laval, C. Mercier, R. Pellat, \emph{Necessity of the energy principles for magnetostatic stability}, Nucl. Fusion \textbf{5} (1965), 156--158.
+\bibitem{Lortz73} D. Lortz, \emph{Sufficient stability criteria for general MHD-equilibria}, Nucl. Fusion \textbf{13} (1973), 817--819. (Abstract only.)
+\bibitem{LN73} D. Lortz, J. N\"uhrenberg, \emph{Comparison between necessary and sufficient stability criteria for axially symmetric equilibria}, Nucl. Fusion \textbf{13} (1973), 821--827. (Abstract only.)
+\bibitem{LN76} D. Lortz, J. N\"uhrenberg, \emph{Equilibrium and stability of a three-dimensional toroidal MHD configuration near its magnetic axis}, Z. Naturforsch. \textbf{31a} (1976), 1277--1288. (Abstract only.)
+\bibitem{LRS} D. Lortz, E. Rebhan, G. Spies, \emph{Sufficient criteria for magnetohydrodynamic stability}, Nucl. Fusion \textbf{11} (1971), 583--590. (Abstract only.)
+\bibitem{Maeda} Y. Maeda, \emph{Line-tied equilibria in reduced MHD on the doubly periodic plane: the cellular equilibrium is ideally stable in the energy-principle sense for $L\le9$ and unstable for $L\ge10$, \dots}, public record, December 2026, doi:10.5281/zenodo.25171161. (Abstract only.)
+\bibitem{Mercier} C. Mercier, \emph{Un crit\`ere n\'ecessaire de stabilit\'e hydromagn\'etique pour un plasma en sym\'etrie de r\'evolution}, Nucl. Fusion \textbf{1} (1960), 47--53.
+\bibitem{Newcomb} W. A. Newcomb, \emph{Hydromagnetic stability of a diffuse linear pinch}, Ann. Phys. \textbf{10} (1960), 232--267.
+\bibitem{Rebhan69} E. Rebhan, \emph{An absolutely MHD-stable axisymmetric closed field line equilibrium}, Report IPP 6/81, Max-Planck-Institut f\"ur Plasmaphysik, Garching, 1969.
+\bibitem{Rebhan72} E. Rebhan, \emph{On the stability of helically symmetric $l=2$ and $l=3$ equilibria}, European Conference on Controlled Fusion and Plasma Physics, 1972.
+\bibitem{Solovev} L. S. Solov'ev, \emph{The theory of hydromagnetic stability of toroidal plasma configurations}, Sov. Phys. JETP \textbf{26} (1968), 400--407.
+\bibitem{Stapleton} M. D. Stapleton, \emph{Exact double-null divertor Grad--Shafranov tokamak equilibria, global Suydam interchange stability, \dots}, public record, December 2026, doi:10.5281/zenodo.24812012. (Abstract only.)
+\bibitem{Taylor} J. B. Taylor, \emph{Relaxation of toroidal plasma and generation of reverse magnetic fields}, Phys. Rev. Lett. \textbf{33} (1974), 1139--1141.
+\bibitem{TT07} G. N. Throumoulopoulos, H. Tasso, \emph{A sufficient condition for the linear stability of magnetohydrodynamic equilibria with field aligned incompressible flows}, Phys. Plasmas \textbf{14} (2007), 122104; arXiv:0710.0064.
+\bibitem{VC} P. Voslamber, D. K. Callebaut, \emph{Stability of force-free magnetic fields}, Phys. Rev. \textbf{128} (1962), 2016--2021.
+\bibitem{Woltjer} L. Woltjer, \emph{A theorem on force-free magnetic fields}, Proc. Natl. Acad. Sci. USA \textbf{44} (1958), 489--491.
+\bibitem{Xie} X. Xie, \emph{Verification and ideal-MHD stability of analytic non-axisymmetric toroidal equilibria}, preprint, December 2026, doi:10.83249/qpf9-2p98. (Abstract only.)
+\bibitem{Zheng} S. B. Zheng, A. J. Wootton, E. R. Solano, \emph{Analytical tokamak equilibrium for shaped plasmas}, Phys. Plasmas \textbf{3} (1996), 1176--1178.
+\end{thebibliography}
+\end{document}

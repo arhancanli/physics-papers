@@ -117,6 +117,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Two holes bind in the Falicov-Kimball limit of the Hubbard model on the square lattice: a computer-assisted proof for 7 <= U <= 50 | `two-holes-falicov-kimball/` | complete |
 | Exact nonlinear plane waves of the streaming instability: in the inviscid two-fluid model without self-gravity every drift equilibrium is unstable, and in dust-rich mixtures some arbitrarily small waves reach infinite dust density in finite time | `dust-caustics/` | complete |
 | One lattice model of fermions with exact continuous chiral symmetry: a massless phase at weak coupling, and at strong coupling a condensate, an exponentially decaying fermion function and slowly decaying correlations of the order parameter | `lattice-fermions-two-phases/` | complete |
+| A sufficient condition for ideal magnetohydrodynamic stability of toroidal plasmas without mode numbers, and a computer-assisted proof of internal stability for explicit Solov'ev equilibria | `toroidal-plasma-stability/` | complete |
 
 More papers are added when their last checks are done.
 
