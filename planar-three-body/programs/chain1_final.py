@@ -1,7 +1,10 @@
-"""Chain 1, last step: the inequality (H1)-(H4) of Theorem 2 from the bounds printed by chain1_defects. Integers with directed rounding only (2^-400, every operation is rounded up).
+"""Chain 1, last step: the inequality (H1)-(H4) of Theorem 2 (actions I_1, I_2, I_3 and the scaling s) from the bounds printed by chain1_defects and chain1_scale.
+Integers with directed rounding only (2^-400, every operation is rounded up).
 
-usage: python chain1_final.py family.bin LOG0,LOG1,LOG2,LOG3,LOG4 D_km years [out.json]     (LOGn: output of chain1_defects for degree n)
-Variables J = 2^15 I. The json file has the format of chain2_defects.py, so that chain2_final.py can repeat the step in ball arithmetic."""
+usage: python chain1_final.py family.bin LOG0,LOG1,LOG2,LOG3,LOG4 D_km years scale.txt chain1_scale.log [out.json]     (LOGn: output of chain1_defects for degree n)
+Variables J = 2^15 I and 2^15 s. The function 'quant' bounds all rows and columns for four actions (it is the one of version 1); it is called with b_4 = 0, and
+'change' passes to the rows and columns of Theorem 2. The json file has the format of chain2_defects.py, so that chain2_final.py can repeat the step in ball
+arithmetic; its entry 'box' is read by test_points_box.py."""
 import sys, json, itertools, math
 from fractions import Fraction as Q
 P = 400
@@ -166,8 +169,31 @@ def solve(K, v):
     e = [up(Q(q * (1 + 1e-06) + 1e-100)) for q in e]
     return e if all((sum((mul(K[i][j], e[j]) for j in range(8))) + v[i] < e[i] for i in range(8))) else None
 fl = lambda x: float(Q(x, ONE))
+# ---- rows L_j - r_j L_4 (j = 1, 2, 3) and rho L_4 ; the column of I_4 is replaced by G Phi, G(x,u) = (x,-u/2)
+t0 = [line for line in open(sys.argv[5]) if line[0] != '#'][0].split()
+rr = [up(abs(Q(x))) for x in t0[:3]]
+rho = up(Q(t0[3]))
+LP, QQ = {}, {}
+for line in open(sys.argv[6]):
+    w = line.split()
+    if w and w[0] == 'LP': LP[int(w[1])] = [H(x) for x in w[2:6]]
+    if w and w[0] == 'Q': QQ[int(w[1])] = H(w[2])
+assert sorted(LP) == sorted(QQ) == [0, 1, 2, 3] and 'RESULT scale chain 1 done' in open(sys.argv[6]).read()
+def rows(v):  # bounds for the rows -N_i, L_l -> bounds for the rows of Pi
+    return v[:4] + [v[4 + j] + mul(rr[j], v[7]) for j in range(3)] + [mul(rho, v[7])]
+def change(K, eta, Y):
+    n = [[0] * 8 for _ in range(8)]
+    for c in range(7):
+        for i, x in enumerate(rows([K[i][c] for i in range(8)])): n[i][c] = x
+    half = lambda e: [e[0], e[1], e[2] // 2 + 1, e[3] // 2 + 1]
+    GY = half(Y[:4])            # G (Phi - K)
+    GF = [x + y for x, y in zip(half(Lx[3]), GY)]       # G Phi ; L_4 = i K has the norms of K
+    for i in range(4): n[i][7] = pair(Nx[i], GF)
+    for j in range(3): n[4 + j][7] = QQ[j] + pair(LP[j], GY)
+    n[7][7] = QQ[3] + mul(rho, pair(Lx[3], GY))
+    return n, rows(eta)
 sh = lambda v: ' '.join(('%.3e' % fl(x) for x in v))
-ell = rowT(ball) + rowI(ball)
+ell = rowT(ball) + [pair(LP[j], ball) * S15 for j in range(3)] + [mul(rho, rowI(ball)[3])]
 b = [mul(x, up(Q('1.01'))) for x in ell[4:]]
 ok = None
 for it in range(300):
@@ -175,11 +201,16 @@ for it in range(300):
         print('box runs away')
         break
     try:
-        K, eta, parts, Y, t = quant(b)
+        K, eta, parts, Y, t = quant(b[:3] + [0])
+        K, eta = change(K, eta, Y)
+        parts = [rows([0] * 4 + p)[4:] for p in parts]
     except AssertionError:
         print('tail outside the radius')
         break
-    e, s = (solve(K, eta), solve(K, ell))
+    sb = -(-b[3] >> 15)                                 # |s| <= sb ; e^(3s/2), e^s <= 1 + 2 sb
+    assert sb < ONE // 100
+    fac = ONE + 2 * sb
+    e, s = (solve(K, [mul(fac, x) for x in eta]), solve(K, [mul(fac, x) for x in ell]))
     if e is None or s is None:
         print('kappa inequality has no solution')
         break
@@ -191,23 +222,29 @@ for it in range(300):
 if ok:
     K, eta, parts, Y, t, e, s, b = ok
     km = AU / r23 * (1 + Q(1, 10 ** 9))
-    print('sigma/2^15', sh([-(-x >> 15) for x in s[4:]]), '| box b/2^15', sh([-(-x >> 15) for x in b]))
+    print('last action = scaling s; sigma/2^15', sh([-(-x >> 15) for x in s[4:]]), '| box b/2^15', sh([-(-x >> 15) for x in b]))
     print('T e_J by degree 0..4, >=5 relative to the box, by row:', *[' '.join(('%.1e' % (fl(mul(T, p[i])) / fl(b[i])) for i in range(4))) for p in parts], sep='\n   ')
     print('kappa largest entries: (th,th) %.1e (th,J) %.1e (J,th) %.1e (J,J) %.1e' % tuple((fl(max((K[i][j] for i in range(x, x + 4) for j in range(y, y + 4)))) for x, y in ((0, 0), (0, 4), (4, 0), (4, 4)))))
-    dd = [fl(Y[c]) * float(km) * 1.000001 for c in range(5)]
-    print('displacement km Jupiter %.1f Saturn %.1f mutual %.1f velocity units %.3e %.3e' % (dd[0], dd[1], dd[4], fl(Y[2]) * 1.000001, fl(Y[3]) * 1.000001))
+    sb = -(-b[3] >> 15)
+    Kn = Lx[3] + [Lx[3][0] + Lx[3][1]]
+    Yd = [Y[c] + mul(2 * sb, Y[c] + Kn[c]) for c in range(5)]
+    dd = [fl(Yd[c]) * float(km) * 1.000001 for c in range(5)]
+    print('displacement km Jupiter %.1f Saturn %.1f mutual %.1f velocity units %.3e %.3e' % (dd[0], dd[1], dd[4], fl(Yd[2]) * 1.000001, fl(Yd[3]) * 1.000001))
 if ok:
-# angular velocities and distance to a quasi-periodic function (Proposition 7): theta'-Theta(I0) and theta-theta0-t Theta(I0)
-    dT = [[sum((mul(dpw(b, a, j), up(Q(abs(TH[n][a][l]), 1 << 112))) for n in (1, 2, 3) for a in ex[n])) for j in range(4)] for l in range(4)]
-    print('angular velocities constant up to', sh([e[l] + sum((mul(dT[l][j], mul(T, e[4 + j])) for j in range(4))) for l in range(4)]), '(unit n2)')
-    for y2 in (Q(8 * 10 ** 6), YR):
+    # angular velocities and distance to a quasi-periodic function (Proposition 7): with w = e^(-3s0/2) Theta(I0) the differences theta' - w and theta - theta0 - t w.
+    # e contains the factor e^(3 b_s/2) already; d/ds of e^(-3s/2) Theta gives 3/2 |Theta|; fac bounds e^(3 b_s/2) and e^(b_s); the last variable is 2^15 s.
+    W = {a: pw(b[:3] + [0], a) for n in range(5) for a in mon[n]}
+    b0 = b[:3] + [0]
+    sup = [up(Q(abs(TH[0][z][l]), 1 << 112)) + sum(t[n][l] for n in (1, 2, 3)) for l in range(4)]
+    dT = [[sum((mul(dpw(b0, a, j), up(Q(abs(TH[n][a][l]), 1 << 112))) for n in (1, 2, 3) for a in ex[n])) for j in range(3)] + [-(-3 * sup[l] // S15) // 2 + 1] for l in range(4)]
+    print('angular velocities constant up to', sh([e[l] + mul(fac, sum((mul(dT[l][j], mul(T, e[4 + j])) for j in range(4)))) for l in range(4)]), '(unit n2)')
+    for y2 in (Q(10 ** 6), Q(8 * 10 ** 6), YR):
         t2 = up(y2 * 2 * PI * n2)
-        ph = [mul(t2, e[l]) + mul(mul(t2, t2), sum((mul(dT[l][j], e[4 + j]) for j in range(4)))) // 2 + 1 for l in range(4)]
-        W = {a: pw(b, a) for n in range(5) for a in mon[n]}
-        ds = [sum((mul(ph[l], DP[0][z][l][c] + sum((mul(W[a], DP[n][a][l][c]) for n in (1, 2, 3) for a in mon[n]))) for l in range(4))) + sum((mul(mul(t2, e[4 + j]), sum((mul(dpw(b, a, j), PH[n][a][c]) for n in (1, 2, 3) for a in mon[n]))) for j in range(4))) for c in (0, 1)]
+        ph = [mul(t2, e[l]) + mul(fac, mul(mul(t2, t2), sum((mul(dT[l][j], e[4 + j]) for j in range(4))))) // 2 + 1 for l in range(4)]
+        ds = [mul(fac, sum((mul(ph[l], DP[0][z][l][c] + sum((mul(W[a], DP[n][a][l][c]) for n in (1, 2, 3) for a in mon[n]))) for l in range(4))) + sum((mul(mul(t2, e[4 + j]), sum((mul(dpw(b0, a, j), PH[n][a][c]) for n in (1, 2, 3) for a in mon[n]))) for j in range(3))) + mul(-(-mul(t2, e[7]) >> 15), Lx[3][c] + Y[c])) for c in (0, 1)]
         print('after %.3g years: angles constant velocity up to' % float(y2), sh(ph), 'rad; distance to the quasi-periodic function at most %.4g km, %.4g km' % tuple((fl(v) * float(km) * 1.000001 for v in ds)))
 print('VERDICT', 'PASS' if ok else 'FAIL', 'D %s km, %s years, logs %s' % (sys.argv[3], sys.argv[4], sys.argv[2]))
-if len(sys.argv) > 5:
+if ok and len(sys.argv) > 7:
     B = 120
     c = lambda x, n: -(-x << 15 * n >> P - B)
     R = {'E%d' % n: [[c(v, n) for v in E[n][a]] for a in mon[n]] for n in range(5)}
@@ -222,4 +259,6 @@ if len(sys.argv) > 5:
     R['NN'] = [[c(v, 2) for v in r] for r in NN]
     R['LN'] = [[c(v, 1) for v in r] for r in LN]
     th = [[[TH[n][a][l] << 8 + 15 * n for a in mon[n]] for l in range(4)] for n in range(4)]
-    json.dump({'B': B, 'mons': mon, 'm': m, 'mu': mu, 'TH': th, 'R': R, 'om': [r[0] for r in th[0]], 'control': 'program 2'}, open(sys.argv[5], 'w'))
+    fu = lambda x: fl(x) * (1 + 1e-12)
+    box = {'b': [fu(x) for x in b], 'kappa': [[fu(x) for x in r] for r in K], 'eta': [fu(x) for x in eta], 'displacement': [fu(x) for x in Yd]}
+    json.dump({'B': B, 'mons': mon, 'm': m, 'mu': mu, 'TH': th, 'R': R, 'om': [r[0] for r in th[0]], 'control': 'bounds of chain 1', 'box': box}, open(sys.argv[7], 'w'))

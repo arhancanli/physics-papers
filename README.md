@@ -89,7 +89,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Phase separation and small clusters of holes in the t-Jz model | `hole-clusters/` | complete |
 | The three-dimensional Bose-Hubbard model at zero temperature: a fixed phase twist costs energy of order L | `bose-hubbard-fixed-twist/` | complete |
 | A positive lower critical field for the three-dimensional Bose-Hubbard model with finite repulsion | `bose-hubbard-critical-field/` | complete |
-| Five billion years without collision for an open set of motions in a planar three-body problem with the mass ratios of Jupiter and Saturn: a computer-assisted proof | `planar-three-body/` | complete |
+| Five billion years without collision in a planar model of Sun, Jupiter and Saturn, started from their projected positions of 1 January 2000: a computer-assisted proof (version 2) | `planar-three-body/` | complete |
 | Half-odd-integer Heisenberg rings of even length have no gap above finitely many low levels | `half-odd-rings/` | complete |
 | Residual entropy of generic lattice systems: zero for almost all classical interactions with exponential decay in every dimension, positive on an open set of nearest-neighbour models, and partial quantum results | `residual-entropy/` | complete |
 | The recoil-free line of a nucleus in anharmonic quantum crystals with convex nearest-neighbour forces: at moderate momentum infinite-size limits have it for d >= 3 at every temperature and for d = 2 at T = 0, and, for a class of bounded stiffness, not for d = 1, 2 at T > 0 | `recoil-free-line/` | complete |

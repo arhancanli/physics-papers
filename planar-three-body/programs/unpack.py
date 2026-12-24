@@ -63,10 +63,10 @@ def nearest(h, c, d):  # nearest integer to 2^(120-15d) h/sqrt(m_c), h a nonzero
     v = (math.isqrt((a << e) // b if e >= 0 else a // (b << -e)) + 1) // 2
     return v if n > 0 else -v
 def factor(v, a, b): return v + v // 1000 if (a, b) == (1001, 1000) else v * a // b
-def largest(z, d):  # position of the largest number of the first monomial of degree d, in the symplectic variables
+def largest(z, d):  # position of the largest number of the monomial I_1^d (the last one of degree d), in the symplectic variables
     best = (0., 0, 0)
     for c in range(4):
-        p = z['m0_c%d' % c]
+        p = z['m%d_c%d' % (len(mon[d]) - 1, c)]
         a = abs(np.ascontiguousarray(p.T).view('<f8').ravel()) if p.shape[0] == 8 else big(p) * float(m[c % 2])**.5
         i = int(np.argmax(a))
         best = max(best, (float(a[i]), c, i))
@@ -98,7 +98,7 @@ for d, name in enumerate(('torus', 'frame', 'degree2', 'degree3')):
                 r[nz, 0] = np.array([x & (2**64 - 1) for x in v], np.uint64)
                 r[nz, 1] = np.array([x >> 64 for x in v], np.uint64)
             change_at = {}
-            if hit and q == 0 and c == hit[0]: change_at[hit[1]] = lambda x: factor(x, *hit[2])
+            if hit and q == len(mon[d]) - 1 and c == hit[0]: change_at[hit[1]] = lambda x: factor(x, *hit[2])
             if change == 'coef' and d == 0 and c == 0: change_at[((1 + K) * (2 * U + 1) + U) * (2 * P + 1) + P] = lambda x: x + extra
             for i, g in change_at.items():
                 x = int(r[i, 0]) + (int(r[i, 1]) << 64)

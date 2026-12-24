@@ -1,7 +1,7 @@
-"""Chain 2, last step: from the integer norms of chain2_defects.py to (H1)-(H4), in ball arithmetic (arb, 400 bits). Every inequality is tested with upper bounds.
+"""Chain 2, last step: from the integer norms of chain2_defects.py and chain2_scale.py to (H1)-(H4) of Theorem 2, in ball arithmetic (arb, 400 bits). Every inequality is tested with upper bounds.
 
-usage: python chain2_final.py norms.json [D_km] [years] [wrong.json | enlarged]     fourth argument: control, the degree-0 defect of a wrong family (or the true one times 10^6) is used
-It also reads the json file written by chain1_final.py."""
+usage: python chain2_final.py norms.json D_km years chain2_scale.json [wrong.json | enlarged]     fifth argument: control, the degree-0 defect of a wrong family (or the true one times 10^6) is used
+It also reads the json file written by chain1_final.py. The function 'quant' bounds all rows and columns for four actions (it is the one of version 1); it is called with b_4 = 0."""
 import sys, json, numpy as np
 from flint import arb, fmpz, ctx
 ctx.prec = 400
@@ -42,12 +42,12 @@ def dpw(b, a, j):
     c[j] -= 1
     return a[j] * pw(b, c)
 # control: only the defect of degree 0 of a wrong torus is exchanged
-CT = json.load(open(sys.argv[4])) if len(sys.argv) > 4 and sys.argv[4] != 'enlarged' else None
+CT = json.load(open(sys.argv[5])) if len(sys.argv) > 5 and sys.argv[5] != 'enlarged' else None
 if CT:
     assert CT['B'] == d['B']
     R['E0'] = CT['E0']
     d['control'] = CT['control']
-if len(sys.argv) > 4 and sys.argv[4] == 'enlarged':
+if len(sys.argv) > 5 and sys.argv[5] == 'enlarged':
     R['E0'] = [[1000000 * v for v in R['E0'][0]]]
     d['control'] = 'defect x 1e6'
 E = [[[q(v) for v in f] for f in R['E%d' % n]] for n in range(5)]
@@ -58,6 +58,27 @@ P = [None] + [[[q(v) for v in f] for f in R['Phi'][n]] for n in (1, 2, 3)]
 LN, LLm, NN = (mat(R['LN']), mat(R['LL']), mat(R['NN']))
 rinv = [q(v) for v in R['rinv']]
 z4 = [arb(0)] * 4
+# ---- the matrix Pi of Theorem 2: rows <L_j - r_j L_4,.> (j = 1..3), rho <L_4,.> ; columns: angles, I_1..I_3, G Phi with G(x,u) = (x,-u/2)
+SC = json.load(open(sys.argv[4]))
+assert SC['B'] == d['B']
+frac = lambda t: arb(fmpz(int(t.split('/')[0]))) / fmpz(int(t.split('/')[1]))
+rj, rho_s = [abs(frac(t)) for t in SC['r']], frac(SC['rho'])
+LP, QS = mat(SC['LP']), [q(v) for v in SC['Q']]
+TR = np.zeros((8, 8), object)                      # new rows = TR * old rows (nonnegative numbers: bounds go to bounds)
+for i in range(8):
+    for j in range(8): TR[i, j] = arb(int(i == j and i != 7))
+for j in range(3): TR[4 + j, 7] = rj[j]
+TR[7, 7] = rho_s
+trans = lambda v: [sum((TR[i, j] * v[j] for j in range(8)), arb(0)) for i in range(8)]
+with_norms = lambda L, e: sum((m[j] * (L[j] * e[2 + j] + L[2 + j] * e[j]) for j in (0, 1)), arb(0))
+def fixed(K, eta, Y):
+    cols = [trans([K[i][c] for i in range(8)]) for c in range(7)]
+    G = [arb(1), arb(1), arb(1) / 2, arb(1) / 2]
+    off = [G[c] * Y[c] for c in range(4)]
+    full = [G[c] * (Lx[3][c] + Y[c]) for c in range(4)]
+    last = piT(full) + [QS[j] + with_norms(LP[j], off) for j in range(3)] + [QS[3] + rho_s * with_norms(Lx[3], off)]
+    cols.append(last)
+    return [[cols[c][i] for c in range(8)] for i in range(8)], trans(eta)
 def quant(b):
     W = [None] + [[pw(b, a) for a in mons[n]] for n in (1, 2, 3, 4)]
     # kappa: rows and columns theta(0-3), I(4-7)
@@ -113,7 +134,7 @@ def solve(K, v):
     ok = all((bool(sum((K[i][j] * e[j] for j in range(8))) + v[i] < e[i]) for i in range(8)))
     return (e if ok else None, r)
 dx = [Dl, Dl, nj[0] * Dl, nj[1] * Dl]
-ell = piT(dx) + piI(dx)
+ell = piT(dx) + [with_norms(LP[j], dx) for j in range(3)] + [rho_s * piI(dx)[3]]
 # search of the box: it starts just above the start box and only grows. Every box with need<b is a proof; how it was found does not matter.
 # (A start at twice the start box lies above every solution for 3 km, 10 km and 10^11 years.)
 b = [arb(1.01 * up(x)) for x in ell[4:]]
@@ -121,7 +142,9 @@ res = None
 tight = 0
 for it in range(2000):
     try:
-        K, eta, cI, Y = quant(b)
+        K, eta, cI, Y = quant(b[:3] + [arb(0)])
+        K, eta = fixed(K, eta, Y)
+        cI = [trans(z4 + x)[4:] for x in cI]
     except AssertionError:
         print('tail outside the radius')
         break
@@ -130,7 +153,8 @@ for it in range(2000):
     if e is None or s is None:
         print('no solution of the kappa inequality, radius %.2e' % rho)
         break
-    need = [s[4 + i] + T * e[4 + i] for i in range(4)]
+    grow = (3 * b[3] / 2).exp()                         # the time runs faster by e^(3s/2) at most, the ball grows by e^s at most
+    need = [grow * (s[4 + i] + T * e[4 + i]) for i in range(4)]
     if max((up(x) for x in need)) > 0.001:
         print('box runs away')
         break
@@ -152,6 +176,8 @@ else:
     K, eta, cI, Y, e, s, rho, b = res
     au = 1 / n2 ** (arb(2) / 3) * (1 + arb('1e-7')) * arb('149597870.7')
     print('start box sigma', f(s[4:]), '| reached box b', f(b), '\nT*eta_I by degree 0..4, >=5:', *['\n     ' + f([T * y for y in x]) for x in cI])
+    es = b[3].exp() - 1                                 # displacement with the scaling
+    Y = [Y[c] + es * (Lx[3][c] + Y[c]) for c in range(4)] + [Y[4] + es * (Lx[3][0] + Lx[3][1] + Y[4])]
     print('kappa: radius %.2e' % rho, 'max entries th,th %.1e th,I %.1e I,th %.1e I,I %.1e' % tuple((max((up(K[i][j]) for i in range(x, x + 4) for j in range(y, y + 4))) for x, y in ((0, 0), (0, 4), (4, 0), (4, 4)))))
     print('ell', f([x / Dl for x in ell[4:]]), 'ellt', f([x / Dl for x in ell[:4]]))
     print('displacement km: Jupiter %.0f Saturn %.0f mutual %.0f ; velocity (unit n2*length) %.1e %.1e' % tuple([up(Y[0] * au), up(Y[1] * au), up(Y[4] * au), up(Y[2]), up(Y[3])]))
