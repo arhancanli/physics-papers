@@ -1,0 +1,688 @@
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\newcommand{\PaperCompanion}{available at \url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,hmargin=1.05in,top=0.95in,bottom=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,tikz,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Two holes bind in the anisotropic t-J model with weak quantum spin flips}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\La}{\Lambda}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\lam}{\lambda}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\Gh}{\widehat G}
+\newcommand{\dd}{\hat d}
+\newcommand{\file}[1]{\texttt{#1}}
+\DeclareMathOperator{\wt}{wt}
+\emergencystretch=2em
+\raggedbottom
+\setlength{\abovecaptionskip}{7pt}
+\title[Two holes bind in the anisotropic $t$-$J$ model with weak spin flips]{Two holes bind in the anisotropic $t$-$J$ model on the square lattice with weak quantum spin flips: a computer-assisted proof, uniform in the volume}
+\author{\PaperAuthor}
+\date{Version 1, 24 December 2026}
+\begin{document}
+\begin{abstract}
+We consider holes in an antiferromagnet on the square lattice, in the anisotropic $t$-$J$ model with hopping $t$, Ising exchange $J_z$ and quantum spin flips of strength $J_\perp$. The density term $-J_zn_xn_y/4$ is part of the model. The system is a box of any size with sides at least $130$, surrounded by spins that are fixed in the N\'eel pattern; $E(n)$ is the lowest energy with $n$ holes over all spin states. We prove that two holes bind: $E(2)+E(0)-2E(1)\le-\delta$, with $\delta$ independent of the box, for every ratio $J_\perp/J_z$ between $0$ and a maximum that depends on $J_z/t$. The maximum is $0.02$ for $0.52\le J_z/t\le0.7$ ($\delta=0.14\,t$), $0.05$ for $0.68\le J_z/t\le1.2$ ($\delta=0.13\,t$), $0.1$ for $J_z/t\ge1.15$ ($\delta=0.15\,t$) and $0.13$ for $J_z/t\ge2$ ($\delta=0.09\,t$). The fluctuations of the antiferromagnet, whose energy grows with the volume, cancel exactly: every history with a hole splits into a part linked to the hole and a complete history without a hole. What remains is a finite test with $33$ certificates, checked with directed rounding, and trial states evaluated in exact arithmetic; a second set of programs repeats both in double precision. Limits: the isotropic model has $J_\perp/J_z=1$ and lies far outside the range. Two bound holes are not a superconductor. Nothing is proved about the symmetry of the pair, a density of holes or positive temperature. In the Hubbard model at very large repulsion, binding of two holes was proved by Goel, by a different mechanism.
+\end{abstract}
+\maketitle
+
+\section{The question in plain words}\label{sec:intro}
+In an antiferromagnet on a square lattice every site carries an electron, and neighbouring spins like to point in opposite directions. If two electrons are removed, two holes remain, and an electron next to a hole can hop into it. Do the two holes stay together, or does each go its own way?
+
+There is an old picture that says why they should stay together. A hole that moves drags wrongly placed spins behind it, a string whose energy grows with its length. A second hole that follows the same way puts the spins right again. So two holes move more easily together than apart. In the model with Ising exchange, the $t$-$J_z$ model, this can be proved for every $J_z/t\ge0.3$ \cite{Two}. But in that model the spins without holes do not move at all: the N\'eel pattern is an exact eigenstate.
+
+A real quantum antiferromagnet is never at rest. Two neighbouring opposite spins can exchange their places; we call this a \emph{spin flip} of the pair, and its strength is $J_\perp$. Flips damage the pattern everywhere, all the time. This makes the question harder in two ways. The strings can be repaired without a second hole, which might destroy the binding. And the energy without holes is no longer known: it is a sum of many small contributions from the whole volume. The binding energy is a difference of such large numbers, and an error of any fixed amount per site is useless.
+
+This paper proves that weak spin flips do not destroy the binding. In one sentence: \emph{on every large box with a fixed N\'eel boundary, two holes in the anisotropic $t$-$J$ model have a lower energy than two separate holes, by an amount that does not depend on the size of the box, as long as $J_\perp/J_z$ is at most $0.02$ to $0.13$, depending on $J_z/t$.}
+
+The main step takes one picture (Figure~\ref{fig:hist}). Draw the wrong bonds of the lattice as time goes on. After a change of signs, energies are given by sums over such histories with positive weights. Some wrong bonds are linked to the line of the hole, through a chain of events. All others form a history of their own, which never meets the hole. That second part is exactly a history of the antiferromagnet \emph{without} a hole, and its total weight is the one that belongs to the energy without holes. So this unknown energy drops out, with no error and with no expansion. Only histories linked to the hole remain. They live near the hole and can be bounded by a finite table.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=.82,>=stealth]
+\draw[->,black!60] (0,0)--(0,6.1) node[above] {\small time};
+\draw[->,black!60] (0,0)--(13.2,0) node[right] {\small space};
+\fill[red!18] (1.0,0)--(2.6,0)--(2.6,.7)--(2.1,.7)--(2.1,1.5)--(1.4,1.5)--(1.4,.9)--(1.0,.9)--cycle;
+\fill[red!18] (3.6,0)--(4.6,0)--(4.6,.8)--(5.2,.8)--(5.2,1.9)--(5.9,1.9)--(5.9,2.8)--(7.9,2.8)--(7.9,3.5)--(6.9,3.5)--(6.9,4.2)--(6.1,4.2)--(6.1,5.1)--(5.6,5.1)--(5.6,5.8)--(4.6,5.8)--(4.6,4.4)--(4.0,4.4)--(4.0,3.0)--(4.4,3.0)--(4.4,2.0)--(3.9,2.0)--(3.9,1.0)--(3.6,1.0)--cycle;
+\fill[red!18] (6.9,1.2)--(7.7,1.2)--(7.7,1.9)--(8.3,1.9)--(8.3,2.81)--(7.2,2.81)--(7.2,2.1)--(6.9,2.1)--cycle;
+\draw[line width=1.3pt] (4.2,0)--(4.2,.8)--(4.8,.8)--(4.8,1.9)--(5.4,1.9)--(5.4,2.8)--(6,2.8)--(6,3.5)--(5.4,3.5)--(5.4,4.4)--(4.8,4.4)--(4.8,5.8);
+\foreach \x/\y/\w/\h in {9.2/.5/.7/.8,10.6/1.6/.6/1.1,11.8/.3/.5/.7,9.6/3.3/.8/.7,11.5/3.6/.7/1.3,2.3/2.6/.6/.9,1.0/3.9/.8/.8,8.2/4.6/.7/.8,10.2/5.0/.6/.6}
+ \fill[blue!25] (\x,\y) rectangle (\x+\w,\y+\h);
+\fill[blue!25] (2.6,3.1) rectangle (3.3,4.1); \fill[blue!25] (11.0,2.1) rectangle (11.6,3.0); \fill[blue!25] (.6,2.3) rectangle (1.1,3.1);
+\node[red!60!black] at (2.3,5.62) {\small $K$: linked to the hole};
+\node[red!60!black] at (2.3,5.18) {\small or to time $0$};
+\node[blue!50!black] at (11.0,5.95) {\small $D$: never linked};
+\node at (5.55,.35) {\small hole};
+\draw[->,red!60!black] (8.95,2.45)--(8.35,2.45); \node[red!60!black,align=left] at (10.1,3.05) {};
+\node[red!60!black] at (9.55,2.45) {\small joins};
+\end{tikzpicture}
+\caption{A history, drawn with one direction of space. The black line is the hole; the shaded areas are the places where neighbouring spins stand wrongly. Areas that are linked with the hole, or with the start of the history, belong to $K$. One of them is born in the pattern without contact and joins later. All others form a complete history $D$ without a hole. The weights of $K$ and $D$ multiply.}\label{fig:hist}
+\end{figure}
+
+What the theorem does not say is as important. In the usual, isotropic model, which is the one derived from the Hubbard model, the flips are as strong as the Ising part, $J_\perp/J_z=1$. This is about eight times more than we can treat, and the last part of the paper explains why the method stops. And a bound pair is only two holes; a superconductor needs very many.
+
+\section{Model, theorem and limits}\label{sec:model}
+\subsection{The model}\label{sec:H}
+Let $\La\subset\Z^2$ be a rectangle with both sides at least $130$. Every site of $\La$ is empty (a hole) or carries one electron with spin $\frac12$. Every site outside $\La$ carries a fixed spin, given by the N\'eel pattern $N$ (up on one sublattice $\mathcal A$, down on the other). The energy unit is the hopping amplitude, $t=1$. We write $J=J_z>0$ and $\lam=J_\perp/J_z\ge0$. The Hamiltonian is
+\begin{equation}\label{eq:H}
+\begin{aligned}
+H=&-\sum_{\langle xy\rangle\subset\La}\ \sum_{s}P\,(c^*_{xs}c_{ys}+c^*_{ys}c_{xs})\,P+J\sum_{\langle xy\rangle\cap\La\ne\emptyset}\Bigl(S^z_xS^z_y-\tfrac14n_xn_y\Bigr)\\
+&+\frac{\lam J}2\sum_{\langle xy\rangle\subset\La}\bigl(S^+_xS^-_y+S^-_xS^+_y\bigr).
+\end{aligned}
+\end{equation}
+Here $\langle xy\rangle$ are pairs of neighbours, $P$ forbids doubly occupied sites and $n_x$ is the number of electrons at $x$. \emph{The density term $-\frac14n_xn_y$ belongs to the model.} It adds an attraction $J/4$ between neighbouring holes, and part of the theorem uses it (Section~\ref{sec:tests}). For $\lam=1$ the exchange is isotropic, for $\lam=0$ it is of Ising type. The fixed spins outside $\La$ act through the diagonal terms only. Let $E(n)$ be the lowest eigenvalue of $H$ in the space with $n$ holes, over all spin states.
+
+\begin{theorem}\label{thm:main}
+Let $0\le\lam\le\lam_0$, and let $J$ lie in the range given for $\lam_0$ in this table:
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+ & \textup{(a)} & \textup{(b)} & \textup{(c)} & \textup{(d)}\\
+\midrule
+$\lam_0$ (largest $J_\perp/J_z$) & $0.02$ & $0.05$ & $0.1$ & $0.13$\\
+range of $J=J_z/t$ & $[0.52,\,0.7]$ & $[0.68,\,1.2]$ & $[1.15,\infty)$ & $[2,\infty)$\\
+$\delta$ (units of $t$) & $0.14$ & $0.13$ & $0.15$ & $0.09$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Then, for every rectangle $\La$ with sides at least $130$,
+\begin{equation}\label{eq:thm}
+ E(2)+E(0)-2E(1)\le-\delta .
+\end{equation}
+For $J\ge6$ the bound can be replaced by $-0.28\,J$ in case \textup{(c)} and by $-0.22\,J$ in case \textup{(d)}.
+\end{theorem}
+
+The ranges overlap, and a bound for $\lam_0$ holds for all smaller $\lam$. So for $\lam\le0.02$ two holes bind for every $J\ge0.52$, and for $\lam\le0.05$ for every $J\ge0.68$ (Figure~\ref{fig:range}). Inside the ranges the binding is larger than $\delta$: Table~\ref{tab:final} gives, for example, $0.35\,t$ at $J=1$, $\lam\le0.05$ and $0.60\,t$ at $J=2$, $\lam\le0.1$. The same programs give $\delta=0.15$ for $\lam\le0.01$ and $0.5\le J\le0.55$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=3.3cm,y=20cm]
+\fill[blue!15] (.52,0) rectangle (3.4,.02); \fill[blue!15] (.68,0) rectangle (3.4,.05); \fill[blue!15] (1.15,0) rectangle (3.4,.1); \fill[blue!15] (2,0) rectangle (3.4,.13);
+\draw[blue!60!black,thick] (.52,0)--(.52,.02)--(.68,.02)--(.68,.05)--(1.15,.05)--(1.15,.1)--(2,.1)--(2,.13)--(3.4,.13);
+\draw[->] (0,0)--(3.55,0) node[right] {\small $J_z/t$}; \draw[->] (0,0)--(0,.165) node[above] {\small $J_\perp/J_z$};
+\draw[line width=2pt] (.3,0)--(3.4,0);
+\foreach \x in {.3,.52,.68,1.15,2,3} \draw (\x,0)--(\x,-.004) node[below] {\scriptsize $\x$};
+\foreach \y in {.02,.05,.1,.13} \draw (0,\y)--(-.02,\y) node[left] {\scriptsize $\y$};
+\node at (2.65,.06) {\small two holes bind}; \node[anchor=west] at (.08,.15) {\small (isotropic model: $J_\perp/J_z=1$, more than seven times higher)};
+\end{tikzpicture}
+\caption{The set of parameters covered by Theorem~\ref{thm:main}. It continues to $J_z/t=\infty$. The thick line is the result for Ising exchange in \cite{Two}, on tori.}\label{fig:range}
+\end{figure}
+
+\subsection{Limits}\label{sec:limits}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item The isotropic case $\lam=1$ is not treated, and the Hubbard model is not treated. No known step leads from $\lam\approx0.1$ to $\lam=1$ at fixed $J/t$ (Section~\ref{sec:open}).
+\item The values $J/t$ between $0.3$ and $0.4$ that are commonly used for the cuprates lie below the ranges.
+\item The statement is about ground state energies. We prove nothing about the wave function of the pair, its size or its symmetry. The two types of trial states in Section~\ref{sec:two} are tools.
+\item There are two holes. Two bound holes are not a superconductor. Nothing is said about a density of holes, order or positive temperature, and larger clusters of holes or phase separation are not excluded. For Ising exchange both are proved at larger $J$ \cite{Four,Clusters}.
+\item The boundary is a fixed N\'eel pattern. Since $\delta$ does not depend on $\La$, the bound passes to limits along such boxes, but other boundary conditions are not treated.
+\item The proof is written on paper with finite tables checked by computer. It is not formalised in a proof assistant, and no specialist from outside has reviewed it.
+\end{enumerate}
+
+\subsection{Earlier work}\label{sec:earlier}
+\emph{Numerical and approximate work} on two holes in the $t$-$J_z$ model and in the isotropic model goes back to 1988 \cite{Trugman,ShS}; series, small clusters and diagram techniques are in \cite{RD,HZO,CL}, and further references in \cite{Two}. Binding was well supported by this work.
+
+\emph{Proofs.} For $\lam=0$ binding was proved on tori for $J\ge0.3$ in \cite{Two}. In that model a pair is not the end: for $J\ge0.9$ two pairs attract each other \cite{Four}, and three holes have less energy than a pair and a single hole \cite{Clusters}; for $J\ge4$ holes and electrons separate completely \cite{Clusters}. For $\lam>0$ we have not studied more than two holes. The lower bound for one hole by a positive function, and the trial states, are taken from \cite{Two}. New here are the treatment of the vacuum, the clusters of spin flips and the resulting tables.
+
+\emph{That two holes can bind in a model with full quantum spin flips is not new.} On 20 December 2026 D.~Goel posted a proof for the Hubbard model on the square and the simple cubic lattice \cite{Goel}: two holes bind at every sufficiently large repulsion $U$, on sufficiently large even tori; the binding result holds in the projected isotropic model too, and it is checked in Lean according to the abstract. We compare, after reading the abstract, the statement of results and the open questions of version 6.
+\begin{center}
+\begin{tabular}{p{.17\textwidth}p{.35\textwidth}p{.35\textwidth}}
+\toprule
+ & Goel \cite{Goel} & this paper\\
+\midrule
+spin flips & isotropic exchange, $\lam=1$ & $\lam\le0.02$ to $0.13$\\
+exchange & $J/t=4t/U\to0$; for $U$ large enough, no explicit value (Open Question 9.5 there asks for one) & fixed $J_z/t\ge0.52$, explicit\\
+mechanism & the holes make a ferromagnetic droplet of radius $(U/4)^{1/4}$ in two dimensions and save exchange energy by sharing it & the holes move through antiferromagnetic order and repair each other's strings\\
+size of the binding & of order $(4/U)^{1/2}$, tends to $0$ & at least $0.09\,t$, explicit\\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+\noindent Neither result contains the other. A proof for another geometry is older: on 12 December 2026 C.~Kremer posted a computer-assisted proof that two holes bind on an infinite strip of weakly coupled Hubbard rings of four sites at $U/t=3/2$ \cite{Kremer}. Later records by Goel treat a fixed number of holes at large $U$, which gather in one ferromagnetic region \cite{GoelMany}, and light doping: at every fixed large $U$ \cite{GoelLight}, and in the isotropic $t$-$J$ model at every fixed and sufficiently small $J/t$ \cite{GoelWeak}, the system separates into a phase without holes and a phase rich in holes. For the isotropic model at \emph{large} $J/t$ there are recent proofs of complete phase separation, in which all holes gather: by Goel for $J/t>16d(2d-1)$ in dimension $d$ \cite{GoelStrong}, and on the square lattice by Q.~Qian for $J/t\ge8$ and, with a numerical bound from the literature, for $J/t\ge6.05$ \cite{Qian,QianB}, by JD AI Research Labs for $J/t\ge4000/627$ \cite{JD}, and by the contributor Schuture for $J/t\ge3.82$ \cite{Schuture}. We read the abstracts and summaries and have not checked the proofs. Between small $J/t$, without an explicit value, and $J/t=3.82$ we know of no proof of binding or separation for $\lam=1$.
+
+We found no earlier proof that two holes bind at a fixed $J_z/t$ of order one in antiferromagnetic order with $\lam>0$. Our search was short (web, preprint registries, public repositories, December 2026), and we may have missed one.
+
+\section{The energy without holes cancels exactly}\label{sec:cancel}
+\subsection{Configurations}
+We describe a configuration by its set of holes and by the set $D$ of \emph{flipped} sites, where the spin is opposite to $N$. Put $d_x=1$ if $x\in D$ and $d_x=0$ if $x$ carries the spin of $N$; outside $\La$ always $d_x=0$. A bond is \emph{broken} if there is no hole at its ends and $d$ differs there. Let $b$ be the number of broken bonds and $E_N$ the diagonal energy of $N$.
+
+\begin{lemma}\label{lem:en}
+\textup{(i)} The diagonal energy is $E_N+\frac J2b$ without holes, $E_N+2J+\frac J2b$ with one hole, and $E_N+\frac J2(8-a)+\frac J2b$ with two holes, where $a=1$ if the holes are neighbours and $a=0$ otherwise.
+\textup{(ii)} If the hole at $h$ hops to its neighbour $y$, then $d$ changes only at $h$ and $y$: the hole is now at $y$, and the new value at $h$ is $1-d_y$. The matrix element has modulus $1$.
+\textup{(iii)} The spin flip on a bond $\{y,z\}\subset\La$ without holes is possible if and only if $d_y=d_z$. It changes both values and has the matrix element $\lam J/2$.
+\end{lemma}
+\begin{proof}
+A bond without holes has the energy $-\frac J2$ if its spins are opposite and $0$ if they are parallel, and a bond that meets a hole has energy $0$. So a broken bond costs $\frac J2$, and each of the $4$, or $8-a$, bonds at the holes costs $\frac J2$ as well. The electron that moves from $y$ to $h$ keeps its spin, but $N$ is opposite at $h$; this is (ii). The operators $S^\pm_yS^\mp_z$ act on opposite spins, that is on $d_y=d_z$, and reverse both.
+\end{proof}
+
+Let $E_0$ be the lowest eigenvalue of $H$ in the \emph{sector of $N$}: the space without holes spanned by all configurations that can be reached from $N$ by flips. Then $E(0)\le E_0$. We shall prove, with numbers $\eps$ and $U$ that do not depend on $\La$,
+\begin{equation}\label{eq:plan}
+ E(1)-E_0\ge\eps,\qquad E(2)-E_0\le U,\qquad 2\eps-U\ge\delta .
+\end{equation}
+This gives \eqref{eq:thm}, because $E(2)+E(0)-2E(1)\le E(2)+E_0-2E(1)\le U-2\eps$. (In fact $E(0)=E_0$, see Remark~\ref{rem:sector}; it is not needed.)
+
+\subsection{Histories with positive weights}
+Let $H^+$ be the matrix of $H$ in the configurations with at most one hole, in which each off-diagonal element is replaced by minus its modulus. The expansion of the exponential gives, for $s\ge0$,
+\begin{equation}\label{eq:pos}
+ \abs{\langle c,e^{-sH}c'\rangle}\le\langle c,e^{-sH^+}c'\rangle .
+\end{equation}
+Without holes nothing is lost: the sign $(-1)^{\abs{D\cap\mathcal A}}$ turns $H$ into $H^+$, since a flip changes exactly one site of $\mathcal A$. So the ground state $\Psi_0$ in the sector of $N$ can be chosen with $(-1)^{\abs{D\cap\mathcal A}}\Psi_0(D)>0$ for all $D$ (Perron and Frobenius), and
+\begin{equation}\label{eq:vac}
+ \langle D,e^{-s(H^+-E_N)}N\rangle\le e^{-s(E_0-E_N)} .
+\end{equation}
+The right side of \eqref{eq:pos} is a sum over \emph{histories}: finitely many jumps, which are hops with rate $1$ and flips with rate $\lam J/2$, at times in $[0,s]$. More precisely, $\langle c,e^{-s(H^+-E_N)}c'\rangle$ is the sum over all sequences of jumps from $c'$ to $c$ and the integral over their times $0<s_1<s_2<\dots<s$ of the weight
+\begin{equation}\label{eq:weight}
+ \wt(w)=\Bigl(\prod_{\text{jumps}}\text{rate}\Bigr)\exp\Bigl(-\int_0^s\bigl(2J\,[\text{hole}]+\tfrac J2b(u)\bigr)\,du\Bigr),
+\end{equation}
+with $[\text{hole}]=1$ if there is a hole and $0$ otherwise.
+
+\subsection{Components}
+Consider one hole at $h$. We give the site $h$ a value too: $v$ is the value of the majority of the four neighbours of $h$, and in case of a tie the value at the right neighbour. The result is a function $\dd$ on all of $\Z^2$ with finite support. At most two of the bonds at $h$ are broken for $\dd$; they do not count in $b$. If all values of $d$ are replaced by $1-d$, then $v$ becomes $1-v$.
+
+Two broken bonds of $\dd$ are \emph{linked} if they lie in a common plaquette (unit square). A \emph{component} is a class of the equivalence relation generated by this. In the dual lattice the broken bonds form a finite graph with an even number of edges at each plaquette, and the components are its connected components. So every component also has an even number of bonds in each plaquette and is therefore the set of broken bonds of exactly one finite set $A_G\subset\Z^2$, and
+\begin{equation}\label{eq:sum}
+ \dd=\sum_G1_{A_G}\pmod2 .
+\end{equation}
+
+At a jump, $\dd$ can change only at the \emph{sites of the jump}: $y$ and $z$ for a flip on $\{y,z\}$, and also $h$ if $v$ changes; $h$ and $y$ for a hop from $h$ to $y$. We say that the jump \emph{touches} a component if the component, before or after the jump, has a bond in a plaquette that contains a site of the jump. A component that is not touched stays a component: its bonds do not change, and a new broken bond $f$, which has a site $x$ of the jump as an end, cannot be linked with it, since both plaquettes of $f$ contain $x$.
+
+Now link all components touched by the same jump. This divides the components in space and time into classes. Let $K$ be the union of all classes that contain a component with a broken bond at the hole at some time, or a component touched by a hop, or a component present at time $0$. All hops are counted as jumps of $K$, and a flip belongs to $K$ if it touches components of $K$. Let $D(u)$ be the sum (mod $2$) of the sets $A_G$ of all components at time $u$ that do not belong to $K$, and $A_K(u)=\dd(u)-D(u)$ mod $2$.
+
+\begin{lemma}\label{lem:split}
+\textup{(i)} Every flip on a bond with an end next to the hole, and every flip at which $v$ changes, belongs to $K$. \textup{(ii)} $(h,A_K)$ is a history with one hole. $D$ is a history without a hole that starts from $N$. Each jump is a jump of exactly one of the two. \textup{(iii)} $\wt(w)=\wt(h,A_K)\,\wt(D)$, and $w$ is determined by $(h,A_K)$ and $D$.
+\end{lemma}
+\begin{proof}
+(i) Let $y$ be next to $h$; then $z$ is not. If $v$ does not change, then $d_y\ne v$ before or after the flip, so there is a broken bond at the hole, and it is touched. If $v$ changes, the number of neighbours of $h$ with value $1$ goes from $1$ to $2$ or from $2$ to $3$, or back. The state with two such neighbours has broken bonds at $h$, for either value of $v$; if the change is from $v=0$ with one neighbour of value $1$, this one gives a broken bond, and similarly in the other cases. They are touched, because $h$ is a site of the jump.
+
+(ii) Components outside $K$ have no broken bond at the hole, so $D$ is constant on $h$ and its neighbours. They are not touched by jumps of $K$, so $D$ does not change at these jumps, and near the sites of such a jump $D$ is constant: no plaquette that contains a site of the jump contains a broken bond of $D$. In the same way $A_K$ does not change at the other jumps and is constant near them. Every jump touches a component or is a hop, so it belongs to exactly one part.
+
+A flip of $K$ on $\{y,z\}$: we have $\dd(y)=\dd(z)$ and $D(y)=D(z)$, so $A_K(y)=A_K(z)$, and the flip is possible for $A_K$; the same argument with exchanged roles holds for a flip of $D$, and there $y,z\ne h$. A hop from $h$ to $y$: $D(h)=D(y)=:\beta$. The new value at $h$ is $1-\dd(y)$, so the new value of $A_K$ at $h$ is $1-\dd(y)-\beta=1-A_K(y)$ mod $2$, as Lemma~\ref{lem:en}(ii) demands. Finally, the value that the rule gives to the hole for $(h,A_K)$ is $v-\beta$, since the rule is compatible with complements; so $A_K$ on $\Z^2$ is the function that belongs to $(h,A_K)$. Since no component of $D$ is present at time $0$, $D$ starts from $N$.
+
+(iii) The sets of broken bonds of $A_K$ and $D$ are disjoint, and $D$ has none at $h$; hence $b=b(A_K)+b(D)$ at all times, and the rates multiply. $\dd=A_K+D$ gives back $w$.
+\end{proof}
+
+A history $(h,A_K)$ in which every component is linked, within $[0,s]$, with the hole, with a hop or with time $0$ is called a \emph{hole history}.
+
+\begin{proposition}\label{prop:cancel}
+Suppose that for some $\eps$ and some constant $c(\La)$ the total weight of all hole histories on $[0,s]$ with a given start is at most $c(\La)e^{-\eps s}$ for all $s$. Then $E(1)-E_0\ge\eps$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:split} the sum over all histories from $c'$ to $c$ is at most the sum over hole histories from $c'$ times the sum over all histories $D$ without a hole that start from $N$; dropping the condition that the two do not meet makes the sum larger, since all weights are positive. For a given end $D(s)$ the second sum is at most $e^{-s(E_0-E_N)}$ by \eqref{eq:vac}, and there are at most $2^{\abs\La}$ ends. So by \eqref{eq:pos} every matrix element of $e^{-sH}$ in the space with one hole is at most $2^{\abs\La}c(\La)\,e^{-s(E_0+\eps)}$. For $s\to\infty$ this is possible only if $E(1)\ge E_0+\eps$.
+\end{proof}
+
+The start of the history is arbitrary, so the bound holds for all spin states. The energy $E_0$ was neither computed nor expanded.
+
+\section{Clusters born from the vacuum}\label{sec:clusters}
+\subsection{Their weight}
+A hole history can meet components that were born somewhere in the N\'eel pattern after time $0$ and were not linked with the hole before. We bound their total weight, on the whole lattice $\Z^2$; for $\La$ there are fewer histories.
+
+Consider histories without a hole on $[0,s]$ that start from $N$ and in which all components that occur are linked with each other, within $[0,s]$. Let $\gamma_s(X)$ be the total weight of those that end in the finite set $X\ne\emptyset$ of flipped sites. One can wait before the birth at no cost, so $\gamma_s(X)$ does not decrease with $s$. Let $\gamma(X)=\sup_s\gamma_s(X)$. Each flip changes one site on each sublattice, so $\gamma(X)=0$ unless $X$ is \emph{neutral}: it has equally many sites on both sublattices. The smallest such sets are the dominoes, that is pairs of neighbours.
+
+For a finite set $X$ and a bond $\beta=\{y,z\}$ we say that $X$ \emph{touches} $\beta$ if $X$ has a broken bond in a plaquette that contains $y$ or $z$. Let $m_X(\beta)$ be the number of broken bonds of $X$ among the six bonds that have one end in common with $\beta$. If $X(y)=X(z)$, the flip on $\beta$ changes $b(X)$ by $6-2m_X(\beta)$. The last flip of a history that ends in $X$ joins finitely many (perhaps no) smaller clusters, each linked in itself, which are not linked with each other; as in Proposition~\ref{prop:cancel} their weights multiply. The integral over the time after the last flip gives a factor $(\frac J2b(X))^{-1}$. Hence
+\begin{equation}\label{eq:rec}
+ b(X)\,\gamma(X)\le\lam\sum_\beta\ \sum_{\{X_1,\dots,X_k\}}\gamma(X_1)\cdots\gamma(X_k),
+\end{equation}
+where $\{X_1,\dots,X_k\}$, $k\ge0$, runs over sets of pairwise unlinked clusters that all touch $\beta$ and for which the flip on $\beta$ is possible and leads from $X_1+\dots+X_k$ to $X$. The energy $J$ has dropped out.
+
+\subsection{Counting}
+Put $\kappa=0.76$ and
+\begin{equation}\label{eq:C}
+ C=\max_{q=1,\dots,4}\frac2q\Bigl[\frac{4-q}2\bigl(\kappa^{6-4q}+\kappa^6\bigr)+2k_q\kappa^6\Bigr]=2.3109\ldots,\quad (k_1,\dots,k_4)=(0,1,2,4),
+\end{equation}
+and $C_{\rm d}=\frac16(2\kappa^2+14\kappa^4+8\kappa^6)=1.2279\ldots$
+
+\begin{lemma}\label{lem:count}
+Let $X\ne\emptyset$ be finite. Sums over $\beta$ run over the bonds $\beta=\{y,z\}$ with $X(y)=X(z)$ that $X$ touches.
+\textup{(i)} $\sum_\beta\kappa^{6-2m_X(\beta)}\le C\,b(X)$, and the number of these $\beta$ is at most $6\,b(X)$.
+\textup{(ii)} If $X$ is a domino and the bond $X$ itself is left out, the sum is $6C_{\rm d}$.
+\textup{(iii)} $\abs X\le b(X)^2/16$; if $\abs X\ge4$ then $b(X)\ge8$.
+\textup{(iv)} Let $n(X)$ be the number of $\beta\subset X$ for which $X\setminus\beta$ is a domino. If $n(X)>0$ and $X$ is not a domino, then $\abs X=4$ and either $X$ is a square of four sites, $b(X)=8$ and $n(X)=4$, or $b(X)\in\{10,12\}$ and $n(X)=2$.
+\end{lemma}
+\begin{proof}
+(i) Let $q_x$ be the number of broken bonds of $X$ at the site $x$, so $\sum_xq_x=2b(X)$ and $m_X(\beta)=q_y+q_z$. By convexity $\kappa^{6-2(q+q')}\le\frac12(\kappa^{6-4q}+\kappa^{6-4q'})$. If $m_X(\beta)\ge1$, each end $x$ of $\beta$ with $q_x\ge1$ pays $\frac12\kappa^{6-4q_x}$ for itself and $\frac12\kappa^6$, which covers the other end if that one has $q=0$. A site has $4-q_x$ unbroken bonds, so it pays at most $\frac{4-q_x}2(\kappa^{6-4q_x}+\kappa^6)$. If $m_X(\beta)=0$, then a plaquette with an end of $\beta$, say $y$, contains broken bonds, none of them at $y$; so both bonds of the plaquette at the opposite site $x$ are broken. We call this a corner at $x$. For a given corner there are at most two such $\beta$, because the two bonds of $y$ in the plaquette lead to sites with $q\ge1$. A site with $q=1,2,3,4$ has at most $k_q$ corners. Together, $x$ pays at most $\frac{q_x}2C$. With $1$ in place of $\kappa$ the same count gives $\max_q\frac2q(4-q+2k_q)=6$.
+(ii) By listing: $2$, $14$ and $8$ bonds with $m=2,1,0$.
+(iii) is the isoperimetric inequality on $\Z^2$.
+(iv) $X$ consists of two disjoint dominoes, so $\abs X=4$ and $b(X)\le12$. The number $n(X)$ is twice the number of ways to divide $X$ into two dominoes, which is $2$ for the square and at most $1$ otherwise. The square is the only set of four sites with $b=8$.
+\end{proof}
+
+\begin{lemma}\label{lem:contour}
+Let $Y,Z\subset\Z^2$ be finite and not empty, and suppose that no plaquette contains broken bonds of both.
+\textup{(i)} Either $Y\cap Z=\emptyset$ and no site of $Y$ is a neighbour of a site of $Z$, or $Y+Z$ (mod $2$) has at least $8$ sites.
+\textup{(ii)} If some plaquette contains a broken bond of $Y$ and a site of $Z$, then $\abs Z\ge8$.
+\end{lemma}
+\begin{proof}
+For a component $G$ let $Q(G)$ be the set of sites of all plaquettes that contain a bond of $G$. At least $8$ sites of $Q(G)$ lie outside $A_G$: three sites above a highest site of $A_G$, three below a lowest one, and one next to a site at the far left and at the far right. If $G,G'$ are different components of $Y$ or $Z$, then $A_{G'}$ is constant on $Q(G)$, because neighbouring plaquettes along $G$ share two sites.
+
+(ii) $Z$ is constant on $Q(G)$ for the component $G$ of the broken bond, and the constant is $1$.
+
+(i) The broken bonds of $S=Y+Z$ are those of $Y$ and those of $Z$. If $A_{G'}=0$ on $Q(G)$ and $A_G=0$ on $Q(G')$, then $1_{A_G}1_{A_{G'}}$ has no broken bond, so $A_G\cap A_{G'}=\emptyset$; and no site of $A_G$ is a neighbour of a site of $A_{G'}$, since such a bond would belong to both $G$ and $G'$. If this holds for all pairs, the two sets are disjoint without neighbouring sites. Otherwise some $A_{G'}$ is $1$ on $Q(G)$: the contours are nested, and nesting is a partial order. Among the $G$ for which some $A_{G'}$ is $1$ on $Q(G)$ take one with the smallest number of such $G'$. If there were two of them, neither would be nested in the other, since that one would have fewer; then their sets would be disjoint, as we have just seen, but both contain $Q(G)$. So exactly one $A_{G'}$ is $1$ on $Q(G)$, and $S=1$ on the sites of $Q(G)$ outside $A_G$.
+\end{proof}
+
+\subsection{The norms}
+Let $\sum^*$ denote a sum over sets $X$ up to translations, and put
+\[
+ M_{\rm d}=\sum\nolimits^*_{\text{dominoes}}b(X)\gamma(X)\kappa^{b(X)},\qquad M_{\rm r}=\sum\nolimits^*_{\text{other }X}b(X)\gamma(X)\kappa^{b(X)} .
+\]
+
+\begin{lemma}\label{lem:norm}
+Let $\eta,\rho\ge0$ satisfy, with $x=0.87\,\lam\rho$ and $w=C_{\rm d}(1+x)+C\rho$,
+\begin{equation}\label{eq:fix}
+ \lam w\le\eta,\qquad\lam e^{\eta}w\le\rho .
+\end{equation}
+Put $g=\frac\lam6(1+x)$ and $M=2\lam\kappa^6\rho$. Then $\gamma(\text{domino})\le g$, $M_{\rm d}\le2\lam\kappa^6(1+x)$, $M_{\rm r}\le M$, and for every bond $\beta$
+\begin{equation}\label{eq:touch}
+ \sum_{\substack{X\text{ touches }\beta\\X\ne\beta}}\gamma(X)\kappa^{b(X)-2m_X(\beta)}\le\eta,
+\end{equation}
+where the sets other than dominoes contribute at most $\lam C\rho$. Moreover $\sum\gamma(X)\kappa^{b(X)}\le3M$, over all $X$ that touch $\beta$ and are not dominoes.
+\end{lemma}
+\begin{proof}
+Let $\gamma^{(n)}$ be the weights of histories with at most $n$ flips. For given $n$ only finitely many classes of $X$ occur. We show the bounds for $\gamma^{(n)}$ by induction; $n=0$ is trivial.
+
+By the symmetries of the lattice the left side of \eqref{eq:touch} is the same for all $\beta$. So it is half of the sum over a horizontal and a vertical $\beta$, which is half of the sum over all classes of $X$ and all $\beta$ that $X$ touches. (In all sums only bonds with $X(y)=X(z)$ occur: a family in \eqref{eq:rec} has $\sum X_i(y)=\sum X_i(z)$, and the broken bonds of different $X_i$ are disjoint.) By Lemma~\ref{lem:count} it is at most $(C_{\rm d}M_{\rm d}+CM_{\rm r})/(2\kappa^6)\le\lam w\le\eta$. The bond of a domino itself is left out in \eqref{eq:touch}. Such a cluster plays no role in a family that leads to some $X\ne\emptyset$: every plaquette with a site of the domino contains one of its broken bonds, so no other unlinked cluster can touch this bond, and the flip on it alone gives the empty set.
+
+In \eqref{eq:rec} we have $b(X)=6+\sum_i(b(X_i)-2m_{X_i}(\beta))$, again because unlinked clusters have disjoint broken bonds. We multiply by $\kappa^{b(X)}$, sum over the classes of $X$, and now drop the condition that the $X_i$ are not linked. The families with $k\ge1$ give at most $2\lam\kappa^6(e^{\lam w}-1)\le2\lam\kappa^6\,\lam w\,e^{\eta}\le2\lam\kappa^6\rho$. The empty family gives dominoes only. So $M_{\rm r}\le M$.
+
+If a family with $k\ge1$ leads to a domino, then before the flip there were four sites, the domino and $\beta$ (four sites are needed, since the set before is not empty and $\beta$ has equal values at its ends). If there were two unlinked clusters, then by Lemma~\ref{lem:contour}(i) they would be two separate pairs of sites; $\beta$ consists of neighbours, so it is one of the two pairs, and this was excluded. So $k=1$ and $X_1$ is as in Lemma~\ref{lem:count}(iv). Averaging over $\beta$ as before,
+\[
+ 6\,\gamma(\text{domino})\le\lam\Bigl(1+\tfrac12\sum\nolimits^*n(X)\gamma(X)\Bigr)\le\lam\Bigl(1+\lam\rho\max\Bigl\{\frac{4\kappa^{-2}}8,\frac{2\kappa^{-4}}{10},\frac{2\kappa^{-6}}{12}\Bigr\}\Bigr)\le\lam(1+x),
+\]
+because the maximum is $0.8658$. This gives the bounds for dominoes ($b=6$, two classes). The last statement follows from the count $6\,b(X)$ in Lemma~\ref{lem:count}(i) in the same way.
+\end{proof}
+
+For $\lam=0.13$ one can take $\eta=0.275$, $\rho=0.362$, and then $g=0.02256$. Above $\lam\approx0.153$ there is no solution of \eqref{eq:fix} with this $\kappa$. The programs find $\eta$ and $\rho$ numerically and then check \eqref{eq:fix} rigorously.
+
+\begin{remark}\label{rem:sector}
+$\phi(X)=\kappa^{b(X)}$ satisfies $\frac{\lam J}2\sum_\beta\sum_{\{X_i\}}\prod\gamma(X_i)\,\phi\le\frac J2b\,\phi$ if $\lam Ce^\eta\le1$. As in the next lemma, components that are present at time $0$ then do not grow, and histories in any sector without holes have total weight at most $c(\La)e^{-s(E_0-E_N)}$. So $E(0)=E_0$ in all our cases.
+\end{remark}
+
+\subsection{A positive function}
+From now on the hole is at $0$, and $A\subset\Z^2\setminus\{0\}$ is a finite set of flipped sites. For a jump let $A'$ be the set after it, seen from the new position of the hole. A cluster $X$ from the vacuum is \emph{admitted} at a jump of $A$ if it touches the jump, is not linked with $A$ and has no broken bond at the hole. We write $\sum_{\{X_i\}}$ for the sum over non-empty sets of pairwise unlinked admitted clusters.
+
+\begin{lemma}\label{lem:super}
+Let $\phi(A)>0$ for all $A$, and suppose that for all $A$
+\begin{multline}\label{eq:star}
+ \sum_{\text{4 hops}}\Bigl[\phi(A')+\sum_{\{X_i\}}\prod_i\gamma(X_i)\,\phi\bigl(A'+\textstyle\sum X_i\bigr)\Bigr]\\
+ +\frac{\lam J}2\sum_{\text{flips of }A}\Bigl[\phi(A')+\sum_{\{X_i\}}\prod_i\gamma(X_i)\,\phi\bigl(A'+\textstyle\sum X_i\bigr)\Bigr]
+ \le\Bigl(2J+\frac J2b(A)-\eps\Bigr)\phi(A).
+\end{multline}
+The flips of $A$ are those on bonds with an end next to the hole and those that touch $A$, with the value $v$ at the hole; in case of a tie both values of $v$ are allowed. Then $E(1)-E_0\ge\eps$ for every $\La$.
+\end{lemma}
+\begin{proof}
+For a hole history at time $u$ let $P(u)$ be the part of the components that is linked within $[0,u]$ with the hole, a hop or time $0$. The other components of the hole history at time $u$ join later; until then each class of them is a cluster from the vacuum. Let $W_u(P)$ be the total weight of histories on $[0,u]$ that consist only of such a linked part and end in $P$. At a jump of $P$ some clusters $X_i$ join, and the total weight of $P$ with these clusters just before is at most $W_u(P)\prod\gamma_u(X_i)$. After the hop from $0$ to $y$ the set is $A'+\sum X_i$, because $\sum X_i$ has the same value at $0$ and $y$; for flips this is clear. A flip that touches neither $P$ nor the hole changes only the $\gamma_u$. Hence by \eqref{eq:star}
+\[
+ \frac{d}{du}\sum_PW_u(P)\phi(P)\le-\eps\sum_PW_u(P)\phi(P).
+\]
+In a box there are finitely many $P$, so $\phi$ is bounded below by a positive constant, and the total weight of the hole histories is at most $c(\La)e^{-\eps s}$. At the boundary of $\La$ some jumps are missing, and the left side of \eqref{eq:star} is only smaller. Now use Proposition~\ref{prop:cancel}.
+\end{proof}
+
+\section{Finite tables for one hole}\label{sec:tables}
+\subsection{The function}
+We take
+\begin{equation}\label{eq:phi}
+ \phi(A)=u(A)\ \text{ for }A\in\mathcal L,\qquad\phi(A)=G(b(A))\ \text{ for all other }A .
+\end{equation}
+$\mathcal L$ is a list of $1307$ sets: those that arise from $\emptyset$ by at most six hops, where a flip counts as four hops. $u(A)>0$ and $G(0),\dots,G(80)\ge0$ are numbers in the certificate, and $G(b)=0.7^{\,b-80}G(80)$ for $b>80$. $G(b)$ is zero for $b=0,1,2,3,5$ and positive otherwise. This does no harm: no set outside $\mathcal L$ has one of these values of $b$. (For $A\ne\emptyset$ the bonds above a highest, below a lowest, to the left of a leftmost and to the right of a rightmost site are broken, and at most one of them ends at the hole; so $b\ge3$. For $b=3$ and $b=5$ the program checks it with the complete list in (T3).) So $\phi>0$. For each pair $(\lam_0,J)$ there is one certificate; it was found by iteration in floating point, and how it was found does not matter for the proof.
+
+When clusters join we need an upper bound for $\phi$. Let $\mathcal L'$ be the sets $A\in\mathcal L$ which have at least four sites, or are not connected (by neighbours), or are a domino that is not next to the hole. Let $\Gh(j)$ be the largest of all $G(j')$ with $j'\ge j$ and all $u(A)$ with $A\in\mathcal L'$, $b(A)\ge j$.
+
+\begin{lemma}\label{lem:prime}
+Let $X_1,\dots,X_k$, $k\ge1$, be pairwise unlinked clusters admitted at a jump of $A$. Then $\phi(A'+\sum X_i)\le\Gh\bigl(b(A'+\sum X_i)\bigr)$.
+\end{lemma}
+\begin{proof}
+Put $X=\sum X_i$, and let $\hat A$ be $A$ with the value $v$ at the hole. We show that $A'+X$ has at least four sites, or is not connected, or is a domino not next to the hole. $X$ is neutral, not empty and constant on the hole and its four neighbours.
+
+If $X=1$ there, then $\abs X\ge8$, since $X$ is neutral and contains four sites of one sublattice. So in this case, and also if the second alternative of Lemma~\ref{lem:contour}(i) holds for $\hat A$ and $X$, the set $\hat A+X$ has at least $8$ sites. After the jump at least $8-1-2$ are left, because the hole site does not count and a jump changes at most two sites. Otherwise $X$ contains neither the hole nor a neighbour of it, and no site of $X$ lies in $A$ or is a neighbour of a site of $A$.
+
+\emph{Flip on $\{y,z\}$.} If $y,z\notin A+X$, the result has at least $\abs X+2\ge4$ sites. Otherwise $y,z$ are both in $X$ or both in $A$. If they are in $X$, the flip has no end next to the hole, so it touches $A$, and a plaquette with $y$ or $z$ contains a broken bond of $\hat A$; by Lemma~\ref{lem:contour}(ii) $\abs X\ge8$. If they are in $A$, then $\abs{\hat A}\ge8$ for the same reason, because $X_1$ touches the flip. (If $v$ changes at this flip, it changes from $1$ to $0$, since a neighbour of the hole goes from $1$ to $0$. So the hole belongs to $\hat A$, and it does not matter if $X_1$ touches only a plaquette at the hole.)
+
+\emph{Hop to $y$.} If $A(y)=0$, the result is $A\cup\{0\}\cup X$, and $X$ has no neighbour in $A\cup\{0\}$. If $A(y)=1$, the result is $(A\setminus\{y\})\cup X$. It is not connected if $A\ne\{y\}$. If $A=\{y\}$, it is $X$, and a domino $X$ is not next to the new hole site $y$, because $X$ has no neighbour in $A$.
+\end{proof}
+
+\subsection{Clusters that join}
+Let $g,\rho,M$ be as in Lemma~\ref{lem:norm} for $\lam=\lam_0$, and
+\[
+ \begin{gathered}
+ s_i(b)=\sup_{j\ge i}\Gh(b+j)\,\kappa^{-j},\qquad r(x)=e^x-1-x,\\
+ \sigma=g(7\kappa^5+8\kappa^6)+3\kappa^{-3}M,\qquad\tau=g(2\kappa^2+14\kappa^4+8\kappa^6)+\lam C\rho .
+ \end{gathered}
+\]
+\begin{lemma}\label{lem:join}
+Let $b'=b(A')$. The sum over the non-empty families $\{X_i\}$ in \eqref{eq:star} is at most
+\begin{align}
+\Sigma_1+R(b'),\qquad R(b')={}&3\kappa^{-3}M\,s_5(b')+r(\sigma)\,s_{10}(b')&&\text{for a hop},\label{eq:R}\\
+F(b')={}&g\bigl(2\Gh(b'+2)+14\Gh(b'+4)+8\Gh(b'+6)\bigr)\notag\\
+&+\lam C\rho\,s_2(b')+r(\tau)\,s_4(b')&&\text{for a flip},\label{eq:F}
+\end{align}
+where $\Sigma_1=g\sum\phi(A'+X)$ is the sum over single admitted dominoes, and $\Sigma_1\le g\bigl(7\Gh(b'+5)+8\Gh(b'+6)\bigr)$. For a flip at which $v$ can change it is at most
+\begin{multline}\label{eq:F0}
+ F^\circ(b')=g\bigl(2\Gh(b'+2)+14\Gh(b'+4)+16\Gh(b'+6)\bigr)+\lam C\rho\,s_2(b')\\
+ +3\kappa^{-3}M\,s_5(b')+r(\sigma+\tau)\,s_4(b').
+\end{multline}
+\end{lemma}
+\begin{proof}
+\emph{Hop.} A cluster $X$ that is admitted has no broken bond at the old hole site. Its bonds at the new hole site, at most three, no longer count: $b(A'+\sum X_i)=b'+\sum j_i$ with $j_i=b(X_i)-n_i$ and $n_i\le3$. A domino has $n\le1$, and among the dominoes that can touch the hop there are $7$ with $n=1$ and $8$ with $n=0$. Other clusters have $b\ge8$ and $j\ge5$, and by Lemma~\ref{lem:norm} the sum of $\gamma(X)\kappa^{j}\le\kappa^{-3}\gamma(X)\kappa^{b(X)}$ over them is at most $3\kappa^{-3}M$. This gives the terms with one cluster. For families with $k\ge2$ we have $\sum j_i\ge10$, so $\Gh(b'+\sum j_i)\le s_{10}(b')\prod\kappa^{j_i}$, and the sum of the products is at most $\sigma^2/2!+\sigma^3/3!+\dots=r(\sigma)$.
+
+\emph{Flip on $\beta$.} Here $j_i=b(X_i)-2m_{X_i}(\beta)=b(X_i+\beta)-6$. Dominoes are counted in Lemma~\ref{lem:count}(ii); the domino $\beta$ itself is not admitted, since it would be linked with $A$ or have a broken bond at the hole. For other $X_i$ we claim $j_i\ge2$. If $\beta\cap X_i=\emptyset$, then $X_i+\beta$ has at least $4$ sites. If $\beta\subset X_i$, then either the flip touches $A$, and $\abs{X_i}\ge8$ by Lemma~\ref{lem:contour}(ii), or it has an end next to the hole, and then $X_i$ contains the hole and its neighbours and is neutral, so again $\abs{X_i}\ge8$. In all cases $b(X_i+\beta)\ge8$ by Lemma~\ref{lem:count}(iii). With \eqref{eq:touch} the sum of $\gamma(X)\kappa^{j}$ over these $X$ is at most $\lam C\rho$. Families with $k\ge2$ have $\sum j_i\ge4$.
+
+If $v$ can change, the hole is a site of the jump, and clusters that touch only plaquettes at the hole are added: $8$ dominoes that contain a diagonal neighbour of the hole, with $j=6$, and other clusters with $j=b(X)\ge8$, whose sum is bounded as for a hop.
+\end{proof}
+
+\subsection{Three kinds of rows}
+For the certificate we replace $\gamma$-sums in \eqref{eq:star} by the bounds of Lemma~\ref{lem:join}. It remains to check \eqref{eq:star} for all $A$.
+
+\textbf{(T1)} All $A\in\mathcal L$, every hop, flip and domino one by one: $1307$ rows.
+
+\textbf{(T2)} All $A\notin\mathcal L$ from which one hop or one flip leads into $\mathcal L$. Hops can be reversed, and $A=B+\beta$ for flips, so these sets are found from $\mathcal L$: $268\,191$ rows with $\beta$ near $B\in\mathcal L$. If all sites of $\beta$ are at distance at least $6$ from $B$ and the hole, the jumps near $\beta$ and those near $B$ do not disturb each other, and all positions of $\beta$ give one row for each $B$. (No jump except the flip on $\beta$ leads into $\mathcal L$. In a set of $\mathcal L$ all sites have distance at most $6$ from the hole, as one reads off the certificates, and chains with steps of length at most $3$ connect them with it, as the program checks. But one site of $\beta$ has distance at least $7$ from the hole; and after a hop $\beta$ has distance at least $5$ from the hole and from all other sites.)
+
+\textbf{(T3)} All other $A$. Now every jump leads to a value $G(b')$. Let $V_0(b)=G(b)+F(b)$, and let $V\ge V_0$ be the smallest function with $V(b)\ge2V(b+2)-V(b+4)$, continued linearly to negative arguments; so $V$ is convex on the even and on the odd integers. Divide $A$ into \emph{groups}: two sites belong to the same group if a chain of sites of $A$ with steps of $\ell^1$-length at most $3$ connects them. The \emph{near group} consists of all groups with a site at distance at most $3$ from the hole. A flip that has broken bonds of one group at its ends has none of another group there, so the sums over flips can be bounded group by group.
+
+\emph{Far groups.} Write $b$ for the number of broken bonds of the whole set $A$. If a far group has $b_1\le12$ broken bonds, it is a union of polyominoes with at most $9$ cells, and it is in a complete list ($86$ types); the sum over its flips is $\sum V_0(b+6-2m)$ exactly. If $b_1>12$, the proof of Lemma~\ref{lem:count}(i), with $V(b+6-2m)$ in place of $\kappa^{6-2m}$, gives the bound $c(b)\,b_1$ with
+\begin{equation}\label{eq:c0}
+ c(b)=\max_{1\le q\le4}\frac2q\Bigl[\frac{4-q}2\bigl(V(b+6-4q)+V(b+6)\bigr)+2k_qV(b+6)\Bigr].
+\end{equation}
+All ways to divide the broken bonds among far groups are covered by a recursion in $b$.
+
+\emph{Near group with at most $10$ broken bonds.} Together with the hole it consists of polyominoes with at most $9$ cells, with steps at most $3$. The complete list has $5111$ sets and $402$ types; hops and flips are counted one by one.
+
+\emph{Near group with $b_1\ge11$ broken bonds.} The changes of $b$ in the four hops depend only on the $12$ sites at distance $1$ and $2$ from the hole. All $2^{12}$ patterns are used, each only if $b_1$ is at least the minimal number of broken bonds in the ball of radius $5$ around the hole that is forced by the pattern (a minimal cut). For the flips we use $c(b)b_1$ and a correction for the $12$ bonds with an end next to the hole. The bond to the hole does not count, so these flips change $b$ by $5-2m$, not by $6-2m$, where $m$ is the number of broken bonds among the five others. In a pattern of the $24$ sites at distance $1,2,3$ let $n_m$ be the number of possible flips on these $12$ bonds with a given $m$, let $y_q$ be the number of neighbours of the hole with $q$ broken bonds, and $z_q$ the number of these flips whose outer end has $q$ broken bonds. Then the correction is at most
+\begin{multline}\label{eq:extra}
+ \max_{\text{patterns}}\Bigl[\sum_{m=0}^5n_mV(b+5-2m)-\sum_{q=1}^3\bigl((4-q)y_q+z_q\bigr)\tfrac12\bigl(V(b+6-4q)+V(b+6)\bigr)\Bigr]\\
+ +8V(b+6)+12\,(F^\circ-F)(b-5).
+\end{multline}
+The subtracted terms are shares that these sites have already paid in $c(b)b_1$. The term $8V(b+6)$ belongs to flips with $m=0$ opposite to a corner at the hole site, two for each diagonal neighbour of the hole; and $F^\circ-F$, which does not increase, is added for every flip at which $v$ can change. The maximum runs over all $2^{24}$ patterns. They have $11\,294$ different profiles $(n_m,y_q,z_q)$, which the program \file{patterns.cpp} lists.
+
+The second set of programs uses, instead of \eqref{eq:extra}, a closed formula. With $\Delta_q=\max\{0,V(b+5-4q)-V(b+6-4q)\}$ it reads
+\begin{equation}\label{eq:closed}
+ 4\max\{\tfrac32\Delta_0,\Delta_1,\tfrac12\Delta_2\}+4\Delta_2+2\Delta_3+12V(b+5)+8V(b+6)+12\,(F^\circ-F)(b-5).
+\end{equation}
+Our argument by hand for \eqref{eq:closed} did not cover diagonal sites with three broken bonds. So we do not rely on it: the program checks, for all $33$ certificates and $11\le b\le110$, that \eqref{eq:extra} is at most $0.87$ times \eqref{eq:closed}.
+
+\emph{Large $b$.} The rows are checked for $b\le110$. For $b\ge100$ all functions are multiples of $0.7^b$, and the left side of \eqref{eq:star} divided by $\phi(A)$ is at most $c_1+c_2b$, with constants computed at $b=110$. The program checks $c_2<J/2$ and that the inequality holds at $b=110$; then it holds for all larger $b$.
+
+\begin{proposition}\label{prop:one}
+For the $33$ pairs $(\lam_0,J)$ in Table~\ref{tab:eps} and all $\lam\le\lam_0$, $E(1)-E_0\ge\eps$ with $\eps$ from the table, for every $\La$.
+\end{proposition}
+\begin{proof}
+The program \file{chain1/rows.cpp} computes the left side of \eqref{eq:star}, divided by $\phi(A)$, for all rows. Each is a finite sum of positive terms. All operations are rounded upwards, also the exponential series and the powers, and every subtracted term is rounded downwards; so the result is an upper bound in the strict sense. No eigenvalue is computed: the certificate is tested, not solved. For all $33$ certificates the smallest $2J+\frac J2b-(\dots)$ is at least the value of the certificate minus $10^{-6}$, and Table~\ref{tab:eps} is rounded downwards from there. (The programs read $J$, $\lam_0$ and $\kappa$ as the nearest double-precision numbers. This changes the rows by relative amounts of about $10^{-15}$, far less than the $10^{-6}$ that we give away.) For smaller $\lam$ the same function serves, because $\gamma(X)$, the rate $\lam J/2$ and so the left side of \eqref{eq:star} increase with $\lam$. Now use Lemma~\ref{lem:super}.
+\end{proof}
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l*{11}{r}}
+\toprule
+$\lam_0=0.01$, $J$ & $0.5$ & $0.55$ & & & & & & & & &\\
+\quad$\eps$ & $-1.289$ & $-1.117$ & & & & & & & & &\\
+\midrule
+$\lam_0=0.02$, $J$ & $0.52$ & $0.55$ & $0.6$ & $0.65$ & $0.7$ & & & & & &\\
+\quad$\eps$ & $-1.234$ & $-1.130$ & $-0.963$ & $-0.799$ & $-0.640$ & & & & & &\\
+\midrule
+$\lam_0=0.05$, $J$ & $0.68$ & $0.72$ & $0.77$ & $0.83$ & $0.9$ & $1$ & $1.1$ & $1.2$ & & &\\
+\quad$\eps$ & $-0.755$ & $-0.624$ & $-0.467$ & $-0.283$ & $-0.074$ & $0.218$ & $0.501$ & $0.778$ & & &\\
+\midrule
+$\lam_0=0.1$, $J$ & $1.15$ & $1.2$ & $1.3$ & $1.45$ & $1.65$ & $1.9$ & $2.2$ & $2.7$ & $3.4$ & $4.4$ & $6$\\
+\quad$\eps$ & $0.498$ & $0.643$ & $0.923$ & $1.327$ & $1.845$ & $2.470$ & $3.194$ & $4.357$ & $5.921$ & $8.076$ & $11.421$\\
+\midrule
+$\lam_0=0.13$, $J$ & $1.9$ & $2$ & $2.3$ & $2.7$ & $3.4$ & $4.4$ & $6$ & & & &\\
+\quad$\eps$ & $2.130$ & $2.435$ & $3.227$ & $4.188$ & $5.776$ & $7.943$ & $11.289$ & & & &\\
+\bottomrule
+\end{tabular}
+\caption{The $33$ certified lower bounds $\eps\le E(1)-E_0$ of Proposition~\ref{prop:one}, valid for all $\lam\le\lam_0$, in units of $t$, rounded downwards to three decimals. The proof uses the values in the certificates minus $10^{-6}$.}\label{tab:eps}
+\end{table}
+
+
+\section{Trial states for two holes}\label{sec:two}
+\subsection{How often the vacuum is disturbed}
+Let $\Psi_0$ be normalised. We need two numbers $p,q$ with
+\begin{equation}\label{eq:pq}
+ \sum_{D\ni x}\Psi_0(D)^2\le p,\qquad\sum_{D\cap\beta=\emptyset}\abs{\Psi_0(D)\,\Psi_0(D\cup\beta)}\le q
+\end{equation}
+for all sites $x$ and all bonds $\beta\subset\La$. Let $\eta,\rho,g$ be as in Lemma~\ref{lem:norm}, let $\eta_1,\rho_1$ satisfy \eqref{eq:fix} with $\kappa_1=0.78$ in place of $\kappa$, and let $U_{\rm d},a\ge0$ satisfy
+\begin{equation}\label{eq:Ua}
+\begin{aligned}
+ 6U_{\rm d}&\ge\lam\bigl(1+a\,e^\eta(2\kappa^8+14\kappa^{10}+8\kappa^{12})\bigr),\\
+ a&\ge\frac{\lam e^\eta U_{\rm d}}{1-\lam Ce^\eta}\max\Bigl\{\frac4{8\kappa^8},\frac3{10\kappa^{10}},\frac2{12\kappa^{12}}\Bigr\},\qquad\lam Ce^\eta<1 .
+\end{aligned}
+\end{equation}
+
+\begin{lemma}\label{lem:pq}
+\eqref{eq:pq} holds with $q=g+\lam C\rho\,e^\eta(U_{\rm d}+a\kappa^6)$ and $p=4g\,U_{\rm d}+0.89\,a\cdot2\lam\kappa_1^6\rho_1$. For smaller $\lam$ the same numbers serve.
+\end{lemma}
+\begin{proof}
+For $s\to\infty$, $e^{-sH^+}N$ divided by its norm converges to $\abs{\Psi_0}$. So the left sides of \eqref{eq:pq} are limits of quotients. The denominator $\langle N,e^{-2sH^+}N\rangle$ is the sum over all histories from $N$ to $N$ on $[-s,s]$. The numerator is the sum over those with $x\in D$ at time $0$, or with one more flip on $\beta$ at time $0$, which has the factor $1$. We link components as in Section~\ref{sec:cancel}. The components that are linked with the event at time $0$ form one part; the others form a history from $N$ to $N$, and the sum over these is at most the denominator. The part of the event has a past, which consists of clusters with weights $\gamma(X_i)$, and a future. Let $U(X)$ be the total weight of all futures of a set $X$, in which more clusters from the vacuum may join and at the end nothing is left.
+
+\emph{Bound for $U$.} Looking at the next flip, as in \eqref{eq:rec},
+\[
+ b(X)\,U(X)\le\lam\sum_\beta\sum_{\{X_i\}}\prod\gamma(X_i)\,U\bigl(X+\beta+\textstyle\sum X_i\bigr),\qquad U(\emptyset)=1,
+\]
+where $\beta$ runs over the bonds touched by $X$. We claim $U\le U_{\rm d}$ for dominoes and $U(X)\le a\kappa^{b(X)}$ for all other sets, by induction on the number of flips. For a domino the flip on its own bond gives $1$, and the $24$ other flips lead to sets that are not dominoes, by the argument in the proof of Lemma~\ref{lem:norm}. A cluster that joins at $\beta$ is not the domino $\beta$, because this one would be linked with $X$. With \eqref{eq:touch} we get the right side of the upper line of \eqref{eq:Ua}. If $X$ is not a domino, a flip can lead to a domino only without joining clusters and only if $X$ is as in Lemma~\ref{lem:count}(iv), by the argument in the proof of Lemma~\ref{lem:norm}. With Lemma~\ref{lem:count}(i)
+\[
+ b(X)U(X)\le\lam\,n(X)\,U_{\rm d}+\lam Ce^\eta\,b(X)\,a\kappa^{b(X)}\le b(X)\,a\kappa^{b(X)}.
+\]
+
+\emph{Bound for $q$.} Let $D'$ be the sum of the components that are not linked with the event. It is constant near $\beta$, with value $0$ or $1$ at time $0$. If the value is $0$, we read the history backwards in time, if it is $1$, forwards. In both cases the clusters $X_i$ that the event touches have $\sum X_i=1$ on $\beta$ before the flip in this reading. Either one of them is the domino $\beta$; then no other cluster touches $\beta$, and nothing is left: this gives $g$. Or $\beta\subset X_1$ for a larger cluster $X_1$. The result is a domino, which can happen only if $X_1$ is alone and $b(X_1)-2m_{X_1}(\beta)=0$, or a set with $U\le a\kappa^6\prod\kappa^{b(X_i)-2m_{X_i}(\beta)}$. By Lemma~\ref{lem:norm} the sum is at most $\lam C\rho\,(U_{\rm d}+a\kappa^6)e^\eta$. So for each $D'$ the sum over the part of the event is at most $q$.
+
+\emph{Bound for $p$.} If $x\in D$ at time $0$, then $x\in X$ for some cluster $X$ that is linked in its past; other clusters may join later and are part of $U(X)$. The four dominoes that contain $x$ give $4gU_{\rm d}$. For the others we use $\abs X\le b(X)^2/16$:
+\[
+ a\sum\nolimits^*\abs X\gamma(X)\kappa^{b(X)}\le a\,\max_b\frac b{16}\Bigl(\frac{\kappa}{\kappa_1}\Bigr)^b\sum\nolimits^*b(X)\gamma(X)\kappa_1^{b(X)}\le0.89\,a\cdot2\lam\kappa_1^6\rho_1 .
+\]
+The constant $0.87$ in Lemma~\ref{lem:norm} is also large enough for $\kappa_1$. All weights increase with $\lam$.
+\end{proof}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{cccccc}
+\toprule
+$\lam$ & $\eta$ & $\rho$ & $g$ & $q$ & $p$\\
+\midrule
+$0.01$ & $0.0126$ & $0.0128$ & $0.00167$ & $0.00167$ & $0.000012$\\
+$0.02$ & $0.0258$ & $0.0265$ & $0.00334$ & $0.00334$ & $0.000046$\\
+$0.05$ & $0.0704$ & $0.0755$ & $0.00837$ & $0.00845$ & $0.000285$\\
+$0.10$ & $0.1723$ & $0.2047$ & $0.01697$ & $0.01807$ & $0.001285$\\
+$0.13$ & $0.2749$ & $0.3618$ & $0.02256$ & $0.02667$ & $0.002841$\\
+\bottomrule
+\end{tabular}
+\caption{Constants of the vacuum, rounded upwards. On a box of $4\times4$ sites with N\'eel boundary exact diagonalisation gives $q=0.01667$, $p=0.00112$ for $\lam=0.1$ and $q=0.02166$, $p=0.00188$ for $\lam=0.13$ (Section~\ref{sec:tests}).}\label{tab:vac}
+\end{table}
+
+\subsection{The states}
+For two holes at $h_1,h_2$ and a set $F$ of flipped sites let $\lvert h_1,h_2;F\rangle\!\rangle$ be the state $(-1)^{\abs{h_1}+\abs{h_2}}c_{h_1}c_{h_2}$ applied to the state without holes in which exactly the sites of $F$ are flipped; $\abs h$ is the sum of the coordinates. It changes its sign if the holes are exchanged. Every hop has the matrix element $-1$ in these states \cite[Section~4.1]{Two}: moving an electron from $y$ to $h_1$ gives $c^*_{h_1}c_yc_{h_1}c_{h_2}=-c^*_{h_1}c_{h_1}c_yc_{h_2}$, the operator $-c^*_{h_1}c_y$ of \eqref{eq:H} turns $c_{h_1}c_{h_2}$ into $c_yc_{h_2}$, and $\abs{h_1}$ and $\abs y$ have different parity. A flip has the matrix element $+\lam J/2$, since it consists of two electrons that change their spin at their places.
+
+A \emph{normal form} is $i=(0,\varrho;F)$, with holes at $0$ and at $\varrho$, $\varrho$ positive in lexicographic order, such that every cluster of neighbouring sites in $F$ contains a neighbour of a hole. Let $S$ be the set of normal forms that arise from a pair of neighbouring holes with $F=\emptyset$ by at most $8$ hops through normal forms; it has $17\,672$ elements. Let $R_i$ be the set of the holes, of $F$ and of all their neighbours; all $R_i$ lie in $[-10,10]^2$, and $\max\abs{R_i}=32$. Let $n_i$ be the number of bonds with an end in $R_i$.
+
+Let $X_i$, $i\in S$, be integers, $\chi(r)=1$ (type $+$) or $\chi(r)=(-1)^{\abs r}$ (type $-$), and $f(r)=\frac2{101}\sin\frac{\pi r_1}{101}\sin\frac{\pi r_2}{101}$ on a square of $100\times100$ positions, zero outside; this is where the side $130$ is used. The trial state is
+\begin{equation}\label{eq:Phi}
+ \Phi=\sum_rf(r)\chi(r)\sum_{i\in S}X_i\sum_{D\cap(R_i+r)=\emptyset}\Psi_0(D)\,\lvert r,\varrho_i+r;(F_i+r)\cup D\rangle\!\rangle .
+\end{equation}
+Near the holes it is a string state in the unperturbed pattern; everywhere else it is the exact ground state of the antiferromagnet, which we do not know but which is an eigenstate. A configuration determines $r,i$ and $D$: $F_i+r$ consists of the clusters of flipped sites next to a hole, because $D$ has no site in $R_i+r$.
+
+Let $\mathcal H$ be the matrix on $S$ with diagonal $\frac J2(8-a_i+b_i)$ and the off-diagonal elements $-s\chi(\varrho')$ for each hop that leads from $i$ to $s\cdot(j$ shifted by $\varrho')$, $s=\pm1$, and $\frac{\lam J}2$ for each flip in $R_i$ from $i$ to $j$. Only jumps are counted that leave no other flipped sites behind. Let $N=\sum X_i^2$ and $E_X=\frac1N\langle X,\mathcal HX\rangle$.
+
+\begin{proposition}\label{prop:two}
+For every number $E\ge E_X$,
+\begin{equation}\label{eq:upper}
+ E(2)-E_0\le E+\frac{T_1+T_2+T_3+T_4+T_5}{1-32\,p},
+\end{equation}
+\begin{align*}
+ T_1&=\frac{\lam J}2\,\frac qN\sum_in_iX_i^2,\qquad
+ T_2=\frac pN\sum_i\abs{R_i}\,\abs{X_i\,((\mathcal H-E)X)_i},\\
+ T_3&=\frac pN\sum_{i\to j}\abs{\mathcal H_{ij}X_iX_j}\,\abs{(R_j+\varrho')\setminus R_i},\qquad
+ T_4=\frac2N\sum_{\text{detached}}\abs{\mathcal H_{ij}X_iX_j}\,\omega,\\
+ T_5&=\frac1{2N}\Bigl(\frac\pi{101}\Bigr)^2\sum_{i\to j}\abs{\mathcal H_{ij}X_iX_j}\,\abs{\varrho'}^2 .
+\end{align*}
+The sums over $i\to j$ run over the single jumps. The sum in $T_4$ runs over the jumps from $i$ after which a neutral set $Z$ of flipped sites is not next to a hole any more, while the rest is $j\in S$; here $\abs{\mathcal H_{ij}}$ is the rate of the jump, $\omega=q$ if $Z$ is a domino and $\omega=\sqrt p$ otherwise. In $T_5$, $\abs{\varrho'}^2$ is the sum of the squares of the two coordinates.
+\end{proposition}
+\begin{proof}
+Write $\alpha=(r,i)$, $Y_\alpha=f(r)\chi(r)X_i$, $R_\alpha=R_i+r$, and $\pi_\alpha$ for the probability in $\Psi_0^2$ that $D\cap R_\alpha=\emptyset$. Then $\langle\Phi,\Phi\rangle=\sum_\alpha Y_\alpha^2\pi_\alpha\ge N(1-32p)$, because $\pi_\alpha\ge1-\abs{R_\alpha}p$. We compute $\langle\Phi,(H-E_0)\Phi\rangle$.
+
+\emph{Diagonal terms, and flips away from $R_\alpha$.} $D$ has no site in $R_\alpha$, so the broken bonds of $F_\alpha$ and $D$ add up, and the diagonal energy is that of $\alpha$, $\frac J2(8-a_i+b_i)$, plus that of $D$ without holes. A flip on a bond with no end in $R_\alpha$ acts on $D$ alone. Now $H\Psi_0=E_0\Psi_0$. If we multiply this by the part of $\Psi_0$ with $D\cap R_\alpha=\emptyset$, we get the diagonal energy of $D$ and the flips away from $R_\alpha$, and in addition the flips on the $n_i$ bonds with an end in $R_\alpha$. These are missing in $\Phi$. Each contributes at most $\frac{\lam J}2q$, which gives $T_1$.
+
+\emph{Jumps inside.} A jump from $\alpha$ to $\alpha'$ that leaves nothing behind and needs no site of $D$ gives $Y_\alpha Y_{\alpha'}\mathcal H_{\alpha\alpha'}\pi_{\alpha\alpha'}$, where $\pi_{\alpha\alpha'}$ is the probability that $D$ has no site in $R_\alpha\cup R_{\alpha'}$; so $\abs{\pi_{\alpha\alpha'}-\pi_\alpha}\le p\,\abs{R_{\alpha'}\setminus R_\alpha}$. Put $h_{ij}=X_iX_j\mathcal H_{ij}$ (for each jump). By $ff'=\frac12(f^2+f'^2)-\frac12(f-f')^2$ and the symmetry in $\alpha,\alpha'$, the sum of the diagonal and these jump terms minus $E\langle\Phi,\Phi\rangle$ is
+\[
+ \sum_{r,i}f(r)^2\Bigl[X_i^2(\mathcal H_{ii}-E)\pi_\alpha+\sum_jh_{ij}\pi_{\alpha\alpha'}\Bigr]-\frac12\sum_{\alpha,\alpha'}h_{ij}\,\pi_{\alpha\alpha'}\,(f(r)-f(r'))^2 .
+\]
+In the bracket we replace $\pi_{\alpha\alpha'}$ by $\pi_\alpha$, with an error in $T_3$. What remains is $\pi_\alpha X_i((\mathcal H-E)X)_i$. We write $\pi_\alpha=1-(1-\pi_\alpha)$. The $1$ gives $N(E_X-E)\le0$, the rest $T_2$. For the last sum, let $f_1(r)=\sqrt{2/101}\,\sin\frac{\pi r}{101}$ on $\{1,\dots,100\}$ and zero outside. Then $\sum_r(f_1(r)-f_1(r+1))^2=2(1-\cos\frac\pi{101})\le(\frac\pi{101})^2$, so a shift by $k$ changes $f_1$ in norm by at most $\abs k\frac\pi{101}$, and $\sum_rf_1(r)f_1(r+k)\ge1-\frac{k^2}2(\frac\pi{101})^2$. For the product $f$ this gives $\sum_r(f(r)-f(r+\varrho'))^2\le(\frac\pi{101})^2\abs{\varrho'}^2$, and hence $T_5$.
+
+\emph{Jumps that detach or attach.} After a jump from $\alpha$ a set $Z\subset F_\alpha$ of flipped sites may no longer be connected with a hole. The new configuration is $\alpha'$ with $D\cup Z$ in place of $D$, and the contribution is at most $\abs{Y_\alpha Y_{\alpha'}\mathcal H}\sum_D\abs{\Psi_0(D)\Psi_0(D\cup Z)}$. The sum over $D$ is at most $q$ for a domino, at most $\sqrt p$ for other neutral $Z$ by Schwarz's inequality, and $0$ if $Z$ is not neutral. The reverse jumps attach a part of $D$; together this is the factor $2$ in $T_4$. A jump cannot do both. A hop from $h$ to $y$ with $y\notin F_\alpha$ makes $h$ a flipped site next to the hole, and all clusters that were next to $h$ stay connected with it. So a hop that detaches has $y\in F_\alpha$; then the neighbours of $y$ lie in $R_\alpha$, and no part of $D$ is next to the new position of the hole. A flip that detaches removes two sites of $F_\alpha$, whose neighbours also lie in $R_\alpha$.
+
+Altogether $\langle\Phi,(H-E_0-E)\Phi\rangle\le N(T_1+\dots+T_5)$, and division by $\langle\Phi,\Phi\rangle$ gives \eqref{eq:upper}.
+\end{proof}
+
+\subsection{All \texorpdfstring{$\lam$}{lambda} up to \texorpdfstring{$\lam_0$}{lambda0}}\label{sec:lam}
+The right side of \eqref{eq:upper} depends on $\lam$ through $\mathcal H$, $p$ and $q$. Is it enough to look at the ends of $[0,\lam_0]$? It is not obviously convex, because $p$ increases while the residual in $T_2$ may decrease. We close this step in two ways.
+
+\emph{Pieces.} The programs of chain~1 cut $[0,\lam_0]$ into $80$ pieces. On a piece, $E_X$ is affine in $\lam$; the sum in $T_2$ is convex in $\lam$, if we take for $E\ge E_X$ an affine function too; and $p,q$ and the factors $\lam$ are replaced by their values at the upper end. So the maximum over the piece is bounded by finitely many numbers.
+
+\begin{lemma}\label{lem:lam}
+Fix $X$ and $J$. Let $\mathcal U(\lam)$ be the right side of \eqref{eq:upper} with $E=E_X$ and with the residual sum in $T_2$ replaced by the sum of its values at $\lam=0$ and at $\lam=\lam_0$. Then $E(2)-E_0\le(1-\theta)\,\mathcal U(0)+\theta\,\mathcal U(\lam_0)$ for $\lam=\theta\lam_0$, $0\le\theta\le1$.
+\end{lemma}
+\begin{proof}
+A convex function on $[0,\lam_0]$ is at most the larger, so at most the sum, of its (non-negative) end values; hence \eqref{eq:upper} holds with $\mathcal U$. We take for $\eta,\rho$ and $U_{\rm d},a$ the smallest solutions with equality. They do not decrease with $\lam$, so $q/\lam$ and $p/\lam^2$ do not decrease either, and $q(\lam)\le\theta q(\lam_0)$, $\sqrt{p(\lam)}\le\theta\sqrt{p(\lam_0)}$. Every term in $T_1,\dots,T_4$ is therefore at most $\theta$ times its value at $\lam_0$. $T_5$ does not depend on $\lam$, since flips have $\varrho'=0$. With $\theta_0=32p(\lam_0)$ we have $1/(1-32p(\lam))\le1/(1-\theta\theta_0)\le(1-\theta)+\theta/(1-\theta_0)$ by convexity. So the error is at most $(1-\theta)T_5+\theta\,(T_1+\dots+T_5)(\lam_0)/(1-\theta_0)$, and $E_X$ is affine in $\lam$.
+\end{proof}
+
+\subsection{Two holes at rest}
+For large $J$ no hopping is needed. The state with two neighbouring holes at a fixed place has $\abs{R}=8$, $n=23$, and
+\begin{equation}\label{eq:rest}
+ E(2)-E_0\le\frac72J+\frac{23\,\lam J\,q}{2(1-8p)}\le\begin{cases}3.5210\,J&(\lam\le0.1),\\3.5408\,J&(\lam\le0.13).\end{cases}
+\end{equation}
+
+\section{All values of \texorpdfstring{$J$}{J}, and the proof of the theorem}\label{sec:all}
+Certificates and trial states belong to finitely many $J$. Two lemmas fill the gaps.
+
+\begin{lemma}\label{lem:Jlow}
+If \eqref{eq:star} holds at $J_1<J_2$ with $\phi_1,\eps_1$ and $\phi_2,\eps_2$ and the same $\lam$, then for $J=J_1^{1-\theta}J_2^\theta$, $0\le\theta\le1$, it holds with some $\eps$ that satisfies $\eps/J\ge(1-\theta)\eps_1/J_1+\theta\eps_2/J_2$. It also holds at every $J\ge J_1$ with $\eps/J=\eps_1/J_1$.
+\end{lemma}
+\begin{proof}
+The weights $\gamma$ do not depend on $J$. Divide \eqref{eq:star} by $J$: the hops get the weight $1/J$, the flips $\lam/2$, and the right side is $(2+\frac12b-\eps/J)\phi$. Take $\phi=\phi_1^{1-\theta}\phi_2^\theta$. Since $1/J=(1/J_1)^{1-\theta}(1/J_2)^\theta$, H\"older's inequality for the whole sum bounds the left side by the product of the powers $1-\theta$ and $\theta$ of the two left sides, and the inequality of the arithmetic and geometric mean gives the claim. The second statement holds because the hop terms decrease with $J$.
+\end{proof}
+
+For the pair we fix a trial state $X$ and let $J$ vary. In \eqref{eq:upper}, divided by $J$, all terms are affine or convex functions of $1/J$ (choose $E/J$ affine in $1/J$ between its end values). So on $[J_1,J_2]$ the upper bound divided by $J$ lies below its chord in the variable $1/J$. The lower bound is a chord in the variable $\log J$. The two variables differ, and the difference has to be paid.
+
+\begin{lemma}\label{lem:Jpair}
+Let $\ell_k=2\eps_k/J_k$, let $u_k$ be the upper bound for $(E(2)-E_0)/J$ at $J_k$ with the same trial state, $k=1,2$, and $r=J_2/J_1$. Then for all $J\in[J_1,J_2]$
+\[
+ \frac{2E(1)-E(2)-E(0)}J\ \ge\ \min\Bigl\{\ell_1-u_1,\ \ell_2-u_2-(\sqrt r-1)\max\{0,u_2-u_1\}\Bigr\}.
+\]
+\end{lemma}
+\begin{proof}
+Let $J=J_1r^\theta$ and $\frac1J=\frac{1-\zeta}{J_1}+\frac\zeta{J_2}$, so $\zeta=(1-r^{-\theta})/(1-r^{-1})$. This is a concave function of $\theta$ with $\zeta(0)=0$, $\zeta(1)=1$, so $\theta\le\zeta\le\zeta'(0)\theta=\frac{r\log r}{r-1}\theta\le\sqrt r\,\theta$, because $\log r\le(r-1)/\sqrt r$. The upper bound is at most $u_1+\zeta(u_2-u_1)$, hence at most $u_1+\theta(u_2-u_1)+(\sqrt r-1)\theta\max\{0,u_2-u_1\}$. The lower bound is at least $(1-\theta)\ell_1+\theta\ell_2$. The difference is an affine function of $\theta$, and the two numbers in the minimum are its values at $\theta=0$ and $\theta=1$.
+\end{proof}
+
+The correction with $\sqrt r-1$ is needed: $u$ increases with $J$, since hopping makes $u$ smaller at small $J$, and the difference of the two bounds is then a convex, not a concave, function of $\log J$. So the values at the ends alone do not decide.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{cccrrrrcc}
+\toprule
+ & & & \multicolumn{2}{c}{$2\eps$ at} & \multicolumn{2}{c}{upper bound at} & \multicolumn{2}{c}{binding on $[J_1,J_2]$}\\
+$\lam_0$ & $[J_1,J_2]$ & type & $J_1$ & $J_2$ & $J_1$ & $J_2$ & chain 1 & chain 2\\
+\midrule
+$0.01$ & $[0.5,\,0.55]$ & $+$ & $-$2.577 & $-$2.234 & $-$2.742 & $-$2.433 & 0.156 & 0.156\\
+\midrule
+$0.02$ & $[0.52,\,0.55]$ & $+$ & $-$2.467 & $-$2.260 & $-$2.613 & $-$2.429 & 0.146 & 0.146\\
+ & $[0.55,\,0.6]$ & $+$ & $-$2.260 & $-$1.925 & $-$2.430 & $-$2.129 & 0.166 & 0.166\\
+ & $[0.6,\,0.65]$ & $+$ & $-$1.925 & $-$1.598 & $-$2.132 & $-$1.837 & 0.202 & 0.202\\
+ & $[0.65,\,0.7]$ & $+$ & $-$1.598 & $-$1.279 & $-$1.840 & $-$1.550 & 0.237 & 0.237\\
+\midrule
+$0.05$ & $[0.68,\,0.72]$ & $+$ & $-$1.510 & $-$1.248 & $-$1.646 & $-$1.417 & 0.137 & 0.137\\
+ & $[0.72,\,0.77]$ & $+$ & $-$1.248 & $-$0.934 & $-$1.419 & $-$1.137 & 0.171 & 0.171\\
+ & $[0.77,\,0.83]$ & $+$ & $-$0.934 & $-$0.566 & $-$1.139 & $-$0.807 & 0.206 & 0.206\\
+ & $[0.83,\,0.9]$ & $+$ & $-$0.566 & $-$0.147 & $-$0.810 & $-$0.429 & 0.243 & 0.243\\
+ & $[0.9,\,1]$ & $-$ & $-$0.147 & 0.436 & $-$0.439 & 0.083 & 0.290 & 0.290\\
+ & $[1,\,1.1]$ & $-$ & 0.436 & 1.003 & 0.077 & 0.586 & 0.357 & 0.357\\
+ & $[1.1,\,1.2]$ & $-$ & 1.003 & 1.556 & 0.581 & 1.079 & 0.420 & 0.420\\
+\midrule
+$0.1$ & $[1.15,\,1.2]$ & $-$ & 0.997 & 1.286 & 0.842 & 1.089 & 0.155 & 0.155\\
+ & $[1.2,\,1.3]$ & $-$ & 1.286 & 1.846 & 1.088 & 1.576 & 0.199 & 0.198\\
+ & $[1.3,\,1.45]$ & $-$ & 1.846 & 2.654 & 1.572 & 2.292 & 0.274 & 0.274\\
+ & $[1.45,\,1.65]$ & $-$ & 2.654 & 3.690 & 2.283 & 3.218 & 0.371 & 0.371\\
+ & $[1.65,\,1.9]$ & $-$ & 3.690 & 4.940 & 3.204 & 4.340 & 0.481 & 0.481\\
+ & $[1.9,\,2.2]$ & $-$ & 4.940 & 6.389 & 4.319 & 5.639 & 0.606 & 0.606\\
+ & $[2.2,\,2.7]$ & $-$ & 6.389 & 8.715 & 5.613 & 7.745 & 0.716 & 0.715\\
+ & $[2.7,\,3.4]$ & $-$ & 8.715 & 11.842 & 7.689 & 10.549 & 0.943 & 0.943\\
+ & $[3.4,\,4.4]$ & $-$ & 11.842 & 16.152 & 10.474 & 14.394 & 1.270 & 1.270\\
+ & $[4.4,\,6]$ & $-$ & 16.152 & 22.842 & 14.300 & 20.346 & 1.726 & 1.726\\
+\midrule
+$0.13$ & $[2,\,2.3]$ & $-$ & 4.870 & 6.454 & 4.776 & 6.085 & 0.095 & 0.095\\
+ & $[2.3,\,2.7]$ & $-$ & 6.454 & 8.376 & 6.060 & 7.754 & 0.395 & 0.395\\
+ & $[2.7,\,3.4]$ & $-$ & 8.376 & 11.553 & 7.717 & 10.587 & 0.659 & 0.659\\
+ & $[3.4,\,4.4]$ & $-$ & 11.553 & 15.886 & 10.510 & 14.444 & 1.025 & 1.025\\
+ & $[4.4,\,6]$ & $-$ & 15.886 & 22.578 & 14.347 & 20.416 & 1.481 & 1.481\\
+\bottomrule
+\end{tabular}
+\caption{The $27$ intervals, in units of $t$. Lower bounds $2\eps\le2(E(1)-E_0)$ are rounded downwards; upper bounds for $E(2)-E_0$ (chain~1) upwards. The last columns give a lower bound for $2E(1)-E(2)-E(0)$ on the whole interval and for all $\lam\le\lam_0$, with Lemma~\ref{lem:Jpair}, rounded downwards. The type is the sign $\chi$ in \eqref{eq:Phi}. The rows for $\lam_0=0.01$ are not part of Theorem~\ref{thm:main}.}\label{tab:final}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For each interval in Table~\ref{tab:final} we take one trial state, close to optimal at the left end. Proposition~\ref{prop:one} and Lemma~\ref{lem:Jlow} give the lower bound for $2(E(1)-E_0)$, Proposition~\ref{prop:two} with Section~\ref{sec:lam} the upper bound for $E(2)-E_0$ at both ends, for all $\lam\le\lam_0$, and Lemma~\ref{lem:Jpair} the bound on the interval. After multiplication with $J\ge J_1$ the smallest values are those in the column $\delta$ of the table. The intervals cover the ranges (a), (b), and (c), (d) up to $J=6$ without gaps. For $J\ge6$ we use \eqref{eq:rest} and $\eps/J\ge\eps_1/J_1$ with $J_1=6$: twice the lower bound is at least $3.8071\,J$ in case (c) and $3.7630\,J$ in case (d), and the difference is at least $0.28\,J$ and $0.22\,J$. By \eqref{eq:plan} this proves \eqref{eq:thm}. The program \file{chain1/final.py} decides all these inequalities with rational numbers and checks that no interval is missing.
+\end{proof}
+
+
+\section{Programs, controls and tests}\label{sec:prog}
+\subsection{Two chains}
+The programs, the certificates, the integer trial states and the logs are available at \PaperDataLink. The two chains share the certificates and the formulas of this paper, but no code for the rows and for the trial states.
+
+\emph{Chain 1} is the one on which the proof rests. \file{patterns.cpp} lists the $2^{24}$ patterns for \eqref{eq:extra}. \file{rows.cpp} checks \eqref{eq:fix} and all rows (T1), (T2), (T3) with directed rounding. \file{pair.py} uses integers and rational numbers only: it verifies \eqref{eq:fix} and \eqref{eq:Ua} for a rational point, computes all sums of Proposition~\ref{prop:two} exactly, and takes the maximum over the $80$ pieces in $\lam$. \file{final.py} applies Lemma~\ref{lem:Jpair}.
+
+\emph{Chain 2} is written separately. \file{rows.py} stores sets of sites as such, lists the near and far groups in another way, uses \eqref{eq:closed} and slightly larger constants ($9$ and $12$ dominoes at a hop instead of $7$ and $8$). \file{pair.cpp} finds its own trial states with $8$ hops, computes the sums with $128$-bit integers and uses Lemma~\ref{lem:lam}. Both evaluate the final formulas in ordinary double precision, so chain~2 is a check and not a second proof. It confirms the lower bounds for all $33$ certificates and all $27$ intervals; the last column of Table~\ref{tab:final} shows its result, obtained with the values in the certificates minus $10^{-6}$.
+
+The certificates were found by \file{search.cpp}, an iteration in floating point. It is not part of the proof.
+
+\subsection{Controls}
+A check that accepts everything is worthless. The following inputs are wrong, and the programs refuse them: a certificate with $\eps$ raised by $0.003$; a certificate in which $u$ is changed at one set; one-hole bounds lowered by $0.02$, with which the stated values of $\delta$ are no longer reached; and a missing certificate, which leaves a gap in $J$. At $J=1.9$, $\lam_0=0.13$ the method itself fails: the bounds would give $-0.08$ instead of a positive number. This is why range (d) starts at $J=2$.
+
+\subsection{Tests that could have refuted a step}\label{sec:tests}
+These calculations are in floating point and are not part of the proof.
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{Small boxes.} On boxes of $3\times4$, $3\times5$ and $4\times4$ sites with N\'eel boundary, exact diagonalisation over all spin states gives $E(1)-E(0)$ above $\eps$ in all $11$ cases that we tried, by $0.14$ to $0.49$. For the trial state of Proposition~\ref{prop:two} at one position, built from the exact $\Psi_0$, the exact energy lies below the bound \eqref{eq:upper}. The energies of two holes with ordinary fermion signs agree with the sign rule of Section~\ref{sec:two}.
+\item \emph{One hole from above.} At $\lam=0$ a variational energy of one hole in the infinite plane must not lie below $\eps$, because the bound holds for $\lam=0$ too. For the $33$ certificates it lies above, by $0.011$ to $0.51$. For $\lam_0\le0.02$ the distance is at most $0.026$, so at most this much is lost there.
+\item \emph{Counting.} The inequalities of Lemma~\ref{lem:count}(i),(iii) were tested on $5227$ sets. The largest ratio of the two sides is $0.906$ for the sum with $\kappa$, $0.834$ for the number of bonds and $1$ for the number of sites.
+\item \emph{Direct rows.} For $22\,170$ random and specially chosen sets per certificate \eqref{eq:star} was evaluated flip by flip, without the grouping of (T3). No value is below $\eps$.
+\end{itemize}
+Small boxes neither prove nor refute the theorem: in the box $3\times4$ at $J=0.52$, $\lam=0.02$ the second difference $E(2)+E(0)-2E(1)$ is $+0.011$, because two holes with their strings do not fit into it.
+
+\emph{The density term.} If the term $-\frac14n_xn_y$ is left out, the bond between two neighbouring holes is worth only half as much. A calculation in double precision with the same certificates, at the ends of the intervals, still gives binding on the ranges (a), (b) and on (c) up to $J=6$, with smaller bounds ($0.128$, $0.107$ and $0.046$), but for $\lam_0=0.13$ only for $2.3\le J\le6$. We do not include this in the theorem.
+
+\section{What is open}\label{sec:open}
+How far is this from the Hubbard model, and from a superconductor? There are four gaps.
+
+\emph{1. From $\lam=0.13$ to $\lam=1$ at fixed $J/t$.} The bounds lose in two places: the signs are dropped, which costs about $\lam J$ for each hole, and the count \eqref{eq:C} has a constant about twice as large as the value for a domino. Better counting could give somewhat larger $\lam$; our estimate, which is no more than an estimate, is $0.2$ to $0.3$. But an expansion around the N\'eel pattern cannot reach $\lam=1$. There the antiferromagnet has spin waves of arbitrarily small energy, and clusters from the vacuum are neither small nor rare. The exact cancellation of Section~\ref{sec:cancel} needs only positive weights and holds for every $\lam$; what is missing is a bound for the histories linked to the hole that does not use a gap. We know of no step that crosses the factor of about eight between $\lam=0.13$ and $\lam=1$ at fixed $J/t$. For $\lam=1$ the proofs quoted in Section~\ref{sec:earlier} concern small $J/t$, without an explicit value, and $J/t\ge3.82$; between them we know of none. In floating point, on a torus of $4\times4$ sites, the binding for $\lam$ up to $1$ was not smaller than for $\lam=0$; so small a system proves nothing.
+
+\emph{2. Smaller $J/t$.} The cuprates are usually described with $J/t$ between $0.3$ and $0.4$. For Ising exchange binding is proved from $0.3$ on \cite{Two}. With flips the margin shrinks because the signs were dropped; a finite block with the true signs would help.
+
+\emph{3. From here to the Hubbard model.} At second order in $t/U$ the Hubbard model gives $\lam=1$, $J=4t^2/U$, and in addition hops over two bonds of strength $J/4$, which are missing in \eqref{eq:H}. The reduction is under control only for large $U/t$, that is for small $J/t$, whereas binding through antiferromagnetic order is proved for $J/t\ge0.3$, which would mean $U\le13.3\,t$. These ranges do not meet. For $U\to\infty$ two holes do bind, by Goel's theorem \cite{Goel}, but in a ferromagnetic droplet. Whether and how the one mechanism passes into the other as $U$ decreases is open; Goel asks down to which $U$ binding persists.
+
+\emph{4. From a pair to a superconductor.} A superconductor needs a finite density of pairs, which must neither separate from the antiferromagnet nor crystallise, and coherence between them. Nothing in this paper bears on that.
+
+A smaller open problem seems within reach: hopping amplitudes that are different for the two spin directions, as for atoms of two kinds in an optical lattice. There the flips are weak by construction, and the vacuum keeps its gap. It needs new certificates, since the hole then moves differently on the two sublattices.
+
+\subsection*{Use of AI tools}
+\PaperAIStatement
+
+\begin{thebibliography}{99}
+\bibitem{Two} \PaperAuthor, \emph{Binding of two holes in the $t$-$J_z$ model on the square lattice: a computer-assisted proof for $J_z/t\ge0.3$, uniform in the volume}, version 1, 23 December 2026, folder \file{two-holes-binding}, \PaperCompanion.
+\bibitem{Four} \PaperAuthor, \emph{Two pairs of holes attract each other in the $t$-$J_z$ model on the square lattice: a computer-assisted proof, uniform in the volume}, version 1, 24 December 2026, folder \file{hole-pairs-attract}, \PaperCompanion.
+\bibitem{Clusters} \PaperAuthor, \emph{Phase separation and small clusters of holes in the $t$-$J_z$ model}, 24 December 2026, folder \file{hole-clusters}, \PaperCompanion.
+\bibitem{Goel} D. Goel, \emph{Two holes bind and magnetic phases coexist in the repulsive Hubbard model}, version 6, 23 December 2026 (version 1: 20 December 2026), Zenodo, doi:10.5281/zenodo.25442552.
+\bibitem{GoelMany} D. Goel, \emph{Strong enough repulsion gathers any fixed number of holes in the Hubbard model into one connected ferromagnetic region}, version 1, 24 December 2026, Zenodo, doi:10.5281/zenodo.25587910.
+\bibitem{GoelLight} D. Goel, \emph{Light doping splits the Hubbard model into an undoped phase and a hole-rich phase at every fixed strong repulsion $U$}, 24 December 2026, Zenodo, doi:10.5281/zenodo.25599281.
+\bibitem{GoelWeak} D. Goel, \emph{Light doping splits the square-lattice $t$-$J$ model into hole-free and hole-rich phases at every fixed weak exchange}, version 1, 24 December 2026, Zenodo, doi:10.5281/zenodo.25595404.
+\bibitem{Kremer} C. Kremer, \emph{Certified two-hole binding on an infinite repulsive Hubbard strip}, version 1.0.1, 12 December 2026, Zenodo, doi:10.5281/zenodo.25124466.
+\bibitem{GoelStrong} D. Goel, \emph{Strong exchange separates electrons and holes in the $t$-$J$ model into two phases at every density}, version 1, 24 December 2026, Zenodo, doi:10.5281/zenodo.25589226.
+\bibitem{Qian} Q. Qian, \emph{Complete phase separation for $J/t$ at least eight via a finite-volume perimeter inequality}, 23 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/5559}.
+\bibitem{QianB} Q. Qian, \emph{Complete phase separation at $J/t$ at least $6.05$ via a depleted-lattice certificate}, 23 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/5899}.
+\bibitem{JD} JD AI Research Labs, \emph{Complete phase separation for the square-lattice $t$-$J$ model at $J/t\ge4000/627$}, 23 December 2026, \url{https://github.com/JD-AI-Research-Labs/physics-commons-pc90682}.
+\bibitem{Schuture} Schuture (user name), \emph{Phase separation for every $J/t\ge3.82$}, 24 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/6375}.
+\bibitem{Trugman} S. A. Trugman, \emph{Interaction of holes in a Hubbard antiferromagnet and high-temperature superconductivity}, Phys. Rev. B \textbf{37} (1988), 1597--1603.
+\bibitem{ShS} B. I. Shraiman and E. D. Siggia, \emph{Two-particle excitations in antiferromagnetic insulators}, Phys. Rev. Lett. \textbf{60} (1988), 740--743.
+\bibitem{RD} J. Riera and E. Dagotto, \emph{Many-body basis-set reduction applied to the two-dimensional $t$-$J_z$ model}, Phys. Rev. B \textbf{47} (1993), 15346--15349.
+\bibitem{HZO} C. J. Hamer, Zheng Weihong and J. Oitmaa, \emph{One- and two-hole states in the two-dimensional $t$-$J$ model via series expansions}, Phys. Rev. B \textbf{58} (1998), 15508--15519.
+\bibitem{CL} A. L. Chernyshev and P. W. Leung, \emph{Holes in the $t$-$J_z$ model: a thorough study}, Phys. Rev. B \textbf{60} (1999), 1592--1606.
+\end{thebibliography}
+\end{document}
