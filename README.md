@@ -108,6 +108,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Saturated lattice and heavy quarks at infinite coupling: a proof that at zero temperature the baryon density jumps from 0 to 1 per site in SU(3) lattice gauge theory with one staggered quark field of mass am >= 3 | `baryon-density-jump/` | complete |
 | A uniform spectral gap for valence-bond states on the kagome lattice with a fixed bond pattern | `kagome-valence-bond-gap/` | complete |
 | The charge of two weakly coupled Bose condensates on a lattice: the quantum-rotor limit | `rotor-limit/` | complete |
+| Explicit bounds for chiral symmetry breaking and its loss at high temperature in strongly coupled lattice gauge theory with one staggered fermion field | `melting-condensate/` | complete |
 
 More papers are added when their last checks are done.
 
