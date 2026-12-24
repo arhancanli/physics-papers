@@ -1,0 +1,544 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,microtype,xcolor}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\authorline}{Arhan Canli}
+\newcommand{\datalink}{\url{https://github.com/arhancanli/physics-papers}}
+\newcommand{\aistatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\Rey}{\mathit{Re}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\nn}[1]{\lVert#1\rVert}
+\newcommand{\nv}[1]{\lVert#1\rVert_V}
+\newcommand{\nd}[1]{\lVert#1\rVert_{V'}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dm}{\,d\mu}
+\newcommand{\Us}{W^*}\newcommand{\us}{u^*}
+\newcommand{\uh}{u_h}\newcommand{\ut}{\tilde u}\newcommand{\Wt}{\widetilde W}
+\newcommand{\at}{\tilde a}
+\newcommand{\e}[1]{\cdot10^{#1}}
+\newcommand{\re}{\operatorname{\mathfrak{Re}}}\DeclareMathOperator{\tr}{tr}\DeclareMathOperator{\spn}{span}
+\newcommand{\file}[1]{\texttt{\small #1}}
+\begin{document}
+\title{A steady three-dimensional flow between moving walls\\ with exactly one growing disturbance in its symmetry class:\\ a computer-assisted proof for plane Couette flow\\ at Reynolds number 250}
+\author{\authorline}
+\date{Version 1, December 2026}
+\maketitle
+\begin{abstract}
+\noindent Fluid between two parallel walls that move in opposite directions can follow a simple linear profile (plane Couette flow). We consider Reynolds number $250$, formed with half the distance and half the velocity difference of the walls, and velocity fields with period $2\pi/1.14$ along and $2\pi/2.5$ across the motion of the walls. We prove with computer assistance: (a) there is a second steady flow, which depends on all three coordinates; it lies within $5.05\e{-6}$, in the norm of the velocity gradient, of a field given by $25\,627$ stored numbers. (b) Among the infinitesimal disturbances that have the two symmetries of this flow exactly one grows: in the half plane of growth rates with real part at least $-0.004$ the linearised equations have exactly one eigenvalue; it is real and simple and equals $0.04258\pm0.00017$. Hence within this symmetry class the flow is hyperbolic, with a one-dimensional local unstable manifold and a local stable manifold of codimension one. Limits: outside the symmetry class nothing is proved, and there floating-point computation shows a second growing mode (growth rate $0.0036$) and a third eigenvalue so close to zero that its sign is not settled. The result concerns one Reynolds number and one box. It says nothing about turbulence, about the boundary between laminar and turbulent motion, or about the manifolds away from the flow. The existence of a flow of this kind at Reynolds number $140$ was proved earlier by K.~Selberg; the count of growing modes had been computed by several authors, not proved. The finitely many inequalities are checked by two programs of the same author, with bounds for all rounding errors; a further check program agrees.
+\end{abstract}
+\noindent\textbf{Programs and data:} \datalink
+
+\noindent\textbf{Use of AI tools:} \aistatement
+
+\section{The question in plain words}
+
+Put a fluid between two parallel plates and let the plates slide in opposite directions. The simplest motion is a linear one: each layer of the fluid slides over the next. Mathematically this motion is stable against small disturbances at every speed (Romanov \cite{Romanov}). In experiments the flow nevertheless becomes turbulent when the speed is high enough and it is pushed hard enough.
+
+Since 1990 numerical work has found other steady motions between the plates: streaks of faster and slower fluid, held up by weak rolls and a wave along the streaks. They are unstable, so nobody sees one of them at rest in an experiment, but turbulent flow has been observed in simulations to pass near them. How many ways lead away from such a motion matters more than the instability itself. If there is only one, then almost every small push dies out except for its part in that one direction. In simulations steady flows of this kind sit between the pushes that die out and the pushes that lead to turbulence.
+
+Such statements rest on computations. A computation produces a field for which the equations hold up to a small defect, and a list of eigenvalues of a large matrix. It does not show that an exact solution is near, nor that no eigenvalue of the full problem, which has infinitely many unknowns, was missed. This paper closes both gaps for one flow in one box, for disturbances with the same symmetries as the flow:
+
+\begin{quote}
+At Reynolds number $250$ and for fields that repeat with periods $2\pi/1.14$ and $2\pi/2.5$ there is a steady flow between the moving walls that depends on all three coordinates, within a printed distance of stored numbers. Among the infinitesimal disturbances with its two symmetries exactly one grows, with rate $0.04258\pm0.00017$. What is left of a disturbance after removing its part in this one direction decays, at least like $e^{-0.004t}$.
+\end{quote}
+
+The unit of the rate is the speed of a wall divided by half the distance of the walls: the growing disturbance needs a time of about $16$ units to double. For the plates this flow has a price: the force that moves them is $1.5871$ times the force needed for the linear motion.
+
+The restriction to disturbances with the symmetries of the flow is essential, not technical. Section~\ref{sec:not} lists what we compute, without proof, for the other disturbances. At this Reynolds number at least one more of them grows, slowly.
+
+\section{Statement}\label{sec:statement}
+
+\paragraph{Equations.} Lengths are measured in half the distance of the walls, velocities in the speed of a wall. The fluid fills $\Omega=(\R/L_x\mathbb Z)\times(-1,1)\times(\R/L_z\mathbb Z)$ with $L_x=2\pi/\alpha$, $L_z=2\pi/\gamma$, $\alpha=1.14$, $\gamma=2.5$. The velocity $W=(W_1,W_2,W_3)$ and the pressure $\pi$ satisfy
+\begin{equation}\label{NS}
+\partial_tW+(W\cdot\nabla)W+\nabla\pi=\tfrac1\Rey\Delta W,\qquad \operatorname{div}W=0,\qquad W(x,\pm1,z)=(\pm1,0,0),
+\end{equation}
+with the Reynolds number $\Rey=250$ and no mean pressure gradient ($\pi$ is periodic in $x$ and $z$). We write $\Rey$ for the Reynolds number and $\re$ for the real part. The laminar solution is $U=(y,0,0)$. We write $W=U+u$.
+
+\paragraph{Symmetries.} We consider fields $v$ with
+\begin{equation}\label{sym}
+v(-x,-y,-z)=-v(x,y,z),\qquad (v_1,v_2,v_3)(x,y,z)=(v_1,v_2,-v_3)(x+\tfrac{L_x}2,y,\tfrac{L_z}2-z),
+\end{equation}
+that is, invariant under the inversion and under a reflection combined with a shift by half a period. $U$ has both symmetries.
+
+\paragraph{Spaces.} Let $d\mu=dx\,dy\,dz/(L_xL_z)$, $(v,w)=\int v\cdot w\dm$, $\nn v^2=(v,v)$, $\ip vw=\sum_i\int\nabla v_i\cdot\nabla w_i\dm$ and $\nv v^2=\ip vv$. $V$ is the closure in $\nv\cdot$ of the smooth divergence-free fields that vanish at the walls and satisfy \eqref{sym}, $H$ is the closure of $V$ in $\nn\cdot$, and $V'$ is the dual of $V$ with norm $\nd\cdot$. The mean velocity belongs to the unknowns: fields $(f(y),0,0)$ with $f$ odd are in $V$. For vector fields let
+\[
+b(c,d,w)=\int\big((c\cdot\nabla)d\big)\cdot w\dm .
+\]
+
+\paragraph{Stored field.} $\uh\in V$ is the field with the $25\,627$ coefficients of \file{data/solution.npz} (Section~\ref{sec:basis}), polynomial in $y$ and trigonometric in $x$ and $z$; the stored double-precision numbers are taken as exact numbers.
+
+\begin{theorem}[a steady flow]\label{th:exist}
+There is $\us\in V$ with $\nv{\us-\uh}\le5.05\e{-6}$ such that $\Us=U+\us$ is a smooth steady solution of \eqref{NS}. It is the only one with $\us\in V$ and $\nv{\us-\uh}\le1.57\e{-5}$. It is not the laminar flow, and there is no horizontal direction in which it is constant.
+\end{theorem}
+
+For comparison, $\nv\uh=1.0836$, and the part of $\uh$ that depends on $x$ has norm $0.3685$. Numerically $\Us$ lies on the lower branch of the solutions of Nagata \cite{Nagata}. The mean shear stress at the walls is $1+\frac12\nv{\us}^2=1.587075\pm0.000006$ times the laminar one: multiply \eqref{NS} by $W$ and integrate, which gives $\frac12\int\abs{\nabla\Us}^2\dm$ for this ratio, and use $\int\partial_y\us_1\dm=0$; the number follows from $\nv\uh=1.0835819$ and the distance $5.05\e{-6}$.
+
+Let $v=W-\Us$ be a disturbance. The linearised equations are, for $v\in V$ and all $w\in V$,
+\begin{equation}\label{a}
+\Rey\,(\partial_tv,w)=-a(v,w),\qquad a(v,w)=\ip vw+\Rey\big[b(\Us,v,w)+b(v,\Us,w)\big].
+\end{equation}
+Let $A$ be the operator in $H$ given by the form $a$. A \emph{growth rate} is a number $\lambda$ for which $e^{\lambda t}v$ solves \eqref{a} for some $v\ne0$ (with complex values); so $-\Rey\,\lambda$ is an eigenvalue of $A$.
+
+\begin{theorem}[exactly one growing mode in the class]\label{th:count}
+\textup{(a)} In the half plane $\re\lambda\ge-0.004$ there is exactly one growth rate of \eqref{a}. It is real and algebraically simple, and $\abs{\lambda-0.042585}\le1.7\e{-4}$.
+
+\noindent\textup{(b)} In the phase space $D(A^s)$, $\frac34<s<1$, of fields with the symmetries \eqref{sym} the flow is hyperbolic: there is a neighbourhood of $\Us$ in which the solutions that stay in it for all $t\le0$ form a curve through $\Us$, tangent to the growing mode, and those that stay in it for all $t\ge0$ form a manifold of codimension one and converge to $\Us$. In particular $\Us$ is linearly and nonlinearly unstable.
+\end{theorem}
+
+\begin{figure}[t]
+\centering\includegraphics[width=.97\textwidth]{figures/flow.pdf}
+\caption{The two stored fields, evaluated in double precision; an illustration, not a part of the proof. Top: the steady flow $U+\uh$. Bottom: the stored growing mode $\varphi$, scaled to $\nv\varphi=1$; its sign and size have no meaning. Left: a cross-section seen along the motion of the walls. Colours: velocity along $x$ (thick line: zero; thin lines: half of the largest value, dashed where negative). Arrows: velocity in the plane, the longest is $0.075$ in (a) and $0.14$ in (c). Right: velocity along $x$ in the midplane between the walls. By Theorem~\ref{th:exist} the exact flow differs from the upper pictures by at most $5.05\e{-6}$ in the norm of the gradient, by \eqref{modedist} an exact growing mode differs from the lower ones by at most $0.14$ in that norm. The box is one period in $x$ and $z$; the drawing says nothing about disturbances with other symmetries.}
+\label{fig}
+\end{figure}
+
+\section{What is not proved}\label{sec:not}
+
+\begin{itemize}
+\item \textbf{Other disturbances.} Theorem~\ref{th:count} concerns disturbances with both symmetries \eqref{sym}. In the full periodic box $\Us$ is not hyperbolic: $\partial_x\Us$ and $\partial_z\Us$ are disturbances with rate $0$, because the flow can be shifted. The disturbances split into four classes, even (S) or odd (A) under the shift-reflection $s_1$, the product $s_2=s_1s_3$ and the inversion $s_3$. Table~\ref{tab:classes} gives floating-point values. At $\Rey=250$ there is a second growing mode, of class (A,A,S), with rate $0.0036$; this value is the same at both sizes of the computation. In the class (A,S,A) there is an eigenvalue of size $0.001$ or less next to the neutral one; truncation mixes the two, and its sign is not settled. So at $\Rey=250$ this flow is, numerically, \emph{not} a state with one unstable direction of the full periodic box. At $\Rey=400$ in the same box it is one, according to the computation of Gibson, Halcrow and Cvitanovi\'c \cite{GHC08}.
+\item \textbf{Global statements.} Nothing is proved about solutions once they have left the neighbourhood of Theorem~\ref{th:count}(b): not that one side of the stable manifold becomes laminar and the other turbulent, not that this manifold separates anything. The word \emph{edge state} describes such a role in simulations \cite{Skufca,Schneider}; it is not proved here.
+\item \textbf{Other parameters.} One Reynolds number and one pair of periods; larger boxes contain more disturbances. The Reynolds number at which this branch begins is not treated here.
+\item \textbf{The rest of the spectrum.} Proved is only that all other rates in the class have real part below $-0.004$. In floating point the next ones are $-0.040\pm0.129i$, $-0.045$ and $-0.060$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+class & $\Rey=250$, cutoff 460 & $\Rey=250$, cutoff 600 & $\Rey=400$, cutoff 560 & \cite{GHC08}, $\Rey=400$\\
+\midrule
+(S,S,S) & $0.0425$, $-0.0395\pm0.129i$ & $0.0426$, $-0.0397\pm0.129i$ & $0.0502$, $-0.0240$ & $0.0501$, $-0.0239$\\
+(A,A,S) & $0.00357$, $-0.0854$ & $0.00357$, $-0.0854$ & $-0.0066$, $-0.0426$ & $-0.0066$\\
+(A,S,A) & $0.0017$, $-0.0009$, $-0.0210$ & $0.0004\pm0.0001i$, $-0.0211$ & $-0.0009\pm0.0008i$ & $0$, $-0.0020$\\
+(S,A,A) & $-0.0016$, $-0.0149\pm0.002i$ & $0.0001$, $-0.0159\pm0.004i$ & $0.0016$, $-0.0090\pm0.001i$ & $0$, $-0.0069$\\
+\bottomrule
+\end{tabular}
+\caption{Largest growth rates in the four symmetry classes $(s_1,s_2,s_3)$: floating point, \emph{not proved} (part \file{classes} of the programs; up to $4990$ unknowns). Only the entry $0.0426$ of the class (S,S,S) and the bound $-0.004$ for the rest of this class are theorems. The classes (A,S,A) and (S,A,A) contain the neutral modes $\partial_z\Us$ and $\partial_x\Us$; cutting off the basis moves these zeros by about $0.002$. The value $-0.0426$ at $\Rey=400$ is not in the published list; we have no explanation.}
+\label{tab:classes}
+\end{table}
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Computed flows.} Nagata \cite{Nagata} computed three-dimensional steady solutions of plane Couette flow, coming from a flow with rotation; Clever and Busse \cite{CleverBusse} reached them from a heated layer, Waleffe \cite{Waleffe98,Waleffe03} from other shear flows. Wang, Gibson and Waleffe \cite{WGW} followed lower-branch states to large Reynolds numbers and reported that they appear to have a single unstable eigenvalue. Gibson, Halcrow and Cvitanovi\'c \cite{GHC08,GHC09} computed solutions and their eigenvalues in the box used here at $\Rey=400$. Solutions of this type as the boundary between decay and turbulence were studied in simulations by Skufca, Yorke and Eckhardt \cite{Skufca} and, for plane Couette flow, by Schneider et al.\ \cite{Schneider}. In all these works the solution and the count are numerical.
+
+\paragraph{Existence proofs.} K.~Selberg proved, with computer assistance, that a steady three-dimensional solution of plane Couette flow (the equilibrium of Nagata) exists at $\Rey=140$ in the box with periods $32\pi/9$ and $16\pi/9$, within $2.40\e{-6}$ of stored data and locally unique \cite{SelbergC}; that work has been public since 9 December 2026, before ours. Part (a) of our abstract is therefore not new in kind. The symmetry class, the norm and the use of the strain for the high modes are the same; the Reynolds number, the box and the treatment of the inverse differ (there blocks in an eigenbasis of the Stokes operator, here a rank-one deflation and one quadratic form). The same author proved the existence of five travelling waves in a circular pipe \cite{SelbergP} and names the exact number of unstable eigenvalues of these waves as open. Earlier computer-assisted existence proofs for the Navier--Stokes equations concern, among others, convection in a heated layer \cite{Kim}, stationary flows in three-dimensional domains \cite{Liu} and periodic motions of a forced flow in a periodic box \cite{Berg}.
+
+\paragraph{Spectra and invariant manifolds.} Watanabe, Plum and Nakao \cite{WPN} proved with computer assistance the instability of the laminar plane Poiseuille flow, a problem in one variable. Cadiot \cite{Cadiot} proved, for the two-dimensional Navier--Stokes equations with Kolmogorov forcing on a torus, the existence of a hyperbolic periodic orbit with one unstable direction in a symmetry class, a local unstable manifold and a transverse homoclinic orbit, hence chaotic dynamics, and carried this over to forced flows in higher dimensions. An unstable manifold of a Navier--Stokes solution, proved with a computer, is therefore not new; that setting has a force in the fluid, periodic directions only and no walls. A deposit of M.~Banat \cite{Banat} announces, for a forced flow on the three-dimensional torus at Reynolds numbers between $17/4$ and $5$, a branch of steady three-dimensional flows with a computer-assisted proof of its spectral stability, that is, of the count zero; we have read only its description. For the three-dimensional equations without force on the whole space an unstable eigenvalue of the linearisation at a self-similar solution has been proved with computer assistance by Hou, Wang and Yang \cite{HWY} and by Cadiot, Ionescu, Jia and Palasek \cite{CIJP}; there the question is the non-uniqueness of weak solutions. Finitely many squared pairings that make a form coercive, as in \eqref{star}, are used in \cite{Cadiot} too, which refers for them to \cite{CIJP}. We have not found a proof of the number of growing modes of a three-dimensional flow between walls; our search (24 December 2026) was not exhaustive.
+
+\section{The idea}\label{sec:idea}
+
+\emph{Existence.} Newton's method in the space $V$, started at $\uh$, converges to a solution if the defect of $\uh$ is small compared with the square of the inverse of the linearisation. The defect is a finite sum. The inverse is the difficulty: the smallest singular value of the linearisation is $0.023$, and infinitely many directions have to be controlled. We remove the one weak direction by a rank-one term that consists of stored vectors, so that it costs no error, and prove one inequality for a quadratic form for what is left.
+
+\emph{Counting.} The growing mode is removed in the same way: with stored approximations $\varphi$ and $\psi$ of the growing mode and of the adjoint one, $a_\theta(v,w)=a(v,w)+\theta(v,\psi)(\varphi,w)$ should have no eigenvalue left in the half plane. A stable operator has a Lyapunov form. So we look for a symmetric operator $G$, equal to the identity plus a finite matrix, that is positive and satisfies
+\[
+a_\theta(v,Gv)-\delta(v,Gv)\ \ge\ \kappa\nv v^2+\eta\nv{Gv}^2 .
+\]
+This single inequality bounds the inverse of $a_\theta-\zeta$ on the whole half plane $\re\zeta\le\delta$ at once; there is no search along the imaginary axis and no bound on frequencies. The eigenvalues of $A$ in the half plane are then the zeros of one scalar function, which differs from $m_0-\zeta$ by at most $0.041$ while $\abs{m_0}=10.6$. By Rouch\'e's theorem there is exactly one.
+
+\emph{Infinitely many directions.} Both inequalities have the form ``a quadratic form on $V$ is nonnegative''. We split $V$ into a finite block and its complement, bound the convective terms on the complement by the strain of the flow alone (the transport term is skew), and minimise over the complement exactly. What remains is that one symmetric matrix of size about $2500$ is positive definite.
+
+\section{Preparations}\label{sec:prep}
+
+\subsection{Inequalities}
+
+\begin{lemma}\label{l:basic}
+For $v,w,c\in V$ and a bounded field $d\in V$:
+\textup{(i)} $\nn v\le\frac2\pi\nv v$.
+\textup{(ii)} $b(c,v,w)=-b(c,w,v)$; the same holds for $c=U+c'$, $c'\in V$.
+\textup{(iii)} $\abs{b(d,v,w)}$, $\abs{b(v,d,w)}\le\frac2\pi\sup\abs d\,\nv v\nv w$.
+\textup{(iv)} $\abs{b(v,w,c)}\le\beta\nv v\nv w\nv c$ with $\beta=1.3767106$.
+\end{lemma}
+\begin{proof}
+(i) is Poincar\'e's inequality on $(-1,1)$. (ii) Integrate by parts; $c$ is divergence-free and has no normal component at the walls. (iii) $\abs{b(d,v,w)}\le\sup\abs d\,\nv v\nn w$, and $b(v,d,w)=-b(v,w,d)$; then use (i). (iv) Let $N_p(v)=(\int\abs v^p\dm)^{1/p}$. By H\"older, $\abs{b(v,w,c)}\le N_4(v)\nv wN_4(c)$ and $N_4(v)^2\le N_2(v)^{1/2}N_6(v)^{3/2}$. For $N_6$ extend $f=\abs v$ by zero beyond the walls and periodically in $x,z$; $\abs{\nabla f}\le\abs{\nabla v}$. Let $\chi(x,z)=\chi_1(x)\chi_2(z)$, where $\chi_1$ is $1$ on an interval of length $L_x$ and falls linearly to $0$ on both sides over a length $h_1$, and $\chi_2$ is the same for $L_z,h_2$. The sharp Sobolev inequality in $\R^3$ (Talenti \cite{Talenti}) gives $(\int\abs{\chi f}^6)^{1/3}\le S\int\abs{\nabla(\chi f)}^2$ with $S=\frac4{3(2\pi^2)^{2/3}}$. The left side is at least $(L_xL_z)^{1/3}N_6(v)^2$. On the right average over all translations of $\chi$ in $x$ and $z$; the mixed term contains $\int\nabla\chi^2=0$ and vanishes. With $X=L_x+\frac23h_1$, $Z=L_z+\frac23h_2$ the averages of $\int\chi^2$ and $\int\abs{\nabla\chi}^2$ are $XZ$ and $2Z/h_1+2X/h_2$, so with (i)
+\[
+N_6(v)^2\le\sigma\nv v^2,\qquad \sigma=\frac{S}{(L_xL_z)^{1/3}}\Big[XZ+\frac4{\pi^2}\Big(\frac{2Z}{h_1}+\frac{2X}{h_2}\Big)\Big],
+\]
+and $N_4(v)^2\le(\frac2\pi)^{1/2}\sigma^{3/4}\nv v^2$. For $h_1=1$, $h_2=1.05$ this constant is below $1.3767106$ (program 2 uses $h_1=1.5$, $h_2=1.25$ and gets $1.39926$).
+\end{proof}
+
+\subsection{Basis}\label{sec:basis}
+
+Let $P_j$ be the Legendre polynomials. For wave numbers $\alpha l,\gamma n$ ($l,n\ge0$) put $k^2=(\alpha l)^2+(\gamma n)^2$. For $h=X(\alpha lx)Z(\gamma nz)$, where each of $X,Z$ is $\cos$ or $\sin$, and $k>0$ let
+\begin{equation}\label{fields}
+\text{poloidal: }\Big(\frac{\partial_xh\,\phi_j'}{k^2},\,h\,\phi_j,\,\frac{\partial_zh\,\phi_j'}{k^2}\Big),\quad j\ge2,\qquad
+\text{toroidal: }\Big(\frac{\partial_zh\,\psi_j}{k},\,0,\,-\frac{\partial_xh\,\psi_j}{k}\Big),\quad j\ge1,
+\end{equation}
+where $\phi_j''=(j+\frac12)^{1/2}P_j$ and $\psi_j'=(j+\frac12)^{1/2}P_j$, all of $\phi_j,\phi_j',\psi_j$ vanishing at $\pm1$. For $k=0$ the fields are $(\psi_j,0,0)$ with $j$ even. The symmetries \eqref{sym} fix the type of $X$ and $Z$ by the parities of $l+n$ and of $j$. A \emph{class} is a pair $(l,n)$, a type (poloidal or toroidal) and a parity of $j$; different classes are orthogonal in $\ip\cdot\cdot$ and in $(\cdot,\cdot)$. Every $\phi\in H^2_0(-1,1)$ has $\phi''\perp P_0,P_1$ and every $\psi\in H^1_0(-1,1)$ has $\psi'\perp P_0$, so the fields span $V$. Within a class both products are banded: $\ip\cdot\cdot$ couples $j$ with $j,j\pm2,j\pm4$ (poloidal) and $j,j\pm2$ (toroidal), and so does $(\cdot,\cdot)$.
+
+\begin{lemma}\label{l:rate}
+If $v$ belongs to one class and contains only indices $\ge j$, then $\nv v^2\ge\rho\nn v^2$ with $\rho=k^2+j(j+1)$ in the toroidal and
+$\rho=k^2+\dfrac{j(j+1)+k^2}{1+k^2/(j(j-1))}$ in the poloidal case.
+\end{lemma}
+\begin{proof}
+If $f'=\sum_{i\ge j}c_iP_i$ and $f(\pm1)=0$, then $f=-\sum c_i(1-y^2)P_i'/(i(i+1))$ and $\int f^2\le\int f^2/(1-y^2)\le\int f'^2/(j(j+1))$. Toroidal: $\nv v^2-k^2\nn v^2$ and $\nn v^2$ are the same multiple of $\int\psi'^2$ and $\int\psi^2$. Poloidal: up to a common factor $\nn v^2=\int(\phi^2+\phi'^2/k^2)$ and $\nv v^2-k^2\nn v^2=\int(\phi''^2/k^2+\phi'^2)$. Here $\int\phi'^2\le\int\phi''^2/(j(j+1))$, and since $\phi'$ contains only $P_i$ with $i\ge j-1$, $\int\phi^2\le\int\phi'^2/((j-1)j)$. Insert both.
+\end{proof}
+
+\begin{lemma}[far indices]\label{l:far}
+Let $\mathcal Q$ be a quadratic form on a class such that $\mathcal Q(v)\ge g\sum_{j>J}c_j^2$ for $v=\sum_{j>J}c_jv_j$, $g>0$ ($v_j$ the basis fields). Let $E$ be the matrix of the couplings of the indices $\le J$ with those $>J$ and $\mathcal Q_J$ the matrix of the indices $\le J$. Then $\mathcal Q(v)\ge x^T(\mathcal Q_J-EE^T/g)x$ for every $v$ of the class, $x$ being its coefficients with index $\le J$.
+\end{lemma}
+\begin{proof} $\mathcal Q(v)\ge x^T\mathcal Q_Jx+2x^TEr+g\abs r^2$; minimise over $r$.\end{proof}
+
+If $\mathcal Q$ is banded, $E$ has only a few columns. The lemma is used twice. With $\mathcal Q=\nv\cdot^2$ it bounds dual norms: if a functional $\ell\in V'$ vanishes on all but finitely many basis fields, then $\nd\ell^2\le\sum g_c^T(\mathcal Q_J-EE^T/g)^{-1}g_c$, summed over classes, where $g_c$ contains the values of $\ell$; here $g=1/k^2$ or $1$ times the mean square of $h$. With $\mathcal Q$ the form \eqref{Qs} below it gives lower bounds on the infinite tail.
+
+\subsection{Strain}
+
+For a field $d$ let $D(d)=\frac12(\nabla d+\nabla d^T)$. Then $b(v,d,v)=\int v\cdot D(d)v\dm$. Let
+\begin{equation}\label{s}
+s(y)=0.8472+0.2743\,y^2+1.1249\,y^4-1.122\,y^6 .
+\end{equation}
+
+\begin{lemma}\label{l:strain}
+Let $\ut$ be the part of $\uh$ with $(l/l_0)^3+(n/n_0)^3+(j/j_0)^3\le1$ and $\Wt=U+\ut$. For $(l_0,n_0,j_0)=(10.5,15.5,34.5)$ and for $(12.5,18.5,38.5)$ the matrix $s(y)+D(\Wt)$ is positive semidefinite at every point of $\Omega$, and $s\le1.2189$ on $[-1,1]$.
+\end{lemma}
+\begin{proof}
+Let $\xi$ be a unit vector and $h=\xi\cdot(s+D(\Wt))\xi$. With $y=\cos\tau$ it is a real trigonometric polynomial in $\alpha x$, $\gamma z$, $\tau$ of degrees $N_1,N_2,N_3$ known from the cut. Let $S_h=\max h-\min h$.
+
+\emph{Program 1.} By the inequality of Bernstein and Szeg\H o a real trigonometric polynomial $g$ of degree $N$ with values in an interval of length $S'$ satisfies $g(t)\le\min g+\frac{S'}2(1-\cos N(t-t_0))$ for $\abs{t-t_0}\le\pi/N$, $t_0$ a minimum. Start at a minimum of $h$, go to the nearest grid value of $x$, then to the minimum in $z$ on this line and from it to the nearest grid value of $z$, then the same for $\tau$. So the minimum on the grid exceeds $\min h$ by at most $qS_h$, $q=\frac12\sum_i(1-\cos N_id_i)$, with $d_i$ half the grid spacing. The same holds for the maximum. If on the grid $\eta_0\le h\le\bar S$, then $S_h\le\bar S+2qS_h$ and $\min h\ge\eta_0-q\bar S/(1-2q)$. The computer checks, by principal minors, that all eigenvalues of $s+D(\Wt)$ at the grid points lie in $[\eta_0,\bar S]$ with $\bar S=3.3$ and $\eta_0=0.0276\ge q\bar S/(1-2q)$.
+
+\emph{Program 2.} By Bernstein's inequality the second derivatives of $h$ are at most $N_i^2\sup\abs h$, so $h$ differs from its linear interpolation between grid points by at most $q'\sup\abs h$, $q'=\frac18\sum_i(2d_iN_i)^2$. If the grid values are in $[\eta_0,\bar S]$, then $\sup\abs h\le\bar S/(1-q')$, and $\min h\ge\eta_0-q'\bar S/(1-q')$. The check uses $\bar S=3.4$, $\eta_0=0.0393$ and pivots of the matrices.
+
+By the symmetries half of the grid in $x$ and in $y$ suffices; Tables~\ref{tab:E} and \ref{tab:S} give these halves, so the full grids have twice as many points in $x$ and, up to one, in $\tau\in[0,\pi]$ (in program 1 always $30$ points per degree on a full circle, $q\bar S/(1-2q)=0.02757$; in program 2 $36$ points, $q'\bar S/(1-q')=0.03929$). The bound for $s$ is interval arithmetic on small intervals.
+\end{proof}
+
+The supremum of a stored field $d$ is bounded in the same way: at a maximum of $\abs d$ in direction $\xi$ the polynomial $\xi\cdot d$ loses at most the factor $1-\sum_i(1-\cos N_id_i)$ on the way to a grid point. For $\uh-\ut$ we add the suprema of all Fourier modes.
+
+\section{Nonnegative forms on \texorpdfstring{$V$}{V}: block and tail}\label{sec:block}
+
+Fix a cutoff $\Lambda$. The \emph{block indices} are the finitely many basis fields whose number $\rho$ of Lemma~\ref{l:rate} is below $\Lambda$. Let $T$ be the closed span of all other basis fields. In every class add to the block fields a combination of the next few indices of the class that makes them nearly orthogonal to $T$ in $\ip\cdot\cdot$, and orthonormalise them in the order of the indices. The resulting fields $h_1,\dots,h_n$ satisfy $\ip{h_i}{h_j}=\delta_{ij}$ up to $3\e{-11}$ (this defect is part of the error bounds), and $V=\spn(h_i)+T$. The sum need not be orthogonal; the remaining products $\ip{h_i}{v_2}$, $v_2\in T$, are kept in all formulas.
+
+\begin{lemma}\label{l:block}
+Let $\Phi$ be a quadratic form on $V$ and, for $v=\sum_ia_ih_i+v_2$ with $v_2\in T$,
+\[
+\Phi(v)\ge a^TK_0a+2a^TM(v_2)+(1-\epsilon)\mathcal Q(v_2),
+\]
+with a linear map $M:T\to\R^n$, $\epsilon<1$, and
+\begin{equation}\label{Qs}
+\mathcal Q(v_2)=(1-\kappa')\nv{v_2}^2-\Rey\int(s+\delta')\abs{v_2}^2\dm .
+\end{equation}
+Let $\mathcal Q$ be positive on $T$, and let $M_c$ be the matrix of $M$ on the class $c$ in coordinates in which $\mathcal Q\ge1$ (the program normalises $\mathcal Q$ numerically; the defect, below $10^{-8}$, is part of $\epsilon$). If
+\begin{equation}\label{matrix}
+K_0-\frac1{1-\epsilon}\sum_cM_cM_c^T\ge0,
+\end{equation}
+then $\Phi\ge0$ on $V$.
+\end{lemma}
+\begin{proof}
+$\mathcal Q$ does not couple different classes: $s$ depends only on $y$ and is even, and for a poloidal and a toroidal field of the same $(l,n)$ the mean over $x,z$ of $\partial_xh\,\partial_z\tilde h-\partial_zh\,\partial_x\tilde h$ is zero. Minimise over $v_2$ class by class.
+\end{proof}
+
+\paragraph{Why finitely many classes and indices suffice.} In all applications $M$ consists of products $\ip{h_i}{v_2}$, $(h_i,v_2)$, of the forms $b(\Wt,\cdot,\cdot)$, $b(\cdot,\Wt,\cdot)$ between $h_i$ and $v_2$, and of functionals with finitely many coefficients. $\Wt$ and $h_i$ have finitely many Fourier modes and are polynomials in $y$. So $M$ vanishes on modes $l>l_h+l_W$ or $n>n_h+n_W$, where $l_h,n_h$ and $l_W,n_W$ are the largest wave numbers of the $h_i$ and of $\ut$; there $\mathcal Q>0$ because $(1-\kappa')k^2>\Rey(\sup s+\delta')$. It also vanishes on fields with index $j>j_h+j_W+6$, because $\phi_j$ is a combination of $P_{j-2},P_j,P_{j+2}$ and derivatives of $v_2$ can be moved to the other factors. On the remaining finitely many classes $\mathcal Q$ is banded, and Lemma~\ref{l:far} with $g=1-\kappa'-\Rey(\sup s+\delta')/\rho$ (times the factor given after Lemma~\ref{l:far}) reduces it to a finite matrix. No basis field is left out.
+
+\section{Existence: proof of Theorem \ref{th:exist}}\label{sec:exist}
+
+For $u,w\in V$ let $F(u)(w)=\ip uw+\Rey[b(U,u,w)+b(u,U,w)+b(u,u,w)]$ and $L=F'(\uh)$, that is $Lv(w)=\ip vw+\Rey[b(U+\uh,v,w)+b(v,U+\uh,w)]$. As a map $V\to V'$, $L$ is the Riesz isomorphism plus a compact operator.
+
+\paragraph{Step 1: a zero of $F$ is a flow.} The inversion $s_3$ and the shift-reflection $s_1$ generate, modulo periods, a group of four elements that leaves $\ip\cdot\cdot$ and $b$ invariant. If $F(\us)=0$ on $V$, then for a test field $w$ without symmetry $F(\us)(w)=F(\us)(\bar w)=0$, $\bar w\in V$ being the mean of $w$ over the group. So $\us$ is a weak solution. By the regularity theory of the stationary equations in a smooth channel (Galdi \cite{Galdi}) it is smooth up to the walls and there is a pressure. Fields $(f(y),0,g(y))$ are among the test fields, so the mean pressure gradient is zero.
+
+\paragraph{Step 2: deflation.} Let $q,p\in V$ be stored, $a_0=Lq\in V'$, $b_0(v)=(Lv)(p)$, $\mu=(Lq)(p)$, and $L_\theta v=Lv+\theta_0\,b_0(v)\,a_0$ with $\theta_0=1898.4$.
+
+\begin{lemma}\label{l:defl}
+If $L_\theta$ is injective and $1+\theta_0\mu\ne0$, then $L$ is invertible and $L^{-1}g=L_\theta^{-1}g+\dfrac{\theta_0}{1+\theta_0\mu}\,g(p)\,q$ for $g\in V'$.
+\end{lemma}
+\begin{proof}
+$L_\theta$ is Fredholm of index $0$, so it is bijective. $L_\theta y=g$ means $L(y+\theta_0b_0(y)q)=g$. Apply both sides to $p$: $b_0(y)(1+\theta_0\mu)=g(p)$. So $L$ is onto, hence bijective, and the formula holds.
+\end{proof}
+
+\paragraph{Step 3: one inequality.} Let $\Wt$ be as in Lemma~\ref{l:strain} with $(10.5,15.5,34.5)$, let $\hat a,\hat b\in V'$ be stored functionals with finitely many coefficients (close to $a_0,b_0$), and
+\[
+\tilde Lv(w)=\ip vw+\Rey[b(\Wt,v,w)+b(v,\Wt,w)]+\theta_0\,\hat b(v)\,\hat a(w).
+\]
+Let $h_1,\dots,h_n$ be the block fields. The computer checks: for all $v\in V$
+\begin{equation}\label{star}
+\tilde Lv(v)+c\sum_{i=1}^n\big(\tilde Lv(h_i)\big)^2\ \ge\ \kappa_0\nv v^2,\qquad\kappa_0=0.12,
+\end{equation}
+with $c=30$ (program 1) and $c=25$ (program 2). This is a case of Lemma~\ref{l:block}. For any $r,t\in\R^n$ one has $c\abs r^2\ge2r\cdot t-\abs t^2/c$. Take $r_i=\tilde Lv(h_i)$ and $t=Ya$ with an arbitrary $n\times n$ matrix $Y$; then all is linear in $v_2$ except $\tilde Lv_2(v_2)$. With $\mathcal L_{ij}=\tilde Lh_j(h_i)$, $\mathcal D=\frac12(\mathcal L+\mathcal L^T)$, $C_L(v_2)_i=\tilde Lv_2(h_i)$ and $C_D(v_2)_i=\frac12[\tilde Lh_i(v_2)+\tilde Lv_2(h_i)]-\kappa_0\ip{h_i}{v_2}$,
+\[
+K_0=\mathcal D-\kappa_0+Y^T\mathcal L+\mathcal L^TY-\tfrac1cY^TY,\qquad M=C_D+Y^TC_L .
+\]
+On $T$: $b(\Wt,v_2,v_2)=0$ and $b(v_2,\Wt,v_2)\ge-\int s\abs{v_2}^2\dm$ by Lemma~\ref{l:strain}, so $\tilde Lv_2(v_2)-\kappa_0\nv{v_2}^2\ge\mathcal Q(v_2)-\theta_0\abs{\hat a(v_2)\hat b(v_2)}$ with $\kappa'=\kappa_0$, $\delta'=0$. In coordinates with $\mathcal Q\ge1$ the last term is at most $\theta_0\abs{\hat a_T}\abs{\hat b_T}\mathcal Q(v_2)$; this is $\epsilon$. The matrix $Y$ is found numerically (the minimiser); its choice needs no justification.
+
+\paragraph{Step 4: bounds for the inverse.} By Lemma~\ref{l:basic}(iii) $\nd{(L_\theta-\tilde L)v}\le p'\nv v$ with
+\[
+p'=\tfrac4\pi\Rey\sup\abs{\uh-\ut}+\theta_0\big(\nd{a_0-\hat a}\nd{b_0}+\nd{\hat a}\nd{b_0-\hat b}\big).
+\]
+Let $g=L_\theta v$ and $\abs g_h^2=\sum_ig(h_i)^2$. In \eqref{star} insert $\tilde Lv=g-(L_\theta-\tilde L)v$ (the $h_i$ are orthonormal) and use $(\xi+\eta)^2\le2\xi^2+2\eta^2$: $\kappa_0\nv v^2\le\nd g\nv v+p'\nv v^2+2c\abs g_h^2+2cp'^2\nv v^2$. So with $\kappa_1=\kappa_0-p'-2cp'^2>0$
+\begin{equation}\label{inv1}
+\nv v\le\frac{\nd g}{\kappa_1}+\Big(\frac{2c}{\kappa_1}\Big)^{1/2}\abs g_h .
+\end{equation}
+Also, $\sigma=\nd{\tilde Lv}$ with $\nv v=1$ satisfies $\sigma+c\sigma^2\ge\kappa_0$ (the programs enlarge $c$ by the factor $1+10^{-6}$, which covers the defect of orthonormality of the $h_i$), hence
+\begin{equation}\label{inv2}
+\nd{L_\theta v}\ge t_0\nv v,\qquad t_0=\frac{(1+4c\kappa_0)^{1/2}-1}{2c}-p'>0 .
+\end{equation}
+In particular $L_\theta$ is injective and Lemma~\ref{l:defl} applies.
+
+\paragraph{Step 5: contraction.} $F(\uh+v)=0$ is $v=\mathcal T(v)=-L^{-1}\big(F(\uh)+\Rey\,b(v,v,\cdot)\big)$. Let $\vartheta=\theta_0/(1+\theta_0\mu)$. By Lemma~\ref{l:defl}, \eqref{inv1}, \eqref{inv2} and Lemma~\ref{l:basic}(iv)
+\begin{gather*}
+\nv{L^{-1}F(\uh)}\le Y_0=\frac{\nd{F(\uh)}}{\kappa_1}+\Big(\frac{2c}{\kappa_1}\Big)^{1/2}\abs{F(\uh)}_h+\vartheta\nv q\abs{F(\uh)(p)},\\
+\nv{L^{-1}\Rey\,b(v,w,\cdot)}\le C_2\nv v\nv w,\qquad C_2=\Rey\,\beta\Big(\frac1{t_0}+\vartheta\nv q\nv p\Big).
+\end{gather*}
+If $4Y_0C_2<1$, let $r=2Y_0/(1+(1-4Y_0C_2)^{1/2})$; then $Y_0+C_2r^2=r$ and $2C_2r<1$. So $\mathcal T$ maps the ball $\nv v\le r$ into itself, and since $b(v,v,\cdot)-b(w,w,\cdot)=b(v-w,v,\cdot)+b(w,v-w,\cdot)$ it is a contraction there. The fixed point is the only one with $\nv v<1/(2C_2)$. The numbers in Table~\ref{tab:E} give $4Y_0C_2\le0.5374$, $r\le5.05\e{-6}$ and $1/(2C_2)\ge1.57\e{-5}$.
+
+\paragraph{Step 6: the solution is three-dimensional.} The parts of $\uh$ in the modes $(l,n)=(0,1)$ and $(1,0)$ have norms $0.721$ and $0.146$. Both exceed $r$, so $\us$ has both modes. A field that is constant in the horizontal direction $(\cos\omega,\sin\omega)$ contains only modes with $\pm\alpha l\cos\omega\pm\gamma n\sin\omega=0$; the two modes exclude each other. Finally $\nv\uh=1.08>r$, so $\us\ne0$. This proves Theorem~\ref{th:exist}.\qed
+
+\section{Counting the growing modes: proof of Theorem \ref{th:count}(a)}\label{sec:count}
+
+\subsection{Data}\label{sec:data}
+From now on only $r=5.05\e{-6}$ and $\beta$ are used from Section~\ref{sec:exist}. Stored are $\varphi,\psi\in V$ (finitely many coefficients, $\nv\varphi=\nv\psi=1$ up to $10^{-6}$; approximations of the growing mode and of the growing mode of the adjoint problem), the numbers
+\[
+m_0=-10.646209,\quad\theta=5250,\quad\kappa=\eta=0.0055,\quad\delta=1,
+\]
+and a real symmetric matrix $S$ of size $1936$. Let $\Gamma=(\varphi,\psi)$, let $\Wt$ now be the cut field of Lemma~\ref{l:strain} with $(12.5,18.5,38.5)$, $\at$ the form $a$ with $\Wt$ in place of $\Us$, and
+\[
+a_\theta(v,w)=a(v,w)+\theta(v,\psi)(\varphi,w),\qquad \at_\theta(v,w)=\at(v,w)+\theta(v,\psi)(\varphi,w).
+\]
+$\varphi$ and $\psi$ are exact finite fields, so the added term carries no error. Let $h_i$ be the block fields for the cutoff $\Lambda=390$ ($n=2560$), and $B'$ the set of those $1936$ that remain when in every class the last two (poloidal) or the last one (toroidal) are left out. Let
+\begin{equation}\label{G}
+Gv=v+\sum_{j,k\in B'}S_{jk}\,(v,h_j)\,h_k .
+\end{equation}
+$G$ maps $V$ into $V$ and $(Gv,w)=(v,Gw)$. Section~\ref{sec:cone} describes how the computer checks
+\begin{align}
+&\at_\theta(v,Gv)-\delta(v,Gv)\ \ge\ \kappa\nv v^2+\eta\nv{Gv}^2 &&\text{for all }v\in V,\label{C1}\\
+&(v,Gv)>0 &&\text{for all }v\in V,\ v\ne0.\label{C2}
+\end{align}
+
+\subsection{From the stored flow to the true one}
+Let $d=\us-\uh$, $\nv d\le r$. By Lemma~\ref{l:basic}(iii) for $\uh-\ut$ and (iv) for $d$,
+\begin{equation}\label{p}
+\abs{a_\theta(v,w)-\at_\theta(v,w)}\le P\nv v\nv w,\qquad P=\tfrac4\pi\Rey\sup\abs{\uh-\ut}+2\Rey\,\beta r\le0.00526 .
+\end{equation}
+
+\subsection{The deflated operator has no spectrum in the half plane}
+
+\begin{proposition}\label{p:res}
+Let $\tau=2\sqrt{\kappa\eta}-P$; by \eqref{p} $\tau\ge0.00574>0$. For every $\zeta\in\C$ with $\re\zeta\le\delta$ the map $A_\theta-\zeta:V\to V'$ given by the form $a_\theta(v,w)-\zeta(v,w)$ (complex values allowed) is invertible, and $\nv v\le\tau^{-1}\nd{(A_\theta-\zeta)v}$.
+\end{proposition}
+\begin{proof}
+Extend all forms bilinearly to complex fields. Let $v=v_1+iv_2$ and $\ell(w)=a_\theta(v,w)-\zeta(v,w)$. Take $w=\overline{Gv}=Gv_1-iGv_2$. Because $G$ is symmetric, $(v,\overline{Gv})=(v_1,Gv_1)+(v_2,Gv_2)$ is real, and by \eqref{C2} it is positive for $v\ne0$. The real part of $a_\theta(v,\overline{Gv})$ is $\sum_ka_\theta(v_k,Gv_k)$. By \eqref{C1} for $v_1$ and $v_2$, by \eqref{p} and the inequality of Cauchy and Schwarz,
+\begin{align*}
+\re\ell(\overline{Gv})&\ge\delta(v,\overline{Gv})+\kappa\nv v^2+\eta\nv{Gv}^2-P\nv v\nv{Gv}-\re\zeta\,(v,\overline{Gv})\\
+&\ge\kappa\nv v^2+\eta\nv{Gv}^2-P\nv v\nv{Gv}\ \ge\ \tau\nv v\nv{Gv}.
+\end{align*}
+$Gv\ne0$ by \eqref{C2}, so $\nd\ell\ge\tau\nv v$. $A_\theta-\zeta$ is the Riesz isomorphism plus a compact operator ($\Us$ is bounded with bounded derivatives, and $V\subset H$ is compact), so injectivity implies invertibility.
+\end{proof}
+
+\subsection{One scalar function}
+
+For $w\in V$ let $R(w)=a(\varphi,w)-m_0(\varphi,w)$ and $R'(w)=a(w,\psi)-m_0(w,\psi)$: the defects of the two stored modes. Let $N(\zeta)=m_0+\theta\Gamma-\zeta$ and
+\[
+\mathcal D(\zeta)=1-\theta\big((A_\theta-\zeta)^{-1}\varphi,\psi\big),\qquad\re\zeta\le\delta .
+\]
+
+\begin{lemma}\label{l:WA}
+For $\re\zeta\le\delta$: $\zeta$ is an eigenvalue of $A$ if and only if $\mathcal D(\zeta)=0$, and its algebraic multiplicity is the order of this zero.
+\end{lemma}
+\begin{proof}
+Let $B(\zeta)=(A_\theta-\zeta)^{-1}$ on $H$; it is analytic in a neighbourhood of the closed half plane. Since $A-\zeta=(A_\theta-\zeta)-\theta(\cdot,\psi)\varphi$, the equation $(A-\zeta)v=0$ means $v=\theta(v,\psi)B\varphi$, which has a solution $v\ne0$ exactly if $\mathcal D(\zeta)=0$. Otherwise
+\[
+(A-\zeta)^{-1}f=Bf+\frac{\theta\,(Bf,\psi)}{\mathcal D(\zeta)}\,B\varphi .
+\]
+The second term has rank one and trace $\theta(B^2\varphi,\psi)/\mathcal D=-\mathcal D'/\mathcal D$, because $\frac{d}{d\zeta}B=B^2$. The spectral projection of $A$ for an eigenvalue $\zeta_0$ is $-\frac1{2\pi i}\oint(A-\zeta)^{-1}d\zeta$ over a small circle. $B$ contributes nothing, so the trace of the projection, which is the algebraic multiplicity, is $\frac1{2\pi i}\oint\mathcal D'/\mathcal D\,d\zeta$, the order of the zero (cf.\ Kato \cite[IV.6]{Kato}).
+\end{proof}
+
+\begin{lemma}\label{l:scalar}
+Let $N_0=m_0+\theta\Gamma-\delta>0$. For $\re\zeta\le\delta$
+\begin{equation}\label{ND}
+N(\zeta)\,\mathcal D(\zeta)=m_0-\zeta+\theta\,\varepsilon(\zeta),\qquad
+\abs{\varepsilon(\zeta)}\le\frac1{N_0}\Big(\abs{R(\psi)}+\frac{\nd R\nd{R'}}\tau\Big).
+\end{equation}
+\end{lemma}
+\begin{proof}
+By definition $a_\theta(\varphi,w)-\zeta(\varphi,w)=N(\varphi,w)+R(w)$, that is $(A_\theta-\zeta)\varphi=N\varphi+R$. With $x=(A_\theta-\zeta)^{-1}R$ this gives $(A_\theta-\zeta)^{-1}\varphi=(\varphi-x)/N$ and
+\[
+N\mathcal D=N-\theta\Gamma+\theta(x,\psi)=m_0-\zeta+\theta(x,\psi).
+\]
+In the same way $a_\theta(w,\psi)-\zeta(w,\psi)=N(w,\psi)+R'(w)$. For $w=x$ the left side is $R(\psi)$. So $\varepsilon=(x,\psi)=(R(\psi)-R'(x))/N$. Finally $\abs N\ge\re N\ge N_0$, and $\nv x\le\nd R/\tau$ by Proposition~\ref{p:res}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:count}\textup{(a)}]
+Let $E$ be $\theta$ times the bound for $\abs\varepsilon$ in \eqref{ND}. The numbers of Section~\ref{sec:num} give $N_0\ge18.52$ and $E\le0.0407$. On the line $\re\zeta=\delta$ one has $\abs{m_0-\zeta}\ge\delta+\abs{m_0}>E$, and the same holds for large $\abs\zeta$. By Rouch\'e's theorem $N\mathcal D$ has in the closed half plane exactly as many zeros as $m_0-\zeta$: one, simple. $N$ has no zero there. The zero $\zeta_0$ satisfies $\abs{\zeta_0-m_0}\le E$. It is real, because the forms are real and $\bar\zeta_0$ would be another zero. By Lemma~\ref{l:WA} $A$ has exactly one eigenvalue with $\re\zeta\le1$. Its growth rate $-\zeta_0/250$ differs from $0.0425848$ by at most $0.0407/250<1.63\e{-4}$, and $\re\zeta\le1$ is $\re\lambda\ge-0.004$.
+\end{proof}
+
+\begin{remark}
+The proof also locates the mode. At $\zeta_0$ the eigenvector is a multiple of $(A_\theta-\zeta_0)^{-1}\varphi$, hence of $\varphi-x$ with $x=(A_\theta-\zeta_0)^{-1}R$. So $\varphi-x$ is itself an exact growing mode; it is real, because $\zeta_0$ and $R$ are, and its distance from the stored $\varphi$, $\nv\varphi=1$, is
+\begin{equation}\label{modedist}
+\nv x\le\nd R/\tau\le0.14 .
+\end{equation}
+\end{remark}
+
+\subsection{Sizes}\label{sec:num}
+$R$ belongs to the true flow, while the computer knows $\uh$. Let $R_h,R_h'$ be the functionals with $U+\uh$ instead of $\Us$; their dual norms are finite computations as for $F(\uh)$. With $d=\us-\uh$
+\[
+(R-R_h)(w)=\Rey[b(d,\varphi,w)+b(\varphi,d,w)]=-\Rey[b(d,w,\varphi)+b(\varphi,w,d)],
+\]
+which is at most $\frac4\pi\Rey\,r\sup\abs\varphi\,\nv w$ by Lemma~\ref{l:basic}(i). For the adjoint defect no derivative has to be moved:
+\[
+\abs{(R'-R'_h)(w)}=\Rey\abs{b(d,w,\psi)+b(w,d,\psi)}\le\Rey\big(\nn d\nv w+\nn w\nv d\big)\sup\abs\psi\le\tfrac4\pi\Rey\,r\sup\abs\psi\,\nv w .
+\]
+Finally $(R-R_h)(\psi)=f(d)$ with the explicit functional $f(w)=\Rey[b(w,\varphi,\psi)-b(\varphi,\psi,w)]$, so $\abs{R(\psi)}\le\abs{R_h(\psi)}+r\nd f$. Table~\ref{tab:S} contains the values. The three parts of $E$, from $R_h(\psi)$, from $f$ and from the product, are $8\e{-7}$, $0.0030$ and $0.0376$. The largest part comes from the distance $r$ between the true and the stored flow. The count alone would need only $E<10.6$.
+
+\section{The check of (\ref{C1}) and (\ref{C2})}\label{sec:cone}
+
+\paragraph{Exact vanishing on $B'$.} In a class both products couple an index only with its next two (poloidal) or its next one (toroidal). So the correction of Section~\ref{sec:block} is zero for the block fields up to the third last (second last), and after orthonormalisation in the order of the indices $h_j$, $j\in B'$, contains only block indices up to its own. Hence
+\[
+(v_2,h_j)=\ip{v_2}{h_j}=0\quad\text{for }v_2\in T,\ j\in B',\qquad\text{and}\quad Gv_2=v_2\ \text{on }T.
+\]
+
+\paragraph{Inequality (\ref{C1}).} Let $v=\sum a_ih_i+v_2$, $\mathcal N_{ij}=(h_i,h_j)$, and let $Y$ be the $n\times n$ matrix with rows $\frac12S\mathcal N$ for $B'$ and zero rows otherwise. Then $Gv=\sum(a+2Ya)_ih_i+v_2$. With $\mathcal L_{ij}=\at_\theta(h_j,h_i)-\delta\mathcal N_{ij}$, $\mathcal D$ its symmetric part, $C_L(v_2)_i=\at_\theta(v_2,h_i)-\delta(v_2,h_i)$, $C_R(v_2)_i=\at_\theta(h_i,v_2)-\delta(h_i,v_2)$ and $g(v_2)_i=\ip{h_i}{v_2}$ the difference of the two sides of \eqref{C1} is
+\[
+a^TK_0a+2a^TM(v_2)+\at_\theta(v_2,v_2)-\delta\nn{v_2}^2-(\kappa+\eta)\nv{v_2}^2
+\]
+with
+\begin{align*}
+K_0&=\mathcal D-(\kappa+\eta)+Y^T(\mathcal L-2\eta)+(\mathcal L-2\eta)^TY-4\eta Y^TY,\\
+M&=\tfrac12(C_L+C_R)-(\kappa+\eta)g+Y^T(C_L-2\eta g).
+\end{align*}
+By Lemma~\ref{l:strain} the last three terms are at least $\mathcal Q(v_2)-\theta\abs{(v_2,\psi)(\varphi,v_2)}$, where $\mathcal Q$ is \eqref{Qs} with $\kappa'=\kappa+\eta$ and $\delta'=\delta/\Rey$. As in Section~\ref{sec:exist}, the rank-one term is at most $\epsilon\mathcal Q(v_2)$, here $(1-\epsilon)^{-1}\le1.00013$. Lemma~\ref{l:block} reduces \eqref{C1} to one matrix of size $2560$. All couplings between block and tail, also $g$, $(h_i,v_2)$ and the rank-one term, are in $M$.
+
+\paragraph{Inequality (\ref{C2}).} Let $\nu=((v,h_j))_{j\in B'}$ and $\mathcal N'$ the part of $\mathcal N$ in $B'$. Then $(v,Gv)=\nn v^2+\nu^TS\nu$ and $\nn v^2\ge\nu^T\mathcal N'^{-1}\nu$ (projection onto the span of the $h_j$). So it suffices that $\mathcal N'+\mathcal N'S\mathcal N'$ is positive definite; for $\nu=0$ the claim is clear.
+
+\paragraph{Where $S$ comes from.} $S$ is a witness; nothing is assumed about it. It was found as the solution of a Riccati equation in which \eqref{C1} holds with a slack of $0.0035$ in place of $0$, by a doubling iteration (\file{make\_multiplier.py}). Such an $S$ can exist only if the smallest singular value of $A_\theta-\zeta$ on the boundary line is at least $2\sqrt{\kappa\eta}$ (Proposition~\ref{p:res} with $P=0$); this limits $\kappa$, $\eta$ and $\delta$. For $\delta=2$ we found none at this cutoff.
+
+\section{Invariant manifolds: proof of Theorem \ref{th:count}(b)}\label{sec:manifolds}
+
+Let $\Pi$ be the orthogonal projection of $L^2$ onto $H$. A disturbance $v=W-\Us$ satisfies
+\[
+\partial_tv+\tfrac1\Rey Av=-\Pi\big((v\cdot\nabla)v\big)\quad\text{in }H,\qquad Av=-\Pi\Delta v+\Rey\,\Pi\big((\Us\cdot\nabla)v+(v\cdot\nabla)\Us\big).
+\]
+$-\Pi\Delta$ is the Stokes operator, positive and selfadjoint with compact inverse. The other part of $A$ has order one and smooth bounded coefficients. So $A$ is sectorial with compact resolvent, and $D(A^s)$, defined after adding a constant to $A$, is the domain of the power $s$ of the Stokes operator. For $\frac34<s<1$ it is contained in $H^{2s}$, hence in $L^\infty\cap H^1$, and $v\mapsto\Pi((v\cdot\nabla)v)$ is a bounded quadratic map from $D(A^s)$ to $H$. By part (a) no spectrum lies on the imaginary axis, and the spectrum with positive growth rate is one simple eigenvalue. Under these conditions Theorem 5.2.1 of Henry \cite{Henry} gives the local unstable manifold, tangent to the eigenspace of the growing mode and so of dimension one, and the local stable manifold, tangent to the complementary spectral subspace and so of codimension one, with the description in Theorem~\ref{th:count}(b). The solutions on the unstable curve start arbitrarily close to $\Us$ and leave a fixed neighbourhood. So $\Us$ is unstable for the nonlinear equations, also if disturbances without symmetry are admitted.\qed
+
+\section{Rounding}\label{sec:round}
+
+Input numbers are doubles, taken as exact. Tables of $\phi_j,\psi_j$ and their derivatives at the quadrature points, and the weights, are computed with $300$ bits (ball arithmetic, program 1) or $260$ bits (program 2) and rounded to double. The quadrature rules (Gauss, Clenshaw--Curtis) are exact for the polynomials that occur. All else is double precision with a priori bounds, not interval arithmetic:
+
+\emph{Sums and products.} If an expression in $+,-,\times$ has at most $m$ roundings on every path from an input to the result, its error is at most $\gamma_m=mu/(1-mu)$, $u=2^{-53}$, times the value of the same expression with absolute values \cite{Higham}. This holds for every order of summation. Every array is therefore computed twice, the second time with absolute values. Allowed are $m=4000$ (program 1) and $m=3000$ (program 2) for every single array; the true numbers are below $1500$. The sum over the tail fields in \eqref{matrix} has its own count, which contains the number of tail fields or, where they are added in blocks, the size and the number of the blocks.
+
+\emph{Positive definiteness.} Let $K$ be the computed matrix for \eqref{matrix}. The exact one differs from it by at most $e$ in the spectral norm, where $e$ is the sum of the bounds above. If the Cholesky factorisation of $K-(e+2\gamma_{n+2}\sum_i\abs{K_{ii}})$ runs to its end in floating point, the exact matrix is positive definite (Rump \cite{Rump}).
+
+The last steps, from the bounds in the tables to the statements, are done in ball or interval arithmetic.
+
+\section{All finite checks}\label{sec:checks}
+
+Tables~\ref{tab:E} and \ref{tab:S} list everything that the computer has to establish. Upper bounds are rounded up. Program 1 and program 2 do not import each other: complex Fourier modes, Gauss points and convolution sums in the one, real cosines and sines, Clenshaw--Curtis points and products on a physical grid in the other. They are not independent in the full sense: both have the same author and use the formulas of this paper.
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+existence (Section~\ref{sec:exist}) & program 1 & program 2\\
+\midrule
+\eqref{star}: $c$; cutoff $\Lambda$; block; tail fields coupled & $30$; $330.9$; $1990$; $72\,640$ & $25$; $364$; $2313$; $78\,181$\\
+\quad bound $e$ and shift for rounding & $1.94\e{-3}$ & $1.00\e{-3}$\\
+\quad smallest eigenvalue before the shift (floating point) & $0.1347$ & $0.1358$\\
+\quad Cholesky after the shift & succeeds & succeeds\\
+strain, Lemma~\ref{l:strain}: grid; $\eta_0$ & $150\times450\times271$; $0.0276$ & $180\times540\times325$; $0.0393$\\
+$\sup s$ & $1.2149$ & $1.2143$\\
+$\nd{F(\uh)}$ & $1.813\e{-7}$ & $1.986\e{-7}$\\
+$\abs{F(\uh)}_h$ & $2.0\e{-11}$ & $5.3\e{-9}$\\
+$\abs{F(\uh)(p)}$ & $9.2\e{-12}$ & $1.7\e{-9}$\\
+$\nd{\hat a}$; $\nd{a_0-\hat a}$ & $0.022953$; $2.62\e{-4}$ & $0.022953$; $2.62\e{-4}$\\
+$\nd{\hat b}$; $\nd{b_0-\hat b}$ & $0.022983$; $5.89\e{-5}$ & $0.022983$; $5.91\e{-5}$\\
+$\mu$ & $0.022951179$ & $0.022951179$\\
+$\nv q$, $\nv p$ & $1.000001$ & $1.000001$\\
+$\sup\abs{\uh-\ut}$ & $4.55\e{-5}$ & $4.51\e{-5}$\\
+$\beta$ & $1.3767106$ & $1.39926$\\
+$p'$; $\kappa_1$; $t_0$ & $0.02850$; $0.04279$; $0.02024$ & $0.02836$; $0.05145$; $0.02375$\\
+$Y_0$; $C_2$ & $4.24\e{-6}$; $31\,661$ & $4.10\e{-6}$; $29\,624$\\
+$4Y_0C_2$ (needed: below $1$) & $0.5366$ & $0.4849$\\
+radius of existence; of uniqueness & $5.042\e{-6}$; $1.579\e{-5}$ & $4.764\e{-6}$; $1.687\e{-5}$\\
+\bottomrule
+\end{tabular}
+\caption{The checks for Theorem~\ref{th:exist}. $\kappa_0=0.12$, $\theta_0=1898.4$ in both programs.}
+\label{tab:E}
+\end{table}
+
+\begin{table}[ht]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+spectrum (Sections~\ref{sec:count}, \ref{sec:cone}) & program 1 & program 2\\
+\midrule
+\eqref{C2}: size; smallest eigenvalue (floating point); shift & $1936$; $1.55\e{-3}$; $3.8\e{-9}$ & $1936$; $1.54\e{-3}$; $1.3\e{-8}$\\
+\eqref{C1}: block; tail fields coupled & $2560$; $104\,925$ & $2560$; $105\,013$\\
+\quad smallest eigenvalue before the shift (floating point) & $3.441\e{-3}$ & $3.440\e{-3}$\\
+\quad shift for rounding & $3.2\e{-6}$ & $2.0\e{-5}$\\
+\quad Cholesky after the shift, \eqref{C1} and \eqref{C2} & succeeds & succeeds\\
+strain, Lemma~\ref{l:strain}: grid; $\eta_0$ & $180\times540\times301$; $0.0276$ & $216\times648\times361$; $0.0393$\\
+$\Gamma=(\varphi,\psi)$ & $0.0057472842$ & $0.0057472842$\\
+$\sup\abs{\uh-\ut}$ & $5.58\e{-6}$ & $5.53\e{-6}$\\
+$\nd{R_h}$; $\nd{R'_h}$ & $3.70\e{-6}$; $6.34\e{-7}$ & $3.78\e{-6}$; $8.12\e{-7}$\\
+$\abs{R_h(\psi)}$ & $2.7\e{-9}$ & $1.1\e{-8}$\\
+$\sup\abs\varphi$; $\sup\abs\psi$; $\nd f$ & $0.4760$; $0.6163$; $2.128$ & $0.4760$; $0.6163$; $2.128$\\
+$P$; $\tau$ & $0.005252$; $0.005748$ & $0.005234$; $0.005766$\\
+$N_0$ & $18.527$ & $18.527$\\
+$\nd R$; $\nd{R'}$ & $7.69\e{-4}$; $9.92\e{-4}$ & $7.69\e{-4}$; $9.92\e{-4}$\\
+$E$ (needed for the count: below $10.6$) & $0.04060$ & $0.04051$\\
+growth rate & $0.0425848\pm0.0001624$ & $0.0425848\pm0.0001621$\\
+\bottomrule
+\end{tabular}
+\caption{The checks for Theorem~\ref{th:count}. $\kappa=\eta=0.0055$, $\delta=1$, $\theta=5250$ in both programs; both use $r=5.05\e{-6}$ and $\beta=1.3767106$. With $\beta=1.39926$ one gets $E\le0.0411$.}
+\label{tab:S}
+\end{table}
+
+\paragraph{Controls.} Wrong versions of the checks have to be refused, and are:
+\begin{center}\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+changed & smallest eigenvalue & verdict\\
+\midrule
+\eqref{star}, $\theta_0=0$ (weak direction not removed) & $-0.121$, next $+0.176$ (program 1) & refused by both\\
+\eqref{star}, $c=1$ (squares too weak), program 1 & $-0.345$ & refused\\
+\eqref{C1}, $\theta=0$ (growing mode not removed) & $-0.262$, next $+3.5\e{-3}$ & refused by both\\
+\eqref{C1}, $\kappa=\eta=0.02$ & $-0.976$ & refused by both\\
+$-S$ in place of $S$, program 1 & $-5.0$ in \eqref{C2}, $-19.4$ in \eqref{C1} & both refused\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the third and fourth line \eqref{C2} holds. The third line has to fail in exactly this way: \eqref{C1} and \eqref{C2} for $a$ itself would exclude every growing mode, and exactly one negative direction appears.
+
+\paragraph{Tests.} (i) The matrices of the linearisation that the two programs build in their own bases have the same singular values up to $2\e{-10}$ (cutoff $200$, size $913$). (ii) The form in \eqref{C1}, evaluated by its definition without a splitting into block and tail on spaces of dimension $2560$ and $3091$, has the smallest eigenvalue $3.500\e{-3}$ in both, the slack with which $S$ was made. (iii) A newly computed $S$ passes both programs with the same numbers. (iv) With the larger cutoff $413.6$ program 1 proves \eqref{star} for $\kappa_0=0.25$; this would give the radius $1.08\e{-6}$. (v) At $\Rey=400$ the computed growth rates in the class agree with the published ones \cite{GHC08} to about $10^{-4}$ (Table~\ref{tab:classes}).
+
+\paragraph{A further check program.} A third program (\file{programs/check}) was written from the text of the statements and proofs, without import from the other two. It shares with them the formulas and the stored numbers. It assembles the matrices by rows, with its own quadrature, its own symmetry rules and its own rounding bound ($1500$ roundings). It confirms \eqref{star} ($c=30$, $76\,614$ tail fields, smallest eigenvalue after the shift $0.1335$), \eqref{C2} and \eqref{C1} ($109\,526$ tail fields, smallest eigenvalue $3.25\e{-3}$, shift $2.3\e{-6}$, with the factor $1.0005$ in place of $(1-\epsilon)^{-1}$), the strain bound for both cuts, and $\Gamma$, the residuals, suprema and the final inequality for the count. Without the rank-one term it refuses \eqref{C1}, with the smallest eigenvalue $-0.262$. The residual $\nd{F(\uh)}=1.8123\e{-7}$ is computed there over all Fourier modes without using the symmetry. The dual norms, suprema and final numbers of this third program are floating-point values without error bounds; its matrix checks and its strain bound for the existence proof have them. The rates outside the symmetry class in Table~\ref{tab:classes} come from this program.
+
+\paragraph{Corrections before this version.} An earlier run of program 2 for \eqref{star} refused the inequality, because its bound for rounding errors was too coarse ($3.28$ against an eigenvalue of $0.136$); the order of the sums and the bound were changed, no constant of the proof was. In program 1 and program 2 the product $\ip{h_i}{v_2}$ in \eqref{star} had the factor $1$ in place of $1-\kappa_0$, and in program 1 the margin $\eta_0$ was $0.0274$ in place of $0.0276$. All runs in the tables are later than these corrections.
+
+\section{Programs}\label{sec:programs}
+
+The folder contains the data, all programs and the logs. \file{sh programs/verify.sh python3 quick out} checks the checksums and computes everything except the large matrices with both programs (a few minutes); \file{full} repeats the whole proof with both programs, the controls, the tests and the further check program (one to three hours, less than $1$~GB). Every new log is compared with the stored one: counts exactly, other numbers to half a per cent. The logs in \file{logs/} come from a run of these programs on one machine (macOS, Apple processor); \file{logs/second\_machine/} contains complete runs on another one (Linux, Intel processor), there with a newly computed $S$, before small changes that do not touch the formulas (names of files, comments, one rounding term). \file{README.md} lists what each file does.
+
+\paragraph{Format of the data.} \file{solution.npz}: coefficients $x$ with respect to \eqref{fields} in the order $l=0..15$, $n=0..23$, poloidal before toroidal, $j$ increasing; kept are the $(l,n,j)$ with $(l/15.5)^3+(n/23.5)^3+(j/50.5)^3\le1$ that the symmetries allow. \file{near\_kernel.npz}: $q$, $p$, and the values of $\hat a$, $\hat b$ on the basis fields. \file{modes.npz}: $\varphi$, $\psi$. \file{multiplier.npz}: the upper triangle of $S$ row by row, functions ordered by $l$, $n$, poloidal ($j$ even, $j$ odd), toroidal ($j$ odd, $j$ even). The programs contain the rules in full.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{Banat} M.~Banat, Rigorous computer-assisted proof of a continuous 3D steady Navier--Stokes branch and infinite-dimensional Lyapunov stability on $\mathbb T^3$ (title shortened), Zenodo, 11 December 2026, doi:10.5281/zenodo.25078255.
+\bibitem{Berg} J.~B. van den Berg, M.~Breden, J.-P. Lessard, L.~van Veen, Spontaneous periodic orbits in the Navier--Stokes flow, J. Nonlinear Sci. 31 (2021), 41.
+\bibitem{Cadiot} M.~Cadiot, The Navier--Stokes equations are chaotic, arXiv:2612.09214 (2026).
+\bibitem{CIJP} M.~Cadiot, A.~D. Ionescu, H.~Jia, S.~Palasek, On the non-uniqueness of solutions of the axi-symmetric swirl-free Navier--Stokes equations, II, arXiv:2611.27984 (2026).
+\bibitem{CleverBusse} R.~M. Clever, F.~H. Busse, Tertiary and quaternary solutions for plane Couette flow, J. Fluid Mech. 344 (1997), 137--153.
+\bibitem{Galdi} G.~P. Galdi, An Introduction to the Mathematical Theory of the Navier--Stokes Equations: Steady-State Problems, 2nd ed., Springer, 2011.
+\bibitem{GHC08} J.~F. Gibson, J.~Halcrow, P.~Cvitanovi\'c, Visualizing the geometry of state space in plane Couette flow, J. Fluid Mech. 611 (2008), 107--130; arXiv:0705.3957.
+\bibitem{GHC09} J.~F. Gibson, J.~Halcrow, P.~Cvitanovi\'c, Equilibrium and travelling-wave solutions of plane Couette flow, J. Fluid Mech. 638 (2009), 243--266; arXiv:0808.3375.
+\bibitem{Henry} D.~Henry, Geometric Theory of Semilinear Parabolic Equations, Lecture Notes in Mathematics 840, Springer, 1981.
+\bibitem{Higham} N.~J. Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., SIAM, 2002.
+\bibitem{HWY} T.~Hou, Y.~Wang, C.~Yang, Nonuniqueness of Leray--Hopf solutions to the unforced incompressible 3D Navier--Stokes equation, arXiv:2509.25116 (2025).
+\bibitem{Kato} T.~Kato, Perturbation Theory for Linear Operators, 2nd ed., Springer, 1976.
+\bibitem{Kim} M.~Kim, M.~T. Nakao, Y.~Watanabe, T.~Nishida, A numerical verification method of bifurcating solutions for 3-dimensional Rayleigh--B\'enard problems, Numer. Math. 111 (2009), 389--406.
+\bibitem{Liu} X.~Liu, M.~T. Nakao, S.~Oishi, Computer-assisted proof for the stationary solution existence of the Navier--Stokes equation over 3D domains, arXiv:2101.03727 (2021).
+\bibitem{Nagata} M.~Nagata, Three-dimensional finite-amplitude solutions in plane Couette flow: bifurcation from infinity, J. Fluid Mech. 217 (1990), 519--527.
+\bibitem{Romanov} V.~A. Romanov, Stability of plane-parallel Couette flow, Funct. Anal. Appl. 7 (1973), 137--146.
+\bibitem{Rump} S.~M. Rump, Verification of positive definiteness, BIT Numer. Math. 46 (2006), 433--452.
+\bibitem{Schneider} T.~M. Schneider, J.~F. Gibson, M.~Lagha, F.~De Lillo, B.~Eckhardt, Laminar-turbulent boundary in plane Couette flow, Phys. Rev. E 78 (2008), 037301.
+\bibitem{SelbergC} K.~Selberg, A computer-assisted proof of a three-dimensional equilibrium of plane Couette flow, repository \url{https://github.com/krisselberg/nagata-3d-cap-cert}, version 1.0.0 of 9 December 2026, version 2.1.0 of 18 December 2026.
+\bibitem{SelbergP} K.~Selberg, A computer-assisted existence proof of three-dimensional traveling waves in circular Hagen--Poiseuille pipe flow, arXiv:2612.18061 (2026).
+\bibitem{Skufca} J.~D. Skufca, J.~A. Yorke, B.~Eckhardt, Edge of chaos in a parallel shear flow, Phys. Rev. Lett. 96 (2006), 174101.
+\bibitem{Talenti} G.~Talenti, Best constant in Sobolev inequality, Ann. Mat. Pura Appl. 110 (1976), 353--372.
+\bibitem{Waleffe98} F.~Waleffe, Three-dimensional coherent states in plane shear flows, Phys. Rev. Lett. 81 (1998), 4140--4143.
+\bibitem{Waleffe03} F.~Waleffe, Homotopy of exact coherent structures in plane shear flows, Phys. Fluids 15 (2003), 1517--1534.
+\bibitem{WGW} J.~Wang, J.~F. Gibson, F.~Waleffe, Lower branch coherent states in shear flows: transition and control, Phys. Rev. Lett. 98 (2007), 204501.
+\bibitem{WPN} Y.~Watanabe, M.~Plum, M.~T. Nakao, A computer-assisted instability proof for the Orr--Sommerfeld problem with Poiseuille flow, Z. Angew. Math. Mech. 89 (2009), 5--18.
+\end{thebibliography}
+\end{document}

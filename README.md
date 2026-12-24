@@ -100,6 +100,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Hard-core bosons on the cubic lattice with a sufficiently weak attraction or repulsion between neighbours form a Bose-Einstein condensate at zero temperature and every density | `near-xy-condensate/` | complete |
 | A lower bound for the chiral condensate in strongly coupled SU(3) lattice gauge theory with one staggered fermion field, for all 0 <= beta <= 1/2 | `chiral-condensate/` | complete |
 | An explicit lower critical field for lattice bosons at densities between one quarter and three quarters | `explicit-critical-field/` | complete |
+| A steady three-dimensional flow between moving walls with exactly one growing disturbance in its symmetry class: a computer-assisted proof for plane Couette flow at Reynolds number 250 | `couette-one-growing-mode/` | complete |
 
 More papers are added when their last checks are done.
 
