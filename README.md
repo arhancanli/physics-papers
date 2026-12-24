@@ -113,6 +113,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | The cut-off law of high-harmonic generation in the low-frequency limit: proof for a zero-range atom and an upper bound for hydrogen | `cutoff-law/` | complete |
 | A criterion for no magnetic flux below an explicit applied field: two inequalities for the energy of lattice matter | `flux-criterion/` | complete |
 | Charge gaps for electrons in the continuum near widely spaced helium nuclei: true Coulomb forces for exponentially many atoms, screened forces for any number | `coulomb-charge-gap/` | complete |
+| A spin 1/2 coupled weakly to a chain of electrons: its local susceptibility at low temperature lies between \exp(c/J) and \exp(C\log(2/J)/J) | `kondo-weak-coupling/` | complete |
 
 More papers are added when their last checks are done.
 
