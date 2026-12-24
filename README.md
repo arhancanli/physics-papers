@@ -82,6 +82,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Winding states in homogeneous rings of quantum rotors: exponential lower bounds for their life | `winding-states/` | complete |
 | Two pairs of holes attract each other in the t-Jz model on the square lattice: a computer-assisted proof, uniform in the volume | `hole-pairs-attract/` | complete |
 | Winding states of quantum rotors at a fixed positive temperature: exponential lower bounds for their life | `winding-temperature/` | complete |
+| Long-lived winding numbers of lattice bosons on a homogeneous ring | `winding-bosons/` | complete |
 
 More papers are added when their last checks are done.
 
