@@ -90,6 +90,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | The three-dimensional Bose-Hubbard model at zero temperature: a fixed phase twist costs energy of order L | `bose-hubbard-fixed-twist/` | complete |
 | A positive lower critical field for the three-dimensional Bose-Hubbard model with finite repulsion | `bose-hubbard-critical-field/` | complete |
 | Five billion years without collision for an open set of motions in a planar three-body problem with the mass ratios of Jupiter and Saturn: a computer-assisted proof | `planar-three-body/` | complete |
+| Half-odd-integer Heisenberg rings of even length have no gap above finitely many low levels | `half-odd-rings/` | complete |
 
 More papers are added when their last checks are done.
 
