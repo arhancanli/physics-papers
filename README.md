@@ -133,6 +133,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | The N^3 law of reptation in the repton model: relaxation time, viscosity and the order of the correction | `reptation-cube-law/` | complete |
 | Flory's value becomes exact for long ideal chains | `flory-critical-point/` | complete |
 | Absence of bound states at the non-relativistic ground state energy in the two-electron Dirac--Coulomb model of helium-like ions at small fine-structure constant | `dirac-coulomb-two-electrons/` | complete |
+| Computer-assisted proof of the stability interval of a single pulse in the Lugiato--Lefever equation at parameters of a microresonator experiment | `comb-soliton-step/` | complete |
 
 More papers are added when their last checks are done.
 

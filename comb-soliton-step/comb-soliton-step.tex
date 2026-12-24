@@ -1,0 +1,515 @@
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,enumitem,graphicx,microtype,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Computer-assisted proof of the stability interval of a single pulse in the Lugiato-Lefever equation at parameters of a microresonator experiment},pdfauthor={}}
+\newtheorem{theorem}{Theorem}\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[lemma]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}\newcommand{\T}{\mathbb T}
+\newcommand{\abs}[1]{\lvert #1\rvert}\newcommand{\Abs}[1]{\bigl\lvert #1\bigr\rvert}\newcommand{\norm}[1]{\lVert #1\rVert}\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\eps}{\varepsilon}\newcommand{\ii}{\mathrm i}\newcommand{\dd}{\mathrm d}\newcommand{\dxx}{\partial_x^2}
+\newcommand{\zH}{\zeta_{\mathrm H}}\newcommand{\zF}{\zeta_{\mathrm F}}
+\DeclareMathOperator{\Real}{Re}\DeclareMathOperator{\Imag}{Im}\DeclareMathOperator{\ran}{ran}\DeclareMathOperator{\diag}{diag}
+\renewcommand{\Re}{\Real}\renewcommand{\Im}{\Imag}
+\emergencystretch=2em
+\raggedbottom
+\title[Stability interval of a pulse in the Lugiato--Lefever equation]{Computer-assisted proof of the stability interval of a single pulse in the Lugiato--Lefever equation at parameters of a microresonator experiment}
+\author{\PaperAuthor}
+\date{Version 1, December 2026}
+\begin{document}
+\begin{abstract}
+When laser light is fed into a tiny ring of glass or crystal, it can gather into one short pulse that runs around the ring for as long as the laser is on. The light that leaves the ring then consists of many sharp, equally spaced colours: a frequency comb. The usual model of the light in the ring is the Lugiato--Lefever equation, which contains the detuning $\zeta$ between laser and ring. Whether the pulse survives small disturbances has been studied for this equation by numerical calculation for decades. We give a proof, for the published parameters of an experiment with a magnesium fluoride ring (Herr et al., 2014).
+
+For the pump strength $f=2.8$ (about $5$~mW) we prove that there is one curve of single pulses, and that the pulse is stable against every small disturbance for all detunings $\zH<\zeta<\zF$. At the lower end, $\zH\in[4.7854652,4.7856257]$, a pair of oscillating modes loses its damping (a Hopf point), and for smaller $\zeta$ down to $4.25$ the pulse is unstable. At the upper end, $\zF=9.6716433(8)$, the curve turns back (a fold). For $f=6.8$ (about $30$~mW) and $\zeta$ within $0.00195$ of $56$ we prove that a stable pulse exists; it is $198$ to $203$ femtoseconds long.
+
+\emph{Which program certifies what.} The lemmas are proved on paper; the inequalities they need are checked by computer. The statement for $f=2.8$, for all $\zeta$ of the interval at once, with both ends, the single crossing and the fold, rests on one program (floating point with a-priori rounding bounds). Further programs, written separately and with ball arithmetic, confirm it only at $17$ points and on seven short intervals of $\zeta$. At $f=6.8$ the point $\zeta=56$ is certified by two programs.  Nothing here has been checked by a proof assistant.
+
+\emph{What is not new and what is left out.} The picture itself, a stable region between a Hopf point and a fold, was known from numerical work, and simple formulas in the experimental paper already give the upper end ($9.672$) and the pulse length at $30$~mW ($199$~fs). What we add is the proof. The value $\zeta=56$ is our choice; the detuning of the measured pulse was not reported. Third-order dispersion, heating, noise, Raman scattering, several pulses, and the uncertainty of the measured parameters are not treated. The proofs and programs were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+\subsection{Frequency combs}
+Light waves oscillate some hundred million million times per second, far too fast for any electronic counter. An optical frequency comb solves this problem. It is light whose spectrum consists of very many sharp lines with exactly equal spacing, like the teeth of a comb or the marks on a ruler. The spacing is a radio frequency and can be counted, and so the comb measures an unknown optical frequency by comparison with its marks. One half of the Nobel Prize in Physics 2005 went to J.~L.~Hall and T.~W.~H\"ansch for laser-based precision spectroscopy, including the optical frequency comb technique \cite{Hall,Hansch}. Those combs came from mode-locked lasers, which send out a regular train of short pulses: a strictly periodic train of pulses has a spectrum of equally spaced lines.
+
+A later and much smaller source works without a pulsed laser \cite{DelHaye,Kippenberg}. The light of one continuous laser is coupled into a ring-shaped resonator, millimetres or less in size, made of a material whose refractive index grows slightly with the light intensity (the Kerr effect). Under suitable conditions the light in the ring gathers into a short pulse that circulates without changing its shape (Figure~\ref{fig:ring}). Each time it passes the output, a copy leaves, and again there is a train of pulses and a comb. Four effects balance: dispersion would spread the pulse and the Kerr effect holds it together; losses would drain it and the laser feeds it. Such a pulse is called a dissipative soliton.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.98,>=stealth,font=\small]
+\draw[line width=2.2pt,gray!55] (-4.6,-1.42)--(4.6,-1.42);
+\draw[line width=3pt,gray!55] (0,0) circle (1.25);
+\draw[blue!65!black,line width=1.3pt,domain=40:96,samples=120,smooth,variable=\t] plot ({\t}:{1.27+0.62*exp(-((\t-68)/5)^2)});
+\draw[->] (98:1.55) arc (98:140:1.55); \node at (160:2.45) {one pulse};
+\node at (0,0) {angle $x$};
+\draw[->] (-4.5,-1.05)--(-3.0,-1.05) node[midway,above]{laser, one colour};
+\draw[->] (3.0,-1.05)--(4.5,-1.05) node[midway,above]{comb};
+\begin{scope}[shift={(5.5,-1.3)}]\draw[->] (0,0)--(3.6,0) node[below,font=\scriptsize]{frequency};
+\foreach \i in {-10,...,10}{\pgfmathsetmacro{\h}{1.7/(cosh(0.24*\i))^2+0.04}\draw[blue!65!black,line width=.8pt] (1.7+0.15*\i,0)--(1.7+0.15*\i,\h);}
+\draw[blue!65!black,line width=.8pt] (1.7,0)--(1.7,2.3);\end{scope}
+\end{tikzpicture}
+\caption{Sketch of the device. A laser of one frequency feeds a ring through a waveguide. One pulse circulates in the ring, and the light at the output is a comb of equally spaced lines around the frequency of the laser.}\label{fig:ring}
+\end{figure}
+
+\subsection{The equation}
+The usual model for the light in the ring is the equation of Lugiato and Lefever \cite{LL}, derived for this device in \cite{ChemboMenyuk,Coen}:
+\begin{equation}\label{LLE}
+ u_t=\ii d\,u_{xx}+\ii\abs u^2u-(1+\ii\zeta)u+f,\qquad x\in\T=\R/2\pi\Z .
+\end{equation}
+Here $u(x,t)$ is the complex amplitude of the light at the angle $x$, seen from a frame that turns with the pulse. The number $d>0$ measures dispersion, $f>0$ is the strength of the laser, the term $-u$ describes the losses, and $\zeta$ is the detuning, the distance between the laser frequency and the resonance of the ring in units of half the linewidth. In the laboratory the laser is tuned, so $\zeta$ is the parameter that is moved. Equation \eqref{LLE} is posed on a ring and not on a line, as in the experiment.
+
+We use the published data of the experiment of Herr et al.\ \cite{Herr}: a ring of magnesium fluoride with line spacing $35.2$~GHz, linewidth $\kappa/2\pi=450$~kHz and dispersion $D_2/2\pi=16$~kHz, pumped with $5$ to $30$~mW. Section~\ref{sec:units} shows that this means
+\begin{equation}\label{params}
+ d=\frac{16}{450}=\frac{8}{225},\qquad f=2.8\ \text{ for about }5~\mathrm{mW},\qquad f=6.8\ \text{ for about }30~\mathrm{mW}.
+\end{equation}
+
+\subsection{Results}
+A \emph{pulse} is here a smooth stationary solution $u_\zeta$ of \eqref{LLE} that is even in $x$, with one high peak at $x=0$ on a low background; what this means in numbers is stated in Section~\ref{sec:shape}. Since the ring has no marked point, every translate $u_\zeta(\cdot-y)$ is a solution too. The set $\mathcal O_\zeta$ of all translates is called the orbit of the pulse. We say that $u_\zeta$ is \emph{stable} if there are constants $C,\delta,\rho>0$ such that every solution of \eqref{LLE} with $\operatorname{dist}(u(0),\mathcal O_\zeta)<\delta$ in the Sobolev space $H^1(\T)$ satisfies, for some $y_\infty\in\R$,
+\begin{equation}\label{stable}
+ \norm{u(t)-u_\zeta(\cdot-y_\infty)}_{H^1}\le C e^{-\rho t}\operatorname{dist}(u(0),\mathcal O_\zeta)\qquad(t\ge0).
+\end{equation}
+So a disturbed pulse returns to its shape, and all that may remain is a small shift of its place. The disturbance need not be even. The constants depend on $\zeta$; we do not compute $C$ and $\delta$.
+
+\begin{theorem}\label{thm:A}
+Let $d=8/225$ and $f=2.8$. There are numbers
+\[ \zH\in[4.7854652,\,4.7856257],\qquad \abs{\zF-9.6716433}\le 8\cdot10^{-7} \]
+and a real-analytic curve $\zeta\mapsto u_\zeta$, $4.25\le\zeta<\zF$, of even pulses with the following properties.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item For $\zH<\zeta<\zF$ the pulse $u_\zeta$ is stable.
+\item For every $\zeta$ the linearisation at $u_\zeta$ has the simple eigenvalue $0$, which belongs to translations. All other eigenvalues have real part at most $-0.4$ for $\zeta\in[6.25,9.65]$ and at most $-0.25$ for $\zeta\in[6.25,9.66]$.
+\item At $\zH$ exactly one pair of simple eigenvalues $\pm\ii\omega$, $\omega=4.9404(22)$, crosses the imaginary axis, with $\frac{\dd}{\dd\zeta}\Re\lambda\in[-0.151,-0.121]$. For $4.25\le\zeta<\zH$ exactly two eigenvalues have positive real part, and the pulse is unstable.
+\item At $\zF$ the curve has a quadratic fold: it continues as an analytic curve and turns back to smaller $\zeta$. On the other branch, followed down to $\zeta=9.4966$, exactly one eigenvalue has positive real part; it is real, and these solutions are unstable.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}\label{thm:B}
+Let $d=8/225$ and $f=6.8$. For $\abs{\zeta-56}\le 1/512=0.00195\ldots$ there is an even pulse that is stable in the sense of \eqref{stable}. All eigenvalues of its linearisation except the simple eigenvalue $0$ have real part at most $-0.6$.
+\end{theorem}
+
+
+\subsection{Which program proves which part}\label{sec:which}
+Figure~\ref{fig:curve} shows Theorem~\ref{thm:A} in one picture. Everything in Theorems~\ref{thm:A} and \ref{thm:B} is reduced on paper to finitely many inequalities, and these are checked by programs. We state openly how much has been checked twice. \emph{Program~1} uses floating-point numbers with a-priori bounds for all rounding errors. \emph{Program~2} uses ball arithmetic and a different method, a quadratic form that decreases in time. \emph{Program~3} uses ball arithmetic and treats single values of $\zeta$. The three share no lines of code.
+\begin{center}\small\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}@{}}
+\toprule
+statement & program 1 & programs 2 and 3\\\midrule
+stable pulse, $f=2.8$ & every $\zeta\in(\zH,\zF)$ at once & program 2: seven short intervals (Table~\ref{tab:lyap}); program 3: $10$ values\\
+two unstable eigenvalues, $\zeta<\zH$ & all of $[4.25,\zH)$ & program 3: $\zeta=4.25,\ 4.7,\ 4.7854652$\\
+one curve; one crossing at $\zH$ and its slope & yes & no\\
+fold at $\zF$, quadratic, its value & yes & no; program 3 certifies both solutions at $\zeta=9.6715$\\
+other branch, one unstable eigenvalue & down to $9.4966$ & program 3: $\zeta=9.6715,\,9.67,\,9.6,\,9.5$\\
+Theorem~\ref{thm:B} & $\abs{\zeta-56}\le1/512$ & program 3: $\zeta=56$\\
+
+\bottomrule
+\end{tabular}
+\end{center}
+So Theorem~\ref{thm:A}, as a statement about all $\zeta$ at once, rests on one program. None of the proofs has been checked by a proof assistant.
+
+\begin{figure}[tb]
+\centering\includegraphics[width=0.95\textwidth]{figures/curve.pdf}
+\caption{Theorem~\ref{thm:A} in one picture ($f=2.8$). Top: the squared height of the pulse against the detuning. The two marks are the certified ends of the interval of stability. Bottom: real part of the eigenvalues that decide. On the left a pair of complex eigenvalues crosses zero at the Hopf point. The right column shows the neighbourhood of the fold, where a real eigenvalue passes zero and the curve turns back. The curves are drawn from floating-point numbers and play no role in the proof.}\label{fig:curve}
+\end{figure}
+
+\subsection{What is not shown}\label{sec:not}
+The theorems are statements about equation \eqref{LLE} with the exact numbers \eqref{params}.
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{The measured pulse of $200$~fs is not the pulse of Theorem~\ref{thm:A}.} At $5$~mW the pulse of the equation is $453$ to $612$~fs long, at six values of $\zeta$ from $5$ to $9.6$ (Table~\ref{tab:shape}). Theorem~\ref{thm:B} concerns the upper end of the power range, at a detuning that we chose near the end of the interval. The detuning of the measured pulse is not reported, so this is agreement at a chosen value, not a prediction (Section~\ref{sec:exp}).
+\item \emph{Left out of the equation}: third-order dispersion, heating of the ring (in the laboratory a main obstacle on the way to the pulse) and other families of modes, which the analytical part of \cite{Herr} neglects too, and also Raman scattering, noise of the laser and quantum noise.
+\item \emph{Tolerances.} The measured parameters have errors, and the coupling factor $\eta=\frac12$ is an assumption. By continuity the statements remain true for all parameters close enough to \eqref{params}; how close is not computed. The digits of $\zF$ are digits of the equation, not of the device.
+\item \emph{Other states.} We do not show how the pulse forms, that other stable states are absent (they exist, for example several pulses), or how large a disturbance may be. At $\zH$ we do not prove that a breathing pulse branches off, nor in which direction. The points $\zeta=\zH$ and $\zeta=\zF$ themselves are not classified.
+\end{itemize}
+
+\subsection{Earlier work}\label{sec:known}
+The picture of Theorem~\ref{thm:A} is known from numerical work. Barashenkov and Smirnov \cite{BS} computed the chart of existence and stability of these solitons on the line in 1996. Leo et al.\ \cite{Leo} studied the instability at the lower end and the breathing pulses near it, Parra-Rivas et al.\ \cite{PR} and Godey et al.\ \cite{Godey} mapped the solutions relevant for combs, and Figure~3 of \cite{Herr} shows the regions of steady and of breathing pulses. The upper end follows approximately from the known formula $\pi^2f^2/8$ \cite{BS,Herr}, here $9.6722$. What this paper adds is the proof.
+
+Proofs have been given near bifurcations and in limits. Miyaji, Ohnishi and Tsutsumi \cite{MOT1,MOT2} and Delcey and Haragus \cite{DH} treat solutions near the constant state; Mandel and Reichel \cite{MR} bound all solutions and follow branches from the constant ones; Hakkaev, Stanislavova and Stefanov \cite{HSS} construct stable periodic solutions in an asymptotic regime. That linear stability implies nonlinear stability was shown by Stanislavova and Stefanov \cite{SS} and, for periodic waves on the line under localised disturbances and under disturbances with a multiple of the period, by Haragus, Johnson, Perkins and de~Rijk \cite{HJPR,HJPR2}. Closest to our subject, Bengel \cite{Bengel} and Bengel and de~Rijk \cite{BR1,BR2} prove existence and stability of bright pulses and of trains of pulses when damping and forcing are smaller than some $\eps_0>0$, which is not given. In our units the damping is $1$ and $f=2.8$ and nothing is small, so these results do not decide the case \eqref{params}.
+
+Computer-assisted proofs for related equations exist, for example for localised solutions on the line \cite{CLN} and for gap solitons \cite{AGL}; the general method is surveyed in \cite{BL,Rump}. In a search on 24 and 25 December 2026 (arXiv, records with a DOI, public code repositories and discussion forums) we found no computer-assisted proof for equation \eqref{LLE} and no proof that a pulse is stable at given, fixed parameters. This is a report on a search and not a claim of priority.
+
+\subsection{How the proof works}
+Two things have to be shown for every $\zeta$: a solution exists, and the linearised equation has no growing mode. Both concern infinitely many Fourier coefficients. For existence we take an approximate solution from the computer and show that Newton's method, started there, must converge. For stability, energy considerations confine all dangerous eigenvalues to a bounded region of the complex plane (Lemma~\ref{lem:region}). In a basis of approximate eigenvectors the linearised operator is nearly diagonal, and an infinite version of Gershgorin's theorem on discs then counts the eigenvalues in that region (Lemma~\ref{lem:count}). High Fourier modes are harmless because dispersion makes them oscillate very fast.
+
+This is done not for single values of $\zeta$ but for whole small intervals, with an approximate solution that is a polynomial in $\zeta$. For Theorem~\ref{thm:A} there are $713$ such patches. Neighbouring patches are joined by a uniqueness statement, so that the solutions form one curve. The two ends need extra care, because there an eigenvalue sits on the imaginary axis: at $\zH$ we bound the speed with which the pair crosses (Lemma~\ref{lem:hopf}), and at $\zF$ we use the length along the curve as parameter in place of $\zeta$ (Lemma~\ref{lem:fold}).
+
+Section~\ref{sec:units} translates the experiment into numbers. Section~\ref{sec:nonlin} shows that eigenvalues decide the full nonlinear question. Sections~\ref{sec:prog1} and \ref{sec:ends} contain the method of program~1, Section~\ref{sec:proofA} the proof of Theorem~\ref{thm:A}. Section~\ref{sec:second} describes the other programs. Section~\ref{sec:shape} proves Theorem~\ref{thm:B} and bounds the shape of the pulses, Section~\ref{sec:exp} compares with the experiment, and Section~\ref{sec:repro} describes tests and how to repeat the calculation.
+
+\section{From the experiment to the equation}\label{sec:units}
+Herr et al.\ \cite{Herr} describe the light in the ring by amplitudes $A_\mu$ of the modes with frequencies $\omega_\mu=\omega_0+D_1\mu+\frac12D_2\mu^2$, $\mu\in\Z$, where $D_1/2\pi=35.2$~GHz is the line spacing. In the dimensionless form of their equation (8), with $\tau=\kappa t_{\rm phys}/2$, the field $\Psi(\theta,\tau)$ satisfies
+$\ii\Psi_\tau+\frac12\Psi_{\theta\theta}+\abs\Psi^2\Psi=(\zeta-\ii)\Psi+\ii f$. The variable $\theta$ is the angle $x$ divided by $\sqrt{2d}$ with $d=D_2/\kappa$. Inserting this and dividing by $\ii$ gives \eqref{LLE} with
+\begin{equation}\label{units}
+ t=\frac{\kappa}{2}\,t_{\rm phys},\quad \zeta=\frac{2(\omega_0-\omega_{\rm pump})}{\kappa},\quad d=\frac{D_2}{\kappa},\quad
+ f^2=\frac{8g\eta P}{\kappa^2\hbar\omega_0},\quad g=\frac{\hbar\omega_0^2c\,n_2}{n_0^2V}.
+\end{equation}
+$P$ is the pump power, $\eta$ the coupling factor, $n_0=1.37$ the refractive index, $n_2=0.9\cdot10^{-20}~\mathrm{m^2/W}$ the Kerr coefficient, $V=5.6\cdot10^{-13}~\mathrm{m^3}$ the volume of the mode, and the wavelength is $1553$~nm. These are the values printed in \cite{Herr}. They give $g=3.98\cdot10^{-4}~\mathrm{s^{-1}}$ and, for $\eta=\frac12$, $f^2=1558\,P/\mathrm W$. So $5$~mW corresponds to $f=2.79$ and $30$~mW to $f=6.84$. We take the round values $2.8$ and $6.8$, which correspond to $5.03$ and $29.7$~mW. The value $\eta=\frac12$ (critical coupling) is a simplification also made in \cite{Herr}; the coupling factor of the experiment is not stated there.
+
+The unit of time is $2/\kappa=0.707$ microseconds. One unit of $\zeta$ is $\kappa/4\pi=225$~kHz of detuning. An angle $x$ corresponds to the time $x/(2\pi\cdot35.2~\mathrm{GHz})$; the whole ring is $28.4$~ps long.
+
+\section{From eigenvalues to stability}\label{sec:nonlin}
+\subsection{Linearisation}
+Let $u=A+\ii B$ be a stationary solution of \eqref{LLE} and write a disturbance as $a+\ii b$ with real $v=(a,b)$. The linearised equation is $v_t=Lv$ with
+\begin{equation}\label{L}
+ L=-1+JH,\quad J=\begin{pmatrix}0&1\\-1&0\end{pmatrix},\quad H=-d\,\dxx+\zeta-V,\quad V=\begin{pmatrix}3A^2+B^2&2AB\\2AB&A^2+3B^2\end{pmatrix}.
+\end{equation}
+The eigenvalues of the matrix $V(x)$ are $3\abs u^2$ and $\abs u^2$. We also use the complex form: in the variables $(v,w)$, where now $v=a+\ii b$ and $w$ stands for its complex conjugate,
+\begin{equation}\label{Lc}
+ L=\begin{pmatrix}-1-\ii\zeta+\ii d\,\dxx+2\ii\abs u^2&\ii u^2\\-\ii\bar u^2&-1+\ii\zeta-\ii d\,\dxx-2\ii\abs u^2\end{pmatrix}.
+\end{equation}
+$L$ has domain $H^2(\T)$ and compact resolvent, so its spectrum consists of eigenvalues of finite multiplicity. If $u$ is even, $L$ maps even functions to even ones and odd functions to odd ones, and we count eigenvalues in the two sectors separately. Differentiating the stationary equation gives $Lu'=0$: the function $u'$ is odd and is not zero for a pulse, so $0$ is always an eigenvalue in the odd sector.
+
+\begin{lemma}\label{lem:region}
+Let $\zeta>0$ and $M\ge\max\abs u^2$. If $\lambda$ is an eigenvalue of $L$ and $\Re\lambda\ne-1$, then $\abs{\lambda+1}\le6M$.
+\end{lemma}
+\begin{proof}
+Let $\mu=\lambda+1$ and $JHv=\mu v$ with $\norm v=1$ in $L^2(\T,\C^2)$. Then $Hv=-\mu Jv$ because $J^2=-1$, hence $\ip{Hv}v=-\mu\ip{Jv}v$. The left side is real and $\ip{Jv}v$ is imaginary. As $\Re\mu\neq0$, both vanish. From $\ip{Hv}v=0$ we get $d\norm{v'}^2+\zeta=\ip{Vv}v\le3M$. Finally $\abs\mu=\abs{\ip{JHv}v}\le d\norm{v'}^2+\zeta+3M\le6M$.
+\end{proof}
+
+\subsection{The semigroup}
+For equations on a bounded interval with a second derivative multiplied by $\ii$ there is no smoothing, and it needs an argument that eigenvalues alone control the growth of $e^{tL}$.
+\begin{lemma}\label{lem:semi}
+For every $t>0$ one has $e^{tL}=e^{-t}(U_t+K_t)$ on $L^2$ with $U_t$ unitary and $K_t$ compact. The spectrum of $e^{tL}$ in $\{\abs m>e^{-t}\}$ consists of the numbers $e^{t\lambda}$, where $\lambda$ runs through the eigenvalues of $L$ with $\Re\lambda>-1$, and the algebraic multiplicity of $m$ is the sum of those of the $\lambda$ with $e^{t\lambda}=m$.
+\end{lemma}
+\begin{proof}
+By \eqref{Lc}, $L+1=S+N$ with $S=\diag(\ii\mathcal B,-\ii\mathcal B)$, $\mathcal B=d\,\dxx-\zeta+2\abs u^2$, and the bounded off-diagonal part $N$. The operator $\mathcal B$ is self-adjoint. Its eigenvalues $\beta_0\ge\beta_1\ge\dots$ satisfy $\abs{\beta_j+d\lceil j/2\rceil^2+\zeta}\le2\max\abs u^2$, so $\sum_j(1+\beta_j^2)^{-1}<\infty$. Put $X(t)=\int_0^te^{(t-s)S}Ne^{sS}\,\dd s$. In an orthonormal basis of eigenfunctions $\varphi_j$ of $\mathcal B$ its upper right entry is
+\[ \ii q_{jk}\int_0^te^{\ii(t-s)\beta_j}e^{-\ii s\beta_k}\dd s,\qquad q_{jk}=\ip{u^2\varphi_k}{\varphi_j}, \]
+and so its modulus is at most $\abs{q_{jk}}\min(t,2/\abs{\beta_j+\beta_k})$; the lower left entry is similar. Let $\beta_+=\max(\beta_0,0)$. If $\beta_j\le-2\beta_+-1$ then $\abs{\beta_j+\beta_k}\ge\abs{\beta_j}-\beta_+\ge\abs{\beta_j}/2$ for all $k$. Since $\sum_k\abs{q_{jk}}^2\le\max\abs u^4$, the sum of the squares of all entries is finite. So $X(t)$ is a Hilbert--Schmidt operator, and by dominated convergence it depends continuously on $t$ in the Hilbert--Schmidt norm. Using the formula of Duhamel twice,
+\[ e^{t(S+N)}=e^{tS}+X(t)+\int_0^tX(t-s)\,N\,e^{s(S+N)}\,\dd s . \]
+In the last integral replace $X(t-s)$ by a function of $s$ that is constant on short intervals; the error is small in norm, and for such a function the integral is a sum of terms (compact)$\cdot$(bounded). So the integral is compact, and $U_t=e^{tS}$ is unitary.
+
+Outside the closed unit disc, a compact perturbation of a unitary operator has only isolated eigenvalues of finite multiplicity. If $m$ is such an eigenvalue of $e^{t(L+1)}$, its generalised eigenspace $E$ is finite-dimensional and invariant under $e^{s(L+1)}$ for all $s$, so $L$ acts on $E$ as a matrix, and the spectral mapping theorem for matrices gives the rest.
+\end{proof}
+
+\subsection{Stability and instability}
+\begin{lemma}\label{lem:stab}
+Let $u$ be an even stationary solution with $u'\ne0$. If $0$ is a simple eigenvalue of $L$ and all other eigenvalues have real part at most $-c$ with $0<c<1$, then $u$ is stable in the sense of \eqref{stable}, with every $\rho<c$.
+\end{lemma}
+\begin{proof}
+The result is due to Stanislavova and Stefanov \cite{SS}; we give a short proof. Let $\rho<\rho'<c$, let $\psi$ be the eigenfunction of the adjoint of $L$ for the eigenvalue $0$ with $\ip\psi{u'}=1$, and let $Q=1-\ip\psi\cdot u'$. By Lemma~\ref{lem:semi} the operator $e^LQ$ has spectral radius at most $e^{-c}$ on $L^2$, so $\norm{e^{tL}Q}\le C_0e^{-\rho't}$ for $t\ge0$. The same holds on $H^2$ with the graph norm of $L$, because $L$ commutes with $e^{tL}Q$, and on $H^1$ by interpolation.
+
+$H^1(\T)$ is an algebra, so \eqref{LLE} is a semilinear equation with a smooth nonlinearity in $H^1$, and its time-$T$ map $\Phi$ is defined and $C^2$ near $u$ with $\Phi(u)=u$ and derivative $e^{TL}$. Write $\tau_yg=g(\cdot-y)$. The functions $u$ and $\psi$ are smooth. By the implicit function theorem, applied to $y\mapsto\ip{\tau_y\psi}{g-\tau_yu}$, whose derivative at $g=\tau_yu$ is $\ip{\psi}{u'}=1$, every $g$ near the orbit can be written as $g=\tau_y(u+v)$ with $v\in\ran Q$ and $\norm v\le C\operatorname{dist}(g,\mathcal O)$. Then
+\[ \Phi(u+v)=u+e^{TL}v+R(v),\quad\norm{R(v)}\le C\norm v^2,\qquad \Phi(u+v)=\tau_{y'}(u+v'),\ v'\in\ran Q . \]
+As $e^{TL}v\in\ran Q$, the shift satisfies $\abs{y'}\le C\norm v^2$. Translations are isometries, so
+\[ \norm{v'}\le\norm{\tau_{-y'}u-u}+\norm{e^{TL}v}+\norm{R(v)}\le C_0e^{-\rho'T}\norm v+C\norm v^2 . \]
+Fix $T$ with $C_0e^{-\rho'T}\le\frac12e^{-\rho T}$. For $\norm v$ small enough $\norm{v'}\le e^{-\rho T}\norm v$, and this can be repeated. After $n$ rounds $\norm{v_n}\le e^{-\rho nT}\norm{v_0}$, and the shifts have a sum $y_\infty$ whose remainder after $n$ rounds is at most $Ce^{-2\rho nT}\norm{v_0}^2$. This is \eqref{stable} for $t=nT$. Between these times use that the flow is Lipschitz continuous on bounded time intervals.
+\end{proof}
+
+\begin{lemma}\label{lem:unst}
+Let $u$ be an even stationary solution whose smallest period is $2\pi$. If $L$ has an eigenvalue with positive real part in the even sector and none with real part in $[-c,0]$ there, for some $c>0$, then $u$ is unstable: there is $\eps>0$ such that arbitrarily close to $u$ there are data whose solutions reach the distance $\eps$ from the orbit $\mathcal O$.
+\end{lemma}
+\begin{proof}
+Restrict the time-$1$ map $\Phi$ to even functions in $H^1$. By Lemma~\ref{lem:semi}, carried over to $H^1$ as in the proof of Lemma~\ref{lem:stab}, the spectrum of $e^{L}$ there is the disjoint union of a finite set outside the closed unit disc and a set inside a disc of radius less than $1$. This is the situation of \cite[Theorem 5.1.5]{Henry}; the argument is short. Let $v=v_1+v_2$ be the corresponding splitting and choose an equivalent norm $\max(\norm{v_1},\norm{v_2})$ with $\norm{e^Lv_1}\ge a\norm{v_1}$, $\norm{e^Lv_2}\le b\norm{v_2}$, $b<1<a$. If $\norm{v_2}\le\norm{v_1}\le\eps_1$, then $v'=\Phi(u+v)-u$ satisfies $\norm{v_1'}\ge(a-C\eps_1)\norm{v_1}$ and $\norm{v_2'}\le(b+C\eps_1)\norm{v_1}$. For small $\eps_1$ the relation $\norm{v_2'}\le\norm{v_1'}$ persists and $\norm{v_1}$ grows by a fixed factor in every round until it exceeds $\eps_1$, however small it was at the start.
+
+It remains to replace the distance from $u$ by the distance from the orbit. Let $g$ be even and $\norm{g-\tau_yu}\le\eps'$. Reflection gives $\norm{g-\tau_{-y}u}\le\eps'$, hence $\norm{\tau_{2y}u-u}\le2\eps'$. Since the smallest period is $2\pi$, $2y$ is close to a multiple of $2\pi$, so $g$ is close to $u$ or to $\tau_\pi u\ne u$. A solution that starts near $u$ and moves continuously to the distance $\eps_1$ from $u$, with $\eps_1$ small compared with $\norm{\tau_\pi u-u}$, therefore has at that time a distance from $\mathcal O$ that is bounded below.
+\end{proof}
+All pulses in this paper have the smallest period $2\pi$, because $\abs{u(0)}^2$ is larger than $\abs{u(x)}^2$ for all $x$ with $0.3\le\abs x\le\pi$ (Proposition~\ref{prop:shape}): if the smallest period $p$ were less than $2\pi$, then $p\le\pi$, and some multiple of $p$ would lie between $0.3$ and $\pi$.
+
+\section{Program 1: one patch}\label{sec:prog1}
+\subsection{Existence}
+We write even functions as $u=\sum_{k\in\Z}u_ke^{\ii kx}$ with $u_{-k}=u_k$ and use the norm $\abs u_1=\sum_{k\in\Z}\abs{u_k}$, for which $\abs{uv}_1\le\abs u_1\abs v_1$ and $\max\abs u\le\abs u_1$. On pairs we use $\norm{(u,w)}=\abs u_1+\abs w_1$. With $\lambda_k(\zeta)=-1-\ii\zeta-\ii dk^2$ and $\lambda_k^*(\zeta)=-1+\ii\zeta+\ii dk^2$ put
+\begin{equation}\label{F}
+ F_\zeta(u,w)_k=\bigl(\lambda_ku_k+\ii(uuw)_k+f\delta_{k0},\ \lambda_k^*w_k-\ii(wwu)_k+f\delta_{k0}\bigr).
+\end{equation}
+For real $\zeta$ a zero with $w=\bar u$ is a stationary solution of \eqref{LLE}. We allow complex $\zeta$, for which $u$ and $w$ are independent; this gives derivatives in $\zeta$ for free by Cauchy's estimates.
+
+Fix a centre $\zeta_0$ and a half-width $h$, and write $\zeta=\zeta_0+\delta$, $\abs\delta\le h$. The approximate solution is $\bar u(\delta)=u_0+\delta u_1+\delta^2u_2$ with modes $\abs k\le N$, computed in floating point, and $\bar w(\delta)$ has the conjugate coefficients. $F_\zeta$ maps $X=\ell^1\oplus\ell^1$ into the larger space $X_{-2}$ of pairs of sequences $(y,y^*)$ with $\sum_k(1+k^2)^{-1}(\abs{y_k}+\abs{y^*_k})<\infty$. It is a polynomial of degree three, and for $x=\bar x+v$, $v=(v_1,v_2)$,
+\begin{equation}\label{taylor}
+ F(\bar x+v)=F(\bar x)+DF(\bar x)v+q(v)+c(v),\qquad \norm{q(v)}\le2m\norm v^2,\quad\norm{c(v)}\le\tfrac12\norm v^3 ,
+\end{equation}
+where $m\ge\abs{\bar u}_1,\abs{\bar w}_1$; and $\norm{DF(\bar x+v)-DF(\bar x)}\le4m\norm v+\frac32\norm v^2$. (For instance $q$ has the components $\ii(\bar wv_1^2+2\bar uv_1v_2)$ and its mirror image, so $\norm{q(v)}\le m(\abs{v_1}_1^2+\abs{v_2}_1^2+4\abs{v_1}_1\abs{v_2}_1)\le\frac32m\norm v^2$.)
+
+Let $A$ be the operator that acts on the modes $\abs k\le N$ as an approximate inverse of the matrix $DF_{\zeta_0}(\bar x(0))$, and on $\abs k>N$ as division by $\lambda_k(\zeta_0)$ and $\lambda_k^*(\zeta_0)$. It maps $X_{-2}$ into $X$; its norm $\norm A$ is taken on $X$.
+
+\begin{lemma}\label{lem:exist}
+Let $Y,Z,a$ satisfy $\norm{AF(\bar x)}\le Y$, $\norm{1-A\,DF(\bar x)}\le Z<1$ and $\norm A\le a$ for all complex $\abs\delta\le h$. If $r\le R$ are such that
+\[ Y+Zr+a(2mr^2+\tfrac12r^3)\le r,\qquad Z+a(4mR+\tfrac32R^2)<1, \]
+then for every such $\delta$ equation $F_\zeta=0$ has exactly one solution $x(\delta)$ with $\norm{x-\bar x(\delta)}\le R$. It satisfies $\norm{x-\bar x(\delta)}\le r$, it depends analytically on $\delta$, and $DF_\zeta(x(\delta))\colon X\to X_{-2}$ is invertible, so that $0$ is not an eigenvalue of $L$ on even functions. For real $\delta$ it has the form $(u,\bar u)$.
+\end{lemma}
+\begin{proof}
+The zeros of $F$ are the fixed points of $G(x)=x-AF(x)$; for this $A$ must be injective. It is: $A\,DF(\bar x)$ is invertible on $X$, so $A\colon X_{-2}\to X$ is onto, and $A$ is the direct sum of a square matrix and a diagonal operator without zeros. By \eqref{taylor}, $G$ maps the ball of radius $r$ into itself, and its derivative has norm at most $Z+a(4mR+\frac32R^2)<1$ on the ball of radius $R$. Hence there is exactly one fixed point, analytic in $\delta$ as a uniform limit of analytic functions, and $A\,DF(x)$ is invertible, hence also $DF(x)$. The map $(u,w)\mapsto(\bar w,\bar u)$ sends zeros to zeros for real $\zeta$ and preserves the ball, so by uniqueness $w=\bar u$.
+\end{proof}
+
+The program obtains the three numbers as follows. $F(\bar x(\delta))$ is a polynomial in $\delta$ of degree six with finitely many modes ($\abs k\le3N$); $Y$ is the sum of the norms of $A$ times its coefficients, multiplied by powers of $h$. The operator $DF_\zeta(\bar x(\delta))$ is $\bar L_0+\delta\bar L_1+\dots+\delta^4\bar L_4$, where $\bar L_j$ consists of multiplications by the coefficients of $\bar u\bar w$, $\bar u^2$, $\bar w^2$ and, for $j=1$, of the diagonal $\mp\ii$. $Z$ is a maximum over columns, split into modes $\abs k\le N$ and $\abs k>N$. For low columns the matrices $1-A\bar L_0$ and $A\bar L_1$ are computed entry by entry, and their parts with rows $N<\abs k\le3N$ are added. High columns are small because of the factor $1/\abs{\lambda_k}\le1/(dk^2+\zeta_0)$; here the shift $\mp\ii\delta$ of the diagonal contributes $h/\abs{\lambda_{N+1}}$. The terms with $j\ge2$ are bounded by $a\sum_jh^j\norm{\bar L_j}$.
+
+A solution in $\ell^1$ is smooth: the stationary equation expresses $u''$ by $u$, and one repeats this.
+
+\subsection{Eigenvalues}
+We now count the eigenvalues of $L=L(\zeta)$ to the right of $\Re\lambda=-c$ in the even and in the odd sector. Let $P$ be the operator whose columns on the modes $\abs k\le N$ are the approximate eigenvectors of $\bar L_0$, normalised to norm one, and which is the identity on the modes $\abs k>N$. All entries of $P^{-1}\bar L_0P$ outside the diagonal are then either tiny or come from modes near $N$ or above.
+
+\begin{lemma}\label{lem:count}
+Let $D=\diag(m_j)$ be an operator in a weighted space $\ell^1$ with $\abs{m_j}\to\infty$, let $B$ be bounded, and let $b_j$ be the norm of its $j$-th column. Let $\Gamma$ be the set of $z\in\C$ with $\abs{m_j-z}>b_j$ for all $j$. Then no $z\in\Gamma$ is an eigenvalue of $D+B$. If a bounded open set $G$ has its boundary in $\Gamma$, then $D+B$ has exactly as many eigenvalues in $G$, counted with algebraic multiplicity, as there are $m_j$ in $G$.
+\end{lemma}
+\begin{proof}
+For $z\in\Gamma$ and $0\le s\le1$ write $D+sB-z=(1+sB(D-z)^{-1})(D-z)$. The $j$-th column of $B(D-z)^{-1}$ has the norm $b_j/\abs{m_j-z}<1$, and these numbers tend to zero, so their maximum is less than one. In $\ell^1$ the norm of an operator is the maximum over the norms of its columns, so $D+sB-z$ is invertible. The spectral projections $\frac1{2\pi\ii}\oint_{\partial G}(z-D-sB)^{-1}\dd z$ depend continuously on $s$ and so have constant rank.
+\end{proof}
+
+We apply the lemma to $P^{-1}LP=D+B$, where $m_j$ is the computed diagonal entry, as a function of $\delta$, and $b_j$ contains the computed entries outside the diagonal, the parts in the modes $N<\abs k\le3N$, the terms $h^j\bar L_j$, the difference between $L$ at the true solution and at $\bar x$, which is at most $4mr+2r^2$ in norm, and the error of the approximate inverse of $P$. For $c$ from the list $0.6,\,0.5,\,0.4,\,0.25,\,0.12$ let $\mathcal J$ be the set of those $j$ with $\Re m_j>-c$ at the centre of the patch. The program checks, with $M=(m+r)^2$ and $\Omega_c=\{\Re z\ge-c,\ \abs{\Im z}\le6M\}$, for all $\abs\delta\le h$:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+\item for $j\notin\mathcal J$, $j$ a low mode, the disc $\abs{z-m_j}\le b_j$ does not meet $\Omega_c$;
+\item for high modes $b_j<d(N+1)^2+\zeta_0-0.2-6M$, so that these discs do not meet $\Omega_c$ either;
+\item the discs with $j\in\mathcal J$ lie in the interior of $\Omega_c$, and they are disjoint.
+\end{enumerate}
+Moreover the rows $j\in\mathcal J$ may be given a weight $W\in\{1,2,5,20,100\}$ in the norm; this makes the discs of the critical eigenvalues smaller at the cost of the others.
+
+\begin{proposition}\label{prop:patch}
+If \textup{(a)}, \textup{(b)}, \textup{(c)} hold, then for every real $\abs\delta\le h$ the eigenvalues of $L(\zeta_0+\delta)$ with $\Re\lambda\ge-c$ in the sector are exactly $\abs{\mathcal J}$ in number, they are simple, and one lies in each disc $\abs{z-m_j}\le b_j$, $j\in\mathcal J$.
+\end{proposition}
+\begin{proof}
+Since $c<1$, Lemma~\ref{lem:region} shows that every eigenvalue with $\Re\lambda\ge-c$ satisfies $\abs{\Im\lambda}\le\abs{\lambda+1}\le6M$, so it lies in $\Omega_c$. By Lemma~\ref{lem:count} it lies in one of the discs (c), and a slightly larger circle around each disc shows that the disc contains exactly one eigenvalue, of multiplicity one.
+\end{proof}
+In the odd sector the program requires $\abs{\mathcal J}=1$. The eigenvalue in this disc must be the known eigenvalue $0$. So $0$ is simple there and every other odd eigenvalue has real part below $-c$. In the even sector $\abs{\mathcal J}$ is $0$, $1$ or $2$.
+
+\subsection{Rounding}\label{sec:round}
+Program~1 uses ordinary double precision. A product of matrices of size $n\le1300$ or a convolution of such length is computed with an error, entry by entry, of at most $2n\cdot1.2\cdot10^{-16}\cdot\sqrt2$ times the product of the absolute values, whatever the order of summation, provided the product is formed in the standard way from sums of products \cite{Higham}. The program adds $2\cdot10^{-12}$ times the product of the absolute values, which is about twice what a convolution followed by two matrix products needs; sums of non-negative numbers are enlarged by the factor $1+10^{-10}$. The proof therefore assumes the standard model of floating-point arithmetic and a matrix library without so-called fast multiplication. The numbers that decide the junctions and radii are floating-point numbers with such margins, not intervals. In programs~2 and 3 the decisive numbers are balls that contain the exact values.
+
+\section{The curve and its two ends}\label{sec:ends}
+\subsection{Junctions}
+Two neighbouring patches share a point $\zeta_1$, mostly their common end point. It is a binary fraction and so is represented exactly. Let $\bar x^{(1)}$, $r^{(1)}$ and $\bar x^{(2)}$, $R^{(2)}$ belong to the two patches. If at $\zeta_1$
+\begin{equation}\label{glue}
+ \norm{\bar x^{(1)}-\bar x^{(2)}}+r^{(1)}\le R^{(2)},
+\end{equation}
+then the solution of the left patch lies in the uniqueness ball of the right patch, so both are the same solution there. By Lemma~\ref{lem:exist} and the implicit function theorem the pieces form one real-analytic curve.
+
+\subsection{The Hopf point}
+\begin{lemma}\label{lem:hopf}
+Let $\mathcal M(\delta)=P^{-1}L(\zeta_0+\delta)P$, let $\lambda(\delta)$ be a simple eigenvalue, and let $e_j+\xi$ and $e_j+\eta$ be right and left eigenvectors, with $\xi_j=\eta_j=0$. Then
+\[ \lambda'-\mathcal M'_{jj}=\frac{(\mathcal M'\xi)_j+(\eta\mathcal M')_j+\eta\mathcal M'\xi-\mathcal M'_{jj}\,\eta\xi}{1+\eta\xi}. \]
+If $\theta<1$ bounds the column sums of $B(D-\lambda)^{-1}$ on the indices other than $j$, and $g$ is the smallest distance of $\lambda$ from the other diagonal entries, then
+\[ \abs\xi_1\le\frac1{1-\theta}\,\frac1g\sum_{i\ne j}\abs{\mathcal M_{ij}},\qquad \abs\eta_\infty\le\frac1{1-\theta}\,\max_{i\ne j}\frac{\abs{\mathcal M_{ji}}}{\abs{m_i-\lambda}} . \]
+\end{lemma}
+\begin{proof}
+Differentiate $\mathcal M(e_j+\xi)=\lambda(e_j+\xi)$ and multiply by $e_j+\eta$ from the left: $\lambda'=(e_j+\eta)\mathcal M'(e_j+\xi)/(1+\eta\xi)$. The rows and columns $i\ne j$ of the two eigenvalue equations read $(D-\lambda+B)\xi=-(\mathcal M_{ij})_i$ and $\eta(D-\lambda+B)=-(\mathcal M_{ji})_i$ on the remaining indices. There $D-\lambda+B=(1+B(D-\lambda)^{-1})(D-\lambda)$, and the inverse of the factor in brackets has norm at most $1/(1-\theta)$.
+\end{proof}
+$\mathcal M'$ consists of the computed matrix $P^{-1}\bar L_1P$ and the derivative of a remainder. The remainder is analytic and bounded for complex $\abs\delta\le h=2^{-9}$, so its derivative for $\abs\delta\le h'=2^{-13}$ is at most its bound divided by $h-h'$. For this neck of half-width $h'$ around $4.7855035$ the program finds, for both members of the pair, $\Re\lambda'\in[-0.1501,-0.1216]$.
+
+\subsection{The fold}\label{sec:fold}
+At the fold $L$ has a kernel on even functions, and $\zeta$ is not a good parameter. We add one equation. Let $\ell$ be a linear functional on pairs $(u,w)$ that is real if $w=\bar u$, and consider for the unknown $(\zeta,x)$
+\begin{equation}\label{arc}
+ \mathcal G_s(\zeta,x)=\bigl(\ell(x-x_0)-s,\ F_\zeta(x)\bigr)=0 .
+\end{equation}
+Lemma~\ref{lem:exist} applies almost literally, with the norm $\abs\zeta+\norm x$ and with $m$ adapted to the extra terms $-\ii\zeta u$, which are quadratic in the unknowns. It gives, for complex $\abs s\le h$, solutions $(\zeta(s),x(s))$ within $r$ of quadratic polynomials in $s$, unique within $R$, with $D\mathcal G_s$ invertible. For real $s$ uniqueness shows again that $\zeta(s)$ is real and $x=(u,\bar u)$. We use the solutions for $\abs s\le h/2$.
+
+\begin{lemma}\label{lem:fold}
+Let $(\zeta(s),x(s))$ be a real solution curve of \eqref{arc} on an interval $I$ on which $D\mathcal G_s$ is invertible.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item $L$ at $x(s)$ is singular on even functions if and only if $\zeta'(s)=0$.
+\item Suppose that $\zeta''<0$ on $I$, that for some $c>0$ the operator $L$ has for every $s\in I$ exactly one even eigenvalue $\mu(s)$ with $\Re\mu\ge-c$, and that $\mu<0$ at the left and $\mu>0$ at the right end of $I$. Then $\mu$ is real, it vanishes at exactly one point $s_*$, it is negative before and positive after $s_*$, and $\zeta$ has its maximum on $I$ at $s_*$ with $\zeta''(s_*)<0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) Differentiating $F_{\zeta(s)}(x(s))=0$ and $\ell(x-x_0)=s$ gives $Lx'=-\zeta'\partial_\zeta F$ and $\ell(x')=1$. If $\zeta'=0$, then $x'\neq0$ is in the kernel. Conversely let $Lv=0$, $v\ne0$. If $\ell(v)=0$, then $D\mathcal G_s(0,v)=0$, which is excluded. So we may take $\ell(v)=1$, and then $D\mathcal G_s(0,v)=(1,0)=D\mathcal G_s(\zeta',x')$, hence $\zeta'=0$.
+
+(ii) $L$ is a real operator, so its spectrum is symmetric to the real axis, and the single eigenvalue $\mu$ must be real. It is continuous in $s$ and changes sign, so it has a zero. By (i) its zeros are the zeros of $\zeta'$, and $\zeta'$ is strictly decreasing.
+\end{proof}
+The bounds for $\zeta'$ and $\zeta''$ come again from Cauchy's estimate: if $\zeta(s)=\bar\zeta(s)+e(s)$ with $\abs e\le r$ for complex $\abs s\le h$, then $\abs{e'}\le2r/h$ and $\abs{e''}\le8r/h^2$ for $\abs s\le h/2$. Neighbouring patches are joined as in \eqref{glue}, now in the norm of $(\zeta,x)$, at the point of the new patch whose value of $\ell$ agrees.
+
+\section{Proof of Theorem A}\label{sec:proofA}
+Program~1 covers the curve by $713$ patches, listed in Table~\ref{tab:pieces}. For all of them the hypotheses of Lemma~\ref{lem:exist} and Proposition~\ref{prop:patch} hold in both sectors, and all junctions satisfy \eqref{glue}; the largest ratio of the left side to $R^{(2)}$ is $0.15$. In the odd sector $c\ge0.4$ in every patch.
+
+\begin{table}[ht]
+\caption{The pieces of the curve for $f=2.8$ (program~1). The third column gives the largest Fourier mode $N$ of the approximate solution, the fifth the number of eigenvalues with positive real part. In the neck the signs are decided by the slope. For the patches with arc length the interval of $\zeta$ runs from $9.625$ up to the fold and back to $9.4966$.}\label{tab:pieces}
+\centering\small
+\begin{tabular}{@{}lllrll@{}}\toprule
+piece & interval of $\zeta$ & $N$ & patches & unstable & largest radius $r$\\\midrule
+C & $[4.25,\,4.75]$ & $170$ & $52$ & $2$ & $2.1\cdot10^{-7}$\\
+D & $[4.75,\,4.785465240\ldots]$ & $180$ & $112$ & $2$ & $4.8\cdot10^{-9}$\\
+neck & $4.785503533\ldots\pm2^{-13}$ & $180$ & $1$ & one crossing & $5.6\cdot10^{-9}$\\
+E & $[4.785625603\ldots,\,5]$ & $180$ & $132$ & $0$ & $4.5\cdot10^{-8}$\\
+A & $[5,\,6.5]$ & $170$ & $69$ & $0$ & $2.7\cdot10^{-7}$\\
+B & $[6.5,\,9.5]$ & $170$ & $127$ & $0$ & $4.7\cdot10^{-5}$\\
+F & $[9.5,\,9.625]$ & $180$ & $36$ & $0$ & $4.2\cdot10^{-5}$\\
+arc & $9.625\to\zF\to9.4966$ & $180$ & $85+11+88$ & $0$ / fold / $1$ & $7.5\cdot10^{-7}$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The curve.} The pieces C, D, neck, E, A, B, F overlap or meet at common points, and the junctions show that they carry the same solutions. This is a real-analytic curve on $[4.25,9.625]$. The arc-length patches continue it. On the $85$ patches before the fold all even eigenvalues have negative real part, so $L$ is invertible on even functions, and $\zeta'(s)\neq0$ by Lemma~\ref{lem:fold}(i). There $\zeta$ increases with $s$ and can again be used as parameter, up to the point $s_*$ of Lemma~\ref{lem:fold}(ii). Put $\zF=\zeta(s_*)$. The solutions are pulses by the bounds in Section~\ref{sec:shape}.
+
+\emph{Stability, (i) and (ii).} On E, A, B, F and the $85$ patches the real parts of all even eigenvalues are negative, and the odd sector has only the simple eigenvalue $0$ to the right of $-0.4$. So for each single $\zeta$ Lemma~\ref{lem:stab} applies with some $c>0$. The rates in (ii) are the smallest values of the program over the patches that meet the stated intervals. Between $\zH$ and $4.7856257$ stability follows from the next paragraph, and on the part of the $11$ patches before $s_*$ from Lemma~\ref{lem:fold}(ii).
+
+\emph{Hopf point, (iii).} On C and D exactly two even eigenvalues have $\Re\lambda\ge-0.25$, and their real parts are positive. On E none has $\Re\lambda\ge0$. The neck contains the last point of D and the leftmost point of E. On the whole neck exactly two even eigenvalues have $\Re\lambda\ge-0.6$; they lie in two discs around $\pm4.9404\,\ii$ with radius less than $0.0022$, and their real parts are strictly decreasing with a derivative in $[-0.151,-0.121]$. Since $L$ is real, the two are complex conjugates of each other. So their common real part vanishes at exactly one point $\zH$, which lies between $4.785465240$ and $4.785625604$, and is positive to the left and negative to the right. For $\zeta<\zH$ the even spectrum satisfies the hypothesis of Lemma~\ref{lem:unst}.
+
+\emph{Fold, (iv).} On the $11$ neighbouring patches around the fold there is exactly one even eigenvalue with $\Re\mu\ge-0.25$, and $\zeta''<0$. On the patch before them this eigenvalue is certified negative, on the patch after them it is positive. Each patch has its own parameter $s$, and $\zeta''$ refers to it. At each of the ten junctions between these patches the bounds for $\zeta'$ exclude $0$ and have the same sign in both parameters; so neighbouring parameters increase together, and a zero of $\zeta'$ does not depend on the choice. On each patch $\zeta'$ is strictly decreasing, so it has at most one zero on all $11$ patches together, and Lemma~\ref{lem:fold}(ii) applies to their union. The enclosure of $\zF$ is computed in the patch that contains the zero of $\zeta'$. On the $88$ patches after the fold there is exactly one even eigenvalue with $\Re\lambda\ge-0.25$, it is real and positive, and $\zeta$ decreases to $9.4966$. Lemma~\ref{lem:unst} gives instability. \qed
+
+
+
+\section{The other programs}\label{sec:second}
+\subsection{Program 2: a decreasing quadratic form}
+The second method does not compute eigenvalues. Let $K$ be a real symmetric matrix that acts on the modes $\abs k\le N$, extended by zero, and set $\mathcal P=H+K$ with $H$ from \eqref{L}. For real $0<c<1$ let
+\begin{equation}\label{Q}
+ \mathcal Q=-\bigl[(L+c)^{T}\mathcal P+\mathcal P(L+c)\bigr]=2(1-c)(H+K)+HJK-KJH .
+\end{equation}
+The unbounded terms cancel, because $(JH)^TH+HJH=-HJH+HJH=0$. Up to finitely many modes and a bounded coupling, $\mathcal Q$ is $2(1-c)H$, which is large and positive on high modes. So the positivity of $\mathcal Q$ is a statement about a finite matrix.
+
+\begin{proposition}\label{prop:lyap}
+Let $\mathcal Q\ge q>0$ on a sector. Then $L$ has no eigenvalue with $\Re\lambda=-c$ there, and the number of eigenvalues with $\Re\lambda>-c$ is at most the number $n_-(\mathcal P)$ of negative eigenvalues of $\mathcal P$. If moreover $\mathcal P\ge p_0\,\mathcal D$ with $\mathcal D=-d\dxx+\zeta_0$, $p_0>0$, and $\mathcal P\le p_1\mathcal D$, then $\abs{L^{-1}g}_{\mathcal D}\le\frac1c\sqrt{p_1/p_0}\;\abs g_{\mathcal D}$, where $\abs g_{\mathcal D}^2=\ip{\mathcal Dg}g$.
+\end{proposition}
+\begin{proof}
+If $(L+c)v=\ii\nu v$, $v\neq0$, then $\ip{\mathcal Qv}v=-2\Re\ip{\mathcal Pv}{(L+c)v}=0$, a contradiction. Let $E$ be the finite-dimensional space of the eigenvalues with $\Re\lambda>-c$. (It is finite-dimensional by Lemma~\ref{lem:region}.) For $0\ne v\in E$ the function $v(t)=e^{t(L+c)}v$ tends to zero as $t\to-\infty$, and $\frac{\dd}{\dd t}\ip{\mathcal Pv(t)}{v(t)}=-\ip{\mathcal Qv(t)}{v(t)}<0$. Hence $\ip{\mathcal Pv}v<0$ on $E\setminus\{0\}$ and $\dim E\le n_-(\mathcal P)$. If $\mathcal P>0$, then $\Re\ip{\mathcal PLv}v\le-c\ip{\mathcal Pv}v$, so $c\abs v_{\mathcal P}\le\abs{Lv}_{\mathcal P}$ in the norm of $\mathcal P$, and the norms are compared with $p_0,p_1$.
+\end{proof}
+On even functions the program shows $\mathcal Q>0$ and $\mathcal P>0$, so no eigenvalue with $\Re\lambda\ge-c$ is left. On odd functions it shows $\mathcal Q>0$ and that $\mathcal P$ has at most one negative eigenvalue. The eigenvalue $0$ of $L$ takes this place and is therefore simple.
+
+The same inequality gives existence of the pulse. If $\bar u$ is an approximate solution with residual $\eta=\abs{F(\bar u)}_{\mathcal D}$, the equation for the correction is $v=-L^{-1}(F(\bar u)+n(v))$. With $\kappa_1=\frac1c\sqrt{p_1/p_0}$, $S^2=\sum_k1/(dk^2+\zeta_0)$, $B_0=\sum_k\abs{\bar u_k}$ and $B_1=\abs{\bar u}_{\mathcal D}$ one has $\sum\abs{v_k}\le S\abs v_{\mathcal D}$ and
+\[ \abs{n(v)}_{\mathcal D}\le C_2\abs v_{\mathcal D}^2+C_3\abs v_{\mathcal D}^3,\qquad C_2=3(B_1S^2+2B_0S),\quad C_3=3S^2, \]
+because $\sqrt{d(j+k+l)^2+\zeta_0}\le\sqrt{dj^2+\zeta_0}+\sqrt{dk^2+\zeta_0}+\sqrt{dl^2+\zeta_0}$. If $\kappa_1(\eta+C_2r^2+C_3r^3)\le r$ and $\kappa_1(2C_2r+3C_3r^2)<1$, the contraction principle gives a solution within $r$. It is the only one within every larger radius for which the second inequality still holds, and neighbouring patches of program~2 are joined by this uniqueness as in \eqref{glue}.
+
+\emph{From infinitely many modes to a matrix.} $K$ is found in floating point from a Lyapunov equation and then taken as an exact matrix. The potential $V$ belongs to an approximate solution that is a polynomial of degree four in $\delta=\zeta-\zeta_0$. Its part that is constant or linear in $\delta$ and has modes $\abs k\le N$ is kept; everything else, and the distance to the true solution, is a potential of small norm $\eps$. It changes the form $\mathcal Q$ by at most $(2(1-c)+2\norm K)\eps$ and $\mathcal P$ by at most $\eps$. On modes above $N$ we have $H\ge d(N+1)^2+\zeta-3M$, and the coupling to these modes is removed by a Schur complement. What remains is affine in $\delta$, so it is enough to check $\delta=\pm h$. The finite matrices are shown to be positive in ball arithmetic with $80$ bits: $XSX^T$ is computed with an approximate inverse Cholesky factor $X$, and its diagonal dominates.
+
+\begin{table}[ht]
+\caption{The intervals certified by program~2 at $f=2.8$. The rate $c$ holds for even functions (values above $0.2$ were not tried); for odd functions it is $0.3$. The radius $r$ is measured in the norm $\abs\cdot_{\mathcal D}$.}\label{tab:lyap}
+\centering\small
+\begin{tabular}{@{}lrrl@{}}\toprule
+interval of $\zeta$ & patches & smallest $c$ & largest radius $r$\\\midrule
+$[4.84362793,\,4.84387207]$ & $1$ & $0.004$ & $7.5\cdot10^{-8}$\\
+$[5,\,5.00390625]$ & $4$ & $0.017$ & $9.3\cdot10^{-9}$\\
+$[5.5,\,5.515625]$ & $4$ & $0.086$ & $1.0\cdot10^{-9}$\\
+$[6,\,6.03125]$ & $4$ & $0.200$ & $3.4\cdot10^{-10}$\\
+$[6.99609375,\,7.00390625]$ & $1$ & $0.200$ & $2.8\cdot10^{-10}$\\
+$[8,\,8.015625]$ & $4$ & $0.200$ & $3.1\cdot10^{-10}$\\
+$[9,\,9.0078125]$ & $4$ & $0.200$ & $4.3\cdot10^{-10}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:lyap} lists what has been completed. As a control, the same program was asked for a certificate at $\zeta=4.6$, on the unstable side. It gives none, as it must.
+
+Program~2 is designed for whole intervals. A run on $[4.84375,9.65625]$ takes some hours; it has not been completed, and we do not use it here.
+
+
+\subsection{Program 3: single points}
+Program~3 repeats the method of Section~\ref{sec:prog1} for one value of $\zeta$ in ball arithmetic. It was written separately and treats the approximate eigenvectors differently: it works with the pencil $\mathcal R(L-z)P$, where $\mathcal R$ is an approximate inverse of $P$, so that no exact inverse is needed. Near the fold its starting values are taken from the data of program~1; the certificates do not depend on their origin. Table~\ref{tab:points} gives its results.
+
+\begin{table}[ht]
+\caption{The points certified by program~3. The last column is the enclosed critical eigenvalue, or the statement that no eigenvalue except the simple $0$ has real part $\ge-0.6$.}\label{tab:points}
+\centering\small
+\begin{tabular}{@{}lll@{}}\toprule
+$\zeta$ & result & critical eigenvalue\\\midrule
+\multicolumn{3}{@{}l}{$f=2.8$, on the curve of Theorem~\ref{thm:A}}\\
+$4.25,\ 4.7,\ 4.785465240\ldots$ & two eigenvalues to the right & $\Re\lambda=0.0450,\ 0.0108,\ 5.2(7)\cdot10^{-6}$\\
+$4.785625603\ldots$ & stable & $\Re\lambda=-1.66(7)\cdot10^{-5}$\\
+$4.8,\ 5,\ 6$ & stable & $\Re\lambda=-0.00199,\ -0.0347,\ -0.461$\\
+$8,\ 9.5,\ 9.6,\ 9.65$ & stable & none\\
+$9.67,\ 9.6715$ & stable & $\lambda=-0.2947(9),\ -0.0770(8)$\\
+\multicolumn{3}{@{}l}{$f=2.8$, on the other branch}\\
+$9.6715,\ 9.67,\ 9.6,\ 9.5$ & one eigenvalue to the right & $\lambda=0.0714(7),\ 0.225(1),\ 1.057(1),\ 1.434(1)$\\
+\multicolumn{3}{@{}l}{$f=6.8$}\\
+$56$ & stable & none\\\bottomrule
+\end{tabular}
+\end{table}
+The seventeen points at $f=2.8$ include both sides of $\zH$ and, at $9.6715$, a stable and an unstable solution of the same equation. The latter shows independently of program~1 that two different pulses exist $0.00015$ below $\zF$.
+
+\subsection{The same pulse}\label{sec:same}
+Do the programs speak about the same solutions? For each of the $17$ points, for $\zeta=56$ at $f=6.8$ and for one point in each interval of Table~\ref{tab:lyap} we compared the approximate solutions: the distance to the approximate solution of program~1, plus the certified radius, is smaller than the uniqueness radius of program~1. So they agree there. On an interval of program~2 the agreement at one point is enough, because both programs follow a continuous curve of solutions with invertible linearisation on even functions.
+
+\section{Shape of the pulses and proof of Theorem B}\label{sec:shape}
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+One patch of program~1 with $N=430$, centre $\zeta_0=56$ and $h=1/512$ satisfies the hypotheses of Lemma~\ref{lem:exist} with $r=2.4\cdot10^{-6}$ and of Proposition~\ref{prop:patch} with $c=0.6$: there is no even eigenvalue with $\Re\lambda\ge-0.6$ and exactly one odd one, which is $0$. Lemma~\ref{lem:stab} gives stability.
+\end{proof}
+Let $\bar u$ be the polynomial of a patch. The coefficients of the true solution differ from those of $\bar u(0)$ by at most $h\abs{u_{1,k}}+h^2\abs{u_{2,k}}+r/2$. On a grid with spacing $\pi/8N$ (for $f=6.8$: $\pi/64N$), and between its points by a bound for the derivative of $\bar u$, this gives upper and lower bounds for $\abs{u(x)}^2$.
+
+\begin{proposition}\label{prop:shape}
+\textup{(i)} For $f=2.8$ and every $\zeta\in[4.25,\zF]$ the solution $u_\zeta$ satisfies $\abs{u_\zeta(0)}^2\ge10.9$ and $\abs{u_\zeta(x)}^2\le0.6$ for $0.3\le\abs x\le\pi$. The lines $\mu\neq0$ of the comb with at least half the power of the line $\mu=1$ are those with $\abs\mu\le m$, where $m$ lies between $6$ and $9$.
+
+The solutions on the other branch, down to $\zeta=9.4966$, satisfy $\abs{u(0)}^2\ge18.4$ and $\abs{u(x)}^2\le0.14$ for $0.3\le\abs x\le\pi$.
+
+\textup{(ii)} For $f=6.8$ and $\abs{\zeta-56}\le1/512$ one has $\abs{u(0)}^2\ge112$ and $\abs{u(x)}^2\le0.08$ for $0.3\le\abs x\le\pi$. The width of $\abs u^2$ at half its maximum corresponds to a duration between $198$ and $203$~fs. The lines with at least half the power of the line $\mu=1$ are those with $\abs\mu\le22$. Together with the line of the laser these are $45$ lines, over a width of $1.55$~THz.
+\end{proposition}
+The proof is the calculation just described (program \texttt{shape.py}). Table~\ref{tab:shape} gives values at some points of the curve for $f=2.8$, and Figures~\ref{fig:pulse} and \ref{fig:spectrum} show the pulses and their combs. The ranges of the widths in the table are wide because of the grid; for the pulse in (ii) the grid is eight times finer. They are bounds for the whole shape and not error estimates of a measurement.
+
+\begin{table}[ht]
+\caption{Pulses at $f=2.8$ (certified ranges). FWHM: full width at half maximum of $\abs u^2$. The last column counts the lines as in Proposition~\ref{prop:shape}, including the line of the laser.}\label{tab:shape}
+\centering\small
+\begin{tabular}{@{}lllll@{}}\toprule
+$\zeta$ & $\abs{u(0)}^2$ & $\abs{u(\pi)}^2$ & FWHM & lines\\\midrule
+$5$ & $11.8$ to $12.4$ & $0.300$ to $0.395$ & $552$ to $612$~fs & $13$\\
+$6$ & $13.3$ to $14.1$ & $0.186$ to $0.276$ & $522$ to $585$~fs & $15$\\
+$7$ & $14.9$ to $15.8$ & $0.125$ to $0.209$ & $501$ to $565$~fs & $17$\\
+$8$ & $16.5$ to $17.5$ & $0.088$ to $0.167$ & $480$ to $544$~fs & $17$\\
+$9$ & $18.0$ to $19.1$ & $0.063$ to $0.140$ & $459$ to $523$~fs & $19$\\
+$9.6$ & $18.7$ to $19.9$ & $0.054$ to $0.124$ & $453$ to $513$~fs & $19$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=0.95\textwidth]{figures/pulse.pdf}
+\caption{Left: the stable pulse at $f=2.8$ for three detunings, on one fifth of the ring; the rest is a flat background. Right: the pulses at $f=2.8$ and $f=6.8$ on one scale, with the angle translated into time. The pulse at the higher power is about two and a half times shorter.}\label{fig:pulse}
+\end{figure}
+\begin{figure}[ht]
+\centering\includegraphics[width=0.95\textwidth]{figures/spectrum.pdf}
+\caption{The combs of the two pulses: power $\abs{u_\mu}^2$ of the line $\mu$ relative to the line $\mu=1$, in decibels, for $\abs\mu\le45$. The line at $\mu=0$ is the laser. Dotted: half the power of line $1$.}\label{fig:spectrum}
+\end{figure}
+
+\section{Comparison with the experiment}\label{sec:exp}
+\emph{What was measured.} In \cite{Herr} the laser is tuned across a resonance of the ring. At $5$~mW the transmitted power shows a series of plateaus, which the authors explain by several, then fewer, then one pulse in the ring. For a single pulse they report a duration of $200$~fs, reconstructed from frequency-resolved optical gating, and a spectrum of $1.6$~THz width at half power with more than $45$ lines. The coupled power is given as typically $5$ to $30$~mW; the detuning of the measured pulse is not given.
+
+\emph{The $200$~fs.} At $f=6.8$ ($30$~mW, $\eta=\frac12$) and $\zeta=56$, a detuning chosen by us near the end of the interval, the pulse of the equation is $198$ to $203$~fs long with $45$ lines above half power. This is no new prediction. The approximate formula (2) of \cite{Herr} already gives $199$~fs for the shortest pulse at $30$~mW, and the authors state the agreement with their measurement. At $f=2.8$ ($5$~mW) their formula gives $487$~fs and the certified pulses at the detunings of Table~\ref{tab:shape} have $453$ to $612$~fs. This is two to three times the measured value, so the pulse of Theorem~\ref{thm:A} is not the measured one.
+
+\emph{The interval.} In units of the experiment the interval $(\zH,\zF)$ for $f=2.8$ runs from $1.0767$ to $2.1761$~MHz of detuning from the cold resonance, and the critical frequency at $\zH$ is $1.1116$~MHz. The upper end agrees with the approximate formula $\zeta_{\max}=\pi^2f^2/8=9.6722$ (equation (18) of \cite{Herr}, derived there from a condition in \cite{BS}); the certified fold is lower by $0.0006$. For $f=6.8$ the formula gives $57.05$. Floating-point calculations, not included here, put the Hopf point there near $13.72$ and the fold near $57.046$; this we have not proved.  The experiment does not determine these numbers. Light heats the ring and moves the resonance, so the detuning from the cold resonance was not measured. The plateaus in the measured transmission are also not the same thing as our interval: they contain breathing pulses and depend on the number of pulses.
+
+\emph{How firm are the numbers?} $\zF$ is nearly proportional to $f^2$, that is, to $\eta P/\kappa^2$. The coupling factor alone, if it were anywhere between $0.3$ and $0.7$, would move $\pi^2f^2/8$ at $5$~mW from $5.8$ to $13.5$. The digits of $\zF$ describe the equation with the exact numbers \eqref{params}, nothing else.
+
+\emph{What the equation leaves out.} A similar ring had the third-order coefficient $D_3/2\pi=-130$~Hz \cite{Herr}. The ratio of its term to that of $D_2$ is $\abs{D_3\mu/3D_2}$, which is $6$ per cent at the line $\mu=22$ and $28$ per cent at $\mu=104$. For the central part of the comb this is a small correction, for the far lines it is not. Heating matters most when the laser is tuned to the pulse, and \cite{Herr} describes a special tuning method for this reason. Noise makes the pulse wander along its orbit. None of this is covered by the theorems.
+
+\section{Tests and how to repeat the calculation}\label{sec:repro}
+\subsection{Tests that could have failed}
+These are floating-point calculations and not parts of the proof.
+\begin{itemize}[leftmargin=1.5em]
+\item At $24$ randomly chosen points of the curve, in both sectors, the solution and all critical eigenvalues were computed again without certificates. All solutions lie within the certified radii (the largest ratio is $0.87$), all eigenvalues in the certified discs, and their number is right.
+\item Time integration of \eqref{LLE} from a pulse with a disturbance of size $0.05$ that is not even, over $60$ time units: at $\zeta=5.2$, $7$ and $9.6$ the solution returns to a pulse, shifted a little. At $\zeta=4.6$, below $\zH$, it does not settle; its height oscillates between $3.05$ and $3.71$. At $\zeta=9.75$, above $\zF$, the pulse decays to the background.
+\item A calculation with finite differences of order eight in place of Fourier series (\texttt{fd.py}) gave $\zH=4.785504$, $\omega=4.94045$, slope $-0.136$, and at $f=6.8$, $\zeta=56$ a pulse of $201$~fs.
+\end{itemize}
+
+\subsection{Programs}
+The folder \texttt{comb-soliton-step} that contains this paper also contains the programs and the logs of our runs (\PaperLink). \texttt{verify.sh} runs them in parts:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+part & content & time and memory\\\midrule
+1 & program 1: \texttt{hopf.py}, \texttt{sweep.py}, \texttt{arc.py}, \texttt{chain.py} (all with \texttt{step.py}) & 5 min, 170 MB\\
+1b & program 1 at $f=6.8$, \texttt{shape.py} & 10 s, 330 MB\\
+2 & program 2: \texttt{lyap.py}, \texttt{lsweep.py}, Table~\ref{tab:lyap} and the control & 3 min, 330 MB\\
+3 & program 3: \texttt{points.py}, Table~\ref{tab:points} & 2 min, up to 880 MB\\
+4 & \texttt{same.py} (Section~\ref{sec:same}), \texttt{check\_raw.py}, \texttt{fd.py} (tests) & 1 min, 300 MB\\
+2full & program 2 on $[4.84375,9.65625]$ and at $f=6.8$ & several hours, 3 GB\\\bottomrule
+\end{tabular}
+\end{center}
+A passed run shows that the inequalities hold. It does not check the lemmas on paper. The programs need Python with \texttt{numpy} and \texttt{scipy}, programs 2 and 3 also \texttt{python-flint}, which provides the ball arithmetic of the library Arb \cite{Arb}. Several numbers in the logs differ in the last digits from computer to computer, and the number of patches can change by a few.
+
+\subsection*{How this paper was made}
+The proofs, the programs and the text were made by AI systems. No human specialist has checked them. We have marked in Section~\ref{sec:which} what rests on one program, and we ask readers to treat the result accordingly.
+
+\begin{thebibliography}{99}\footnotesize
+\bibitem{AGL} M. Ayala, C. Garc\'ia-Azpeitia, J.-P. Lessard, \emph{Computer-assisted proofs of gap solitons in Bose--Einstein condensates}, J. Nonlinear Sci. \textbf{36} (2026), 28; arXiv:2503.04701.
+\bibitem{BS} I. V. Barashenkov, Yu. S. Smirnov, \emph{Existence and stability chart for the ac-driven, damped nonlinear Schr\"odinger solitons}, Phys. Rev. E \textbf{54} (1996), 5707--5725.
+\bibitem{Bengel} L. Bengel, \emph{Stability of solitary wave solutions in the Lugiato--Lefever equation}, Z. Angew. Math. Phys. \textbf{75} (2024), 130; arXiv:2312.08205.
+\bibitem{BR1} L. Bengel, B. de Rijk, \emph{Existence and stability of soliton-based frequency combs in the Lugiato--Lefever equation}, Physica D \textbf{483} (2025), 134922; arXiv:2502.03189.
+\bibitem{BR2} L. Bengel, B. de Rijk, \emph{Dissipative bright and dark pulses under periodic forcing}, J. Nonlinear Waves \textbf{2} (2026), e30; arXiv:2608.14077.
+\bibitem{BL} J. B. van den Berg, J.-P. Lessard, \emph{Rigorous numerics in dynamics}, Notices Amer. Math. Soc. \textbf{62} (2015), 1057--1061.
+\bibitem{CLN} M. Cadiot, J.-P. Lessard, J.-C. Nave, \emph{Rigorous computation of solutions of semilinear PDEs on unbounded domains via spectral methods}, SIAM J. Appl. Dyn. Syst. \textbf{23} (2024), 1966--2017; arXiv:2302.12877.
+\bibitem{ChemboMenyuk} Y. K. Chembo, C. R. Menyuk, \emph{Spatiotemporal Lugiato--Lefever formalism for Kerr-comb generation in whispering-gallery-mode resonators}, Phys. Rev. A \textbf{87} (2013), 053852.
+\bibitem{Coen} S. Coen, H. G. Randle, T. Sylvestre, M. Erkintalo, \emph{Modeling of octave-spanning Kerr frequency combs using a generalized mean-field Lugiato--Lefever model}, Opt. Lett. \textbf{38} (2013), 37--39.
+\bibitem{DH} L. Delcey, M. Haragus, \emph{Periodic waves of the Lugiato--Lefever equation at the onset of Turing instability}, Phil. Trans. R. Soc. A \textbf{376} (2018), 20170188.
+\bibitem{DelHaye} P. Del'Haye, A. Schliesser, O. Arcizet, T. Wilken, R. Holzwarth, T. J. Kippenberg, \emph{Optical frequency comb generation from a monolithic microresonator}, Nature \textbf{450} (2007), 1214--1217.
+\bibitem{Godey} C. Godey, I. V. Balakireva, A. Coillet, Y. K. Chembo, \emph{Stability analysis of the spatiotemporal Lugiato--Lefever model for Kerr optical frequency combs in the anomalous and normal dispersion regimes}, Phys. Rev. A \textbf{89} (2014), 063814.
+\bibitem{HSS} S. Hakkaev, M. Stanislavova, A. Stefanov, \emph{On the generation of stable Kerr frequency combs in the Lugiato--Lefever model of periodic optical waveguides}, SIAM J. Appl. Math. \textbf{79} (2019), 477--505; arXiv:1806.04821.
+\bibitem{Hall} J. L. Hall, \emph{Nobel Lecture: Defining and measuring optical frequencies}, Rev. Mod. Phys. \textbf{78} (2006), 1279--1295.
+\bibitem{Hansch} T. W. H\"ansch, \emph{Nobel Lecture: Passion for precision}, Rev. Mod. Phys. \textbf{78} (2006), 1297--1309.
+\bibitem{HJPR} M. Haragus, M. A. Johnson, W. R. Perkins, B. de Rijk, \emph{Nonlinear modulational dynamics of spectrally stable Lugiato--Lefever periodic waves}, Ann. Inst. H. Poincar\'e C Anal. Non Lin\'eaire \textbf{40} (2023), 769--802.
+\bibitem{HJPR2} M. Haragus, M. A. Johnson, W. R. Perkins, B. de Rijk, \emph{Nonlinear subharmonic dynamics of spectrally stable Lugiato--Lefever periodic waves}, Comm. Math. Phys. \textbf{405} (2024), 227.
+\bibitem{Henry} D. Henry, \emph{Geometric theory of semilinear parabolic equations}, Lecture Notes in Mathematics \textbf{840}, Springer, 1981.
+\bibitem{Herr} T. Herr, V. Brasch, J. D. Jost, C. Y. Wang, N. M. Kondratiev, M. L. Gorodetsky, T. J. Kippenberg, \emph{Temporal solitons in optical microresonators}, Nature Photonics \textbf{8} (2014), 145--152. Equation numbers refer to the version arXiv:1211.0733.
+\bibitem{Higham} N. J. Higham, \emph{Accuracy and stability of numerical algorithms}, 2nd ed., SIAM, 2002.
+\bibitem{Arb} F. Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66} (2017), 1281--1292.
+\bibitem{Kippenberg} T. J. Kippenberg, A. L. Gaeta, M. Lipson, M. L. Gorodetsky, \emph{Dissipative Kerr solitons in optical microresonators}, Science \textbf{361} (2018), eaan8083.
+\bibitem{Leo} F. Leo, L. Gelens, P. Emplit, M. Haelterman, S. Coen, \emph{Dynamics of one-dimensional Kerr cavity solitons}, Opt. Express \textbf{21} (2013), 9180--9191.
+\bibitem{LL} L. A. Lugiato, R. Lefever, \emph{Spatial dissipative structures in passive optical systems}, Phys. Rev. Lett. \textbf{58} (1987), 2209--2211.
+\bibitem{MR} R. Mandel, W. Reichel, \emph{A priori bounds and global bifurcation results for frequency combs modeled by the Lugiato--Lefever equation}, SIAM J. Appl. Math. \textbf{77} (2017), 315--345.
+\bibitem{MOT1} T. Miyaji, I. Ohnishi, Y. Tsutsumi, \emph{Bifurcation analysis to the Lugiato--Lefever equation in one space dimension}, Physica D \textbf{239} (2010), 2066--2083.
+\bibitem{MOT2} T. Miyaji, I. Ohnishi, Y. Tsutsumi, \emph{Stability of a stationary solution for the Lugiato--Lefever equation}, Tohoku Math. J. \textbf{63} (2011), 651--663; erratum \textbf{72} (2020), 487--492.
+\bibitem{PR} P. Parra-Rivas, D. Gomila, M. A. Mat\'ias, S. Coen, L. Gelens, \emph{Dynamics of localized and patterned structures in the Lugiato--Lefever equation determine the stability and shape of optical frequency combs}, Phys. Rev. A \textbf{89} (2014), 043813; arXiv:1401.6059.
+\bibitem{Rump} S. M. Rump, \emph{Verification methods: rigorous results using floating-point arithmetic}, Acta Numerica \textbf{19} (2010), 287--449.
+\bibitem{SS} M. Stanislavova, A. G. Stefanov, \emph{Asymptotic stability for spectrally stable Lugiato--Lefever solitons in periodic waveguides}, J. Math. Phys. \textbf{59} (2018), 101502.
+\end{thebibliography}
+\end{document}
