@@ -1,0 +1,592 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,microtype,xcolor}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\authorline}{Arhan Canli}
+\newcommand{\datalink}{\url{https://github.com/arhancanli/physics-papers}}
+\newcommand{\aistatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\companionlink}{\url{https://github.com/arhancanli/physics-papers/tree/main/couette-one-growing-mode}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Rey}{\mathit{Re}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\nn}[1]{\lVert#1\rVert}
+\newcommand{\nv}[1]{\lVert#1\rVert_V}
+\newcommand{\nd}[1]{\lVert#1\rVert_{V'}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\dm}{\,d\mu}
+\newcommand{\us}{u^*}\newcommand{\Rs}{\Rey^*}\newcommand{\vs}{v^*}\newcommand{\ps}{\psi^*}
+\newcommand{\uo}{u_0}\newcommand{\Ro}{R_0}\newcommand{\ut}{\tilde u}\newcommand{\qt}{\tilde q}\newcommand{\Wt}{\widetilde W}
+\newcommand{\Lt}{\widetilde L}\newcommand{\Lc}{L_c}
+\newcommand{\nbh}{\mathcal N}
+\newcommand{\e}[1]{\cdot10^{#1}}
+\DeclareMathOperator{\spn}{span}
+\newcommand{\file}[1]{\texttt{\small #1}}
+\begin{document}
+\title{Two steady three-dimensional flows between moving walls\\ merge in a quadratic fold near Reynolds number $218.03$:\\ a computer-assisted proof for plane Couette flow\\ in one periodic box and one symmetry class}
+\author{\authorline}
+\date{Version 1, December 2026}
+\maketitle
+\begin{abstract}
+\noindent Fluid between two parallel walls that move in opposite directions can follow a simple linear profile (plane Couette flow). In computations since 1990 other steady flows between the walls appear in pairs above some Reynolds number. We consider velocity fields with period $2\pi/1.14$ along and $2\pi/2.5$ across the motion of the walls and with two symmetries, and the Reynolds number formed with half the distance and half the velocity difference of the walls. We prove with computer assistance that such a pair is born in a quadratic fold (saddle-node of steady solutions) at a Reynolds number $\Rs$ with $\abs{\Rs-218.029747492807}\le1.71\e{-7}$: there is a steady flow at $\Rs$ that depends on all three coordinates; in the symmetry class the linearised equations have a one-dimensional kernel there, and the two other conditions of a quadratic fold hold; and in an explicit neighbourhood, a thin tube of length $4.5\e{-5}$ in the space of fields and Reynolds numbers, there is no steady flow below $\Rs$, exactly one at $\Rs$, and exactly two for $\Rs<\Rey\le\Rs+3.7\e{-8}$. Limits: nothing is proved about steady flows outside this neighbourhood, so $\Rs$ is not shown to be the smallest Reynolds number with a flow other than the linear one, not even in this box. Nothing is proved about stability, turbulence or disturbances without the symmetries. The continuation of the two flows to larger Reynolds numbers is computed, not proved. Published computations gave $218.5$ and $218.1$ for the same box. The existence of a steady three-dimensional flow of this family at Reynolds number $140$ in another box was proved before by K.~Selberg, and saddle-nodes for planar flows with slip at the walls have been treated with computer assistance before. The finitely many inequalities are checked by two programs of the same author with bounds for all rounding errors; a further check program agrees.
+\end{abstract}
+\noindent\textbf{Programs and data:} \datalink
+
+\noindent\textbf{Use of AI tools:} \aistatement
+
+\section{The question in plain words}
+
+Put a fluid between two parallel plates and let the plates slide in opposite directions. The simplest motion is a linear one: each layer of the fluid slides over the next. In theory this motion is stable against small disturbances at every speed (Romanov \cite{Romanov}). Still, real flows between moving plates become turbulent when the speed is high enough and the push is hard enough.
+
+Since 1990 numerical work has found other steady motions between the plates: streaks of faster and slower fluid, held up by weak rolls and a wave along the streaks. When the speed is raised, they appear in the computations suddenly, away from the linear motion, and two at a time. The picture behind this is that of a parabola: below its lowest point a horizontal line does not meet it, at the lowest point it touches it once, above it meets it twice. The lowest point is called a \emph{fold} or a \emph{saddle-node}.
+
+Such a picture comes from computations with finitely many unknowns. They cannot exclude that the full equations, which have infinitely many unknowns, behave differently close to the fold: the curve could have a small gap, a cusp or an extra wiggle there. The place where two solutions merge is also the place where the usual proofs of existence stop working, because the linearised equations cannot be solved there. This paper treats exactly this point, for one pair of flows in one box:
+
+\begin{quote}
+For flows that repeat with periods $2\pi/1.14$ and $2\pi/2.5$ and have two symmetries there is a Reynolds number, $218.0297475$ with an error of at most $0.0000002$, at which two steady flows that depend on all three coordinates merge into one. In a small neighbourhood, whose size is stated, there is no steady flow just below this number, one at it and two just above it, and the merging is quadratic: nothing more degenerate happens.
+\end{quote}
+
+At the fold the mean shear stress at the walls is $1.86722$ times that of the linear motion. The neighbourhood is very small. That is the nature of the statement: it says what kind of point this is and where it is, not how the two flows continue. Figure~\ref{fig:branches}(a) shows the computed continuation, which is not proved here. At Reynolds number $250$ the lower one of the two computed flows is, numerically, the flow whose existence is proved in the companion paper \cite{Comp}.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.97\textwidth]{figures/branches.pdf}
+\caption{(a) The two solutions that meet in the fold, computed in floating point ($25\,627$ unknowns); \emph{the curves are not proved}. Proved are the open circle (this paper) and, in the companion paper \cite{Comp}, the existence of the flow marked by the open square. Vertical axis: mean shear stress at the walls divided by its value for the linear motion, $1+\frac12\nv u^2$. Grey line: $\Rs$. (b) The parabola inside the proved neighbourhood, drawn with the second derivative $251.75$ computed in floating point. Theorem~\ref{th:fold} proves that the curve exists, has one lowest point and is strictly convex, and that there are two solutions at every height below the dotted line. Note the scales $10^{-5}$ and $10^{-8}$.}
+\label{fig:branches}
+\end{figure}
+
+\section{Statement}\label{sec:statement}
+
+The setting is that of the companion paper \cite{Comp}, except that the Reynolds number is now one of the unknowns. We repeat it, so that this paper can be read alone.
+
+\paragraph{Equations.} Lengths are measured in half the distance of the walls, velocities in the speed of a wall. The fluid fills $\Omega=(\R/L_x\mathbb Z)\times(-1,1)\times(\R/L_z\mathbb Z)$ with $L_x=2\pi/\alpha$, $L_z=2\pi/\gamma$, $\alpha=1.14$, $\gamma=2.5$. A steady velocity field $W=(W_1,W_2,W_3)$ with pressure $\pi$ satisfies
+\begin{equation}\label{NS}
+(W\cdot\nabla)W+\nabla\pi=\tfrac1\Rey\Delta W,\qquad \operatorname{div}W=0,\qquad W(x,\pm1,z)=(\pm1,0,0),
+\end{equation}
+with no mean pressure gradient ($\pi$ is periodic in $x$ and $z$). The laminar solution is $U=(y,0,0)$. We write $W=U+u$.
+
+\paragraph{Symmetries.} We consider fields $v$ with
+\begin{equation}\label{sym}
+v(-x,-y,-z)=-v(x,y,z),\qquad (v_1,v_2,v_3)(x,y,z)=(v_1,v_2,-v_3)(x+\tfrac{L_x}2,y,\tfrac{L_z}2-z).
+\end{equation}
+
+\paragraph{Spaces.} Let $d\mu=dx\,dy\,dz/(L_xL_z)$, $(v,w)=\int v\cdot w\dm$, $\nn v^2=(v,v)$, $\ip vw=\sum_i\int\nabla v_i\cdot\nabla w_i\dm$ and $\nv v^2=\ip vv$. $V$ is the closure in $\nv\cdot$ of the smooth divergence-free fields that vanish at the walls and satisfy \eqref{sym}, and $V'$ is the dual of $V$ with norm $\nd\cdot$. The mean velocity belongs to the unknowns: fields $(f(y),0,0)$ with $f$ odd are in $V$. For vector fields let
+\[
+b(c,d,w)=\int\big((c\cdot\nabla)d\big)\cdot w\dm ,\qquad B(c,d)=b(c,d,\cdot)+b(d,c,\cdot)\in V'.
+\]
+For $u,w\in V$ and $\Rey>0$ let
+\begin{equation}\label{F}
+N(u)(w)=b(U,u,w)+b(u,U,w)+b(u,u,w),\qquad F(u,\Rey)(w)=\ip uw+\Rey\,N(u)(w).
+\end{equation}
+The steady solutions of \eqref{NS} with $u=W-U\in V$ are the zeros of $F(\cdot,\Rey):V\to V'$ (Section~\ref{sec:curve}, Step 1).
+
+\paragraph{Stored data.} The file \file{data/fold.npz} contains three fields $\uo,q,\psi\in V$, each with $110\,983$ coefficients (Section~\ref{sec:basis}), polynomial in $y$ and trigonometric in $x$ and $z$, and a number $\Ro=218.029747492807\ldots$; the stored double-precision numbers are taken as exact numbers. $\uo$ is an approximation of the flow at the fold, $q$ of the null direction of the linearisation, $\psi$ of the null direction of its adjoint; $\nv q=\nv\psi=1$ up to $10^{-9}$. Nothing is assumed about how good these approximations are.
+
+\paragraph{The neighbourhood.} For $(u,\Rey)\in V\times(0,\infty)$ let $\tau=\Ro/\Rey-1$ and
+\begin{equation}\label{coord}
+s=\frac{\ip q{u-\uo}-\frac\tau2(1-\nv q^2)}{\nv q^2},\qquad w=u-\uo-s\,q+\tfrac\tau2\,q .
+\end{equation}
+Let $s_0=2.25\e{-5}$, $\rho=8.4\e{-8}$ and
+\begin{equation}\label{N}
+\nbh=\big\{(u,\Rey):\ \abs{s(u,\Rey)}\le s_0,\ \nv{w(u,\Rey)}\le\rho\big\}.
+\end{equation}
+For $\nv q=1$ the formulas are $s=\ip q{u-\uo}$ and $\nv w^2=\nv{u-\uo-sq}^2+\frac14(\Ro/\Rey-1)^2$. So $\nbh$ is a thin tube of length $2s_0$ and radius about $\rho$ along the line $\uo+sq$, and for every $(u,\Rey)\in\nbh$ one has $\abs{\Rey-\Ro}\le3.7\e{-5}$.
+
+\begin{theorem}\label{th:fold}
+There are a number $\Rs$ with $\abs{\Rs-218.029747492807}\le1.71\e{-7}$ and a field $\us\in V$ with $\nv{\us-\uo}\le7.4\e{-7}$ such that $U+\us$ is a smooth steady solution of \eqref{NS} for $\Rey=\Rs$. It is not the laminar flow, and there is no horizontal direction in which it is constant. Moreover:
+
+\noindent\textup{(a)} $(\us,\Rs)$ is a quadratic fold point in $V$: the kernel of $D_uF(\us,\Rs):V\to V'$ is one-dimensional, spanned by some $\vs\in V$; $D_{\Rey}F(\us,\Rs)$ is not in the range of $D_uF(\us,\Rs)$; and $D_{uu}F(\us,\Rs)[\vs,\vs](\ps)\ne0$, where $\ps\ne0$ spans the one-dimensional space of all $w\in V$ with $D_uF(\us,\Rs)v(w)=0$ for all $v\in V$.
+
+\noindent\textup{(b)} $(\us,\Rs)\in\nbh$. All steady solutions in $\nbh$ form one analytic curve $s\mapsto(u(s),\Rey(s))$, $\abs s\le s_0$, where $s$ is the coordinate \eqref{coord}. $\Rey(s)$ is strictly convex, and it has exactly one critical point, a strict minimum with the value $\Rs$, at the point $\us$.
+
+\noindent\textup{(c)} So $\nbh$ contains no steady solution with $\Rey<\Rs$, exactly one with $\Rey=\Rs$, and exactly two for every $\Rey$ with $\Rs<\Rey\le\Rs+3.7\e{-8}$.
+\end{theorem}
+
+For comparison: $\nv\uo=1.316982$, and the part of $\uo$ that depends on $x$ has norm $0.5126$. $\nbh$ contains all pairs with $\nv{u-\us}\le4\e{-8}$ and $\abs{\Rey-\Rs}\le10^{-5}$ (remark at the end of Section~\ref{sec:sign}). The mean shear stress at the walls is $1+\frac12\nv\us^2=1.86722$ times the laminar one, with an error below $10^{-5}$ (multiply \eqref{NS} by $W$ and integrate). Numerically the two solutions are the lower and the upper branch of the solutions of Nagata \cite{Nagata}. Figure~\ref{fig:flow} shows the flow and the direction in which the two solutions separate.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.97\textwidth]{figures/flow.pdf}
+\caption{The stored fields, evaluated in double precision; an illustration, not a part of the proof. Top: the flow $U+\uo$ at the fold. Bottom: the stored direction $q$, $\nv q=1$; its sign and size have no meaning. Slightly above $\Rs$ the two solutions are close to $\uo\pm\varepsilon q$. Left: a cross-section seen along the motion of the walls. Colours: velocity along $x$ (thick line: zero; thin lines: half of the largest value, dashed where negative). Arrows: velocity in the plane, the longest is $0.12$ in (a) and $0.11$ in (c). Right: velocity along $x$ in the midplane between the walls.}
+\label{fig:flow}
+\end{figure}
+
+\section{What is not proved}\label{sec:not}
+
+\begin{itemize}
+\item \textbf{Other steady flows.} The theorem concerns $\nbh$ only. ``No steady solution below $\Rs$'' means: none in $\nbh$. There may be other steady solutions below $\Rs$ in the same box, with or without the symmetries. In other boxes there are: K.~Selberg proved the existence of a steady three-dimensional flow at $\Rey=140$ in a box with periods $32\pi/9$ and $16\pi/9$ \cite{SelbergC}. So $218.03$ is not a threshold for plane Couette flow, and it is not shown to be one for this box.
+\item \textbf{Stability and turbulence.} Nothing is said about solutions that depend on time. In particular it is not shown that one of the two solutions is stable, that the two exchange stability, or that turbulence starts at $\Rs$. For an eigenvalue of the time-dependent equations that passes through zero one would need $(\vs,\ps)\ne0$ in $L^2$. In floating point $(q,\psi)=-0.0054$, which is $-0.126$ times the product of the $L^2$ norms.
+\item \textbf{Fields without the symmetries.} ``One-dimensional kernel'' refers to $V$. In the full periodic box $\partial_x\us$ and $\partial_z\us$ are further null directions, because the flow can be shifted. The kernel in the full box is not treated.
+\item \textbf{The branches.} That the two solutions continue to larger Reynolds numbers, and that the lower one is at $\Rey=250$ the flow of \cite{Comp}, is a computation (Section~\ref{sec:branches}). There is no proved path from the fold to $\Rey=250$.
+\item \textbf{Other periods.} One pair of periods. We expect the same proof to work for periods close to these, but have not checked any.
+\end{itemize}
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Computed flows.} Nagata \cite{Nagata} computed three-dimensional steady solutions of plane Couette flow, coming from a flow with rotation; Clever and Busse \cite{CleverBusse} reached them from a heated layer, Waleffe \cite{Waleffe98,Waleffe03} from other shear flows, and studied how the Reynolds number of the fold depends on the periods. For the box and the Reynolds number used here two values have been published. Gibson, Halcrow and Cvitanovi\'c \cite{GHC09} found that the lower and the upper branch are born together in a saddle-node bifurcation at $\Rey\approx218.5$. Ahmed and Sharma \cite{Ahmed} give $218.1$. The value proved here, $218.0297$, is close to the later one and $0.2$ per cent below the earlier one. We have no explanation for the difference; the resolution of the continuation in \cite{GHC09} is not stated. Our own values with too few unknowns lie on the other side (Section~\ref{sec:branches}).
+
+\paragraph{Existence proofs for flows between walls.} K.~Selberg proved, with computer assistance, that a steady three-dimensional solution of plane Couette flow exists at $\Rey=140$ in the box named above \cite{SelbergC}; that work has been public since 9 December 2026. The symmetry class, the norm and the use of the strain for the high modes are the same as here. The manuscript names the continuation of the solution through the fold as a natural next step. The present paper treats the fold itself, in the box of \cite{GHC09}. The companion paper \cite{Comp} proves the existence of a flow at $\Rey=250$ in this box and counts its growing disturbances in the symmetry class. We take the splitting into a finite block and an infinite tail from there. The same author as in \cite{SelbergC} proved the existence of travelling waves in a circular pipe \cite{SelbergP}.
+
+\paragraph{Folds and other bifurcations.} That a point with a one-dimensional kernel and the two conditions in part (a) of the theorem is a turning point of a smooth curve is classical (Crandall and Rabinowitz \cite{CR}). In numerical work one makes the problem regular by adding unknowns (Keller \cite{Keller}, Moore and Spence \cite{MS}), and proofs with a computer can use such extended systems. Bifurcations of the Navier--Stokes equations have been proved with computer assistance before. Arioli, Gazzola and Koch \cite{AGK} proved for planar steady flows in a square, with a force and with Navier (slip) boundary conditions, how a branch of nonsymmetric solutions leaves a symmetric one; Arioli and Koch \cite{AK} proved a Hopf bifurcation in the same setting. In a talk in June 2026 \cite{AT} Arioli announced symmetry-breaking, pitchfork, saddle-node and Hopf bifurcations for the Kuramoto--Sivashinsky equation and for the Navier--Stokes equations with Navier boundary conditions; we know the abstract only. Kim, Nakao, Watanabe and Nishida \cite{Kim} verified bifurcating solutions of three-dimensional convection. Blanco, Cadiot and Fassler \cite{BCF} prove saddle-nodes for systems on a line. So a proved saddle-node for the Navier--Stokes equations is not new as such. For a three-dimensional flow between walls without slip we have found none; our search (24 December 2026) was not exhaustive.
+
+\section{The idea}\label{sec:idea}
+
+\emph{Why the usual proof stops.} Near a solution at which the linearisation $L$ is invertible one solves $F(u,\Rey)=0$ for fixed $\Rey$ by Newton's method. At the fold $L$ has a null direction $q$ and every formula with $L^{-1}$ blows up. This is not a defect of the method: for fixed $\Rey$ slightly too small there is nothing to find.
+
+\emph{Let the Reynolds number answer.} If one fixes the position $s$ along $q$ and lets $\Rey$ adjust itself, nothing blows up: the pairs $(u,\Rey)$ lie on a smooth curve. We write this as \emph{one} equation in $V$. An unknown $w\in V$ stands for both unknowns: its component along $q$ is not used for the field, since $s$ takes this place, but for the Reynolds number, $\Ro/\Rey=1+2\ip qw$. With this chart the equations stay quadratic, and the derivative in $w$ is
+\[
+\Lt=L+\ip q\cdot\,(2\uo-Lq),
+\]
+the linearisation plus a term of rank one. The term is not artificial: it is the derivative of the equations in the Reynolds number. It repairs the null direction if and only if $\ip\psi\uo\ne0$; the stored value is $0.131$. This is the transversality condition of the fold.
+
+\emph{Infinitely many directions.} That $\Lt$ is invertible, with a bound for the inverse, follows from one inequality for a quadratic form on $V$. As in \cite{Comp} we split $V$ into a finite block and its complement, bound the convective terms on the complement by the strain of the flow (the transport term is skew), and minimise over the complement exactly. What remains is that one symmetric matrix of size $2388$ is positive definite.
+
+\emph{Why the fold is quadratic.} The contraction gives the curve $w(s)$ together with bounds for $w'$ and $w''$. Testing the twice differentiated equation with $\psi$ gives $\tau''\approx-4\gamma_\psi/\varpi$ with $\gamma_\psi=\Ro\,b(q,q,\psi)=0.0755$ and $\varpi\approx2\ip\psi\uo=0.261$; the corrections are proved to take away less than half. Testing the equation differentiated once gives $\tau'(0)\approx0$ within $5\e{-7}$. So $\tau'$ changes sign exactly once in $[-s_0,s_0]$. If $\gamma_\psi$ were $0$, a cusp would be possible; if $\ip\psi\uo$ were $0$, two curves could cross.
+
+\section{Preparations}\label{sec:prep}
+
+The lemmas of this and the next section are those of \cite{Comp}, with the present numbers; the proofs are repeated.
+
+\subsection{Inequalities}
+\begin{lemma}\label{l:basic}
+For $v,w,c\in V$ and a bounded field $d\in V$:
+\textup{(i)} $\nn v\le\frac2\pi\nv v$.
+\textup{(ii)} $b(c,v,w)=-b(c,w,v)$; the same holds for $c=U+c'$, $c'\in V$.
+\textup{(iii)} $\abs{b(d,v,w)}$, $\abs{b(v,d,w)}\le\frac2\pi\sup\abs d\,\nv v\nv w$.
+\textup{(iv)} $\abs{b(v,w,c)}\le\beta\nv v\nv w\nv c$ with $\beta=1.3767106$.
+\end{lemma}
+\begin{proof}
+(i) is Poincar\'e's inequality on $(-1,1)$. (ii) Integrate by parts; $c$ is divergence-free and has no normal component at the walls. (iii) $\abs{b(d,v,w)}\le\sup\abs d\,\nv v\nn w$, and $b(v,d,w)=-b(v,w,d)$; then use (i). (iv) Let $N_p(v)=(\int\abs v^p\dm)^{1/p}$. By H\"older, $\abs{b(v,w,c)}\le N_4(v)\nv wN_4(c)$ and $N_4(v)^2\le N_2(v)^{1/2}N_6(v)^{3/2}$. For $N_6$ extend $f=\abs v$ by zero beyond the walls and periodically in $x,z$; $\abs{\nabla f}\le\abs{\nabla v}$. Let $\chi(x,z)=\chi_1(x)\chi_2(z)$, where $\chi_1$ is $1$ on an interval of length $L_x$ and falls linearly to $0$ on both sides over a length $h_1$, and $\chi_2$ is the same for $L_z,h_2$. The sharp Sobolev inequality in $\R^3$ (Talenti \cite{Talenti}) gives $(\int\abs{\chi f}^6)^{1/3}\le S\int\abs{\nabla(\chi f)}^2$ with $S=\frac4{3(2\pi^2)^{2/3}}$. The left side is at least $(L_xL_z)^{1/3}N_6(v)^2$. On the right average over all translations of $\chi$ in $x$ and $z$; the mixed term contains $\int\nabla\chi^2=0$ and vanishes. With $X=L_x+\frac23h_1$, $Z=L_z+\frac23h_2$ the averages of $\int\chi^2$ and $\int\abs{\nabla\chi}^2$ are $XZ$ and $2Z/h_1+2X/h_2$, so with (i)
+\[
+N_6(v)^2\le\sigma\nv v^2,\qquad \sigma=\frac{S}{(L_xL_z)^{1/3}}\Big[XZ+\frac4{\pi^2}\Big(\frac{2Z}{h_1}+\frac{2X}{h_2}\Big)\Big],
+\]
+and $N_4(v)^2\le(\frac2\pi)^{1/2}\sigma^{3/4}\nv v^2$. For $h_1=1$, $h_2=1.05$ this constant is below $1.3767106$ (program 2 uses $h_1=1.5$, $h_2=1.25$ and gets $1.39926$).
+\end{proof}
+
+\subsection{Basis}\label{sec:basis}
+
+Let $P_j$ be the Legendre polynomials. For wave numbers $\alpha l,\gamma n$ ($l,n\ge0$) put $k^2=(\alpha l)^2+(\gamma n)^2$. For $h=X(\alpha lx)Z(\gamma nz)$, where each of $X,Z$ is $\cos$ or $\sin$, and $k>0$ let
+\begin{equation}\label{fields}
+\text{poloidal: }\Big(\frac{\partial_xh\,\phi_j'}{k^2},\,h\,\phi_j,\,\frac{\partial_zh\,\phi_j'}{k^2}\Big),\quad j\ge2,\qquad
+\text{toroidal: }\Big(\frac{\partial_zh\,\psi_j}{k},\,0,\,-\frac{\partial_xh\,\psi_j}{k}\Big),\quad j\ge1,
+\end{equation}
+where $\phi_j''=(j+\frac12)^{1/2}P_j$ and $\psi_j'=(j+\frac12)^{1/2}P_j$, all of $\phi_j,\phi_j',\psi_j$ vanishing at $\pm1$. For $k=0$ the fields are $(\psi_j,0,0)$ with $j$ even. The symmetries \eqref{sym} fix the type of $X$ and $Z$ by the parities of $l+n$ and of $j$. A \emph{class} is a pair $(l,n)$, a type (poloidal or toroidal) and a parity of $j$; different classes are orthogonal in $\ip\cdot\cdot$ and in $(\cdot,\cdot)$. Every $\phi\in H^2_0(-1,1)$ has $\phi''\perp P_0,P_1$ and every $\psi\in H^1_0(-1,1)$ has $\psi'\perp P_0$, so the fields span $V$. Within a class both products are banded: $\ip\cdot\cdot$ couples $j$ with $j,j\pm2,j\pm4$ (poloidal) and $j,j\pm2$ (toroidal), and so does $(\cdot,\cdot)$.
+
+\begin{lemma}\label{l:rate}
+If $v$ belongs to one class and contains only indices $\ge j$, then $\nv v^2\ge\varrho\nn v^2$ with $\varrho=k^2+j(j+1)$ in the toroidal and
+$\varrho=k^2+\dfrac{j(j+1)+k^2}{1+k^2/(j(j-1))}$ in the poloidal case.
+\end{lemma}
+\begin{proof}
+If $f'=\sum_{i\ge j}c_iP_i$ and $f(\pm1)=0$, then $f=-\sum c_i(1-y^2)P_i'/(i(i+1))$ and $\int f^2\le\int f^2/(1-y^2)\le\int f'^2/(j(j+1))$. Toroidal: $\nv v^2-k^2\nn v^2$ and $\nn v^2$ are the same multiple of $\int\psi'^2$ and $\int\psi^2$. Poloidal: up to a common factor $\nn v^2=\int(\phi^2+\phi'^2/k^2)$ and $\nv v^2-k^2\nn v^2=\int(\phi''^2/k^2+\phi'^2)$. Here $\int\phi'^2\le\int\phi''^2/(j(j+1))$, and since $\phi'$ contains only $P_i$ with $i\ge j-1$, $\int\phi^2\le\int\phi'^2/((j-1)j)$. Insert both.
+\end{proof}
+
+\begin{lemma}[far indices]\label{l:far}
+Let $\mathcal Q$ be a quadratic form on a class such that $\mathcal Q(v)\ge g\sum_{j>J}c_j^2$ for $v=\sum_{j>J}c_jv_j$, $g>0$ ($v_j$ the basis fields). Let $E$ be the matrix of the couplings of the indices $\le J$ with those $>J$ and $\mathcal Q_J$ the matrix of the indices $\le J$. Then $\mathcal Q(v)\ge x^T(\mathcal Q_J-EE^T/g)x$ for every $v$ of the class, $x$ being its coefficients with index $\le J$.
+\end{lemma}
+\begin{proof} $\mathcal Q(v)\ge x^T\mathcal Q_Jx+2x^TEr+g\abs r^2$; minimise over $r$.\end{proof}
+
+If $\mathcal Q$ is banded, $E$ has only a few columns. The lemma is used twice. With $\mathcal Q=\nv\cdot^2$ it bounds dual norms: if a functional $\ell\in V'$ vanishes on all but finitely many basis fields, then $\nd\ell^2\le\sum g_c^T(\mathcal Q_J-EE^T/g)^{-1}g_c$, summed over classes, where $g_c$ contains the values of $\ell$; here $g=1/k^2$ or $1$ times the mean square of $h$. With $\mathcal Q$ the form \eqref{Qs} below it gives lower bounds on the infinite tail.
+
+\subsection{Strain}
+
+For a field $d$ let $D(d)=\frac12(\nabla d+\nabla d^T)$. Then $b(v,d,v)=\int v\cdot D(d)v\dm$. Let
+\begin{equation}\label{s}
+s(y)=0.9244+0.9429\,y^2-4.2058\,y^4+10.5561\,y^6-6.8495\,y^8 .
+\end{equation}
+For the stored fields let $\ut$ and $\qt$ be the parts of $\uo$ and $q$ with
+\begin{equation}\label{cut}
+(l/15.5)^3+(n/23.5)^3+(j/50.5)^3\le1,\qquad\text{and let}\qquad\Wt=U+\ut .
+\end{equation}
+
+\begin{lemma}\label{l:strain}
+The matrix $s(y)+D(\Wt)$ is positive semidefinite at every point of $\Omega$, and $s\le1.6013$ on $[-1,1]$.
+\end{lemma}
+\begin{proof}
+Let $\xi$ be a unit vector and $h=\xi\cdot(s+D(\Wt))\xi$. With $y=\cos t$ it is a real trigonometric polynomial in $\alpha x$, $\gamma z$, $t$ of degrees $N_1,N_2,N_3$ known from the cut. Let $S_h=\max h-\min h$.
+
+\emph{Program 1.} By the inequality of Bernstein and Szeg\H o a real trigonometric polynomial $g$ of degree $N$ with values in an interval of length $S'$ satisfies $g(t)\le\min g+\frac{S'}2(1-\cos N(t-t_0))$ for $\abs{t-t_0}\le\pi/N$, $t_0$ a minimum. Start at a minimum of $h$, go to the nearest grid value of $x$, then to the minimum in $z$ on this line and from it to the nearest grid value of $z$, then the same for $t$. So the minimum on the grid exceeds $\min h$ by at most $\delta S_h$, $\delta=\frac12\sum_i(1-\cos N_id_i)$, with $d_i$ half the grid spacing. The same holds for the maximum. If on the grid $\eta_0\le h\le\bar S$, then $S_h\le\bar S+2\delta S_h$ and $\min h\ge\eta_0-\delta\bar S/(1-2\delta)$. The computer checks, by principal minors, that all eigenvalues of $s+D(\Wt)$ at the grid points lie in $[\eta_0,\bar S]$ with $\bar S=3.6$ and $\eta_0=0.0099\ge\delta\bar S/(1-2\delta)$.
+
+\emph{Program 2.} By Bernstein's inequality the second derivatives of $h$ are at most $N_i^2\sup\abs h$, so $h$ differs from its linear interpolation between grid points by at most $\delta'\sup\abs h$, $\delta'=\frac18\sum_i(2d_iN_i)^2$. If the grid values are in $[\eta_0,\bar S]$, then $\sup\abs h\le\bar S/(1-\delta')$, and $\min h\ge\eta_0-\delta'\bar S/(1-\delta')$. The check uses $\bar S=3.6$, $\eta_0=0.0131$ and pivots of the matrices.
+
+By the symmetries half of the grid in $x$ and in $y$ suffices. The bound for $s$ is interval arithmetic on small intervals.
+\end{proof}
+
+The supremum of a stored field $d$ is bounded in the same way: at a maximum of $\abs d$ in direction $\xi$ the polynomial $\xi\cdot d$ loses only a small part of its value on the way to a grid point. For $\uo-\ut$ we add the suprema of all Fourier modes.
+
+\section{Nonnegative forms on \texorpdfstring{$V$}{V}: block and tail}\label{sec:block}
+
+Fix a cutoff $\Lambda$. The \emph{block indices} are the finitely many basis fields whose number $\varrho$ of Lemma~\ref{l:rate} is below $\Lambda$. Let $T$ be the closed span of all other basis fields. In every class add to the block fields a combination of the next few indices of the class that makes them nearly orthogonal to $T$ in $\ip\cdot\cdot$, and orthonormalise them. The resulting fields $h_1,\dots,h_n$ satisfy $\ip{h_i}{h_j}=\delta_{ij}$ up to $3\e{-11}$ (this defect is part of the error bounds), and $V=\spn(h_i)+T$. The sum need not be orthogonal; the remaining products $\ip{h_i}{v_2}$, $v_2\in T$, are kept in all formulas.
+
+\begin{lemma}\label{l:block}
+Let $\kappa_0<1$, let $\Phi$ be a quadratic form on $V$ and, for $v=\sum_ia_ih_i+v_2$ with $v_2\in T$,
+\[
+\Phi(v)\ge a^TK_0a+2a^TM(v_2)+(1-\epsilon)\mathcal Q(v_2),
+\]
+with a linear map $M:T\to\R^n$, $\epsilon<1$, and
+\begin{equation}\label{Qs}
+\mathcal Q(v_2)=(1-\kappa_0)\nv{v_2}^2-\Ro\int s\abs{v_2}^2\dm .
+\end{equation}
+Let $\mathcal Q$ be positive on $T$, and let $M_c$ be the matrix of $M$ on the class $c$ in coordinates in which $\mathcal Q\ge1$ (the program normalises $\mathcal Q$ numerically; the defect, below $10^{-8}$, is part of $\epsilon$). If
+\begin{equation}\label{matrix}
+K_0-\frac1{1-\epsilon}\sum_cM_cM_c^T\ge0,
+\end{equation}
+then $\Phi\ge0$ on $V$.
+\end{lemma}
+\begin{proof}
+$\mathcal Q$ does not couple different classes: $s$ depends only on $y$ and is even, and for a poloidal and a toroidal field of the same $(l,n)$ the mean over $x,z$ of $\partial_xh\,\partial_z\tilde h-\partial_zh\,\partial_x\tilde h$ is zero. Minimise over $v_2$ class by class.
+\end{proof}
+
+\paragraph{Why finitely many classes and indices suffice.} In our application $M$ consists of products $\ip{h_i}{v_2}$, of the forms $b(\Wt,\cdot,\cdot)$, $b(\cdot,\Wt,\cdot)$ between $h_i$ and $v_2$, and of products of $v_2$ with the finite fields $\ut$, $\qt$. $\Wt$ and $h_i$ have finitely many Fourier modes and are polynomials in $y$. So $M$ vanishes on modes $l>l_h+l_W$ or $n>n_h+n_W$, where $l_h,n_h$ and $l_W,n_W$ are the largest wave numbers of the $h_i$ and of $\ut$; there $\mathcal Q>0$ because $(1-\kappa_0)k^2>\Ro\sup s$. It also vanishes on fields with index $j>j_h+j_W+6$, because $\phi_j$ is a combination of $P_{j-2},P_j,P_{j+2}$ and derivatives of $v_2$ can be moved to the other factors. On the remaining finitely many classes $\mathcal Q$ is banded, and Lemma~\ref{l:far} with $g=1-\kappa_0-\Ro\sup s/\varrho$ (times the factor given after Lemma~\ref{l:far}) reduces it to a finite matrix. No basis field is left out.
+
+\section{One equation for field and Reynolds number}\label{sec:chart}
+
+Put $\theta=2$, $\ell(v)=\ip qv$ for $v\in V$, and $Pw=w-\ell(w)q$. We write $\Rey=\Ro/(1+\tau)$ and
+\begin{equation}\label{G}
+G(u,\tau)=(1+\tau)\,\ip u\cdot+\Ro\,N(u)=(1+\tau)\,F\big(u,\Ro/(1+\tau)\big)\in V'.
+\end{equation}
+For $\tau>-1$ the zeros of $G$ are exactly the steady solutions. $G$ is a polynomial of degree two in $(u,\tau)$.
+
+\begin{lemma}\label{l:chart}
+The map $\chi(s,w)=(\uo+sq+Pw,\ \theta\,\ell(w))$ is an affine bijection from $\R\times V$ onto $V\times\R$ with bounded inverse, and the inverse is \eqref{coord}. Moreover $\nv{Pw}\le\nv w$.
+\end{lemma}
+\begin{proof}
+Let $u-\uo=sq+w-\ell(w)q$ and $\tau=\theta\ell(w)$. Then $w=u-\uo-sq+\frac\tau\theta q$. Apply $\ell$: $\ell(u-\uo)=s\nv q^2+\frac\tau\theta(1-\nv q^2)$, which gives $s$. Conversely \eqref{coord} defines $s$ and $w$ for every $(u,\tau)$, and $\ell(w)=\ell(u-\uo)-s\nv q^2+\frac\tau\theta\nv q^2=\frac\tau\theta$. Finally $\nv{Pw}^2=\nv w^2-(2-\nv q^2)\ell(w)^2$ and $\nv q^2<2$.
+\end{proof}
+
+Let $F_0=F(\uo,\Ro)$, let $L=D_uF(\uo,\Ro)$, that is $Lv(w)=\ip vw+\Ro[b(U+\uo,v,w)+b(v,U+\uo,w)]$, and let
+\begin{equation}\label{Lt}
+a=Lq\in V',\qquad \Lt v=Lv+\ell(v)\,p,\qquad p=\theta\,\ip{\uo}\cdot-a\in V'.
+\end{equation}
+\begin{lemma}\label{l:phi}
+With $d=sq+Pw$,
+\begin{equation}\label{phi}
+\Phi(s,w):=G(\chi(s,w))=F_0+s\,a+\Lt w+\theta\,\ell(w)\ip d\cdot+\Ro\,b(d,d,\cdot).
+\end{equation}
+For $\abs s\le s'$, $\nv w\le r$ one has $D_w\Phi(s,w)=\Lt+E(s,w)$ with
+\begin{equation}\label{E}
+\begin{gathered}
+\nd{E(s,w)y}\le e(s',r)\nv y,\qquad B_q=\tfrac4\pi\Ro\sup\abs q,\\
+e(s',r)=s'\big(\theta\nv q^2+B_q\big)+2r\big(\theta\nv q+\Ro\beta\big).
+\end{gathered}
+\end{equation}
+\end{lemma}
+\begin{proof}
+$N(\uo+d)=N(\uo)+DN(\uo)d+b(d,d,\cdot)$, so $G(\uo+d,\tau)=F_0+Ld+\tau\ip{\uo}\cdot+\tau\ip d\cdot+\Ro\,b(d,d,\cdot)$. Insert $\tau=\theta\ell(w)$ and $Ld=sa+Lw-\ell(w)a$. Differentiating, $E(s,w)y=\theta\ell(y)\ip d\cdot+\theta\ell(w)\ip{Py}\cdot+\Ro\,B(d,Py)$. By Lemma~\ref{l:basic}(iii) $\nd{\Ro B(q,v)}\le B_q\nv v$, and by (iv) $\nd{\Ro B(Pw,Py)}\le2\Ro\beta\nv w\nv y$. Add the bounds, with $\nv d\le s'\nv q+r$.
+\end{proof}
+
+\section{The inverse of \texorpdfstring{$\Lt$}{L~}}\label{sec:inverse}
+
+As a map $V\to V'$, $\Lt$ is the Riesz isomorphism plus a compact operator: $U+\uo$ is bounded with bounded derivatives, and $V\subset L^2$ is compact. So $\Lt$ is bijective if it is injective.
+
+\paragraph{One inequality.} With $\ut,\qt,\Wt$ from \eqref{cut} let
+\[
+\Lc v(w)=\ip vw+\Ro[b(\Wt,v,w)+b(v,\Wt,w)]+\theta\,\ip\qt v\ip\ut w .
+\]
+Let $h_1,\dots,h_n$ be the block fields for $\Lambda=372$ ($n=2388$). The computer checks: for all $v\in V$
+\begin{equation}\label{star}
+\Lc v(v)+c\sum_{i=1}^n\big(\Lc v(h_i)\big)^2\ \ge\ \kappa_0\nv v^2,\qquad\kappa_0=0.05,\quad c=60 .
+\end{equation}
+This is a case of Lemma~\ref{l:block}. For any $r,t\in\R^n$ one has $c\abs r^2\ge2r\cdot t-\abs t^2/c$. Take $r_i=\Lc v(h_i)$ and $t=Ya$ with an arbitrary $n\times n$ matrix $Y$ ($a$ the coefficients of $v$ on the block); then all is linear in $v_2$ except $\Lc v_2(v_2)$. With $\mathcal L_{ij}=\Lc h_j(h_i)$, $\mathcal D=\frac12(\mathcal L+\mathcal L^T)$, $C_L(v_2)_i=\Lc v_2(h_i)$ and $C_D(v_2)_i=\frac12[\Lc h_i(v_2)+\Lc v_2(h_i)]-\kappa_0\ip{h_i}{v_2}$,
+\[
+K_0=\mathcal D-\kappa_0+Y^T\mathcal L+\mathcal L^TY-\tfrac1cY^TY,\qquad M=C_D+Y^TC_L .
+\]
+On $T$: $b(\Wt,v_2,v_2)=0$ and $b(v_2,\Wt,v_2)\ge-\int s\abs{v_2}^2\dm$ by Lemma~\ref{l:strain}, so $\Lc v_2(v_2)-\kappa_0\nv{v_2}^2\ge\mathcal Q(v_2)-\theta\abs{\ip\qt{v_2}\ip\ut{v_2}}$. In coordinates with $\mathcal Q\ge1$ the last term is at most $\theta\abs{\ut_T}\abs{\qt_T}\mathcal Q(v_2)$, where $\ut_T,\qt_T$ are the coordinate vectors of the two functionals on $T$; this is the main part of $\epsilon$. The matrix $Y$ is found numerically (the minimiser); its choice needs no justification.
+
+\begin{lemma}\label{l:inv}
+Let
+\begin{gather*}
+p'=\tfrac4\pi\Ro\sup\abs{\uo-\ut}+\nd a\nv q+\theta\big(\nv{\uo-\ut}\nv q+\nv\ut\nv{q-\qt}\big),\\
+\kappa_1=\kappa_0-p'-2cp'^2,\qquad t_0=\frac{(1+4c\kappa_0)^{1/2}-1}{2c}-p',
+\end{gather*}
+and let $\kappa_1,t_0>0$. Then $\Lt$ is bijective, and for $g\in V'$, with $\abs g_h^2=\sum_ig(h_i)^2$,
+\begin{equation}\label{inv}
+\nv{\Lt^{-1}g}\le\frac{\nd g}{\kappa_1}+\Big(\frac{2c}{\kappa_1}\Big)^{1/2}\abs g_h,\qquad
+\nv{\Lt^{-1}g}\le\frac{\nd g}{t_0}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{l:basic}(iii) and \eqref{Lt} $\nd{(\Lt-\Lc)v}\le p'\nv v$. Let $g=\Lt v$. In \eqref{star} insert $\Lc v=g-(\Lt-\Lc)v$ (the $h_i$ are orthonormal) and use $(\xi+\eta)^2\le2\xi^2+2\eta^2$: $\kappa_0\nv v^2\le\nd g\nv v+p'\nv v^2+2c\abs g_h^2+2cp'^2\nv v^2$. This gives the bound with $\kappa_1$. Also, $\sigma=\nd{\Lc v}$ with $\nv v=1$ satisfies $\sigma+c\sigma^2\ge\kappa_0$, hence $\nd{\Lt v}\ge t_0\nv v$. In particular $\Lt$ is injective. The programs enlarge $c$ by the factor $1+10^{-6}$, which covers the defect of orthonormality of the $h_i$.
+\end{proof}
+
+\section{The curve of solutions}\label{sec:curve}
+
+\paragraph{Step 1: zeros are flows.} The two symmetries \eqref{sym} generate, modulo periods, a group of four elements that leaves $\ip\cdot\cdot$ and $b$ invariant. If $F(u,\Rey)=0$ on $V$, then for a test field $w$ without symmetry $F(u,\Rey)(w)=F(u,\Rey)(\bar w)=0$, $\bar w\in V$ being the mean of $w$ over the group. So $u$ is a weak solution. By the regularity theory of the stationary equations in a smooth channel (Galdi \cite{Galdi}) it is smooth up to the walls and there is a pressure. Fields $(f(y),0,g(y))$ are among the test fields, so the mean pressure gradient is zero.
+
+\paragraph{Step 2: contraction.} Let $Y_0$ be the value of the left bound of \eqref{inv} for $g=F_0$, and let $e_0=e(s_0,\rho)$. The numbers in Table~\ref{tab:F} give
+\begin{equation}\label{ball}
+Y_0+\frac{s_0\nd a+s_0^2\nd{\Ro b(q,q,\cdot)}}{t_0}+\frac{e_0\,\rho}{t_0}\le\rho,\qquad e_0<t_0 .
+\end{equation}
+\begin{proposition}\label{p:curve}
+For every $\abs s\le s_0$ the equation $\Phi(s,w)=0$ has exactly one solution $w=w(s)$ with $\nv w\le\rho$. The map $s\mapsto w(s)$ is analytic on $[-s_0,s_0]$, and $D_w\Phi(s,w(s))$ is bijective with $\nv{D_w\Phi^{-1}g}\le\nd g/(t_0-e_0)$.
+\end{proposition}
+\begin{proof}
+$\Phi(s,w)=0$ is the fixed-point equation $w=\mathcal T_s(w)=w-\Lt^{-1}\Phi(s,w)$. By \eqref{phi} $\mathcal T_s(0)=-\Lt^{-1}(F_0+sa+s^2\Ro b(q,q,\cdot))$, and the derivative of $\mathcal T_s$ is $-\Lt^{-1}E$, of norm at most $e_0/t_0<1$ on the ball. So \eqref{ball} says that $\mathcal T_s$ maps the ball $\nv w\le\rho$ into itself, and it is a contraction there. $D_w\Phi=\Lt(1+\Lt^{-1}E)$ is bijective with the stated bound. $\Phi$ is a polynomial, so by the implicit function theorem the solutions near $(s,w(s))$ form an analytic curve over $s$; by uniqueness it is $w(\cdot)$, which is continuous because the contraction is uniform in $s$.
+\end{proof}
+
+\paragraph{Step 3: derivatives.} Write $d(s)=sq+Pw(s)$, $\tau(s)=\theta\ell(w(s))$, and a prime for $d/ds$. Differentiating $\Phi(s,w(s))=0$ once and twice,
+\begin{align}
+D_w\Phi\,w'&=-\big(a+\tau\ip q\cdot+2s\,\Ro b(q,q,\cdot)+\Ro B(q,Pw)\big),\label{d1}\\
+D_w\Phi\,w''&=-2\theta\,\ell(w')\ip{q+Pw'}\cdot-2\Ro\,b(q+Pw',q+Pw',\cdot),\label{d2}
+\end{align}
+because $\Phi$ is quadratic and $d'=q+Pw'$. With Proposition~\ref{p:curve} this gives $\nv{w'}\le W_1$ and $\nv{w''}\le W_2$ for $\abs s\le s_0$, where
+\begin{align*}
+W_1&=\frac{\nd a+\theta\nv q^2\rho+2s_0\nd{\Ro b(q,q,\cdot)}+B_q\rho}{t_0-e_0},\\
+W_2&=\frac{2\theta\nv qW_1(\nv q+W_1)+2\big(\nd{\Ro b(q,q,\cdot)}+B_qW_1+\beta\Ro W_1^2\big)}{t_0-e_0}.
+\end{align*}
+
+\section{The sign of the curvature: proof of Theorem \ref{th:fold}}\label{sec:sign}
+
+\paragraph{Step 4: testing with $\psi$.} Let $b_\psi\in V'$, $b_\psi(v)=(Lv)(\psi)$, and
+\[
+\varpi=p(\psi)=\theta\ip{\uo}\psi-a(\psi),\qquad \gamma_\psi=\Ro\,b(q,q,\psi),\qquad m=\nd{\Ro B(q,\cdot)(\psi)} .
+\]
+By \eqref{Lt}, for every $x\in V$
+\begin{equation}\label{test}
+(\Lt x)(\psi)=b_\psi(x)+\varpi\,\ell(x).
+\end{equation}
+Here $b_\psi$ is tiny because $\psi$ is nearly a null vector of the adjoint, so \eqref{test} reads off the component of $x$ that carries the Reynolds number. From the formula for $E$ in the proof of Lemma~\ref{l:phi}, for $\abs s\le s'$ and $\nv w\le r$,
+\[
+\abs{(E(s,w)y)(\psi)}\le e_\psi(s',r)\nv y,\quad
+e_\psi(s',r)=\theta\nv q\big(s'\abs{\ip q\psi}+2r\nv\psi\big)+s'm+2\Ro\beta\nv\psi\,r .
+\]
+
+\paragraph{Step 5: $\tau$ is strictly concave.} Test \eqref{d2} with $\psi$, write $D_w\Phi=\Lt+E$ and use \eqref{test} for $x=w''$:
+\[
+\varpi\,\ell(w'')=-b_\psi(w'')-(Ew'')(\psi)-2\theta\ell(w')\ip{q+Pw'}\psi-2\Ro\,b(q+Pw',q+Pw',\psi).
+\]
+The last term is $-2\gamma_\psi$ plus terms with $w'$. So for all $\abs s\le s_0$
+\begin{equation}\label{eta}
+\begin{gathered}
+\varpi\,\ell(w''(s))\le-\eta,\\
+\eta=2\gamma_\psi-\big(\nd{b_\psi}+e_\psi(s_0,\rho)\big)W_2-2\theta\nv qW_1\big(\abs{\ip q\psi}+\nv\psi W_1\big)\\
+{}-2\big(mW_1+\Ro\beta\nv\psi W_1^2\big).
+\end{gathered}
+\end{equation}
+
+\paragraph{Step 6: the slope at $s=0$.} Let $\rho_0\le\rho$ satisfy \eqref{ball} with $s_0$ replaced by $0$, so $\nv{w(0)}\le\rho_0$, and let $W_{1,0}$ be $W_1$ with $s_0,\rho$ replaced by $0,\rho_0$. Test \eqref{d1} at $s=0$ with $\psi$:
+\begin{equation}\label{eta1}
+\abs{\varpi\,\ell(w'(0))}\le\eta_1=\abs{a(\psi)}+\big(\theta\nv q\abs{\ip q\psi}+m\big)\rho_0+\big(e_\psi(0,\rho_0)+\nd{b_\psi}\big)W_{1,0}.
+\end{equation}
+
+\paragraph{Step 7: exactly one critical point.} The numbers give $\varpi>0$, $\eta>0$ and
+\begin{equation}\label{final}
+\eta_1<\eta\,s_0\qquad(\text{the quotient }\eta_1/(\eta s_0)\text{ is at most }0.0291).
+\end{equation}
+Since $\tau=\theta\ell(w)$, \eqref{eta} gives $\tau''\le-\theta\eta/\varpi<0$ on $[-s_0,s_0]$, and with \eqref{eta1} and \eqref{final} $\tau'(-s_0)\ge(\theta/\varpi)(\eta s_0-\eta_1)>0>\tau'(s_0)$. So $\tau$ has exactly one critical point $s^*$, a strict maximum, and $\abs{s^*}\le\eta_1/\eta$. For $\Rey(s)=\Ro/(1+\tau(s))$ this means: $\Rey$ is strictly decreasing before $s^*$, strictly increasing after it, and
+\[
+\Rey''=\Ro\Big(\frac{-\tau''}{(1+\tau)^2}+\frac{2\tau'^2}{(1+\tau)^3}\Big)>0 .
+\]
+Put $w^*=w(s^*)$, $\us=\uo+s^*q+Pw^*$ and $\Rs=\Rey(s^*)$.
+
+\paragraph{Step 8: the numbers.} $\nv{\us-\uo}\le\abs{s^*}\nv q+\rho\le7.4\e{-7}$. To locate $\Rs$ test $\Phi(s^*,w^*)=0$ with $\psi$:
+\begin{multline}\label{tau}
+\varpi\abs{\ell(w^*)}\le\abs{F_0(\psi)}+\abs{s^*}\abs{a(\psi)}+\nd{b_\psi}\rho+{s^*}^2\gamma_\psi\\
++\theta\nv q\rho\big(\abs{s^*}\abs{\ip q\psi}+\nv\psi\rho\big)+\abs{s^*}m\rho+\Ro\beta\nv\psi\rho^2 .
+\end{multline}
+This bounds $\abs{\tau(s^*)}$, and $\abs{\Rs-\Ro}\le\Ro\abs{\tau(s^*)}/(1-\abs{\tau(s^*)})\le1.71\e{-7}$. The largest term is $\abs{F_0(\psi)}$, and this in turn is the bound for the rounding errors of this one number; program 1 has the smaller bound and gets $1.25\e{-7}$.
+
+\paragraph{Step 9: parts \textup{(b)} and \textup{(c)}.} By Lemma~\ref{l:chart} and Proposition~\ref{p:curve} the steady solutions in $\nbh$ are exactly the pairs $\chi(s,w(s))$, $\abs s\le s_0$, and different $s$ give different pairs. $\Rey$ takes its smallest value $\Rs$ only at $s^*$, and each value above $\Rs$ and up to $\min\Rey(\pm s_0)$ exactly twice. By $\tau(s^*)-\tau(\pm s_0)\ge\frac{\theta\eta}{2\varpi}(s_0-\abs{s^*})^2$
+\[
+\Rey(\pm s_0)-\Rs\ \ge\ \frac{\Ro}{(1+\abs{\tau(s^*)})^2}\,\frac{\theta\eta}{2\varpi}\,(s_0-\abs{s^*})^2\ \ge\ 3.7\e{-8}.
+\]
+
+\paragraph{Step 10: part \textup{(a)}.} At $(s^*,w^*)$ the derivative $D\Phi=(\partial_s\Phi,D_w\Phi):\R\times V\to V'$ is onto, because $D_w\Phi$ is, and its kernel is spanned by $(1,w'(s^*))$. $\chi$ is an affine bijection, so $DG(\us,\tau^*)$, $\tau^*=\tau(s^*)$, is onto $V'$ and its kernel is spanned by
+\[
+\big(q+Pw'(s^*),\ \theta\ell(w'(s^*))\big)=(\vs,0),\qquad\vs=q+Pw'(s^*)=u'(s^*),
+\]
+since $\tau'(s^*)=0$. The vectors $y$ with $D_uG(\us,\tau^*)y=0$ are those with $(y,0)$ in this kernel: the multiples of $\vs$; and $\vs\ne0$, since $\nv{Pw'}\le W_1<\nv q$. By \eqref{G} $D_uG(\us,\tau^*)=(1+\tau^*)D_uF(\us,\Rs)$, so $D_uF(\us,\Rs)$ has the one-dimensional kernel spanned by $\vs$. It is the Riesz isomorphism plus a compact operator, so its range is closed and has codimension one, and $\ps$ is defined up to a factor. As $DG$ is onto, $D_\tau G(\us,\tau^*)=\ip\us\cdot$ is not in this range, that is $\ip\us\ps\ne0$. From $F(\us,\Rs)=0$ we get $D_{\Rey}F(\us,\Rs)=N(\us)=-\ip\us\cdot/\Rs$; so it is not in the range either. Finally differentiate $G(u(s),\tau(s))=0$ twice at $s^*$ and test with $\ps$. The term $D_uG\,u''$ gives $0$, the mixed term contains $\tau'(s^*)=0$, and there remains
+\[
+D_{uu}G(\us,\tau^*)[\vs,\vs](\ps)=-\tau''(s^*)\,\ip\us\ps\ne0 .
+\]
+$D_{uu}G=(1+\tau^*)D_{uu}F$. This is the last statement of (a).
+
+\paragraph{Step 11: the flow is three-dimensional.}\phantomsection\label{sec:end} The parts of $\uo$ in the modes $(l,n)=(0,1)$ and $(1,0)$ have norms $0.767$ and $0.218$ (finite sums, evaluated in double precision by the check program). Both exceed $7.4\e{-7}$ by a factor of more than $10^5$, so $\us$ has both modes. A field that is constant in the horizontal direction $(\cos\omega,\sin\omega)$ contains only modes with $\pm\alpha l\cos\omega\pm\gamma n\sin\omega=0$; the two modes exclude each other. In particular $\us\ne0$. This proves Theorem~\ref{th:fold}.\qed
+
+\begin{remark}
+(i) $\nbh$ contains all $(u,\Rey)$ with $\nv{u-\us}\le4\e{-8}$ and $\abs{\Rey-\Rs}\le10^{-5}$. Indeed \eqref{ball} also holds with $s_0,\rho$ replaced by $6.6\e{-7}\ge\abs{s^*}$ and $3.2\e{-8}$, so $\nv{w^*}\le3.2\e{-8}$. For such $(u,\Rey)$ the number $\tau$ differs from $\tau^*$ by at most $4.6\e{-8}$, so by \eqref{coord} $w$ differs from $w^*$ by at most $(4^2+2.3^2)^{1/2}\e{-8}$, up to a relative error of $10^{-7}$, that is by less than $4.7\e{-8}$, and $s$ from $s^*$ by at most $4.1\e{-8}$.
+(ii) Near the fold $\Rey(s)-\Rs\approx\frac12\Rey''(s^*)(s-s^*)^2$ with $\Rey''(s^*)=251.75$ in floating point. Proved is $\Rey''\ge156$ on the whole curve.
+\end{remark}
+
+\section{Rounding}\label{sec:round}
+
+Input numbers are doubles, taken as exact. Tables of $\phi_j,\psi_j$ and their derivatives at the quadrature points, and the weights, are computed with $300$ bits (ball arithmetic, program 1) or $260$ bits (program 2) and rounded to double. The quadrature rules (Gauss, Clenshaw--Curtis) are exact for the polynomials that occur. All else, except the last step, is double precision with a priori bounds, not interval arithmetic:
+
+\emph{Sums and products.} If an expression in $+,-,\times$ has at most $m$ roundings on every path from an input to the result, its error is at most $\gamma_m=mu/(1-mu)$, $u=2^{-53}$, times the value of the same expression with absolute values \cite{Higham}. This holds for every order of summation. Every array is therefore computed twice, the second time with absolute values. Allowed are $m=4000$ (program 1) and $m=3000$ (program 2) for the matrices, and $m=20\,000$ (program 1) and $m=1200$ (program 2) for residuals, sizes and strain. The programs count the longest path from the sizes of the arrays and stop if the allowance is too small.
+
+\emph{Products on a grid.} The residuals of the $110\,983$ coefficients are the delicate part, because \eqref{ball} and \eqref{final} need $\nd{F_0}$ of size $10^{-9}$. Program 1 forms the convolution sums of the Fourier coefficients. Program 2 multiplies the fields on a grid in physical space, and there one has to count with care.
+
+\begin{lemma}\label{l:grid}
+Let $f$ be a sum of products of stored fields and their gradients, with wave numbers $l\le L_f$, $n\le N_f$ and degree $\le J_f$ in $y$, and let $\hat f=f+e$ be its computed values on the grid of $2L_f+1$ points in $x$, $2N_f+1$ points in $z$ and $M+1$ Clenshaw--Curtis points in $y$, where $M+1\ge2(j_t+2)$ and $M+1\ge J_f+j_t+2$. Then for every field $v$ that is a combination of basis fields with $l\le L_f$, $n\le N_f$, $j\le j_t$ the sum over the grid, with the weights $\omega$ of the grid,
+\[
+\Big|\sum\omega\,e\cdot v\Big|\le\Big(\sum\omega\abs e^2\Big)^{1/2}\nn v\le\tfrac2\pi\Big(\sum\omega\abs e^2\Big)^{1/2}\nv v .
+\]
+\end{lemma}
+\begin{proof}
+The grid integrates $\abs v^2$ exactly: in $x$ and $z$ because $2L_f<2L_f+1$ and $2N_f<2N_f+1$, in $y$ by the degree. The weights are positive. Now use the inequality of Cauchy and Schwarz and Lemma~\ref{l:basic}(i).
+\end{proof}
+So the errors made on the grid enter a dual norm once, not once for every Fourier mode. All basis fields to which the exact functional does not vanish are of the kind in the lemma. The roundings in the projection onto the basis are treated as before, with the mean of $\abs{\hat f}$ over $x$ and $z$. A test of the lemma with artificial errors is part of the programs (\file{check/rounding.py}).
+
+\emph{Positive definiteness.} Let $K$ be the computed matrix for \eqref{matrix}. The exact one differs from it by at most $e_K$ in the spectral norm, where $e_K$ is the sum of the bounds above. If the Cholesky factorisation of $K-(e_K+2\gamma_{n+2}\sum_i\abs{K_{ii}})$ runs to its end in floating point, the exact matrix is positive definite (Rump \cite{Rump}).
+
+The last step, from the bounds in Table~\ref{tab:F} to the statements, is done in ball arithmetic (program 1) and interval arithmetic (program 2).
+
+\section{All finite checks}\label{sec:checks}
+
+Tables~\ref{tab:O} and \ref{tab:F} list everything that the computer has to establish. Upper bounds are rounded up. Program 1 and program 2 do not import each other: complex Fourier modes, Gauss points and convolution sums in the one, real cosines and sines, Clenshaw--Curtis points and products on a physical grid in the other. They are not independent in the full sense: both have the same author and use the formulas of this paper. Either program alone proves the theorem.
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+& program 1 & program 2 & check program\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{inequality \eqref{star}: $\kappa_0=0.05$, $c=60$, $\Lambda=372$, block $2388$}}\\
+tail fields coupled & $157\,199$ & $158\,058$ & $161\,901$\\
+factor $(1-\epsilon)^{-1}$ & $1.001833$ & $1.001851$ & $1.001833$\\
+smallest eigenvalues before the shift (floating point) & $0.0350$, $0.5323$ & $0.0350$, $0.5323$ & $0.0350$, $0.5323$\\
+shift for all errors & $4.64\e{-3}$ & $2.64\e{-3}$ & $2.75\e{-3}$\\
+Cholesky after the shift & succeeds & succeeds & succeeds\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{strain, Lemma~\ref{l:strain}: $\bar S=3.6$}}\\
+grid (half in $x$, half in $y$) & $390\times1196\times677$ & $480\times1472\times833$ & $360\times1104\times625$\\
+$\eta_0$ & $0.0099$ & $0.0131$ & $0.0117$\\
+$s+D(\Wt)\ge\eta_0$ and $\le\bar S$ on the grid & holds & holds & holds\\
+$\sup s$ (needed: at most $1.6013$) & $1.5966$ & $1.5966$ & $1.5966$\\
+\bottomrule
+\end{tabular}
+\caption{The checks that concern all of $V$. The three columns contain error bounds. With $\Lambda=420$ (block $2870$, $174\,239$ tail fields) the check program proves \eqref{star} again, with smallest eigenvalue $0.0614$ and shift $3.53\e{-3}$.}
+\label{tab:O}
+\end{table}
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+& program 1 & program 2 & check program\\
+\midrule
+$\nd{F_0}$ & $1.065\e{-9}$ & $1.014\e{-9}$ & $8.942\e{-10}$\\
+$\abs{F_0}_h$ & $1.63\e{-10}$ & $1.06\e{-10}$ & --\\
+$\abs{F_0(\psi)}$ & $7.4\e{-11}$ & $1.1\e{-10}$ & $1.1\e{-15}$\\
+$\nd a$, $a=Lq$ & $1.205\e{-8}$ & $1.197\e{-8}$ & $1.171\e{-8}$\\
+$\abs{a(\psi)}$ & $1.6\e{-10}$ & $2.7\e{-10}$ & $6\e{-16}$\\
+$\nd{b_\psi}$ & $1.225\e{-9}$ & $1.202\e{-9}$ & $7.51\e{-10}$\\
+$\nd{\Ro b(q,q,\cdot)}$ & $1.6656$ & $1.6656$ & $1.66547$\\
+$m$ & $1.8539$ & $1.8539$ & $1.85377$\\
+$\gamma_\psi$ & $0.0754536$ & $0.0754536$ & $0.07545365$\\
+$\ip{\uo}\psi$; $\ip q\psi$ & $0.130694$; $-0.046315$ & $0.130694$; $-0.046315$ & $0.1306939$; $-0.0463154$\\
+$\nv{\uo}$ & $1.316982$ & $1.316982$ & $1.316982$\\
+$\sup\abs q$; $\sup\abs{\uo-\ut}$ & $0.3669$; $5.86\e{-6}$ & $0.3812$; $5.79\e{-6}$ & $0.3388$; $1.25\e{-6}$ (grid)\\
+$\nv{\uo-\ut}$; $\nv{q-\qt}$ & $6.44\e{-6}$; $5.17\e{-5}$ & the same & $6.43\e{-6}$; $5.16\e{-5}$\\
+$\beta$ & $1.3767106$ & $1.39926$ & $1.3767106$\\
+\midrule
+$p'$ & $0.0017726$ & $0.0017553$ & $0.0022736$\\
+$\kappa_1$; $t_0$ (lower bounds) & $0.047850$; $0.019940$ & $0.047875$; $0.019957$ & --; $0.019439$\\
+$\varpi$ & $0.261388$ & $0.261388$ & $0.261387$\\
+\eqref{ball}: prescribed radius $\rho$ & holds, $8.4\e{-8}$ & holds, $8.4\e{-8}$ & holds, $1.13\e{-7}$\\
+$\rho_0$ & $3.04\e{-8}$ & $2.65\e{-8}$ & $5.52\e{-8}$\\
+$W_1$; $W_2$ & $0.00477$; $247.0$ & $0.00481$; $250.7$ & $0.00515$; $263.0$\\
+$-\tau''\ge$ (floating point: $1.1547$) & $0.7289$ & $0.7200$ & $0.6537$\\
+$\abs{\tau'(0)}\le$ & $4.77\e{-7}$ & $4.14\e{-7}$ & $9.02\e{-7}$\\
+\eqref{final}: $\eta_1/(\eta s_0)$ (needed: below $1$) & $0.0291$ & $0.0256$ & $0.0614$\\
+$\abs{s^*}$ & $6.54\e{-7}$ & $5.75\e{-7}$ & $1.38\e{-6}$\\
+$\abs{\Rs-\Ro}$ & $1.25\e{-7}$ & $1.71\e{-7}$ & $1.91\e{-7}$\\
+$\nv{\us-\uo}$ & $7.38\e{-7}$ & $6.59\e{-7}$ & --\\
+two solutions up to $\Rs+$ & $3.79\e{-8}$ & $3.77\e{-8}$ & --\\
+\bottomrule
+\end{tabular}
+\caption{Residuals, sizes and the last step, $\theta=2$, $s_0=2.25\e{-5}$. Columns 1 and 2 are proved bounds. In the third column the numbers above the line are floating-point values without error bounds; below the line it contains bounds, computed in interval arithmetic by a separate program from the bounds of programs 1 and 2, all rounded outward. It uses only the right-hand bound in \eqref{inv} and therefore needs no value on the block; the price is a larger radius.}
+\label{tab:F}
+\end{table}
+
+\paragraph{Controls.} Wrong versions of the checks have to be refused, and are:
+\begin{center}\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+changed & what is found & verdict\\
+\midrule
+\eqref{star} without the rank-one term & eigenvalues $-0.055$, next $+0.126$ & program 2, check: refused\\
+\eqref{star}, $\psi$ in place of $q$ in this term & $-0.043$, next $+0.083$ & program 2, check: refused\\
+$\Ro+0.001$ in place of $\Ro$ & $\nd{F_0}\le6.1\e{-6}$, no radius & program 1: refused\\
+coefficients of $\uo$ below $2\e{-6}$ dropped & $\nd{F_0}\le9.6\e{-5}$, no radius & program 2: refused\\
+\bottomrule
+\end{tabular}
+\end{center}
+The control in the top line has to fail in exactly this way: without the Reynolds number as an unknown the linearisation has one null direction, and exactly one negative direction appears.
+
+\paragraph{Tests.} (i) The matrices of $\Lt$ that programs 1 and 2 build in their own bases have the same singular values up to $3\e{-10}$ (cutoff $200$, size $913$). (ii) On a small block the matrix of the check program agrees with an evaluation of the forms on a grid, without matrices, up to $10^{-13}$ (relative). (iii) $\Ro B(q,q)(\psi)=0.1509073$ is computed separately from $\gamma_\psi=0.0754536$; it has to be twice this number.
+
+\paragraph{The further check program.} The third program (\file{programs/check}) was written from the text of the statement and the proof, without import from the other two. It shares with them the formulas and the stored numbers. It assembles the matrices of \eqref{star} by rows, with its own quadrature, symmetry rules and rounding bound. In a separate part, in floating point, it evaluates all forms by fast Fourier transforms on a grid and solves for the fold by its own Newton method. With $58\,265$ unknowns it finds $\Rs=218.029747493$, the null vector equal to $q$ up to $4.4\e{-6}$, the left null vector equal to $\psi$ up to $10^{-9}$ (cosine), $\Rey''=251.753$ and the smallest singular value $0.0529$ of $\Lt$, where the proof needs only $0.01994$.
+
+\subsection{Floating point: resolution, and the two branches}\label{sec:branches}
+
+\emph{Nothing in this subsection is proved.} The computed Reynolds number of the fold for increasing numbers of unknowns is
+\begin{center}\footnotesize
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+unknowns & $1309$ & $3136$ & $6177$ & $10\,719$ & $25\,627$ & $110\,983$\\
+$\Rs$ & $217.7984$ & $218.0232$ & $218.02984$ & $218.0297491$ & $218.0297475$ & $218.0297475$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Our own earlier value was $217.80$, from the smallest of these computations. At that resolution the defect $\nd{F_0}$ of the solution, taken over all of $V$, is $0.036$. None of the truncations gives a value near $218.5$.
+
+From the fold the check program follows both solutions with $25\,627$ unknowns; Figure~\ref{fig:branches}(a) shows the result. The mean shear stress at the walls, divided by the laminar value, is
+\begin{center}\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+$\Rey$ & $218.0297$ & $220$ & $250$\\
+\midrule
+lower branch & $1.8672$ & $1.7773$ & $1.5871$\\
+upper branch & $1.8672$ & $1.9720$ & $2.3643$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $\Rey=250$ the solution on the lower branch differs from the field stored with \cite{Comp} by less than $4\e{-10}$ in $\nv\cdot$. The upper one is at distance $0.92$ from it. A proof that the branch leads from the fold to $\Rey=250$ would need a chain of about ten to twenty pieces of the kind treated here, with polynomials in place of the line $\uo+sq$. We have not carried it out.
+
+\subsection{Refused runs and corrections}\label{sec:history}
+
+Several runs were refused by the bounds of the programs themselves before the runs in the tables. No constant of the proof ($\kappa_0$, $c$, $\theta$, $\Lambda$, the cut \eqref{cut}, $s(y)$, $s_0$) and no stored field was changed after a refusal.
+\begin{itemize}
+\item Before the constants were chosen, a floating-point test showed that \eqref{star} is false for $\kappa_0=0.08$, $c=30$ and a block of $2229$ (smallest eigenvalue $-0.036$). Since \eqref{final} does not need so large a $\kappa_0$, we took $\kappa_0=0.05$, $c=60$.
+\item Program 2 refused the strain bound: its grid was too coarse for this field, and the bound for $\sup s$ was taken on too few intervals ($1.6096$ in place of $1.6013$). Both programs now use finer grids.
+\item Program 2 refused the last step: its bound for $\nd{F_0}$ was $2.30\e{-8}$, of which $2.2\e{-8}$ was its own estimate of rounding errors, counted once for every Fourier mode. Lemma~\ref{l:grid} is the correction. Its search for the radius returned a value that was larger than necessary; this was corrected too.
+\item Program 1 stopped before computing the residuals: its count of roundings, $14\,037$, exceeded the allowance of $12\,000$. The allowance is now $20\,000$. The slightly larger bounds are those in Table~\ref{tab:F}. The last step of program 1 then read one constant in a wrong format and was corrected in this point.
+\item At this time each program chose its own radius, $8.27\e{-8}$ and $7.84\e{-8}$. Now both check \eqref{ball} for the prescribed $\rho=8.4\e{-8}$, so that the theorem speaks of one neighbourhood. This concerns the last step only: strain, residuals and sizes do not depend on $\rho$. With the larger radius the bound for $\nv{\us-\uo}$ in the theorem became $7.4\e{-7}$ and the length of the interval in (c) $3.7\e{-8}$; before, program 2 alone had given $6.5\e{-7}$ and $3.8\e{-8}$.
+\item The check program left the strain bound undecided on a coarser grid (smallest eigenvalue $0.0182$, possible loss between grid points $0.0208$). On the grid of Table~\ref{tab:O} it proves the bound.
+\end{itemize}
+
+\section{Programs}\label{sec:programs}
+
+The folder contains the data, all programs and the logs. \file{sh programs/verify.sh python3 quick out} checks the checksums and computes everything except the large matrices with both programs; \file{full} repeats the whole proof with both programs, the controls, the tests, the further check program and the two branches (less than $1$~GB of memory). Every new log is compared with the stored one: counts exactly, other numbers to half a per cent. The logs in \file{logs/} come from runs of exactly these programs, as far as these were finished when this version was made. \file{logs/earlier/} contains complete runs of all parts of the proof and of the controls with the programs before the last small changes: names of files, one more printed line, and the prescribed radius $\rho$ in place of a radius chosen by each program ($8.27\e{-8}$ and $7.84\e{-8}$); the bounds before the last step are the same. \file{README.md} lists what each file does, and the times.
+
+\paragraph{Format of the data.} \file{fold.npz}: arrays \texttt{x} ($\uo$), \texttt{q}, \texttt{psi} of $110\,983$ coefficients with respect to \eqref{fields} in the order $l=0..25$, $n=0..38$, poloidal before toroidal, $j$ increasing; kept are the $(l,n,j)$ with $(l/25.5)^3+(n/38.5)^3+(j/80.5)^3\le1$ that the symmetries allow; the array \texttt{p} contains $\alpha$, $\gamma$, $\Ro$ and the cut. \file{fold.json}: the constants of the proof. \file{solution\_re250.npz}: the field stored with \cite{Comp}, used only for the comparison in Section~\ref{sec:branches}. The programs contain the rules in full.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{Ahmed} M.~A. Ahmed, A.~S. Sharma, New equilibrium solution branches of plane Couette flow discovered using a project-then-search method, arXiv:1706.05312 (2017).
+\bibitem{AT} G.~Arioli, Computer-assisted proofs of bifurcations in PDEs, talk at the workshop Bifurcations in Differential Equations, Politecnico di Milano, 9 June 2026; abstract at \url{https://www.mate.polimi.it/events/BIFDE26/}.
+\bibitem{AGK} G.~Arioli, F.~Gazzola, H.~Koch, Uniqueness and bifurcation branches for planar steady Navier--Stokes equations under Navier boundary conditions, J. Math. Fluid Mech. 23 (2021), 49.
+\bibitem{AK} G.~Arioli, H.~Koch, A Hopf bifurcation in the planar Navier--Stokes equations, J. Math. Fluid Mech. 23 (2021), 70; arXiv:2009.12762.
+\bibitem{BCF} D.~Blanco, M.~Cadiot, D.~Fassler, Proving the existence of localized patterns and saddle node bifurcations in 1D activator-inhibitor type models, arXiv:2509.17099 (2025).
+\bibitem{CleverBusse} R.~M. Clever, F.~H. Busse, Tertiary and quaternary solutions for plane Couette flow, J. Fluid Mech. 344 (1997), 137--153.
+\bibitem{Comp} A steady three-dimensional flow between moving walls with exactly one growing disturbance in its symmetry class: a computer-assisted proof for plane Couette flow at Reynolds number 250 (companion paper, by the author of the present one), December 2026, \companionlink.
+\bibitem{CR} M.~G. Crandall, P.~H. Rabinowitz, Bifurcation, perturbation of simple eigenvalues, and linearized stability, Arch. Rational Mech. Anal. 52 (1973), 161--180.
+\bibitem{Galdi} G.~P. Galdi, An Introduction to the Mathematical Theory of the Navier--Stokes Equations: Steady-State Problems, 2nd ed., Springer, 2011.
+\bibitem{GHC09} J.~F. Gibson, J.~Halcrow, P.~Cvitanovi\'c, Equilibrium and travelling-wave solutions of plane Couette flow, J. Fluid Mech. 638 (2009), 243--266; arXiv:0808.3375 (2008).
+\bibitem{Higham} N.~J. Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., SIAM, 2002.
+\bibitem{Keller} H.~B. Keller, Numerical solution of bifurcation and nonlinear eigenvalue problems, in: Applications of Bifurcation Theory (P.~H. Rabinowitz, ed.), Academic Press, 1977, 359--384.
+\bibitem{Kim} M.~Kim, M.~T. Nakao, Y.~Watanabe, T.~Nishida, A numerical verification method of bifurcating solutions for 3-dimensional Rayleigh--B\'enard problems, Numer. Math. 111 (2009), 389--406.
+\bibitem{MS} G.~Moore, A.~Spence, The calculation of turning points of nonlinear equations, SIAM J. Numer. Anal. 17 (1980), 567--576.
+\bibitem{Nagata} M.~Nagata, Three-dimensional finite-amplitude solutions in plane Couette flow: bifurcation from infinity, J. Fluid Mech. 217 (1990), 519--527.
+\bibitem{Romanov} V.~A. Romanov, Stability of plane-parallel Couette flow, Funct. Anal. Appl. 7 (1973), 137--146.
+\bibitem{Rump} S.~M. Rump, Verification of positive definiteness, BIT Numer. Math. 46 (2006), 433--452.
+\bibitem{SelbergC} K.~Selberg, A computer-assisted proof of a three-dimensional equilibrium of plane Couette flow, repository \url{https://github.com/krisselberg/nagata-3d-cap-cert}, version 1.0.0 of 9 December 2026, version 2.1.0 of 18 December 2026.
+\bibitem{SelbergP} K.~Selberg, A computer-assisted existence proof of three-dimensional traveling waves in circular Hagen--Poiseuille pipe flow, arXiv:2612.18061 (2026).
+\bibitem{Talenti} G.~Talenti, Best constant in Sobolev inequality, Ann. Mat. Pura Appl. 110 (1976), 353--372.
+\bibitem{Waleffe98} F.~Waleffe, Three-dimensional coherent states in plane shear flows, Phys. Rev. Lett. 81 (1998), 4140--4143.
+\bibitem{Waleffe03} F.~Waleffe, Homotopy of exact coherent structures in plane shear flows, Phys. Fluids 15 (2003), 1517--1534.
+\end{thebibliography}
+\end{document}
