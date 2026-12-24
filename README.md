@@ -80,6 +80,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Superfluid stiffness of two-dimensional quantum rotors at positive temperature | `film-stiffness/` | complete |
 | Bounds for the depth to which a magnetic field enters a quantum rotor model with a surface | `penetration-depth/` | complete |
 | Winding states in homogeneous rings of quantum rotors: exponential lower bounds for their life | `winding-states/` | complete |
+| Two pairs of holes attract each other in the t-Jz model on the square lattice: a computer-assisted proof, uniform in the volume | `hole-pairs-attract/` | complete |
 
 More papers are added when their last checks are done.
 
