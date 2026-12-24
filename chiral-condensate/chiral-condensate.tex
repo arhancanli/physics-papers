@@ -1,0 +1,714 @@
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\PaperLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,microtype,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A lower bound for the chiral condensate in strongly coupled SU(3) lattice gauge theory with one staggered fermion field}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\EE}{\mathbb E}
+\newcommand{\abs}[1]{\lvert #1\rvert}\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\av}[1]{\langle #1\rangle}\newcommand{\cc}[1]{\overline{#1}}
+\newcommand{\bpsi}{\bar\psi}\newcommand{\eps}{\varepsilon}\newcommand{\ii}{\mathrm i}\newcommand{\ee}{\mathrm e}\newcommand{\dd}{\mathrm d}
+\newcommand{\Lam}{\Lambda}\newcommand{\hop}{\mathrm{hop}}\newcommand{\st}{\mathrm{st}}\newcommand{\pivec}{\boldsymbol\pi}
+\newcommand{\cA}{\mathcal A}\newcommand{\hc}{\hat c}\newcommand{\SU}{\mathrm{SU}(3)}
+\newcommand{\tn}[1]{\lVert #1\rVert_1}\newcommand{\hs}[1]{\lVert #1\rVert_2}
+\newcommand{\ket}[1]{\lvert #1\rangle}\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\file}[1]{\texttt{\small #1}}
+\DeclareMathOperator{\tr}{tr}\DeclareMathOperator{\Tr}{Tr}\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\diag}{diag}\DeclareMathOperator{\cof}{cof}
+\emergencystretch=2em
+\title[Chiral condensate in strongly coupled SU(3) lattice gauge theory]{A lower bound for the chiral condensate\\ in strongly coupled SU(3) lattice gauge theory\\ with one staggered fermion field,\\ for all $0\le\beta\le\frac12$}
+\author{\PaperAuthor}
+\date{Version 1, December 2026}
+\begin{document}
+\begin{abstract}
+We consider Euclidean lattice gauge theory in four dimensions with gauge group SU(3), one staggered fermion field and Wilson's plaquette action, at strong but finite coupling. We prove that for every $\beta=6/g^2$ between $0$ and $\frac12$ the chiral condensate, with the fermion mass sent to zero after the infinite-volume limit, is at least $0.232$ in the usual units (hopping $\frac12$), and at least $0.60$ for $\beta\le\frac14$. So the U(1) remnant of chiral symmetry that the lattice action has at mass zero is spontaneously broken. The same holds, with smaller constants, for every fixed even extent $N_t\ge8$ of the lattice in the time direction. If the hopping in the time direction is made large at small $\beta$, the condensate vanishes; for this part no constants are computed. Results of this type were proved before by Tomboulis and Yaffe for SU(2) and by Tomboulis for SU($N$) at large chemical potential. The proof uses reflection positivity and infrared bounds. The bound on the fluctuations of the meson field holds for every $\beta\ge0$; only one inequality for a single link needs small $\beta$. It is reduced by hand to an inequality in four real variables, which two separately written programs certify by interval arithmetic. The result concerns a lattice at strong coupling: the approach to a theory without lattice needs $\beta$ of about $6$ and more, and nothing is proved there.
+\end{abstract}
+\maketitle
+
+\section{The question and the results}\label{sec:intro}
+\subsection{In plain words}
+Protons and neutrons are made of quarks, and yet the masses of their three quarks add up to only about one per cent of their mass. Where does the rest come from? In 1960 Nambu compared the vacuum with a superconductor \cite{Nambu}. In a superconductor electrons of opposite momentum pair up, and the pairs give the excitations an energy gap that the single electrons do not have. In the same way, massless fermions could pair up in the vacuum, particles with antiparticles, and the pairs would give a mass to everything that moves through them. A year later Nambu and Jona-Lasinio worked this out in a model \cite{NJL}. The equations of massless quarks have a symmetry, called chiral, that forbids a mass. The vacuum does not share it, and the number that measures this is the density of pairs, the \emph{chiral condensate} $\av{\bpsi\psi}$. Particles like the pion are light because a broken continuous symmetry brings massless waves with it.
+
+That such pairs form in the theory of the strong force is supported by very large computer simulations and by experiment. We know of no proof. The simulations replace space and time by a lattice, a formulation due to Wilson \cite{Wilson}. The fields of the force are SU(3) matrices $U$ on the links of the lattice, and a number $\beta=6/g^2$ tells how strongly they are forced to be smooth. The lattice becomes invisible for large $\beta$; simulations work at $\beta$ of about $6$ and more. For small $\beta$, at strong coupling, the matrices fluctuate wildly and the lattice is coarse. The numbers found there are not the numbers of nature. But the question makes sense there too: the gauge group and the quark fields are there, the action has a chiral symmetry (or rather a part of it), and one can ask for a proof that the vacuum breaks it.
+
+This paper gives such a proof for a small interval of coupling constants, $0\le\beta\le\frac12$, with an explicit lower bound for the condensate. At $\beta=0$ the matrices on different links are independent, all of them can be integrated out one by one, and what is left is a gas of mesons and baryons on the lattice. For $\beta>0$ this is no longer possible. The point of the paper is a way to treat $\beta>0$ without integrating the matrices out.
+
+\subsection{The model}\label{sec:model}
+Let $\Lam=\prod_{\mu=0}^3\Z/L_\mu\Z$ with even sides $L_\mu\ge4$ and $V=\abs\Lam$ sites. Each link $(x,x+\mu)$ carries $U_\mu(x)\in\SU$ with Haar measure. Each site carries Grassmann variables $\psi_a(x),\bpsi_a(x)$, $a=1,2,3$. The weight is $\ee^A$,
+\begin{multline}\label{action}
+A=\sum_{x,\mu}\eta_\mu(x)\bigl[\bpsi(x)U_\mu(x)\psi(x+\mu)-\bpsi(x+\mu)U_\mu(x)^\dagger\psi(x)\bigr]\\+m\sum_xM(x)+\frac\beta3\sum_p\re\tr U_p,\qquad M(x)=\sum_a\bpsi_a(x)\psi_a(x),
+\end{multline}
+with the staggered signs $\eta_\mu(x)=(-1)^{x_0+\dots+x_{\mu-1}}$ \cite{KS,Susskind}; $U_p$ is the product of the four matrices around the plaquette $p$. The fermions are antiperiodic in all four directions, that is, the links that close the torus carry an extra sign $-1$. Expectations are written $\av\cdot=\av\cdot_{\Lam,\beta,m}$. In the usual normalisation the hopping has a factor $\frac12$: with $\psi_\st=\sqrt2\,\psi$ one gets the mass $m_0=m/2$ and
+\begin{equation}\label{units}
+\av{\bpsi\psi}_\st=2\av M .
+\end{equation}
+
+Let $\eps(x)=(-1)^{x_0+x_1+x_2+x_3}$. For $m=0$ the action does not change under
+\begin{equation}\label{U1}
+\psi(x)\to\ee^{\ii\alpha\eps(x)}\psi(x),\qquad\bpsi(x)\to\bpsi(x)\ee^{\ii\alpha\eps(x)},
+\end{equation}
+since each hopping term connects an even and an odd site. This group U(1) is what the lattice action keeps of chiral symmetry. The mass term is not invariant: $\alpha=\pi/2$ turns $M$ into $-M$. So $\av M=0$ at $m=0$ in every finite box, and the symmetry is spontaneously broken if $\av M$ stays away from $0$ when \emph{after} the infinite-volume limit the mass goes to $0$.
+
+\subsection{Results}\label{sec:results}
+We say that boxes tend to infinity \emph{regularly} if all sides that are not kept fixed tend to infinity and the ratios of these sides stay bounded. (Some condition of this kind is needed in the proof: see the end of Section~\ref{sec:sums}.) Let
+\begin{equation}\label{Bdef}
+\mathcal B(\delta,K,m)=\sqrt{\delta+\tfrac14K^2m^2}-\tfrac12Km .
+\end{equation}
+
+\begin{theorem}[all sides large]\label{thm:zero}
+Let the boxes tend to infinity regularly, with all four sides even. Then for $0<m\le1$
+\[
+\liminf_\Lam\ \av M_{\Lam,\beta,m}\ \ge\ \mathcal B(\delta,K,m),\qquad(\delta,K)=\begin{cases}(0.01355,\,30)&\text{for all }0\le\beta\le\frac12,\\(0.0914,\,13)&\text{for all }0\le\beta\le\frac14,\\(0.1185,\,5)&\text{for }\beta=0.\end{cases}
+\]
+Consequently
+\[
+\liminf_{m\to0+}\liminf_{\Lam}\av{\bpsi\psi}_\st\ \ge\ 0.232\ \ (0\le\beta\le\tfrac12),\qquad\ge0.60\ \ (0\le\beta\le\tfrac14),\qquad\ge0.68\ \ (\beta=0).
+\]
+\end{theorem}
+
+\begin{theorem}[fixed extent in time]\label{thm:temp}
+Let $L_0=N_t$ be fixed, even and at least $8$, and let the other three sides tend to infinity regularly. Then the bound of Theorem~\ref{thm:zero} holds with $\delta$ replaced by $0.0020$, $0.0798$ and $0.1070$ in the three cases. Consequently
+\[
+\liminf_{m\to0+}\liminf_{\Lam}\av{\bpsi\psi}_\st\ \ge\ 0.089\ \ (0\le\beta\le\tfrac12),\qquad\ge0.56\ \ (0\le\beta\le\tfrac14),\qquad\ge0.65\ \ (\beta=0).
+\]
+\end{theorem}
+
+The extent $N_t$ plays the part of the inverse temperature. To change the temperature at fixed $N_t$ one gives the hopping in the time direction a factor $\gamma$. The next statement says that the condensate disappears when $\gamma$ is large. It is an existence statement. Results of this type, no spontaneous chiral symmetry breaking at high temperature, were proved for gauge group SU(2) and massless fermions by Tomboulis and Yaffe in 1984 and 1985 \cite{TY84,TY85}. For SU($N$) and massless staggered fermions Tomboulis proved in 2013 and 2014 that there is no chiral symmetry breaking at large chemical potential, at $\beta=0$ and for small $\beta$ \cite{T13,T14}. The expansion in the spatial hopping and in $\beta$ is of the same kind as the one in Section~\ref{sec:rest}; according to \cite{T13} an expansion of this type was used before for large temperature and all values of the gauge coupling. We include a short proof for the present model.
+
+\begin{theorem}[large hopping in time]\label{thm:rest}
+Multiply the terms with $\mu=0$ in the first sum of \eqref{action} by $\gamma$, and keep $L_0=N_t\ge4$ even and fixed. There are numbers $\gamma_0(N_t)<\infty$ and $\beta_1(N_t)>0$ such that for $\gamma\ge\gamma_0$ and $0\le\beta\le\beta_1$
+\[
+\lim_{m\to0}\ \sup_{L_1,L_2,L_3}\abs{\av M}=0 .
+\]
+\end{theorem}
+
+So for $N_t=8$ and $0\le\beta\le\min(\frac12,\beta_1(8))$ the condensate is positive at $\gamma=1$ and zero at large $\gamma$. We have not computed $\gamma_0$ and $\beta_1$, and we say nothing about what happens in between.
+
+\subsection{What is not proved}\label{sec:not}
+\begin{itemize}[leftmargin=1.6em]
+\item Nothing is proved for $\beta>\frac12$. In simulations that aim at the theory without lattice, $\beta$ is about $6$ and more. The interval treated here lies deep in the region of strong coupling, and no statement about that theory follows.
+\item The symmetry in question is the group U(1) of \eqref{U1}. In a theory without lattice one staggered field would describe four kinds of quarks with a much larger chiral symmetry. Nothing is said about it, nor about two or three light quarks, nor about Wilson fermions or other lattice fermions. The number of fields matters: with sufficiently many staggered fields simulations at $\beta=0$ find a phase in which chiral symmetry is not broken \cite{dFKU}.
+\item No mass of any particle is computed or bounded, there is no statement on confinement, and Theorem~\ref{thm:rest} is not a statement on the temperature of a transition: it varies the anisotropy $\gamma$, and its constants are not computed.
+\item The constants are lower bounds, not values. The simulations on small lattices in Section~\ref{sec:tests} suggest that the true condensate is much larger.
+\item We take antiperiodic fermions in all directions. In space this choice is made for the proof.
+\end{itemize}
+
+\subsection{Earlier work}\label{sec:earlier}
+\emph{Strong coupling, physics.} Chiral symmetry breaking at infinite coupling was found around 1981 by approximate methods, for many colours or many dimensions and through effective meson theories, by Blairon, Brout, Englert and Greensite \cite{BBEG}, Kluberg-Stern, Morel, Napoly and Petersson \cite{KMNP} and Kawamoto and Smit \cite{KawSm}. The exact rewriting of the theory at $\beta=0$ as a gas of monomers, dimers and baryon loops is due to Rossi and Wolff \cite{RW} for U($N$) and to Karsch and M\"utter \cite{KM} for SU(3); our monomer sets in Section~\ref{sec:exact} are a relative of it. For positive temperature see Damgaard, Kawamoto and Shigemoto \cite{DKS}.
+
+\emph{Strong coupling, proofs.} The rigorous theory is due to Salmhofer and Seiler \cite{SSa,SSb}. According to their abstracts they treat staggered fermions in the strong-coupling limit. They prove spontaneous chiral symmetry breaking for massless quantum electrodynamics and the gauge-invariant Nambu--Jona-Lasinio model in four or more dimensions, chiral long-range order at mass zero for the gauge groups U($N$) with $N=2,3,4$ in four or more dimensions, and a chiral phase transition for U($N$) with $N\le5$ in four dimensions. They also study the condensate as a function of the mass and conclude that the mean-field approximation is an upper bound for it. The method named in \cite{SSb} is infrared bounds together with formulas from integration by parts. This is the plan that we follow as well: an infrared bound, a sum rule, and an exact identity for the correlation of neighbours. \emph{We know these two papers by their abstracts only, and we have not seen the erratum \cite{SSe}.} On 24 December 2026 we could not open the full text (the publisher's page was out of order, and the archives that keep a scanned copy gave no document to our requests). Later papers describe the result in the same way: Diamantini, Langmann, Semenoff and Sodano \cite{DLSS} as a proof at infinite coupling in four dimensions for four-flavour electrodynamics and some other U($N$) gauge theories with $N\le4$, Tomboulis \cite{T13,T14} as a proof for U($N$) theories, Goto and Koma \cite{GK} as a proof for U($N$) gauge fields that is restricted to the strong-coupling limit. None of them mentions SU($N$) or $\beta>0$ as covered, but the original may contain a remark on these cases. Therefore we call nothing in the present paper new in comparison with \cite{SSa,SSb}, and a reader who has these papers should compare Sections~\ref{sec:rp} and \ref{sec:sum} with them.
+
+Goto and Koma \cite{GK} prove mass generation and chiral symmetry breaking for a lattice Nambu--Jona-Lasinio model in the Hamiltonian formulation, without gauge field. We read their introduction and their comparison with \cite{SSa}. Fabbri and Goller \cite{FG} prove long-range order of $\bpsi\psi$ in two-dimensional Euclidean lattice Gross--Neveu models with many flavours, staggered fermions included, also without gauge field; we read their abstract.
+
+\emph{Positive temperature.} Borgs and Seiler \cite{BSa,BSb} used infrared bounds of the type of \cite{FSS} for lattice gauge theory with infinitely heavy quarks and proved deconfinement at high temperature. For massless fermions and SU(2), Tomboulis and Yaffe \cite{TY84,TY85} proved the absence of chiral symmetry breaking at high temperature. We read these four papers in abstract. Of the papers \cite{T13,T14} on large chemical potential, mentioned above, we read the abstracts and introductions.
+
+\emph{Method.} Infrared bounds from reflection positivity go back to Fr\"ohlich, Simon and Spencer \cite{FSS} and, for quantum systems, to Dyson, Lieb and Simon \cite{DLS}; reflection positivity of lattice gauge theories with fermions to Osterwalder and Seiler \cite{OS}; the role of the flux $\pi$ through every plaquette, here produced by the staggered signs, to Lieb \cite{Lieb} and Macris and Nachtergaele \cite{MN}. The integral over one SU(3) matrix that we use is due to Eriksson, Svartholm and Skagerstam \cite{ESS}. The Ward identity \eqref{ward} is standard; it also appears, with other exact bounds at mass $m>0$, in two recent deposits by L.~Eriksson \cite{Er1,Er2}, which make no statement on the limit $m\to0$ after the infinite-volume limit, as far as their abstracts say.
+
+Our search for other work (24 December 2026: web, arXiv, INSPIRE, DataCite, public code repositories) found no proof of chiral symmetry breaking for SU(3) or for $\beta>0$. It was limited to one day, and we may have missed one.
+
+\subsection{The idea}\label{sec:idea}
+An infrared bound says that long waves of a field cannot be large. It comes from reflection positivity: put a mirror between two layers of the lattice; if the coupling across the mirror is a sum of products $F\,\Theta(F)$ with positive coefficients, where $\Theta(F)$ is the mirror image of $F$, then certain sources cannot increase the partition function. For spins one adds the source to a term $-(M_x-M_y)^2$ in the action. In the action \eqref{action} there is no such term: the mesons $M$ do not interact directly, they live on the hopping of the quarks. At $\beta=0$ one can produce such a term by integrating over the link matrices. For $\beta>0$ this is not possible, because each matrix occurs in six plaquettes.
+
+Our way out is to leave the matrices where they are and to \emph{borrow} the term from the hopping. A gauge transformation sets the matrices on all links across the mirror to $1$. Then one writes
+\[
+\ee^{\hop_{xy}}=\ee^{\hop_{xy}-cM(x)M(y)}\cdot\ee^{cM(x)M(y)} .
+\]
+The second factor is what the infrared bound needs. The question is whether the first factor, from which a small piece of degree four has been taken away, is still a sum of products $F\,\Theta(F)$ with positive coefficients. Lemma~\ref{lem:kernel} says yes, exactly for $c\le\frac13$ (for three colours). This is an elementary calculation with the raising and lowering operators of three spins $\frac12$. The gauge field only has to be reflection positive itself, which it is for every $\beta\ge0$. So the infrared bound, with the constant $1/c=3$, holds for all $\beta\ge0$ (Proposition~\ref{prop:gd}).
+
+The infrared bound says that a certain sum over all waves except the longest ones is small, at most $0.25645$. On the other side stands the correlation $\av{M(0)M(e)}$ of neighbours. If it is larger, the longest waves must carry the rest, and this is long-range order. So everything hangs on one local inequality, $\av{M(0)M(e)}>0.25645$ up to a small term. It is here that $\beta$ must be small. We look at one link, keep all others fixed and integrate over the matrix on this link; the surroundings enter through two matrices, one from the quarks and one from the six plaquettes. The resulting inequality must hold for all pairs of matrices. The one-link inequality alone would not be enough: it needs the information that the six staples around the link are not always aligned, and this comes out of the same integral, applied to a neighbouring link.
+
+\section{Exact identities}\label{sec:exact}
+\subsection{Determinant and correlations}\label{sec:det}
+Write $s_{xy}=-s_{yx}=\pm1$ for the signs on oriented links (the $\eta_\mu(x)$ with the antiperiodic signs) and $U_{yx}=U_{xy}^\dagger$. For a link $b=\{x,y\}$ put
+\begin{equation}\label{hop}
+\hop_b=s_{xy}\bigl[\bpsi(x)U_{xy}\psi(y)-\bpsi(y)U_{yx}\psi(x)\bigr],
+\end{equation}
+which does not depend on the order of $x$ and $y$. The fermionic part of $A$ is $\sum_b\hop_b+m\sum_xM(x)=\bpsi(D+m)\psi$ with the matrix $D_{xy}=s_{xy}U_{xy}$ on $\C^{3V}$. It is antihermitian and connects even sites with odd sites. There are as many even as odd sites, so the spectrum of $D$ is symmetric about $0$ and
+\begin{equation}\label{det}
+\det(D+m)=\prod_{k=1}^{3V/2}(m^2+\lambda_k^2)>0\qquad(m>0).
+\end{equation}
+We normalise the Berezin integral so that $\int\prod_{x,a}\bpsi_a(x)\psi_a(x)=1$. Then $\int\ee^{\bpsi K\psi}=\det K$. For $m>0$ the matrices $U$ are therefore distributed with the \emph{probability} measure
+\begin{equation}\label{mu}
+Z^{-1}\,\ee^{(\beta/3)\sum_p\re\tr U_p}\det(D(U)+m)\,\dd U,
+\end{equation}
+whose expectation we write $\EE$. For fixed $U$ let $\av\cdot_U$ be the normalised Grassmann integral and $G=(D+m)^{-1}$; then
+\begin{equation}\label{wick}
+\av{\bpsi_i\psi_j}_U=G_{ji},\qquad\av{\bpsi_i\psi_j\,\bpsi_k\psi_l}_U=G_{ji}G_{lk}-G_{li}G_{jk},\qquad\av\cdot=\EE\av\cdot_U .
+\end{equation}
+The model is invariant under translations: a translation changes the signs $s$ only by a gauge transformation with values $\pm1$, and $M$ does not notice it.
+
+\begin{lemma}\label{lem:ident}
+For every $U$ and $m>0$:
+\begin{align}
+\label{ward}-\frac1V\Bigl\langle\Bigl(\sum_x\eps(x)M(x)\Bigr)^2\Bigr\rangle_U&=\frac1{mV}\sum_x\av{M(x)}_U,\\
+\label{bond}\sum_{b\ni x}h_b&=3-m\av{M(x)}_U,\qquad h_b=\tfrac12\av{\hop_b}_U,\quad\text{for every site }x.
+\end{align}
+\end{lemma}
+\begin{proof}
+\eqref{ward}: by \eqref{wick} the left side is $-V^{-1}[(\Tr\eps G)^2-\Tr\eps G\eps G]$. Since $\eps D\eps=-D$ and $G=(m-D)(m^2-D^2)^{-1}$, the trace $\Tr\eps G$ is $m$ times the difference of $\Tr(m^2-D^2)^{-1}$ on even and on odd sites, and this vanishes because the two blocks of $D^2$ have the same spectrum. Moreover $\eps G\eps G=(m-D)^{-1}(m+D)^{-1}=(m^2-D^2)^{-1}$, and $\Tr G=m\Tr(m^2-D^2)^{-1}$.
+
+\eqref{bond}: replace $\bpsi(x)$ by $t\bpsi(x)$ in the exponent. This multiplies three rows of $D+m$ by $t$, so the integral is multiplied by $t^3$, and the derivative at $t=1$ gives $\av{\bpsi(x)((D+m)\psi)(x)}_U=3$. In the same way $\av{(\bpsi(D+m))(x)\psi(x)}_U=3$. The sum of the two is $\sum_{b\ni x}\av{\hop_b}_U+2m\av{M(x)}_U=6$.
+\end{proof}
+Both identities hold for every $U$, hence for every $\beta$.
+
+\subsection{Monomer sets}\label{sec:mono}
+Let $B$ be the block of $D$ that leads from odd to even sites, so that $D=\bigl(\begin{smallmatrix}0&B\\-B^\dagger&0\end{smallmatrix}\bigr)$. For a set $T\subset\Lam\times\{1,2,3\}$ let $B_T$ be $B$ without the rows and columns that belong to $T$, and $w_T=\abs{\det B_T}^2$, with $w_T=0$ if $B_T$ is not a square matrix. Expanding the determinant in the masses gives
+\begin{equation}\label{mono}
+\det(D+m)=\sum_Tm^{\abs T}w_T,\qquad w_T\ge0 .
+\end{equation}
+Let $b=\{x,y\}$ be a link and $X_b=\av{M(x)M(y)}_U$. Give each index its own mass and differentiate with respect to those at $x$ and at $y$: then
+\begin{equation}\label{xT}
+\det(D+m)X_b=\sum_Tm^{\abs T}x_T,\qquad x_T=\sum_{a,a'}w_{T\cup\{(x,a),(y,a')\}}\ge0,
+\end{equation}
+where the sum runs over the pairs with $(x,a),(y,a')\notin T$. Multiply the hopping on $b$ by $t$, call the matrix $B_T(t)$, and differentiate at $t=1$: then
+\begin{equation}\label{hT}
+\det(D+m)h_b=\sum_Tm^{\abs T}h_T,\qquad h_T=\tfrac12\tfrac{\dd}{\dd t}\abs{\det B_T(t)}^2\big|_{t=1}.
+\end{equation}
+Finally, $m\av{\bpsi_a(x)\psi_a(x)}_U\det(D+m)=\sum_{T\ni(x,a)}m^{\abs T}w_T$. Hence, if $T$ is drawn with probability $m^{\abs T}w_T/\det(D+m)$ and $U$ from \eqref{mu},
+\begin{equation}\label{hit}
+\mathbb P(T\text{ contains an index at }x\text{ or at }y)\le2m\av M .
+\end{equation}
+
+\section{Reflection positivity with gauge field}\label{sec:rp}
+\subsection{Signs}
+Choose a direction $\mu$ and the reflection $\theta:x_\mu\mapsto1-x_\mu$. It has two mirrors, between $x_\mu=0$ and $1$ and between $x_\mu=L_\mu/2$ and $L_\mu/2+1$. The left half $\Lam_-$ is $1\le x_\mu\le L_\mu/2$. The links across the mirrors are $\{x,\theta x\}$; since $L_\mu\ge4$ no two of them have a common site. All other positions of the mirrors are obtained by translations.
+
+\begin{figure}[t]\centering
+\begin{tikzpicture}[scale=.82,every node/.style={font=\footnotesize}]
+\begin{scope}
+\foreach \j in {0,1,2}{\draw[line width=.4pt] (0,\j)--(3,\j);\draw[line width=.4pt] (4.2,\j)--(7.2,\j);\draw[line width=1.5pt] (3,\j)--(4.2,\j);\draw[line width=1.5pt] (0,\j)--(-.65,\j);\draw[line width=1.5pt] (7.2,\j)--(7.85,\j);}
+\foreach \i in {0,1,2,3,4.2,5.2,6.2,7.2}{\draw[line width=.4pt] (\i,-.4)--(\i,2.4);\foreach \j in {0,1,2}\fill (\i,\j) circle (.07);}
+\draw[dashed] (3.6,-.8)--(3.6,2.8);\draw[dashed] (-.6,-.8)--(-.6,2.8);\draw[dashed] (7.8,-.8)--(7.8,2.8);
+\node at (1.5,-1) {$\Lambda_-$, signs $s$};\node at (5.7,-1) {$\theta\Lambda_-$, signs $-s$};\node at (3.6,3.05) {$U=1$, sign $+$};
+\node at (3.6,-1.65) {(a)};
+\end{scope}
+\begin{scope}[shift={(11.2,.6)}]
+\draw[line width=2pt] (0,0)--(1.4,0);\node at (.7,-.28) {$b$};
+\draw[line width=.7pt] (0,0)--(0,1.3)--(1.4,1.3)--(1.4,0);\draw[line width=.7pt] (0,0)--(0,-1.3)--(1.4,-1.3)--(1.4,0);
+\draw[line width=.7pt] (0,0)--(-.75,.6)--(.65,.6)--(1.4,0);\draw[line width=.7pt] (0,0)--(.75,-.6)--(2.15,-.6)--(1.4,0);
+\node at (.7,1.58) {$e$};\foreach \p in {(0,0),(1.4,0)}\fill \p circle (.08);
+\node at (-.35,-.02) {$x$};\node at (1.78,.05) {$y$};\node at (.7,-2.25) {(b)};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) Two mirrors (dashed) cut the torus. The matrices on the crossing links (thick) are gauged to $1$. (b) A link $b$ with four of its six staples. The link $e$ is parallel to $b$ and belongs to one staple only.}\label{fig}
+\end{figure}
+
+\begin{lemma}\label{lem:signs}
+Let all sides of the torus be even and at least $4$ and let the fermions be antiperiodic. A gauge transformation with values $\pm1$ brings the signs $s$ into the form
+\begin{equation}\label{sstar}
+s_{x,\theta x}=+1\ \ (x\in\Lam_-,\ \{x,\theta x\}\text{ a crossing link}),\qquad s_{\theta x,\theta y}=-s_{xy}\ \ (x,y\in\Lam_-).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $s^*$ be defined by \eqref{sstar} and by $s^*=s$ in $\Lam_-$. Two sign fields are gauge equivalent if their products around all closed paths agree. All closed paths are generated by the plaquettes and one straight loop in each direction. For $s$ the product around a plaquette in the plane $\mu\nu$ is $\eta_\mu(x)\eta_\mu(x+\nu)\eta_\nu(x)\eta_\nu(x+\mu)=-1$, and around a straight loop in the direction $\nu$ it is $\eta_\nu^{L_\nu}\cdot(-1)=-1$. For $s^*$: plaquettes in $\Lam_-$ have $-1$; in the right half four signs are changed, so again $-1$; for a crossing plaquette $x\to y\to\theta y\to\theta x\to x$ the product is $s_{xy}\cdot1\cdot s^*_{\theta y,\theta x}\cdot(-1)=s_{xy}\cdot(-s_{yx})\cdot(-1)=-1$. A straight loop in a direction $\nu\ne\mu$ can be taken in $\Lam_-$. A straight loop in the direction $\mu$ runs through $x_1,\dots,x_{L/2}$, crosses, returns through $\theta x_{L/2},\dots,\theta x_1$ and crosses back. The factors of the right half are $s^*_{\theta x_{k+1},\theta x_k}=-s_{x_{k+1},x_k}=s_{x_k,x_{k+1}}$, the same as on the left, and the crossings give $+1$ and $-1$. The product is $-1$ for every even $L_\mu$.
+\end{proof}
+Without the antiperiodic sign the last product would not agree, and the infrared bound is in fact false then (Section~\ref{sec:tests}).
+
+\subsection{The reflection of functions}
+Let $\cA_-$ be the algebra generated by $\psi(x),\bpsi(x)$, $x\in\Lam_-$, with coefficients that are continuous functions of the matrices on the links inside $\Lam_-$. Let $\Theta$ be the antilinear map from $\cA_-$ to the algebra of the right half with
+\begin{equation}\label{Theta}
+\begin{gathered}
+\Theta(FG)=\Theta(G)\Theta(F),\qquad\Theta\bigl((U_{xy})_{aa'}\bigr)=\cc{(U_{\theta x,\theta y})_{aa'}},\\
+\Theta(\bpsi_a(x))=\psi_a(\theta x),\qquad\Theta(\psi_a(x))=\bpsi_a(\theta x).
+\end{gathered}
+\end{equation}
+Then $\Theta(M(x))=M(\theta x)$, and a direct check gives
+\[
+\Theta\bigl(s[\bpsi(x)U_{xy}\psi(y)-\bpsi(y)U_{yx}\psi(x)]\bigr)=-s[\bpsi(\theta x)U_{\theta x,\theta y}\psi(\theta y)-\bpsi(\theta y)U_{\theta y,\theta x}\psi(\theta x)] .
+\]
+So with the signs \eqref{sstar} the part of $A$ that lives in the right half is $\Theta(A_-)$, where $A_-$ is the part that lives in $\Lam_-$ (plaquettes and mass included, $m$ real).
+
+\emph{Products.} If $F,G\in\cA_-$ are each even or odd, then $F\Theta(F)$ is even and commutes with $G$, so
+\begin{equation}\label{cone}
+F\Theta(F)\,G\Theta(G)=GF\,\Theta(F)\Theta(G)=GF\,\Theta(GF).
+\end{equation}
+Sums of terms $F\Theta(F)$ with positive coefficients are therefore closed under multiplication, without any signs. \emph{Integration.} The Berezin integral picks the coefficient of $\prod_{x,a}\bpsi_a(x)\psi_a(x)$, and $\Theta$ maps the product over $\Lam_-$ to the product over the right half. Hence
+\begin{equation}\label{fact}
+\int F\,\Theta(G)=\Bigl(\int_-F\Bigr)\cc{\Bigl(\int_-G\Bigr)},\qquad F,G\in\cA_-,
+\end{equation}
+where $\int_-$ is the integral over the Grassmann variables and the matrices of the left half.
+
+\emph{Gauge.} The crossing links form a set of disjoint edges. A gauge transformation at their right ends, together with the invariance of Haar measure, allows us to put $U=1$ on all of them; $M$ does not change. The crossing plaquette $x\to y\to\theta y\to\theta x$ then contributes
+\begin{equation}\label{crossp}
+\re\tr U_{xy}U_{\theta x,\theta y}^\dagger=\tfrac12\sum_{a,a'}\bigl[F_{aa'}\Theta(F_{aa'})+\cc{F_{aa'}}\,\Theta(\cc{F_{aa'}})\bigr],\qquad F_{aa'}=(U_{xy})_{aa'} ,
+\end{equation}
+and $\exp$ of this with the factor $\beta/3\ge0$ is again a positive combination of terms $F\Theta(F)$. On a crossing link, $y=\theta x$, \eqref{hop} becomes
+\begin{equation}\label{crossh}
+\hop_{xy}=\sum_a\bigl[\bpsi_a(x)\psi_a(y)+\psi_a(x)\bpsi_a(y)\bigr]=\sum_{i=1}^6v_i\Theta(v_i),\qquad(v_i)=(\bpsi_1,\psi_1,\bpsi_2,\psi_2,\bpsi_3,\psi_3)(x).
+\end{equation}
+
+\subsection{The kernel}
+\begin{lemma}\label{lem:kernel}
+Let $\{x,y\}$, $y=\theta x$, be a crossing link with $U=1$, and $0\le c\le\frac13$. Then
+\begin{equation}\label{kernel}
+\ee^{\hop_{xy}-cM(x)M(y)}=\sum_j\lambda_ju_j\,\Theta(u_j),\qquad\lambda_j\ge0,
+\end{equation}
+where each $u_j$ is an even or an odd element of the algebra of the $64$ products of $\bpsi_a(x),\psi_a(x)$. For $c>\frac13$ this fails.
+\end{lemma}
+\begin{proof}
+By \eqref{cone}, $\ee^{\hop}=\prod_i(1+v_i\Theta(v_i))=\sum_Iv_I\Theta(v_I)$, summed over the $64$ ordered products $v_I$. Let $R$ be the real matrix of multiplication by $M(x)$ in the basis $(v_I)$. Since $M(y)=\Theta(M(x))$ and $M$ is even,
+\begin{gather*}
+\ee^{\hop-cM(x)M(y)}=\sum_k\frac{(-c)^k}{k!}\sum_I\bigl(M^kv_I\bigr)\Theta\bigl(M^kv_I\bigr)=\sum_{J,J'}\mathcal G_{JJ'}\,v_J\Theta(v_{J'}),\\
+\mathcal G=\sum_k\frac{(-c)^k}{k!}R^k(R^k)^T .
+\end{gather*}
+It remains to show that the real symmetric matrix $\mathcal G$ has no negative eigenvalue and to diagonalise it; $R$ respects the parity, so the eigenvectors can be chosen even or odd. The algebra is the product of three factors, one for each colour, with the basis $1,\bpsi_a\psi_a,\bpsi_a,\psi_a$. Multiplication by $\bpsi_a\psi_a$ maps $1$ to $\bpsi_a\psi_a$ and the other three to $0$. So it is the raising operator of a spin $\frac12$ on the span of $1,\bpsi_a\psi_a$, and $0$ on the span of $\bpsi_a,\psi_a$. Hence $R$ is a direct sum of raising operators $J^+$ of total spin $j\in\{0,\frac12,1,\frac32\}$, and $R^T$ is $J^-$. On the vector with $n=j+J^3\in\{0,\dots,2j\}$ the matrix $\mathcal G$ is diagonal with the eigenvalue
+\[
+g_{2j,n}(c)=\sum_{k=0}^n\frac{(-c)^k}{k!}\prod_{i=0}^{k-1}(n-i)(2j-n+1+i),
+\]
+that is, $g_{2j,0}=1$ and
+\[\renewcommand{\arraystretch}{1.25}
+\begin{array}{c|ccccc}
+2j,n&1,1&2,1&2,2&3,1&3,2\qquad\qquad\ 3,3\\\hline
+g(c)&1-c&1-2c&1-2c+2c^2&1-3c&1-4c+6c^2\quad1-3c+6c^2-6c^3\\
+g(\frac13)&\frac23&\frac13&\frac59&0&\frac13\qquad\qquad\quad\ \ \frac49
+\end{array}
+\]
+For $0\le c\le\frac13$ all are non-negative ($1-4c+6c^2$ has no real zero, and $1-3c+6c^2-6c^3=(1-3c)+6c^2(1-c)$). For $c>\frac13$ the eigenvalue $1-3c$ is negative.
+\end{proof}
+
+\subsection{Gaussian domination and the infrared bound}
+From now on $c=\frac13$. Let $h$ be a real function on oriented links, $h_{yx}=-h_{xy}$, and let $Z(h)$ be the partition function with the additional factor
+\begin{equation}\label{source}
+\prod_{\{x,y\}}\exp\bigl(ch_{xy}(M(x)-M(y))-\tfrac c2h_{xy}^2\bigr).
+\end{equation}
+Let $Z_\pi(h)$ be the same with $M(x)$ replaced by $\pi(x)=\ii\eps(x)M(x)$ in \eqref{source} only.
+
+\begin{proposition}\label{prop:gd}
+For all $\beta\ge0$, all real $m$, all even sides $\ge4$ and all $h$: $\abs{Z(h)}\le Z(0)$ and $\abs{Z_\pi(h)}\le Z(0)$ if $Z(0)>0$, which holds for $m\neq0$.
+\end{proposition}
+\begin{proof}
+Take a reflection as above. On a crossing link $\{x,y\}$, $x\in\Lam_-$, write $h=h_{xy}$ and use the identity
+\[
+ch(M(x)-M(y))-\tfrac c2h^2=-cM(x)M(y)+\tfrac c2\bigl(M(x)^2+M(y)^2\bigr)-\tfrac c2\bigl(M(x)-M(y)-h\bigr)^2
+\]
+in the exponent, with $\ee^{-\frac c2(u-h)^2}=\int\rho(k)\,\ee^{\ii k(u-h)}\,\dd k$, $\rho(k)=(2\pi c)^{-1/2}\ee^{-k^2/2c}>0$. Since $\ee^{\ii kM(x)}\ee^{-\ii kM(y)}=\ee^{\ii kM(x)}\Theta(\ee^{\ii kM(x)})$, the whole factor of the crossing link is
+\[
+\ee^{\hop_{xy}}\ee^{ch(M(x)-M(y))-\frac c2h^2}=\int\dd k\,\rho(k)\,\ee^{-\ii kh}\sum_j\lambda_jF_{j,k}\,\Theta(F_{j,k}),\qquad F_{j,k}=u_j\,\ee^{\ii kM(x)+\frac c2M(x)^2} ,
+\]
+with $\lambda_j\ge0$ from Lemma~\ref{lem:kernel}. The source $h$ enters only through a phase. Let $h_-$ be the restriction of $h$ to the left half and $h_+$ the restriction to the right half, reflected to the left. The sources in the right half are the reflection of the sources $h_+$ in the left half. Multiplying all factors with \eqref{cone} and integrating with \eqref{fact} we get
+\[
+Z(h)=\int\dd\kappa(\alpha)\,\ee^{-\ii\varphi_\alpha(h)}\,a_\alpha(h_-)\,\cc{a_\alpha(h_+)}
+\]
+with a positive measure $\kappa$ and real phases that depend only on $h$ on the crossing links. The Cauchy--Schwarz inequality gives
+\begin{equation}\label{CS}
+\abs{Z(h)}^2\le Z(h')\,Z(h''),
+\end{equation}
+where $h'$ is $h_-$ in the left half, its reflection in the right half and $0$ on the crossing links, and $h''$ the same with $h_+$.
+
+As a function of $h$, $Z(h)$ is a polynomial times $\exp(-\frac c2\sum h_b^2)$. So $\abs{Z}$ has a maximum. Among the points where it is attained let $h$ be one with the smallest number $n(h)$ of links with $h_b\ne0$. If $n(h)>0$, choose a reflection such that a link with $h_b\ne0$ crosses a mirror. By \eqref{CS} both $h'$ and $h''$ are maximisers. But $n(h')+n(h'')=2(n(h)-n_{\mathrm{cross}})<2n(h)$, a contradiction. So $\abs{Z(h)}\le\abs{Z(0)}$. The gauge transformations used above depend on the reflection, but $Z(h)$ does not.
+
+For $\pi$: $\Theta(\pi(x))=-\ii\eps(x)M(\theta x)=\pi(\theta x)$, because $\theta$ changes the parity of a site; and $\pi(x)\pi(y)=-\eps(x)\eps(y)M(x)M(y)=M(x)M(y)$ for neighbours. So the kernel is the same, and the proof is the same word for word.
+\end{proof}
+
+A source \eqref{source} is linear in $M$. It is nothing but a mass that depends on the site, and Proposition~\ref{prop:gd} is an inequality for $\EE\bigl[\det(D+m+\phi)/\det(D+m)\bigr]$; in this form it was tested (Section~\ref{sec:tests}).
+
+For $p\in\prod_\mu\frac{2\pi}{L_\mu}\Z/2\pi\Z$ let
+\[
+S(p)=\sum_x\ee^{\ii p\cdot x}\av{M(0)M(x)},\quad C(p)=\tfrac14\sum_\mu\cos p_\mu,\quad E(p)=8(1-C(p)),\quad\pivec=(\pi,\pi,\pi,\pi).
+\]
+\begin{lemma}[infrared bounds]\label{lem:ir}
+For $m>0$ and every $\beta\ge0$
+\begin{equation}\label{ir}
+S(p)\le\frac3{8(1-C(p))}\quad(p\ne0),\qquad S(p)\ge-\frac3{8(1+C(p))}\quad(p\ne\pivec),\qquad S(\pivec)=-\frac{\av M}m .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand $Z(th)/Z(0)\le1$ to second order in $t$. With $Q=\sum_{\{x,y\}}h_{xy}(M(x)-M(y))$ this gives $c^2\av{Q^2}\le c\sum_bh_b^2$ (and $\av Q=0$). Take $h_{xy}=f(x)-f(y)$ with $f(x)=\cos p\cdot x$ and then $\sin p\cdot x$. Since $Q=\sum_xM(x)(-\Delta f)(x)=E(p)\sum_xM(x)f(x)$ and $\sum_bh_b^2=E(p)\sum_xf(x)^2$, the sum of the two inequalities is $E(p)^2\,V S(p)\le3E(p)V$. The same argument for $\pi$ gives $S_\pi(p)=\sum_x\ee^{\ii p\cdot x}\av{\pi(0)\pi(x)}\le3/E(p)$, $p\ne0$ (for $p=\pivec$ the mean $\av Q$ is imaginary instead of $0$, which only strengthens the inequality). As $\eps(x)=\ee^{\ii\pivec\cdot x}$ and $\pi(0)\pi(x)=-\eps(0)\eps(x)M(0)M(x)$, we have $S_\pi(p)=-S(p+\pivec)$, and $E(p+\pivec)=8(1+C(p))$. The last statement is the average of \eqref{ward}.
+\end{proof}
+
+\section{From one local inequality to the condensate}\label{sec:sum}
+\subsection{The sum rule}
+\begin{lemma}\label{lem:sum}
+For $m>0$ and $\beta\ge0$, with $J_\Lam=\dfrac1V\sum\limits_{p\ne0,\pivec}\dfrac{\abs{C(p)}}{1-\abs{C(p)}}$,
+\begin{equation}\label{sumrule}
+\frac18\sum_{\abs y=1}\av{M(0)M(y)}\ \le\ \frac{S(0)}V+\frac{\av M}{mV}+\frac38J_\Lam .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The left side is $V^{-1}\sum_pS(p)C(p)$. The term $p=0$ is $S(0)/V$ and the term $p=\pivec$ is $-S(\pivec)/V=\av M/(mV)$. For the others use the first inequality in \eqref{ir} where $C(p)>0$ and the second where $C(p)<0$.
+\end{proof}
+
+\subsection{The lattice sums}\label{sec:sums}
+\begin{lemma}\label{lem:sums}
+\textup{(a)} For regular boxes with four growing sides $J_\Lam\to J_4=\int\frac{\abs C}{1-\abs C}\frac{\dd^4p}{(2\pi)^4}$, and $J_4\le0.68385$. \textup{(b)} For fixed even $L_0=N_t\ge8$ and regular boxes with three growing sides $\limsup J_\Lam\le0.714643$.
+\end{lemma}
+\begin{proof}
+\emph{Convergence.} The function $\abs C/(1-\abs C)$ is continuous except at $0$ and $\pivec$, where it is bounded by a constant times $r^{-2}$, $r$ being the distance. If the ratios of the four sides are at most $\varkappa$, a shell $r\le\abs p\le2r$ that contains a point $p\ne0$ of the momentum lattice contains at most $C(\varkappa)r^4V$ of them. So the shells with $r\le\epsilon$ contribute at most $C'(\varkappa)\epsilon^2$ to $J_\Lam$, uniformly in the box, and outside the Riemann sums converge. For fixed $N_t$ the same holds with three dimensions at $p_0=0$ and at $p_0=\pi$ and the bound $C'\epsilon$.
+
+\emph{Numbers, \textup{(a)}.} Since $C$ and $-C$ have the same distribution, $W:=\int\frac1{1-C}=\int\frac1{1-C^2}$, and
+\begin{equation}\label{J4}
+J_4=\int\frac{C^2+\abs C}{1-C^2}=W-1+\int\frac{\abs C}{1-C^2} .
+\end{equation}
+Let $P(t)=\sum_kp_kt^k$ be a polynomial with $P(C^2)\ge\abs C$ on $[-1,1]$. Then $\int\frac{\abs C}{1-C^2}\le\int\frac{P(C^2)}{1-C^2}=P(1)W-\sum_kp_k\sum_{i<k}\int C^{2i}$. The moments $\int C^{2i}$ are rational numbers (closed walks of $2i$ steps divided by $8^{2i}$). The number $W$ is $4\int_0^\infty(\ee^{-s}I_0(s))^4\dd s$. The integral up to $s=3000$ is enclosed with ball arithmetic; for the rest we use
+\begin{equation}\label{bessel}
+\ee^{-s}I_0(s)\le(2\pi s)^{-1/2}\Bigl(1+\frac1{4s}\Bigr)\qquad(s\ge20).
+\end{equation}
+To see \eqref{bessel}, write $\ee^{-s}I_0(s)=\frac1\pi\int_0^\pi\ee^{-s(1-\cos\vartheta)}\dd\vartheta=\frac2\pi\int_0^1\ee^{-2sv^2}(1-v^2)^{-1/2}\dd v$ with $v=\sin\frac\vartheta2$. For $v^2\le\frac12$ convexity gives $(1-v^2)^{-1/2}\le1+0.829\,v^2$, and this part is at most $(2\pi s)^{-1/2}(1+0.829/4s)$; the part $v^2>\frac12$ is at most $\frac12\ee^{-s}$, which is smaller than the difference. A polynomial $P$ of degree $24$ in $C^2$ was found by linear programming and rounded to rational coefficients; the inequality $P(x^2)\ge x$ on $[0,1]$ is checked with exact Taylor coefficients on subintervals. The result is $1.239433\le W\le1.239468$ and $J_4\le0.6838491$.
+
+\emph{Numbers, \textup{(b)}.} For finite even $N$ let $J^{(N)}$, $W^{(N)}$ and $\mu_k^{(N)}$ (the $2k$-th moment of $C$) be the same quantities with $p_0\in\frac{2\pi}N\Z$; the symmetry $C\to-C$ holds because $N$ is even. The moment $\mu^{(N)}_k$ is the probability that a walk of $2k$ steps on $\Z^4$ ends in a point $(nN,0,0,0)$, $n\in\Z$. For a given number of steps in the direction $0$ the end point has a binomial distribution, which decreases with the distance on the even points, so $\mu_k^{(N)}$ is non-increasing in $N$, and so is $W^{(N)}-\sum_{k<k_0}\mu^{(N)}_k=\sum_{k\ge k_0}\mu_k^{(N)}$. We take a majorant of the form
+\[
+\frac{\abs C}{1-C^2}\le\sum_{k<k_0}\sigma_kC^{2k}+\sigma_{k_0}\frac{C^{2k_0}}{1-C^2},\qquad\sigma_{k_0}\ge0,\quad k_0=20,
+\]
+and use $\mu_k^{(8)}$ for $\sigma_k\ge0$ and $\mu_k^{(\infty)}$ for $\sigma_k<0$. This bounds $J^{(N)}$ for \emph{all} even $N\ge8$ at once, by $0.714643$. The integral for $W^{(8)}$ is enclosed as in (a).
+\end{proof}
+
+Without a condition on the shape the sums do not converge to $J_4$. For boxes $H\times4^3$ direct summation gives $J_\Lam=5.8$ for $H=256$ and $21.8$ for $H=1024$; there are too many momenta near $0$.
+
+\subsection{Order from a local inequality}
+\begin{proposition}\label{prop:order}
+Let $\beta\ge0$, $q,K>0$ and let a sequence of boxes satisfy $\limsup\frac38J_\Lam\le J'<q$ and
+\begin{equation}\label{local}
+\frac18\sum_{\abs y=1}\av{M(0)M(y)}\ \ge\ q-Km\av M\qquad(0<m\le1).
+\end{equation}
+Then $\liminf_\Lam\av M_{\Lam,\beta,m}\ge\mathcal B(q-J',K,m)$ for $0<m\le1$, with $\mathcal B$ from \eqref{Bdef}.
+\end{proposition}
+\begin{proof}
+Let $f_\Lam(m)=V^{-1}\ln Z_\Lam(m)$. By \eqref{det}, $Z_\Lam(m)$ is an even polynomial in $m$ of degree $3V$ with non-negative coefficients. So $f_\Lam$ is a convex function of $\ln m$, and $mf'_\Lam(m)$ increases from $0$ to $3$. We have $f_\Lam'=\av M\in[0,3/m]$ and
+\begin{equation}\label{long}
+\frac{S(0)}V=\frac1{V^2}\Bigl\langle\Bigl(\sum_xM(x)\Bigr)^2\Bigr\rangle=\frac{Z_\Lam''}{V^2Z_\Lam}=(f_\Lam')^2+\frac{f_\Lam''}V .
+\end{equation}
+Insert this and \eqref{local} in \eqref{sumrule} and integrate over $[m_1,m_2]\subset(0,1]$:
+\begin{equation}\label{integ}
+\int_{m_1}^{m_2}\Bigl(q-\tfrac38J_\Lam-Kmf'_\Lam\Bigr)\dd m\le\int_{m_1}^{m_2}(f'_\Lam)^2\dd m+\frac{f_\Lam'(m_2)-f_\Lam'(m_1)}V+\frac1V\int_{m_1}^{m_2}\frac{f'_\Lam}m\,\dd m .
+\end{equation}
+Fix $m$ and pass to a subsequence along which $\av M_{\Lam,m}$ converges to its lower limit. The functions $f_\Lam-f_\Lam(1)$ are convex in $\ln m$ and locally bounded, so along a further subsequence they converge to a function $f$, convex in $\ln m$, and $f_\Lam'\to f'$ at every point where $f$ is differentiable, that is, outside a countable set. By dominated convergence \eqref{integ} holds for $f$ without the terms with $1/V$ and with $J'$ for $\frac38J_\Lam$. The interval is arbitrary, so $f'^2+Kmf'\ge q-J'$ at every point of differentiability, and, passing to limits from the left, for the left derivative $f'_-$ everywhere. Hence $f'_-(m)\ge\mathcal B(q-J',K,m)$. By convexity the limit of $f_\Lam'(m)$ is at least $f'_-(m)$.
+\end{proof}
+
+The infinite-volume limit comes before $m\to0$, as it must. Convexity makes any information about the uniqueness of the limit unnecessary.
+
+\section{The local inequality}\label{sec:local}
+\subsection{An inequality for one link}
+For $C\in M_3(\C)$ and $U\in\SU$ let
+\begin{equation}\label{fXh}
+f=\abs{\det(1+UC)}^2,\qquad X=\hs{C(1+UC)^{-1}}^2,\qquad h=\re\tr UC(1+UC)^{-1} .
+\end{equation}
+Here $\hs\cdot$ is the Hilbert--Schmidt norm and $\tn\cdot$ the trace norm; $fX$ and $fh$ are polynomials in the entries of $U,C$ and their conjugates. Let $\mathcal S$ be the set of sums of six matrices from $\SU$. For $S\in\mathcal S$ put
+\[
+W_S(U)=\exp\bigl(\tfrac\beta3\re\tr US^\dagger\bigr),\qquad\tau=\tfrac13\hs S^2\in[0,36].
+\]
+\begin{proposition}\label{prop:P}
+Let $\beta_*=\frac12$ and $(a,b,\mu)=(0.7776,\,0.0216,\,0.00292)$, or $\beta_*=\frac14$ and $(a,b,\mu)=(0.9748,\,0.0177,\,0.002456)$. Then for $0<\beta\le\beta_*$, all $C\in M_3(\C)$ and all $S\in\mathcal S$
+\begin{equation}\label{P}
+\int W_S\,\bigl[fX-a\,fh+\bigl(b+\mu(\tau-6)\bigr)f\bigr]\dd U\ \ge\ 10\,\mu\ \Bigl\Vert\int W_S\,f\,U\,\dd U\Bigr\Vert_1 .
+\end{equation}
+For $\beta=0$ it holds with $a=1$, $b=\mu=0$.
+\end{proposition}
+The proof is in Section~\ref{sec:P}. In words: $X$ is the meson correlation across the link, $h$ is the mean hopping on the link, whose average is known exactly by \eqref{bond}, and $\tau$ measures how well the six staples are aligned. Six independent staples have $\tau=6$ on average, six equal ones have $\tau=36$, and it is the second case that would spoil the inequality. The right side pays for this. It bounds how strongly the matrix on the link itself is ordered, and by translation invariance the matrices in the staples are ordered no more strongly than that.
+
+\begin{lemma}\label{lem:PtoL}
+Let \eqref{P} hold with $a>0$ and $b\ge6\mu\ge0$. Then \eqref{local} holds in every box with even sides at least $4$, with
+\begin{equation}\label{qK}
+q=\tfrac38a-b,\qquad K=\tfrac a8+4a\,\ee^{9\beta/2}+60\mu .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix a link $b=\{x,y\}$ with $y=x+\mu$ and all matrices except $U=U_{xy}$. The six plaquettes that contain it give $\sum\re\tr U_p=\re\tr US^\dagger$, $S=V_1+\dots+V_6$, where the staples $V_i$ are products of the three other matrices.
+
+\emph{Monomer sets that avoid $x$ and $y$.} Let $T$ be such a set with $B_T$ square, $x$ even (the other case is the same). With a suitable choice of signs $B_T=\bigl(\begin{smallmatrix}U&P\\Q&R\end{smallmatrix}\bigr)$, where the first three rows belong to $x$ and the first three columns to $y$. Suppose that $R$ and $\mathcal K=PR^{-1}Q$ are invertible and put $C=-\mathcal K^{-1}$. Then
+\begin{gather*}
+\det B_T=\det R\,\det(U-\mathcal K)=\det R\,\det(-\mathcal K)\,\det(1+UC),\\
+(B_T^{-1})_{yx}=(U-\mathcal K)^{-1}=C(1+UC)^{-1}.
+\end{gather*}
+So $w_T=\kappa f$ with $\kappa=\abs{\det R\det\mathcal K}^2$. By Cramer's rule and \eqref{xT}, $x_T=w_T\hs{(B_T^{-1})_{yx}}^2=\kappa fX$, and by \eqref{hT}, $h_T=w_T\re\tr U(B_T^{-1})_{yx}=\kappa fh$. Multiplying \eqref{P} by $\kappa$ we get
+\begin{equation}\label{PT}
+\int W_S\bigl[x_T-a\,h_T+(b+\mu(\tau-6))w_T\bigr]\dd U\ge10\mu\,\Bigl\Vert\int W_S\,w_T\,U\,\dd U\Bigr\Vert_1 .
+\end{equation}
+For $\det R\ne0$ both sides, divided by $\abs{\det R}^2$, are continuous in $\mathcal K\in M_3(\C)$, and invertible $\mathcal K$ are dense; and both sides of \eqref{PT} are continuous in $R$. So \eqref{PT} holds in general.
+
+\emph{The other sets.} Let $T$ contain an index at $x$ or at $y$. Then $\det B_T(t)=\sum_{k\le2}t^kd_k(U)$, where $d_k$ is homogeneous of degree $k$ in the entries of $U$, because at most two colours can hop. Polynomials of the degrees $0,1,2$ are orthogonal under Haar measure (use the centre of SU(3)). The arguments $\re\tr UV_i^\dagger$ lie in $[-\frac32,3]$, so $\max W_S/\min W_S\le\ee^{9\beta}$. With the Cauchy--Schwarz inequality
+\begin{align*}
+\int W_Sh_T=\int W_S\re\Bigl(\sum_kkd_k\Bigr)\cc{\Bigl(\sum_kd_k\Bigr)}&\le\Bigl(\int W_S\Bigl|\sum_kkd_k\Bigr|^2\Bigr)^{\frac12}\Bigl(\int W_Sw_T\Bigr)^{\frac12}\\
+&\le2\ee^{9\beta/2}\int W_Sw_T .
+\end{align*}
+Moreover $x_T\ge0$, $b+\mu(\tau-6)\ge0$ and $\tn{\int W_Sw_TU}\le3\int W_Sw_T$. So \eqref{PT} holds for these sets if $(2a\ee^{9\beta/2}+30\mu)\int W_Sw_T$ is added on the left.
+
+\emph{Sum over $T$.} Multiply by $m^{\abs T}$, sum over $T$, use \eqref{mono}--\eqref{hit} and the triangle inequality for the trace norm, and integrate over the other matrices:
+\begin{equation}\label{EX}
+\begin{gathered}
+\EE X_b\ge a\,\EE h_b-b-\mu\,\EE(\tau_b-6)+30\mu\,\EE g_b-2m\av M\bigl(2a\,\ee^{9\beta/2}+30\mu\bigr),\\
+g_b=\frac{\bigl\Vert\int W_S\det(D+m)\,U\,\dd U\bigr\Vert_1}{3\int W_S\det(D+m)\,\dd U}.
+\end{gathered}
+\end{equation}
+
+\emph{The staples.} We have $\tau_b-6=\frac13\sum_{i\ne j}\re\tr V_iV_j^\dagger$, a sum of $30$ terms. Because all sides are at least $4$, the six links in $V_i$ and $V_j$ are different. The staple $V_i$ contains one link $e$ parallel to $b$ (Figure~\ref{fig}(b)), and $\tr V_iV_j^\dagger=\tr U_eW'$ with a unitary $W'$ that does not depend on $U_e$. Integrate over $U_e$ before the other matrices. Since $\abs{\tr AW'}\le\tn A$, we get $\frac13\EE\re\tr V_iV_j^\dagger\le\EE g_e=\EE g_b$ by translation invariance. So $\EE(\tau_b-6)\le30\,\EE g_b$, and the two terms with $\mu$ in \eqref{EX} together are not negative.
+
+Now sum \eqref{EX} over the eight links at the site $0$. By \eqref{bond}, $\sum_{b\ni0}\EE h_b=3-m\av M$. Division by $8$ gives \eqref{local} with \eqref{qK}.
+\end{proof}
+
+\subsection{Proof of Theorems~\ref{thm:zero} and \ref{thm:temp}}
+Proposition~\ref{prop:P} and Lemma~\ref{lem:PtoL} give \eqref{local} with the numbers of Table~\ref{tab}; note that $b-6\mu$ is $0.00408$ and $0.002964$, and that for $\beta<\beta_*$ the value \eqref{qK} of $K$ is smaller than for $\beta_*$. By Lemma~\ref{lem:sums}, $J'=\frac38\cdot0.68385\le0.256444$ if all sides grow and $J'=\frac38\cdot0.714643\le0.267992$ for fixed $N_t\ge8$. Proposition~\ref{prop:order} gives the theorems, with $\mathcal B(\delta,K,m)\to\sqrt\delta$ for $m\to0$ and the factor $2$ of \eqref{units}. \qed
+
+\begin{table}[ht]\centering\small
+\caption{Constants. The last four columns are lower bounds for the condensate in the units \eqref{units}, after $\Lam\to\infty$ and then $m\to0$; all rounded down.}\label{tab}
+\renewcommand{\arraystretch}{1.18}\begin{tabular}{c|ccc|cc|cc|cc}\toprule
+&&&&&&\multicolumn2{c|}{all sides $\to\infty$}&\multicolumn2{c}{$N_t\ge8$ fixed}\\
+$\beta$&$a$&$b$&$\mu$&$q$&$K\le$&$\av M$&$\av{\bpsi\psi}_\st$&$\av M$&$\av{\bpsi\psi}_\st$\\\midrule
+$[0,\frac12]$&$0.7776$&$0.0216$&$0.00292$&$0.27$&$30$&$0.1164$&$0.2328$&$0.0448$&$0.0896$\\
+$[0,\frac14]$&$0.9748$&$0.0177$&$0.002456$&$0.34785$&$13$&$0.3023$&$0.6046$&$0.2825$&$0.5651$\\
+$0$&$1$&$0$&$0$&$0.375$&$5$&$0.3443$&$0.6886$&$0.3271$&$0.6542$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proof of Proposition~\ref{prop:P}}\label{sec:P}
+\subsection{Reduction to three singular values and an angle}\label{sec:reduce}
+Let $C=Q_1\diag(c_1,c_2,c_3)Q_2^\dagger$ with unitary $Q_1,Q_2$ and $c_1\ge c_2\ge c_3\ge0$, let $\varphi=\arg\det C$ (any value if $\det C=0$), and $W=Q_2^\dagger UQ_1$. Then $W$ runs through the unitary matrices with $\det W=\ee^{\ii\varphi}$. We write
+\begin{gather*}
+\hc_1=c_2c_3,\ \hc_2=c_1c_3,\ \hc_3=c_1c_2,\qquad s_1=\textstyle\sum c_j,\quad s_2=\sum\hc_j,\quad s_3=c_1c_2c_3,\\
+e_1=\textstyle\sum c_j^2,\quad e_2=\sum\hc_j^2,\quad e_3=s_3^2,\qquad y=\cos\varphi .
+\end{gather*}
+Since the cofactor matrix of $W$ is $\ee^{\ii\varphi}\cc W$,
+\begin{equation}\label{detexp}
+\det(1+UC)=1+\epsilon_1+\epsilon_2+\epsilon_3,\qquad\epsilon_1=\sum_jc_jW_{jj},\quad\epsilon_2=\ee^{\ii\varphi}\sum_j\hc_j\cc{W_{jj}},\quad\epsilon_3=\ee^{\ii\varphi}s_3 .
+\end{equation}
+Here $\epsilon_k$ has degree $k$ in $UC$, so $fh=\re(\epsilon_1+2\epsilon_2+3\epsilon_3)\,\cc{(1+\epsilon_1+\epsilon_2+\epsilon_3)}$. Finally, $fX=\sum_{ij}\abs{\partial\Delta/\partial W_{ij}}^2$ for the polynomial $\Delta(W)=\det(1+W\diag(c))$ on $M_3(\C)$, with
+\begin{equation}\label{dDelta}
+\frac{\partial\Delta}{\partial W_{ij}}=c_j\delta_{ij}+\bigl[\delta_{ij}\,c_i(\epsilon_1-c_iW_{ii})-(1-\delta_{ij})\,c_ic_jW_{ji}\bigr]+s_3\,\ee^{\ii\varphi}\cc{W_{ij}} .
+\end{equation}
+
+\subsection{The case $\beta=0$}\label{sec:zero}
+Under Haar measure $W_{ij}$ has mean $0$, $\int\abs{W_{ij}}^2=\frac13$, and $\int W_{ii}W_{jj}=0$. So
+\begin{equation}\label{avg}
+\begin{gathered}
+A_f:=\int f=1+\tfrac13e_1+\tfrac13e_2+e_3+2s_3y,\qquad\int fX=e_1+\tfrac43e_2+3e_3,\\
+\int fh=\tfrac13e_1+\tfrac23e_2+3e_3+3s_3y .
+\end{gathered}
+\end{equation}
+The terms with $y$ are the baryon: three quarks of different colours that hop together. Proposition~\ref{prop:P} for $\beta=0$ says $\frac23(e_1+e_2)\ge3s_3y$. By the inequality of the means $e_1\ge3s_3^{2/3}$ and $e_2\ge3s_3^{4/3}$, so $\frac23(e_1+e_2)\ge2(s_3^{2/3}+s_3^{4/3})\ge4s_3\ge3s_3y$. \qed
+
+\subsection{Decomposition for $\beta>0$}
+Let $b'=b+\mu(\tau-6)$. We sort the terms of $f(X-ah+b')$ by the irreducible representation of SU(3) to which they belong as functions of $U$. Products $W_{ii}W_{jj}$ split into a part that is symmetric under exchange of the column indices (dimension $6$) and an antisymmetric part, which is $\frac12\ee^{\ii\varphi}\cc{W_{kk}}$ for $i,j,k$ different and $0$ for $i=j$. A short calculation with \eqref{detexp} and \eqref{dDelta} gives the following.
+
+\emph{Constant part:} $A_0=\int f(X-ah+b')\dd U$, from \eqref{avg}.
+
+\emph{Triplets} ($3$ and $\bar3$): $\sum_j\re\bigl(z_jW_{jj}\bigr)$ with $z_j=\alpha_j+\ee^{-\ii\varphi}\beta_j$,
+\begin{equation}\label{zj}
+\begin{aligned}
+\alpha_j&=c_j(2b'-a)+c_j(e_1-c_j^2)\bigl(2+b'-\tfrac32a\bigr)+\hc_js_3(4+2b'-5a),\\
+\beta_j&=\hc_j(2b'-2a)+c_js_3(2+2b'-4a).
+\end{aligned}
+\end{equation}
+\emph{Octets:} $(b'-a)\bigl(\abs{\epsilon_1}^2-\frac13e_1\bigr)+(b'-2a)\bigl(\abs{\epsilon_2}^2-\frac13e_2\bigr)$, and from $fX$ the square of the bracket in \eqref{dDelta} minus its mean $\frac43e_2$. \emph{Sextets} ($6$ and $\bar6$): the symmetric part of $(2b'-3a)\re\epsilon_1\cc{\epsilon_2}$.
+
+A function of $U$ in the representation $r$ (without multiplicity) has the form $\tr D^r(U)Q$, and we need the trace norm of $Q$. For $\abs{\epsilon_1}^2-\frac13e_1$ the matrix $Q$ is $\diag(c)\otimes\diag(c)\ge0$ compressed to the octet, so its trace norm is its trace, $s_1^2-\frac13e_1$. In the same way one finds
+\begin{equation}\label{norms}
+\begin{gathered}
+w_1=s_1^2-\tfrac13e_1,\qquad w_2=s_2^2-\tfrac13e_2,\\
+D_2=\sum_ic_i^2\Bigl[(s_1-c_i)^2-\tfrac13(e_1-c_i^2)\Bigr]+\tfrac23\sum_{i\ne j}c_i^2c_j^2=\tfrac83e_2+2s_1s_3,\\
+Q_6=\tfrac12\Bigl(s_1s_2+\sum_jc_j\hc_j\Bigr)=3s_3+\tfrac12\sum_{i\ne j}c_i^2c_j
+\end{gathered}
+\end{equation}
+for the two octets with coefficients $b'-a$, $b'-2a$, the octet of $fX$ (for $i\ne j$ the matrix $E_{ij}\otimes E_{ij}$ has rank one and its compression has trace norm $\frac23$), and the sextet part of $\epsilon_1\cc{\epsilon_2}$.
+
+\subsection{Bounds in each representation}
+Let $\Vert\cdot\Vert$ be the operator norm. For an irreducible representation $r$ with character $\chi_r$ put
+\begin{equation}\label{Nr}
+N_r(t)=\frac1{\dim r}\sum_{n\ge0}\frac{t^n}{n!}\int(\tr U+\tr U^\dagger)^n\chi_r(U)\dd U ,
+\end{equation}
+a power series with non-negative rational coefficients, and $N_r^{(\ge3)}$ for the part with $n\ge3$. Let
+\begin{equation}\label{x}
+x=\tfrac\beta6\sqrt\tau\in[0,\beta],\qquad\sigma=\min(\beta,\sqrt3\,x).
+\end{equation}
+\begin{lemma}\label{lem:rep}
+For $0<\beta\le\frac12$ and $S\in\mathcal S$:
+\begin{enumerate}[label=\textup{(a\arabic*)},leftmargin=2.6em]
+\item $\bigl|\int W_S\tr(UV)\bigr|\le\sqrt3\,\hs V\,N_3(x)$ for every $V\in M_3(\C)$;
+\item $\bigl\Vert\int W_SD^r(U)\bigr\Vert\le N_r(\sigma)$ for every irreducible $r$;
+\item the terms of order $\beta^2$ of $\int W_S\bigl(\abs{\tr UV}^2-\frac13\hs V^2\bigr)$ have absolute value at most $\frac38x^2\hs V^2$, and those of order $0$ and $1$ vanish;
+\item $\int W_S\ge I(x):=1+x^2-\frac13x^3$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a1) Let $\Phi(J)=\int\exp(\tr UJ^\dagger+\tr U^\dagger J)\dd U$, so that $\int W_S=\Phi(\frac\beta6S)$. The one-link integral of SU(3) is \cite{ESS}
+\begin{equation}\label{onelink}
+\Phi(J)=\sum_{j,k,l,n\ge0}\frac{2\,X^jY^kZ^l\mathcal D^n}{(j+2k+3l+n+2)!\,(k+2l+n+1)!\,j!\,k!\,l!\,n!}
+\end{equation}
+with $H=J^\dagger J$, $X=\tr H$, $Y=\frac12(X^2-\tr H^2)$, $Z=\det H$, $\mathcal D=2\re\det J$. All coefficients are positive. Let $J=\frac\beta6S$, so $X=3x^2$. Choose the phase of $V$ such that $\int W_S\tr(UV)\ge0$; then $2\int W_S\tr(UV)$ is the derivative of $\Phi$ at $J$ in the direction $V^\dagger$. We compare it with the derivative at $J_0=x1$ in the direction $v1$, $\sqrt3v=\hs V$. By $\tr H^2\ge\frac13X^2$ and the inequality of the means, $Y\le\frac13X^2$, $Z\le(X/3)^3$, $\abs{\mathcal D}\le2(X/3)^{3/2}$, with equality at $J_0$. For the derivatives,
+\begin{gather*}
+\abs{\dd X}\le2\hs J\hs V,\qquad\abs{\dd Y}=2\bigl|\re\tr(X-H)J^\dagger V^\dagger\bigr|\le2\hs{(X-H)J^\dagger}\hs V,\\
+\abs{\dd Z}\le2\abs{\det J}\hs{\cof J}\hs V,\qquad\abs{\dd\mathcal D}\le2\hs{\cof J}\hs V,
+\end{gather*}
+and $\hs{(X-H)J^\dagger}^2=\sum_ih_i(X-h_i)^2\le\frac49X^3$ for the eigenvalues $h_i$ of $H$, because $t(1-t)^2\le\frac4{27}$ on $[0,1]$, while $\hs{\cof J}^2=Y\le\frac13X^2$. All these are equalities at $J_0$ in the direction $v1$. So the derivative at $J$ is at most the one at $J_0$, which is $v\frac{\dd}{\dd x}\int\ee^{x(\tr U+\tr U^\dagger)}=2v\int\ee^{x(\tr U+\tr U^\dagger)}\tr U=6vN_3(x)$. Hence $\int W_S\tr(UV)\le3vN_3(x)=\sqrt3\hs VN_3(x)$.
+
+(a2) Expand $W_S$ in powers of $\beta$. The term of order $n$ is $\frac{(\beta/6)^n}{n!}(\tr US^\dagger+\cc{\tr US^\dagger})^n$. It is a sum over $p+q=n$ of $\binom np$ terms, each multilinear in $n$ copies of $S^\dagger$ or its conjugate. $S$ is $\Vert S\Vert$ times a convex combination of unitary matrices, so we may replace the $n$ copies by unitary matrices $V_1,\dots,V_n$ and a factor $\Vert S\Vert^n$. Then the integral over $U$ is $\Tr_R[P(V\otimes1)]$, where $V$ is the product of the $V_i$ on $R=3^{\otimes p}\otimes\bar3^{\otimes q}$ and $P$ is the projection to the invariant vectors in $R\otimes r$. For unit vectors $u,v$ in $r$ the Cauchy--Schwarz inequality in the Hilbert--Schmidt norm gives
+\[
+\bigl|\av{u,\Tr_R[P(V\otimes1)]\,v}\bigr|\le\bigl(\Tr P(1\otimes\ket u\bra u)\bigr)^{1/2}\bigl(\Tr P(1\otimes\ket v\bra v)\bigr)^{1/2}=\frac{\Tr P}{\dim r},
+\]
+since $\Tr_RP$ commutes with $r$ and is a multiple of $1$. $\Tr P$ is $\int(\tr U)^p(\tr U^\dagger)^q\chi_r$. Summing up we get $N_r(\frac\beta6\Vert S\Vert)$, and $\Vert S\Vert\le\min(6,\hs S)=\min(6,\sqrt{3\tau})$.
+
+(a3) The term of order $2$ is $\frac{\beta^2}{18}(\re\tr US^\dagger)^2$, and its octet part is $\frac{\beta^2}{36}(\abs{\tr US^\dagger}^2-\frac13\hs S^2)$. By the orthogonality relations the integral of its product with $\abs{\tr UV}^2-\frac13\hs V^2$ is at most $\frac18\cdot\frac{\beta^2}{36}\hs S^2\hs V^2=\frac38x^2\hs V^2$.
+
+(a4) $\ee^t\ge1+t+\frac12t^2+\frac16t^3$ for real $t=\frac\beta3\re\tr US^\dagger$. The integrals of $t$, $\frac12t^2$ are $0$ and $x^2$, and that of $\frac16t^3$ is $\frac{\beta^3}{648}\re\det S^\dagger$, which is at least $-\frac{\beta^3}{648}\tau^{3/2}=-\frac13x^3$.
+\end{proof}
+
+\subsection{The lower bound}\label{sec:F}
+\emph{Left side of \eqref{P}.} The constant part gives $A_0\int W_S$. The triplets give at least $-(3\sum_j\abs{z_j}^2)^{1/2}N_3(x)$ by (a1). In the octets of $\abs{\epsilon_1}^2$ and $\abs{\epsilon_2}^2$ we use (a3) for the order $\beta^2$ and (a2) for the higher orders, in the octet of $fX$ and in the sextets (a2). The numbers satisfy $b'\le b+30\mu<a$ and $2b'<3a$, which fixes the signs of the coefficients.
+
+\emph{Right side.} The triplet part of $f$ is $\sum_j\re q_jW_{jj}$ with
+\begin{equation}\label{qj}
+\abs{q_j}\le\bar q_j:=2\bigl[c_j+\tfrac12c_j(e_1-c_j^2)+\hc_js_3+\hc_j+c_js_3\bigr].
+\end{equation}
+Multiply $f$ by $\tr UV$, $V$ unitary, and decompose again. If a function in the representation $r$ with trace norm $\tn Q$ is multiplied by $\tr UV$, the part in $r'\subset r\otimes3$ has trace norm at most $\tn Q\dim r'/\dim r$: for $Q=\ket u\bra v$ this is the Cauchy--Schwarz inequality as in (a2), and general $Q$ are sums of such terms. With
+\[
+\bar3\otimes3=1+8,\quad3\otimes3=\bar3+6,\quad8\otimes3=3+\bar6+15,\quad6\otimes3=8+10,\quad\bar6\otimes3=\bar3+\overline{15}
+\]
+and the operator norms $N_3^{\mathrm{op}}=\min(\sqrt3N_3(x),N_3(\sigma))$ (from (a1) and (a2)), $N_6,N_8,N_{10},N_{15}$ at $\sigma$, one gets
+\begin{multline}\label{right}
+\Bigl\Vert\int W_SfU\Bigr\Vert_1\le\frac16\sum_j\bar q_j\int W_S+3A_fN_3(x)+\frac12\sum_j\bar q_j\Bigl(\tfrac83N_8+N_3^{\mathrm{op}}+2N_6\Bigr)\\+\frac{w_1+w_2}8\bigl(3N_3^{\mathrm{op}}+6N_6+15N_{15}\bigr)+\frac{Q_6}6\bigl(8N_8+10N_{10}+3N_3^{\mathrm{op}}+15N_{15}\bigr).
+\end{multline}
+\emph{Sum.} The terms with $\int W_S$ are $\bigl[A_0-\frac{5\mu}3\sum\bar q_j\bigr]\int W_S$. If the bracket is not negative we may replace $\int W_S$ by $I(x)$. So the left side of \eqref{P} minus the right side is at least
+\begin{align}
+F&=I(x)\Bigl[A_0-\tfrac{5\mu}3\sum_j\bar q_j\Bigr]-\Bigl(3\sum_j\abs{z_j}^2\Bigr)^{1/2}N_3(x)-30\mu A_fN_3(x)\label{F}\\
+&\quad-(a-b')\bigl[\tfrac38x^2e_1+w_1N_8^{(\ge3)}\bigr]-(2a-b')\bigl[\tfrac38x^2e_2+w_2N_8^{(\ge3)}\bigr]-D_2N_8-(3a-2b')Q_6N_6\notag\\
+&\quad-10\mu\Bigl\{\tfrac12\sum_j\bar q_j\bigl(\tfrac83N_8+N_3^{\mathrm{op}}+2N_6\bigr)+\tfrac{w_1+w_2}8\bigl(3N_3^{\mathrm{op}}+6N_6+15N_{15}\bigr)\notag\\
+&\qquad\qquad+\tfrac{Q_6}6\bigl(8N_8+10N_{10}+3N_3^{\mathrm{op}}+15N_{15}\bigr)\Bigr\}.\notag
+\end{align}
+We show $F>0$. This also settles the sign of the bracket: all other terms of $F$ are $\le0$, so $F>0$ implies that the bracket is positive.
+
+\emph{The angle.} For every $\ell>0$ we have $(3\sum\abs{z_j}^2)^{1/2}\le\frac1{2\ell}3\sum\abs{z_j}^2+\frac\ell2$. By \eqref{zj} and \eqref{avg}, $\sum\abs{z_j}^2$, $A_0$ and $A_f$ are linear in $y=\cos\varphi$. So the function $F_\ell\le F$ obtained in this way is linear in $y$, and it suffices to find for given $c$ and $\tau$ \emph{one} $\ell$ for which $F_\ell>0$ both at $y=1$ and at $y=-1$.
+
+\emph{Smaller $\beta$.} Let $c$, $y$, $\tau$ be fixed and divide $F$ by $I(x)$. The bracket does not depend on $\beta$. In all other terms $\beta$ occurs in the form of power series in $\beta$ with non-negative coefficients and without constant term, divided by $I(x)$ with $x$ proportional to $\beta$. Each $\beta^n/I(x)$, $n\ge1$, is non-decreasing, because $xI'(x)\le I(x)$ is the same as $x^2-\frac23x^3\le1$, which is true for $x\le\frac12$. So if $F>0$ at $\beta_*$, then $F>0$ for all $0<\beta\le\beta_*$.
+
+\subsection{The certificate}\label{sec:cert}
+What remains is a finite problem: $F_\ell>0$ at $\beta=\beta_*$ for $c_1\ge c_2\ge c_3\ge0$, $u=\sqrt\tau\in[0,6]$ and $y=\pm1$. All terms are explicit polynomials in $c$ and $\tau$ times explicit power series in $x$ and $\sigma$.
+\begin{lemma}[computer-assisted]\label{lem:cert}
+For both sets of numbers in Proposition~\ref{prop:P} there is, for all $c_1\ge c_2\ge c_3\ge0$ and $u\in[0,6]$, a number $\ell>0$ with $F_\ell>0$ at $y=1$ and $y=-1$, $\beta=\beta_*$. In the coordinates $t_j=c_j/(1+c_j)$ and after division by $\prod(1+c_j)^2$ this includes $t_j=1$.
+\end{lemma}
+Large values of $c$ are no difficulty: every term of $F$ is at most a constant times $\prod(1+c_j)^2$, and $\ell$ is scaled by the same factor. Two programs were written separately. Both cut the four-dimensional region into boxes, bound $F_\ell$ on each box from below by interval arithmetic with outward rounding and a centred form with enclosed first derivatives, and bisect until all boxes are done.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{l|l|l}\toprule
+&\file{inequality\_1.cpp}&\file{inequality\_2.py}\\\midrule
+language&C++, one box at a time&Python, arrays of boxes\\
+polynomials&formulas \eqref{avg}--\eqref{F}&built from \eqref{detexp}, \eqref{dDelta}, exact fractions\\
+coordinates&charts $(c_1,\frac{c_2}{c_1},\frac{c_3}{c_2})$ and $(t_1,t_2,t_3)$&one chart $(t_1,t_2,t_3)$\\
+series&multiplicities to $n=34$, tail bounded&to $n=30$, tail bounded\\
+boxes for $\beta_*=\frac12$&$43\,608$&$72\,270$\\
+boxes for $\beta_*=\frac14$&$14\,275$&$19\,401$\\\bottomrule
+\end{tabular}
+\end{center}
+
+This proves Lemma~\ref{lem:cert}, and with it Proposition~\ref{prop:P}. The numbers $a,b,\mu$ were found by linear programming; $q=\frac38a-b$ is what they maximise. The margin is small: the least value of $F/\prod(1+c_j^2)$ over all arguments is about $0.0029$ for $\beta_*=\frac12$ and $0.0027$ for $\beta_*=\frac14$ (floating point).
+
+\section{Large hopping in time: proof of Theorem~\ref{thm:rest}}\label{sec:rest}
+The idea is that for large $\gamma$ the lattice falls apart into columns, one over each spatial site, each with a finite number of degrees of freedom, and that the coupling between them can be expanded; compare \cite{T13,T14}, where a large chemical potential plays the part of $\gamma$.
+
+\emph{One column.} Rescale $\psi$ and $\bpsi$ by $\gamma^{-1/2}$. Then the hopping in time is $1$, the hopping in space is $\kappa=1/\gamma$ and the mass is $m'=m/\gamma$; $\av M$ is multiplied by $1/\gamma$. A column consists of the $N_t$ sites over one spatial site and the matrices on its $N_t$ links. Let $z(m')=\int\det(D_{\mathrm{col}}+m')$ be its partition function. We claim $z(0)=6$ for every even $N_t$. In a gauge in which all matrices but one are $1$, a colour with eigenvalue $\ee^{\ii\vartheta}$ of the ordered product has $D_{\mathrm{col}}$ with eigenvalues $\zeta-\zeta^{-1}$, where $\zeta$ runs through the solutions of $\zeta^{N_t}=-\ee^{\ii\vartheta}$. For even $N_t$ one has $\prod\zeta=\ee^{\ii\vartheta}$ and $\prod(\zeta-1)=\prod(\zeta+1)=1+\ee^{\ii\vartheta}$, so $\prod(\zeta-\zeta^{-1})=\abs{1+\ee^{\ii\vartheta}}^2$. Hence $z(0)=\int\abs{\det(1+U)}^2\dd U=\int\abs{2+\tr U+\tr U^\dagger}^2\dd U=4+1+1=6$. By continuity there is $m_1\in(0,1]$ with $\abs{z(m')}\ge3$ for all complex $\abs{m'}\le m_1$.
+
+\emph{Expansion.} Write $\ee^{\kappa\hop_b}=1+\rho_b$ for the spatial links and $\ee^{(\beta/3)\re\tr U_p}=1+\sigma_p$ for all plaquettes, and multiply out. Each term belongs to a set $G$ of spatial links and plaquettes. Call two elements of $G$ connected if they touch a common column. After integration a term is the product over the connected components of $G$, and
+\[
+Z=z(m')^{V/N_t}\sum_G\prod_{G'\text{ component of }G}\zeta(G'),
+\]
+where $\zeta(G')$ is the integral of $\prod\rho_b\prod\sigma_p$ over the columns touched by $G'$, divided by $z(m')$ for each of them. In the norm that sums the absolute values of the Grassmann coefficients and takes the maximum over the matrices, $\Vert\hop_b\Vert\le18$, so
+\[
+\Vert\rho_b\Vert\le\ee^{18\kappa}-1,\qquad\abs{\sigma_p}\le\ee^\beta-1,\qquad\Bigl|\int_{\mathrm{col}}F\Bigr|\le\ee^{(18+3\abs{m'})N_t}\Vert F\Vert .
+\]
+An element of $G$ touches at most four columns. So with $\delta=\max(\ee^{18/\gamma}-1,\ee^\beta-1)$ and $A=\frac13\ee^{21N_t}$, for $\abs{m'}\le m_1$,
+\[
+\abs{\zeta(G')}\le(\delta A^4)^{\abs{G'}} .
+\]
+The number of connected sets with $n$ elements that touch a given column is at most $k(N_t)^n$. Hence, if $\delta\le\delta_0(N_t)$, the sum of $\abs{\zeta(G')}\ee^{4\abs{G'}}$ over the connected sets touching a given column is at most $1$, and the criterion of Koteck\'y and Preiss \cite{KP} applies: $V^{-1}\ln Z$ is an analytic function of $m'$ for $\abs{m'}<m_1$, bounded by a constant that does not depend on $L_1,L_2,L_3$. It is even in $m'$, so its derivative vanishes at $m'=0$. By Cauchy's estimates $\abs{\av M}\le\mathrm{const}\cdot\abs m$ for $\abs{m'}\le m_1/2$, uniformly in $L_1,L_2,L_3$. \qed
+
+The constant $A$ makes $\delta_0(N_t)$ absurdly small, and we have not tried to do better.
+
+\section{Programs, tests and controls}\label{sec:tests}
+The proof uses a computer in two places: the certificate of Lemma~\ref{lem:cert} (two programs) and the two lattice sums of Lemma~\ref{lem:sums} (\file{lattice\_sum.py}, \file{lattice\_sum\_time.py}, ball arithmetic with the library Arb, checked against direct sums in floating point: $J_4\approx0.6825$ and $0.7036$ for $N_t=8$). Everything else in this section is floating point and serves to find mistakes. \file{programs/verify.sh} runs all of it.
+
+\emph{The algebra.} The kernel of Lemma~\ref{lem:kernel} was built on the full algebra of a site with $N$ colours, $N=1,\dots,4$, with all signs of the Grassmann variables. The smallest eigenvalue for $c\in[0,1/N]$ is $0$, reached at $c=1/N$; the control $c=1.05/N$ gives $-0.05$. Lemma~\ref{lem:signs} was checked by solving the linear system over the field of two elements for seven boxes with sides $4$, $6$, $8$ in two to four dimensions. With periodic fermions, as a control, there is no solution in any of them. The formulas \eqref{detexp}--\eqref{zj} and $z(0)=6$ in Section~\ref{sec:rest} were compared with averages over random matrices.
+
+\emph{Gaussian domination} (Proposition~\ref{prop:gd}) was tested in its full non-linear form. The ratio of $\ln(Z(h)/Z(0))$ to $\frac12(\phi,(-\Delta)^{-1}\phi)$, where $\phi$ is the site-dependent mass that belongs to $h$, must not exceed $1/c=3$. Table~\ref{tab:gd} shows the largest values found. The controls with wrong signs violate the bound by large factors, so the signs of Lemma~\ref{lem:signs} are essential.
+
+\begin{table}[ht]\centering\small
+\caption{Tests of Proposition~\ref{prop:gd}: largest ratio found, scalar and $\pi$ sources together. One colour without gauge field stands for $\beta=\infty$.}\label{tab:gd}
+\begin{tabular}{l|c|c}\toprule
+system&largest ratio&allowed\\\midrule
+SU(3), ring of $4$, $6$, $8$ sites, exact integration, $120\,000$ sources&$2.16$; $2.10$; $1.98$&$3$\\
+SU(3), $4\times4$, exact determinants, $\beta=0$; $0.5$; $3$; $8$&$1.76$; $1.70$; $1.44$; $0.81$&$3$\\
+one colour, no gauge field, nine boxes up to $4^4$&$0.50$&$1$\\\midrule
+control: one colour, $4\times4$, periodic&$2500$&$1$\\
+control: one colour, $4\times4$, antiperiodic, without staggered signs&$3750$&$1$\\
+control: one colour, $4^4$, periodic&$1874$&$1$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The integral over one link.} Formula \eqref{onelink} agrees exactly, to order $24$, with the known moments for multiples of $1$ and for matrices of rank one, and within the statistical errors with averages over random matrices at generic $J$. The inequality (a1) was tested at $1500$ pairs $(J,V)$; the largest ratio of the two sides is $0.9977$.
+
+\emph{The inequality \eqref{P}.} The bound $F$ was compared with the true left side of \eqref{P} minus its right side: by quadrature for $6300$ pairs $C,S$ that are multiples of $1$, and by averages over random matrices for $1500$ and $300$ general pairs. $F$ was never larger, within the errors. An early version of the formulas had a wrong phase in $z_j$, and this test found it. A search over $C$ and $S$ (67 real parameters) for the smallest true value of the difference, divided by $\prod(1+c_j^2)$, ended at $0.0031\pm0.0001$ for $\beta_*=\frac12$ and $0.0027\pm0.0001$ for $\beta_*=\frac14$, positive as it must be. A third program for $F$, on a grid with subsequent descent, finds the minima given in Section~\ref{sec:cert} and agrees with \file{inequality\_1.cpp} to $10^{-8}$.
+
+\emph{Controls of the certificate.} With the numbers for $\beta_*=\frac12$ but $\beta=0.6$, and with $b=0.0150$ instead of $0.0216$, \file{inequality\_1.cpp} must fail. It does, and prints in each case a point where $F<0$.
+
+\emph{Small lattices.} Table~\ref{tab:mc} shows a Metropolis simulation with the exact determinant. The identities \eqref{ward} and \eqref{bond} hold to all printed digits. The infrared bound is used up to at most about $0.70$ of its value. In four dimensions the mean correlation $X$ of neighbours lies between $0.69$ and $1.0$; the proof needs more than $0.2565$ and gives $0.27$ for small $m$.
+
+\begin{table}[ht]\centering\small
+\caption{Simulation with SU(3), one staggered field, $m=0.1$, in $d=2$ and $d=4$ dimensions. $X$: mean of $\av{M(0)M(y)}$ over neighbours, $h$: mean of $h_b$. IR: largest value of $E(p)\cdot(\text{correlation in momentum space})/3$ over both channels and $p\ne0$; the bound is $1$. The fermions are antiperiodic for $L=4$ and periodic for $L=2$, where the bounds are not proved. On $4^4$ the statistics are small.}\label{tab:mc}
+\begin{tabular}{cc|ccccc}\toprule
+lattice&$\beta$&$X$&$h$&$(3-m\av M)/2d$&$\av M$&IR\\\midrule
+$4^2$&$0$&$1.72$&$0.7275$&$0.7275$&$0.90$&$0.34$\\
+$4^2$&$0.5$&$1.63$&$0.7286$&$0.7286$&$0.86$&$0.34$\\
+$4^2$&$3$&$1.14$&$0.7348$&$0.7348$&$0.61$&$0.37$\\
+$2^4$&$0.5$&$0.99$&$0.3676$&$0.3676$&$0.59$&$0.37$\\
+$2^4$&$3$&$0.69$&$0.3697$&$0.3697$&$0.42$&$0.39$\\
+$4^4$&$0$&$1.00$&$0.3630$&$0.3630$&$0.96$&$0.70$\\
+$4^4$&$0.5$&$0.97$&$0.3632$&$0.3632$&$0.94$&$0.69$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Where the method ends}\label{sec:limits}
+\emph{Larger $\beta$.} Lemma~\ref{lem:ir} holds for all $\beta\ge0$; the obstacle is \eqref{local} alone. With the estimates of Section~\ref{sec:P} the best numbers $a,b,\mu$ reach $\beta\approx0.54$, with sharper second-order terms about $0.575$, and according to numerical experiments no argument that looks at one link and takes the surroundings as bad as the constraints allow gets beyond about $0.69$. The simulations suggest that \eqref{local} is true far beyond: at $\beta=3$ on $2^4$ the correlation $X$ is still $0.69$. The weak point is the estimate of the staples, $\EE(\tau-6)\le30\,\EE g$: the smallest value of $F$ for $\beta_*=\frac12$ is found at $\tau\approx24$, while in the simulation at $\beta=\frac12$ on $4^4$ the mean of $\tau$ is about $6.1$. An integral over two links or over a loop of six links should do better.
+
+\emph{Three dimensions.} There the sum rule needs a mean correlation of neighbours above $\frac12J_3$. Since $\abs C\ge C^2$, \eqref{J4} gives $J_3\ge2(W_3-1)$, and the enclosure $1.5094\le W_3\le1.5164$ from \file{lattice\_sum.py} gives $\frac12J_3>0.509$ (the upper bound is $0.6313$). The argument for one link gives at most $q=\frac12$. So the present proof fails in three dimensions even at $\beta=0$.
+
+\emph{Smaller $N_t$, other groups.} The program of Lemma~\ref{lem:sums}(b), started with $N_0=4$ and $N_0=6$ instead of $8$, gives $\limsup J_\Lam\le0.790551$ for all even $N_t\ge4$ and $\le0.733220$ for all even $N_t\ge6$. With Table~\ref{tab} and the same proof the condensate $\av{\bpsi\psi}_\st$ is, for $0\le\beta\le\frac14$, at least $0.45$ for all even $N_t\ge4$ and at least $0.53$ for all even $N_t\ge6$. For $\beta$ up to $\frac12$ these sums are too large. For the group SU($N$) or U($N$) the kernel of Lemma~\ref{lem:kernel} is the one with $N$ spins $\frac12$; we have checked $c=1/N$ only numerically for $N\le4$, and we have not done the one-link inequality.
+
+\emph{Large $\beta$.} For free fermions, the limit $\beta\to\infty$, the correlation of neighbours at $m=0$ is $3\cdot(\frac18)^2\approx0.047$ in an infinite box, by \eqref{wick} and \eqref{bond}. This is far below the number $0.2564$ that the infrared bound needs. So \eqref{local} cannot be expected to hold for large $\beta$, and we do not suggest that the present method leads to a proof there.
+
+\subsection*{Status of the proof}
+The proof has been checked by programs and by repeated internal checks in which the steps of Sections~\ref{sec:exact} to \ref{sec:rest} were derived again. No specialist from outside has reviewed it.
+
+\subsection*{Use of AI tools} \PaperAIStatement
+
+\subsection*{Programs} The programs, their outputs and instructions are at \PaperLink.
+
+\begin{thebibliography}{99}\small
+\bibitem{BBEG} J.-M. Blairon, R. Brout, F. Englert and J. Greensite, \emph{Chiral symmetry breaking in the action formulation of lattice gauge theory}, Nucl. Phys. B \textbf{180}, 439--457 (1981).
+\bibitem{BSa} C. Borgs and E. Seiler, \emph{Quark deconfinement at high temperature: a rigorous proof}, Nucl. Phys. B \textbf{215}, 125--135 (1983).
+\bibitem{BSb} C. Borgs and E. Seiler, \emph{Lattice Yang--Mills theory at nonzero temperature and the confinement problem}, Commun. Math. Phys. \textbf{91}, 329--380 (1983).
+\bibitem{DKS} P. H. Damgaard, N. Kawamoto and K. Shigemoto, \emph{Strong coupling analysis of the chiral phase transition at finite temperature}, Nucl. Phys. B \textbf{264}, 1--28 (1986).
+\bibitem{dFKU} Ph. de Forcrand, S. Kim and W. Unger, \emph{Conformality in many-flavour lattice QCD at strong coupling}, J. High Energy Phys. \textbf{02} (2013) 051, arXiv:1208.2148. Read in abstract only.
+\bibitem{DLSS} M. C. Diamantini, E. Langmann, G. W. Semenoff and P. Sodano, \emph{SU($N$) antiferromagnets and the phase structure of QED in the strong coupling limit}, Nucl. Phys. B \textbf{406}, 595--630 (1993), arXiv:hep-lat/9301014. Read in part.
+\bibitem{DLS} F. J. Dyson, E. H. Lieb and B. Simon, \emph{Phase transitions in quantum spin systems with isotropic and nonisotropic interactions}, J. Stat. Phys. \textbf{18}, 335--383 (1978).
+\bibitem{Er1} L. Eriksson, \emph{Exact all-mass, all-coupling free-energy enclosures, chiral condensate bounds, \dots\ for $d$-dimensional SU($N$) lattice QCD with staggered (Kogut--Susskind) fermions}, Zenodo, doi:10.5281/zenodo.24659506 (2026).
+\bibitem{Er2} L. Eriksson, \emph{Exact non-perturbative bounds for lattice QCD chiral-condensate susceptibilities and U(1)$_A$ chiral-partner splitting: \dots}, Zenodo, doi:10.5281/zenodo.24731273 (2026).
+\bibitem{ESS} K. E. Eriksson, N. Svartholm and B. S. Skagerstam, \emph{On invariant group integrals in lattice QCD}, J. Math. Phys. \textbf{22}, 2276--2278 (1981).
+\bibitem{FG} S. Fabbri and L. Goller, \emph{Chiral long-range order in three Euclidean lattice Gross--Neveu models}, arXiv:2606.13075 (2026).
+\bibitem{FSS} J. Fr\"ohlich, B. Simon and T. Spencer, \emph{Infrared bounds, phase transitions and continuous symmetry breaking}, Commun. Math. Phys. \textbf{50}, 79--95 (1976).
+\bibitem{GK} Y. Goto and T. Koma, \emph{Spontaneous mass generation and chiral symmetry breaking in a lattice Nambu--Jona-Lasinio model}, Commun. Math. Phys. \textbf{404}, 1463--1493 (2023), arXiv:2209.06031.
+\bibitem{KM} F. Karsch and K.-H. M\"utter, \emph{Strong coupling QCD at finite baryon-number density}, Nucl. Phys. B \textbf{313}, 541--559 (1989).
+\bibitem{KawSm} N. Kawamoto and J. Smit, \emph{Effective Lagrangian and dynamical symmetry breaking in strongly coupled lattice QCD}, Nucl. Phys. B \textbf{192}, 100--124 (1981).
+\bibitem{KMNP} H. Kluberg-Stern, A. Morel, O. Napoly and B. Petersson, \emph{Spontaneous chiral symmetry breaking for a U($N$) gauge theory on a lattice}, Nucl. Phys. B \textbf{190}, 504--518 (1981).
+\bibitem{KS} J. Kogut and L. Susskind, \emph{Hamiltonian formulation of Wilson's lattice gauge theories}, Phys. Rev. D \textbf{11}, 395--408 (1975).
+\bibitem{KP} R. Koteck\'y and D. Preiss, \emph{Cluster expansion for abstract polymer models}, Commun. Math. Phys. \textbf{103}, 491--498 (1986).
+\bibitem{Lieb} E. H. Lieb, \emph{Flux phase of the half-filled band}, Phys. Rev. Lett. \textbf{73}, 2158--2161 (1994).
+\bibitem{MN} N. Macris and B. Nachtergaele, \emph{On the flux phase conjecture at half-filling: an improved proof}, J. Stat. Phys. \textbf{85}, 745--761 (1996).
+\bibitem{Nambu} Y. Nambu, \emph{Quasi-particles and gauge invariance in the theory of superconductivity}, Phys. Rev. \textbf{117}, 648--663 (1960).
+\bibitem{NJL} Y. Nambu and G. Jona-Lasinio, \emph{Dynamical model of elementary particles based on an analogy with superconductivity. I}, Phys. Rev. \textbf{122}, 345--358 (1961).
+\bibitem{OS} K. Osterwalder and E. Seiler, \emph{Gauge field theories on a lattice}, Ann. Phys. \textbf{110}, 440--471 (1978).
+\bibitem{RW} P. Rossi and U. Wolff, \emph{Lattice QCD with fermions at strong coupling: a dimer system}, Nucl. Phys. B \textbf{248}, 105--122 (1984).
+\bibitem{SSa} M. Salmhofer and E. Seiler, \emph{Proof of chiral symmetry breaking in strongly coupled lattice gauge theory}, Commun. Math. Phys. \textbf{139}, 395--431 (1991). Read in abstract only.
+\bibitem{SSe} M. Salmhofer and E. Seiler, \emph{Erratum: Proof of chiral symmetry breaking in strongly coupled lattice gauge theory}, Commun. Math. Phys. \textbf{146}, 637--638 (1992). Not read.
+\bibitem{SSb} M. Salmhofer and E. Seiler, \emph{Proof of chiral symmetry breaking in lattice gauge theory}, Lett. Math. Phys. \textbf{21}, 13--21 (1991). Read in abstract only.
+\bibitem{Susskind} L. Susskind, \emph{Lattice fermions}, Phys. Rev. D \textbf{16}, 3031--3039 (1977).
+\bibitem{T13} E. T. Tomboulis, \emph{Chiral symmetry restoration at large chemical potential in strongly coupled SU($N$) gauge theories}, J. Math. Phys. \textbf{54}, 122301 (2013), arXiv:1304.4678.
+\bibitem{T14} E. T. Tomboulis, \emph{Chiral symmetry in SU($N_c$) gauge theories at high density}, Int. J. Mod. Phys. A \textbf{29}, 1445004 (2014), arXiv:1403.0664.
+\bibitem{TY84} E. T. Tomboulis and L. G. Yaffe, \emph{Absence of chiral symmetry breaking at high temperatures}, Phys. Rev. Lett. \textbf{52}, 2115--2117 (1984).
+\bibitem{TY85} E. T. Tomboulis and L. G. Yaffe, \emph{Finite temperature SU(2) lattice gauge theory}, Commun. Math. Phys. \textbf{100}, 313--341 (1985).
+\bibitem{Wilson} K. G. Wilson, \emph{Confinement of quarks}, Phys. Rev. D \textbf{10}, 2445--2459 (1974).
+\end{thebibliography}
+\end{document}

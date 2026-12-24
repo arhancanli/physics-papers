@@ -98,6 +98,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A weak plane in a ring of hard-core lattice bosons at zero temperature: ordered surfaces and a Josephson current at every density | `josephson-ring/` | complete |
 | Acceleration of light-speed test particles at a plane shock with prescribed elastic scattering: the stationary spectrum is unique and tends to a power law at every shock speed, and for slow shocks its exponent is 3r/(r-1) minus an explicit second-order term, up to an error of third order | `shock-exponent/` | complete |
 | Hard-core bosons on the cubic lattice with a sufficiently weak attraction or repulsion between neighbours form a Bose-Einstein condensate at zero temperature and every density | `near-xy-condensate/` | complete |
+| A lower bound for the chiral condensate in strongly coupled SU(3) lattice gauge theory with one staggered fermion field, for all 0 <= beta <= 1/2 | `chiral-condensate/` | complete |
 
 More papers are added when their last checks are done.
 
