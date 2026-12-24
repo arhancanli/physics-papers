@@ -1,0 +1,701 @@
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperLink}{\url{https://github.com/arhancanli/physics-papers}, folder \file{fission-saddle-shapes}}
+\newcommand{\PaperRerun}{A complete repetition has not been made: the computations at the nodes of the other eight cells, in their final form, were made once, and all runs so far were on one laptop computer. With the published files the cell $[240,244]$, one of the single values of Section~\ref{sec:six} and the runs of Section~\ref{sec:fail} have been repeated.}
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,hmargin=0.98in,vmargin=0.86in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,microtype,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Saddle shapes of the charged liquid drop for every fissility between 0.6992 and 0.9531: a computer-assisted proof}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\abs}[1]{\lvert #1\rvert}\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\Per}{\mathrm{Per}}\newcommand{\cS}{\mathcal S}\newcommand{\cF}{\mathcal F}\newcommand{\eps}{\varepsilon}
+\newcommand{\ka}{\kappa}\newcommand{\la}{\lambda}\newcommand{\La}{\Lambda}\newcommand{\Om}{\Omega}\newcommand{\Ga}{\Gamma}\newcommand{\Si}{\Sigma}
+\newcommand{\ph}{\varphi}\newcommand{\dn}{\partial_\nu}\newcommand{\dd}{\,\mathrm d}\newcommand{\e}[1]{\cdot10^{#1}}
+\newcommand{\file}[1]{\texttt{\small #1}}
+\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}\DeclareMathOperator{\diver}{div}
+\emergencystretch=2em
+\title[Saddle shapes of the charged liquid drop]{Saddle shapes of the charged liquid drop\\ for every fissility between 0.6992 and 0.9531:\\ a computer-assisted proof}
+\author{\PaperAuthor}
+\date{Version 1, December 2026}
+\begin{document}
+\begin{abstract}
+In 1939 Bohr and Wheeler described the splitting of an atomic nucleus with the model of a charged drop of liquid. Surface tension holds the drop together, the electric repulsion of its charge pushes it apart. Between the round drop and a drop torn in two there should be a stretched shape in balance that is unstable in exactly one direction, a saddle of the energy. Such shapes have been computed for more than eighty years. We prove that they exist, and we count their unstable directions. The strength of the charge is measured by the fissility $x$, the electric energy of the ball divided by twice its surface energy. For every $x$ between $0.6992$ and $0.9531$ there is a body of revolution in equilibrium with exactly one unstable direction among all small deformations, and only translations and rotations are neutral. These shapes form one analytic curve, along which the energy above that of the ball falls strictly as $x$ grows; we enclose this energy at $26$ values of $x$ with relative errors below $3\e{-5}$. With usual constants the interval contains uranium and plutonium. The proof is computer-assisted.
+
+Limits: we do not show that this saddle is the lowest pass between the ball and two separate pieces; nothing is proved outside the interval, and uniqueness is proved only close to the curve. Real nuclei have shell effects, a diffuse surface and pairing, which the model leaves out. The numbers agree with tables of 1963; what is new is the proof. The proofs and programs were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{The question and the result}\label{sec:intro}
+\subsection{In plain words}
+A heavy atomic nucleus behaves in many respects like a drop of liquid that carries electric charge. The surface of the drop costs energy, and the surface is smallest for a ball. The charge repels itself, and this energy becomes smaller if the drop is stretched or divided. In December 1938 it was found that uranium hit by neutrons produces much lighter elements. Meitner and Frisch \cite{MF} gave the picture of the drop that becomes unstable and divides, and Bohr and Wheeler \cite{BW} worked it out.
+
+If the charge is not too large, a small push does not divide the drop. The surface pulls it back to the ball. A big enough push does. In between there must be a hill of energy, and the most convenient way across a hill leads over a pass. At the top of a pass the ground is level, it falls in one direction, forwards and backwards, and it rises in all the others. For the drop this means: a shape that is in equilibrium, whose energy decreases for exactly one kind of deformation (stretch or shrink) and increases for all the others. In physics it is called the saddle shape.
+
+These shapes cannot be written down in a formula. They were computed by hand near the critical charge in 1939, with one of the early electronic computers in 1947 \cite{FM}, and with high precision in 1963 \cite{CS}. A computation of this kind shows where an approximate equation has an approximate solution. It does not show that the exact equation has a solution nearby, and since a computation follows a limited number of deformations, it does not show that among the infinitely many remaining ones none is unstable. This is what we prove, for a whole interval of charges. Figure~\ref{fig:shapes} shows some of the shapes.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=.60]
+\begin{scope}[xshift=0.00cm]\fill[blue!14]plot coordinates{(1.889,0.000) (1.882,0.095) (1.861,0.187) (1.826,0.275) (1.779,0.358) (1.721,0.433) (1.653,0.499) (1.576,0.555) (1.494,0.601) (1.406,0.637) (1.315,0.663) (1.221,0.680) (1.126,0.687) (1.031,0.687) (0.937,0.681) (0.843,0.669) (0.749,0.653) (0.656,0.634) (0.563,0.614) (0.470,0.594) (0.377,0.575) (0.284,0.559) (0.190,0.546) (0.095,0.538) (0.000,0.535) (-0.095,0.538) (-0.190,0.546) (-0.284,0.559) (-0.377,0.575) (-0.470,0.594) (-0.563,0.614) (-0.656,0.634) (-0.749,0.653) (-0.843,0.669) (-0.937,0.681) (-1.031,0.687) (-1.126,0.687) (-1.221,0.680) (-1.315,0.663) (-1.406,0.637) (-1.494,0.601) (-1.576,0.555) (-1.653,0.499) (-1.721,0.433) (-1.779,0.358) (-1.826,0.275) (-1.861,0.187) (-1.882,0.095) (-1.889,0.000) (-1.889,-0.000) (-1.882,-0.095) (-1.861,-0.187) (-1.826,-0.275) (-1.779,-0.358) (-1.721,-0.433) (-1.653,-0.499) (-1.576,-0.555) (-1.494,-0.601) (-1.406,-0.637) (-1.315,-0.663) (-1.221,-0.680) (-1.126,-0.687) (-1.031,-0.687) (-0.937,-0.681) (-0.843,-0.669) (-0.749,-0.653) (-0.656,-0.634) (-0.563,-0.614) (-0.470,-0.594) (-0.377,-0.575) (-0.284,-0.559) (-0.190,-0.546) (-0.095,-0.538) (0.000,-0.535) (0.095,-0.538) (0.190,-0.546) (0.284,-0.559) (0.377,-0.575) (0.470,-0.594) (0.563,-0.614) (0.656,-0.634) (0.749,-0.653) (0.843,-0.669) (0.937,-0.681) (1.031,-0.687) (1.126,-0.687) (1.221,-0.680) (1.315,-0.663) (1.406,-0.637) (1.494,-0.601) (1.576,-0.555) (1.653,-0.499) (1.721,-0.433) (1.779,-0.358) (1.826,-0.275) (1.861,-0.187) (1.882,-0.095) (1.889,-0.000)}--cycle;\draw[blue!70!black,thick]plot coordinates{(1.889,0.000) (1.882,0.095) (1.861,0.187) (1.826,0.275) (1.779,0.358) (1.721,0.433) (1.653,0.499) (1.576,0.555) (1.494,0.601) (1.406,0.637) (1.315,0.663) (1.221,0.680) (1.126,0.687) (1.031,0.687) (0.937,0.681) (0.843,0.669) (0.749,0.653) (0.656,0.634) (0.563,0.614) (0.470,0.594) (0.377,0.575) (0.284,0.559) (0.190,0.546) (0.095,0.538) (0.000,0.535) (-0.095,0.538) (-0.190,0.546) (-0.284,0.559) (-0.377,0.575) (-0.470,0.594) (-0.563,0.614) (-0.656,0.634) (-0.749,0.653) (-0.843,0.669) (-0.937,0.681) (-1.031,0.687) (-1.126,0.687) (-1.221,0.680) (-1.315,0.663) (-1.406,0.637) (-1.494,0.601) (-1.576,0.555) (-1.653,0.499) (-1.721,0.433) (-1.779,0.358) (-1.826,0.275) (-1.861,0.187) (-1.882,0.095) (-1.889,0.000) (-1.889,-0.000) (-1.882,-0.095) (-1.861,-0.187) (-1.826,-0.275) (-1.779,-0.358) (-1.721,-0.433) (-1.653,-0.499) (-1.576,-0.555) (-1.494,-0.601) (-1.406,-0.637) (-1.315,-0.663) (-1.221,-0.680) (-1.126,-0.687) (-1.031,-0.687) (-0.937,-0.681) (-0.843,-0.669) (-0.749,-0.653) (-0.656,-0.634) (-0.563,-0.614) (-0.470,-0.594) (-0.377,-0.575) (-0.284,-0.559) (-0.190,-0.546) (-0.095,-0.538) (0.000,-0.535) (0.095,-0.538) (0.190,-0.546) (0.284,-0.559) (0.377,-0.575) (0.470,-0.594) (0.563,-0.614) (0.656,-0.634) (0.749,-0.653) (0.843,-0.669) (0.937,-0.681) (1.031,-0.687) (1.126,-0.687) (1.221,-0.680) (1.315,-0.663) (1.406,-0.637) (1.494,-0.601) (1.576,-0.555) (1.653,-0.499) (1.721,-0.433) (1.779,-0.358) (1.826,-0.275) (1.861,-0.187) (1.882,-0.095) (1.889,-0.000)}--cycle;\draw[densely dashed,gray](0,0)circle(1);\draw[gray!80,very thin,dash pattern=on 4pt off 1.5pt on .6pt off 1.5pt](-2.05,0)--(2.05,0);\node[font=\footnotesize]at(0,-1.45){$x=0.70$};\end{scope}
+\begin{scope}[xshift=4.15cm]\fill[blue!14]plot coordinates{(1.670,0.000) (1.642,0.185) (1.565,0.348) (1.457,0.476) (1.336,0.567) (1.215,0.627) (1.101,0.665) (0.996,0.687) (0.900,0.698) (0.813,0.703) (0.734,0.703) (0.661,0.701) (0.595,0.698) (0.532,0.693) (0.474,0.689) (0.419,0.684) (0.366,0.680) (0.316,0.676) (0.268,0.672) (0.221,0.669) (0.176,0.666) (0.131,0.664) (0.087,0.663) (0.043,0.662) (0.000,0.662) (-0.043,0.662) (-0.087,0.663) (-0.131,0.664) (-0.176,0.666) (-0.221,0.669) (-0.268,0.672) (-0.316,0.676) (-0.366,0.680) (-0.419,0.684) (-0.474,0.689) (-0.532,0.693) (-0.595,0.698) (-0.661,0.701) (-0.734,0.703) (-0.813,0.703) (-0.900,0.698) (-0.996,0.687) (-1.101,0.665) (-1.215,0.627) (-1.336,0.567) (-1.457,0.476) (-1.565,0.348) (-1.642,0.185) (-1.670,0.000) (-1.670,-0.000) (-1.642,-0.185) (-1.565,-0.348) (-1.457,-0.476) (-1.336,-0.567) (-1.215,-0.627) (-1.101,-0.665) (-0.996,-0.687) (-0.900,-0.698) (-0.813,-0.703) (-0.734,-0.703) (-0.661,-0.701) (-0.595,-0.698) (-0.532,-0.693) (-0.474,-0.689) (-0.419,-0.684) (-0.366,-0.680) (-0.316,-0.676) (-0.268,-0.672) (-0.221,-0.669) (-0.176,-0.666) (-0.131,-0.664) (-0.087,-0.663) (-0.043,-0.662) (0.000,-0.662) (0.043,-0.662) (0.087,-0.663) (0.131,-0.664) (0.176,-0.666) (0.221,-0.669) (0.268,-0.672) (0.316,-0.676) (0.366,-0.680) (0.419,-0.684) (0.474,-0.689) (0.532,-0.693) (0.595,-0.698) (0.661,-0.701) (0.734,-0.703) (0.813,-0.703) (0.900,-0.698) (0.996,-0.687) (1.101,-0.665) (1.215,-0.627) (1.336,-0.567) (1.457,-0.476) (1.565,-0.348) (1.642,-0.185) (1.670,-0.000)}--cycle;\draw[blue!70!black,thick]plot coordinates{(1.670,0.000) (1.642,0.185) (1.565,0.348) (1.457,0.476) (1.336,0.567) (1.215,0.627) (1.101,0.665) (0.996,0.687) (0.900,0.698) (0.813,0.703) (0.734,0.703) (0.661,0.701) (0.595,0.698) (0.532,0.693) (0.474,0.689) (0.419,0.684) (0.366,0.680) (0.316,0.676) (0.268,0.672) (0.221,0.669) (0.176,0.666) (0.131,0.664) (0.087,0.663) (0.043,0.662) (0.000,0.662) (-0.043,0.662) (-0.087,0.663) (-0.131,0.664) (-0.176,0.666) (-0.221,0.669) (-0.268,0.672) (-0.316,0.676) (-0.366,0.680) (-0.419,0.684) (-0.474,0.689) (-0.532,0.693) (-0.595,0.698) (-0.661,0.701) (-0.734,0.703) (-0.813,0.703) (-0.900,0.698) (-0.996,0.687) (-1.101,0.665) (-1.215,0.627) (-1.336,0.567) (-1.457,0.476) (-1.565,0.348) (-1.642,0.185) (-1.670,0.000) (-1.670,-0.000) (-1.642,-0.185) (-1.565,-0.348) (-1.457,-0.476) (-1.336,-0.567) (-1.215,-0.627) (-1.101,-0.665) (-0.996,-0.687) (-0.900,-0.698) (-0.813,-0.703) (-0.734,-0.703) (-0.661,-0.701) (-0.595,-0.698) (-0.532,-0.693) (-0.474,-0.689) (-0.419,-0.684) (-0.366,-0.680) (-0.316,-0.676) (-0.268,-0.672) (-0.221,-0.669) (-0.176,-0.666) (-0.131,-0.664) (-0.087,-0.663) (-0.043,-0.662) (0.000,-0.662) (0.043,-0.662) (0.087,-0.663) (0.131,-0.664) (0.176,-0.666) (0.221,-0.669) (0.268,-0.672) (0.316,-0.676) (0.366,-0.680) (0.419,-0.684) (0.474,-0.689) (0.532,-0.693) (0.595,-0.698) (0.661,-0.701) (0.734,-0.703) (0.813,-0.703) (0.900,-0.698) (0.996,-0.687) (1.101,-0.665) (1.215,-0.627) (1.336,-0.567) (1.457,-0.476) (1.565,-0.348) (1.642,-0.185) (1.670,-0.000)}--cycle;\draw[densely dashed,gray](0,0)circle(1);\draw[gray!80,very thin,dash pattern=on 4pt off 1.5pt on .6pt off 1.5pt](-2.05,0)--(2.05,0);\node[font=\footnotesize]at(0,-1.45){$x=0.75$};\end{scope}
+\begin{scope}[xshift=8.30cm]\fill[blue!14]plot coordinates{(1.502,0.000) (1.488,0.134) (1.448,0.260) (1.386,0.371) (1.309,0.464) (1.224,0.540) (1.136,0.598) (1.048,0.643) (0.962,0.676) (0.880,0.700) (0.803,0.717) (0.729,0.729) (0.659,0.738) (0.593,0.743) (0.530,0.747) (0.470,0.749) (0.412,0.750) (0.356,0.751) (0.302,0.751) (0.250,0.750) (0.199,0.750) (0.148,0.750) (0.098,0.749) (0.049,0.749) (0.000,0.749) (-0.049,0.749) (-0.098,0.749) (-0.148,0.750) (-0.199,0.750) (-0.250,0.750) (-0.302,0.751) (-0.356,0.751) (-0.412,0.750) (-0.470,0.749) (-0.530,0.747) (-0.593,0.743) (-0.659,0.738) (-0.729,0.729) (-0.803,0.717) (-0.880,0.700) (-0.962,0.676) (-1.048,0.643) (-1.136,0.598) (-1.224,0.540) (-1.309,0.464) (-1.386,0.371) (-1.448,0.260) (-1.488,0.134) (-1.502,0.000) (-1.502,-0.000) (-1.488,-0.134) (-1.448,-0.260) (-1.386,-0.371) (-1.309,-0.464) (-1.224,-0.540) (-1.136,-0.598) (-1.048,-0.643) (-0.962,-0.676) (-0.880,-0.700) (-0.803,-0.717) (-0.729,-0.729) (-0.659,-0.738) (-0.593,-0.743) (-0.530,-0.747) (-0.470,-0.749) (-0.412,-0.750) (-0.356,-0.751) (-0.302,-0.751) (-0.250,-0.750) (-0.199,-0.750) (-0.148,-0.750) (-0.098,-0.749) (-0.049,-0.749) (0.000,-0.749) (0.049,-0.749) (0.098,-0.749) (0.148,-0.750) (0.199,-0.750) (0.250,-0.750) (0.302,-0.751) (0.356,-0.751) (0.412,-0.750) (0.470,-0.749) (0.530,-0.747) (0.593,-0.743) (0.659,-0.738) (0.729,-0.729) (0.803,-0.717) (0.880,-0.700) (0.962,-0.676) (1.048,-0.643) (1.136,-0.598) (1.224,-0.540) (1.309,-0.464) (1.386,-0.371) (1.448,-0.260) (1.488,-0.134) (1.502,-0.000)}--cycle;\draw[blue!70!black,thick]plot coordinates{(1.502,0.000) (1.488,0.134) (1.448,0.260) (1.386,0.371) (1.309,0.464) (1.224,0.540) (1.136,0.598) (1.048,0.643) (0.962,0.676) (0.880,0.700) (0.803,0.717) (0.729,0.729) (0.659,0.738) (0.593,0.743) (0.530,0.747) (0.470,0.749) (0.412,0.750) (0.356,0.751) (0.302,0.751) (0.250,0.750) (0.199,0.750) (0.148,0.750) (0.098,0.749) (0.049,0.749) (0.000,0.749) (-0.049,0.749) (-0.098,0.749) (-0.148,0.750) (-0.199,0.750) (-0.250,0.750) (-0.302,0.751) (-0.356,0.751) (-0.412,0.750) (-0.470,0.749) (-0.530,0.747) (-0.593,0.743) (-0.659,0.738) (-0.729,0.729) (-0.803,0.717) (-0.880,0.700) (-0.962,0.676) (-1.048,0.643) (-1.136,0.598) (-1.224,0.540) (-1.309,0.464) (-1.386,0.371) (-1.448,0.260) (-1.488,0.134) (-1.502,0.000) (-1.502,-0.000) (-1.488,-0.134) (-1.448,-0.260) (-1.386,-0.371) (-1.309,-0.464) (-1.224,-0.540) (-1.136,-0.598) (-1.048,-0.643) (-0.962,-0.676) (-0.880,-0.700) (-0.803,-0.717) (-0.729,-0.729) (-0.659,-0.738) (-0.593,-0.743) (-0.530,-0.747) (-0.470,-0.749) (-0.412,-0.750) (-0.356,-0.751) (-0.302,-0.751) (-0.250,-0.750) (-0.199,-0.750) (-0.148,-0.750) (-0.098,-0.749) (-0.049,-0.749) (0.000,-0.749) (0.049,-0.749) (0.098,-0.749) (0.148,-0.750) (0.199,-0.750) (0.250,-0.750) (0.302,-0.751) (0.356,-0.751) (0.412,-0.750) (0.470,-0.749) (0.530,-0.747) (0.593,-0.743) (0.659,-0.738) (0.729,-0.729) (0.803,-0.717) (0.880,-0.700) (0.962,-0.676) (1.048,-0.643) (1.136,-0.598) (1.224,-0.540) (1.309,-0.464) (1.386,-0.371) (1.448,-0.260) (1.488,-0.134) (1.502,-0.000)}--cycle;\draw[densely dashed,gray](0,0)circle(1);\draw[gray!80,very thin,dash pattern=on 4pt off 1.5pt on .6pt off 1.5pt](-2.05,0)--(2.05,0);\node[font=\footnotesize]at(0,-1.45){$x=0.80$};\end{scope}
+\begin{scope}[xshift=12.45cm]\fill[blue!14]plot coordinates{(1.362,0.000) (1.353,0.105) (1.329,0.207) (1.291,0.302) (1.241,0.388) (1.182,0.464) (1.117,0.530) (1.048,0.586) (0.977,0.632) (0.906,0.671) (0.835,0.702) (0.766,0.728) (0.698,0.748) (0.632,0.765) (0.568,0.778) (0.506,0.788) (0.446,0.797) (0.387,0.803) (0.329,0.808) (0.272,0.812) (0.217,0.815) (0.162,0.817) (0.108,0.819) (0.054,0.820) (0.000,0.820) (-0.054,0.820) (-0.108,0.819) (-0.162,0.817) (-0.217,0.815) (-0.272,0.812) (-0.329,0.808) (-0.387,0.803) (-0.446,0.797) (-0.506,0.788) (-0.568,0.778) (-0.632,0.765) (-0.698,0.748) (-0.766,0.728) (-0.835,0.702) (-0.906,0.671) (-0.977,0.632) (-1.048,0.586) (-1.117,0.530) (-1.182,0.464) (-1.241,0.388) (-1.291,0.302) (-1.329,0.207) (-1.353,0.105) (-1.362,0.000) (-1.362,-0.000) (-1.353,-0.105) (-1.329,-0.207) (-1.291,-0.302) (-1.241,-0.388) (-1.182,-0.464) (-1.117,-0.530) (-1.048,-0.586) (-0.977,-0.632) (-0.906,-0.671) (-0.835,-0.702) (-0.766,-0.728) (-0.698,-0.748) (-0.632,-0.765) (-0.568,-0.778) (-0.506,-0.788) (-0.446,-0.797) (-0.387,-0.803) (-0.329,-0.808) (-0.272,-0.812) (-0.217,-0.815) (-0.162,-0.817) (-0.108,-0.819) (-0.054,-0.820) (0.000,-0.820) (0.054,-0.820) (0.108,-0.819) (0.162,-0.817) (0.217,-0.815) (0.272,-0.812) (0.329,-0.808) (0.387,-0.803) (0.446,-0.797) (0.506,-0.788) (0.568,-0.778) (0.632,-0.765) (0.698,-0.748) (0.766,-0.728) (0.835,-0.702) (0.906,-0.671) (0.977,-0.632) (1.048,-0.586) (1.117,-0.530) (1.182,-0.464) (1.241,-0.388) (1.291,-0.302) (1.329,-0.207) (1.353,-0.105) (1.362,-0.000)}--cycle;\draw[blue!70!black,thick]plot coordinates{(1.362,0.000) (1.353,0.105) (1.329,0.207) (1.291,0.302) (1.241,0.388) (1.182,0.464) (1.117,0.530) (1.048,0.586) (0.977,0.632) (0.906,0.671) (0.835,0.702) (0.766,0.728) (0.698,0.748) (0.632,0.765) (0.568,0.778) (0.506,0.788) (0.446,0.797) (0.387,0.803) (0.329,0.808) (0.272,0.812) (0.217,0.815) (0.162,0.817) (0.108,0.819) (0.054,0.820) (0.000,0.820) (-0.054,0.820) (-0.108,0.819) (-0.162,0.817) (-0.217,0.815) (-0.272,0.812) (-0.329,0.808) (-0.387,0.803) (-0.446,0.797) (-0.506,0.788) (-0.568,0.778) (-0.632,0.765) (-0.698,0.748) (-0.766,0.728) (-0.835,0.702) (-0.906,0.671) (-0.977,0.632) (-1.048,0.586) (-1.117,0.530) (-1.182,0.464) (-1.241,0.388) (-1.291,0.302) (-1.329,0.207) (-1.353,0.105) (-1.362,0.000) (-1.362,-0.000) (-1.353,-0.105) (-1.329,-0.207) (-1.291,-0.302) (-1.241,-0.388) (-1.182,-0.464) (-1.117,-0.530) (-1.048,-0.586) (-0.977,-0.632) (-0.906,-0.671) (-0.835,-0.702) (-0.766,-0.728) (-0.698,-0.748) (-0.632,-0.765) (-0.568,-0.778) (-0.506,-0.788) (-0.446,-0.797) (-0.387,-0.803) (-0.329,-0.808) (-0.272,-0.812) (-0.217,-0.815) (-0.162,-0.817) (-0.108,-0.819) (-0.054,-0.820) (0.000,-0.820) (0.054,-0.820) (0.108,-0.819) (0.162,-0.817) (0.217,-0.815) (0.272,-0.812) (0.329,-0.808) (0.387,-0.803) (0.446,-0.797) (0.506,-0.788) (0.568,-0.778) (0.632,-0.765) (0.698,-0.748) (0.766,-0.728) (0.835,-0.702) (0.906,-0.671) (0.977,-0.632) (1.048,-0.586) (1.117,-0.530) (1.182,-0.464) (1.241,-0.388) (1.291,-0.302) (1.329,-0.207) (1.353,-0.105) (1.362,-0.000)}--cycle;\draw[densely dashed,gray](0,0)circle(1);\draw[gray!80,very thin,dash pattern=on 4pt off 1.5pt on .6pt off 1.5pt](-2.05,0)--(2.05,0);\node[font=\footnotesize]at(0,-1.45){$x=0.85$};\end{scope}
+\begin{scope}[xshift=16.60cm]\fill[blue!14]plot coordinates{(1.235,0.000) (1.230,0.087) (1.215,0.172) (1.190,0.254) (1.156,0.332) (1.115,0.405) (1.068,0.471) (1.016,0.531) (0.960,0.585) (0.902,0.632) (0.841,0.674) (0.780,0.711) (0.718,0.742) (0.655,0.769) (0.593,0.792) (0.532,0.812) (0.471,0.829) (0.410,0.843) (0.351,0.854) (0.291,0.863) (0.232,0.871) (0.174,0.876) (0.116,0.880) (0.058,0.882) (0.000,0.883) (-0.058,0.882) (-0.116,0.880) (-0.174,0.876) (-0.232,0.871) (-0.291,0.863) (-0.351,0.854) (-0.410,0.843) (-0.471,0.829) (-0.532,0.812) (-0.593,0.792) (-0.655,0.769) (-0.718,0.742) (-0.780,0.711) (-0.841,0.674) (-0.902,0.632) (-0.960,0.585) (-1.016,0.531) (-1.068,0.471) (-1.115,0.405) (-1.156,0.332) (-1.190,0.254) (-1.215,0.172) (-1.230,0.087) (-1.235,0.000) (-1.235,-0.000) (-1.230,-0.087) (-1.215,-0.172) (-1.190,-0.254) (-1.156,-0.332) (-1.115,-0.405) (-1.068,-0.471) (-1.016,-0.531) (-0.960,-0.585) (-0.902,-0.632) (-0.841,-0.674) (-0.780,-0.711) (-0.718,-0.742) (-0.655,-0.769) (-0.593,-0.792) (-0.532,-0.812) (-0.471,-0.829) (-0.410,-0.843) (-0.351,-0.854) (-0.291,-0.863) (-0.232,-0.871) (-0.174,-0.876) (-0.116,-0.880) (-0.058,-0.882) (0.000,-0.883) (0.058,-0.882) (0.116,-0.880) (0.174,-0.876) (0.232,-0.871) (0.291,-0.863) (0.351,-0.854) (0.410,-0.843) (0.471,-0.829) (0.532,-0.812) (0.593,-0.792) (0.655,-0.769) (0.718,-0.742) (0.780,-0.711) (0.841,-0.674) (0.902,-0.632) (0.960,-0.585) (1.016,-0.531) (1.068,-0.471) (1.115,-0.405) (1.156,-0.332) (1.190,-0.254) (1.215,-0.172) (1.230,-0.087) (1.235,-0.000)}--cycle;\draw[blue!70!black,thick]plot coordinates{(1.235,0.000) (1.230,0.087) (1.215,0.172) (1.190,0.254) (1.156,0.332) (1.115,0.405) (1.068,0.471) (1.016,0.531) (0.960,0.585) (0.902,0.632) (0.841,0.674) (0.780,0.711) (0.718,0.742) (0.655,0.769) (0.593,0.792) (0.532,0.812) (0.471,0.829) (0.410,0.843) (0.351,0.854) (0.291,0.863) (0.232,0.871) (0.174,0.876) (0.116,0.880) (0.058,0.882) (0.000,0.883) (-0.058,0.882) (-0.116,0.880) (-0.174,0.876) (-0.232,0.871) (-0.291,0.863) (-0.351,0.854) (-0.410,0.843) (-0.471,0.829) (-0.532,0.812) (-0.593,0.792) (-0.655,0.769) (-0.718,0.742) (-0.780,0.711) (-0.841,0.674) (-0.902,0.632) (-0.960,0.585) (-1.016,0.531) (-1.068,0.471) (-1.115,0.405) (-1.156,0.332) (-1.190,0.254) (-1.215,0.172) (-1.230,0.087) (-1.235,0.000) (-1.235,-0.000) (-1.230,-0.087) (-1.215,-0.172) (-1.190,-0.254) (-1.156,-0.332) (-1.115,-0.405) (-1.068,-0.471) (-1.016,-0.531) (-0.960,-0.585) (-0.902,-0.632) (-0.841,-0.674) (-0.780,-0.711) (-0.718,-0.742) (-0.655,-0.769) (-0.593,-0.792) (-0.532,-0.812) (-0.471,-0.829) (-0.410,-0.843) (-0.351,-0.854) (-0.291,-0.863) (-0.232,-0.871) (-0.174,-0.876) (-0.116,-0.880) (-0.058,-0.882) (0.000,-0.883) (0.058,-0.882) (0.116,-0.880) (0.174,-0.876) (0.232,-0.871) (0.291,-0.863) (0.351,-0.854) (0.410,-0.843) (0.471,-0.829) (0.532,-0.812) (0.593,-0.792) (0.655,-0.769) (0.718,-0.742) (0.780,-0.711) (0.841,-0.674) (0.902,-0.632) (0.960,-0.585) (1.016,-0.531) (1.068,-0.471) (1.115,-0.405) (1.156,-0.332) (1.190,-0.254) (1.215,-0.172) (1.230,-0.087) (1.235,-0.000)}--cycle;\draw[densely dashed,gray](0,0)circle(1);\draw[gray!80,very thin,dash pattern=on 4pt off 1.5pt on .6pt off 1.5pt](-2.05,0)--(2.05,0);\node[font=\footnotesize]at(0,-1.45){$x=0.90$};\end{scope}
+\begin{scope}[xshift=20.75cm]\fill[blue!14]plot coordinates{(1.116,0.000) (1.113,0.074) (1.103,0.148) (1.087,0.220) (1.064,0.290) (1.036,0.358) (1.002,0.422) (0.964,0.483) (0.922,0.540) (0.875,0.593) (0.826,0.641) (0.774,0.686) (0.720,0.727) (0.664,0.763) (0.607,0.796) (0.548,0.825) (0.489,0.851) (0.429,0.873) (0.368,0.892) (0.307,0.907) (0.246,0.920) (0.185,0.930) (0.123,0.936) (0.062,0.941) (0.000,0.942) (-0.062,0.941) (-0.123,0.936) (-0.185,0.930) (-0.246,0.920) (-0.307,0.907) (-0.368,0.892) (-0.429,0.873) (-0.489,0.851) (-0.548,0.825) (-0.607,0.796) (-0.664,0.763) (-0.720,0.727) (-0.774,0.686) (-0.826,0.641) (-0.875,0.593) (-0.922,0.540) (-0.964,0.483) (-1.002,0.422) (-1.036,0.358) (-1.064,0.290) (-1.087,0.220) (-1.103,0.148) (-1.113,0.074) (-1.116,0.000) (-1.116,-0.000) (-1.113,-0.074) (-1.103,-0.148) (-1.087,-0.220) (-1.064,-0.290) (-1.036,-0.358) (-1.002,-0.422) (-0.964,-0.483) (-0.922,-0.540) (-0.875,-0.593) (-0.826,-0.641) (-0.774,-0.686) (-0.720,-0.727) (-0.664,-0.763) (-0.607,-0.796) (-0.548,-0.825) (-0.489,-0.851) (-0.429,-0.873) (-0.368,-0.892) (-0.307,-0.907) (-0.246,-0.920) (-0.185,-0.930) (-0.123,-0.936) (-0.062,-0.941) (0.000,-0.942) (0.062,-0.941) (0.123,-0.936) (0.185,-0.930) (0.246,-0.920) (0.307,-0.907) (0.368,-0.892) (0.429,-0.873) (0.489,-0.851) (0.548,-0.825) (0.607,-0.796) (0.664,-0.763) (0.720,-0.727) (0.774,-0.686) (0.826,-0.641) (0.875,-0.593) (0.922,-0.540) (0.964,-0.483) (1.002,-0.422) (1.036,-0.358) (1.064,-0.290) (1.087,-0.220) (1.103,-0.148) (1.113,-0.074) (1.116,-0.000)}--cycle;\draw[blue!70!black,thick]plot coordinates{(1.116,0.000) (1.113,0.074) (1.103,0.148) (1.087,0.220) (1.064,0.290) (1.036,0.358) (1.002,0.422) (0.964,0.483) (0.922,0.540) (0.875,0.593) (0.826,0.641) (0.774,0.686) (0.720,0.727) (0.664,0.763) (0.607,0.796) (0.548,0.825) (0.489,0.851) (0.429,0.873) (0.368,0.892) (0.307,0.907) (0.246,0.920) (0.185,0.930) (0.123,0.936) (0.062,0.941) (0.000,0.942) (-0.062,0.941) (-0.123,0.936) (-0.185,0.930) (-0.246,0.920) (-0.307,0.907) (-0.368,0.892) (-0.429,0.873) (-0.489,0.851) (-0.548,0.825) (-0.607,0.796) (-0.664,0.763) (-0.720,0.727) (-0.774,0.686) (-0.826,0.641) (-0.875,0.593) (-0.922,0.540) (-0.964,0.483) (-1.002,0.422) (-1.036,0.358) (-1.064,0.290) (-1.087,0.220) (-1.103,0.148) (-1.113,0.074) (-1.116,0.000) (-1.116,-0.000) (-1.113,-0.074) (-1.103,-0.148) (-1.087,-0.220) (-1.064,-0.290) (-1.036,-0.358) (-1.002,-0.422) (-0.964,-0.483) (-0.922,-0.540) (-0.875,-0.593) (-0.826,-0.641) (-0.774,-0.686) (-0.720,-0.727) (-0.664,-0.763) (-0.607,-0.796) (-0.548,-0.825) (-0.489,-0.851) (-0.429,-0.873) (-0.368,-0.892) (-0.307,-0.907) (-0.246,-0.920) (-0.185,-0.930) (-0.123,-0.936) (-0.062,-0.941) (0.000,-0.942) (0.062,-0.941) (0.123,-0.936) (0.185,-0.930) (0.246,-0.920) (0.307,-0.907) (0.368,-0.892) (0.429,-0.873) (0.489,-0.851) (0.548,-0.825) (0.607,-0.796) (0.664,-0.763) (0.720,-0.727) (0.774,-0.686) (0.826,-0.641) (0.875,-0.593) (0.922,-0.540) (0.964,-0.483) (1.002,-0.422) (1.036,-0.358) (1.064,-0.290) (1.087,-0.220) (1.103,-0.148) (1.113,-0.074) (1.116,-0.000)}--cycle;\draw[densely dashed,gray](0,0)circle(1);\draw[gray!80,very thin,dash pattern=on 4pt off 1.5pt on .6pt off 1.5pt](-2.05,0)--(2.05,0);\node[font=\footnotesize]at(0,-1.45){$x=0.95$};\end{scope}
+\begin{scope}[yshift=-6.1cm,xshift=5.4cm]
+\draw[->](0,0)--(13.2,0)node[below left,font=\footnotesize]{amount of stretching};\draw[->](0,0)--(0,3.4)node[above,font=\footnotesize]{energy};
+\draw[blue!70!black,very thick]plot[smooth,tension=.65]coordinates{(.7,1.35)(1.2,.95)(1.9,1.2)(3.4,2.35)(4.9,2.85)(6.6,2.3)(8.6,1.05)(10.6,.35)(12.4,.12)};
+\draw[densely dotted](1.2,.95)--(6.2,.95);\draw[<->](4.9,1.0)--(4.9,2.8)node[midway,right,font=\footnotesize]{$4\pi B(x)$};
+\node[font=\footnotesize]at(1.3,.5){ball};\node[font=\footnotesize]at(4.9,3.2){saddle shape};\node[font=\footnotesize]at(11.4,.95){two pieces};
+\end{scope}
+\end{tikzpicture}
+\caption{Top: sections through the certified shapes for six values of the fissility $x$; the axis of revolution is horizontal, the dashed circle is the ball of the same volume. Bottom: a sketch of the energy along one path of deformations. Proved here is the existence of the saddle shape, the height $B(x)$, and that the energy falls in exactly one direction (and its opposite). That a path over this pass leads to two pieces, and that no lower pass exists, is not proved.}
+\label{fig:shapes}
+\end{figure}
+
+\subsection{The model}\label{sec:model}
+Let $\Om\subset\R^3$ be a bounded open set with volume $\abs\Om=4\pi/3$, the volume of the unit ball $\mathbb B$. Its energy is
+\begin{equation}\label{energy}
+ E_x(\Om)=\Per(\Om)+\ka D(\Om),\qquad D(\Om)=\frac12\int_\Om\int_\Om\frac{\dd y\dd z}{\abs{y-z}},\qquad \ka=\ka(x)=\frac{15x}{2\pi},
+\end{equation}
+where $\Per$ is the area of the boundary. For the ball $\Per=4\pi$ and $D=16\pi^2/15$, hence $\ka D=8\pi x=2x\Per$: the number $x>0$ is the electric energy of the ball divided by twice its surface energy. It is called the \emph{fissility}. By scaling, $E_x$ at volume $4\pi/3$ is up to a factor the same problem as $\Per+D$ at volume $10x$. The ball is stable against small deformations for $x<1$ and unstable for $x>1$ (Lemma~\ref{lem:ball}).
+
+Let $\Ga=\partial\Om$ be smooth, with outer unit normal $\nu$ and principal curvatures $k_1,k_2$ (equal to $1$ for the unit sphere), $H=k_1+k_2$, and let $v(y)=\int_\Om\dd z/\abs{y-z}$ be the potential. Moving $\Ga$ with normal speed $f$ changes $\Per$, $D$ and the volume at the rates $\int_\Ga Hf$, $\int_\Ga vf$ and $\int_\Ga f$. So $\Om$ is an equilibrium at fixed volume, a \emph{critical point}, if and only if there is a number $\la$ with
+\begin{equation}\label{EL}
+ H+\ka v=\la\quad\text{on }\Ga .
+\end{equation}
+The change of the energy to second order is described by the quadratic form \cite{ChSt}
+\begin{equation}\label{Q}
+ Q(f)=\int_\Ga\bigl(\abs{\nabla f}^2-(k_1^2+k_2^2-\ka\,\dn v)f^2\bigr)\dd S+\ka\int_\Ga\int_\Ga\frac{f(p)f(q)}{\abs{p-q}}\dd S(p)\dd S(q)
+\end{equation}
+on all $f\in H^1(\Ga)$ with $\int_\Ga f\dd S=0$. The \emph{number of unstable directions} (the index) is the largest dimension of a space of such functions on which $Q$ is negative except at $0$. The \emph{kernel} consists of the $f$ with $Q(f,g)=0$ for all admissible $g$. Translations and rotations do not change the energy; if $\Om$ is a critical point, the functions $\nu\cdot a$ and $\nu\cdot(a\times p)$, $a\in\R^3$, are therefore in the kernel.
+
+\subsection{The theorem}
+\begin{theorem}\label{thm:main}
+Let $I=[\frac{179}{256},\frac{244}{256}]=[0.69921875,\,0.953125]$. For every $x\in I$ there is an open set $\Om_x$ with $\abs{\Om_x}=4\pi/3$ and smooth boundary $\Ga_x$, a body of revolution, symmetric under $z\mapsto-z$, star-shaped, not a ball, such that the following holds.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item $\Om_x$ is a critical point of $E_x$ at fixed volume: \eqref{EL} holds on $\Ga_x$ with some $\la=\la(x)$.
+\item $Q$ has exactly one unstable direction. The kernel of $Q$ has dimension five and consists of the infinitesimal translations and rotations. No symmetry of the functions $f$ is assumed.
+\item The shapes form one real-analytic curve on all of $I$: near every $x_0\in I$, $\Ga_x=\{p+\ph_x(p)\nu(p):p\in\Si\}$ over one fixed smooth surface $\Si$, and $x\mapsto\ph_x\in H^2(\Si)$ is real-analytic.
+\item The height $B(x)=\bigl(E_x(\Om_x)-E_x(\mathbb B)\bigr)/(4\pi)$ of the energy above the ball, in units of the surface energy of the ball, is strictly decreasing on $I$, with
+\begin{equation}\label{dB}
+ B'(x)=\frac{15}{8\pi^2}\bigl(D(\Om_x)-D(\mathbb B)\bigr)<0,
+\end{equation}
+and has the values of Table~\ref{tab:B}.
+\item $(\Ga_x,\la(x))$ is the only solution of \eqref{EL} in an explicit neighbourhood of a stored pair, a polynomial surface $\Si_x$ and a number $\la_{\Si_x}$, among the surfaces of revolution of volume $4\pi/3$ that are symmetric under $z\mapsto-z$ (Proposition~\ref{prop:NK}, with radius $R\ge10^{-7}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}cccc@{\qquad}cccc@{}}
+\toprule
+$x$ & $B(x)$ & half length & waist & $x$ & $B(x)$ & half length & waist\\
+\midrule
+$0.70$ & $0.0223670000(66)$ & $1.8893$ & $0.5354$ & $0.83$ & $0.0035649200(33)$ & $1.4157$ & $0.7930$\\
+$0.71$ & $0.0198753400(48)$ & $1.8400$ & $0.5659$ & $0.84$ & $0.00295870600(87)$ & $1.3884$ & $0.8067$\\
+$0.72$ & $0.0176189300(45)$ & $1.7932$ & $0.5934$ & $0.85$ & $0.002428400(46)$ & $1.3617$ & $0.8201$\\
+$0.73$ & $0.0155779900(67)$ & $1.7494$ & $0.6183$ & $0.86$ & $0.001967900(48)$ & $1.3356$ & $0.8331$\\
+$0.74$ & $0.0137329700(30)$ & $1.7083$ & $0.6410$ & $0.87$ & $0.001571400(17)$ & $1.3100$ & $0.8459$\\
+$0.75$ & $0.0120660700(17)$ & $1.6696$ & $0.6619$ & $0.88$ & $0.0012333400(21)$ & $1.2847$ & $0.8584$\\
+$0.76$ & $0.01056146300(89)$ & $1.6330$ & $0.6814$ & $0.89$ & $0.00094851800(86)$ & $1.2599$ & $0.8708$\\
+$0.77$ & $0.0092051299(15)$ & $1.5982$ & $0.6997$ & $0.90$ & $0.00071193000(86)$ & $1.2354$ & $0.8829$\\
+$0.78$ & $0.0079846198(35)$ & $1.5650$ & $0.7170$ & $0.91$ & $0.0005187700(31)$ & $1.2112$ & $0.8949$\\
+$0.79$ & $0.00688879300(70)$ & $1.5330$ & $0.7335$ & $0.92$ & $0.0003643800(43)$ & $1.1873$ & $0.9068$\\
+$0.80$ & $0.00590762700(59)$ & $1.5023$ & $0.7492$ & $0.93$ & $0.00024426400(75)$ & $1.1635$ & $0.9186$\\
+$0.81$ & $0.00503202300(88)$ & $1.4726$ & $0.7643$ & $0.94$ & $0.000154002200(30)$ & $1.1399$ & $0.9303$\\
+$0.82$ & $0.00425367000(72)$ & $1.4437$ & $0.7789$ & $0.95$ & $0.0000892730300(87)$ & $1.1165$ & $0.9420$\\
+\bottomrule
+\end{tabular}
+\smallskip
+\caption{Energy of the saddle shape above the ball. The digits in brackets are the error bound in units of the last digits: $0.0223670000(66)$ means $0.0223670000\pm0.0000000066$. Each interval contains the enclosures of both programs. Half length: distance from the centre to the end on the axis; waist: radius of the circle in the plane of symmetry; both in units of the radius of the ball, with errors below $10^{-4}$.}
+\label{tab:B}
+\end{table}
+
+\subsection{What is not shown}\label{sec:not}
+\begin{itemize}[leftmargin=1.6em]
+\item That $\Om_x$ is the lowest pass between the ball and two separate pieces. In physics the height of the lowest pass is the barrier against fission; our $B(x)$ is the height of one certain pass. Nor is it proved that a path over $\Om_x$ leads to two pieces.
+\item Anything for $x<0.6992$ or $x>0.9531$. In particular we do not prove that the curve reaches the ball at $x=1$. Numerically it does, and it is the family of Bohr and Wheeler.
+\item Global uniqueness: there may be other equilibrium shapes, and other ones with one unstable direction.
+\item Anything about real nuclei beyond the model, see Section~\ref{sec:nuclei}.
+\end{itemize}
+
+\subsection{Real nuclei and what the model leaves out}\label{sec:nuclei}
+For a nucleus with $Z$ protons and $N$ neutrons, $A=N+Z$, one takes a surface energy $E_s=a_s\bigl(1-k_sI^2\bigr)A^{2/3}$ with $I=(N-Z)/A$ and an electric energy $c_3Z^2/A^{1/3}$ for the ball. With the constants that are usually quoted from Myers and Swiatecki \cite{MS2}, $a_s=17.944$ MeV, $k_s=1.7826$, $c_3=0.7053$ MeV, this gives
+\begin{equation}\label{fiss}
+ x=\frac{c_3Z^2/A^{1/3}}{2E_s}=\frac{Z^2/A}{50.88\,(1-1.7826\,I^2)} .
+\end{equation}
+Examples are $x=0.701$ for ${}^{209}$Bi, $0.738$ for ${}^{226}$Ra, $0.754$ for ${}^{232}$Th, $0.773$ for ${}^{235}$U, $0.770$ for ${}^{238}$U, $0.791$ for ${}^{239}$Pu, $0.821$ for ${}^{252}$Cf, $0.914$ for ${}^{270}$Hs and $0.942$ for ${}^{285}$Cn. So with these constants the interval $I$ contains the long-lived nuclei from bismuth to about element 112. The usual isotope of lead, ${}^{208}$Pb with $x=0.690$, lies just below it, and ${}^{294}$Og, with $x=1.00$, above. Other constants move these numbers: with $x=(Z^2/A)/47.8$, a value of 1939, ${}^{238}$U has $x=0.744$. For ${}^{238}$U one has $E_s\approx626$ MeV and $B(0.770)\approx0.0093$, which gives a height of about $5.8$ MeV; for ${}^{232}$Th, ${}^{239}$Pu and ${}^{252}$Cf one gets about $7.1$, $4.3$ and $2.7$ MeV. These are numbers of the model, computed from our curve without error bounds for the constants; they are not predictions for the nuclei.
+
+The model leaves out several effects of the same size. Protons and neutrons move in shells, and this changes the energy by some MeV, depending on the shape; for actinides it splits the pass into two, and for the heaviest elements nearly all of the resistance against fission comes from the shells. Pairing changes the energy between even and odd numbers. The surface of a nucleus is not sharp but about as thick as the distance between neighbouring nucleons, and the nuclear force has a finite range, which makes a narrow waist cheaper. The curvature of the surface and rotation have energies of their own. And a pass in the energy is not yet a rate: a nucleus can also tunnel.
+
+\subsection{Earlier work}\label{sec:lit}
+\emph{Physics.} Bohr and Wheeler \cite{BW} expanded the height near $x=1$; in our units the known expansion begins with $\frac{98}{135}(1-x)^3-\frac{11368}{34425}(1-x)^4$, and at $x=0.95$ it differs from Table~\ref{tab:B} by $0.7$ per cent. Frankel and Metropolis \cite{FM} computed shapes with an electronic computer. Businaro and Gallone \cite{BG} found that for small $x$ the saddle shape becomes unstable also against deformations that make the two halves unequal; Cohen and Swiatecki give $x\approx0.394$ for this. Strutinsky, Lyashchenko and Popov \cite{SLP} computed shapes from the equation \eqref{EL}. The most complete computation of that time is by Cohen and Swiatecki \cite{CS}. We compared their Table~I with our values for $x=0.70,0.72,\dots,0.94$: twelve of the thirteen heights are our values rounded to five decimals, and at $x=0.70$ the table has $0.02236$ where we get $0.022367$; the half lengths (twelve of them, one was not legible) agree within $0.0013$ and the waists within $0.0005$. Xu and Du \cite{XD} followed the whole family numerically without assuming a symmetry, with one unstable direction for larger and two for smaller $x$.
+
+\emph{Proofs.} Frank \cite{Fr} proved that near $x=1$ a family of bodies of revolution branches off from the ball. De Regibus, Grossi and Musso \cite{DGM} treat the infinitely many further values of $x$ at which shapes branch off. Del Pino, Frank and Musso \cite{DFM} construct for small volume a critical shape made of two nearly equal balls joined by a tiny neck. We know of no proof of existence, or of the number of unstable directions, on an interval of fissilities of explicit length. Most of the mathematical literature on the model, which in its modern form begins with Choksi and Peletier \cite{CP}, is about minimizers: for which volumes they exist and when they are balls, see \cite{Ju,KM,FL,FKN,CR} and, for a large number of recent papers, the references in \cite{DFM}. Computer-assisted proofs exist for the related model of block copolymers, on boxes and with a diffuse interface \cite{BeW,Wa}; the methods are different.
+
+\emph{Limits of our search.} We looked through arXiv up to 23 December 2026, public program repositories and two public forums for machine-made proofs, and found no earlier proof of Theorem~\ref{thm:main}. The search is not complete. We could not open the original papers \cite{FM,BG,SLP,MS2} and cite them after later ones; \cite{CS} was read in the version of the laboratory report UCRL-10450.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[xscale=1.02,yscale=.56]
+\draw[->](0,0)--(11.1,0)node[right]{$x$};\draw[->](0,0)--(0,10)node[above]{$B(x)$};
+\draw(0.40,.12)--(0.40,-.12)node[below,font=\footnotesize]{$0.70$};
+\draw(2.40,.12)--(2.40,-.12)node[below,font=\footnotesize]{$0.75$};
+\draw(4.40,.12)--(4.40,-.12)node[below,font=\footnotesize]{$0.80$};
+\draw(6.40,.12)--(6.40,-.12)node[below,font=\footnotesize]{$0.85$};
+\draw(8.40,.12)--(8.40,-.12)node[below,font=\footnotesize]{$0.90$};
+\draw(10.40,.12)--(10.40,-.12)node[below,font=\footnotesize]{$0.95$};
+\draw(.08,2.00)--(-.08,2.00)node[left,font=\footnotesize]{$0.005$};
+\draw(.08,4.00)--(-.08,4.00)node[left,font=\footnotesize]{$0.010$};
+\draw(.08,6.00)--(-.08,6.00)node[left,font=\footnotesize]{$0.015$};
+\draw(.08,8.00)--(-.08,8.00)node[left,font=\footnotesize]{$0.020$};
+\draw[blue!70!black,thick]plot coordinates{(0.369,9.029) (0.600,8.437) (0.830,7.878) (1.061,7.351) (1.292,6.852) (1.523,6.382) (1.754,5.939) (1.985,5.520) (2.215,5.126) (2.446,4.754) (2.677,4.403) (2.908,4.073) (3.139,3.762) (3.369,3.469) (3.600,3.194) (3.831,2.935) (4.062,2.692) (4.293,2.464) (4.524,2.251) (4.754,2.051) (4.985,1.864) (5.216,1.690) (5.447,1.527) (5.678,1.376) (5.909,1.236) (6.139,1.106) (6.370,0.986) (6.601,0.875) (6.832,0.774) (7.063,0.680) (7.293,0.595) (7.524,0.517) (7.755,0.447) (7.986,0.383) (8.217,0.326) (8.448,0.275) (8.678,0.229) (8.909,0.189) (9.140,0.154) (9.371,0.124) (9.602,0.098) (9.833,0.075) (10.063,0.057) (10.294,0.042) (10.525,0.029)};
+\draw[red!75!black,semithick](10.000,0.060)ellipse(.072 and .131);
+\draw[red!75!black,semithick](9.200,0.144)ellipse(.072 and .131);
+\draw[red!75!black,semithick](8.400,0.284)ellipse(.072 and .131);
+\draw[red!75!black,semithick](7.600,0.492)ellipse(.072 and .131);
+\draw[red!75!black,semithick](6.800,0.788)ellipse(.072 and .131);
+\draw[red!75!black,semithick](6.000,1.184)ellipse(.072 and .131);
+\draw[red!75!black,semithick](5.200,1.700)ellipse(.072 and .131);
+\draw[red!75!black,semithick](4.400,2.364)ellipse(.072 and .131);
+\draw[red!75!black,semithick](3.600,3.192)ellipse(.072 and .131);
+\draw[red!75!black,semithick](2.800,4.224)ellipse(.072 and .131);
+\draw[red!75!black,semithick](2.000,5.492)ellipse(.072 and .131);
+\draw[red!75!black,semithick](1.200,7.048)ellipse(.072 and .131);
+\draw[red!75!black,semithick](0.400,8.944)ellipse(.072 and .131);
+\draw[gray](1.91,7.6)--(1.91,7.85);\node[rotate=60,anchor=west,font=\scriptsize,inner sep=1pt]at(1.91,7.95){Ra-226};
+\draw[gray](2.55,7.6)--(2.55,7.85);\node[rotate=60,anchor=west,font=\scriptsize,inner sep=1pt]at(2.55,7.95){Th-232};
+\draw[gray](3.18,7.6)--(3.18,7.85);\node[rotate=60,anchor=west,font=\scriptsize,inner sep=1pt]at(3.18,7.95){U-238};
+\draw[gray](4.03,7.6)--(4.03,7.85);\node[rotate=60,anchor=west,font=\scriptsize,inner sep=1pt]at(4.03,7.95){Pu-239};
+\draw[gray](5.25,7.6)--(5.25,7.85);\node[rotate=60,anchor=west,font=\scriptsize,inner sep=1pt]at(5.25,7.95){Cf-252};
+\draw[gray](5.97,7.6)--(5.97,7.85);\node[rotate=60,anchor=west,font=\scriptsize,inner sep=1pt]at(5.97,7.95){Fm-256};
+\draw[gray](8.97,7.6)--(8.97,7.85);\node[rotate=60,anchor=west,font=\scriptsize,inner sep=1pt]at(8.97,7.95){Hs-270};
+\draw[gray](10.08,7.6)--(10.08,7.85);\node[rotate=60,anchor=west,font=\scriptsize,inner sep=1pt]at(10.08,7.95){Cn-285};
+\draw[gray](1.6,7.6)--(10.4,7.6);
+\end{tikzpicture}
+\caption{The height $B(x)$. Line: a curve through the certified values of Table~\ref{tab:B}; circles: the thirteen values of Cohen and Swiatecki (1963). The marks above show where some nuclei lie according to \eqref{fiss}.}
+\label{fig:B}
+\end{figure}
+
+\subsection{How the proof works}\label{sec:idea}
+The surface is described by two polynomials with known coefficients, and \eqref{EL} holds for it up to a small residual. Three things are then needed.
+
+\emph{True potentials} (Section~\ref{sec:pot}). The potential $v$ of the polynomial surface is not known exactly. We compare it with explicit harmonic functions inside and outside. The jumps on the surface are explicit, and they bound the error.
+
+\emph{A count of the unstable directions} (Section~\ref{sec:count}). The quadratic form is split by the number $m$ of waves around the axis and by the symmetry in $z$. In each part a finite matrix is checked, and the infinitely many remaining directions are controlled by the growth of $\int\abs{\nabla f}^2$. The Coulomb energy of $f$, which is positive, is bounded from below through a few of its potentials.
+
+\emph{From approximate to exact} (Sections~\ref{sec:NK} and \ref{sec:transfer}). The count also shows that the linearised equation can be inverted with a known bound. Newton's method in the form of Kantorovich then gives an exact solution close to the polynomial surface, and the count is carried over to it.
+
+All this is for one $x$. For all $x$ in an interval (Section~\ref{sec:cells}) we let the polynomials depend on $x$ as polynomials and check $13$ values of $x$ in each of ten cells. The step between these values uses that the residual is an analytic function of $x$, also for complex $x$, as long as the surface is not deformed too much. This holds for the true potentials because $1/\abs{p-q}$ stays analytic if the relative position of any two points changes by less than a certain fraction of their distance (Lemma~\ref{lem:complex}). It would fail for the explicit harmonic functions, which are huge for complex $x$.
+
+\section{Preliminaries}\label{sec:prelim}
+\subsection{Surfaces of revolution}
+Let $t=\cos\theta\in[-1,1]$, let $b$ be an even and $z$ an odd polynomial with $b>0$ and $z'>0$ on $[-1,1]$, and
+\begin{equation}\label{surf}
+ \begin{aligned}\Si&=\{(\rho\cos\phi,\rho\sin\phi,z(t)):\ t\in[-1,1],\ \phi\in[0,2\pi]\},\qquad\rho=b(t)\sin\theta,\\ g&=\abs{\partial_\theta(\rho,z)},\qquad g^2=\bigl(tb-(1-t^2)b'\bigr)^2+(1-t^2)z'^2 .\end{aligned}
+\end{equation}
+We write $\mu=bg$ and $h=b/g$. Then $\dd S=\mu\dd t\dd\phi$, and for $f=f(t)\cos m\phi$
+\begin{equation}\label{dirichlet}
+ \int_\Si\abs{\nabla f}^2\dd S=a_m\int_{-1}^1\Bigl(h(1-t^2)f'^2+\frac{m^2f^2}{h(1-t^2)}\Bigr)\dd t,\qquad a_0=2\pi,\ a_m=\pi\ (m\ge1).
+\end{equation}
+The function $e=(1-h^2)/(h(1-t^2))=\bigl(z'^2-b^2-2tbb'+(1-t^2)b'^2\bigr)/(bg)$ is regular at the poles $t=\pm1$. By $s$ we denote the arc length of the meridian, $T$ is its unit tangent, $k_1$ its curvature, $k_2=\nu_\rho/\rho$ (with $\nu=(\nu_\rho,\nu_z)$ in the meridian plane); for functions of $s$ we have $\partial_s\nu=k_1T$ and
+\begin{equation}\label{geom}
+ \rho_s^2+(\rho k_2)^2=1,\qquad(\rho^2k_2)_s=(\rho\nu_\rho)_s=H\rho\rho_s .
+\end{equation}
+
+\subsection{Potentials}
+For a density $f$ on $\Ga$ let $\cS[f](y)=\int_\Ga f(q)\dd S(q)/\abs{y-q}$. If $\Ga=\partial\Om$, the divergence theorem, with $\diver_z\frac{z-y}{\abs{z-y}}=\frac2{\abs{z-y}}$, gives
+\begin{equation}\label{vS}
+ v=\tfrac12\bigl(\cS[p\cdot\nu]-y\cdot\cS[\nu]\bigr),\qquad\nabla v=-\cS[\nu],\qquad\dn v=-\nu\cdot\cS[\nu],
+\end{equation}
+and Green's formula for $v$ and $\abs y^2/6$, with $\Delta v=-4\pi$ in $\Om$,
+\begin{equation}\label{D}
+ D(\Om)=\frac12\int_\Ga\Bigl(-\frac{4\pi}{30}\abs p^2\,p\cdot\nu+\frac{v\,p\cdot\nu}3-\frac{\abs p^2\,\dn v}6\Bigr)\dd S .
+\end{equation}
+So all quantities follow from the potentials of the densities $p\cdot\nu$, $\nu_z$ (no waves in $\phi$) and $\nu_\rho\cos\phi$ (one wave). We put $\La=\sup_\Ga\cS[1]$. Since the kernel is symmetric and positive, $\norm{\cS}_{L^2(\Ga)\to L^2(\Ga)}\le\La$ (Schur test). For every measurable $\Om$ whose volume is that of a ball of radius $r$, rearrangement gives
+\begin{equation}\label{ballbounds}
+ v\le2\pi r^2,\qquad\abs{\nabla v}\le\int_\Om\frac{\dd z}{\abs{y-z}^2}\le4\pi r .
+\end{equation}
+Finally we write
+\begin{equation}\label{WU}
+ W=k_1^2+k_2^2-\ka\,\dn v,\qquad U=\mu W .
+\end{equation}
+
+\subsection{Two facts about the ball and about the energy}
+\begin{lemma}\label{lem:ball}
+For the unit ball and $0<x<1$ the form $Q$ is nonnegative on functions of mean value zero, and its kernel is spanned by the translations. For $x>1$ it takes negative values.
+\end{lemma}
+\begin{proof}
+On spherical harmonics of degree $l\ge1$ we have $\cS=4\pi/(2l+1)$, $\dn v=-4\pi/3$, so $Q$ acts as multiplication by $l(l+1)-2-\ka\frac{4\pi}3+\ka\frac{4\pi}{2l+1}=(l-1)\bigl(l+2-\frac{20x}{2l+1}\bigr)$. For $l\ge2$ this is positive, because $(l+2)(2l+1)\ge20>20x$. For $l=2$ it is $4(1-x)$.
+\end{proof}
+\begin{lemma}\label{lem:dB}
+Let $x\mapsto\Om_x$ be a $C^1$ curve of critical points of $E_x$ with $\abs{\Om_x}=4\pi/3$, none of them a ball. Then \eqref{dB} holds.
+\end{lemma}
+\begin{proof}
+By \eqref{EL} the derivative of $E_x$ in the direction $\partial_x\Om_x$ is $\la$ times the derivative of the volume, that is $0$. So $\frac{\mathrm d}{\mathrm dx}E_x(\Om_x)=\ka'(x)D(\Om_x)=\frac{15}{2\pi}D(\Om_x)$, and the same holds for the ball. By Riesz' rearrangement inequality $D(\Om_x)\le D(\mathbb B)$, with equality only for balls \cite{LL}.
+\end{proof}
+\begin{remark}\label{rem:convex}
+Let $f$ be the normal speed of $\partial\Om_x$ as $x$ grows. Differentiating \eqref{EL} along the curve gives $\mathcal Lf+\ka'v=\la'$, where $\mathcal L$ is the operator of the form $Q$. Multiply by $f$ and integrate: $Q(f)=-\ka'\int vf=-\frac{15}{2\pi}\frac{\mathrm d}{\mathrm dx}D(\Om_x)=-4\pi B''(x)$. So wherever $B''>0$, the change of shape along the curve is itself an unstable direction, and by Theorem~\ref{thm:main}(b) there is no other one. This gives one unstable direction without any matrix. We have not proved that $B$ is convex.
+\end{remark}
+
+\section{Rigorous bounds for the true potentials of one surface}\label{sec:pot}
+Let $\Si=\partial\Om$ be a surface \eqref{surf} with exactly known polynomials $b,z$, and let $f\cos m\phi$ be a density, $m\in\{0,1,2\}$. In prolate spheroidal coordinates $\xi>1$, $\eta\in[-1,1]$, with foci on the axis inside $\Om$, the functions
+\[
+ P_n^m(\xi)P_n^m(\eta)\cos m\phi\qquad\text{and}\qquad Q_n^m(\xi)P_n^m(\eta)\cos m\phi
+\]
+are harmonic, the former everywhere, the latter outside the segment between the foci, where they also vanish at infinity. Let $u_I$ be a finite linear combination of the former and $u_E$ one of the latter, with stored coefficients.
+
+\begin{lemma}\label{lem:jump}
+Put $j_0=u_I-u_E$ and $j_1=-4\pi f\cos m\phi-(\dn u_E-\dn u_I)$ on $\Si$. If no line meets $\Si$ in more than four points, then on $\Si$
+\begin{equation}\label{jump}
+ \abs{\cS[f\cos m\phi]-u_I}\le2\sup\abs{j_0}+\frac{\La}{4\pi}\sup\abs{j_1}.
+\end{equation}
+Applied to the density $1$ with $\sup\abs{j_1}<4\pi$ this gives
+$\La\le\bigl(\sup u_I+2\sup\abs{j_0}\bigr)/\bigl(1-\frac1{4\pi}\sup\abs{j_1}\bigr)$.
+\end{lemma}
+\begin{proof}
+Let $w=\cS[f\cos m\phi]-u_I$ inside and $w=\cS[f\cos m\phi]-u_E$ outside. This function is harmonic off $\Si$ and vanishes at infinity. A single layer is continuous and its normal derivative jumps by $-4\pi$ times the density, so the jumps of $w$ and $\dn w$ (outside minus inside) are $j_0$ and $j_1$. Hence for $y\in\Om$
+\[
+ w(y)=-\frac1{4\pi}\int_\Si\frac{j_1(q)}{\abs{y-q}}\dd S(q)+\frac1{4\pi}\int_\Si j_0(q)\,\partial_{\nu(q)}\frac1{\abs{y-q}}\dd S(q).
+\]
+The integral of $\abs{\partial_{\nu(q)}\abs{y-q}^{-1}}$ over $\Si$ is the integral over all directions $\omega\in S^2$ of the number $n(\omega)$ of points in which the ray from $y$ in direction $\omega$ meets $\Si$. The rays in the directions $\omega$ and $-\omega$ form a line, so $n(\omega)+n(-\omega)\le4$ and the integral is at most $8\pi$. Let $y$ tend to a point of $\Si$; $\cS$ and $u_I$ are continuous up to $\Si$. The last statement follows with $f=1$.
+\end{proof}
+
+\begin{lemma}\label{lem:line}
+Write $\Si=\{\rho^2=F(z)\}$. If for $z>0$ the function $F''$ is strictly decreasing wherever $F''\ge0$, then no line meets $\Si$ in more than four points. Moreover, going from a pole to the equator, $\rho$ either increases, or increases to a maximum and then decreases.
+\end{lemma}
+\begin{proof}
+A line in a plane $z=$ const.\ meets $\Si$ in at most two points. On any other line $\rho^2$ is a polynomial $\ell(z)$ of degree at most two with $\ell''=2\alpha\ge0$. We count the zeros of $G=F-\ell$. For $z>0$ the function $F''-2\alpha$ is strictly decreasing at each of its zeros, so it has at most one zero there, and none if it vanishes at $z=0$; it is even. So $G''$ has at most two distinct zeros and, by Rolle's theorem, $G$ at most four. For the second statement: if $F''(z_1)>0$ with $z_1>0$, then $F''>0$ on $[0,z_1]$. So $F'$, which vanishes at $0$, increases on an interval $(0,z_i)$, possibly empty, and decreases afterwards, and it is negative near the pole.
+\end{proof}
+
+\subsection*{What is computed at a node}
+We call \emph{true functions} of $\Si$ the following functions of $t$: the residual $H+\ka v-\la$ with a stored number $\la$, further $U$, $\mu$, $h$, $h'$, $e$, $\cS[1]$, the density of the energy
+$\mu\,\bigl(-\frac{4\pi}{60}\abs p^2p\cdot\nu+\frac16v\,p\cdot\nu-\frac1{12}\abs p^2\dn v\bigr)$ from \eqref{D}, and
+\begin{equation}\label{psi}
+ \psi_k=\mu\,\cS_m[s_k],\qquad\cS[s_k\cos m\phi]=\cS_m[s_k]\cos m\phi ,
+\end{equation}
+where the $s_k$ are normalised associated Legendre functions of low degree (up to $6$ or $7$). For every true function $F$ the programs compute a polynomial $\widehat F$ in $t$ (or a trigonometric polynomial in $\theta$) and a number $E_F$ with $\sup_t\abs{F-\widehat F}\le E_F$. By \eqref{jump} the errors of the potentials $\cS[p\cdot\nu]$, $\cS[\nu_z]$, $\cS[\nu_\rho\cos\phi]$, say $\delta_0,\delta_z,\delta_\rho$, lead to errors at most $\frac12(\delta_0+\sup\rho\,\delta_\rho+\sup\abs z\,\delta_z)$ in $v$ and $\delta_\rho+\delta_z$ in $\dn v$.
+
+What remains is to bound explicit analytic functions of one variable. Program 1 covers $[0,1]$ by intervals $\abs{t-c}\le s$ and encloses each function by its Taylor polynomial of degree $43$ at $c$ and a bound $M$ on the complex disc $\abs{t-c}\le s/0.3$; by Cauchy's estimate the remainder is at most $M\,0.3^{44}/0.7$. Program 2 uses the values at equally spaced $\theta$, sums the moduli of the Fourier coefficients, and bounds the aliasing by $M$ times a geometric series in $e^{-0.13}$, where $M$ is a bound on the strip $\abs{\im\theta}\le0.13$, covered by discs. In this step both programs compute with balls of the library Arb \cite{Arb}, that is with interval arithmetic, with $300$ to $420$ binary digits.
+
+\section{Counting the unstable directions}\label{sec:count}
+A function on $\Si$ is a sum of functions $f(t)\cos m\phi$ and $f(t)\sin m\phi$. Under $z\mapsto-z$ it splits further into even and odd ones. We call the resulting spaces \emph{families}: $(m,+)$ and $(m,-)$ with $f$ even or odd in $t$; for $m\ge1$ each occurs twice, with cosine and sine. Different families are orthogonal for $Q$ and for $L^2(\Si)$, because $\Si$ has these symmetries. By \eqref{dirichlet}
+\begin{equation}\label{qm}
+ \frac{Q(f\cos m\phi)}{a_m}=q(f)=P(f)-\int_{-1}^1Uf^2\dd t+\ka\int_{-1}^1f\,\cS_m[f]\,\mu\dd t,\qquad\frac{\norm{f\cos m\phi}_{L^2(\Si)}^2}{a_m}=\int_{-1}^1f^2\mu\dd t,
+\end{equation}
+where $P(f)$ is the integral in \eqref{dirichlet}. Let $y_l$, $l\ge m$, be the associated Legendre functions of order $m$, orthonormal in $L^2(-1,1)$. From the Legendre equation
+\begin{equation}\label{legendre}
+ -(h(1-t^2)y_l')'+\frac{m^2y_l}{h(1-t^2)}=h\,l(l+1)\,y_l-h'(1-t^2)\,y_l'+m^2e\,y_l,
+\end{equation}
+and since $h,1/h\ge\la_0:=\inf\min(h,1/h)$, a combination $f$ of the $y_l$ with $l\ge L_1$ satisfies
+\begin{equation}\label{tail}
+ P(f)\ge\la_0L_1(L_1+1)\int_{-1}^1f^2\dd t .
+\end{equation}
+
+In Section~\ref{sec:cells} we need the count for all $x$ in a short interval at once. So let $J$ be an interval of fissilities, or one point, with centre $x_c$, let $\ka_-\le\ka(x)\le\ka_+$ on $J$, and let $\Si_x$, $x\in J$, be surfaces of the kind above; from here on $\la_0$ is the infimum over all $t$ and all $x\in J$. Let $\widehat U,\widehat\mu,\widehat h,\widehat{h'},\widehat e,\widehat\psi_k$ be polynomials (times $(1-t^2)^{m/2}$ for the $\widehat\psi_k$), and $\delta_U,\delta_\mu,\delta_\psi,E_h,E_{h'},E_e$ numbers with
+\begin{equation}\label{approx}
+ \begin{gathered}\sup_t\abs{F_x-\widehat F}\le\delta_F\quad(x\in J,\ F=U,\mu,\psi_k),\\ \sup_t\abs{F_{x_c}-\widehat F}\le E_F\quad(F=h,h',e),\qquad\sup_t\abs{h_x-h_{x_c}}\le\delta_h\quad(x\in J).\end{gathered}
+\end{equation}
+Fix a family, a number $c>0$ and a degree $L$, let $\mathcal L$ be the set of the $l\le L$ that belong to the family, $n$ their number and $L_1$ the next $l$. Put, with $L^2(-1,1)$ products $\langle\cdot,\cdot\rangle$ and norms $\norm\cdot$,
+\begin{align*}
+ &F_l=\widehat h\,l(l+1)y_l-\widehat{h'}(1-t^2)y_l'+m^2\widehat e\,y_l-(\widehat U+c\widehat\mu)y_l,\qquad M_{jk}=\tfrac12\bigl(\langle s_j,\widehat\psi_k\rangle+\langle s_k,\widehat\psi_j\rangle\bigr),\\
+ &G_{kl}=\langle\widehat\psi_k,y_l\rangle,\qquad\widetilde F_l=F_l+\ka_-\textstyle\sum_k(M^{-1}G)_{kl}\widehat\psi_k,\qquad z_1=\sum_k\norm{\sum_j(M^{-1})_{kj}\widehat\psi_j},\\
+ &A_{ll'}=\langle F_l,y_{l'}\rangle+\ka_-(G^TM^{-1}G)_{ll'},\qquad R_{ll'}=\langle\widetilde F_l,\widetilde F_{l'}\rangle-\textstyle\sum_{j\in\mathcal L}\langle\widetilde F_l,y_j\rangle\langle\widetilde F_{l'},y_j\rangle,\\
+ &e_D=2n\bigl((E_h+2E_{h'})L(L+1)+m^2E_e\bigr),\qquad\eps_h=\delta_h/\la_0,\\
+ &e_1=\frac{\delta_U+c\,\delta_\mu+e_D+\sqrt2\,\ka_+\delta_\psi(2z_1+z_1^2)+\eps_h(\sup\widehat U+c\sup\widehat\mu)^+}{1-\eps_h},\\
+ &\beta=\la_0L_1(L_1+1)-\sup\widehat U-c\sup\widehat\mu-e_1 .
+\end{align*}
+\begin{proposition}\label{prop:count}
+Suppose that $\eps_h<1$ and $\beta>0$, that $M$ is positive definite, and that for some real $n\times d$ matrix $X$ the symmetric part of
+\begin{equation}\label{matrix}
+ A-\beta^{-1}R-e_1\mathbf 1+XX^T
+\end{equation}
+is positive definite. Then for each $x\in J$ the family contains a subspace of codimension at most $d$ on which $Q\ge c\,\norm\cdot^2_{L^2(\Si_x)}$. The same holds if all terms with $\widehat\psi$ are left out.
+\end{proposition}
+\begin{proof}
+Let $x\in J$. \emph{Dirichlet part.} Since $h_x\ge(1-\eps_h)h_{x_c}$ and $1/h_x\ge(1-\eps_h)/h_{x_c}$, we have $P_x\ge(1-\eps_h)P_{x_c}$.
+
+\emph{Coulomb part.} The form $\langle f,\mu\cS_m[f]\rangle$ is nonnegative. Hence for all real $c_k$, with the true functions $\psi_k$ of $\Si_x$,
+\[
+ \langle f,\mu\cS_m[f]\rangle\ge2\sum_kc_k\langle f,\psi_k\rangle-\sum_{j,k}c_jc_k\langle s_j,\psi_k\rangle .
+\]
+We take $c_k=\sum_j(M^{-1})_{kj}\langle f,\widehat\psi_j\rangle$. Then $\sum_k\abs{c_k}\le z_1\norm f$. Replacing $\psi_k$ by $\widehat\psi_k$ costs at most $\delta_\psi\int\abs f\le\sqrt2\,\delta_\psi\norm f$ in $\langle f,\psi_k\rangle$ and $\sqrt2\,\delta_\psi$ in $\langle s_j,\psi_k\rangle$. So the form is at least $\widehat G(f)-\sqrt2\,\delta_\psi(2z_1+z_1^2)\norm f^2$ with $\widehat G(f)=\sum_{j,k}(M^{-1})_{jk}\langle f,\widehat\psi_j\rangle\langle f,\widehat\psi_k\rangle\ge0$. Multiplication by $\ka(x)$ gives at least $\ka_-\widehat G(f)-\sqrt2\,\ka_+\delta_\psi(2z_1+z_1^2)\norm f^2$, and $\ka_-\widehat G\ge(1-\eps_h)\ka_-\widehat G$.
+
+\emph{Local part.} $\int(U_x+c\mu_x)f^2\le\int(\widehat U+c\widehat\mu)f^2+(\delta_U+c\delta_\mu)\norm f^2$, and the integral on the right is at most $(1-\eps_h)$ times itself plus $\eps_h(\sup\widehat U+c\sup\widehat\mu)^+\norm f^2$.
+
+\emph{Together.} Up to the factor $1-\eps_h$, $q(f)-c\int f^2\mu$ is at least
+\[
+ P_{x_c}(f)-\int(\widehat U+c\widehat\mu)f^2+\ka_-\widehat G(f)-\bigl(e_1-e_D\bigr)\norm f^2 .
+\]
+Write $f=\sum_{l\in\mathcal L}a_ly_l+f_T$, where $f_T$ contains the $y_l$ with $l\ge L_1$. In $P_{x_c}(f)=P_{x_c}(f_T)+\dots$ all terms that contain some $a_l$ are integrals of \eqref{legendre} for $h=h_{x_c}$ against $f$. The polynomials $\widehat h,\widehat{h'},\widehat e$ there change the result by at most $e_D\norm f^2$, because $\norm{(1-t^2)y_l'}\le\sqrt{l(l+1)}$ and $\sum\abs{a_l}\le\sqrt n\,\abs a$. With \eqref{tail}, and leaving out the nonnegative term $\ka_-\widehat G(f_T)$, we get the lower bound
+\[
+ a^TAa+2\Bigl\langle\sum_la_l\widetilde F_l,f_T\Bigr\rangle+\beta\norm{f_T}^2-e_1\abs a^2\ \ge\ a^T\bigl(A-\beta^{-1}R-e_1\mathbf 1\bigr)a .
+\]
+Here we used that the square of the norm of the part of $\sum a_l\widetilde F_l$ orthogonal to the $y_l$, $l\in\mathcal L$, is $a^TRa$. On the subspace $X^Ta=0$ this is nonnegative.
+\end{proof}
+All integrals in these matrices are integrals of polynomials and are computed exactly, up to rounding, by Gauss' formula. Positivity is proved by a Cholesky or $LDL^T$ decomposition in ball arithmetic. The matrix $X$ comes from floating-point eigenvectors; any $X$ is allowed.
+
+For $m\ge4$ no matrix is needed. If for one $\sigma\in[0,1]$
+\begin{equation}\label{m4}
+ \frac{16\,\sigma}{h(1-t^2)}+20(1-\sigma)\la_0\ge U+0.2\,\mu\qquad\text{for all }t\in(-1,1),
+\end{equation}
+then $q(f)\ge0.2\int f^2\mu$ in all families with $m\ge4$. This follows from $P(f)=\sigma P(f)+(1-\sigma)P(f)$, the bounds $m^2\ge16$, $m(m+1)\ge20$ and \eqref{tail} with $L_1=m$, and $\cS\ge0$.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+family $(m,\pm)$ & $0+$ & $0-$ & $1+$ & $1-$ & $2+$ & $2-$ & $3+$ & $3-$ & $m\ge4$\\
+\midrule
+$d$ & $1$ & $1$ & $1$ & $1$ & $0$ & $0$ & $0$ & $0$ & $0$\\
+$c$, program 1 & $2.5$ & $1.4$ & $1.1$ & $1.4$ & $1.4\wedge7.5\eps$ & $1\wedge5.5\eps$ & $0.2\wedge3\eps$ & $0.2\wedge3\eps$ & $0.2$\\
+$c$, program 2 & $2.2$ & $1.1$ & $1.1$ & $1.1$ & $1.1\wedge6.5\eps$ & $0.8\wedge4.5\eps$ & $0.15\wedge2.5\eps$ & $0.15\wedge2.5\eps$ & $0.2$\\
+margin, program 1 & $0.81$ & $0.46$ & $0.45$ & $3.91$ & $0.18$ & $4.12$ & $1.41$ & $8.76$ & \\
+margin, program 2 & $1.24$ & $0.95$ & $0.65$ & $4.51$ & $0.25$ & $4.34$ & $1.44$ & $8.78$ & \\
+\bottomrule
+\end{tabular}
+\smallskip
+\caption{What is proved by Proposition~\ref{prop:count} and \eqref{m4} in every cell: $Q\ge c\norm\cdot^2$ outside a space of dimension $d$ in each family; $\eps=1-x_+$, where $x_+$ is the upper end of the cell, and $a\wedge b$ is the minimum. Margin: the smallest eigenvalue of \eqref{matrix} without $XX^T$, the nonpositive ones left out, over all cells and all parts of them (floating point, for orientation; the proof uses the decomposition). For $m=3$ the Coulomb part is left out. The constants for $m=2,3$ must depend on $x$ because near the ball the true value for $m=2$ is about $12(1-x)$.}
+\label{tab:c}
+\end{table}
+
+\emph{A function with negative energy.} In the family $(0,+)$ we take a combination $f_0$ of the $s_k$ whose mean value is zero up to an explicit error, subtract the mean value, and compute with \eqref{approx} an upper bound
+\begin{equation}\label{tau}
+ Q(f_0)\le-\tau\norm{f_0}^2,\qquad\tau>0,\quad\int_\Si f_0\dd S=0 .
+\end{equation}
+With $w_1\ge\sup\abs W+\ka\La$ the subtraction of a constant $\gamma$ changes $Q$ by at most $2w_1\norm{f_0}\norm\gamma+w_1\norm\gamma^2$.
+
+\begin{lemma}\label{lem:gap}
+Let the hypotheses of Proposition~\ref{prop:count} hold for $(0,+)$ with $d=1$, and let \eqref{tau} hold. Let $L_x$ be the self-adjoint operator of the form $Q$ on the axially symmetric even functions of mean value zero in $L^2(\Si_x)$. Then exactly one eigenvalue of $L_x$ is below $c$, it is at most $-\tau$, and $\norm{L_x^{-1}}\le1/\min(\tau,c)$.
+\end{lemma}
+\begin{proof}
+On the space of these functions $Q\ge c\norm\cdot^2$ outside dimension one, so by the min--max principle at most one eigenvalue is below $c$, and by \eqref{tau} there is one $\le-\tau$.
+\end{proof}
+
+\section{From an approximate to an exact equilibrium}\label{sec:NK}
+Let $\Si$ be one of the surfaces, $\la_\Si$ the stored number in its residual $\varrho=H+\ka v-\la_\Si$, and suppose \eqref{tau} and Table~\ref{tab:c}. Here $\norm\cdot$ is the norm of $L^2(\Si)$, $\abs\Si$ the area, $K=k_1k_2$, and
+\[
+ k=\sup\max(\abs{k_1},\abs{k_2}),\qquad k'=\sup\max(\abs{\partial_sk_1},\abs{\partial_sk_2}),\qquad K_-=\sup\max(0,-K),
+\]
+and $\ell$ is the length of the meridian from a pole to the equator.
+We look for the exact surface in the form $\Si_\ph=\{p_\ph=p+\ph(p)\nu(p)\}$ with $\ph$ axially symmetric and even in $z$. The unknown is $u=(\ph,\la)$, where $\la$ now denotes the \emph{difference} of the multiplier to $\la_\Si$. Let $v_\ph$ be the potential of the body $\Om_\ph$ inside $\Si_\ph$, and
+\begin{equation}\label{per}
+ \Per(\Om_\ph)=\int_\Si\Pi(\cdot,\ph,\ph_s)\dd S,\quad\Pi(p,f,\zeta)=(1+k_2f)\sqrt{(1+k_1f)^2+\zeta^2},\quad \mathcal J=(1+k_1\ph)(1+k_2\ph).
+\end{equation}
+The volume of $\Om_\ph$ is $\abs\Om+\int_\Si(\ph+\frac H2\ph^2+\frac K3\ph^3)\dd S$, with derivative $\eta\mapsto\int\mathcal J\eta$, and the derivative of $D(\Om_\ph)$ is $\eta\mapsto\int_\Si v_\ph(p_\ph)\mathcal J\eta\dd S$. So $\Om_\ph$ is a critical point of volume $4\pi/3$ if
+\begin{equation}\label{F}
+ \cF(\ph,\la)=\Bigl(\Pi_f-\diver(\Pi_\zeta\partial_s)+\ka v_\ph(p_\ph)\mathcal J-(\la_\Si+\la)\mathcal J,\ \abs{\Om_\ph}-\tfrac{4\pi}3\Bigr)=0 .
+\end{equation}
+For $\omega>0$ let $Y=L^2(\Si)\times\R$ with $\norm{(\gamma,a)}_Y=\norm\gamma+\omega\abs a$. Then $\norm{\cF(0)}_Y\le r_0:=\sup\abs\varrho\,\abs\Si^{1/2}+\omega\,\bigl|\abs\Om-\frac{4\pi}3\bigr|$, and
+\begin{equation}\label{DF}
+ D\cF(0)(\eta,\sigma)=\Bigl(-\Delta\eta-W\eta+\ka\cS\eta+H\varrho\,\eta-\sigma,\ \int_\Si\eta\dd S\Bigr).
+\end{equation}
+With $w_1=\sup\abs W+\ka\La+2k\sup\abs\varrho$ and $C_0=1/(\min(\tau,c)-2k\sup\abs\varrho)$ (positive) we define
+\begin{equation}\label{alpha}
+\begin{gathered}
+ \alpha_1=\max\Bigl(C_0,\frac{C_0w_1+1}{\omega\abs\Si^{1/2}}\Bigr),\quad\alpha_3=1+w_1\alpha_1,\quad\alpha_2=\sqrt{\alpha_1\alpha_3},\quad\alpha_4=\sqrt{\alpha_3^2+K_-\alpha_2^2},\\
+ \alpha_6=\Bigl(\frac{\alpha_4}\pi\sqrt{\alpha_4^2+k^2\alpha_2^2}\Bigr)^{1/2},\quad\alpha_5=\frac{\alpha_1}{\abs\Si^{1/2}}+\ell\alpha_6,\quad\alpha_7=\frac{1+w_1\alpha_1}{\abs\Si^{1/2}},\\
+ \abs u_X=\max\Bigl(\frac{\norm\ph}{\alpha_1},\frac{\norm{\ph_s}}{\alpha_2},\frac{\norm{\Delta\ph}}{\alpha_3},\frac{\norm{\ph_{ss}}}{\alpha_4},\frac{\sup\abs\ph}{\alpha_5},\frac{\sup\abs{\ph_s}}{\alpha_6},\frac{\abs\la}{\alpha_7}\Bigr).
+\end{gathered}
+\end{equation}
+\begin{lemma}\label{lem:inverse}
+$D\cF(0)$ is a bijection from $X=\{\ph\in H^2(\Si)\text{ axially symmetric and even}\}\times\R$ onto the axially symmetric even part of $Y$, and $\abs{D\cF(0)^{-1}y}_X\le\norm y_Y$.
+\end{lemma}
+\begin{proof}
+Let $D\cF(0)(\eta,\sigma)=(\gamma,a)$ and $\norm{(\gamma,a)}_Y=1$. Let $N\eta=-W\eta+\ka\cS\eta+H\varrho\eta$; then $\norm N\le w_1$. Write $\eta=\eta_0+a/\abs\Si$ with $\int\eta_0=0$ and project onto mean value zero. By Lemma~\ref{lem:gap}, and since $\abs{H\varrho}\le2k\sup\abs\varrho$, $\norm{\eta_0}\le C_0(\norm\gamma+\abs a\,\abs\Si^{-1/2}w_1)$. So $\norm\eta\le\alpha_1$. (The same argument gives the bijection.) Now $-\Delta\eta$ is the part of $\gamma-N\eta$ of mean value zero, hence $\norm{\Delta\eta}\le\alpha_3$; $\norm{\eta_s}^2=-\int\eta\Delta\eta\le\alpha_1\alpha_3$; integration of the first component gives $\abs\Si\abs\sigma=\bigl|\int(N\eta-\gamma)\bigr|\le\abs\Si^{1/2}(w_1\alpha_1+1)$. By Bochner's formula
+\begin{equation}\label{bochner}
+ \norm{\eta_{ss}}^2+\Bigl\|\frac{\rho_s}\rho\eta_s\Bigr\|^2=\int_\Si\abs{\nabla^2\eta}^2=\int_\Si(\Delta\eta)^2-K\abs{\nabla\eta}^2\le\alpha_4^2 .
+\end{equation}
+Since $1/\rho^2=(\rho_s/\rho)^2+k_2^2$ by \eqref{geom}, $\norm{\eta_s/\rho}^2\le\alpha_4^2+k^2\alpha_2^2$. In particular $\eta_s^2/\rho$ is integrable in $s$, so the continuous function $\eta_s^2$ vanishes at the poles, and
+\[
+ \eta_s(s)^2\le2\int\frac{\abs{\eta_s}}\rho\abs{\eta_{ss}}\,\rho\dd s\le\frac1\pi\norm{\eta_s/\rho}\,\norm{\eta_{ss}}\le\alpha_6^2 .
+\]
+Finally $\abs\eta\le\abs\Si^{-1/2}\norm\eta$ at some point, and every point is reached from it, up to the reflection, by a piece of meridian of length at most $\ell$.
+\end{proof}
+
+\subsection*{The change of the derivative}
+Let $\abs u_X\le r$, $e_5=\alpha_5r$, $e_6=\alpha_6r$. We assume $e_5,e_6\le2\e{-4}$ and $k\max(e_5,e_6)<0.01$, which holds for all radii below. Let $\Si$ be star-shaped, $p\cdot\nu>0$, and put
+\begin{equation}\label{Lip}
+ c_a=\frac\pi2\,\frac{\sup\abs p^2/\inf(p\cdot\nu)}{\inf\abs p},\qquad\mathrm{Lip}=c_a(e_6+ke_5)<0.05,\qquad i=\frac{\mathrm{Lip}}{1-\mathrm{Lip}} .
+\end{equation}
+\begin{lemma}\label{lem:Lip}
+$\abs{\ph(p)\nu(p)-\ph(q)\nu(q)}\le\mathrm{Lip}\,\abs{p-q}$ for $p,q\in\Si$. Hence $p\mapsto p_{\tau\ph}$ is injective for $0\le\tau\le1$, and $\bigl|\abs{p_{\tau\ph}-q_{\tau\ph}}^{-1}-\abs{p-q}^{-1}\bigr|\le i\,\abs{p-q}^{-1}$.
+\end{lemma}
+\begin{proof}
+The derivative of $\ph\nu$ along a unit tangent vector has length at most $e_6+ke_5$. It remains to join $p$ and $q$ by a curve in $\Si$ of length at most $c_a\abs{p-q}$. Let $\alpha\le\pi$ be the angle between $p$ and $q$ seen from the centre, and take the curve above the arc of the great circle. The map from the unit sphere to $\Si$ along rays stretches lengths by at most $\abs p^2/(p\cdot\nu)$, so the length is at most $\alpha\sup\abs p^2/\inf(p\cdot\nu)$. On the other hand $\abs{p-q}\ge2\inf\abs p\sin\frac\alpha2\ge\frac2\pi\alpha\inf\abs p$.
+\end{proof}
+\begin{lemma}\label{lem:theta}
+For $\abs u_X\le r$ we have $\norm{(D\cF(u)-D\cF(0))\,y}_Y\le\theta(r)\abs y_X$ with $\theta=\theta_1+\theta_2+\theta_3$,
+\begin{align*}
+ \theta_1&=4k^2e_6^2\alpha_1+\bigl(2.1k\alpha_3+(2.5k'+8k^2e_6)\alpha_2+8ke_6^2\alpha_4\bigr)r\,\alpha_5\\
+ &\quad+(2.2ke_5+1.7e_6^2)\alpha_3+(3.3k'\alpha_1+4k\alpha_2+3.3e_6\alpha_4)r\,\alpha_6,\\
+ \theta_2&=\ka\alpha_1\bigl[2.02\cdot2\pi k^2e_5+2k(1+ke_5)(1.01\cdot4\pi+1.1\La)e_5+2.1ke_5\cdot1.01\cdot4\pi\\
+ &\quad+\La(3.2(ke_5+e_6)+1.1i)+\La(4.5ke_5+1.2i)\bigr],\\
+ \theta_3&=\bigl((\abs{\la_\Si}+\alpha_7r)2k^2e_5+2k\alpha_7r\bigr)\alpha_1+2.1ke_5\,\alpha_7\abs\Si^{1/2}+2.1\,\omega ke_5\,\alpha_1\abs\Si^{1/2}.
+\end{align*}
+\end{lemma}
+\begin{proof}
+Let $y=(\eta,\sigma)$, $\abs y_X\le1$. \emph{Area.} Put $A_1=\Pi_{f\zeta}$, $A_2=\Pi_{\zeta\zeta}-1$, at the argument $(\ph,\ph_s)$. The derivative of $\Pi_f-\diver(\Pi_\zeta\partial_s)$ in the direction $\eta$, minus its value at $\ph=0$, is
+\[
+ (\Pi_{ff}-2K)\eta-(\diver A_1\partial_s)\,\eta-A_2\Delta\eta-(\partial_sA_2)\,\eta_s ,
+\]
+the terms $\pm A_1\eta_s$ cancel. With $\varsigma=\sqrt{(1+k_1f)^2+\zeta^2}$ one finds
+\begin{gather*}
+ \Pi_{ff}=\frac{2K(1+k_1f)}\varsigma+\frac{(1+k_2f)k_1^2\zeta^2}{\varsigma^3},\qquad\Pi_{f\zeta}=\zeta\Bigl(\frac{k_2}\varsigma-\frac{k_1(1+k_1f)(1+k_2f)}{\varsigma^3}\Bigr)=:\zeta\,a(s,f,\zeta),\\
+ \Pi_{\zeta\zeta}=\frac{(1+k_2f)(1+k_1f)^2}{\varsigma^3}.
+\end{gather*}
+For $k\abs f,k\abs\zeta,\abs\zeta\le0.01$ this gives $\abs{\Pi_{ff}-2K}\le2.1k^2\zeta^2$, $\abs a\le2.1k$, $\abs{\partial_sa}\le2.5k'$ at fixed $f,\zeta$, $\abs{\partial_fa}\le8k^2$, $\abs{\partial_\zeta a}\le8k\abs\zeta$, $\abs{A_2}\le2.2k\abs f+1.7\zeta^2$, and for $A_2$ the derivatives in $s$, $f$, $\zeta$ are at most $3.3k'\abs f$, $4k$, $3.3\abs\zeta$. Further $\diver(A_1\partial_s)=a\Delta\ph+\ph_s(\partial_sa+\partial_fa\,\ph_s+\partial_\zeta a\,\ph_{ss})$. Now insert the bounds of $\ph$ and $\eta$ that are contained in $\abs\cdot_X$, with the supremum on $\eta$ or $\eta_s$ and the $L^2$ norm on the factors with $\Delta\ph$, $\ph_s$, $\ph_{ss}$.
+
+\emph{Coulomb part.} The derivative of $\ka v_\ph(p_\ph)\mathcal J$ is $\ka$ times
+\[
+ \mathcal J(p)\int_\Si\frac{\mathcal J(q)\eta(q)}{\abs{p_\ph-q_\ph}}\dd S(q)+\mathcal J\,\nu\cdot\nabla v_\ph(p_\ph)\,\eta+v_\ph(p_\ph)(H+2K\ph)\eta .
+\]
+We compare term by term with $\cS\eta+\dn v\,\eta+vH\eta$. By \eqref{ballbounds} $v_\ph\le1.01\cdot2\pi$ and $\abs{\nabla v_\ph}\le1.01\cdot4\pi$, since the volume of $\Om_{\ph}$ is close to $4\pi/3$. Along $\tau\ph$, $0\le\tau\le1$, both the point $p_{\tau\ph}$ and the body move, and
+\begin{equation}\label{vchange}
+ \frac{\mathrm d}{\mathrm d\tau}v_{\tau\ph}(p_{\tau\ph})=\ph\,\nu\cdot\nabla v_{\tau\ph}(p_{\tau\ph})+\int_\Si\frac{\ph(q)(1+\tau k_1\ph)(1+\tau k_2\ph)}{\abs{p_{\tau\ph}-q_{\tau\ph}}}\dd S(q),
+\end{equation}
+so $\abs{v_\ph(p_\ph)-v(p)}\le(1.01\cdot4\pi+1.1\La)e_5$ by Lemma~\ref{lem:Lip}. The outer normal of $\Si_\ph$ times its element of area is $\mathbf N\dd S$ with
+$\mathbf N=(1+k_2\ph)\bigl((1+k_1\ph)\nu-\ph_sT\bigr)$, so $\nabla v_\ph(p_\ph)=-\int\mathbf N(q)\abs{p_\ph-q_\ph}^{-1}\dd S(q)$, and $\abs{\mathbf N-\nu}\le2.1ke_5+1.01e_6$ gives $\abs{\nabla v_\ph(p_\ph)-\nabla v(p)}\le\La(3.2(ke_5+e_6)+1.1i)$. Finally $\abs{\mathcal J-1}\le2.1ke_5$, and the kernel of the integral operator changes by at most $(4.5ke_5+1.2i)\abs{p-q}^{-1}$; the Schur test applies.
+
+\emph{Multiplier and volume.} The remaining differences are $-\sigma(\mathcal J-1)-(\la_\Si+\la)2K\ph\,\eta-\la H\eta$ and $\int(\mathcal J-1)\eta$.
+\end{proof}
+\begin{proposition}\label{prop:NK}
+If $r=2r_0$ satisfies $r_0+\theta(r)r<r$ and $\theta(r)<1$, then \eqref{F} has a solution $u$ with $\abs u_X\le r$. It is the only one with $\abs u_X\le R$, for every $R\ge r$ with $r_0+\theta(R)R<R$ and $\theta(R)<1$. The surface $\Ga=\Si_\ph$ is smooth and star-shaped.
+\end{proposition}
+\begin{proof}
+The map $u\mapsto u-D\cF(0)^{-1}\cF(u)$ has Lipschitz constant $\theta(R)$ on the ball of radius $R$ of the complete space $X$ and maps this ball into itself, for $R$ and for $r$ alike. By Lemma~\ref{lem:Lip} $\Si_\ph$ is embedded; it is a $C^1$ surface since $\ph_s$ is continuous and vanishes at the poles. It satisfies $H=\text{const}-\ka v$ in the weak sense with a right side in $C^{1,\alpha}$. Elliptic regularity for the equation of prescribed mean curvature, applied repeatedly together with the regularity of $v$ up to the surface, shows that it is smooth. Since $\mathbf N\cdot p_\ph$ differs from $p\cdot\nu\ge0.379$ by less than $10^{-2}$, $\Ga$ is star-shaped.
+\end{proof}
+The programs assert $\theta(R)<0.9$ and $r_0<0.1R$ and print the largest tested $R$.
+
+\section{The count on the exact surface}\label{sec:transfer}
+Let $\Ga=\Si_\ph$ be the solution, with quantities marked by a star, $\la^*=\la_\Si+\la$, and let $e_5,e_6,i$ be formed with the radius $r$ of the solution, $\delta=ke_5+e_6$. The second derivative of $\ph$ is small only in $L^2$. Still the curvatures of $\Ga$ are close to those of $\Si$ at every point, because $\Ga$ satisfies \eqref{EL}. Put $\mathcal M=(\sup\rho/\rho|_{t=0})^2\ge1$.
+\begin{lemma}\label{lem:curv}
+Let $d_H=\alpha_7r+\ka(1.01\cdot4\pi+1.1\La)e_5+\sup\abs\varrho$ and $d_2=1.1(\mathcal M-\frac12)d_H+5\mathcal Mk'\ell\delta$. Then $\abs{H^*-H}\le d_H$, $\abs{k_2^*-k_2}\le d_2$ and $\abs{k_1^*-k_1}\le d_H+d_2$ at corresponding points.
+\end{lemma}
+\begin{proof}
+The bound of $H^*-H=\la-\ka(v^*(p_\ph)-v(p))-\varrho$ follows from \eqref{vchange}. By \eqref{geom} $\rho^2k_2=\int_0^sH\rho\rho_s$ and $\rho^{*2}k_2^*=\int_0^sH^*\rho^*\rho^*_s$, both integrals taken from the pole along the same parameter; we may assume that the point lies between the pole and the equator. Here $\rho^*=\rho(1+k_2\ph)$ and $\rho^*\rho^*_s=\rho(1+k_2\ph)\bigl(\rho_s(1+k_1\ph)+\rho k_2\ph_s\bigr)$. By Lemma~\ref{lem:line} $\rho$ increases up to its maximum and then possibly decreases to its value at the equator, so for $s'\le s$ we have $\rho(s')^2\le\mathcal M\rho(s)^2$, and $\int_0^s\abs{\rho\rho_s}\le(\mathcal M-\frac12)\rho(s)^2$. Since $ke_6\ell\le10^{-3}$ in all cases, $\int_0^s\abs{\rho^*\rho^*_s}\le1.1(\mathcal M-\frac12)\rho^*(s)^2$. So replacing $H^*$ by $H$ in the integral costs at most $1.1(\mathcal M-\frac12)d_H$. After this, integration by parts gives
+\[
+ \frac1{\rho^*(s)^2}\int_0^sH\rho^*\rho^*_s-\frac1{\rho(s)^2}\int_0^sH\rho\rho_s=-\frac12\int_0^sH_s(s')\Bigl(\frac{\rho^*(s')^2}{\rho^*(s)^2}-\frac{\rho(s')^2}{\rho(s)^2}\Bigr)\dd s',
+\]
+where $\abs{H_s}\le2k'$ and the bracket is at most $4.1ke_5\mathcal M$ in modulus.
+\end{proof}
+\begin{proposition}\label{prop:transfer}
+Let $d_1=d_H+d_2$ and
+\begin{align*}
+ \mathrm{loss}={}&2.1k(d_1+d_2)+(d_1+d_2)^2+\ka\bigl(1.01\cdot8\pi\delta+\La(3.2\delta+1.1i)\bigr)+12\delta w_1+\ka\La(3i+10\delta)+9\delta .
+\end{align*}
+Suppose $\mathrm{loss}<0.1$, $\mathrm{loss}<c/2$ for all constants $c$ of Table~\ref{tab:c}, and $\mathrm{loss}<\tau/3$. Then on $\Ga$ the form $Q^*$ has exactly one unstable direction, its kernel has dimension five and consists of the infinitesimal translations and rotations, and $\Ga$ is not a sphere.
+\end{proposition}
+\begin{proof}
+For $f$ on $\Si$ let $f^*(p_\ph)=f(p)$. The Dirichlet integral of $f^*$ on $\Ga$ differs from that of $f$ in the meridian and in the angular part by the factors $(1+k_2\ph)/\varsigma$ and its inverse, which lie in $1\pm3\delta$; the element of area changes by a factor in $1\pm2.2\delta$. By Lemma~\ref{lem:curv} and the bounds in the proof of Lemma~\ref{lem:theta}, $W^*-W$ is at most
+\[
+ \delta_W=2k(d_1+d_2)+d_1^2+d_2^2+\ka\bigl(1.02e_6\cdot1.01\cdot4\pi+\La(2.2\delta+1.1i)\bigr).
+\]
+The Coulomb form changes by at most $\ka\La(3i+10\delta)\norm f^2$. The Dirichlet integral of $f$ is at most $Q(f)+w_1\norm f^2$. Together, if $Q(f)\ge c\norm f^2$ with $c\le2.5$, then $Q^*(f^*)\ge(c-\mathrm{loss})\norm f^2>0$.
+
+If $f_0$ is the function of \eqref{tau}, then subtracting from $f_0^*$ its mean value on $\Ga$, whose norm is at most $2.3\delta\norm{f_0}$, we get a function $\tilde f$ of mean value zero with $Q^*(\tilde f)\le(-\tau+1.1\,\mathrm{loss})\norm{f_0}^2<0$; here $\delta w_1$ occurs with a factor of at most $3+2.2+6$, and $\mathrm{loss}$ contains $12\delta w_1$.
+
+So a space of functions on which $Q^*\le0$ has dimension at most one in each of the families $(0,+)$, $(0,-)$, $(1,+)$ and $(1,-)$, where $(1,\pm)$ occur twice, and zero in all others. The functions $\nu_z$ in $(0,-)$, $\nu_\rho\cos\phi,\nu_\rho\sin\phi$ in $(1,+)$ and $(z\nu_\rho-\rho\nu_z)\cos\phi$, $(z\nu_\rho-\rho\nu_z)\sin\phi$ in $(1,-)$ have mean value zero and lie in the kernel. The function $\tilde f$ has $Q^*(\tilde f)<0$, so $\Ga$ is not a sphere by Lemma~\ref{lem:ball}, and therefore $z\nu_\rho-\rho\nu_z$ does not vanish identically. If in $(0,-)$ there were a function with $Q^*\le0$ that is not a multiple of $\nu_z$, then $Q^*\le0$ on the plane spanned by both, a contradiction; in the same way for $(1,\pm)$. In $(0,+)$ the space of dimension one is taken by $\tilde f$, and the kernel is trivial there. This proves the claim.
+\end{proof}
+\begin{lemma}\label{lem:energy}
+$\bigl|E_x(\Om_\ph)-E_x(\Om)\bigr|\le2\bigl(r_0+(\alpha_3+w_1\alpha_1+2\alpha_7\abs\Si^{1/2}+1)r\bigr)\alpha_1r+\abs{\la_\Si}\,\bigl|\abs\Om-\frac{4\pi}3\bigr|$.
+\end{lemma}
+\begin{proof}
+The derivative of $E_x-\la_\Si\abs\cdot$ along $\tau\ph$ is $\langle\cF_1(\tau\ph,0),\ph\rangle$, where $\cF_1$ is the $L^2$ component of $\cF$, and $\norm{\cF_1(\tau\ph,0)}\le r_0+(\alpha_3+w_1\alpha_1+\theta(r))r$.
+\end{proof}
+
+\section{All fissilities of an interval at once}\label{sec:cells}
+\subsection{Cells and surfaces}
+The interval $I$ is divided into ten cells. Their ends are $k/256$ with $k=179$, $183$, $188$, $194$, $200$, $208$, $216$, $224$, $232$, $240$, $244$. Let $[x_0-D,x_0+D]$ be one of them and $u=(x-x_0)/D\in[-1,1]$. The nodes are $u_j=\cos(j\pi/12)$, $j=0,\dots,12$; they contain the ends and the centre of the cell. (The nodes are rounded to $420$ binary digits; the error, below $10^{-55}$, is covered by the safety factors in the programs and is not mentioned again.) At each node a surface \eqref{surf} and a number $\la$ are stored with exact dyadic coefficients. For $x$ in the cell $\Si_x$ is the surface whose coefficients, as those of $\la_{\Si_x}$, are the polynomials of degree $12$ in $u$ through the values at the nodes. At a common end of two cells both use the same stored surface.
+
+Let $X_u(p)$, $p=(t,\phi)$, be the point of $\Si_x$ with parameters $p$. This is a polynomial in $u$ and makes sense for complex $u$, with values in $\C^3$.
+
+\subsection{True potentials for complex $x$}
+\begin{lemma}\label{lem:complex}
+Let $V\subset\C$ be a bounded region containing $[-1,1]$ such that for all $u\in V$, $t\in[-1,1]$: $\re b>0$, $\re g^2>0$, and
+\begin{equation}\label{small}
+ \abs{(X_u-X_0)(p)-(X_u-X_0)(q)}\le l\,\abs{X_0(p)-X_0(q)}\quad\text{for all }p,q
+\end{equation}
+with a constant $l<\sqrt2-1$ ($\abs\cdot$ is the Hermitian norm). Let $f(t;u)$ be continuous, and analytic in $u\in V$. Then for each $m$ and $t$ the potential $\cS_m[f](t)$ on $\Si_x$, $x=x_0+Du$ real, extends analytically to $u\in V$, and there
+\begin{equation}\label{complexbound}
+ \bigl|\cS_m[f](t)\bigr|\le(1-2l-l^2)^{-1/2}\,\sup_t\Bigl|\frac{f\mu_u}{\mu_0}\Bigr|\ \sup_{\Si_{x_0}}\cS[1].
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $q_u(p,q)=(X_u(p)-X_u(q))\cdot(X_u(p)-X_u(q))$ with the bilinear product. This is a polynomial in $u$, for real $u$ the square of the distance, and by \eqref{small} $\abs{q_u-q_0}\le(2l+l^2)q_0$. So $\re q_u\ge(1-2l-l^2)q_0>0$, the principal value of $q_u^{-1/2}$ is analytic in $u$, and $\abs{q_u}^{-1/2}\le(1-2l-l^2)^{-1/2}\abs{X_0(p)-X_0(q)}^{-1}$. Also $\mu_u=b_ug_u$ is analytic with $g_u=(g_u^2)^{1/2}$. The integral of $f\mu_u\cos(m\phi')q_u^{-1/2}$ over $t',\phi'$ has an integrable bound that does not depend on $u$. So it is continuous in $u$, analytic by Morera's theorem, and \eqref{complexbound} follows.
+\end{proof}
+The functions $\re b$ and $\re g^2$ are harmonic in $u$; it is enough to check their sign on the boundary of $V$. By \eqref{vS} all true functions $F(t;x)$ of Section~\ref{sec:pot} extend analytically to $u\in V$, with $\ka(x)$ linear and $\la_{\Si_x}$ polynomial in $u$, and \eqref{complexbound} with bounds of the geometric quantities on $\partial V$ gives numbers $M_F$ with $\abs F\le M_F$ on $V$. For the residual $M_F$ is between $120$ and $1320$.
+
+\subsection{The constant $l$}\label{sec:lipschitz}
+\begin{lemma}\label{lem:mediant}
+For $u\in V$ write $X_u-X_0=(\tilde\rho\cos\phi,\tilde\rho\sin\phi,\tilde z)$, $\tilde\rho=\tilde b\sin\theta$, and let $\mathbf m=(\tilde\rho,\tilde z)$ and $\mathbf m_0=(\rho_0,z_0)$ be the meridian vectors of $X_u-X_0$ and $X_0$. Then \eqref{small} holds with
+\[
+ l=\max\Bigl(\sup_{\theta\ne\theta'}\frac{\abs{\mathbf m(\theta)-\mathbf m(\theta')}}{\abs{\mathbf m_0(\theta)-\mathbf m_0(\theta')}},\ \sup_t\frac{\abs{\tilde b}}{b_0}\Bigr).
+\]
+\end{lemma}
+\begin{proof}
+For points with angles $\phi,\phi'$ and $\sigma=4\sin^2\frac{\phi-\phi'}2$ the square of the left side of \eqref{small} is at most $\abs{\mathbf m(\theta)-\mathbf m(\theta')}^2+\sigma\abs{\tilde\rho(\theta)\tilde\rho(\theta')}$, and $\abs{X_0(p)-X_0(q)}^2=\abs{\mathbf m_0(\theta)-\mathbf m_0(\theta')}^2+\sigma\rho_0(\theta)\rho_0(\theta')$. The quotient of two sums of nonnegative numbers is at most the larger of the two quotients.
+\end{proof}
+Program 1 takes for $V$ a disc $\abs u<q$ and writes $X_u-X_0=\sum_{j\ge1}u^jX_j$; so $l\le\sum q^jl_j$, where $l_j$ is the constant for the field $X_j$. The $l_j$ are bounded on a grid of $360$ angles: for distant pairs by chords and speeds, for close pairs by the speed and the second derivative of $\mathbf m_0$. Program 2 takes for $V$ the ellipse with foci $\pm1$ and sum of half axes $\varrho_{\rm e}$ (\texttt{rho} in the program output), and $X_u=\sum T_n(u)X_n$ with Chebyshev polynomials. There $\abs{T_n(u)}\le\frac12(\varrho_{\rm e}^n+\varrho_{\rm e}^{-n})$, and the quotients are computed without cancellation from
+\[
+ \frac{\sin j\theta-\sin j\theta'}{2\sin\frac{\theta-\theta'}2}=\cos\Bigl(j\,\frac{\theta+\theta'}2\Bigr)\frac{\sin(j\frac{\theta-\theta'}2)}{\sin\frac{\theta-\theta'}2}
+\]
+and the formula for cosines, on a grid with bounds of the derivatives.
+
+\subsection{Between the nodes}
+\begin{lemma}\label{lem:interp}
+Let $F$ be analytic in a neighbourhood of the closure of $V$ with $\abs F\le M$ there, and let $\mathsf p$ be the polynomial of degree $12$ in $u$ through its values at the nodes. Then $\abs{F-\mathsf p}\le T_VM$ on $[-1,1]$ with
+\[
+ T_V=\frac{q}{q-1}\,\frac{2}{(q^2-1)^{1/2}(\varrho^{12}-\varrho^{-12})}\ \text{for the disc},\qquad T_V=\frac{4\varrho_{\rm e}^{-12}}{\varrho_{\rm e}-1}\ \text{for the ellipse},
+\]
+where $\varrho=q+\sqrt{q^2-1}$.
+\end{lemma}
+\begin{proof}
+The nodes are the zeros of $w(u)=(1-u^2)U_{11}(u)$, where $U_{11}(\cos\alpha)=\sin12\alpha/\sin\alpha$, and $\abs w\le1$ on $[-1,1]$. Hermite's formula reads $F(u)-\mathsf p(u)=\frac1{2\pi i}\oint\frac{w(u)}{w(\zeta)}\frac{F(\zeta)}{\zeta-u}\dd\zeta$. On $\abs\zeta=q$ we have $\abs{\zeta^2-u_j^2}\ge q^2-u_j^2$, and since the nodes are symmetric, $\abs{w(\zeta)}\ge\abs{w(q)}=\frac12(q^2-1)^{1/2}(\varrho^{12}-\varrho^{-12})$. The bound for the ellipse is standard \cite[Theorem~8.2]{Tr}.
+\end{proof}
+Let $\mathsf L$ be a bound of the sum of the moduli of the Lagrange polynomials on $[-1,1]$; program 1 computes it, program 2 uses $\mathsf L\le1+\frac2\pi\log13$. For every true function $F$ we have at the node $x_j$ a polynomial $\widehat F_j$ in $t$ with error $E_{F,j}$. The polynomial in $u$ through the $\widehat F_j$, $\widehat F(t;u)$, then satisfies for all $x$ of the cell
+\begin{equation}\label{between}
+ \sup_t\abs{F(t;x)-\widehat F(t;u)}\le E_F:=\mathsf L\max_jE_{F,j}+T_VM_F .
+\end{equation}
+The explicit harmonic functions enter only at the nodes, for real $x$. In \eqref{between} $T_V$ is between $10^{-15}$ and $10^{-11}$, and $E_F$ for the residual is between $7\e{-12}$ and $2\e{-8}$ (Table~\ref{tab:cells}).
+
+\subsection{The hypotheses for every $x$ of the cell}
+\emph{Ranges.} Bounds for curvatures, their derivatives, $\mu,h,\abs p^2,p\cdot\nu,\rho,z$ on all $\Si_x$: program 1 takes the ranges at the nodes and adds the distance to the nearest node times the bound $\frac1{1.5}\sup_{\abs u\le2.5}\abs{f(u)-f(0)}$ of the derivative in $u$; program 2 evaluates the formulas on boxes in $(\theta,u)$. $W,U,\La$ come from \eqref{between}. The volume of $\Si_x$ is an exact polynomial in $u$. That $b>0$, $z'>0$, $p\cdot\nu>0$ and the hypothesis of Lemma~\ref{lem:line} hold for all $x$ of the cell is checked on boxes in $(t,u)$ or $(\theta,u)$.
+
+\emph{Count.} The interval $[-1,1]$ of $u$ is divided into $64$, $128$ or $192$ parts (program 1; $192$ for $x\le0.758$, $64$ up to $0.844$, $128$ above) or $240$ parts (program 2). On each part Proposition~\ref{prop:count} is used, with $\widehat F=\widehat F(\cdot;u_c)$ at the centre $u_c$. In \eqref{approx} $\delta_F$ is $E_F$ plus the variation of the polynomial $\widehat F$ over the part, and $\delta_h$ is this variation plus $2E_h$. The function $f_0$ for \eqref{tau} is chosen anew on each part. Condition \eqref{m4} is checked on boxes in $t$ and $u$.
+
+\emph{Existence and transfer.} Propositions~\ref{prop:NK} and \ref{prop:transfer} are applied with the worst value over the cell of each constant. So they hold for every $x$ of the cell with the same $r$, $R$, $\alpha_1,\dots,\alpha_7$ and $\tau$.
+
+\section{Proof of Theorem \ref{thm:main}}\label{sec:proof}
+The programs check the hypotheses in all ten cells (Section~\ref{sec:comp}). So for every $x\in I$ there is the surface $\Ga_x$ of Proposition~\ref{prop:NK} over $\Si_x$. It satisfies (a), (e) and the statements on the shape, and by Proposition~\ref{prop:transfer} it is not a sphere and (b) holds. (Only the volume $\abs{\Om_x}=4\pi/3$ and \eqref{EL} have been used to define it; at a common end of two cells there are at this point two candidates.)
+
+\emph{The two solutions at a common end are the same.} Let $x$ be a common end of the cells $A$ and $B$. The surface $\Si_x$, the number $\la_{\Si_x}$ and the equation \eqref{F} are the same; only the weights $\alpha_i$ in the norm $\abs\cdot_X$ differ. For the solution $u_A$ we get $\abs{u_A}_B\le r_A\max_i(\alpha_i^A/\alpha_i^B)$, and this is less than $R_B$; the largest quotient of the two numbers in all nine places and both programs is $0.18$. So $u_A=u_B$ by uniqueness.
+
+\emph{One analytic curve.} Fix $x_1\in I$ and let $\Si=\Si_{x_1}$. Consider \eqref{F} over this fixed surface with $\ka=\ka(x)$, $x$ near $x_1$, as a map $\cF(u,x)$. It is analytic in $(u,x)$ for $u$ in a neighbourhood of the ball $\abs u_X\le R$: in the area part the functions $\Pi_f$, $\Pi_\zeta$ and their derivatives are analytic functions of $\ph,\ph_s\in L^\infty$, and $\ph_{ss}$ and $\Delta\ph$ enter linearly; in the Coulomb part $v_\ph(p_\ph)$ is given by \eqref{vS} on $\Si_\ph$, and the argument of Lemma~\ref{lem:complex} applies to complex $\ph$ with $\mathrm{Lip}<\sqrt2-1$: at every point it is bounded and analytic along complex lines, so it is an analytic map into $L^2(\Si)$. The derivative of $\cF$ in $u$ is invertible on this ball, because $\norm{D\cF(u,x_1)-D\cF(0,x_1)}\le\theta(R)<1$. By the implicit function theorem there is an analytic curve $x\mapsto\hat u(x)$ of solutions through the solution at $x_1$. It remains to see that $\hat u(x)$ describes $\Ga_x$ for $x$ near $x_1$. Choose $R'$ with $r<R'<R$. On $\abs u_X\le R'$ the map $u\mapsto u-D\cF(0,x_1)^{-1}\cF(u,x)$ has Lipschitz constant at most $\theta(R')+C\abs{x-x_1}$, because $x$ enters only through the factor $\ka(x)$ of the Coulomb part, and this is less than $1$ for $x$ close to $x_1$; so there is at most one solution in this ball, and it is $\hat u(x)$. On the other hand $\Ga_x$ is a normal graph over $\Si_x$ with $\abs{u_x}_X\le r$. As $x\to x_1$ inside one cell, $\Si_x\to\Si_{x_1}$ in every $C^j$, so $\Ga_x$ is also a normal graph over $\Si_{x_1}$, with norm at most $r(1+o(1))+o(1)<R'$. (The new function arises from $\ph_x$ by composition with smooth maps that tend to the identity, and the second derivative of $\ph_x$ enters linearly, with a factor $1+o(1)$.) The multipliers converge too. Hence $\Ga_x$ is described by $\hat u(x)$. If $x_1$ is a common end, this holds on both sides, in each case with the constants of the cell on that side, and the solution at $x_1$ is the same. This proves (c).
+
+\emph{Energy.} By (b) no $\Om_x$ is a ball, and the curve is $C^1$. Lemma~\ref{lem:dB} gives \eqref{dB}. The values of Table~\ref{tab:B} are the integrals \eqref{D} and the area of $\Si_x$ from \eqref{between}, with the error of Lemma~\ref{lem:energy}. The lengths are those of the stored polynomials; the ends of $\Ga_x$ on the axis and the circle in the plane $z=0$ differ from them by at most $\sup\abs\ph\le\alpha_5r\le1.6\e{-5}$. \hfill$\qed$
+
+\section{The computation}\label{sec:comp}
+\subsection{Two programs}
+Program 1 and program 2 were written separately and share no code. Both prove Theorem~\ref{thm:main} completely, given the $121$ stored surfaces. They differ in the following points.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& program 1 & program 2\\
+\midrule
+functions of $t$ & Taylor polynomials on intervals & Fourier series in $\theta$, bound on a strip\\
+harmonic functions & degree $44$ to $120$ & other foci, degree higher by $4$\\
+Coulomb densities per family & $2$ to $4$ & $1$ to $4$, partly others\\
+functions $Q_n^m$ & recursion with $420$ binary digits & quotients, descending\\
+constant $l$ & Taylor fields, chords & Chebyshev fields, divided differences\\
+complex $x$ & disc & ellipse\\
+ranges for real $x$ & nodes and Cauchy's estimate & boxes in $(\theta,u)$\\
+size of the matrices & $L=40$ & $L=38$\\
+positivity & Cholesky & $LDL^T$\\
+constants in $\theta(r)$, loss & as in the text & larger, most by $5$ to $10$ per cent\\
+\bottomrule
+\end{tabular}
+\end{center}
+They have in common: the text of this paper with its formulas, the stored surfaces, the choice of cells and nodes, and the library Arb \cite{Arb} (python-flint). An error in one of the common parts would not be found by comparing the programs. Program 1 computes the constants $l$, program 2 the constants $l$, the bounds on the ellipse and the ranges on boxes in double precision with explicit allowances for the rounding errors. Everything else that the proof uses is interval arithmetic with Arb in both programs: the potentials, the matrices and their positivity, the contraction, the loss and the energies. (The comparison at the common ends uses rounded numbers; it has room of a factor five.) The surfaces come from a floating-point computation. How they were made does not matter for the proof.
+
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+cell, program & $l$ & $M_{\rm res}$ & $T_V$ & residual & $r$ & $R$ & $\theta(r)$ & $\tau$ & loss\\
+\midrule
+$[179,183]$, 1 & $0.34$ & $769$ & $6\e{-13}$ & $1\e{-9}$ & $1\e{-8}$ & $2\e{-7}$ & $3\e{-2}$ & $0.30$ & $2\e{-2}$\\
+$[179,183]$, 2 & $0.32$ & $196$ & $2\e{-12}$ & $2\e{-9}$ & $2\e{-8}$ & $1\e{-7}$ & $1\e{-1}$ & $0.20$ & $5\e{-2}$\\
+$[183,188]$, 1 & $0.32$ & $1045$ & $6\e{-13}$ & $7\e{-10}$ & $6\e{-9}$ & $2\e{-7}$ & $2\e{-2}$ & $0.34$ & $2\e{-2}$\\
+$[183,188]$, 2 & $0.40$ & $485$ & $4\e{-13}$ & $2\e{-10}$ & $2\e{-9}$ & $2\e{-7}$ & $7\e{-3}$ & $0.23$ & $3\e{-3}$\\
+$[188,194]$, 1 & $0.37$ & $1316$ & $2\e{-13}$ & $3\e{-10}$ & $3\e{-9}$ & $5\e{-7}$ & $4\e{-3}$ & $0.39$ & $5\e{-3}$\\
+$[188,194]$, 2 & $0.35$ & $252$ & $4\e{-13}$ & $1\e{-10}$ & $1\e{-9}$ & $4\e{-7}$ & $2\e{-3}$ & $0.29$ & $1\e{-3}$\\
+$[194,200]$, 1 & $0.29$ & $649$ & $2\e{-13}$ & $6\e{-10}$ & $5\e{-9}$ & $5\e{-7}$ & $7\e{-3}$ & $0.36$ & $6\e{-3}$\\
+$[194,200]$, 2 & $0.29$ & $181$ & $4\e{-13}$ & $2\e{-10}$ & $1\e{-9}$ & $9\e{-7}$ & $1\e{-3}$ & $0.36$ & $9\e{-4}$\\
+$[200,208]$, 1 & $0.37$ & $855$ & $2\e{-13}$ & $2\e{-10}$ & $1\e{-9}$ & $5\e{-7}$ & $2\e{-3}$ & $0.35$ & $1\e{-3}$\\
+$[200,208]$, 2 & $0.35$ & $251$ & $4\e{-13}$ & $1\e{-10}$ & $8\e{-10}$ & $9\e{-7}$ & $7\e{-4}$ & $0.37$ & $6\e{-4}$\\
+$[208,216]$, 1 & $0.29$ & $362$ & $6\e{-13}$ & $7\e{-10}$ & $5\e{-9}$ & $7\e{-7}$ & $6\e{-3}$ & $0.34$ & $4\e{-3}$\\
+$[208,216]$, 2 & $0.32$ & $217$ & $4\e{-13}$ & $1\e{-10}$ & $8\e{-10}$ & $9\e{-7}$ & $6\e{-4}$ & $0.36$ & $5\e{-4}$\\
+$[216,224]$, 1 & $0.21$ & $457$ & $1\e{-11}$ & $2\e{-8}$ & $1\e{-7}$ & $1\e{-6}$ & $1\e{-1}$ & $0.36$ & $8\e{-2}$\\
+$[216,224]$, 2 & $0.20$ & $215$ & $8\e{-12}$ & $2\e{-9}$ & $2\e{-8}$ & $9\e{-7}$ & $2\e{-2}$ & $0.31$ & $1\e{-2}$\\
+$[224,232]$, 1 & $0.34$ & $459$ & $5\e{-14}$ & $1\e{-9}$ & $1\e{-8}$ & $7\e{-7}$ & $1\e{-2}$ & $0.29$ & $6\e{-3}$\\
+$[224,232]$, 2 & $0.29$ & $153$ & $4\e{-13}$ & $1\e{-10}$ & $9\e{-10}$ & $6\e{-7}$ & $1\e{-3}$ & $0.24$ & $6\e{-4}$\\
+$[232,240]$, 1 & $0.37$ & $832$ & $2\e{-13}$ & $1\e{-9}$ & $8\e{-9}$ & $3\e{-7}$ & $2\e{-2}$ & $0.19$ & $6\e{-3}$\\
+$[232,240]$, 2 & $0.32$ & $181$ & $4\e{-13}$ & $1\e{-10}$ & $8\e{-10}$ & $2\e{-7}$ & $2\e{-3}$ & $0.15$ & $7\e{-4}$\\
+$[240,244]$, 1 & $0.25$ & $150$ & $1\e{-15}$ & $7\e{-12}$ & $5\e{-11}$ & $3\e{-7}$ & $1\e{-4}$ & $0.16$ & $4\e{-5}$\\
+$[240,244]$, 2 & $0.30$ & $123$ & $1\e{-13}$ & $2\e{-11}$ & $1\e{-10}$ & $2\e{-7}$ & $3\e{-4}$ & $0.15$ & $1\e{-4}$\\
+\bottomrule
+\end{tabular}
+\smallskip
+\caption{The ten cells; $[179,183]$ stands for $179/256\le x\le183/256$. $M_{\rm res}$: bound of the residual for complex $x$; ``residual'': bound for all real $x$ of the cell; $r$: radius that contains the solution; $R$: radius of uniqueness. The numbers are rounded.}
+\label{tab:cells}
+\end{table}
+
+Table~\ref{tab:cells} shows the main numbers. In all cells $\La\le15.1$, $w_1\le42$, $C_0\le6.9$, $p\cdot\nu\ge0.379$, $\theta(r)\le0.13$ and $\mathrm{loss}\le0.09$. One node takes $12$ to $301$ seconds with program 1 and $25$ to $92$ seconds with program 2, a cell then half a minute to three minutes; everything together about four and a half hours on one processor of a laptop computer, with less than $100$ MB of memory. The cells $[216,224]$ and $[240,244]$ were computed a second time from the stored surfaces with the same numbers, and the final steps of all cells were repeated with both programs. \PaperRerun
+
+\subsection{Runs that must fail}\label{sec:fail}
+A program that always says yes proves nothing. The following runs were refused, as they should be; (1) and (2) were made in the cell $[194,200]$, (3) and (4) in $[216,224]$. (1) The Coulomb form in Proposition~\ref{prop:count} is left out: too many unstable directions, in both programs. (2) Only every other node is used: the remainder $T_VM_F$ is too large and there is no contraction, in both programs. (3) The surfaces are declared to belong to $x+2^{-20}$, and the cell is moved with them: the residual rises to about $3\e{-5}$ and there is no contraction (program 2). (4) One coefficient of one of the $13$ surfaces is changed by $2^{-23}$: the interpolated surfaces are then too rough for complex $x$, and program 2 finds no admissible ellipse. The script \file{verify.sh} repeats all four in the cell $[240,244]$.
+
+\subsection{Changes after failed checks}
+For the record we list what was changed after a check had failed. The test for $m=3$ was at the beginning the simple one, like \eqref{m4}, which fails near the ball; it is now a matrix test. The last cell was meant to end at $0.96875$; the family of starting surfaces was not good enough there, and the statement was made smaller. The constants $c$ for $m=2,3$ were made to depend on the cell, and $c$ in $(1,+)$ was lowered. For the lowest cell the ranges are computed on finer intervals and five nodes have more harmonic functions. The numbers of parts of the $u$ interval were raised (in program 2 from $50$ to $240$, with $500\times32$ instead of $900\times40$ boxes in $(\theta,u)$). All starting surfaces were cut at the same degree. The ranges in program 1 use the smaller disc $\abs u\le2.5$. The conditions that must hold in the end (number of directions, contraction, loss) were never changed.
+
+\subsection{Six single values}\label{sec:six}
+At six values of $x$ the method was also applied to a single surface, with other stored surfaces and earlier versions of both programs (Sections~\ref{sec:pot} to \ref{sec:transfer} with $J$ one point). This gives sharper enclosures of the same energies:
+\begin{center}\small
+\begin{tabular}{@{}cc@{\qquad}cc@{\qquad}cc@{}}
+\toprule
+$x$ & $B(x)$ & $x$ & $B(x)$ & $x$ & $B(x)$\\
+\midrule
+$0.70$ & $0.0223670000(47)$ & $0.80$ & $0.0059076271800(15)$ & $0.90$ & $0.000711930000(56)$\\
+$0.75$ & $0.0120660700(28)$ & $0.85$ & $0.0024284300(36)$ & $0.95$ & $0.0000892730275000(37)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+They are compatible with Table~\ref{tab:B}. That these six shapes are the ones on the curve of Theorem~\ref{thm:main} was not checked by a separate argument.
+
+\subsection{Tests in floating point}
+A separate short program uses only the energy: area and a double surface integral for $D$, a surface $r(\theta)$ in Legendre polynomials, no potential, no curvature and no equation. It finds the saddle by differences of the energy. At ten values of $x$ from $0.71$ to $0.95$ it differs from the values of Table~\ref{tab:B} by at most $4\e{-9}$. At $x=0.70$ the difference is $7\e{-9}$, slightly more than the error bound of the table; there this test is not more accurate (its last Legendre coefficient is about $2\e{-4}$). Eigenvalues of $Q$ computed with other quadrature rules show how much room there is: the negative one is about $-0.18$ at the upper end of $I$, $-0.53$ near $x=0.80$ and $-0.35$ at the lower end; the smallest positive ones are about $0.57$ ($m=2$) at the upper and $1.7$ ($m=1$) at the lower end. These are not part of the proof.
+
+\section{What remains}\label{sec:open}
+\emph{The end at the ball.} Near $x=1$ two gaps close, like $-4(1-x)$ for $(0,+)$ and $12(1-x)$ for $(2,+)$. A single cell in which all quantities are divided by powers of $1-x$ should reach the ball and join the curve to the family of \cite{Fr}. Then one could say that this is the branch that starts at the ball.
+
+\emph{Smaller charges.} In floating point the curve continues with exactly one unstable direction down to $x\approx0.396$, where the direction that makes the two halves unequal becomes unstable too \cite{BG,CS}. Below $0.70$ the waist becomes narrow, and the harmonic functions with two foci approximate the potential less well.
+
+\emph{The lowest pass.} The question that matters for fission is whether any path from the ball to two separate pieces must climb at least to the height $B(x)$. This is a statement about all paths, and the method of this paper says nothing about it.
+
+\section*{Use of AI tools, programs}
+The proofs, the programs and the internal checks of this paper were made by AI systems under the direction of the author. No human specialist has checked them. The programs, the stored surfaces, the reference outputs and a script that repeats the runs are at \PaperLink.
+
+\begin{thebibliography}{99}\small
+\bibitem{BeW} J.~B. van den Berg, J.~F. Williams, Rigorously computing symmetric stationary states of the Ohta--Kawasaki problem in three dimensions, SIAM J. Math. Anal. 51 (2019), 131--158.
+\bibitem{BW} N.~Bohr, J.~A. Wheeler, The mechanism of nuclear fission, Phys. Rev. 56 (1939), 426--450.
+\bibitem{BG} U.~L. Businaro, S.~Gallone, On the interpretation of fission asymmetry according to the liquid drop nuclear model, Nuovo Cimento 1 (1955), 629--643; Saddle shapes, threshold energies and fission asymmetry on the liquid drop model, ibid., 1277--1279.
+\bibitem{CR} O.~Chodosh, I.~Ruohoniemi, On minimizers in the liquid drop model, arXiv:2401.04822.
+\bibitem{CP} R.~Choksi, M.~A. Peletier, Small volume fraction limit of the diblock copolymer problem: I. Sharp-interface functional, SIAM J. Math. Anal. 42 (2010), 1334--1370.
+\bibitem{ChSt} R.~Choksi, P.~Sternberg, On the first and second variations of a nonlocal isoperimetric problem, J. reine angew. Math. 611 (2007), 75--108.
+\bibitem{CS} S.~Cohen, W.~J. Swiatecki, The deformation energy of a charged drop. Part V: Results of electronic computer studies, Ann. Phys. 22 (1963), 406--437; report UCRL-10450 (1962).
+\bibitem{DGM} F.~De Regibus, M.~Grossi, M.~Musso, Bifurcations in isoperimetric problems with nonlocal interactions, arXiv:2604.19170.
+\bibitem{DFM} M.~del Pino, R.~L. Frank, M.~Musso, The double sphere solution in the liquid drop model, arXiv:2609.00108.
+\bibitem{Fr} R.~L. Frank, Non-spherical equilibrium shapes in the liquid drop model, J. Math. Phys. 60 (2019), 071506.
+\bibitem{FKN} R.~L. Frank, R.~Killip, P.~T. Nam, Nonexistence of large nuclei in the liquid drop model, Lett. Math. Phys. 106 (2016), 1033--1036.
+\bibitem{FL} R.~L. Frank, E.~H. Lieb, A compactness lemma and its application to the existence of minimizers for the liquid drop model, SIAM J. Math. Anal. 47 (2015), 4436--4450.
+\bibitem{FM} S.~Frankel, N.~Metropolis, Calculations in the liquid-drop model of fission, Phys. Rev. 72 (1947), 914--925.
+\bibitem{Arb} F.~Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, IEEE Trans. Comput. 66 (2017), 1281--1292.
+\bibitem{Ju} V.~Julin, Isoperimetric problem with a Coulomb repulsive term, Indiana Univ. Math. J. 63 (2014), 77--89.
+\bibitem{KM} H.~Kn\"upfer, C.~B. Muratov, On an isoperimetric problem with a competing nonlocal term II: The general case, Comm. Pure Appl. Math. 67 (2014), 1974--1994.
+\bibitem{LL} E.~H. Lieb, M.~Loss, Analysis, 2nd ed., Amer. Math. Soc., 2001, Sections 3.7 and 3.9.
+\bibitem{MF} L.~Meitner, O.~R. Frisch, Disintegration of uranium by neutrons: a new type of nuclear reaction, Nature 143 (1939), 239--240.
+\bibitem{MS2} W.~D. Myers, W.~J. Swiatecki, Anomalies in nuclear masses, Ark. Fys. 36 (1967), 343--352; see also Nuclear masses and deformations, Nucl. Phys. 81 (1966), 1--60.
+\bibitem{SLP} V.~M. Strutinsky, N.~Ya. Lyashchenko, N.~A. Popov, Symmetrical shapes of equilibrium for a liquid drop model, Nucl. Phys. 46 (1963), 639--659.
+\bibitem{Tr} L.~N. Trefethen, Approximation theory and approximation practice, SIAM, 2013.
+\bibitem{Wa} T.~Wanner, Computer-assisted equilibrium validation for the diblock copolymer model, Discrete Contin. Dyn. Syst. 37 (2017), 1075--1107.
+\bibitem{XD} Z.~Xu, Q.~Du, Bifurcation and fission in the liquid drop model: a phase-field approach, J. Math. Phys. 64 (2023), 071508.
+\end{thebibliography}
+\end{document}
