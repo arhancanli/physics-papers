@@ -88,6 +88,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A positive lower critical field for hard-core lattice bosons at every density, from two copies in different magnetic fields | `critical-field-every-density/` | complete |
 | Phase separation and small clusters of holes in the t-Jz model | `hole-clusters/` | complete |
 | The three-dimensional Bose-Hubbard model at zero temperature: a fixed phase twist costs energy of order L | `bose-hubbard-fixed-twist/` | complete |
+| A positive lower critical field for the three-dimensional Bose-Hubbard model with finite repulsion | `bose-hubbard-critical-field/` | complete |
 
 More papers are added when their last checks are done.
 
