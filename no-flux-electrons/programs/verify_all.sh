@@ -5,8 +5,8 @@
 # The last line is ALL VERIFIED, with exit status 0, only if every piece has finished, every test passes and every control is refused.
 cd "$(dirname "$0")" || exit 1
 PY="${1:-python3}"; JOBS="${2:-1}"
-if ! "$PY" $PYFLAGS -c 'import sys, numpy, scipy, flint; print("python", sys.version.split()[0])'; then
-  echo "python with numpy, scipy and python-flint is needed (requirements.txt)"; echo "FAILED"; exit 1; fi
+if ! "$PY" $PYFLAGS -c 'import sys, numpy, scipy, flint, mpmath; print("python", sys.version.split()[0])'; then
+  echo "python with numpy, scipy, python-flint and mpmath is needed (requirements.txt)"; echo "FAILED"; exit 1; fi
 export PY PYFLAGS PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 mkdir -p out
 while read -r n rest; do [ -e "out/$n.exit" ] || echo "$n $rest"; done < pieces.txt | \

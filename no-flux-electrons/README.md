@@ -2,14 +2,24 @@
 
 | file | content |
 |---|---|
-| `no-flux-electrons.pdf`, `no-flux-electrons.tex` | the paper (version 2, 24 December 2026) and its source |
-| `programs/` | four programs that the proof uses, with controls, five separate sets of tests, reference logs, and a README of its own |
+| `no-flux-electrons.pdf`, `no-flux-electrons.tex` | the paper (version 3, 24 December 2026) and its source |
+| `programs/` | six programs that the proof uses, with controls, seven separate sets of tests, reference logs, and a README of its own |
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
 
 Author: Arhan Canli. Use of AI tools: The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.. Programs: https://github.com/arhancanli/physics-papers.
 
 ## Changes
+
+**Version 3, 24 December 2026**
+
+1. New: Theorem 2.6, an explicit threshold for block (II) (three orbitals with an on-site **attraction** U) at the hopping t = U/8 inside the block, computer-assisted:
+   for lambda <= 10^(-4) U, every even L >= 10^5 and every gauge field A, E(A) - E(0) >= K [a M(A) - 1/2] with K = lambda^2 J_0/2, a = 3.4 * 10^(-4); an explicit field H_2, and an explicit
+   size of the box. What the numbers mean stands next to the theorem (Section 2.10); the proof is Appendix A; new programs `block2_constants`, `block2_sum`, `six_*`, `seven_*`.
+2. Brought up to date: versions 1 and 2 said in several places that no threshold is computed. This is now true for blocks (I), (III) and (IV) only.
+3. A negative statement, in floating point: for block (IV) the method of Appendix A gives no useful number.
+
+No theorem, proof or number of version 2 is changed, and all its theorems, equations and sections keep their numbers.
 
 **Version 2, 24 December 2026**
 
@@ -37,13 +47,18 @@ energy (1/2g^2) sum (B_p - H_p)^2 acts on the hops between blocks; the total ene
    (II), (III) three or five orbitals with a strong on-site attraction, which binds the pairs by itself; (IV) a block of seven sites with an on-site
    repulsion **and** designed site energies of nearly half the repulsion. In (IV) the site energies are necessary, and the pair exists only for a repulsion
    between about 3.74 and 4.46 (floating point; unit: the largest hopping). Its pairs are bound more strongly than in (I).
-4. A more explicit form for (II), (III) and (IV), and, for a second model in which the hopping of pairs is put in by hand, an explicit condition
+4. For block (II) at t = U/8 everything is explicit: lambda <= 10^(-4) U, L >= 10^5 + 2 g^2 K, and |H| < H_2 = 0.99 [pi/(a g^2 K) + 1/pi]^(-1), with K = lambda^2 J_0/2 and a = 3.4 * 10^(-4).
+5. A more explicit form for (II), (III) and (IV), and, for a second model in which the hopping of pairs is put in by hand, an explicit condition
    on the couplings and an explicit bound for the field.
 
 ## Limits
 
-- The threshold for lambda is not computed. For block (I) the proof makes it astronomically small: by a rough count below 10^(-1280). For (IV) the same count
-  of one condition excludes only values above about 10^(-5), for (II) and (III) above about 10^(-6) U. These are upper limits for what the written proof can
+- The explicit numbers for block (II) are tiny. For U = 1 eV, lambda = 10^(-4) eV and blocks at a distance of 0.4 nm the bound H_2 is 2.7 * 10^(-11) T, two million times weaker than the
+  field of the earth. It is a lower bound for the field at which flux can enter, not the critical field. In samples smaller than about 9 mm (2.2 * 10^7 blocks) it says nothing new, because
+  there the quantisation of the flux and E(A) >= E(0) already exclude flux. The inequality for E(A) is empty for M(A) < 1471. The margin of the proof is 3.6 per cent of the gain.
+  The pairs of this block are put in by an attraction; nothing follows for repulsion.
+- For the other blocks the threshold for lambda is not computed. For block (I) the proof makes it astronomically small: by a rough count below 10^(-1280). For (IV) the same count
+  of one condition excludes only values above about 10^(-5), for (III), and for (II) with small t/U, above about 10^(-6) U. These are upper limits for what the general proof can
   give, not values of the threshold. H_0 is of order lambda^2. For block (I) the theorem is a statement of existence without any physical size.
 - Blocks, site energies, signs (flux pi through the squares), contact orbitals and exact half filling are designed. The paper lists everything that is put in by hand.
 - The pairs are bound inside a block before the blocks are coupled. Nothing is said about pairs larger than a block or about the theory of
@@ -55,7 +70,8 @@ energy (1/2g^2) sum (B_p - H_p)^2 acts on the hops between blocks; the total ene
 - The field is static and classical, acts only between blocks, and does not act on the spin. No Coulomb force between different sites.
 - Vanishing bulk induction in a microscopic lattice model of fermions was proved before, for a different model (Bru and de Siqueira Pedra, 2013).
   The search for earlier work was limited.
-- No specialist from outside has reviewed the proofs. They are proofs on paper. The programs certify four sets of numbers; the tests are floating point.
+- No specialist from outside has reviewed the proofs. They are proofs on paper. The programs certify five sets of numbers; for the fifth, block (II), some sums
+  and one maximum are in double precision with a safety factor (Section 15.1). The tests are floating point.
   Block (I) rests on a computer-assisted statement of the paper in the folder `pair-order-triangles` of the same collection.
 
 ## How to verify
@@ -63,6 +79,6 @@ energy (1/2g^2) sum (B_p - H_p)^2 acts on the hops between blocks; the total ene
     shasum -a 256 -c SHA256SUMS          # or: sha256sum -c SHA256SUMS
     cd programs
     python3 -m pip install -r requirements.txt
-    sh verify_all.sh python3 1           # 35 runs, about 15 minutes; last line: ALL VERIFIED
+    sh verify_all.sh python3 1           # 60 runs, about 20 minutes, up to 630 MB of memory; last line: ALL VERIFIED
 
 Without a working Python with these packages the script prints FAILED and ends with exit status 1.
