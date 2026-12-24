@@ -141,6 +141,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Retarded van der Waals attraction of two hydrogen atoms in non-relativistic quantum electrodynamics at weak coupling | `retarded-van-der-waals-hydrogen/` | complete |
 | An explicit spectral gap for valence-bond states of spins 1/2 on a decorated three-dimensional lattice | `three-dimensional-valence-bond-gap/` | complete |
 | The resonating valence-bond phase on the star lattice: stability and spin-1/2 excitations | `star-lattice-spinons/` | complete |
+| Brus' formula with a fixed dielectric constant for an electron and a hole in a lattice ball of harmonic dipoles | `brus-hamiltonian-dielectric-ball/` | complete |
 
 More papers are added when their last checks are done.
 
