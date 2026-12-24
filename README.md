@@ -142,6 +142,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | An explicit spectral gap for valence-bond states of spins 1/2 on a decorated three-dimensional lattice | `three-dimensional-valence-bond-gap/` | complete |
 | The resonating valence-bond phase on the star lattice: stability and spin-1/2 excitations | `star-lattice-spinons/` | complete |
 | Brus' formula with a fixed dielectric constant for an electron and a hole in a lattice ball of harmonic dipoles | `brus-hamiltonian-dielectric-ball/` | complete |
+| When is a line of trapped ions the ground state? A bound for every number of ions and the sharp threshold for long chains | `line-of-trapped-ions/` | complete |
 
 More papers are added when their last checks are done.
 

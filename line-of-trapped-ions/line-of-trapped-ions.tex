@@ -1,0 +1,597 @@
+% The author line and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\newcommand{\Nmax}{9}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ac}{a_{\mathrm c}}
+\newcommand{\ag}{a_{\mathrm{glob}}}
+\newcommand{\xs}{x^{*}}
+\newcommand{\Ls}{L^{*}}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\ax}{\operatorname{ax}}
+\newcommand{\gb}{\bar g}
+\newcommand{\half}{\tfrac12}
+\newcommand{\Th}{\Theta}
+\title[When is a line of trapped ions the ground state?]{When is a line of trapped ions the ground state?\\ A bound for every number of ions and the sharp threshold for long chains}
+\author{\PaperAuthor}
+\subjclass[2020]{Primary 82D20; Secondary 70F10, 65G30, 49K40}
+\keywords{ion crystals, linear chain, zigzag transition, Coulomb energy, global minimiser, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+Equal ions in an elongated trap line up like beads on a string if they are squeezed strongly enough from the side; if the squeezing is weaker, the line buckles into a zigzag. The value at which the line becomes \emph{unstable} is easy to compute. It is a different question whether above this value the line is really the arrangement of \emph{lowest} energy, because a quite different arrangement could have a lower energy although the line is stable. Let $a$ be the square of the ratio of the transverse to the axial trap frequency, and let $\ac(N)$ be the value below which the line of $N$ ions is unstable. We prove for the classical energy in a static harmonic trap:
+(1) for every $N$ the line is the only arrangement of lowest energy if $a\ge\frac{64}{27}\,\ac(N)$;
+(2) there is a number $N_1$ such that for all $N\ge N_1$ the exact condition is $a\ge\ac(N)$;
+(3) for an infinite chain with equal distances the line is optimal exactly up to the instability;
+(4) $\ac(N)=(63\zeta(3)/128+o(1))\,N^2/\ln N$, a law with a constant found by Dubin in 1993 by a density approximation;
+(5) for $3\le N\le\Nmax$ the exact condition is $a\ge\ac(N)$; for $3\le N\le 8$ this was proved before us by Moreno Mej\'ia.
+Statement (1) has a proof of one page without a computer. Statements (2), (3) and (5) use computer programs with controlled rounding errors.
+Limits: $N_1$ is not computed, and with the proof as written it would be enormous; for $\Nmax<N<N_1$ only (1) is proved. The trap is ideal, static and harmonic; the ions are classical points at rest. Micromotion, temperature and quantum effects are not treated.
+The proofs and programs were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{The question and the results}
+\subsection{The model}
+Positive ions of equal mass and charge are held by electric fields and repel each other. In a linear trap the ions feel a weak harmonic force along the axis and a stronger one towards the axis. After cooling they form a crystal. In suitable units ($\ell^3=q^2/(4\pi\epsilon_0 M\omega_z^2)$ for the length and $M\omega_z^2\ell^2$ for the energy, with mass $M$, charge $q$ and axial frequency $\omega_z$) the energy of $N$ ions at the points $z_i=(x_i,\rho_i)\in\R\times\R^2$ is
+\begin{equation}\label{energy}
+E_a(z)=\frac12\sum_{i=1}^N\bigl(x_i^2+a|\rho_i|^2\bigr)+\sum_{1\le i<j\le N}\frac1{|z_i-z_j|},\qquad a=\Bigl(\frac{\omega_\perp}{\omega_z}\Bigr)^2>0 .
+\end{equation}
+All proofs hold in the same way for $\rho_i\in\R^m$ with any $m\ge1$. A configuration with all $\rho_i=0$ is called a line. On the set $x_1<\dots<x_N$ the function $A(x)=E_a(x,0)$, which does not depend on $a$, is strictly convex and tends to infinity at the boundary; it has exactly one minimiser $\xs=(\xs_1,\dots,\xs_N)$, which is symmetric about $0$. From now on \emph{the line} means the configuration $(\xs,0)$. Put
+\[
+D_{ij}=|\xs_i-\xs_j|,\qquad G_i=\xs_{i+1}-\xs_i,\qquad g=\min_iG_i,\qquad E^*=A(\xs),
+\]
+and let $\Ls$ be the symmetric matrix with $u\cdot\Ls u=\sum_{i<j}D_{ij}^{-3}|u_i-u_j|^2$. The matrix of second derivatives of $E_a$ at the line is $1+2\Ls$ for axial and $a-\Ls$ for transverse displacements. So with
+\[
+\ac(N):=\text{largest eigenvalue of }\Ls
+\]
+the line is a strict local minimum for $a>\ac(N)$ and is unstable for $a<\ac(N)$. The threshold $\ac(N)$ is well known and easy to compute; values are in Table~\ref{tab}. The question of this paper is the \emph{global} one. Let
+\[
+\ag(N)=\inf\{a>0:\ \text{the line is a global minimum of }E_a\}.
+\]
+Then $\ag(N)\ge\ac(N)$. Since $E_a(z)$ increases strictly with $a$ unless all $\rho_i=0$, the line is for each $a>\ag(N)$ the only global minimum (up to the numbering of the ions). If $\ag>\ac$, the change of shape would be a jump to a distant configuration, at a value of $a$ at which the line is still stable. For planar crystals and for ions of two species such jumps occur \cite{Mor1,Mor2}.
+
+\begin{figure}[t]
+\begin{tikzpicture}
+\begin{axis}[name=A,width=7.4cm,height=3.1cm,xmin=-3.7,xmax=3.7,ymin=-.75,ymax=.75,xtick={-3,...,3},ytick={-.5,0,.5},title={$a=\ac$: line},title style={font=\small,yshift=-1ex},tick label style={font=\scriptsize}]
+\addplot[only marks,mark=*,mark size=1.7pt,blue!60!black] coordinates {(-3.2187,0) (-2.4801,0) (-1.8630,0) (-1.3019,0) (-0.7710,0) (-0.2554,0) (0.2554,0) (0.7710,0) (1.3019,0) (1.8630,0) (2.4801,0) (3.2187,0)};
+\end{axis}
+\begin{axis}[name=B,at={(A.below south west)},anchor=above north west,yshift=-3mm,width=7.4cm,height=3.1cm,xmin=-3.7,xmax=3.7,ymin=-.75,ymax=.75,xtick={-3,...,3},ytick={-.5,0,.5},xlabel={$x$},title={$a=0.6\,\ac$: zigzag},title style={font=\small,yshift=-1ex},label style={font=\small},tick label style={font=\scriptsize}]
+\addplot[gray!60] coordinates {(-3.0929,-0.0026) (-2.3315,0.0249) (-1.6893,-0.0904) (-1.1347,0.1802) (-0.6739,-0.2257) (-0.2278,0.2214) (0.2278,-0.2214) (0.6739,0.2257) (1.1347,-0.1802) (1.6893,0.0904) (2.3315,-0.0249) (3.0929,0.0026)};
+\addplot[only marks,mark=*,mark size=1.7pt,red!65!black] coordinates {(-3.0929,-0.0026) (-2.3315,0.0249) (-1.6893,-0.0904) (-1.1347,0.1802) (-0.6739,-0.2257) (-0.2278,0.2214) (0.2278,-0.2214) (0.6739,0.2257) (1.1347,-0.1802) (1.6893,0.0904) (2.3315,-0.0249) (3.0929,0.0026)};
+\end{axis}
+\begin{loglogaxis}[at={(A.north east)},anchor=north west,xshift=16mm,width=7.6cm,height=6.0cm,xmin=2,xmax=1000,ymin=.8,ymax=2e8,xlabel={number of ions $N$},ylabel={$a=(\omega_\perp/\omega_z)^2$},label style={font=\small},tick label style={font=\scriptsize},legend style={font=\scriptsize,at={(0.03,0.97)},anchor=north west,draw=none,fill=none},legend cell align=left]
+\addplot[red!65!black,dashed,thick] coordinates {(2,2.3704) (3,5.6889) (4,9.8469) (5,14.785) (6,20.463) (7,26.851) (8,33.926) (9,41.669) (10,50.063) (12,68.751) (15,101.37) (20,167.44) (30,340.94) (40,566.52) (60,1164.7) (80,1948.9) (100,2911.0) (150,6059.7) (200,10225) (300,21458) (500,54919) (700,102319) (1000,198387)};
+\addlegendentry{$\frac{64}{27}\ac(N)$, Theorem \ref{thm:all}}
+\addplot[blue!60!black,mark=*,mark size=1.1pt] coordinates {(2,1.0000) (3,2.4000) (4,4.1542) (5,6.2374) (6,8.6329) (7,11.3279) (8,14.3127) (9,17.5791) (10,21.1203) (12,29.0044) (15,42.7667) (20,70.6381) (30,143.8329) (40,239.0018) (60,491.3479) (80,822.1871) (100,1228.0861) (150,2556.4436) (200,4313.7019) (300,9052.6690) (500,23169.0197) (700,43165.7408) (1000,83694.6443)};
+\addlegendentry{$\ac(N)$, line unstable below}
+\addplot[gray,domain=3:1000,samples=60] {0.59164*x^2/ln(x)};
+\addlegendentry{$0.5916\,N^2/\ln N$, Theorem \ref{thm:asym}}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Left: twelve ions at the threshold and well below it (computed in floating point arithmetic; the transverse axis has the same units as the axis $x$ but another scale). Right: above the dashed curve the line is proved to be the ground state for every $N$; between the curves this is proved for $3\le N\le\Nmax$ and for all sufficiently large $N$.}\label{fig}
+\end{figure}
+
+\subsection{Results}
+\begin{theorem}[every $N$]\label{thm:all}
+Let $N\ge2$ and $a\ge\frac{64}{27}\ac(N)$. For every configuration, numbered so that $x_1\le\dots\le x_N$, one has $E_a(z)\ge E^*+\half|x-\xs|^2$, and the line is the only global minimum up to the numbering. Hence $\ac(N)\le\ag(N)\le\frac{64}{27}\ac(N)$ for every $N\ge2$.
+\end{theorem}
+\begin{theorem}[size of the threshold]\label{thm:asym}
+Let $\Lam=\frac72\zeta(3)=4.2072\ldots$ For every $N$ one has $\ac(N)\le\Lam g^{-3}$. As $N\to\infty$, $\ac(N)g^3\to\Lam$ and $g^{-3}\sim\frac9{64}N^2/\ln N$, so
+\[\ac(N)=\Bigl(\frac{63\,\zeta(3)}{128}+o(1)\Bigr)\frac{N^2}{\ln N},\qquad \frac{63\,\zeta(3)}{128}=0.5916\ldots\]
+\end{theorem}
+\begin{theorem}[infinite chain with equal distances]\label{thm:inf}
+Let $x_i\in\R$, $i\in\Z$, be nondecreasing with $x_{i+1}-x_i=1$ for all but finitely many $i$, and let $\rho_i\in\R^m$ vanish for all but finitely many $i$. Then, with $z_i=(x_i,\rho_i)$,
+\[
+\frac{7\zeta(3)}4\sum_{i\in\Z}|\rho_i|^2+\sum_{i<j}\Bigl[\frac1{|z_i-z_j|}-\frac2{j-i}+\frac{x_j-x_i}{(j-i)^2}\Bigr]\ \ge\ 0,
+\]
+with equality only for $x_i=i+\mathrm{const}$, $\rho_i=0$. No smaller constant than $7\zeta(3)/4$ is possible.
+\end{theorem}
+The bracket is the change of the pair energy after the force of the undisturbed chain has been subtracted; $7\zeta(3)/4=\Lam/2$ corresponds to the trap term $\half a|\rho|^2$ at the value $a=\Lam$ at which the chain with distance $1$ becomes unstable.
+\begin{theorem}[sharp threshold for long chains]\label{thm:large}
+There is a number $N_1$ such that $\ag(N)=\ac(N)$ for all $N\ge N_1$: the line is the only global minimum of $E_a$ for every $a\ge\ac(N)$, and it is unstable for $a<\ac(N)$.
+\end{theorem}
+\begin{theorem}[small $N$]\label{thm:small}
+For $3\le N\le\Nmax$ and every configuration $z$ which is not the line, $E_{\ac(N)}(z)>E^*$. So $\ag(N)=\ac(N)$, and the line is the only global minimum exactly for $a\ge\ac(N)$.
+\end{theorem}
+\begin{theorem}[the transition]\label{thm:trans}
+Let $N$ be as in Theorem \ref{thm:large} or \ref{thm:small}.
+\textup{(i)} Global minimisers of $E_a$, $a<\ac$, tend to the line as $a\to\ac$: nothing jumps.
+\textup{(ii)} Let $\ac$ be a simple eigenvalue of $\Ls$ with unit vector $v$, put $v_{ij}=v_i-v_j$, and suppose that
+\begin{equation}\label{bN}
+b_N=\frac38\sum_{i<j}\frac{v_{ij}^4}{D_{ij}^5}-\frac98\,f\cdot(1+2\Ls)^{-1}f>0,\qquad f\cdot\xi:=\sum_{i<j}\frac{v_{ij}^2(\xi_j-\xi_i)}{D_{ij}^4}.
+\end{equation}
+Then for $a<\ac$ close to $\ac$ the global minimiser is unique up to rotation about the axis and numbering, it lies in a plane, and with a unit vector $e\in\R^2$
+\[
+\rho_i=|\rho|\,(v_i+o(1))\,e,\qquad |\rho|^2=\frac{\ac-a}{4b_N}(1+o(1)),\qquad E=E^*-\frac{(\ac-a)^2}{16\,b_N}(1+o(1)).
+\]
+Both assumptions hold for $3\le N\le\Nmax$, and there the components of $v$ alternate in sign: the new shape is a zigzag.
+\end{theorem}
+For $N=2$ the picture is different: $\ac(2)=\ag(2)=1$, and for $a<1$ the lowest energy belongs to the pair lying across the axis; the pair turns by a right angle at once.
+
+\begin{table}[t]
+\caption{Threshold $\ac(N)$, coefficient $b_N$ of \eqref{bN} (rounded; the programs give enclosures), and the number of boxes treated by the two programs for Theorem \ref{thm:small}.}\label{tab}
+\small\begin{tabular}{rllrrr}\toprule
+$N$&$\ac(N)$&$b_N$&$\ac\ln N/N^2$&boxes, program A&boxes, program B\\\midrule
+3&2.400000&0.2327&0.293&$307$&$283$\\
+4&4.154175&0.5476&0.360&$1\,569$&$1\,499$\\
+5&6.237419&1.1352&0.402&$8\,027$&$7\,507$\\
+6&8.632855&1.9298&0.430&$39\,683$&$37\,005$\\
+7&11.327915&3.0168&0.450&$196\,267$&$178\,769$\\
+8&14.312692&4.3950&0.465&$974\,579$&$857\,373$\\
+9&17.579077&6.1053&0.477&$5\,143\,603$&$4\,161\,651$\\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{What is not proved}\label{sec:limits}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item $N_1$ in Theorem \ref{thm:large} is not computed. The proof consists of explicit estimates, so a value could be extracted, but with the proof as written it would be enormous; a rough estimate (not a proof) gives a number with more than a hundred digits. For $\Nmax<N<N_1$ only the factor $\frac{64}{27}$ of Theorem \ref{thm:all} is proved. For $N=10$ program B of Section \ref{sec:prog} has ended successfully, but the run of program A was not finished at the time of writing; so $N=10$ is not claimed.
+For numbers of ions between about $10$ and a few hundred, which are of interest in experiments, the exact statement therefore remains open here. In $730$ numerical searches from random starts, for eleven values of $N$ between $3$ and $30$ and $a=1.001\,\ac(N)$, no local minimum other than the line was found; this is evidence, not a proof.
+\item The trap is an ideal static harmonic trap. The fast motion driven by a radio-frequency field (micromotion), other trap shapes and stray fields are not treated.
+\item The ions are classical points at rest: no temperature, no quantum fluctuations. Near the transition quantum fluctuations matter \cite{SMF}.
+\item Theorem \ref{thm:asym} has no error bound. The convergence is slow, like $1/\ln N$: at $N=1000$ the ratio $\ac\ln N/N^2$ is $0.578$ instead of $0.592$.
+\end{itemize}
+
+\subsection{Earlier work}\label{sec:prior}
+The zigzag was seen in experiments with stored ions \cite{BKW}. Schiffer \cite{Sch} found by simulation that the threshold follows a power law in $N$. Dubin \cite{Dub} derived by a local density approximation with a one-parameter trial profile the law of Theorem \ref{thm:asym} including the constant; what is added here is a proof. Steane \cite{Ste} gave a widely used rule for the threshold, Enzer et al.\ \cite{Enz} measured it and computed it from the same stability condition as above. Morigi and Fishman \cite{MF} treated the chain in a harmonic trap; with neighbouring ions only they have $9/16$ in place of $63\zeta(3)/128$. Fishman et al.\ \cite{FDCM} treated the chain with equal distances; the value $\frac72\zeta(3)$ at which it becomes unstable and, by an expansion near the line, the continuous nature of the transition are in that paper. These works study the neighbourhood of the line or use numerical minimisation. For interactions $|x|^{-s}$ with $s\ge d$ the leading density of minimisers in an external field was determined by Hardin, Saff and Vlasiuk \cite{HSV}; in our proof the individual distances have to be controlled, not only the density.
+
+\emph{The exact threshold for few ions was proved before us.} E.~J.~Moreno Mej\'ia published on 27 November 2026 programs, search trees, certificates and logs \cite{Mor1} for the theorem that for $3\le N\le8$ ions and any number of transverse dimensions the line is the global minimiser exactly when the transverse frequency is at least the zigzag threshold. The logs of that record enclose the threshold (its square is the number $\ac(N)$ of Table~\ref{tab}) and report that the global minimality at the threshold was verified in ball arithmetic for $3\le N\le8$ and checked again in double precision intervals. The plan of that proof is the same as in Section~\ref{sec:small}: duality in the transverse coordinates, a separate lemma near the line, and a search tree in the distances. The same record treats planar crystals in flat traps, where the ground state of $5$ and of $8$ ions leaves the plane while the planar crystal is still stable; a second record \cite{Mor2} treats chains of two species with $3$ to $5$ ions. We read the description, the logs and parts of the programs of \cite{Mor1} and the description of \cite{Mor2}; we have not run these programs, and we did not find the text of the articles that belong to the records. For $3\le N\le8$ Theorem \ref{thm:small} is a second proof, with programs that were written without use of that work. New to our knowledge are Theorem \ref{thm:all}, the proof of Theorem \ref{thm:asym}, Theorems \ref{thm:inf} and \ref{thm:large}, and Theorem \ref{thm:small} for $N=9$. On 25 December 2026 we searched the web, preprint and data archives and public repositories and found no other proof of such statements; such a search cannot be complete.
+
+\subsection{Plan}
+Section \ref{sec:all} proves Theorem \ref{thm:all}. Section \ref{sec:pair} collects inequalities for one pair. Section \ref{sec:gaps} studies the distances in the line and proves Theorem \ref{thm:asym}. Section \ref{sec:window} proves Theorem \ref{thm:inf}, Section \ref{sec:check} explains how a computer verifies the central inequality, Section \ref{sec:large} proves Theorem \ref{thm:large}, Section \ref{sec:small} Theorem \ref{thm:small} and Section \ref{sec:trans} Theorem \ref{thm:trans}. Section \ref{sec:prog} describes the programs.
+
+\section{The bound for every number of ions}\label{sec:all}
+\textbf{Two sums.} In the line every ion is in balance: $\xs_i=\sum_{j\ne i}(\xs_i-\xs_j)/D_{ij}^3$. Multiplying by $x_i$ and by $\xs_i$ and summing gives for every $x\in\R^N$
+\begin{equation}\label{sums}
+x\cdot\xs=\sum_{i<j}\frac{x_j-x_i}{D_{ij}^2},\qquad |\xs|^2=\sum_{i<j}\frac1{D_{ij}},\qquad E^*=\tfrac32|\xs|^2 .
+\end{equation}
+\textbf{One pair.} For $r>0$ and $w>0$ the tangent of the convex function $r^2\mapsto1/r$ gives
+\begin{equation}\label{tangent}
+\frac1r\ \ge\ \tfrac32w^{1/3}-\tfrac12wr^2,\qquad\text{with equality only for }r=w^{-1/3}.
+\end{equation}
+Let $R>0$, $d\ge0$, $s\ge0$, $r^2=d^2+s$. We claim
+\begin{equation}\label{psi}
+\frac1r+\frac s{2R^3}\ \ge\ \psi_R(d):=\begin{cases}\dfrac3{2R}-\dfrac{d^2}{2R^3}&(d\le R),\\[1.5ex]\dfrac1d&(d\ge R).\end{cases}
+\end{equation}
+For $d\le R$ this is \eqref{tangent} with $w=R^{-3}$. For $d\ge R$ convexity in $s$ gives $1/r\ge1/d-s/(2d^3)\ge1/d-s/(2R^3)$.
+\begin{proof}[Proof of Theorem \ref{thm:all}]
+Take $R_{ij}=\frac34D_{ij}$ and write $d_{ij}=x_j-x_i\ge0$, $s_{ij}=|\rho_i-\rho_j|^2$. Since $R_{ij}^{-3}=\frac{64}{27}D_{ij}^{-3}$ and $\sum_{i<j}s_{ij}D_{ij}^{-3}\le\ac(N)|\rho|^2$, the assumption on $a$ gives $\sum_{i<j}s_{ij}/(2R_{ij}^3)\le\frac a2|\rho|^2$. By \eqref{psi},
+\begin{equation}\label{reduced}
+E_a(z)\ \ge\ \half|x|^2+\sum_{i<j}\psi_{R_{ij}}(d_{ij}).
+\end{equation}
+Next, $\psi_{3D/4}(d)\ge\frac2D-\frac d{D^2}$ for all $d\ge0$. By scaling let $D=1$. For $d\ge\frac34$ the difference is $\frac1d-2+d=\frac{(1-d)^2}d\ge0$. For $0\le d\le\frac34$ it is $2-\frac{32}{27}d^2-2+d=d\,(1-\frac{32}{27}d)\ge0$, as $d\le\frac34<\frac{27}{32}$. With \eqref{sums},
+\[
+E_a(z)\ \ge\ \half|x|^2-x\cdot\xs+2|\xs|^2=\half|x-\xs|^2+E^* .
+\]
+If $E_a(z)=E^*$, then $x=\xs$, and \eqref{tangent} with $w=D_{ij}^{-3}$ gives $E_a(\xs,\rho)-E^*\ge\frac a2|\rho|^2-\half\rho\cdot\Ls\rho\ge\half(a-\ac)|\rho|^2$, so $\rho=0$.
+\end{proof}
+The proof uses a computer nowhere. The factor $\frac34$ is the largest common ratio $R_{ij}/D_{ij}$ for which the comparison holds at $d=0$; so $\frac{64}{27}$ is the limit of this argument, not of the truth.
+
+\section{Inequalities for one pair}\label{sec:pair}
+For $d,s\ge0$, $(d,s)\ne(0,0)$, put $r=\sqrt{d^2+s}$ and
+\begin{equation}\label{F}
+F(d,s)=\frac1r-2+d+\frac s2 ,\qquad F(1,0)=0.
+\end{equation}
+With $d_{ij}$, $s_{ij}$ as above, \eqref{sums} gives the identity on which everything below rests: for $x_1\le\dots\le x_N$
+\begin{equation}\label{identity}
+E_a(z)-E^*=\half|x-\xs|^2+\half\,\rho\cdot(a-\Ls)\rho+\sum_{i<j}\frac1{D_{ij}}F\Bigl(\frac{d_{ij}}{D_{ij}},\frac{s_{ij}}{D_{ij}^2}\Bigr).
+\end{equation}
+For $a\ge\ac$ only negative values of $F$ can do harm. Put $\ax(b)=\min(b^2,|b|)$.
+\begin{lemma}\label{lem:F}
+For all $d,s\ge0$ and $b=d-1$:
+\begin{align}
+F(d,s)&\ge-\tfrac{37}{54}s,\qquad F(d,s)\ge-\half,\label{F1}\\
+F(d,s)&\ge-\gb(s),\quad \gb(s)=\begin{cases}0.3s^2&(s\le0.29)\\0.9s^2&(0.29<s\le0.33)\\\min(1.41s^2,\half)&(s>0.33),\end{cases}\label{F2}\\
+F(d,s)&\ge\tfrac1{10}\ax(b)-\min(0.93\,s,\,100\,s^2).\label{F3}
+\end{align}
+The function $\gb$ is nondecreasing, and $\gb(s)\le\min(0.93s,1.41s^2)$.
+\end{lemma}
+\begin{proof}
+The proof of Theorem \ref{thm:all} contains $\frac1r+\frac{32}{27}s\ge2-d$; subtracting $\frac{37}{54}s$ gives the left half of \eqref{F1}. For the right half use
+$F=-\half(1-d)^2+(1-r)^2(\half+\frac1r)$, which is $\ge-\half$ for $d\le2$; for $d>2$, $F>0$.
+
+\eqref{F2}: put $m=\half(r+d)$, $q=r-d$, so $s=2mq$ and $F=\frac{(1-r)^2}r-q(1-m)$. If $m\ge1$, then $F\ge0$. If $m<1$ and $r\le1$, then $1-r=1-m-\frac q2$ and
+$F\ge(1-r)^2-q(1-m)=(1-m)^2-2q(1-m)+\frac{q^2}4\ge-\frac34q^2$. If $m<1<r$, then $1-m<\frac q2$ and $F\ge-\half q^2$. So $F+Cs^2\ge q^2(4Cm^2-\frac34)\ge0$ as soon as $m^2\ge\frac3{16C}$. The remaining bounded sets of $(d,s)$ for $C=0.3$, $0.9$, $1.41$ are checked by both programs of Section \ref{sec:prog}: program A divides them into boxes; program B uses that for fixed $s$ the maximum of $-F$ is at $d=0$ or at a point with $d=r^3$, $s=r^2-r^6$, so that polynomials in one variable remain.
+
+\eqref{F3} is elementary. \emph{Case $d\ge1$.} Here $r\ge d\ge1$, $F$ increases with $s$, and $F\ge\frac{(d-1)^2}d\ge\frac1{10}\ax(b)$, because $\frac1d\ge\frac12$ for $d\le2$ and $\frac{d-1}d\ge\half$ for $d\ge2$.
+\emph{Case $d<1$, bound with $0.93s$.} Here $F+0.93s=\frac1r+1.43r^2-2+d-1.43d^2$, and $\frac1r+1.43r^2$ has its minimum $1.5\cdot2.86^{1/3}\ge2.129$ at $r_0=2.86^{-1/3}=0.7045\ldots$ If $d\le r_0$, the sum is at least $0.129+d-1.43d^2$, which exceeds $\frac1{10}(1-d)^2$ by $0.029+1.2d-1.53d^2$; this function is concave and positive at $0$ and at $r_0$. If $r_0\le d<1$, the sum increases with $r\ge d$ and is at least its value $\frac{(1-d)^2}d$ at $r=d$.
+\emph{Case $d<1$, bound with $100s^2$.} For $s\ge0.0093$ we have $100s^2\ge0.93s$ and the previous case applies. Let $s<0.0093$. If $d\ge\half$, put $t=1-d$; convexity in $s$ gives
+\[F\ \ge\ \frac{t^2}d-\frac s2\Bigl(\frac1{d^3}-1\Bigr)\ge t^2-\frac{st}2\cdot\frac{1+d+d^2}{d^3}\ge t^2-7st\ge\half t^2-24.5\,s^2 .\]
+If $d<\half$, then $F\ge(d^2+0.0093)^{-1/2}+d-2$. As a function of $d$ this increases and then decreases on $[0,\half]$, because $d=(d^2+0.0093)^{3/2}$ has one solution in $(0,\half)$; at $d=0$ it exceeds $8$, at $d=\half$ it exceeds $0.46$. So $F\ge0.46>\frac1{10}$.
+
+For $\gb$: $0.3\cdot0.29$, $0.9\cdot0.33$ and $1.41\cdot(0.5/1.41)^{1/2}$ are below $0.93$.
+\end{proof}
+
+\section{The distances in the line and the size of the threshold}\label{sec:gaps}
+Let $m=\lfloor N/2\rfloor$ and $P_i=G_i^{-2}$. ``Right half'' means the ions with $\xs_i\ge0$; by symmetry it is enough to treat them.
+\begin{lemma}[distances grow outwards]\label{lem:grow}
+Let $N\ge3$. If $i>\frac{N+1}2$ and $i<N$, then $G_i>G_{i-1}$.
+\end{lemma}
+\begin{proof}
+For $t\in[0,1]$ replace the pair energy $\frac1d$ by $\frac td-(1-t)(Cd-\frac{d^2}2)$ with a large constant $C$; the pair force is $t\,d^{-2}+(1-t)(C-d)$. The energy with $\half|x|^2$ is strictly convex on $x_1\le\dots\le x_N$. For $t=0$ the equations $(1+N)x_i=C(2i-N-1)$ have an ordered solution with equal distances $2C/(N+1)$; for $t>0$ the minimiser $x(t)$ has positive distances because of the term $t/d$. It is unique, symmetric, and continuous in $t\in[0,1]$ by the implicit function theorem. Let $S_i=x_{i+1}-2x_i+x_{i-1}$, $u_k=x_{i+k}-x_i$ for $1\le k\le M:=N-i$, $l_k=x_i-x_{i-k}$ for $1\le k\le i-1$; here $M<i-1$. With $\varphi(d)=d^{-2}$ the second difference of the equations of balance at $i+1,i,i-1$ is $(1+(1-t)N)S_i=tJ_i$ with
+\begin{multline*}
+J_i=3[\varphi(u_1)-\varphi(l_1)]+\sum_{k=2}^M\bigl[\varphi(l_k-l_1)+\varphi(l_k+u_1)-2\varphi(l_k)-\varphi(u_k-u_1)-\varphi(u_k+l_1)+2\varphi(u_k)\bigr]\\
++\sum_{k=M+1}^{i-1}\bigl[\varphi(l_k-l_1)+\varphi(l_k+u_1)-2\varphi(l_k)\bigr].
+\end{multline*}
+If all distances are equal, the two parts in the upper line vanish and the last sum is positive, since $\varphi$ is strictly convex. So $S_i>0$ in the right half for small $t>0$. Suppose $S_i(t)=0$ for some $i$ and $t$, and take the smallest such $t$. Then $S_j(t)\ge0$ for all $j$ in the right half, and by symmetry each distance to the left of $i$ is at most the one at the same place to the right; so $l_k\le u_k$ for $k\le M$, and $l_1=u_1=:h$. The function $B(y)=\varphi(y-h)+\varphi(y+h)-2\varphi(y)$ is positive and decreasing for $y>h$. Hence $J_i\ge\sum_{k=2}^M[B(l_k)-B(u_k)]+\sum_{k>M}B(l_k)>0$, a contradiction to $S_i=0$.
+\end{proof}
+So $G_m=g$, and distances near the centre are the smallest ones. In the equation of balance for an ion $i$ of the right half, $\frac{N+1}2<i<N$, group the ions at the same place to the left and to the right. By Lemma \ref{lem:grow} every group pushes outwards, and the nearest group contributes $P_{i-1}-P_i$. So
+\begin{equation}\label{slow}
+0<P_{i-1}-P_i\le\xs_i .
+\end{equation}
+Adding the equations of balance for all ions to the right of the place $k\ge m$ cancels the forces among them:
+\begin{equation}\label{cut}
+\Phi(k):=\sum_{i>k}\xs_i=\sum_{j\le k<i}D_{ij}^{-2}.
+\end{equation}
+\begin{lemma}\label{lem:g}
+$g^3\le\dfrac{8(1+\ln N)}{N^2-1}$ for all $N\ge2$. There are constants $c,C>0$ such that $g^{-3}\le CN^2/\ln N$, $|\xs|\le CN^{5/6}(\ln N)^{1/3}$, and for the outermost distance
+\begin{equation}\label{end}
+\frac{G_{N-1}}g\ \ge\ c\,\frac{N^{1/4}}{(\ln N)^{1/2}} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+There are at most $\min(n,N-n)$ pairs with $i-j=n$ across the cut $m$, and $D_{ij}\ge(i-j)g$; so $\Phi(m)\le g^{-2}\sum_{n\le N}\frac1n\le(1+\ln N)g^{-2}$. On the other hand $\xs_{m+n}\ge(n-\half)g$ for even and $\ge(n-1)g$ for odd $N$, so $\Phi(m)\ge\frac{N^2-1}8g$. This proves the bound for $g^3$.
+
+Equal distances $h$ with $h^3=\ln N/N^2$ give $E^*\le\frac{N^3h^2}{24}+\frac{N(1+\ln N)}h\le CN^{5/3}(\ln N)^{2/3}$, and $|\xs|^2=\frac23E^*$ by \eqref{sums}. By Cauchy--Schwarz $\Phi(m)\le N^{1/2}|\xs|\le CN^{4/3}(\ln N)^{1/3}$. A bound from below: let $K\le N^{9/10}$, so $K^2g^3\to0$. If $G_{m+n}>2g$ for some $n\le K$, take the smallest such $n$; all distances from the centre to the ion $m+n$ are at most $2g$, so by \eqref{slow} $\frac34g^{-2}\le g^{-2}-P_{m+n}\le\sum_{i=m+1}^{m+n}\xs_i\le8K^2g$, which is false for large $N$. So these distances are at most $2g$, and in the same way
+\begin{equation}\label{centre}
+1-g^2P_{m+n}\le8n^2g^3\qquad(n\le K).
+\end{equation}
+Pairs across the cut at distance $n\le K$ therefore have $D_{ij}\le ng(1+o(1))$, and $\Phi(m)\ge(\frac9{10}-o(1))\ln N\,g^{-2}$. Together $g^{-2}\le CN^{4/3}(\ln N)^{-2/3}$.
+
+Finally $\xs_N=\sum_{j<N}D_{Nj}^{-2}\ge G_{N-1}^{-2}$, so $(G_{N-1}/g)^2\ge g^{-2}/\xs_N\ge g^{-2}/|\xs|$, and the bounds for $g^{-2}\ge c\,(N^2/\ln N)^{2/3}$ and $|\xs|$ give \eqref{end}.
+\end{proof}
+\begin{lemma}\label{lem:ac}
+$\Lam-C\ln N\,N^{-4/5}\le\ac(N)\,g^3\le\Lam$.
+\end{lemma}
+\begin{proof}
+For $\rho:\Z\to\R^m$ with finitely many nonzero values put
+\begin{equation}\label{R}
+\cR(\rho)=\Lam\sum_i|\rho_i|^2-\sum_{i<j}\frac{|\rho_i-\rho_j|^2}{(j-i)^3},\qquad \Lam=4\sum_{j\text{ odd}}\frac1{j^3}=\tfrac72\zeta(3).
+\end{equation}
+In Fourier space the sum is multiplication by $\sum_{j\ge1}2(1-\cos jk)j^{-3}$. This function increases on $(0,\pi)$, since its derivative $2\sum_j j^{-2}\sin jk$ is positive there; its maximum $\Lam$ is at $k=\pi$. So $\cR\ge0$. As $D_{ij}\ge|i-j|g$, the upper bound follows.
+
+For the lower bound let $M=\lfloor N^{2/5}\rfloor$ and $u_i=(-1)^ic_i$, where $c_i=\cos(\pi n/2M)$ at the $n$-th place from the centre, $|n|\le M$, and $c_i=0$ elsewhere. For odd $j$ one has $|u_i-u_{i+j}|^2=2c_i^2+2c_{i+j}^2-|c_i-c_{i+j}|^2$, so
+\[\cR(u)\le\sum_{j\text{ odd}}j^{-3}\sum_i|c_i-c_{i+j}|^2\le\sum_jj^{-3}\min\Bigl(\frac{Cj^2}{M^2},4\Bigr)|u|^2\le\frac{C\ln M}{M^2}|u|^2 .\]
+By \eqref{centre} the distances at the places $|n|\le2M$ are at most $g(1+CM^2g^3)$. Dropping the pairs with $|i-j|>M$, which costs at most $CM^{-2}|u|^2$, we get $g^3\,u\cdot\Ls u\ge(1-CM^2g^3)(\Lam-CM^{-2}\ln M)|u|^2$, and $M^2g^3\le C\ln N\,N^{-6/5}$.
+\end{proof}
+\begin{proof}[Proof of Theorem \ref{thm:asym}]
+It remains to show $\chi_N:=g^{-3}\ln N/N^2\to\frac9{64}$; by Lemma \ref{lem:g} $\chi_N$ stays in a compact subset of $(0,\infty)$. Rescale: for $s=\frac iN-\half\in[0,\half]$ put $\pi_N(s)=g^2P_i$, a nonincreasing function with values in $(0,1]$, and $X_N(s)=\xs_i/(gN)$; up to errors $O(1/N)$, $X_N(s)=\int_0^s\pi_N^{-1/2}$, and with \eqref{cut} $T_N(s):=\int_s^{1/2}X_N=\Phi(i)/(gN^2)$. Fix $\eps\in(0,1)$ and split the sum in \eqref{cut} at $i-j=N^{1-\eps}$. For the near pairs the distances lie between those at the places $i\mp N^{1-\eps}$; the far pairs contribute at most $g^{-2}(\eps\ln N+1)$. This gives, with $\pi_N=1$ on $s<0$,
+\begin{equation}\label{count}
+(1-\eps)\,\chi_N\,\pi_N(s+N^{-\eps})-o(1)\le T_N(s)\le(1+o(1))\,\chi_N\,\pi_N(s-N^{-\eps})+\eps\chi_N+o(1).
+\end{equation}
+By Helly's theorem there is a subsequence with $\chi_N\to\chi$ and $\pi_N\to\pi$ almost everywhere. Since $X_N(s)\ge s-O(1/N)$, $T_N(s)\ge\half(\frac14-s^2)-o(1)$, and \eqref{count} for $\eps\to0$ gives $\pi(s)\ge(\frac14-s^2)/(2\chi)>0$ at almost every $s<\half$. So $X_N\to X=\int_0^{\,\cdot}\pi^{-1/2}$ locally uniformly on $[0,\half)$. As $\int X_N^2\le C|\xs|^2g^{-2}N^{-3}\le C$, the integrals of $X_N$ over $[\half-\delta,\half]$ are at most $C\delta^{1/2}$. Hence $T_N\to T=\int_{\,\cdot}^{1/2}X$, and \eqref{count} for $\eps\to0$ gives $T=\chi\pi$ almost everywhere. At the cut $m$ the proof of Lemma \ref{lem:g}, with $K=N^{1-\eps}$, gives $T(0)=\chi$. Moreover $T(\half)=0$.
+
+With $p=\pi^{1/2}=(T/\chi)^{1/2}$ we have $X'=1/p$ and $T'=-X$, that is $2\chi pp'=-X$. So $X\,dX=-2\chi\,dp$, $p=1-\frac{X^2}{4\chi}$, and $p=0$ at $s=\half$ means $X(\half)=2\chi^{1/2}$. Then $\half=\int_0^{X(1/2)}p\,dX=\frac43\chi^{1/2}$ and $\chi=\frac9{64}$. The limit does not depend on the subsequence. With Lemma \ref{lem:ac}, $\ac=(\Lam+o(1))g^{-3}$, and $\Lam\cdot\frac9{64}=\frac{63\zeta(3)}{128}$.
+\end{proof}
+
+\section{The infinite chain}\label{sec:window}
+We prove Theorem \ref{thm:inf}. Apply \eqref{F} to the pair $i<j$ with $\frac{x_j-x_i}{j-i}$ and $\frac{|\rho_i-\rho_j|^2}{(j-i)^2}$ in place of $d$ and $s$. The bracket in Theorem \ref{thm:inf} plus $|\rho_i-\rho_j|^2/(2(j-i)^3)$ equals $\frac1{j-i}F(\cdot,\cdot)$, so with \eqref{R} the left side of the theorem is
+\begin{equation}\label{I}
+\mathcal I=\half\cR(\rho)+\sum_{i<j}\frac1{j-i}\,F\Bigl(\frac{x_j-x_i}{j-i},\frac{|\rho_i-\rho_j|^2}{(j-i)^2}\Bigr).
+\end{equation}
+\textbf{Why pairs alone are not enough.} Compress the chain uniformly by a small $\delta$ and let it buckle, $\rho_i=(-1)^i\sigma$. For nearest and second neighbours together the second order terms in $(\delta,\sigma^2)$ then have a zero direction; only third and further neighbours make the sum positive. So one has to look at several ions at the same time.
+
+\textbf{Windows.} We use windows of six consecutive ions $p=0,\dots,5$ with the five distances $d_1,\dots,d_5$ between them. Notation: $d_{pq}=d_{p+1}+\dots+d_q$, $s_{pq}=|\rho_p-\rho_q|^2$, $b_p=d_p-1$, $e_p=b_p^-$, $f_p=b_p^+$, $E_p=\bigl(1-\half(d_p+d_{p+1})\bigr)^+$,
+\[t_p=|\rho_{p-1}-\rho_p|^2,\quad \eta_p=\rho_{p-1}+\rho_p,\quad v_p=|\eta_p|^2,\qquad h(t)=\begin{cases}t^2&(t\le2)\\4t-4&(t\ge2).\end{cases}\]
+A table of decimal numbers, printed in Appendix \ref{app}, consists of weights $c_{pq}\ge0$, a symmetric $5\times5$ matrix $\cN_{pq}$ and coefficients $\tau_{pk}$, $\tau'_{pk}$. Let $\cN(\rho)=\sum_{p,q}\cN_{pq}\,\eta_p\cdot\eta_q$ and
+\begin{align*}
+\mathcal T(d,\rho)=&\sum_{p=1}^5\Bigl[\tau_{p0}e_p^2+\tau_{p1}e_p^3+\tau_{p2}e_p^4+\tau_{p3}\frac{f_p^2}{1+f_p}+(\tau_{p4}e_p+\tau_{p5}e_p^2)t_p\Bigr]+\sum_{p=1}^4\bigl[\tau'_{p0}E_p^2+\tau'_{p1}E_p^3\bigr],\\
+\mathcal W(d,\rho)=&\sum_{p<q}\frac{c_{pq}}{q-p}F\Bigl(\frac{d_{pq}}{q-p},\frac{s_{pq}}{(q-p)^2}\Bigr)+\cN(\rho)+\mathcal T(d,\rho).
+\end{align*}
+The table has these exact properties: $\sum_pc_{p,p+j}=1$ for $j=1,\dots,5$, and $\sum_p\tau_{pk}=0$, $\sum_p\tau'_{pk}=0$ for each $k$. So if $\mathcal W$ is summed over all windows of a chain, every pair at distance at most five is counted once and $\mathcal T$ drops out. Put
+\[\kappa_0=10^{-3},\qquad \kappa_1=\tfrac{0.0045}5+\kappa_0=0.0019,\qquad\kappa_2=\tfrac{0.045}5+\kappa_0=0.010 .\]
+\begin{proposition}[computer-assisted]\label{prop:W}
+\begin{align}
+\text{\textup{(W)}}\quad&\mathcal W(d,\rho)\ \ge\ \sum_{p=1}^5\Bigl[\kappa_0\Bigl(e_p^2+\frac{f_p^2}{1+f_p}\Bigr)+\kappa_1h(t_p)+\kappa_2v_p\Bigr]\quad\text{for all }d\in[0,\infty)^5,\ \rho\in(\R^m)^6;\notag\\
+\text{\textup{(S)}}\quad&\sum_{\text{windows}}\cN(\rho_{\text{window}})\ \le\ \half\cR(\rho)\quad\text{for every }\rho:\Z\to\R^m\text{ with finite support};\notag\\
+\text{\textup{(F)}}\quad&\Pi(1.002\,a)\le0.95\cdot0.009\,h(a)\text{ for all }a\ge0,\qquad\Pi(a):=\sum_{j\ge6}\frac2j\,\gb\Bigl(\frac{2a}{j^2}\Bigr).\notag
+\end{align}
+The matrix $(\cN_{pq}-\kappa_2\delta_{pq})$ is positive definite.
+\end{proposition}
+\begin{proof}[Proof of Theorem \ref{thm:inf} from Proposition \ref{prop:W}]
+Sum (W) over all windows. Every bond lies in five windows. By (S) the sum of $\cN$ is at most $\half\cR$. A pair at distance $j\ge6$ contributes at least $-\frac1j\gb(s_{ij}/j^2)$ by \eqref{F2}. With the number $a_i=2|\rho_i|^2+2|\rho_{i+1}|^2=t+v$ of the bond $(i,i+1)$ we have $s_{ij}\le a_i+a_j$, and $\gb(x+y)\le\gb(2x)+\gb(2y)$, as $\gb$ is nondecreasing. So the far pairs cost at most $\sum_i\Pi(a_i)$. By (F), and since $h'\le4$, $\Pi(t+v)\le0.009\,h(t+v)\le0.009\,h(t)+0.036\,v$. Therefore
+\[\mathcal I\ \ge\ \sum_{\text{bonds}}\Bigl[5\kappa_0\Bigl(e^2+\frac{f^2}{1+f}\Bigr)+(0.0095-0.009)h(t)+(0.050-0.036)v\Bigr]\ \ge0 .\]
+If $\mathcal I=0$, all distances are $1$ and all $\rho_i-\rho_{i+1}$ and $\rho_i+\rho_{i+1}$ vanish, so $\rho=0$. A long zigzag as in the proof of Lemma \ref{lem:ac} shows that the constant is sharp.
+\end{proof}
+
+\section{How the window inequality is verified}\label{sec:check}
+\textbf{(S) and (F).} In Fourier space $\eta_i=\rho_{i-1}+\rho_i$ gives the factor $2(1+\cos k)$, and (S) is the inequality $\hat n(k)\le\widehat{\cR}(k)/(4(1+\cos k))$ between two functions on $[0,\pi]$, with $\hat n(k)=\sum_p\cN_{pp}+2\sum_{l\ge1}\cos(lk)\sum_p\cN_{p,p+l}$ and $\widehat{\cR}(\pi-q)=\frac32\zeta(3)+2\sum_j(-1)^jj^{-3}\cos jq=\int_0^q(q-t)\,2\ln(2\cos\tfrac t2)\,dt$. Program A evaluates the series by the polylogarithm, program B integrates the concave function $2\ln(2\cos\frac t2)$ by the trapezoidal rule, which gives a lower bound. For (F), $\Pi$ is nondecreasing, so finitely many values suffice on $[2,400]$; for $a\le2$ only the branch $0.3s^2$ of $\gb$ occurs; for $a\ge400$ the left side is at most $\ln(0.4\sqrt a+0.2)+0.2$.
+
+\textbf{(W): the transverse coordinates are removed.} The difference $\Delta$ of the two sides of (W) has the form
+\[\rho\cdot A_0\rho+\sum_{p<q}\frac{c_{pq}}{\sqrt{d_{pq}^2+s_{pq}}}+\sum_p\bigl[(\tau_{p4}e_p+\tau_{p5}e_p^2)t_p-\kappa_1h(t_p)\bigr]+(\text{function of }d),\]
+where the quadratic form $A_0$ collects $\cN(\rho)-\kappa_2\sum v_p$ and the terms $\half c_{pq}s_{pq}/(q-p)^3$. Let $\mu_{pq}$ be numbers with
+\begin{equation}\label{lmi}
+\rho\cdot A_0\rho-\sum_{p<q}\mu_{pq}|\rho_p-\rho_q|^2\ \ge\ 0\quad\text{for all }\rho .
+\end{equation}
+Then $\Delta$ is at least a sum of functions of the distances only,
+\begin{equation}\label{dual}
+\Delta\ \ge\ \sum_{p<q}\min_{s\ge0}\Bigl[\frac{c_{pq}}{\sqrt{d_{pq}^2+s}}+\mu_{pq}s+\delta_{q,p+1}\bigl((\tau_{q4}e_q+\tau_{q5}e_q^2)s-\kappa_1h(s)\bigr)\Bigr]+(\text{function of }d),
+\end{equation}
+for every transverse dimension. For $d_p$ beyond $6$ (program A) or $8$ (program B) $\Delta$ increases in $d_p$. The remaining bounded set of $d\in\R^5$ is divided into boxes. In each box one set of numbers $\mu_{pq}$, found numerically, is fixed, \eqref{lmi} is verified, and the right side of \eqref{dual} is bounded from below on the whole box:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item For $q-p\ge2$ the function $\phi(d)=\min_s[c(d^2+s)^{-1/2}+\mu s]$ is $\frac32c(2\mu/c)^{1/3}-\mu d^2$ up to $d=(c/2\mu)^{1/3}$ and $c/d$ beyond, so $\phi+\mu d^2$ is convex and $\phi(d_0+\delta)\ge\phi(d_0)+\phi'(d_0)\delta-\mu\delta^2$.
+\item For neighbours the bracket is convex in $s$ as long as $2\kappa_1(d^2+2)^{5/2}<\frac34c$; otherwise $h(s)$ is replaced by the larger $4s$. So there is one minimiser $s^*(d)$ and $\phi'(d)=-c\,d\,(d^2+s^*)^{-3/2}-(\tau_4+2\tau_5e)s^*$ for $d<1$ (without the last term for $d>1$). Program A bounds $\phi''$ from below on the box and uses only its negative part. Program B encloses $\phi'$ on the box and uses the mean value theorem; no second derivative occurs.
+\item The polynomials in $e_p$, $f_p$, $E_p$ are treated in the same two ways. The planes $d_p=1$ are always faces of boxes.
+\end{itemize}
+\textbf{(W) near the undisturbed chain.} At $d=(1,\dots,1)$ both sides vanish, and the cube $\max_p|d_p-1|\le\gamma_0=2^{-15}$ is treated by scaling. Let $d_p=1+\gamma\beta_p$ with $\max|\beta_p|=1$, $0<\gamma\le\gamma_0$, and choose $\mu_{pq}=\frac{c_{pq}}{2j^3}(1+\gamma\omega_{pq})$, $j=q-p$. Expanding \eqref{dual} one finds that the pair $p<q$ contributes at least
+\begin{equation}\label{cube}
+\gamma^2\Bigl[\frac{c_{pq}}j\bigl(X^2-k\min(0,\omega_{pq}+lX)^2\bigr)-\gamma\,\mathrm{Rem}_{pq}\Bigr],\qquad X=\frac1j(\beta_{p+1}+\dots+\beta_q),
+\end{equation}
+with $k=\frac16$, $l=3$ for $j\ge2$; for $j=1$, $k=\frac1{16}(\frac38-\kappa_1/c)^{-1}$ and $l=3-2\tau_4/c$ if $\beta<0$, $l=3$ if $\beta>0$. With $\bar X\ge|X|$, $W\ge|\omega|$ (for $j=1$, $\beta<0$: $W\ge|\omega|+2|\tau_4|\bar X/c$) and $\gamma_0(\bar X+W)<0.02$ the remainders are
+\begin{align*}
+j\ge2:&\quad\mathrm{Rem}=\tfrac cj\bigl(0.12W^3+\half W\bar X^2+1.03\bar X^3+10\gamma_0\bar X^4\bigr),\\
+j=1:&\quad\mathrm{Rem}=c\bigl(\tfrac34(2\bar X+\Sigma)\bar X^2+0.34\,y^3\bigr)+|\tau_5|(1+4k)\bar X^2\Sigma,\\
+&\quad\Sigma=\frac{W+3\bar X+1}{\frac32-4\kappa_1/c},\qquad y=2\bar X+\Sigma+\gamma_0\bar X^2 .
+\end{align*}
+For $j\ge2$ this follows from $\min_r(\frac1r+\half(1+w)r^2)=\frac32(1+w)^{1/3}$ with $w=\gamma\omega$ and the Taylor series; near the place where the two branches of $\phi$ meet, $\omega+lX$ is of order $\gamma\bar X^2$, which gives the last term. For $j=1$, $\frac1r=1-\frac q2+\frac38q^2-\frac5{16}q^3(1+\theta q)^{-7/2}$, $\theta\in(0,1)$, with $q=2\gamma X+\gamma^2X^2+s$; the bracket is convex in $s$, and its derivative at $s=\gamma\Sigma$ is positive if $y<20$ and $\gamma_0(y+W)<0.02$, so the minimiser lies below $\gamma\Sigma$. Condition \eqref{lmi} becomes $\gamma^{-1}(\cN-\kappa_2\sum v_p)-\sum\frac{c_{pq}}{2j^3}\omega_{pq}|\rho_p-\rho_q|^2\ge0$; as the form in front is positive, the case $\gamma=\gamma_0$ implies all smaller $\gamma$. After division by $\gamma^2$ a positive lower bound on the ten faces $\beta_p=\pm1$ of the cube is needed; again boxes are used.
+\begin{table}[t]
+\caption{Verification of Proposition \ref{prop:W}. ``Boxes'' counts all boxes treated.}\label{tabW}
+\small\begin{tabular}{lll}\toprule
+statement&program A&program B\\\midrule
+(W) outside the cube&\texttt{winA}, $882\,600$ boxes&\texttt{winB}, $4\,264\,511$ boxes\\
+(W) in the cube&\texttt{winA}, $5\,940$ boxes&\texttt{winlocalB.py}, $5\,926$ boxes\\
+(S)&\texttt{scalarA.py}, $25\,287$ cells&\texttt{scalarB.py}, $17\,082$ cells\\
+(F), \eqref{F2}&\texttt{scalarA.py}&\texttt{scalarB.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The sharp threshold for long chains}\label{sec:large}
+We prove Theorem \ref{thm:large}. By monotonicity in $a$ it is enough to take $a=\ac(N)$. The idea: near the centre the line looks like a chain with equal distances, where (W), (S) and (F) apply; towards the ends the distances are larger and the transverse confinement has a large reserve. The exact threshold is reached because the quadratic form $\rho\cdot(\ac-\Ls)\rho$ is nonnegative \emph{exactly}, so that only as small a part of it has to be used as is needed for the given amplitude.
+
+\textbf{Conventions.} Lengths are measured in units of $g$; we keep the letters $x,\rho,G_i,D_{ij}$, so now $\min G_i=1$. Put $J=g\,(E_{\ac}(z)-E^*)$, $\kappa=g^3$, $A=\ac g^3$. By \eqref{identity}
+\begin{equation}\label{J}
+J=\frac\kappa2|x-\xs|^2+q(\rho)+\sum_{i<j}\frac1{D_{ij}}F\Bigl(\frac{d_{ij}}{D_{ij}},\frac{s_{ij}}{D_{ij}^2}\Bigr),\qquad q(\rho)=\half\Bigl(A|\rho|^2-\sum_{i<j}\frac{|\rho_i-\rho_j|^2}{D_{ij}^3}\Bigr)\ge0 .
+\end{equation}
+$C$ and $c$ are positive constants, large and small, that do not depend on $N$, $x$, $\rho$; they may change from line to line. ``$N$ large'' means larger than a number depending on such constants only.
+
+\subsection*{Step 1: slowly varying distances}
+Let $\eta=\kappa N$. By Lemma \ref{lem:g} $\eta\le C\ln N/N$. As long as the distances up to the ion $i$ are at most $2$, $\xs_i\le N$, and \eqref{slow} reads $0\le G_{i-1}^{-2}-G_i^{-2}\le\eta$, hence
+\begin{equation}\label{var}
+0\le G_i-G_{i-1}\le4\eta\qquad\text{in the right half, while }G_i\le2 .
+\end{equation}
+By \eqref{end} the outermost distance exceeds $2$ for large $N$. So the distances run in steps of at most $4\eta$ from $1$ through $1.8$ and $1.9$, and between the places where $1.8$ and $1.9$ are exceeded there are at least $c/\eta$ ions. By Lemma \ref{lem:ac}, $0\le\Lam-A\le C\ln N\,N^{-4/5}$.
+
+\subsection*{Step 2: a lower bound for the quadratic form}
+Let $l=\lceil N^{3/10}\rceil$; this is much smaller than $1/\eta$. Choose functions $\chi_0,\chi_1,\dots$ on the ions with $\sum_\alpha\chi_\alpha^2=1$, $|\chi_\alpha(i)-\chi_\alpha(j)|\le C|i-j|/l$, at most two of them nonzero at each ion, such that $\chi_0$ is supported where all neighbouring distances exceed $1.8$, is equal to $1$ where they exceed $1.9$, and each $\chi_\alpha$, $\alpha\ge1$, is supported on an interval $I_\alpha$ of at most $2l$ ions. For every such partition
+\[
+q(\rho)=\sum_\alpha q(\chi_\alpha\rho)+\half\sum_{i<j}D_{ij}^{-3}\,\rho_i\cdot\rho_j\sum_\alpha(\chi_\alpha(i)-\chi_\alpha(j))^2\ \ge\ \sum_\alpha q(\chi_\alpha\rho)-\frac{C\ln N}{l^2}|\rho|^2,
+\]
+because $\sum_jj^{-3}\min(j^2/l^2,1)\le C\ln N/l^2$.
+
+\emph{Blocks.} Let $\alpha\ge1$, $u=\chi_\alpha\rho$, and let $G_\alpha\ge1$ be the smallest distance next to an ion of $I_\alpha$. For $i\in I_\alpha$ and $|i-j|\le l$, \eqref{var} gives $D_{ij}\ge|i-j|\,G_\alpha(1-4l\eta)$; pairs with $|i-j|>l$ contribute at most $Cl^{-2}|u|^2$ to $\sum D_{ij}^{-3}|u_i-u_j|^2$. By \eqref{R}
+\begin{equation}\label{block}
+q(u)\ \ge\ \half(A-\Lam G_\alpha^{-3})|u|^2+\half G_\alpha^{-3}\cR(u)-C(l\eta+l^{-2})|u|^2 .
+\end{equation}
+Here $A-\Lam G_\alpha^{-3}\ge A-\Lam\ge-C\ln N\,N^{-4/5}$. By (S), $\half\cR(u)\ge\sum_w\cN(u_w)$, where $w$ runs over all windows of six consecutive ions and $u_w$ is the part of $u$ in $w$. On a window $\chi_\alpha$ is constant up to $C/l$; since $\cN\ge0$ is a quadratic form, $\cN(u_w)\ge(1-\vartheta)\chi_\alpha(w)^2\cN(\rho_w)-C_\vartheta l^{-2}|\rho_w|^2$ for every $\vartheta\in(0,1)$, with $\chi_\alpha(w)$ the value at the left end of $w$; at places outside the chain we put $\chi_0=1$ and $\chi_\alpha=0$ for $\alpha\ge1$. We fix $\vartheta$ in Step 3.
+
+\emph{Outer part.} Let $u=\chi_0\rho$. If $i$ is in the support of $\chi_0$ and $|i-j|\le c/\eta$, then $D_{ij}\ge1.7|i-j|$ by \eqref{var} and monotonicity; the other pairs weigh at most $C\eta^2$. So $q(u)\ge\half(A-1.7^{-3}\Lam-C\eta^2)|u|^2\ge1.64|u|^2$ for large $N$.
+
+Let $O$ be the set of ions with a distance larger than $1.8$ within ten places. If $i\in O$ belongs to a block $I_\alpha$, then $G_\alpha\ge1.7$ for large $N$, and the part $\half(A-\Lam G_\alpha^{-3})|u|^2$ of \eqref{block} is at least $1.64|u|^2$. For a window $w$ let $G_w$ be its largest distance; if $w$ meets $I_\alpha$, then $G_\alpha\le G_w$. Put $\lambda_w=1-\chi_0(w)^2$. Altogether
+\begin{equation}\label{qlow}
+q(\rho)\ \ge\ (1-\vartheta)\sum_w\lambda_wG_w^{-3}\cN(\rho_w)+1.6\sum_{i\in O}|\rho_i|^2-\eps|\rho|^2,\qquad \eps\le C_\vartheta\ln N\,N^{-3/5}.
+\end{equation}
+All windows with $\lambda_w>0$ lie inside the chain and have $G_w\le2$. The important point is $N\eps^2\to0$.
+
+\subsection*{Step 3: the window inequality with a small factor}
+\begin{lemma}\label{lem:Theta}
+Let $\vartheta=\kappa_0/20$ and $\kappa_3=\kappa_0/20$. There is $A_1\in(0,\frac1{500})$ such that for all $\Th\in(0,1]$, all $d\in[0,\infty)^5$ and all $\rho$ --- with $|\rho_p|^2\le\Th A_1$ for all $p$ if $\Th<1$ ---
+\begin{multline*}
+\mathcal W_\Th:=\sum_{p<q}\frac{c_{pq}}{q-p}F(\cdot,\cdot)+\Th(1-\vartheta)\cN(\rho)+\mathcal T(d,\rho)\\
+\ge\ \sum_{p=1}^5\Bigl[\frac{0.009}5h(t_p)+\Th\frac{0.0495}5v_p\Bigr]+\kappa_3\sum_{p=1}^5\bigl[\ax(b_p)+\min(t_p,t_p^2)+\Th v_p\bigr].
+\end{multline*}
+\end{lemma}
+\begin{proof}
+Note that $e^2+\frac{f^2}{1+f}\ge\half\ax(b)$, $h(t)\ge\min(t,t^2)$, $\kappa_1=\frac{0.009}5+\frac{\kappa_0}{10}$, $\kappa_2=\frac{0.0495}5+\frac{\kappa_0}{10}$, and $0\le\cN(\rho)\le\nu\sum v_p$ with $\nu=0.145$, which exceeds the largest row sum of $|\cN_{pq}|$. If $\Th=1$, (W) gives the claim, because $\vartheta\nu\le\frac{\kappa_0}{100}$.
+
+Let $\Th<1$. Then $v_p\le4\Th A_1$. By (W),
+$\mathcal W_\Th\ge\sum_p[\frac{\kappa_0}2\ax(b_p)+\kappa_1h(t_p)+\kappa_2v_p]-\cN(\rho)$ and $\cN(\rho)\le3\Th A_1$. If $\sum_p\ax(b_p)\ge C_2\Th A_1$ with $C_2=12/\kappa_0$, half of the terms $\frac{\kappa_0}2\ax$ pay for $\cN(\rho)$, and the claim holds.
+
+There remains the case $\sum_p\ax(b_p)<C_2\Th A_1$. We take $A_1<1/(16C_2)$; then $|b_p|\le(C_2\Th A_1)^{1/2}\le\frac14$, and all $t_p\le4A_1$ are small. Write $b=\Th b'$, $\rho=\Th^{1/2}\rho'$, so $|\rho'_p|^2\le A_1$, while $b'$ may be large. Since $F(1+b,s)=b^2+\frac32bs+\frac38s^2+O((|b|+s)^3)$, one has
+\begin{equation}\label{hom}
+\sum_{p<q}\frac{c_{pq}}{q-p}F+\mathcal T=\mathcal Q(b,\rho)+O\bigl((|b|+|\rho|^2)^3\bigr)\quad\text{for }|b|,|\rho|^2\le\tfrac14,
+\end{equation}
+where $\mathcal Q(\lambda b,\lambda^{1/2}\rho)=\lambda^2\mathcal Q(b,\rho)$ for $\lambda>0$. Hence $\mathcal W_\Th=\Th^2[\mathcal Q(b',\rho')+(1-\vartheta)\cN(\rho')]+O((|b|+|\rho|^2)^3)$. Write $t',v'$ for the quantities formed with $\rho'$. From (W) at the point $(1+\lambda b',\lambda^{1/2}\rho')$, divided by $\lambda^2$,
+\begin{equation}\label{Wlam}
+\mathcal Q(b',\rho')+\frac1\lambda\cN(\rho')\ \ge\ \sum_p\Bigl[\kappa_0b_p'^2+\kappa_1t_p'^2+\frac{\kappa_2}\lambda v'_p\Bigr]-C\lambda\,(|b'|+|\rho'|^2)^3
+\end{equation}
+as long as $\lambda(|b'|+|\rho'|^2)\le\frac14$; here $e^2+\frac{f^2}{1+f}=b^2+O(|b|^3)$ was used. The error is controlled with $|\rho'_p|^2\le\half(t'+v')$ for a neighbouring bond, which gives
+\begin{equation}\label{six}
+|\rho'|^6\le C\sum_p(A_1t_p'^2+A_1^2v'_p).
+\end{equation}
+Let $A_2$ be a small number. \emph{If} $|b'|\le A_2$, take $\lambda=1$: the error in \eqref{Wlam} is at most $C(A_2+A_1)\sum(b'^2+t'^2+v')$. \emph{If} $|b'|>A_2$, take $\lambda=A_2/|b'|<1$: then $\lambda|b'|^3=A_2|b'|^2$, so the error has the same bound, and
+\[\frac1\lambda\cN(\rho')\le\frac{|b'|}{A_2}\,\nu\sum_pv'_p\le\frac{3A_1}{A_2}|b'|\le\frac{3A_1}{A_2^2}|b'|^2 .\]
+Choose $A_2$ and then $A_1$ so small, $A_2\le c\,\kappa_0$ and $A_1\le c\,\kappa_0A_2^2$, that in both cases
+\[
+\mathcal Q(b',\rho')+\cN(\rho')\ \ge\ \sum_p\bigl[0.9\,\kappa_0b_p'^2+(\kappa_1-0.01\kappa_0)t_p'^2+(\kappa_2-0.01\kappa_0)v'_p\bigr].
+\]
+The error of \eqref{hom} at $(b,\rho)$ is at most $C|b|\,|b|^2+C|\rho|^6\le C(C_2A_1)^{1/2}|b|^2+C\sum_p(A_1t_p^2+A_1^2\Th v_p)$, by the argument of \eqref{six}. If $A_1\le c\,\kappa_0^3$, this is at most $0.01\kappa_0\sum_p(b_p^2+t_p^2+\Th v_p)$. With $\vartheta\cN(\rho')\le0.01\kappa_0\sum v'$ we obtain
+\[\mathcal W_\Th\ge\sum_p\bigl[0.8\,\kappa_0b_p^2+(\kappa_1-0.03\kappa_0)t_p^2+(\kappa_2-0.03\kappa_0)\Th v_p\bigr],\]
+which is more than claimed, since $\kappa_1-0.03\kappa_0\ge\frac{0.009}5+\kappa_3$ and $\kappa_2-0.03\kappa_0\ge\frac{0.0495}5+\kappa_3$.
+\end{proof}
+
+\subsection*{Step 4: windows in the slowly varying chain}
+Consider a window $w$ with $\lambda_w>0$ and divide all lengths in it by $G_w$: $\tilde d=d/G_w$, $\tilde\rho=\rho/G_w$, $\tilde t$, $\tilde v$, and $\tilde D_{pq}=D_{pq}/G_w$. By \eqref{var} the equilibrium distances in the window are $\tilde D_p=1+\eta_p$ with $|\eta_p|\le C\eta$. A pair contributes $\frac1{G_w}\Psi(\tilde d_{pq},\tilde s_{pq};\tilde D_{pq})$ to \eqref{J}, where
+\[\Psi(d,s;D)=\frac1{\sqrt{d^2+s}}-\frac2D+\frac d{D^2}+\frac s{2D^3},\qquad\Psi(d,s;j)=\frac1jF\Bigl(\frac dj,\frac s{j^2}\Bigr).\]
+We want to replace $\tilde D_{pq}$ by $j=q-p$. Put $\hat d_p=\tilde d_p-\eta_p\,\zeta(\tilde d_p)$ with a smooth function $\zeta$, $\zeta=0$ on $[0,\frac14]$, $\zeta=1$ on $[\half,\infty)$; let $\hat b_p=\hat d_p-1$. Then
+\begin{equation}\label{replace}
+\bigl|\Psi(\tilde d_{pq},\tilde s_{pq};\tilde D_{pq})-\Psi(\hat d_{pq},\tilde s_{pq};j)\bigr|\le C\eta\sum_{p=1}^5\bigl[\ax(\hat b_p)+\min(\tilde t_p,\tilde t_p^2)\bigr].
+\end{equation}
+\emph{All $\tilde d_p\ge\half$.} Then the deviation $\beta=\tilde d_{pq}-\tilde D_{pq}=\hat d_{pq}-j$ is the same on both sides. For fixed $\beta$ and $s$ the function $\Psi(D+\beta,s;D)$ vanishes to second order at $(\beta,s)=0$ for every $D$, so its derivative in $D$ does too, and it is at most $C\min(\beta^2+s^2,|\beta|+s)$, because $D+\beta\ge\half$. Finally $\ax(\beta)\le C\sum\ax(\hat b_p)$ and $\min(\tilde s_{pq},\tilde s_{pq}^2)\le C\sum\min(\tilde t_p,\tilde t_p^2)$.
+\emph{Some $\tilde d_p<\half$.} Then the bracket on the right of \eqref{replace} is at least $c\,(1+\sum|\hat b_p|+\sum\tilde t_p)$. If $\tilde d_{pq}<\frac14$, then $\hat d_{pq}=\tilde d_{pq}$; otherwise both distances are at least $\frac15$, and $\frac1r$ is Lipschitz there. The other terms of $\Psi$ are linear in $d,s$ with coefficients that are Lipschitz in $D$. So the left side is at most $C\eta(1+\sum|\hat b_p|+\sum\tilde t_p)$. This proves \eqref{replace}.
+
+\subsection*{Step 5: conclusion}
+Let $\rho\ne0$, $A_0=\max_i|\rho_i|^2>0$, $\Th=\min(1,A_0/A_1)$. Since $q\ge0$,
+\begin{equation}\label{Theta}
+J\ \ge\ \Th\,q(\rho)+\sum_{i<j}\frac1{D_{ij}}F\Bigl(\frac{d_{ij}}{D_{ij}},\frac{s_{ij}}{D_{ij}^2}\Bigr),
+\end{equation}
+and we insert \eqref{qlow}. For a pair at distance $j\le5$ let $\omega_{ij}\in[0,1]$ be the sum of $\lambda_wc_{pq}$ over the windows $w$ containing it, at the positions $p,q$ in $w$. We put the share $\omega_{ij}$ of the pair into the windows; the rest $1-\omega_{ij}$ is nonzero only if $\chi_0\ne0$ at a window containing the pair, and then both ions are in $O$.
+
+\emph{(a) Windows.} As $\tilde\rho=\rho/G_w$ and $G_w\ge1$, Lemma \ref{lem:Theta} applies to $(\hat d,\tilde\rho)$. After adding $\sum_w\frac{\lambda_w}{G_w}\mathcal T(\hat d,\tilde\rho)$ and using \eqref{replace}, the windows give at least
+\begin{equation}\label{win}
+\sum_w\frac{\lambda_w}{G_w}\sum_{p=1}^5\Bigl\{\frac{0.009}5h(\tilde t_p)+\Th\frac{0.0495}5\tilde v_p+\frac{\kappa_3}2\bigl[\ax(\hat b_p)+\min(\tilde t_p,\tilde t_p^2)+\Th\tilde v_p\bigr]\Bigr\}
+\end{equation}
+for large $N$. The terms that were added do not cancel exactly, because $\lambda_w/G_w$, $\hat b_p$ and $\tilde t_p$ depend on the window; but for one bond the five values differ by the factor $1+O(\eta)$ and the weights by $O(\frac1l+\eta)$, and $e\,t\le\ax(b)+\min(t,t^2)$. So for each bond the remainder is at most
+\begin{equation}\label{rem}
+C\Bigl(\frac1l+\eta\Bigr)\bigl[\ax(b)+\min(t,t^2)\bigr],\qquad b=\frac{d}{G}-1 .
+\end{equation}
+
+\emph{(b) Rest of the near pairs, both ions in $O$.} By \eqref{F3}, and because $s_{ij}\le4A_0$ and $A_1<\frac1{500}$ give $\min(0.93s,100s^2)\le0.93\,\Th s$, the pair contributes at least $\frac{1-\omega_{ij}}{D_{ij}}\bigl[\frac1{10}\ax-0.93\,\Th s_{ij}D_{ij}^{-2}\bigr]$. With $s_{ij}\le2|\rho_i|^2+2|\rho_j|^2$ and $D_{ij}\ge1.7|i-j|$ the negative parts cost each ion of $O$ at most
+$\Th|\rho_i|^2\sum_{n=1}^5\frac{2\cdot1.86}{(1.7n)^3}\le0.90\,\Th|\rho_i|^2$.
+
+\emph{(c) Far pairs, $|i-j|\ge6$.} By \eqref{F2} and $\gb(x+y)\le\gb(2x)+\gb(2y)$ they cost at most $\sum_iK_i$ with $K_i=\sum_{|j-i|\ge6}D_{ij}^{-1}\gb(4|\rho_i|^2/D_{ij}^2)$. For $i\in O$ we use $\gb(s)\le0.93\,\Th s$ for the values $s$ that occur, and $D_{ij}\ge1.7|i-j|$ for $|i-j|\le c/\eta$; this gives $K_i\le(0.025+C\eta^2)\Th|\rho_i|^2$. For $i\notin O$ let $G$, $t$, $v$ belong to the bond $(i,i+1)$, so $2|\rho_i|^2\le t+v$. By \eqref{var} $D_{ij}\ge G|i-j|(1-C\eta^{1/2})$ for $|i-j|\le\eta^{-1/2}$, and the farther pairs contribute at most $C\eta\min(t+v,(t+v)^2)$, since $\gb(s)\le\min(s,2s^2)$. So with any window $w$ containing the bond
+\[K_i\ \le\ \frac{1+C\eta^{1/2}}{G_w}\,\Pi\bigl(1.002(\tilde t+\tilde v)\bigr)+C\eta\min(t+v,(t+v)^2).\]
+If $\Th=1$, (F) gives $\Pi(\cdot)\le0.95\,[0.009\,h(\tilde t)+0.036\,\tilde v]$. If $\Th<1$, then $\tilde t,\tilde v\le4\Th A_1$ are small, only the branch $0.3s^2$ of $\gb$ occurs, and $\Pi(\cdot)\le0.0014(\tilde t^2+\tilde v^2)\le0.0014\,\tilde t^2+0.0056A_1\Th\tilde v$. In both cases the $h$- and $v$-terms of the five windows containing the bond, which all have $\lambda_w=1$, are larger than the $\Pi$-term. The last term is a small multiple of the $\kappa_3$-terms, because $\min(v,v^2)\le\Th v$.
+
+\emph{(d) The remainder \eqref{rem}.} If all windows containing the bond have $\lambda_w\ge\half$, it is a small part of the $\kappa_3$-terms. Otherwise the bond, as a pair, has $1-\omega\ge\half\min_pc_{p,p+1}\ge0.07$, so (b) contains the term $c\,\ax(b)$, and both ions are in $O$; moreover $\min(t,t^2)\le C\Th t\le C\Th(|\rho_i|^2+|\rho_{i+1}|^2)$, which is a small part of the reserve $(1.6-0.93)\Th|\rho_i|^2$ in $O$.
+
+\emph{(e) Sum.} Together, with sums over ions $i$ and with $b,t,v$ of the bond $(i,i+1)$, for large $N$
+\begin{equation}\label{final}
+J\ \ge\ c_1\sum_{i\notin O}\bigl[\ax(b)+\min(t,t^2)+\Th v\bigr]+c_1\Th\sum_{i\in O}|\rho_i|^2-\Th\,\eps|\rho|^2 .
+\end{equation}
+For $i\notin O$, $|\rho_i|^2\le\half(t+v)$. For $\eps\le\frac{c_1}4$ the parts of $\Th\eps|\rho|^2$ with $i\in O$ and with $v$ are absorbed by half of the corresponding terms. For the parts with $t$,
+\[\frac{c_1}2\min(t,t^2)-\frac{\Th\eps}2t\ \ge\ -\frac{\Th^2\eps^2}{8c_1},\]
+so that they cost at most $CN\Th^2\eps^2$. On the other hand let $i$ be an ion with $|\rho_i|^2=A_0\ge\Th A_1$. If $i\in O$, half of its term is at least $\frac{c_1}2A_1\Th^2$. If $i\notin O$, then $t\ge A_0$ or $v\ge A_0$, and half of its term is at least $\frac{c_1}2A_1^2\Th^2$. Hence
+\begin{equation}\label{end2}
+J\ \ge\ \Th^2\bigl(\tfrac{c_1}2A_1^2-C\,N\eps^2\bigr),\qquad N\eps^2\le C(\ln N)^2N^{-1/5}\longrightarrow0 .
+\end{equation}
+So $J>0$ for large $N$ if $\rho\ne0$. If $\rho=0$, then $J=\frac\kappa2|x-\xs|^2+\sum D_{ij}^{-1}F(\cdot,0)\ge0$ with equality only for $x=\xs$, since $F(d,0)=\frac{(1-d)^2}d$. \qed
+
+\begin{remark}
+The size of $N_1$ is governed by \eqref{end2}: $A_1$ is of the order $\kappa_0A_2^2$, and it enters squared, while $N\eps^2$ decreases only like $N^{-1/5}$. Longer blocks, the reserve of $\cR$ away from the centre, and a direct certificate for the scaled problem of Lemma \ref{lem:Theta} would lower $N_1$ very much. We have not done this.
+\end{remark}
+
+\section{Small numbers of ions}\label{sec:small}
+We prove Theorem \ref{thm:small} with the help of a computer. For numbers $w_{ij}>0$ let $L_w$ be the matrix with $u\cdot L_wu=\sum_{i<j}w_{ij}|u_i-u_j|^2$. If $L_w\le\ac$, then as in \eqref{reduced}, for every transverse dimension,
+\begin{equation}\label{Ww}
+E_{\ac}(x,\rho)\ \ge\ W_w(x):=\half|x|^2+\sum_{i<j}\psi_{R_{ij}}(x_j-x_i),\qquad R_{ij}=w_{ij}^{-1/3}.
+\end{equation}
+So the unknowns are only the $N-1$ distances $d_k=x_{k+1}-x_k$. For the centre of mass, $\half|x|^2\ge\frac1{2N}\sum_{i<j}(x_j-x_i)^2$. If this is larger than $E^*$, there is nothing to prove; so all distances may be taken in $[0,\delta]$ with $\delta^2=2E^*N/(N-1)$, and by reflection $d_1\le d_{N-1}$.
+
+\textbf{Away from the line.} The function $\psi_R(d)+d^2/(2R^3)$ is convex on $[0,\infty)$: it is constant up to $R$ and then equal to $\frac1d+\frac{d^2}{2R^3}$. So on a box with centre $d^0$ and half widths $h_k$ and for one fixed $w$
+\begin{equation}\label{box}
+W_w\ \ge\ W_w(d^0)-\sum_kh_k\bigl|\partial_kW_w(d^0)\bigr|-\half\sum_{i<j}w_{ij}\Bigl(\sum_{i\le k<j}h_k\Bigr)^2 .
+\end{equation}
+The set of distances is divided into boxes; for each box numbers $w_{ij}$ are found by a numerical minimisation over $\rho$ at the centre, $w_{ij}=|z_i-z_j|^{-3}$. The program then verifies $L_w\le\ac$ and that the right side of \eqref{box} is larger than $E^*$. A box for which this fails is halved. How $w$ was found plays no role in the proof.
+
+\textbf{Near the line.} No finite number of boxes can reach $\xs$, where both sides are equal. There we use:
+\begin{lemma}\label{lem:ball}
+Let $\ac$ be a simple eigenvalue of $\Ls$ with unit vector $v$, all other eigenvalues at most $\ac-\Gamma$. Let $\beta=(\beta_k)$ be the deviations of the distances from $G_k$, $\delta_{ij}=\sum_{i\le k<j}\beta_k$, $v_{ij}=v_i-v_j$, $K=\sum v_{ij}^4D_{ij}^{-5}$, $f\cdot\beta=\sum v_{ij}^2\delta_{ij}D_{ij}^{-4}$, and for given $r_0,C_0>0$
+\[\tau(\beta)=\frac2K(f\cdot\beta)^-+C_0|\beta|^2,\qquad w_{ij}=(d_{ij}^2+\tau v_{ij}^2)^{-3/2}.\]
+Put $\bar h_{ij}=(j-i)^{1/2}r_0/D_{ij}$, $\bar\tau=\frac2K|f|r_0+C_0r_0^2$, $y_{ij}=2\bar h_{ij}+\bar h_{ij}^2+\bar\tau v_{ij}^2D_{ij}^{-2}$, $\gamma_{ij}=\frac{15}8(1-y_{ij})^{-7/2}$, $\varpi_{ij}=(\frac32y_{ij}+\gamma_{ij}y_{ij}^2)D_{ij}^{-3}$, and $\bar K=\sum v_{ij}^4(D_{ij}(1-\bar h_{ij}))^{-5}$, $\bar\Gamma=\Gamma-2\max_i\sum_j\varpi_{ij}$. If $y_{ij}<0.6$, $\bar\Gamma>0$,
+\begin{equation}\label{c1}
+\sum_{i<j}\frac{v_{ij}^2}{D_{ij}^3}\gamma_{ij}y_{ij}^2+\frac1{\bar\Gamma}\sum_i\Bigl(\sum_j\varpi_{ij}|v_{ij}|\Bigr)^2\ \le\ \tfrac32KC_0r_0^2,
+\end{equation}
+and if the quadratic form in $\beta$
+\begin{equation}\label{c2}
+\sum_{i<j}\delta_{ij}^2\Bigl[\frac1{D_{ij}^3(1+\bar h_{ij})}+\frac1{2N}\Bigr]-\frac{3\bar K}{2K^2}(f\cdot\beta)^2-\frac{3\bar K}8\Bigl(\frac{4|f|C_0r_0}K+C_0^2r_0^2\Bigr)|\beta|^2
+\end{equation}
+is positive definite, then $L_w\le\ac$ and $W_w>E^*$ for $0<|\beta|\le r_0$.
+\end{lemma}
+\begin{proof}
+Write $w_{ij}D_{ij}^3=(1+y')^{-3/2}$ with $y'=2\frac{\delta_{ij}}{D_{ij}}+\frac{\delta_{ij}^2}{D_{ij}^2}+\tau\frac{v_{ij}^2}{D_{ij}^2}$, $|y'|\le y_{ij}$. Taylor's formula gives $|w_{ij}-D_{ij}^{-3}|\le\varpi_{ij}$ and, by the choice of $\tau$,
+\[v\cdot(L_w-\Ls)v\le-3f\cdot\beta-\tfrac32\tau K+\sum\frac{v_{ij}^2}{D_{ij}^3}\gamma_{ij}y'^2\le-\tfrac32KC_0|\beta|^2+\sum\frac{v_{ij}^2}{D_{ij}^3}\gamma_{ij}y'^2 .\]
+Split a vector into its part along $v$ and the rest: $L_w\le\ac$ holds if $-v\cdot(L_w-\Ls)v\ge|(L_w-\Ls)v|^2/(\Gamma-\|L_w-\Ls\|)$, and $\|L_w-\Ls\|\le2\max_i\sum_j\varpi_{ij}$. This is \eqref{c1} for $|\beta|=r_0$; for smaller $|\beta|$ the left side of \eqref{c1} decreases at least like $|\beta|^2$.
+Next, for $R^2=d^2+\sigma$ one has $\psi_R(d)=\frac1d\bigl[\frac32(1+\frac\sigma{d^2})^{-1/2}-\half(1+\frac\sigma{d^2})^{-3/2}\bigr]\ge\frac1d-\frac{3\sigma^2}{8d^5}$. With $\sigma=\tau v_{ij}^2$ and \eqref{sums},
+\[W_w-E^*\ \ge\ \sum_{i<j}\Bigl[\frac{\delta_{ij}^2}{2N}+\frac{\delta_{ij}^2}{D_{ij}^2d_{ij}}\Bigr]-\tfrac38\tau^2\bar K,\qquad \tau^2\le\frac4{K^2}(f\cdot\beta)^2+\frac{4|f|C_0}K|\beta|^3+C_0^2|\beta|^4,\]
+and \eqref{c2} follows from $d_{ij}\le D_{ij}(1+\bar h_{ij})$.
+\end{proof}
+\begin{proof}[Proof of Theorem \ref{thm:small}]
+The programs verify \eqref{c1} and \eqref{c2} with constants $r_0$ between $0.0006$ and $0.003$, and \eqref{box} for boxes that cover all other distances; the numbers of boxes are in Table \ref{tab}. So $W_w>E^*$ except at $\xs$. At $x=\xs$ take $w_{ij}=D_{ij}^{-3}$: equality in \eqref{tangent} requires $s_{ij}=0$ for all pairs, so all $\rho_i$ are equal to one vector $\rho_*$, and $E=E^*+\half\ac N|\rho_*|^2$. A configuration with $\half|x|^2>\frac1{2N}\sum(x_j-x_i)^2$ has a larger energy than its translate.
+\end{proof}
+
+\section{The transition}\label{sec:trans}
+\begin{proof}[Proof of Theorem \ref{thm:trans}]
+(i) $E_a\ge\half\min(1,a)|z|^2$, so minimisers $z_a$ stay bounded as $a\uparrow\ac$, and pair distances stay bounded from below. Every limit point minimises $E_{\ac}$, so it is the line by Theorem \ref{thm:large} or \ref{thm:small}.
+
+(ii) Write $x=\xs+\xi$, $\rho=v\otimes\omega+\zeta$ with $\omega\in\R^2$ and $\zeta$ orthogonal to $v$ in the ion index. The second derivative of $E_{\ac}$ in $(\xi,\zeta)$ at the line is positive definite. By the implicit function theorem the equations $\partial_\xi E_a=0$, $\partial_\zeta E_a=0$ have near the line one solution $\xi(\omega,a)$, $\zeta(\omega,a)$, analytic, and every minimiser close to the line has this form. By uniqueness it has the symmetries of the problem: rotations about the axis act on $\omega$, and the reflection that fixes $\omega$ fixes $\zeta$. So all $\rho_i$ are multiples of $\omega$, and the configuration is planar. The energy on this family is an analytic function of $|\omega|^2$ and $a$. From \eqref{identity} and $F(1+b,s)=b^2+\frac32bs+\frac38s^2+\dots$ its expansion is
+\begin{multline*}
+E^*-\half(\ac-a)|\omega|^2+\min_\xi\Bigl[\half\,\xi\cdot(1+2\Ls)\xi+\tfrac32|\omega|^2f\cdot\xi\Bigr]+\tfrac38|\omega|^4\sum_{i<j}\frac{v_{ij}^4}{D_{ij}^5}+\dots\\
+=E^*-\half(\ac-a)|\omega|^2+b_N|\omega|^4+\dots;
+\end{multline*}
+the omitted terms are $O(|\omega|^6+|\ac-a||\omega|^4)$. By (i) all global minimisers are close to the line for $a$ near $\ac$. The function has for $a<\ac$ one minimum in $|\omega|^2$, at $|\omega|^2=(\ac-a)/(4b_N)\,(1+o(1))$, with the stated value. For $3\le N\le\Nmax$ program B encloses all eigenvalues and eigenvectors of $\Ls$ and the number $b_N$; it confirms that $\ac$ is simple, that $b_N>0$ and that neighbouring components of $v$ have opposite signs.
+\end{proof}
+For $N=3$: $\ac=\frac{12}5$ and $b_3=0.2327$. For $N\ge N_1$ we have not proved that $\ac(N)$ is a simple eigenvalue; in floating point arithmetic it is simple, and $b_N>0$, for all $N\le2000$ that we tried.
+
+\section{The programs}\label{sec:prog}
+The programs, their output and a script \texttt{verify.sh} are at \PaperDataLink. Running them repeats the computations; it does not verify the parts of the proofs that are written in this text. Two sets of programs, A and B, were written separately. They share the table of Appendix \ref{app} and the mathematical inequalities of this paper, but no code.
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \textbf{Program A} (C++; one part in Python with Arb \cite{Arb}) works with intervals whose ends are moved outwards after every operation. Positive definiteness is shown by elimination in interval arithmetic. The centres of the boxes are single precision numbers; when a box is halved, the halves are widened by more than the rounding error of the new centres, and after each step it is checked that the two halves cover the old box.
+\item \textbf{Program B} (C++; the parts near the line and the scalar conditions in Python with Arb) works with numbers with an error radius. All boxes are dyadic with exactly represented corners. The shares of the volume of all finished boxes are added in integers and must give exactly $1$. Positive definiteness is shown by a Cholesky factorisation in floating point arithmetic of the matrix minus a multiple of the identity that exceeds the possible rounding error \cite{Rump}. For (W) program B uses the mean value theorem in place of second derivatives.
+\end{itemize}
+\textbf{Controls.} The following runs must fail, and they do: $a=0.999\,\ac(N)$ instead of $\ac(N)$ (both programs, $N=3,\dots,6$); program A without the widening of halves; program B with one box removed; two changed tables, one for the region outside the cube and one for the cube. (With $0.9999\,\ac(N)$, $N=3,4,5$, the coverings still end, as they should: the new minimum then lies in the neighbourhood of the line that is left to Lemma~\ref{lem:ball}, and that lemma is proved for the exact value of $\ac$ only.) The control without widening is not artificial: an earlier version of program A lost strips of width up to $10^{-7}$ between boxes, and an earlier version of the window program counted positive curvature as a gain. These faults were found by checking the programs line by line, they were repaired, and all computations were repeated completely. The repaired programs confirmed all statements.
+
+\textbf{Size.} \texttt{verify.sh} repeats everything for $3\le N\le9$, Proposition \ref{prop:W} and the controls in about ten minutes on one processor core; $N=10$ is an option and takes about twenty minutes more. Each further ion multiplies the number of boxes by about five.
+
+\subsection*{Statement on the use of AI}
+The proofs, the programs and the text were made by AI systems. A separate AI system checked an earlier version of the proofs and programs and found the faults mentioned above. Another one derived Section~\ref{sec:large} and inequality \eqref{F3} again, read both programs line by line, and compared $3529$ certified boxes of \texttt{winB} and $3708$ of \texttt{covB} with a separate floating point evaluation; it found no error in them. No human specialist has checked the work.
+
+\appendix
+\section{The table of the window inequality}\label{app}
+All numbers are exact decimals. The matrices are symmetric, and $c_{pq}=c_{5-q,5-p}$; the rows for $p$ and $6-p$ of $\tau$ and $\cN$ are mirror images.
+\begin{center}\footnotesize
+\begin{tabular}{l@{\quad}l}
+$j=1$:&$c_{01}=0.24391$, $c_{12}=0.15$, $c_{23}=0.21218$, $c_{34}=0.15$, $c_{45}=0.24391$\\
+$j=2$:&$c_{02}=0.12009$, $c_{13}=0.37991$, $c_{24}=0.37991$, $c_{35}=0.12009$\\
+$j=3$:&$c_{03}=0.24239$, $c_{14}=0.51522$, $c_{25}=0.24239$\\
+$j=4,5$:&$c_{04}=0.5$, $c_{15}=0.5$;\quad$c_{05}=1$
+\end{tabular}
+
+\medskip
+\begin{tabular}{r|rrrrr}
+$\cN_{pq}$&1&2&3&4&5\\\hline
+1&0.09094&0.00630&0.01022&0.00070&0.00021\\
+2&0.00630&0.06227&0.01168&$-0.01369$&0.00070\\
+3&0.01022&0.01168&0.10028&0.01168&0.01022\\
+4&0.00070&$-0.01369$&0.01168&0.06227&0.00630\\
+5&0.00021&0.00070&0.01022&0.00630&0.09094
+\end{tabular}
+
+\medskip
+\begin{tabular}{r|rrrrrr}
+$\tau_{pk}$&$k=0$&1&2&3&4&5\\\hline
+$p=1,5$&0.156665&$-0.249075$&0.131115&$-0.0905$&$-0.007185$&0.03237\\
+$p=2,4$&$-0.019275$&0.14974&$-0.166865$&0.0812&$-0.14845$&0.12369\\
+$p=3$&$-0.27478$&0.19867&0.0715&0.0186&0.31127&$-0.31212$
+\end{tabular}
+
+\medskip
+\begin{tabular}{r|rr}
+$\tau'_{pk}$&$k=0$&1\\\hline
+$p=1,4$&0.12388&$-0.033005$\\
+$p=2,3$&$-0.12388$&0.033005
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}\small
+\bibitem{BKW} G. Birkl, S. Kassner, H. Walther, Multiple-shell structures of laser-cooled ${}^{24}$Mg${}^+$ ions in a quadrupole storage ring, Nature 357 (1992), 310--313.
+\bibitem{Dub} D. H. E. Dubin, Theory of structural phase transitions in a trapped Coulomb crystal, Phys. Rev. Lett. 71 (1993), 2753--2756.
+\bibitem{Enz} D. G. Enzer et al., Observation of power-law scaling for phase transitions in linear trapped ion crystals, Phys. Rev. Lett. 85 (2000), 2466--2469.
+\bibitem{FDCM} S. Fishman, G. De Chiara, T. Calarco, G. Morigi, Structural phase transitions in low-dimensional ion crystals, Phys. Rev. B 77 (2008), 064111.
+\bibitem{HSV} D. P. Hardin, E. B. Saff, O. V. Vlasiuk, Generating point configurations via hypersingular Riesz energy with an external field, SIAM J. Math. Anal. 49 (2017), 646--673; arXiv:1605.03840.
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, IEEE Trans. Comput. 66 (2017), 1281--1292.
+\bibitem{Mor1} E. J. Moreno Mej\'ia, Certified dimensional transitions of ion crystals in anisotropic traps: code, branch-and-bound trees and certificates, Zenodo (27 November 2026), \href{https://doi.org/10.5281/zenodo.24606002}{doi:10.5281/zenodo.24606002}.
+\bibitem{Mor2} E. J. Moreno Mej\'ia, Certified ground states of two-species ion chains: code, branch-and-bound trees and certificates, version 1.1, Zenodo (8 December 2026; version 1.0: 30 November 2026), \href{https://doi.org/10.5281/zenodo.24963226}{doi:10.5281/zenodo.24963226}.
+\bibitem{MF} G. Morigi, S. Fishman, Eigenmodes and thermodynamics of a Coulomb chain in a harmonic potential, Phys. Rev. Lett. 93 (2004), 170602.
+\bibitem{Rump} S. M. Rump, Verification of positive definiteness, BIT Numer. Math. 46 (2006), 433--452.
+\bibitem{Sch} J. P. Schiffer, Phase transitions in anisotropically confined ionic crystals, Phys. Rev. Lett. 70 (1993), 818--821.
+\bibitem{SMF} E. Shimshoni, G. Morigi, S. Fishman, Quantum zigzag transition in ion chains, Phys. Rev. Lett. 106 (2011), 010401.
+\bibitem{Ste} A. Steane, The ion trap quantum information processor, Appl. Phys. B 64 (1997), 623--643.
+\end{thebibliography}
+\end{document}
