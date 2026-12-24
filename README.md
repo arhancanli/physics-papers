@@ -127,6 +127,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Long chains separate at weak repulsion: a demixing theorem for dense lattice packings of chains | `long-chains-demix/` | complete |
 | Tunnelling with friction: the exponent of the escape rate from a metastable well coupled to an exactly ohmic transmission line | `tunnelling-with-friction/` | complete |
 | Zero-temperature long-range order of d-wave electron pairs away from half filling in a designed Hubbard lattice with hierarchical hopping | `pair-order-repulsion-tree/` | complete |
+| A growing, trailing two-armed spiral mode of Zang's cut-out Mestel disc: a computer-assisted proof | `spiral-mode/` | complete |
 
 More papers are added when their last checks are done.
 

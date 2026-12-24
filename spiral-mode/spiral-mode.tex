@@ -1,0 +1,476 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,microtype,xcolor}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\authorline}{Arhan Canli}
+\newcommand{\datalink}{\url{https://github.com/arhancanli/physics-papers}}
+\newcommand{\aistatement}{The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.}
+\newcommand{\kindname}{Theorem}
+\newcommand{\titleend}{a computer-assisted proof}
+\newcommand{\weshow}{we prove with computer assistance}
+\newcommand{\tablestatus}{Upper bounds, except for $\abs{\delta_1}$ (lower bound) and the numerical roots (floating point).}
+\newtheorem{theorem}{\kindname}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\nn}[1]{\lVert#1\rVert}
+\newcommand{\av}[1]{\langle#1\rangle}
+\newcommand{\e}[1]{\cdot10^{#1}}
+\newcommand{\dd}{\,d}
+\newcommand{\Hs}{\mathcal H}
+\newcommand{\Ms}{\mathsf M}
+\newcommand{\om}{\omega}\newcommand{\al}{\alpha}\newcommand{\be}{\beta}\renewcommand{\th}{\vartheta}
+\renewcommand{\Re}{\operatorname{Re}}\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\file}[1]{\texttt{\small #1}}
+\begin{document}
+\title{A growing, trailing two-armed spiral mode\\ of Zang's cut-out Mestel disc:\\ \titleend}
+\author{\authorline}
+\date{Version 1, December 2026}
+\maketitle
+\begin{abstract}
+\noindent Discs of stars can develop spiral patterns out of their own gravity. A standard example is a model of Zang (1976): an infinitely thin disc with a flat rotation curve and the exact Newtonian force, in which the stars near the centre do not take part. Its two-armed spiral mode has been known since then from floating-point calculations. For the model with cut-out index $N=4$, velocity parameter $q=6$ and Toomre number $Q=1.000$, \weshow{} that the linearised equations have exactly one two-armed mode with frequency $\om$ in the disc $\abs{\om-(0.878886+0.127205\,i)}\le3\e{-6}$ (unit $v_0/R_0$); it grows, by a factor $6.2$ in one turn of the pattern, and leading waves carry less than one per cent of its gravitational energy, so it is a trailing spiral. The result is about a linear equation in one idealised model. At the radius $R_0$ of the cut-out, $55$ per cent of the mass is held fixed, the halo does not respond, there is no gas and no thickness, and what happens when the pattern has become strong is not treated. Other growing modes are not excluded: numerically the same disc has one-armed modes, the fastest of them almost as fast as the two-armed one. This is not an explanation of the arms of observed galaxies. The proofs and the checks were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\noindent\textbf{Programs and data:} \datalink
+
+\noindent\textbf{Use of AI tools:} \aistatement
+
+\section{The question in plain words}\label{sec:plain}
+
+A disc galaxy is, to a good approximation, a few hundred thousand million stars that move under their common gravity and almost never collide. Each star runs around the centre and at the same time swings a little inwards and outwards. If the stars were spread evenly around the centre, nothing would distinguish one direction from another. Suppose now that somewhere there are slightly too many stars. This surplus attracts other stars, their paths change, and the change makes a new surplus somewhere else. Will the disturbance fade away, or will it feed itself?
+
+There is one kind of disturbance for which the answer is simple, a \emph{mode}: a pattern that keeps its shape, turns with a fixed speed and grows (or decays) at a fixed rate. If one mode grows faster than all other disturbances, one expects a general small disturbance to approach its shape as long as it is small. Two-armed spirals of this kind have been computed for many models of discs since the 1970s. Figure~\ref{fig}(a) shows the one that this paper is about. Its arms are \emph{trailing}: the outer ends lag behind the rotation, as in almost all observed spirals. The equations of motion have no preference between the two senses. Run the film backwards and look at it in a mirror: the result again obeys the equations. So the trailing sense must be connected with the word \emph{growing}, and it is: the mirror image is a leading spiral that decays at the same rate.
+
+All these modes come from computations: the integral equation for the pattern is replaced by a matrix, and an eigenvalue of the matrix is found. This tells very reliably what the answer is, but it does not say how far the exact equation, with infinitely many unknowns, may be from the matrix. In this paper we go through this calculation for one famous model and bound every error: of cutting off the infinitely many waves, of the finite grid, of the finite number of orbits and harmonics, and of the arithmetic of the computer. In plain words:
+
+\begin{quote}
+Zang's disc has a two-armed pattern that turns with the angular speed $0.43944\,v_0/R_0$ and grows with the rate $0.12720\,v_0/R_0$. Near these two numbers there is no second one. At least $99$ per cent of its gravitational energy belongs to trailing waves.
+\end{quote}
+
+Here $v_0$ is the speed of rotation, the same at all radii, and $R_0$ is the radius inside which most of the mass is held fixed. If, only to have an example, $v_0=220$ km/s and $R_0=2$ kpc, the unit of time $R_0/v_0$ is $9$ million years; the pattern turns once in $127$ million years and grows by the factor $e$ in $70$ million years. A pattern that grows sixfold in each turn does not stay small for long, and then the equation used here no longer applies. What a real galaxy does afterwards is a different and harder question, and a real galaxy also has gas, a thickness, a bulge and a halo that can respond.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{figures/mode.pdf}
+\caption{The mode in floating point; an illustration, not a part of the proof. (a) Surplus (red) and deficit (blue) of stars, divided by the density $v_0^2/(2\pi GR)$ and scaled to the largest value $1$; size and phase have no meaning. The stars and the pattern turn counterclockwise. Dotted: the radius $R_0$ of the cut-out; dashed: corotation, $2.28R_0$, where stars on circular orbits turn as fast as the pattern. (b) Distribution of the gravitational self-energy over logarithmic spirals $e^{i(2\theta+\al\ln R)}$: $\al>0$ is trailing, with pitch angle $\arctan(2/\al)$, $\al<0$ is leading. For a straight bar the two halves would be equal.}
+\label{fig}
+\end{figure}
+
+\section{Model and results}\label{sec:model}
+
+\paragraph{The disc.} Stars move in the plane in the fixed potential $\Phi_0=v_0^2\ln R$ and in the Newtonian field of their own disturbance; the disc has no thickness and the force between two mass elements is exactly $1/r^2$, without softening. Let $E$ be the energy and $L$ the angular momentum of a star per unit mass. The undisturbed distribution function is (Zang \cite{Zang}, Toomre \cite{Toomre77,Toomre81}, Evans and Read \cite{ER1,ER2})
+\begin{equation}\label{f0}
+f_0(E,L)=c_f\,L^{6}e^{-7E/v_0^2}\,H\!\Big(\frac{L}{R_0v_0}\Big)\quad(L>0),\qquad f_0=0\quad(L\le0),\qquad H(x)=\frac{x^4}{1+x^4}.
+\end{equation}
+All stars rotate in the direction of increasing $\theta$. The constant $c_f$ is fixed by the condition that without the factor $H$ the surface density would be $v_0^2/(2\pi GR)$, which is the density that carries $\Phi_0$ by itself (Mestel's disc \cite{Mestel}). In the notation of the cited papers this is $q=\gamma=6$ and cut-out index $N=4$. The radial velocity dispersion is $\sigma=v_0/\sqrt7$, and Toomre's number \cite{Toomre64} $Q=\sigma\kappa/(3.3583\,G\Sigma)$ is $1.0001$ where $H=1$. From here on $v_0=R_0=1$.
+
+\paragraph{What is held fixed.} The factor $H$ removes stars of small angular momentum. The removed mass is replaced by a rigid component that gives the undisturbed force but does not respond. The moving stars carry $9$ per cent of the density $v_0^2/(2\pi GR)$ at $0.54R_0$, $45$ per cent at $R_0$, $75$ per cent at $1.5R_0$, $92$ per cent at corotation ($2.28R_0$) and $97$ per cent at $3R_0$. So at $R_0$ itself $55$ per cent of the mass is rigid. There is no outer cut-out: the disc is infinite and has infinite mass.
+
+\paragraph{Linearised equations.} With $H_0=\frac12\abs v^2+\ln R$ and the Poisson bracket $\{\cdot,\cdot\}$,
+\begin{equation}\label{lin}
+\partial_tf_1+\{f_1,H_0\}+\{f_0,\phi_1\}=0,\qquad \phi_1(x)=-G\int\!\!\int\frac{f_1(x',v)}{\abs{x-x'}}\dd v\dd x'.
+\end{equation}
+The natural space for two-armed disturbances is
+\[
+\Hs=\Big\{f=e^{2i\theta}g(R,v_R,v_\theta)\ \text{supported in}\ L>0:\ \nn f^2=\int\frac{\abs f^2}{f_0}\dd x\dd v<\infty\Big\}.
+\]
+A mode is a solution $f_1=\Re[e^{-i\om t}F]$ with $F\in\Hs$, $F\ne0$; $\Re\om/2$ is the angular speed of the pattern and $\Im\om$ its growth rate.
+
+\begin{theorem}[one mode]\label{th:one}
+Put $\om_0=0.878886+0.127205\,i$. In the disc $\abs{\om-\om_0}\le3\e{-6}$ there is exactly one $\om_*$ for which \eqref{lin} has a mode with $m=2$ arms. Its function $F\in\Hs$ is unique up to a factor.
+\end{theorem}
+
+So the pattern speed is $0.439443$ and the growth rate $0.127205$, both within $3\e{-6}$. In one turn of the pattern the mode grows by the factor $6.2$; corotation is at $2.276R_0$. By Lemma~\ref{le:space} below the solution of the linear initial value problem that starts in $F$ grows like $e^{0.1272\,t}$ in $\Hs$. Numerically $\om_*=0.8788859+0.1272045\,i$.
+
+To say \emph{trailing} precisely, write the potential of the mode as a superposition of logarithmic spirals,
+\begin{equation}\label{logsp}
+\phi(R)e^{2i\theta},\qquad \phi(R)=R^{-1/2}\int_{\R}b(\al)\,e^{i\al\ln R}\dd\al .
+\end{equation}
+Along a crest of the wave $\al$ the phase $2\theta+\al\ln R$ is constant, so for $\al>0$ the angle decreases with $R$, against the rotation: a trailing spiral with pitch angle $\arctan(2/\al)$. For $\al<0$ it is leading. The gravitational self-energy is diagonal in $\al$: it is $-\mathrm{const}\int\abs{a_0}^2\dd\al$ with $a_0=b/\sqrt{K}$ and an explicit even function $K>0$ (Section~\ref{sec:red}).
+
+\begin{theorem}[trailing]\label{th:trail}
+For the mode of \kindname~\ref{th:one}
+\[
+\int_{-\infty}^0\abs{a_0}^2\dd\al\le0.0099\int_{-\infty}^\infty\abs{a_0}^2\dd\al .
+\]
+\end{theorem}
+
+For a straight bar, and for any figure that is its own mirror image, the left side would be one half of the integral on the right. The bound that comes out of the computation is $0.0094$; the numerical value is $0.00933$. In floating point $94.2$ per cent of the energy lie between $\al=2$ and $\al=12$, that is, pitch angles between $45$ and $9.5$ degrees; the potential is largest at $1.61R_0$ and its pitch angle is $21.6$, $24.9$ and $14.8$ degrees at $R_0$, $2R_0$ and $4R_0$.
+
+\begin{remark}[mirror image; Lynden-Bell and Ostriker \cite{LBO}]
+Equation \eqref{lin} is invariant under $t\to-t$ combined with $\theta\to-\theta$ and the corresponding change of the velocities. The mirror image of our mode is therefore a leading spiral that decays with the rate $\Im\om_*$. The trailing sense is tied to growth. In the calculation this is visible in Lemma~\ref{le:rot}: the kernel that couples waves decays slowly in the direction of growing $\al$, with the rate $\arg\om=0.144$, because the stars near the resonances are kept at a positive distance from them only by the growth.
+\end{remark}
+
+\section{What is not shown}\label{sec:not}
+
+\begin{itemize}
+\item \textbf{Other modes of the same disc.} \kindname~\ref{th:one} concerns one small disc of frequencies and $m=2$. In floating point (Table~\ref{tab:m}) there is no other two-armed mode with a growth rate above $0.02$, none with $m=0$, $3$ or $4$ arms, and there are five one-armed modes, with the growth rates $0.1190$, $0.0950$, $0.0567$, $0.0404$ and $0.0265$. The fastest is a little slower than the two-armed mode; Evans and Read list it with $0.119035$. A disturbance of the disc will in general excite both. For $m=1$ the assumption that the rigid component stays at rest is more doubtful than for $m=2$. Nothing is shown here about $m\ne2$.
+\item \textbf{The role of the cut-out.} The growth depends on the inner cut-out (Table~\ref{tab:N}). For $N=1,2$ no growing two-armed mode was found at this $Q$ (Zang found none unless $N>2$, as quoted in \cite[Section 4.1]{SE}), and for $N=3$ the rate is $0.022$. In the disc without a cut-out the reflection at the centre is not determined \cite{GE}. The usual picture is that the cut-out reflects waves which would otherwise be absorbed at the inner Lindblad resonance; swing amplification does the rest \cite{Toomre81}. Nothing is shown here about this mechanism.
+\item \textbf{Nonlinear behaviour.} Saturation, life time and recurrence of the pattern are not treated. The equation is linear.
+\item \textbf{The model.} The halo and the inner mass are rigid; no gas, no thickness, one value of $Q$. The zero in Section~\ref{sec:one} is simple, so by continuity one expects a similar mode for close parameters; we do not show this and give no range.
+\item \textbf{Observed galaxies.} Which of the proposed origins of spiral arms (modes, responses to companions or bars, recurrent short-lived patterns) is at work in a given galaxy is not touched; see the review \cite{SM}.
+\end{itemize}
+
+%MTABLE
+\begin{table}[t]
+\centering\footnotesize
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{$m=1$} & \multicolumn{2}{c}{$m=2$}\\
+$N$ & pattern speed & growth rate & pattern speed & growth rate\\
+\midrule
+1 & 0.085847 & 0.024053 & -- & --\\
+2 & 0.140888 & 0.065923 & -- & --\\
+3 & 0.170997 & 0.096969 & 0.433518 & 0.021843\\
+4 & 0.189628 & 0.119035 & 0.439460 & 0.127192\\
+5 & 0.202258 & 0.134777 & 0.445317 & 0.185191\\
+6 & 0.211327 & 0.146108 & 0.451135 & 0.222089\\
+\bottomrule
+\end{tabular}
+\caption{Values published by Evans and Read \cite[last table of the appendix, flat rotation curve, $\gamma=6$]{ER2} for the same family of discs with other cut-out indices $N$ (floating point, unit $v_0/R_0$; a dash means that no growing mode is listed). For $N=4$, $m=2$ our value is $0.439443$, $0.127205$; the difference of $2\e{-5}$ is of the size of the numerical errors of such tables.}
+\label{tab:N}
+\end{table}
+
+\section{Related work}\label{sec:related}
+
+\paragraph{The model.} Mestel \cite{Mestel} found the disc with a flat rotation curve that is in equilibrium by itself, Toomre \cite{Toomre64} the local criterion for axisymmetric stability. Zang \cite{Zang}, in a thesis supervised by Toomre, wrote the linear stability problem of the cut-out disc as an integral equation in the wave number $\al$ of logarithmic spirals and computed its modes. The results became known through Toomre's articles \cite{Toomre77,Toomre81}; Sellwood and Evans \cite[Section 4.1]{SE} quote the value $0.879+0.127\,i$ from the thesis for the disc studied here. With an additional outer cut-out the prediction is $0.879+0.128\,i$, and the frequencies measured in their particle simulations approach it when the number of particles grows to $2.5$ million. Evans and Read \cite{ER1,ER2} extended the theory to discs with other rotation curves; our derivation in Section~\ref{sec:red} is theirs in other variables. The logarithmic spirals and the matrix method for discs go back to Kalnajs \cite{Kal71,Kal77}. Demleitner and Fuchs \cite{DF} approximated the orbits and state in their abstract that in a ``standard'' cut-out disc only one-armed modes are unstable at the limit of axisymmetric stability; for $N\le2$ this agrees with Table~\ref{tab:N}, for $N=4$ it would not, and we have not compared the parameters. De Rijcke and Voulis \cite{DV} computed modes of a cored exponential disc with a general program; De Rijcke, Fouvry and Pichon \cite{DFP} used a Mestel disc in which only half of the mass responds to study how noise and grooves lead to spirals; Petersen et al.\ \cite{Petersen} recomputed the mode with a general program and found $0.878+0.126\,i$. All these results are numerical. In this sense the mode is old; only the error bounds are new.
+
+\paragraph{Waves and swing amplification.} The theory of spiral waves began with Lin and Shu \cite{LinShu}; the instability by amplification of a leading wave that swings into a trailing one is described by Toomre \cite{Toomre81}. The relation between the sense of the spiral and time reversal is due to Lynden-Bell and Ostriker \cite{LBO}. A recent review is \cite{SM}.
+
+\paragraph{Rigorous results on instability.} For the three-dimensional Vlasov--Poisson system Guo and Lin \cite{GL} proved instability criteria for galaxy models, and Wang, Guo, Lin and Zhang \cite{WGLZ} developed them for rotating models. For flat discs Fi\v{r}t and Rein \cite{FR} proved nonlinear \emph{stability} of certain steady states. In December 2026 several proofs of the radial-orbit instability of \emph{spherical} systems were posted in a public forum; one of them \cite{PC} announces growing modes of quadrupole type enclosed with a computer. We have not checked it. A growing mode of the Vlasov--Poisson equations with rigorous error bounds is therefore not new as such. In several searches up to 24 December 2026 (articles, preprints, repositories) we found no such result for a disc or for a spiral mode.
+
+\section{The idea of the calculation}\label{sec:idea}
+
+\paragraph{From the equation to numbers.} The undisturbed disc looks the same at all radii, except for the cut-out. A logarithmic spiral of the disturbance therefore produces, apart from the cut-out, again a logarithmic spiral with the same wave number. The cut-out mixes the wave numbers. So the problem becomes an equation $a_0=\Ms(\om)a_0$ for a function $a_0(\al)$ of one variable, with an explicit kernel, and a mode is a frequency for which $1$ is an eigenvalue of $\Ms(\om)$. This is Zang's equation. The kernel is an integral over the shapes of the orbits and a sum over the harmonics $l$ of the radial oscillation. A star is in resonance with the pattern when its frequency $l\kappa+2\Omega$ is equal to $\om$; for a growing mode this never happens exactly, but the distance is small.
+
+\paragraph{Turning the path.} The kernel contains an integral over the angular momentum $x=L$ with poles at the resonances, close to the path (Figure~\ref{fig2}(a)). We turn the path away from them by an angle $\th$. This multiplies the kernel by $e^{-\th(\be-\al)}$, does not change the eigenvalue, and brings the largest response of a single orbit down to $S=17.8$. Because gravity weakens with the wave number, $K(\al)\approx1/\al$, the part of the operator with $\abs\al>64$ has a norm below $0.28$ and can be eliminated.
+
+\paragraph{Why few points are enough.} After the turn everything is analytic in a strip, and the trapezoidal rule converges exponentially: with $8$ points per unit of $\al$ the error is $10^{-7}$, with $12$ points $10^{-12}$. The integral over the orbits is a Gauss rule with an exponentially small error as well. The price is that all bounds must be proved for complex orbits; this is done by covering an ellipse by small boxes and evaluating the orbits on each box in ball arithmetic.
+
+\paragraph{From an approximate to an exact statement.} In the end there is a matrix of $1025$ or $1537$ rows and a number, the norm of everything that has been left out, $2.6\e{-7}$ to $1.1\e{-6}$. For this matrix one computes a function $g(\om)$ that vanishes exactly when $1$ is an eigenvalue. On the circle $\abs{\om-\om_0}=3\e{-6}$ it differs from a linear function by less than the size of the linear function; so it has one zero inside, like the linear function. An error of the same kind enters the shape of the mode, and there it is multiplied by $e^{\th\al}$ when the path is turned back. This is harmless for leading waves, $\al<0$, and moderate up to $\al=12$, which is enough for \kindname~\ref{th:trail}.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.97\textwidth]{figures/kernel.pdf}
+\caption{(a) The plane of the angular momentum $x$. Dashed: the lines on which the resonances lie; crosses: poles that come from the cut-out factor. The integral along the positive axis is replaced by the integral along the turned path. (b) Size of the kernel of the turned operator at $\om=\om_0$ (floating point). It is concentrated near the diagonal, with a width of a few units, and decreases slowly along it, like $1/\abs\al$.}
+\label{fig2}
+\end{figure}
+
+\section{Reduction to an integral operator}\label{sec:red}
+
+\paragraph{Orbits.} An orbit is described by its angular momentum $x=L$, which is the radius of the circular orbit with this $L$, and by its shape. Put $R=x\rho$ and measure time in units of $x$; let $s$ be this time. Then $E=\ln x+\frac12+\frac12U^2$ with $U\ge0$, and
+\begin{equation}\label{orb}
+\rho'^2=1+U^2-2\ln\rho-\rho^{-2},\qquad \theta'=\rho^{-2}.
+\end{equation}
+Let $a\ge0$ be half of the oscillation of $\ln\rho$. The turning points are $\ln\rho=c\pm a$; inserting them in \eqref{orb} gives $e^{2c}=\sinh(2a)/(2a)$ and $U^2=2c+2a\coth2a-1$. We write
+\[
+y=\ln\rho=c-a\cos u .
+\]
+With $z=-\cos u$ the right side of \eqref{orb} is $2aP(z)$, $P(z)=\coth2a-z-e^{-2az}/\sinh2a$, and $P(\pm1)=0$. Hence
+\begin{equation}\label{G}
+ds=\frac{\rho}{G}\dd u,\qquad d\theta=\frac{du}{\rho G},\qquad G^2=\frac2a\,\frac{P(z)}{1-z^2}=\frac{8a}{\sinh2a}\sum_{n\ge0}\frac{(2a)^n}{(n+2)!}\,p_n(\cos u),
+\end{equation}
+$p_n(w)=w^n+w^{n-2}+\dots$ (down to $w$ or $1$). The series follows because $-P/(1-z^2)$ is the second divided difference of $P$ at $z,1,-1$, and the divided difference of $\xi^{n+2}$ at these points is $p_n(z)$. All quantities are analytic in $a$, also at $a=0$ (circular orbits), and even in $u$. The epicyclic and the angular frequency for $x=1$ are $\kappa(a)=2\pi/T$, $\Omega(a)=\Theta/T$, where $T$ and $\Theta$ are the integrals of $ds$ and $d\theta$ over a period. Let $\chi=\kappa s$, $\Delta=\theta-\Omega s$, let $\av\cdot$ be the mean over $\chi\in[0,2\pi]$, and
+\begin{equation}\label{Q}
+Q_l(\al,a)=\av{\rho^{-1/2+i\al}e^{2i\Delta-il\chi}},\qquad \nu_l(a)=l\kappa(a)+2\Omega(a),\qquad l\in\Z .
+\end{equation}
+
+\paragraph{Logarithmic spirals.} The surface density $R^{-3/2+i\al}e^{2i\theta}$ has, by a formula of Kalnajs \cite{Kal71}, the potential
+\begin{equation}\label{K}
+-2\pi GK(\al)\,R^{-1/2+i\al}e^{2i\theta},\qquad K(\al)=\frac12\left|\Gamma\big(\tfrac54+\tfrac{i\al}2\big)\Big/\Gamma\big(\tfrac74+\tfrac{i\al}2\big)\right|^2 .
+\end{equation}
+$K$ is even, decreases in $\abs\al$, $K(0)=0.4863$, and $\al K(\al)\to1$.
+
+\paragraph{Response.} Let the density of the disturbance be $e^{i(2\theta-\om t)}\int A(\al)R^{-3/2+i\al}\dd\al$ and $a_0=\sqrt K\,A$. For $\Im\om>0$ equation \eqref{lin} gives $f_1$ in terms of $\phi_1$: with the angles $\chi$ and $\theta_2=\theta-\Delta(\chi)$ of the orbit,
+\[
+f_1=\sum_l\frac{(l\kappa+2\Omega)x^{-1}\partial_Ef_0+2\,\partial_Lf_0}{(l\kappa+2\Omega)x^{-1}-\om}\,\phi_{1,l}\,e^{i(l\chi+2\theta_2-\om t)},\qquad \partial_Ef_0=-7f_0,\quad \partial_Lf_0=\Big(\frac6x+\frac{H'(x)}{H(x)}\Big)f_0 .
+\]
+Integrating over the velocities and expanding again in logarithmic spirals one finds $a_0=\Ms(\om)a_0$ in $L^2(\R,d\al)$ with
+\begin{equation}\label{M}
+\Ms(\om)=C_0\!\int\! d\mu(a)\sum_{l\in\Z}T_l^*D_lT_l,\ \ (T_lf)(t)=\int e^{i\al t}\sqrt{K(\al)}\,Q_l(\al,a)f(\al)\dd\al,\ \ d\mu=\frac{e^{-7U^2/2}U\dd U}{\kappa},
+\end{equation}
+where $D_l$ acts as multiplication by the function of $x=e^t$
+\begin{equation}\label{D}
+D_l(x)=\frac{(7\nu_l-12)H(x)-2xH'(x)}{\nu_l-\om x}
+\end{equation}
+and $1/C_0=\int\!\!\int_{w>0}w^6e^{7/2-7(u^2+w^2)/2}\dd u\dd w$. The normalisation is contained in the identity
+\begin{equation}\label{norm}
+2\pi C_0\int d\mu\,\av{\rho^{p}}=(7/2)^{(p+1)/2}\,\Gamma\big(\tfrac{6-p}2\big)\big/\Gamma\big(\tfrac72\big)=:J_p\qquad(p<6),
+\end{equation}
+which one gets by evaluating the integral over the orbits at a fixed radius in the velocities ($1/\rho$ is the velocity $w$). $J_{-1}=1$ expresses that $f_0$ without $H$ has the density $1/(2\pi GR)$.
+
+\paragraph{Derivation of \eqref{M}.} Use the angles $\chi$ and $\theta_2=\theta-\Delta(\chi)$. By \eqref{K} the potential of the disturbance has in these angles the Fourier coefficients
+\[
+\phi_{1,l}=-2\pi G\int K(\al)A(\al)\,x^{-1/2+i\al}Q_l(\al,a)\dd\al .
+\]
+Multiply the density of $f_1$ by $R^{-1/2-i\be}e^{-2i\theta}$ and integrate over the plane; by Fourier inversion in $\ln R$ this gives $4\pi^2A(\be)$. In phase space the volume element is $d^2x\,d^2v=(L/\kappa)\dd E\dd L\dd\chi\dd\theta_2$ with $L=x$, $dE=U\dd U$, and $f_0=c_fe^{-7/2}x^{-1}e^{-7U^2/2}H(x)$. The fraction in the formula for $f_1$ is $-D_l(x)f_0/H(x)$. So
+\[
+A(\be)=2\pi Gc_fe^{-7/2}\int\frac{\dd x}x\int\frac{e^{-7U^2/2}U\dd U}{\kappa}\sum_l\overline{Q_l(\be,a)}\,D_l(x)\int x^{i(\al-\be)}K(\al)Q_l(\al,a)A(\al)\dd\al ,
+\]
+and the density of $f_0$ without $H$ gives $2\pi Gc_f\int\!\!\int_{w>0}w^6e^{-7(u^2+w^2)/2}\dd u\dd w=1$. With $a_0=\sqrt KA$ and $t=\ln x$ this is \eqref{M}.
+
+\begin{lemma}\label{le:norm}
+For real $\al$, $\sum_l\abs{Q_l(\al,a)}^2=\av{1/\rho}$. For functions $w_1,w_2$ of $\al$ one has $\nn{w_1\Ms w_2}\le S\,\sup(\abs{w_1}\sqrt K)\,\sup(\abs{w_2}\sqrt K)$, $S=\sup_{l,a,x}\abs{D_l(x)}$.
+\end{lemma}
+\begin{proof}
+The sum is Parseval's identity in $\chi$. For $g=w_2f$, Plancherel's identity in $t$ gives $\sum_l\nn{T_lg}^2=2\pi\int K\sum_l\abs{Q_l}^2\abs g^2\dd\al=2\pi\av{1/\rho}\int K\abs{g}^2\dd\al$. Use the Cauchy--Schwarz inequality in $l$ and $a$, and \eqref{norm} with $p=-1$.
+\end{proof}
+
+\begin{lemma}[rotation]\label{le:rot}
+Let $-\arg\om<\th<\pi/4$ and let $\Ms_\th(\om)$ be the operator \eqref{M} with $D_l(xe^{i\th})$ instead of $D_l(x)$. The kernel of $\Ms_\th$ is $e^{-\th(\be-\al)}$ times the kernel $\Ms(\be,\al)$. The map $a_0\mapsto e^{-\th\al}a_0$ is a bijection from the eigenvectors of $\Ms$ in $L^2$ with eigenvalue $1$ to those of $\Ms_\th$. In particular, for an eigenvector $a_0$, $e^{k\al}a_0\in L^2$ for $-\pi/4<k<\arg\om$.
+\end{lemma}
+\begin{proof}
+The kernel contains $\int e^{i(\al-\be)t}D_l(e^t)\dd t$. The poles of $D_l$ are at $x=\nu_l/\om$, with argument $-\arg\om$ or $\pi-\arg\om$, and at $x^4=-1$. Shifting the path to $t+i\th$ crosses none of them, which gives the formula for the kernel. $S(\th)$ is bounded for $\th$ in compact subintervals and $K(\al)\to0$. So, for $\th'$ between $0$ and $\th$ and $P$ the projection to $\abs\al\le n$, $P'=1-P$, one has $\nn{P'\Ms_{\th'}P'}\le\frac12$ if $n$ is large. Let $a=\Ms_{\th}a$. Then $P'a=\sum_k(P'\Ms_\th P')^kP'\Ms_\th Pa$, and with the weight $W=e^{(\th-\th')\al}$ this becomes $WP'a=\sum_k(P'\Ms_{\th'}P')^kP'\Ms_{\th'}P\,Wa$, which converges in $L^2$. So $Wa\in L^2$ and $Wa=\Ms_{\th'}Wa$.
+\end{proof}
+
+\begin{lemma}[the space]\label{le:space}
+In $\Hs$ let $\mathcal L_0f=-\{f,H_0\}$ and $\mathcal Bf=\nabla\phi_f\cdot\nabla_vf_0$, $\phi_f$ the Newtonian potential of $f$. Then $\mathcal L_0$ generates a unitary group and $\mathcal B$ is bounded. For $\Re\lambda>0$ the number $\lambda$ is an eigenvalue of $\mathcal L_0+\mathcal B$ in $\Hs$ if and only if $1$ is an eigenvalue of $\Ms(i\lambda)$ in $L^2(\R,d\al)$, with the same geometric multiplicity.
+\end{lemma}
+\begin{proof}
+$f_0$ is constant along the orbits, and orbits with $L>0$ exist for all times; so $\mathcal L_0$ is skew-adjoint. Let $\Sigma_f$ be the surface density of $f$ (without $e^{2i\theta}$), $\mathcal S=R^{3/2}\Sigma_f$ and $t=\ln R$. The Cauchy--Schwarz inequality in $v$ and $\Sigma_{f_0}\le1/(2\pi GR)$ give $\int\abs{\mathcal S}^2\dd t\le C\nn f^2$. By \eqref{K} the potential is $R^{-1/2}\mathcal P(t)$, and the Fourier transform of $\mathcal P$ is that of $\mathcal S$ times $-2\pi GK$. Since $\abs\al K(\al)$ is bounded, $\abs{\nabla\phi_f}=R^{-3/2}h$ with $\nn h_{L^2(dt)}\le C\nn{\mathcal S}$. From $H(x)\le\min(1,x^4)$ one gets $\int\abs{\nabla_vf_0}^2/f_0\dd v\le CR^{-1}\min(1,R^4)$, and so
+\[
+\nn{\mathcal Bf}^2\le C\int R^{-2}\min(1,R^4)\,h^2\dd t\le C'\nn f^2 .
+\]
+(Here the inner cut-out is needed. Without it $\mathcal B$ is unbounded because of the region near $R=0$.) If $(\mathcal L_0+\mathcal B)f=\lambda f$ with $f\ne0$, then $f=(\lambda-\mathcal L_0)^{-1}\mathcal Bf$, so $\phi_f\ne0$; $\mathcal S\in L^2$ implies $a_0=\sqrt KA\in L^2$, and $a_0=\Ms(i\lambda)a_0$ by the derivation of \eqref{M}. Conversely an eigenvector $a_0$ decays exponentially by Lemma~\ref{le:rot}. So $\mathcal S,\mathcal P,\mathcal P'$ are in $L^2(dt)$, $g=\nabla\phi\cdot\nabla_vf_0\in\Hs$, and $f=(\lambda-\mathcal L_0)^{-1}g\in\Hs$ has the density with which we started.
+\end{proof}
+
+With $\om=i\lambda$, \kindname~\ref{th:one} is the statement that $1$ is an eigenvalue of $\Ms_\th(\om)$ for exactly one $\om$ in the disc, with a one-dimensional eigenspace.
+
+\begin{lemma}[size of $D$]\label{le:S}
+Let $z=\om xe^{i\th}$, $c=12+8/(1+x^4e^{4i\th})$ and $p=7z-c$. The supremum of $\abs{D}$ over all real values of $\nu$ is
+\[
+\abs{H(xe^{i\th})}\left(\Big|7+\frac{ip}{2\Im z}\Big|+\frac{\abs p}{2\Im z}\right).
+\]
+\end{lemma}
+\begin{proof}
+$xH'=4H/(1+x^4)$, so $D=H\,(7\nu-c)/(\nu-z)=H\,(7+p/(\nu-z))$. For real $\nu$ the number $1/(\nu-z)$ runs through the circle with centre $i/(2\Im z)$ and radius $1/(2\Im z)$.
+\end{proof}
+
+An evaluation in ball arithmetic over all $x>0$ and $\abs{\om-\om_0}\le10^{-5}$ gives $S\le17.776$ for $\th=0.32$, $23.352$ for $\th=0.50$, and $25.013$ for $\th=0.14$.
+
+\section{From the operator to a finite matrix}\label{sec:fin}
+
+Fix $\th=0.32$, $A=64$ and $h=\frac18$ or $\frac1{12}$ (a second program uses $\th=0.30$, $A=62$, $h=\frac1{11}$). Let $k(\be,\al)$ be the kernel of $\Ms_\th(\om)$ and
+\[
+\mathcal M=\big(h\,k(ih,jh)\big)_{i,j\in\Z}\quad\text{on }\ell^2(\Z).
+\]
+Nodes with $\abs{ih}\le A$ are called $\mathsf L$, the others $\mathsf H$.
+
+\begin{lemma}[trapezoidal rule in $\al$]\label{le:trap}
+Let $d=0.49$. There is an operator $\mathrm{Rem}(\om)$ on $\ell^2$, analytic in $\om$, with $\nn{\mathrm{Rem}}\le1.54\e{-7}$ for $h=\frac18$ and $\le7\e{-13}$ for $h=\frac1{12}$, such that $1-\Ms_\th(\om)$ and $1-\mathcal M(\om)-\mathrm{Rem}(\om)$ have kernels of the same dimension, for $\abs{\om-\om_0}\le10^{-5}$.
+\end{lemma}
+\begin{proof}
+$\sqrt K$ is analytic without zeros for $\abs{\Im\al}<\frac52$, and the integral over $t$ in the kernel converges for $\Im(\al-\be)$ between $-1$ and $4$; so $k$ is analytic for $\abs{\Im\al},\abs{\Im\be}\le d$. Let $X$ be the space of functions analytic in the strip $\abs{\Im\al}<d$ with $\nn f_X^2=\nn{f(\cdot+id)}^2_{L^2}+\nn{f(\cdot-id)}^2_{L^2}$, and $\Ms_hf=h\sum_jk(\cdot,jh)f(jh)$. By the residue theorem
+\[
+\int g\dd\al-h\sum_jg(jh)=-\sum_\pm\int\frac{g(\al\pm id)}{e^{\mp2\pi i(\al\pm id)/h}-1}\dd\al,\qquad \big|e^{\mp2\pi i(\al\pm id)/h}-1\big|\ge e^{2\pi d/h}-1 .
+\]
+With $g=k(\be,\cdot)f$, $\be\in\R\pm id$, this gives $\nn{\Ms_\th-\Ms_h}_X\le\delta:=2\mathcal N/(e^{2\pi d/h}-1)$, where $\mathcal N$ is the largest norm of the kernels $k(\be+i\sigma,\al+i\tau)$, $\sigma,\tau=\pm d$, on $L^2(\R)$.
+
+\emph{Bound of $\mathcal N$.} The shifted kernel is of the form \eqref{M} with $Q_l(\al+i\tau)$, $\overline{Q_l(\be-i\sigma)}$ and the weight $x^sD_l$, $s=\sigma-\tau$. Distinguish $x\le2\abs{\nu_l/\om}$ and $x>2\abs{\nu_l/\om}$; in the second region $\abs{\nu_l-\om x}\ge\frac12\abs\om x$. For $s>0$ this gives $\sup_x\abs{x^sD_l}\le c_1+c_2\abs{\nu_l/\om}^s$ with $c_1=42/\abs\om$, $c_2=2^sS+14\cdot2^{s-1}$; for $s\le0$ the bound $S+20/(\abs\om\sin(\th+\arg\om))$ is sufficient. Moreover $\sum_l\abs{Q_l(\al+i\tau)}^2=\av{\rho^{-1-2\tau}}$, and, because the numbers $\nu_l$ are the frequencies of $\rho^{-1/2-\tau+i\al}e^{2i\theta}$ along the orbit,
+\[
+\sum_l\nu_l^2\abs{Q_l(\al+i\tau)}^2=\big((\tfrac12+\tau)^2+\al^2\big)\av{\rho'^2\rho^{-3-2\tau}}+4\av{\rho^{-5-2\tau}} .
+\]
+H\"older's inequality bounds the sum with $\abs{\nu_l}^s$, and after integration over $a$ all means are given by \eqref{norm}, with a factor $\frac17$ for $\rho'^2$. The supremum over $\al$ is taken in ball arithmetic: $\mathcal N\le86.8$.
+
+\emph{Transfer to $\ell^2$.} $\Ms_h=\mathcal E\mathcal S$ with the sampling $\mathcal Sf=(f(jh))_j$ and $\mathcal Ev=h\sum_jk(\cdot,jh)v_j$, and $\mathcal M=\mathcal S\mathcal E$. In the norm $h\sum\abs{v_j}^2$ one has $\nn{\mathcal S}\le0.7072$ (by the Fourier transform) and $\nn{\mathcal E}\le62.1$ (as $\mathcal N$, with $\tau=0$; for the second program $62.7$, and there $\nn{\mathrm{Rem}}\le1.6\e{-11}$). Since $\delta<1$, $1-\Ms_\th=(1-\Xi)\big(1-(1-\Xi)^{-1}\mathcal E\mathcal S\big)$ with $\Xi=\Ms_\th-\Ms_h$, and the kernel of $1-(1-\Xi)^{-1}\mathcal E\,\mathcal S$ in $X$ is mapped by $\mathcal S$ bijectively to the kernel of $1-\mathcal S(1-\Xi)^{-1}\mathcal E$ in $\ell^2$. Put $\mathrm{Rem}=\mathcal S(1-\Xi)^{-1}\mathcal E-\mathcal S\mathcal E$; its norm is at most $0.7072\,\delta\,\nn{\mathcal E}/(1-\delta)$. Eigenvectors of $\Ms_\th$ in $L^2$ belong to $X$, because $a=\Ms_\th a$ and the kernel is analytic.
+\end{proof}
+
+\begin{remark}[periodised weights]
+For sums over nodes instead of integrals the Fourier transform in $t$ lives on a period $P=2\pi/h\ge50$, and $\abs{D_l(t)}$ has to be replaced by $\sum_n\abs{D_l(t+nP)}$. Since $\abs{D_l}\le ce^{4t}$ for $t\le0$ and $\le c(1+\abs{\nu_l})e^{-t}$ for $t\ge\ln(2\abs{\nu_l/\om})$, all terms but one contribute less than $10^{-8}S$ if $\abs{\nu_l}\le10^5$. For $\abs{\nu_l}>10^5$ and $\abs\al\le10^3$ use $\sum\abs{Q_l}^2\le10^{-20}\sum\nu_l^4\abs{Q_l}^2\le c\,10^{-20}\al^4$. For $\abs\al>10^3$ the weight is at most $S(2+\ln^+\!\abs{\nu_l}/P)$, and $K(\al)$ is more than $15$ times smaller than $K(64)$, the only value that is used there. The programs add $10^{-8}S$.
+\end{remark}
+
+\begin{lemma}[large wave numbers]\label{le:tail}
+Let $\mathcal M'=\mathcal M+\mathrm{Rem}$ and $W_e=e^{-0.15(A-\abs{\be})}$ on $\mathsf L$. Then $1-\mathcal M'$ on $\ell^2$ is singular if and only if
+\[
+1-\mathcal M_{\mathsf{LL}}(\om)-W_eT(\om)W_e-E(\om)
+\]
+on $\mathsf L$ is singular, with the same dimension of the kernel. $T$ and $E$ are analytic in $\om$, $\nn T\le0.396$ and $\nn E\le8.2\e{-7}$ for $h=\frac18$, $\le4\e{-12}$ for $h=\frac1{12}$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{le:norm}, $\nn{\mathcal M_{\mathsf{HH}}}\le S\,K(64)\le0.2777$. So the block $\mathsf H$ can be eliminated: the Schur complement is $1-\mathcal M'_{\mathsf{LL}}-\mathcal M'_{\mathsf{LH}}(1-\mathcal M'_{\mathsf{HH}})^{-1}\mathcal M'_{\mathsf{HL}}$. For $\al>A$ and $\be\in\mathsf L$ the factor $e^{0.18(\al-\be)}$, which by Lemma~\ref{le:rot} changes $\th$ into $\th+0.18$, is at least $e^{0.18(A-\abs\be)}$; for $\al<-A$ use $\th-0.18$. Moreover $e^{-0.03(A-\abs\be)}\sqrt{K(\be)}\le\sqrt{K(A)}$ on all nodes, which is checked. Hence $\nn{W_e^{-1}\mathcal M_{\mathsf{LH}}}$ and $\nn{\mathcal M_{\mathsf{HL}}W_e^{-1}}$ are at most $K(64)\sqrt{23.352^2+25.013^2}$, and $\nn T$ is at most the square of this number divided by $1-0.2777$. $E$ collects $\mathrm{Rem}_{\mathsf{LL}}$ and the products with $\mathrm{Rem}_{\mathsf{LH}}$, $\mathrm{Rem}_{\mathsf{HL}}$, where $\nn{\mathcal M_{\mathsf{LH}}}\le S\sqrt{K(0)K(64)}$. (For the parameters of the second program the same steps, with $S\le22.02$ for $\th=0.48$ and $S\le26.87$ for $\th=0.12$, give $\nn T\le0.440$.)
+\end{proof}
+
+\paragraph{Integral over the orbit amplitude.} In \eqref{M} we write $U\dd U=\frac12(U^2)'\dd a$ and use the Gauss rule with $n_a$ nodes on $0\le a\le2.1$. The part $a>2.1$ has the mass $2\pi C_0\int_{a>2.1}\av{1/\rho}\dd\mu\le2.25\e{-8}$: $\av{1/\rho}/\kappa$ is the mean of $1/G$ over $u$, and $P/(1-z^2)$ decreases in $z$, which gives $1/G\le1.01\sqrt a$ there.
+
+\begin{lemma}[Gauss rule]\label{le:gauss}
+The matrix-valued integrand is analytic in $a$ in the ellipse with foci $0$ and $2.1$ and parameter $1.06$ (half axes $1.0518$ and $0.0612$). The error of the Gauss rule is at most $1.5\e{-12}$ for $500$ nodes and $1.7\e{-9}$ for $440$ nodes, in operator norm.
+\end{lemma}
+\begin{proof}
+For complex $a$ we keep $\chi$ real. This defines a path $u(\chi,a)$ as long as $\Re\chi_u>0$, and
+\[
+\abs{\Im u}\le\abs{\Im a}\sup\abs{\partial_au},\qquad \abs{\Im y}\le\abs{\Im a}\sup\abs{\partial_ay},\qquad \abs{\Im\Delta}\le\abs{\Im a}\sup\abs{\partial_a\Delta},
+\]
+derivatives at fixed $\chi$. A covering of the ellipse by $1070$ columns of boxes in $a$, and of $0\le\Re u\le\pi$, $\abs{\Im u}\le0.13$, is evaluated in ball arithmetic. It shows $\Re\chi_u>0$, $\abs{\Im a}\sup\abs{\partial_au}<0.13$ (so the path stays in the strip), and that $\kappa$, $2\Omega-\kappa$, $\kappa-\Omega$ have arguments below $\varphi=13.7$ degrees; hence $\nu_l$ stays within $\varphi$ of the real axis for all $l$, and
+\[
+\abs{D_l}\le\frac{2\,(7+20\cdot0.755/\abs\om)}{\sin(\th+\arg\om-\varphi-10^{-3})} .
+\]
+Parseval's identity holds on the path with real $\chi$; so $\sum_l\abs{Q_l(\al,a)}^2\le\sup e^{-\Re y+2\abs\al\abs{\Im y}+4\abs{\Im\Delta}}$, uniformly in the number of harmonics. With the factor $e^{-7U^2/2}$ the integrand is at most $10^{8.3}$ times the constants. A function bounded by $B$ in the ellipse is approximated by polynomials of degree $2n_a-1$ up to $2B\cdot1.06^{-(2n_a-1)}/0.06$, and the Gauss rule integrates these exactly.
+\end{proof}
+
+\section{Computing the matrix with error bounds}\label{sec:num}
+
+What remains is a finite sum. For nodes $a_j$ with weights $\mu_j$ (which include $2\pi C_0$),
+\begin{equation}\label{sum}
+\mathcal M(\be,\al)\approx\sum_j\frac{h\mu_j}{2\pi}\sum_l\sqrt{K(\be)K(\al)}\,\overline{Q_l(\be)}Q_l(\al)F_l(\al-\be),\qquad F_l(\eta)=\int e^{i\eta t}D_l(e^{t+i\th})\dd t .
+\end{equation}
+
+\paragraph{The response integral.} Take logarithms with argument between $\th$ and $\th+2\pi$. Let $z_0=\nu/\om$, $p_k=e^{i\pi(2k+1)/4}$, $g_k=1/(\nu-\om p_k)$, and $n(\nu)=H(7\nu-20+8H)$ with $H=H(z_0)$. Closing the path in the plane cut along the ray $\arg z=\th$ gives for $\eta\ne0$
+\begin{equation}\label{F}
+F_l(\eta)=\frac{2\pi i\,e^{\th\eta}}{1-e^{-2\pi\eta}}\Big\{-\frac{n(\nu)}\nu z_0^{i\eta}+\frac14\sum_{k=0}^3p_k^{i\eta}\Big[(7\nu-12+2i\eta)g_k+2\om p_kg_k^2\Big]\Big\},
+\end{equation}
+where the double poles at $z^4=-1$ have been reduced by an integration by parts, and
+\[
+F_l(0)=\frac{n(\nu)}\nu\ln z_0-\frac14\sum_k\Big(\ln p_k\big[(7\nu-12)g_k+2\om p_kg_k^2\big]+2g_k\Big).
+\]
+The derivative in $\om$ is computed from the differentiated formulas.
+
+\paragraph{The orbit averages.} For each $a_j$ the values $y$, $G$ at $n_u$ equidistant points come from \eqref{G} in ball arithmetic with $106$ bits. $\chi$ and $\Delta$ are obtained from the cosine coefficients of $\chi_u$ and $\Delta_u$ up to order $470$. The covering of Lemma~\ref{le:gauss} contains the interval $0\le a\le2.1$ and gives bounds $\abs{\chi_u}\le J$, $\abs{a\sin u}\le Y$, $\abs{\Delta_u}\le Z$ in the strip $\abs{\Im u}\le0.13$. So these coefficients are at most $Je^{-0.13k}$ and $Ze^{-0.13k}$, and the trapezoidal rule with $n_u$ points for $Q_l(\al)$ has an error of at most
+\[
+12J\exp\!\big(0.13(\abs lJ+\abs\al Y+2Z-n_u)\big);
+\]
+$n_u$ is chosen so that the exponent is below $-46$.
+
+\begin{lemma}[rounding]\label{le:round}
+Let $\mathsf u=2^{-53}$. All elementary functions, nodes and coefficients are computed as balls of radius below $10^{-18}$ and rounded to double precision once; all sums and products are done in double precision. Then the operator norm of the error of the finite sum \eqref{sum} is at most
+\[
+K(0)\sum_j\frac{h\mu_j}{2\pi}\sum_\eta\Phi_j(\eta)\Big[\av{\tfrac1\rho}\big(100\mathsf u+3(n_{\rm tot}+40)\mathsf u\big)+2\sqrt{n_j}\,\epsilon_j\av{\tfrac1\rho}^{1/2}+n_j\epsilon_j^2\Big],\quad \epsilon_j=2\mathsf u\big(\tfrac{n_u}2+40\big)\av{e^{-y/2}},
+\]
+where $n_j$ is the number of harmonics used at $a_j$, $n_{\rm tot}=\sum n_j$, and $\Phi_j(\eta)$ is the largest value over $l$ of the sum of the absolute values of the terms of \eqref{F}.
+\end{lemma}
+\begin{proof}
+A sum of $n$ products in double precision has an error of at most $\gamma_{n+2}=(n+2)\mathsf u/(1-(n+2)\mathsf u)$ times the sum of the absolute values of the products, in every order of summation \cite[Section 3.1]{Higham}. For $Q_l$ this is $\epsilon_j$ (the constants also cover the rounding of the factors), for $F_l$ it is less than $100\mathsf u\,\Phi_j$, for the sum over $j$ and $l$ it is the term with $n_{\rm tot}$. The errors of the entries are summed over $l$ by the Cauchy--Schwarz inequality and $\sum_l\abs{Q_l}^2=\av{1/\rho}$. What is left is a matrix whose entries are bounded by a function of $\al-\be$; its norm is at most the sum over $\eta$.
+\end{proof}
+
+Because $\Phi_j$ decays like $e^{-0.46\abs\eta}$ there is no loss with the size of the matrix. The bound is of the order $10^{-9}$ to $10^{-8}$; an error of $2.5\e{-6}$ would be allowed. The harmonics that are left out contribute at most
+\[
+S\sum_j\mu_j\max_\al K(\al)\Big(\av{\tfrac1\rho}-\sum_{l\text{ used}}\abs{Q_l(\al)}^2\Big),
+\]
+an explicit number that the program computes together with its own rounding error.
+
+\paragraph{A second program.} The matrix is computed again by a separately written program for another rotation, $\th=0.30$, and another grid, $h=\frac1{11}$, $A=62$, $n_a=440$. It uses the closed form of $G^2$ in \eqref{G} instead of the series, a six-point Gauss rule between the points of a shifted grid in $u$ instead of Fourier coefficients, and for $F_l$ the trapezoidal rule in $t$ on one period with $4096$ points instead of \eqref{F}, summed by a fast Fourier transform. There the ends contribute less than $10^{-12}$ and the aliases less than $e^{-100}$. This program relies on two properties of the numerical library, an error of at most $4\mathsf u$ for sine and cosine and of $10\mathsf u\log_2n$ in the $2$-norm for the fast Fourier transform; the other program does not. On a common small grid ($A=12$, $h=\frac18$, $40$ orbits) the two matrices differ by $6.4\e{-10}$ in norm, well within the two error bounds and the harmonics left out ($1.5\e{-8}$). A third calculation of this small matrix in floating point, with orbits from a Runge--Kutta integration in time and the response integral from the trapezoidal rule in $t$, differs from both by less than $1.0\e{-9}$ (\file{check\_matrix.py}).
+
+\section{Exactly one zero}\label{sec:one}
+
+Write $\mathcal M_{\mathsf{LL}}(\om)=M+(\om-\om_0)M_1+\dots$ with the computed matrices $M$, $M_1$. The remainder in $\om$ is bounded with $\abs{\partial_\om^2D_l}\le2S/(\abs\om\sin(\th+\arg\om))^2$. Let $\epsilon$ be the sum of all error norms (Gauss rule, $a>2.1$, harmonics, rounding, remainder in $\om$, $E$). For $\abs{\om-\om_0}\le r$ the matrix of Lemma~\ref{le:tail} is
+\[
+1-M-V,\qquad V=(\om-\om_0)M_1+E_1(\om)+W_eT(\om)W_e,\qquad \nn{E_1}\le\epsilon .
+\]
+Border $1-M$ by unit vectors $u,v$ close to its last left and right singular vectors:
+\[
+\begin{pmatrix}1-M&u\\v^*&0\end{pmatrix}^{-1}=\begin{pmatrix}R&\xi\\\eta^*&g_0\end{pmatrix}.
+\]
+
+\begin{lemma}\label{le:one}
+Let $\Lambda=\begin{pmatrix}\nn R&\nn{RW_e}\\\nn{W_eR}&\nn{W_eRW_e}\end{pmatrix}$, $\Pi=\operatorname{diag}(r\nn{M_1}+\epsilon,\nn T)$, $\ell=(\abs\eta,\abs{W_e\eta})$, $\ell'=(\abs\xi,\abs{W_e\xi})$, $\delta_1=\eta^*M_1\xi$. If the spectral radius of $\Lambda\Pi$ is below $1$ and
+\begin{equation}\label{final}
+\mathrm{TOT}:=\abs{g_0}+\epsilon\abs\eta\abs\xi+\nn T\abs{W_e\eta}\abs{W_e\xi}+\ell\,\Pi\Lambda\Pi(1-\Lambda\Pi)^{-1}\ell'^{\,T}<r\abs{\delta_1},
+\end{equation}
+then $1-M-V(\om)$ is singular for exactly one $\om$ with $\abs{\om-\om_0}\le r$, and its kernel there has dimension one. Moreover $\abs{\om_*-\om_0}\le\mathrm{TOT}/\abs{\delta_1}$.
+\end{lemma}
+\begin{proof}
+Expand the inverse of the bordered matrix with $1-M-V$ in powers of $V$. With $V=(1,W_e)\operatorname{diag}((\om-\om_0)M_1+E_1,T)(1,W_e)^T$ the norms of the terms are bounded by powers of the $2\times2$ matrix $\Lambda\Pi$; so the bordered matrix stays invertible, and the corner entry $g(\om)$ of its inverse is analytic. The terms of order $0$ and $1$ are $g_0+\eta^*V\xi$. Hence $\abs{g(\om)-(\om-\om_0)\delta_1}\le\mathrm{TOT}<r\abs{\delta_1}$ on the circle, and by Rouch\'e's theorem $g$ has exactly one zero inside, which is simple. A matrix whose bordered matrix is invertible is singular if and only if the corner entry of the inverse vanishes, and then its kernel has dimension one. The last statement follows by using the inequality at the zero.
+\end{proof}
+
+%NTABLE-BEGIN
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$\th$, $h$, $A$ & $0.32$, $1/8$, $64$ & $0.32$, $1/12$, $64$ & $0.30$, $1/11$, $62$\\
+\midrule
+orbits (nodes in $a$) & 500 & 440 & 440\\
+Gauss rule in $a$ & $1.5\e{-12}$ & $1.6\e{-9}$ & $1.7\e{-9}$\\
+orbits with $a>2.1$ & $2.0\e{-7}$ & $2.0\e{-7}$ & $2.0\e{-7}$\\
+harmonics left out & $6.2\e{-8}$ & $5.5\e{-8}$ & $5.2\e{-8}$\\
+rounding & $3.4\e{-9}$ & $3.3\e{-9}$ & $2.3\e{-9}$\\
+trapezoidal rule in $\al$, with products & $8.1\e{-7}$ & $3.7\e{-12}$ & $8.2\e{-11}$\\
+all errors, $\epsilon$ & $1.07\e{-6}$ & $2.54\e{-7}$ & $2.51\e{-7}$\\
+$\nn R$, $\nn{W_eRW_e}$, $\nn T$ & 3.922, 1.010, 0.396 & 3.922, 1.007, 0.396 & 4.378, 1.074, 0.440\\
+$\abs{W_e\xi}$, $\abs{W_e\eta}$ & $1.2\e{-4}$, $1.2\e{-4}$ & $1.2\e{-4}$, $1.2\e{-4}$ & not printed\\
+$\abs{g_0}$, $\abs{\delta_1}$ & $6.88\e{-7}$, 1.43745 & $6.92\e{-7}$, 1.43745 & $6.30\e{-7}$, 1.32430\\
+TOT, bound for $\abs{g-(\om-\om_0)\delta_1}$ & $1.77\e{-6}$ & $9.55\e{-7}$ & $9.01\e{-7}$\\
+$r\abs{\delta_1}$, $r=3\e{-6}$ & $4.31\e{-6}$ & $4.31\e{-6}$ & $3.97\e{-6}$\\
+$\abs{\om_*-\om_0}\le$ & $1.3\e{-6}$ & $6.7\e{-7}$ & $6.8\e{-7}$\\
+numerical root, real part & 0.87888587129 & 0.87888587137 & 0.87888587145\\
+numerical root, imaginary part & 0.12720454215 & 0.12720454233 & 0.12720454272\\
+\bottomrule
+\end{tabular}
+\caption{The final inequality \eqref{final}. \tablestatus}
+\label{tab:final}
+\end{table}
+%NTABLE-END
+
+\begin{proof}[Conclusion for \kindname~\ref{th:one}]
+Table~\ref{tab:final} gives the quantities. The norms of matrices are upper bounds: with a floating-point Cholesky factorisation of $c^2-B^*B$ and the known bounds for its rounding errors \cite{Rump,Higham}, or, in the second program, with $\nn B^{16}\le\nn{(B^*B)^4}_F^2$ in ball arithmetic. The inverse is checked by its residual. By Lemmas~\ref{le:space}, \ref{le:rot}, \ref{le:trap}, \ref{le:tail}, \ref{le:gauss}, \ref{le:round} and \ref{le:one} the statement follows from $\mathrm{TOT}<r\abs{\delta_1}$ in any one of the columns.
+\end{proof}
+
+\section{The sense of the spiral}\label{sec:trail}
+
+Let $\om=\om_*$. The kernel vector on the nodes $\mathsf L$, normalised by $v^*a=1$, differs from the stored vector $\xi$ by at most the upper component $e_L$ of $\Lambda\Pi(1-\Lambda\Pi)^{-1}\ell'^{\,T}$, taken with $r=\abs{\om_*-\om_0}$. On the nodes $\mathsf H$ its norm $e_H$ is at most $\nn{\mathcal M'_{\mathsf{HL}}W_e^{-1}}\,\abs{W_ea}/(1-\nn{\mathcal M'_{\mathsf{HH}}})$. Numerically $e_L\le8.2\e{-5}$ and $e_H\le1.4\e{-4}$ ($\abs\xi=1$).
+
+Between the nodes the eigenvector $a$ of $\Ms_\th$ is close to its cardinal series $\sum_ja(jh)\operatorname{sinc}(\al/h-j)$: for functions in $X$ the difference has the $L^2$ norm at most $\sqrt2\,\nn a_X/\sinh(\pi d/h)$ \cite{Stenger}, and $\nn a_X\le\nn{\mathcal E}(1-\delta)^{-1}$ times the norm on the nodes. For $h=\frac1{12}$ this is $5\e{-7}$. Let $c(\al)$ be the cardinal series of $\xi$ and $e$ the sum of the three errors in $L^2$ norm. Since $a_0=e^{\th\al}a$,
+\begin{align*}
+\int_{-\infty}^0\abs{a_0}^2\dd\al&\le\Big[\Big(\int_{-20}^0e^{2\th\al}\abs c^2\dd\al\Big)^{1/2}+e\Big]^2+e^{-40\th}\nn a^2,\\
+\int_0^\infty\abs{a_0}^2\dd\al&\ge\Big[\Big(\int_0^{12}e^{2\th\al}\abs c^2\dd\al\Big)^{1/2}-e^{12\th}e\Big]^2 .
+\end{align*}
+The two integrals on the right are computed in ball arithmetic by a $20$-point Gauss rule on intervals of length $\frac14$. The integrand is entire; at height $b$ above the real axis $\abs c^2\le\abs\xi^2\sinh(2\pi b/h)/(2\pi b/h)$ by the Cauchy--Schwarz inequality, and this bounds the error of the rule. The result is a share of the leading waves of at most $0.0094$. Nothing has to be known about $\al>12$, because the integrand is positive. This is \kindname~\ref{th:trail}.
+
+\section{Programs and checks}\label{sec:prog}
+
+\begin{itemize}
+\item \file{bounds.py}: the suprema of Lemma~\ref{le:S}, the constants of Lemma~\ref{le:trap}, and the covering of Lemma~\ref{le:gauss}, in ball arithmetic (Arb \cite{Arb}).
+\item \file{matrix\_ball.py}, \file{final.py}: the matrix with the bound of Lemma~\ref{le:round}, the inequality \eqref{final} and Section~\ref{sec:trail}. \file{second.py}, \file{second\_final.py}: the second program; there the matrix algebra of Lemma~\ref{le:one} is done completely in ball arithmetic, with other border vectors.
+\item Controls that must fail: the matrix multiplied by $1.00001$; an error larger by $5\e{-6}$; $\om_0$ displaced by $10^{-5}i$; the mirrored vector in Section~\ref{sec:trail}; $10^{-5}$ added to a diagonal block (second program).
+\item \file{velocity.c}, a third program of another kind, in floating point without error bounds: collocation in $\ln R$; at every radius the disturbance is integrated over the velocities, and $f_1$ is the integral over the past orbit, which is followed by a Taylor series. It uses no angle and action variables, no sum over $l$, no logarithmic spirals and no Fourier transform. It gives $0.878885900+0.127204545\,i$, which differs from the value above by $3\e{-8}$. For $N=6$ it gives $0.902236+0.222093\,i$; Evans and Read have $0.902270+0.222089\,i$.
+\item Three more controls in floating point: \file{check\_samples.py} compares the bounds of \file{bounds.py} with values at sample points (six angles $\th$, $1600$ weights $x^sD_l$, $390$ complex orbits; no violation, and the bounds of $S$ are at most $0.4$ per cent above the samples); \file{check\_matrix.py} is described in Section~\ref{sec:num}; \file{check\_mode.py} integrates the orbits in time, uses $U$ instead of $a$ and the step $h=\frac14$, and finds $0.8788858+0.1272045\,i$ and the stored vector up to $2\e{-6}$.
+\end{itemize}
+
+%FTABLE
+\begin{table}[!ht]
+\centering\footnotesize
+\begin{tabular}{@{}clll@{}}
+\toprule
+$m$ & modes with growth rate above $0.02$ & frequency $\om$ of the fastest & Evans and Read \cite{ER2}\\
+\midrule
+0 & none & & \\
+1 & five & $0.189603+0.119030\,i$ & $0.189628+0.119035\,i$\\
+2 & one & $0.878886+0.127205\,i$ & $0.878920+0.127192\,i$\\
+3, 4 & none & & none listed for $m=3$\\
+\bottomrule
+\end{tabular}
+\caption{Floating point, not proved: growing modes of the disc $N=4$, $q=6$ with $m$ arms (\file{modes.py}: winding number of the determinant, the same on two grids for $m=1,2,3$, on the rectangle $-1\le\Re\om\le m+2$, $0.02\le\Im\om\le3$; for $m=0$ $-3\le\Re\om\le3$). Evans and Read list only the fastest mode for each $m$.}
+\label{tab:m}
+\end{table}
+
+What the result rests on: the estimates of this paper; the correctness of the programs, of the library Arb, of the compilers and of the processors; and IEEE arithmetic. Programs 1 and 2 are written separately, but they share the formulas of Section~\ref{sec:red}, and both take the suprema of Lemma~\ref{le:S}, the constants of Lemma~\ref{le:trap} and the covering of Lemma~\ref{le:gauss} from the one program \file{bounds.py}; this part was computed only once in ball arithmetic. Program 3 shares only the model. All runs of the five controls that must fail did fail. An earlier version of the matrix program had an aliasing error of $6\e{-3}$ in entries with $\abs{\al-\be}>40$; a comparison of two programs found it. We mention it because it shows that agreement in the leading digits of an eigenvalue does not test a matrix.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1pt}
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, IEEE Trans. Comput. 66 (2017), 1281--1292.
+\bibitem{DFP} S. De Rijcke, J.-B. Fouvry, C. Pichon, Instabilities in disc galaxies: from noise to grooves to spirals, Mon. Not. R. Astron. Soc. 484 (2019), 3198--3208.
+\bibitem{DF} M. Demleitner, B. Fuchs, A new approach to the problem of modes in the Mestel disk, Astron. Astrophys. (2001), doi:10.1051/0004-6361:20010327; arXiv:astro-ph/0103091.
+\bibitem{DV} S. De Rijcke, I. Voulis, Spiral eigenmodes triggered by grooves in the phase space of disc galaxies, Mon. Not. R. Astron. Soc. 456 (2016), 2024--2040; arXiv:1511.08805.
+\bibitem{ER1} N. W. Evans, J. C. A. Read, Stability of power-law discs I. The Fredholm integral equation, Mon. Not. R. Astron. Soc. 300 (1998), 83--105; arXiv:astro-ph/9805305.
+\bibitem{ER2} N. W. Evans, J. C. A. Read, Stability of power-law discs II. The global spiral modes, Mon. Not. R. Astron. Soc. 300 (1998), 106--130; arXiv:astro-ph/9805306.
+\bibitem{FR} R. Fi\v{r}t, G. Rein, Stability of disk-like galaxies. Part I: stability via reduction, Analysis 26 (2006), 507--525.
+\bibitem{PC} Physics Commons, issue 5442, Certified growing $\ell=2$ mode, posted 23 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/5442}.
+\bibitem{GE} J. Goodman, N. W. Evans, The paradox of the scale-free disks, arXiv:astro-ph/9809378 (1998).
+\bibitem{GL} Y. Guo, Z. Lin, Unstable and stable galaxy models, Commun. Math. Phys. 279 (2008), 789--813.
+\bibitem{Higham} N. J. Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., SIAM, 2002.
+\bibitem{Kal71} A. J. Kalnajs, Dynamics of flat galaxies. I, Astrophys. J. 166 (1971), 275--293.
+\bibitem{Kal77} A. J. Kalnajs, Dynamics of flat galaxies. IV. The integral equation for normal modes in matrix form, Astrophys. J. 212 (1977), 637--644.
+\bibitem{LinShu} C. C. Lin, F. H. Shu, On the spiral structure of disk galaxies, Astrophys. J. 140 (1964), 646--655.
+\bibitem{LBO} D. Lynden-Bell, J. P. Ostriker, On the stability of differentially rotating bodies, Mon. Not. R. Astron. Soc. 136 (1967), 293--310.
+\bibitem{Mestel} L. Mestel, On the galactic law of rotation, Mon. Not. R. Astron. Soc. 126 (1963), 553--575.
+\bibitem{Petersen} M. S. Petersen, M. Roule, J.-B. Fouvry, C. Pichon, K. Tep, Predicting the linear response of self-gravitating stellar spheres and discs with LinearResponse.jl, Mon. Not. R. Astron. Soc. 530 (2024), 4378--4394.
+\bibitem{Rump} S. M. Rump, Verification of positive definiteness, BIT 46 (2006), 433--452.
+\bibitem{SE} J. A. Sellwood, N. W. Evans, The stability of disks in cusped potentials, Astrophys. J. 546 (2001), 176--188; arXiv:astro-ph/0006198.
+\bibitem{SM} J. A. Sellwood, K. L. Masters, Spirals in galaxies, Annu. Rev. Astron. Astrophys. 60 (2022), 73--120.
+\bibitem{Stenger} F. Stenger, Numerical Methods Based on Sinc and Analytic Functions, Springer, 1993.
+\bibitem{Toomre64} A. Toomre, On the gravitational stability of a disk of stars, Astrophys. J. 139 (1964), 1217--1238.
+\bibitem{Toomre77} A. Toomre, Theories of spiral structure, Annu. Rev. Astron. Astrophys. 15 (1977), 437--478.
+\bibitem{Toomre81} A. Toomre, What amplifies the spirals?, in: The Structure and Evolution of Normal Galaxies, eds. S. M. Fall and D. Lynden-Bell, Cambridge University Press, 1981, 111--136.
+\bibitem{WGLZ} Z. Wang, Y. Guo, Z. Lin, P. Zhang, Unstable galaxy models, arXiv:1303.2988 (2013).
+\bibitem{Zang} T. A. Zang, The Stability of a Model Galaxy, Ph.D. thesis, Massachusetts Institute of Technology, 1976.
+\end{thebibliography}
+\end{document}
