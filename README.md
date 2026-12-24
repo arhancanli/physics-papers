@@ -134,6 +134,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Flory's value becomes exact for long ideal chains | `flory-critical-point/` | complete |
 | Absence of bound states at the non-relativistic ground state energy in the two-electron Dirac--Coulomb model of helium-like ions at small fine-structure constant | `dirac-coulomb-two-electrons/` | complete |
 | Computer-assisted proof of the stability interval of a single pulse in the Lugiato--Lefever equation at parameters of a microresonator experiment | `comb-soliton-step/` | complete |
+| Quasiperiodic layering at positive temperature in a three-dimensional lattice gas with pair forces | `quasiperiodic-order-pair-forces/` | complete |
 
 More papers are added when their last checks are done.
 
