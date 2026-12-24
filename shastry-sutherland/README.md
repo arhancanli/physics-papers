@@ -14,8 +14,10 @@
 The Shastry-Sutherland model is the spin-1/2 Heisenberg antiferromagnet with coupling J on orthogonal dimers and J' on the edges of the
 square lattice. On every torus with even sides of length at least 4 and for 0 <= J'/J <= 0.6335, the product of dimer singlets is the
 unique ground state. For J'/J < 0.6335 the gap above it is at least J (1 - (J'/J)/0.6335), whatever the volume. The same bound holds for the
-infinite system in the Hilbert space built on the dimer state. The best earlier rigorous value we found is 0.5914 (Loew and
-Mueller-Hartmann, 2001).
+infinite system in the Hilbert space built on the dimer state. This is not the largest value known: certificates for
+0.652235 (13 December 2026) and 0.6522791 (15 December 2026) had been posted before version 1 of this paper, which missed them
+(https://github.com/lefttosolve2/open-math-agents/pull/278318 and /296541; not refereed, not checked by us). The best value in a journal
+that we found is 0.5914 (Loew and Mueller-Hartmann, 2001).
 
 ## Limits
 
