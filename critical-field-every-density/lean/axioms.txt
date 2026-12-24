@@ -1,0 +1,138 @@
+def TwoCopies.S : {W : Type} → [Fintype W] → [DecidableEq W] → W → Matrix (W → Bool) (W → Bool) ℂ :=
+fun {W} [Fintype W] [DecidableEq W] x =>
+  Matrix.of fun m n => if n x = true ∧ m = Function.update n x false then 1 else 0
+def TwoCopies.H : {V B : Type} →
+  [Fintype V] →
+    [DecidableEq V] → [Fintype B] → (B → V) → (B → V) → (V → ℝ) → (B → ℝ) → Matrix (V → Bool) (V → Bool) ℂ :=
+fun {V B} [Fintype V] [DecidableEq V] [Fintype B] s t μ A =>
+  -∑ b,
+        (Complex.exp (Complex.I * ↑(A b)) • (Matrix.conjTranspose (TwoCopies.S (s b)) * TwoCopies.S (t b)) +
+          Complex.exp (-(Complex.I * ↑(A b))) • (Matrix.conjTranspose (TwoCopies.S (t b)) * TwoCopies.S (s b))) -
+    ∑ x, ↑(μ x) • (Matrix.conjTranspose (TwoCopies.S x) * TwoCopies.S x)
+def TwoCopies.K : {V B : Type} →
+  [Fintype V] →
+    [DecidableEq V] →
+      [Fintype B] →
+        (B → V) → (B → V) → (V → ℝ) → (B → Matrix (Fin 2) (Fin 2) ℂ) → Matrix (V × Fin 2 → Bool) (V × Fin 2 → Bool) ℂ :=
+fun {V B} [Fintype V] [DecidableEq V] [Fintype B] s t μ U =>
+  -∑ b,
+        ∑ a,
+          ∑ c,
+            (U b a c • (Matrix.conjTranspose (TwoCopies.S (s b, a)) * TwoCopies.S (t b, c)) +
+              star (U b a c) • (Matrix.conjTranspose (TwoCopies.S (t b, c)) * TwoCopies.S (s b, a))) -
+    ∑ x, ∑ a, ↑(μ x) • (Matrix.conjTranspose (TwoCopies.S (x, a)) * TwoCopies.S (x, a))
+def TwoCopies.E : {n : Type} → [Fintype n] → Matrix n n ℂ → ℝ :=
+fun {n} [Fintype n] M => sInf {e | ∃ v, v ≠ 0 ∧ Matrix.mulVec M v = ↑e • v}
+def TwoCopies.Con : Matrix (Fin 2) (Fin 2) ℂ → Prop :=
+fun M => ∀ (v : Fin 2 → ℂ), ∑ a, ‖Matrix.mulVec M v a‖ ^ 2 ≤ ∑ a, ‖v a‖ ^ 2
+def TwoCopies.TraceInequality : Prop :=
+∀ (V B : Type) [inst : Fintype V] [inst_1 : DecidableEq V] [inst_2 : Fintype B] (s t : B → V) (μ : V → ℝ)
+  (U : B → Matrix (Fin 2) (Fin 2) ℂ),
+  (∀ (b : B), s b ≠ t b) →
+    (∀ (b : B), TwoCopies.Con (U b)) →
+      ∀ (β : ℝ),
+        0 < β →
+          Complex.re (Matrix.trace (NormedSpace.exp (-↑β • TwoCopies.K s t μ U))) ≤
+            Complex.re (Matrix.trace (NormedSpace.exp (-↑β • TwoCopies.K s t μ fun x => 1)))
+def TwoCopies.EnergyInequality : Prop :=
+∀ (V B : Type) [inst : Fintype V] [inst_1 : DecidableEq V] [inst_2 : Fintype B] (s t : B → V) (μ : V → ℝ)
+  (U : B → Matrix (Fin 2) (Fin 2) ℂ),
+  (∀ (b : B), s b ≠ t b) →
+    (∀ (b : B), TwoCopies.Con (U b)) → 2 * TwoCopies.E (TwoCopies.H s t μ 0) ≤ TwoCopies.E (TwoCopies.K s t μ U)
+def TwoCopies.IsState : {n : Type} → [Fintype n] → Matrix n n ℂ → Prop :=
+fun {n} [Fintype n] ρ => Matrix.PosSemidef ρ ∧ Matrix.trace ρ = 1
+def TwoCopies.StateInequality : Prop :=
+∀ (V B : Type) [inst : Fintype V] [inst_1 : DecidableEq V] [inst_2 : Fintype B] (s t : B → V) (μ : V → ℝ) (A : B → ℝ)
+  (ρ φ : Matrix (V → Bool) (V → Bool) ℂ) (m : ℝ),
+  (∀ (b : B), s b ≠ t b) →
+    TwoCopies.IsState ρ →
+      TwoCopies.IsState φ →
+        (∀ (x : V), Matrix.trace (φ * TwoCopies.S x) = ↑m) →
+          m ^ 2 / 2 *
+              ∑ b,
+                ‖Matrix.trace (ρ * TwoCopies.S (s b)) -
+                      Complex.exp (Complex.I * ↑(A b)) * Matrix.trace (ρ * TwoCopies.S (t b))‖ ^
+                  2 ≤
+            Complex.re (Matrix.trace (ρ * TwoCopies.H s t μ A)) - TwoCopies.E (TwoCopies.H s t μ 0) +
+              (Complex.re (Matrix.trace (φ * TwoCopies.H s t μ 0)) - TwoCopies.E (TwoCopies.H s t μ 0))
+@[reducible] def TwoCopies.Site : ℕ → Type :=
+fun L => Fin 3 → ZMod L
+@[reducible] def TwoCopies.Bond : ℕ → Type :=
+fun L => TwoCopies.Site L × Fin 3
+def TwoCopies.tip : {L : ℕ} → TwoCopies.Bond L → TwoCopies.Site L :=
+fun {L} b => Prod.fst b + Pi.single (Prod.snd b) 1
+def TwoCopies.order : {L : ℕ} → [NeZero L] → ((TwoCopies.Site L → Bool) → ℂ) → ℝ :=
+fun {L} [NeZero L] ψ =>
+  Complex.re (star ψ ⬝ᵥ Matrix.mulVec (∑ x, ∑ y, Matrix.conjTranspose (TwoCopies.S x) * TwoCopies.S y) ψ) / ↑L ^ 3
+def TwoCopies.TorusInequality : Prop :=
+∀ (L : ℕ) [inst : NeZero L] (μ : ℝ) (N : ℕ) (ψ : (TwoCopies.Site L → Bool) → ℂ) (A : TwoCopies.Bond L → ℝ)
+  (ρ : Matrix (TwoCopies.Site L → Bool) (TwoCopies.Site L → Bool) ℂ),
+  2 ≤ L →
+    star ψ ⬝ᵥ ψ = 1 →
+      Matrix.mulVec (TwoCopies.H Prod.fst TwoCopies.tip (fun x => μ) 0) ψ =
+          ↑(TwoCopies.E (TwoCopies.H Prod.fst TwoCopies.tip (fun x => μ) 0)) • ψ →
+        Matrix.mulVec (∑ x, Matrix.conjTranspose (TwoCopies.S x) * TwoCopies.S x) ψ = ↑N • ψ →
+          0 < TwoCopies.order ψ →
+            TwoCopies.IsState ρ →
+              TwoCopies.order ψ / (8 * ↑L ^ 3) *
+                  ∑ b,
+                    ‖Matrix.trace (ρ * TwoCopies.S (Prod.fst b)) -
+                          Complex.exp (Complex.I * ↑(A b)) * Matrix.trace (ρ * TwoCopies.S (TwoCopies.tip b))‖ ^
+                      2 ≤
+                Complex.re (Matrix.trace (ρ * TwoCopies.H Prod.fst TwoCopies.tip (fun x => μ) A)) -
+                    TwoCopies.E (TwoCopies.H Prod.fst TwoCopies.tip (fun x => μ) 0) +
+                  (12 + |μ|) / (2 * TwoCopies.order ψ)
+TwoCopies.two_copies_trace : TwoCopies.TraceInequality
+TwoCopies.two_copies_energy : TwoCopies.EnergyInequality
+TwoCopies.comparison : TwoCopies.StateInequality
+TwoCopies.comparison_torus : TwoCopies.TorusInequality
+@TwoCopies.E_isLeast : ∀ {n : Type} [inst : Fintype n] [DecidableEq n] {M : Matrix n n ℂ} [Nonempty n],
+  Matrix.IsHermitian M → IsLeast {e | ∃ v, v ≠ 0 ∧ Matrix.mulVec M v = ↑e • v} (TwoCopies.E M)
+@TwoCopies.E_K_one : ∀ {V B : Type} [inst : Fintype V] [inst_1 : DecidableEq V] [inst_2 : Fintype B] (s t : B → V)
+  (μ : V → ℝ), TwoCopies.E (TwoCopies.K s t μ fun x => 1) = 2 * TwoCopies.E (TwoCopies.H s t μ 0)
+@TwoCopies.exists_ordered_ground : ∀ {L : ℕ} [inst : NeZero L],
+  2 ≤ L →
+    ∀ {μ : ℝ},
+      -6 < μ →
+        ∃ N ψ,
+          star ψ ⬝ᵥ ψ = 1 ∧
+            Matrix.mulVec (TwoCopies.H Prod.fst TwoCopies.tip (fun x => μ) 0) ψ =
+                ↑(TwoCopies.E (TwoCopies.H Prod.fst TwoCopies.tip (fun x => μ) 0)) • ψ ∧
+              Matrix.mulVec (∑ x, Matrix.conjTranspose (TwoCopies.S x) * TwoCopies.S x) ψ = ↑N • ψ ∧
+                0 < TwoCopies.order ψ
+@TwoCopies.dc_le : ∀ {W : Type} [inst : Fintype W] [inst_1 : DecidableEq W] {ρ : Matrix (W → Bool) (W → Bool) ℂ}
+  {B : Type} [inst_2 : Fintype B] {s t : B → W},
+  (∀ (b : B), s b ≠ t b) →
+    ∀ (μ : ℝ),
+      TwoCopies.IsState ρ →
+        Complex.re
+            ((TwoCopies.val ρ) ⁅Matrix.conjTranspose TwoCopies.T, ⁅TwoCopies.H s t (fun x => μ) 0, TwoCopies.T⁆⁆) ≤
+          4 * ↑(Fintype.card B) + |μ| * ↑(Fintype.card W)
+def TwoCopies.s₁ : Unit → Fin 2 :=
+fun x => 0
+def TwoCopies.t₁ : Unit → Fin 2 :=
+fun x => 1
+TwoCopies.E_bond : TwoCopies.E (TwoCopies.H TwoCopies.s₁ TwoCopies.t₁ (fun x => 0) 0) = -1
+TwoCopies.E_no_hops : TwoCopies.E (TwoCopies.K TwoCopies.s₁ TwoCopies.t₁ (fun x => 0) fun x => 0) = 0
+TwoCopies.energy_false_for_two : ¬∀ (V B : Type) [inst : Fintype V] [inst_1 : DecidableEq V] [inst_2 : Fintype B]
+    (s t : B → V) (μ : V → ℝ) (U : B → Matrix (Fin 2) (Fin 2) ℂ),
+    (∀ (b : B), s b ≠ t b) →
+      (∀ (b : B) (v : Fin 2 → ℂ), ∑ a, ‖Matrix.mulVec (U b) v a‖ ^ 2 ≤ 2 ^ 2 * ∑ a, ‖v a‖ ^ 2) →
+        2 * TwoCopies.E (TwoCopies.H s t μ 0) ≤ TwoCopies.E (TwoCopies.K s t μ U)
+TwoCopies.trace_false_for_two : ∃ β,
+  0 < β ∧
+    Complex.re (Matrix.trace (NormedSpace.exp (-↑β • TwoCopies.K TwoCopies.s₁ TwoCopies.t₁ (fun x => 0) fun x => 1))) <
+      Complex.re
+        (Matrix.trace (NormedSpace.exp (-↑β • TwoCopies.K TwoCopies.s₁ TwoCopies.t₁ (fun x => 0) fun x => ↑2 • 1)))
+'TwoCopies.two_copies_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCopies.two_copies_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCopies.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCopies.comparison_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCopies.E_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCopies.E_K_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCopies.exists_ordered_ground' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCopies.dc_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCopies.E_bond' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCopies.E_no_hops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCopies.energy_false_for_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoCopies.trace_false_for_two' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,6 +1,6 @@
 """Set two, program 2 (written separately from set one). Floating point, no part of a proof.
-(1) Theorem 2.1 on the cube, K4, C5 and the 3x3 torus: exact m, eps <= bound of Lemma 4.1 (written for the number of neighbours of the
-    graph), smallest margin over all states w by a see-saw (the left side minus the right side is concave in w).
+(1) Theorem 2.1 on the cube, K4, C5 and the 3x3 torus: exact m, eps <= bound of Lemma 4.1 (4 for each bond, written for the number of
+    neighbours of the graph), smallest margin over all states w by a see-saw (the left side minus the right side is concave in w).
 (2) Lemma 5.1 on the cube with two disjoint operations: the identities, the cost, and the chain of inequalities, by a sum over a grid of results.
 (3) Fields on the 4x3 torus: the ratio M(A)/(E(A)-E(0)+sum B^2+1/V)."""
 import resource, sys, time
@@ -52,7 +52,7 @@ def main():
     for name, V, B in (('cube', 8, cube), ('K4', 4, [(i, j) for i in range(4) for j in range(i)]), ('C5', 5, [(i, (i+1) % 5) for i in range(5)]), ('3x3', 9, torus(3, 3))):
         M = Model(V, B); z = 2*len(B)/V
         for mu in (0, .6*z, -.9*z):
-            E0, N, a0, m, eps = M.ref(mu); mn = 9; bnd = ((z/2)*16+abs(mu))/(2*a0)
+            E0, N, a0, m, eps = M.ref(mu); mn = 9; bnd = ((z/2)*4+abs(mu))/(2*a0)
             for r in range(2 if V == 9 else 5):
                 A = rng.uniform(-np.pi, np.pi, len(B))*rng.choice([.1, .5, 1]) if r else np.zeros(len(B)); mn = min(mn, margin(M, mu, A, E0, m*m/2, eps, 2, 15 if V == 9 else 30, rng))
             good &= eps <= bnd and mn > -1e-7; allmin = min(allmin, mn-eps)

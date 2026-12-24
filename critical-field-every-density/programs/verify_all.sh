@@ -1,6 +1,6 @@
 #!/bin/sh
 # usage: sh verify_all.sh [python] [logs]
-#   without "logs": runs all seven programs one after the other, then compares the results with the paper
+#   without "logs": runs all eight programs one after the other, then compares the results with the paper
 #   with "logs":    only compares the reference logs in logs/ with the paper (seconds)
 # A missing interpreter, a crashed program, a failed test, a control that does not fail, or a number that differs from the paper
 # ends with FAILED and a non-zero status.
@@ -14,7 +14,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 MKL_NUM
 LOGS="$DIR/logs"; MODE=reference
 if [ "${2:-}" != logs ]; then
   LOGS="${OUT:-$DIR/out}"; MODE=new; mkdir -p "$LOGS" || fail "cannot write $LOGS"
-  for t in one_descent one_inequalities one_boxes one_interactions two_copies two_comparison two_controls; do
+  for t in one_descent one_inequalities one_boxes one_interactions one_reference two_copies two_comparison two_controls; do
     echo "running $t"; rm -f "$LOGS/$t.log"
     "$PY" -I -B "$DIR/$t.py" > "$LOGS/$t.log" 2>&1 || { tail -5 "$LOGS/$t.log" >&2; fail "$t"; }
   done

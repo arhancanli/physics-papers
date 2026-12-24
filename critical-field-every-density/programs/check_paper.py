@@ -29,6 +29,8 @@ CHECKS = [
  ('two_comparison', 'margin_without_eps', '>', '-1e-7', 'even without the error term'),
  ('two_controls', 'factor_one', '>', '-1e-6', 'With the factor $1$, which is \\eqref{gd}, a search over the states found no violation'),
  ('two_comparison', 'identities', '<', '1e-10', 'to $10^{-10}$'), ('two_comparison', 'ratio', '<', '4.9', 'at most $4.9$'),
+ ('one_reference', 'formula', '<', '1e-12', 'holds to $10^{-12}$ on five graphs'), ('one_reference', 'bond', '=', '4.0000', 'is $4.0000$; with $3.9$ in the place of $4$'),
+ ('one_reference', 'ratio', '<', '0.39', 'at most $0.39$ times the bound'), ('one_reference', 'cases', '=', '31', 'in $31$ cases'),
  ('one_boxes', 'covering', '<', '0.21', 'at most $0.21$'), ('two_controls', 'covering', '<', '0.21', 'at most $0.21$'),
  ('one_boxes', 'hodge', '>', '4', 'by a factor of $4$ or more'), ('two_controls', 'hodge', '>', '4', 'by a factor of $4$ or more'),
 ]
