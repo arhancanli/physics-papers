@@ -86,6 +86,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Order on one large scale gives long-range order in the presence of a weak power-law hopping | `one-scale-order/` | complete |
 | Explicit gap bounds for a dimer model with positive ring exchange on the kagome lattice | `kagome-dimers/` | complete |
 | A positive lower critical field for hard-core lattice bosons at every density, from two copies in different magnetic fields | `critical-field-every-density/` | complete |
+| Phase separation and small clusters of holes in the t-Jz model | `hole-clusters/` | complete |
 
 More papers are added when their last checks are done.
 
