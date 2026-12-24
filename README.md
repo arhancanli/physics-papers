@@ -139,6 +139,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A uniform spectral gap for the nearest-neighbour resonating valence-bond state of spins 1/2 on the star lattice | `spin-half-star-lattice/` | complete |
 | Hexagons and stripes in the Lengyel--Epstein model: a computer-assisted proof of stability against all Bloch waves of the plane | `turing-patterns-plane/` | complete |
 | Retarded van der Waals attraction of two hydrogen atoms in non-relativistic quantum electrodynamics at weak coupling | `retarded-van-der-waals-hydrogen/` | complete |
+| An explicit spectral gap for valence-bond states of spins 1/2 on a decorated three-dimensional lattice | `three-dimensional-valence-bond-gap/` | complete |
 
 More papers are added when their last checks are done.
 
