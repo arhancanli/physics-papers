@@ -155,6 +155,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | The leading logarithm of the splitting of the 2s and 2p levels of hydrogen in non-relativistic quantum electrodynamics | `splitting-2s-2p-hydrogen/` | complete |
 | Absence of spontaneous Hall states in half-filled bipartite and attractive Hubbard models at positive temperature | `no-spontaneous-hall-states/` | complete |
 | The size of regions in which the vacuum of a free field violates the CHSH inequality | `chsh-region-size/` | complete |
+| Tunnelling out of the hydrogen ground state in a slowly varying electric field: matching upper and lower bounds for the exponent | `tunnelling-hydrogen-slow-field/` | complete |
 
 More papers are added when their last checks are done.
 
