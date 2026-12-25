@@ -1,0 +1,624 @@
+% The author line and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Eel}{E_{\mathrm{el}}}
+\newcommand{\Htwo}{\mathrm H_2^+}
+\newcommand{\Lx}{L_\xi}
+\newcommand{\Le}{L_\eta}
+\newcommand{\Da}{\mathcal D_a}
+\newcommand{\Db}{\mathcal D_b}
+\newcommand{\half}{\tfrac12}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\DeclareMathOperator{\Var}{Var}
+\title[One electron, two protons, one bond length]{One electron, two protons, one bond length\\ A computer-assisted proof that the ground-state energy curve of the hydrogen molecular ion with fixed protons has exactly one minimum}
+\author{\PaperAuthor}
+\subjclass[2020]{Primary 81V55; Secondary 81Q10, 34L15, 65G30}
+\keywords{hydrogen molecular ion, Born--Oppenheimer curve, bond length, two-centre Coulomb problem, computer-assisted proof, interval arithmetic}
+\begin{document}
+\begin{abstract}
+Two protons and one electron form the simplest molecule, the hydrogen molecular ion $\Htwo$. Hold the protons at a distance $R$ and add their repulsion to the lowest energy of the electron: the result is a curve $W(R)$, and the bond length is the distance at which this curve has its minimum. The curve has been computed since 1927, by now to more than a hundred digits. Computed points alone, however, do not exclude a second minimum, or a barrier, between them or far outside. We prove that there is none. There is exactly one distance $R_e$ at which the slope of the curve vanishes; the energy falls strictly for all $0<R<R_e$ and rises strictly for all $R>R_e$, up to infinity. Moreover $1.997192<R_e<1.997194$ Bohr radii, and the binding energy is $0.1026346191$ hartree. The proof is by hand for small distances, for the step from finitely many computed points to all distances between them, and for the form of the expansion at large distances; the numbers in it come from two separately written programs with controlled rounding errors.
+Limits: one electron, protons held fixed, no relativistic effects. The neutral molecule $\mathrm H_2$, with two electrons that repel each other, is a different problem, which is not treated. The numbers were known to many digits; what is added is the proof that there is exactly one minimum.
+The proofs and programs were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{The question and the results}
+\subsection{The model}
+We use atomic units: lengths in Bohr radii ($0.529177$\,\AA), energies in hartree ($27.2114$\,eV). Let two protons sit at points $\mathbf a_R,\mathbf b_R\in\R^3$ with distance $R>0$. The Hamiltonian of one electron in their field is
+\begin{equation}\label{H}
+H(R)=-\half\Delta-\frac1{\abs{x-\mathbf a_R}}-\frac1{\abs{x-\mathbf b_R}}\qquad\text{on }L^2(\R^3),
+\end{equation}
+and $\Eel(R)=\inf\operatorname{spec}H(R)$ is the lowest energy of the electron. With the repulsion of the protons we obtain the energy curve
+\begin{equation}\label{W}
+W(R)=\frac1R+\Eel(R),\qquad 0<R<\infty .
+\end{equation}
+In the Born--Oppenheimer picture \cite{BO} the protons, which are $1836$ times heavier than the electron, move slowly in the potential $W$. The \emph{bond length} is the position of the minimum of $W$. For $R\to\infty$ the curve tends to $-\half$, the energy of a hydrogen atom and a distant proton, and $D=-\half-W(R_e)$ is the energy needed to pull the ion apart. Figure~\ref{fig} shows the curve.
+
+\subsection{Results}
+\begin{theorem}\label{main}
+The function $W$ is real analytic on $(0,\infty)$, $W(R)\to+\infty$ for $R\to0$ and $W(R)\to-\half$ for $R\to\infty$. There is exactly one $R_e>0$ with $W'(R_e)=0$, and
+\[
+W'<0\ \text{ on }(0,R_e),\qquad W'>0\ \text{ on }(R_e,\infty),\qquad W''(R_e)>0 .
+\]
+Moreover
+\[
+1.997192<R_e<1.997194,\qquad -0.602634619108<W(R_e)<-0.602634619105 .
+\]
+\end{theorem}
+
+The proof is computer-assisted; Table~\ref{who} says which parts are by hand. Everything in the theorem except the narrow bounds for $R_e$ and $W(R_e)$ is proved with each of two programs separately; the second program alone gives $1.997172<R_e<1.997221$.
+
+\begin{corollary}\label{cor}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item $W(R)>W(R_e)$ for all $R\ne R_e$, and the binding energy satisfies $0.102634619105<D<0.102634619108$. This is about $2.793$\,eV.
+\item There is exactly one $R_0$ with $W(R_0)=-\half$. It lies below $R_e$ (in floating point $R_0\approx1.110$), and $W<-\half$ on all of $(R_0,\infty)$. So there is no barrier: the force $-W'$ between the protons is repulsive at every distance below $R_e$ and attractive at every distance above.
+\item If the electron is replaced by a particle of the same charge and of mass $m$ (in electron masses), for example a muon, and the protons are still held fixed, the same holds with the lengths divided by $m$ and the energies multiplied by $m$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(i) is Theorem~\ref{main}. (ii) $W$ decreases strictly from $+\infty$ to $W(R_e)<-\half$ on $(0,R_e]$ and then increases strictly to its limit $-\half$, which it does not reach. (iii) is the scaling $x\mapsto x/m$. \end{proof}
+
+It may seem that a statement of this kind should follow from general properties such as convexity or monotonicity. It does not, as a small change of the model shows.
+
+\begin{proposition}\label{lambda}
+Let $1<\lambda\le1.2$ and $W_\lambda(R)=\lambda/R+\Eel(R)$, so that only the repulsion of the two centres is changed. Then $W_\lambda$ has at least two critical points: a local minimum and, at a larger distance, a local maximum.
+\end{proposition}
+By scaling, $\lambda^2W_\lambda(\lambda R)$ is the energy curve of one electron and two nuclei of charge $\lambda$. So the statement of Theorem~\ref{main} is lost as soon as the charge of the nuclei exceeds $1$, however little. The proof must use that at large distances the terms $\pm1/R$ cancel \emph{exactly} for protons, and what remains there is tiny: $W(R)+\half\approx-\frac94R^{-4}$. This is the reason for the hundreds of thousands of grid points below. That the shape of the curve changes in this way with the charges was studied numerically by Hogreve \cite{Hog}; the curve of two nuclei of charge $2$ with two electrons is a classical case of a minimum followed by a maximum \cite{Pau33,Jen}. Proposition~\ref{lambda} is proved in Section~\ref{sec:end}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[name=A,width=8.1cm,height=6.0cm,xmin=0.8,xmax=8,ymin=-.64,ymax=-.38,xlabel={distance $R$ of the protons (Bohr radii)},ylabel={energy (hartree)},label style={font=\small},tick label style={font=\scriptsize},title={(a) the curve $W(R)$ of $\Htwo$},title style={font=\small},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+\addplot[thick,blue!60!black,smooth] coordinates {(0.9,-0.39027) (1,-0.45179) (1.1,-0.49641) (1.2,-0.52897) (1.3,-0.55274) (1.4,-0.56998) (1.5,-0.58232) (1.6,-0.59094) (1.7,-0.59670) (1.8,-0.60025) (1.9,-0.60211) (2,-0.60263) (2.1,-0.60213) (2.2,-0.60084) (2.3,-0.59893) (2.4,-0.59655) (2.5,-0.59382) (2.6,-0.59083) (2.7,-0.58766) (2.8,-0.58436) (2.9,-0.58098) (3,-0.57756) (3.25,-0.56906) (3.5,-0.56086) (3.75,-0.55316) (4,-0.54608) (4.25,-0.53967) (4.5,-0.53394) (4.75,-0.52887) (5,-0.52442) (5.25,-0.52056) (5.5,-0.51723) (5.75,-0.51439) (6,-0.51197) (6.5,-0.50822) (7,-0.50559) (7.5,-0.50379) (8,-0.50257)};
+\addplot[dashed,gray] coordinates {(0.8,-.5) (8,-.5)};
+\addplot[dotted,thick,red!70!black] coordinates {(1.997193,-.64) (1.997193,-.602635)};
+\addplot[only marks,mark=*,mark size=1.6pt,red!70!black] coordinates {(1.997193,-.602635)};
+\node[font=\scriptsize,anchor=south] at (axis cs:5.7,-.5) {atom and distant proton: $-\frac12$};
+\node[font=\scriptsize,anchor=west,red!70!black] at (axis cs:2.12,-.619) {$R_e=1.99719\ldots$};
+\draw[<->,gray] (axis cs:1.997193,-.5) -- (axis cs:1.997193,-.6);
+\node[font=\scriptsize,anchor=west] at (axis cs:2.05,-.535) {$D$};
+\end{axis}
+\begin{axis}[name=B,at={(A.outer south east)},anchor=outer south west,xshift=2mm,width=7.6cm,height=6.0cm,xmin=1.2,xmax=12,ymin=-.11,ymax=.045,xlabel={$R$},label style={font=\small},tick label style={font=\scriptsize},title={(b) $W_\lambda(R)+\frac12$, repulsion $\lambda/R$},title style={font=\small},legend style={font=\scriptsize,draw=none,fill=none,at={(.98,.06)},anchor=south east,row sep=-1pt},legend cell align=left,ytick={-.1,-.05,0},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+\addplot[dashed,gray,forget plot] coordinates {(1.2,0) (12,0)};
+\addplot[thick,green!45!black,smooth] coordinates {(1.6,0.03406) (1.7,0.02095) (1.8,0.01086) (1.9,0.00316) (2,-0.00263) (2.1,-0.00690) (2.2,-0.00993) (2.3,-0.01197) (2.4,-0.01322) (2.5,-0.01382) (2.6,-0.01391) (2.7,-0.01358) (2.8,-0.01293) (2.9,-0.01201) (3,-0.01090) (3.25,-0.00752) (3.5,-0.00371) (3.75,0.00017) (4,0.00392) (4.25,0.00738) (4.5,0.01050) (4.75,0.01324) (5,0.01558) (5.25,0.01754) (5.5,0.01913) (5.75,0.02040) (6,0.02136) (6.5,0.02255) (7,0.02298) (7.5,0.02287) (8,0.02243) (8.5,0.02178) (9,0.02103) (9.5,0.02023) (10,0.01942) (10.5,0.01864) (11,0.01788) (11.5,0.01717) (12,0.01650)};
+\addplot[thick,orange!85!black,smooth] coordinates {(1.3,0.02418) (1.4,0.00145) (1.5,-0.01566) (1.6,-0.02844) (1.7,-0.03787) (1.8,-0.04470) (1.9,-0.04947) (2,-0.05263) (2.1,-0.05452) (2.2,-0.05539) (2.3,-0.05545) (2.4,-0.05489) (2.5,-0.05382) (2.6,-0.05237) (2.7,-0.05062) (2.8,-0.04864) (2.9,-0.04650) (3,-0.04423) (3.25,-0.03829) (3.5,-0.03228) (3.75,-0.02650) (4,-0.02108) (4.25,-0.01614) (4.5,-0.01172) (4.75,-0.00781) (5,-0.00442) (5.25,-0.00151) (5.5,0.00095) (5.75,0.00301) (6,0.00470) (6.5,0.00717) (7,0.00869) (7.5,0.00954) (8,0.00993) (8.5,0.01002) (9,0.00992) (9.5,0.00970) (10,0.00942) (10.5,0.00911) (11,0.00879) (11.5,0.00847) (12,0.00817)};
+\addplot[thick,blue!60!black,smooth] coordinates {(1.2,-0.02897) (1.3,-0.05274) (1.4,-0.06998) (1.5,-0.08232) (1.6,-0.09094) (1.7,-0.09670) (1.8,-0.10025) (1.9,-0.10211) (2,-0.10263) (2.1,-0.10213) (2.2,-0.10084) (2.3,-0.09893) (2.4,-0.09655) (2.5,-0.09382) (2.6,-0.09083) (2.7,-0.08766) (2.8,-0.08436) (2.9,-0.08098) (3,-0.07756) (3.25,-0.06906) (3.5,-0.06086) (3.75,-0.05316) (4,-0.04608) (4.25,-0.03967) (4.5,-0.03394) (4.75,-0.02887) (5,-0.02442) (5.25,-0.02056) (5.5,-0.01723) (5.75,-0.01439) (6,-0.01197) (6.5,-0.00822) (7,-0.00559) (7.5,-0.00379) (8,-0.00257) (8.5,-0.00175) (9,-0.00120) (9.5,-0.00083) (10,-0.00058) (10.5,-0.00041) (11,-0.00030) (11.5,-0.00022) (12,-0.00017)};
+\legend{$\lambda=1.2$,$\lambda=1.1$,$\lambda=1$ (protons)}
+\end{axis}
+\end{tikzpicture}
+
+\medskip
+\begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize]
+\fill[gray!35] (0,0) rectangle (2.2,.32); \fill[blue!30] (2.2,0) rectangle (5.3,.32); \fill[red!35] (5.3,0) rectangle (8.1,.32); \fill[blue!30] (8.1,0) rectangle (12.2,.32); \fill[gray!35] (12.2,0) rectangle (15,.32);
+\node at (1.1,.16) {by hand}; \node at (3.75,.16) {grid, $W'<0$}; \node at (6.7,.16) {boxes, $(R^3W')'>0$}; \node at (10.15,.16) {grid, $W'>0$}; \node at (13.6,.16) {expansion, $W'>0$};
+\foreach \x/\t in {0/0,2.2/{$\frac12$},5.3/1.92,8.1/2.1,12.2/39.02} {\draw (\x,0)--(\x,-.1); \node[anchor=north] at (\x,-.1) {\t};} \node[anchor=north] at (15,-.1) {$\infty$};
+\end{tikzpicture}
+\caption{(a) The energy curve. (b) With a slightly stronger repulsion of the centres a maximum appears behind the minimum. Below: how the half line is covered in the proof (not to scale). The curves are floating point values; the figure is not part of the proof.}\label{fig}
+\end{figure}
+
+\subsection{Which parts are by hand and which are computed}
+\begin{table}[t]
+\caption{The five parts of the proof. The function $F=R^3W'$ has the sign of $W'$.}\label{who}
+\small
+\begin{tabular}{@{}>{\raggedright}p{3.1cm}>{\raggedright}p{6.6cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+range of $R$&proved by hand&computed with controlled rounding\\\midrule
+$0<R<\half$: $F<0$&everything (Lemma \ref{small})&nothing\\[2pt]
+$0.43\le R\le1.926$: $F<0$ and $2.1\le R\le39.05$: $F>0$&a function $q(R)$, obtained from $\Eel$ by scaling, is convex; so bounds at two neighbouring grid points give the sign of $F$ on the \emph{whole} interval next to them (Lemma \ref{grid})&two-sided bounds for $q$ at $340\,088$ grid points (A), $304\,972$ grid points (B)\\[2pt]
+$1.92\le R\le2.11$: $F'>0$&formula and bound for $q''$ (Lemma \ref{second})&the bound on $760$ boxes (A), $27\,500$ boxes (B) that cover the range\\[2pt]
+$R\ge39.0126$: $F>0$&expansion in powers of $1/\sqrt q$ with a bound for the remainder that is valid up to infinity (Section \ref{sec:large})&polynomials with rational coefficients and the constants of the remainder, in exact arithmetic\\[2pt]
+all $R$&limits $R\to0$, $R\to\infty$; analyticity; conclusion&--\\\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{who} gives the overview. The key point is the passage from finitely many points to all distances. The curve $W$ itself is neither convex nor concave, and we know no property of $W$ that controls it between two computed points. After the change of scale $x=Ry$, however, the electron energy becomes a \emph{concave} function of $R$, by the standard fact that an infimum of affine functions is concave. This is used in Lemma~\ref{grid}. Two further facts carry the proof. At a grid point the ion separates into two one-dimensional problems, and whether a trial value lies above or below the true energy is decided exactly, by the signs of finitely many pivots or power series coefficients (Section~\ref{sec:tests}). And at large distances the expansion is arranged in such a way that both one-dimensional problems contain only a single small parameter.
+
+\subsection{What is not proved}\label{sec:limits}
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{One electron only.} In the neutral molecule $\mathrm H_2$ two electrons repel each other; the problem does not separate, and nothing in this paper applies to its curve. The corresponding statement for $\mathrm H_2$ is a different problem and, as far as we know, open.
+\item \emph{Fixed protons.} The motion of the protons, vibrations and rotations are not treated. That the Born--Oppenheimer picture is a good approximation is a separate matter.
+\item \emph{No relativistic or radiative effects}, no finite size of the protons.
+\item \emph{Ground state only.} Nothing is said about the curves of excited states.
+\item \emph{No new digits.} The values $R_e=1.99719331997\ldots$ and $W(R_e)=-0.60263461910653\ldots$ are known from computations to more than a hundred digits \cite{FG}, without a bound for the error. Our enclosures are much coarser and contain them.
+\end{itemize}
+
+\subsection{Earlier work}\label{sec:prior}
+Burrau \cite{Bur} computed the curve of $\Htwo$ in 1927 from the separated equations and found the minimum near two Bohr radii; a history of these years is \cite{EN}. In the same year Heitler and London \cite{HL} explained the binding of the neutral molecule. Pauling \cite{Pau} described the ion with atomic orbitals, Teller \cite{Tel} and Hylleraas \cite{Hyl} computed its levels, Jaff\'e \cite{Jaf} found the expansion that our second program uses, and Baber and Hass\'e \cite{BH} treated general charges. Extensive tables were given by Bates, Ledsham and Stewart \cite{BLS} and by Madsen and Peek \cite{MP}; Hunter and Pritchard computed two-centre wave functions \cite{HP2} and used them for the levels of the ion with moving nuclei \cite{HP3}. The most precise values we know are in \cite{FG}. All these are computations without error bounds.
+
+On the side of proofs, Lieb and Simon \cite{LS} showed that the electronic part $\Eel(R)$ increases with $R$; Lieb \cite{Lieb} treated several nuclei. With the repulsion $1/R$, which decreases, this leaves the shape of $W$ open. Klaus \cite{Kla} treated small $R$. The expansion of the curve in powers of $1/R$ was justified by Morgan and Simon \cite{MS} and studied in depth in \cite{Dam,GGHS}; we do not know of explicit bounds for the remainder that hold for all $R$ above a given distance, so Section~\ref{sec:large} contains its own. Lower bounds for the energy of $\Htwo$ at single distances were computed in \cite{JC,WC,Wang}. Recently Liu \cite{Liu} obtained certified bounds with interval arithmetic for one-electron operators in $\R^3$ by a method that needs no separation of variables; for $\Htwo$ this gives an interval of width about $10^{-50}$ for the energy at the one distance $R=2$. An earlier finite element method \cite{LiuFE} gives two-sided bounds at the same distance, without controlled rounding. For the neutral molecule Jennings \cite{Jen} computed lower bounds for the curve, and Richard, Fr\"ohlich, Graf and Seifert \cite{RFGS} proved stability against break-up into two atoms, with moving protons.
+
+We searched for a proof that the curve of $\Htwo$ or $\mathrm H_2$ has exactly one minimum and found none. A limited search does not show that none exists. Several of the older papers cited here are not openly accessible; for these we rely on their titles and abstracts and on later literature.
+
+\section{Scaling, convexity and small distances}\label{sec:scaling}
+Write $x=Ry$ and let $\mathbf a,\mathbf b\in\R^3$ be fixed points with $\abs{\mathbf a-\mathbf b}=1$. Then $H(R)$ is unitarily equivalent to $R^{-2}h(R)$ with
+\begin{equation}\label{h}
+h(R)=-\half\Delta+R\,V,\qquad V(y)=-\frac1{\abs{y-\mathbf a}}-\frac1{\abs{y-\mathbf b}} .
+\end{equation}
+Let $e(R)=\inf\operatorname{spec}h(R)$, so that $\Eel(R)=e(R)/R^2$, and put
+\begin{equation}\label{qF}
+q(R)=-\half e(R)=-\half R^2\Eel(R),\qquad F(R)=R^3W'(R).
+\end{equation}
+
+\begin{lemma}\label{convex}
+The function $q$ is real analytic, positive, convex and strictly increasing on $(0,\infty)$, $q(R)\le R^2$, and
+\begin{equation}\label{F}
+F(R)=4q(R)-R-2R\,q'(R).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The operator $H(R)$ is the mean of the two operators $-\half\Delta-2/\abs{x-\mathbf a_R}$ and $-\half\Delta-2/\abs{x-\mathbf b_R}$, which have the lowest value $-2$ (one electron and one nucleus of charge $2$). So $\Eel\ge-2$ and $q\le R^2$. For each normalised $\psi\in H^1(\R^3)$ the energy $\frac12\norm{\nabla\psi}^2+R\av{\psi,V\psi}$ is an affine function of $R$; so $e$, the infimum over $\psi$, is concave and $q$ is convex. A widely spread $\psi$ gives $e(R)<0$, while the essential spectrum of $h(R)$ is $[0,\infty)$. Hence $e(R)$ is an eigenvalue; it is simple with a positive eigenfunction, and since $V$ is infinitesimally bounded with respect to $-\Delta$, it is real analytic in $R$ \cite[Sections XII.2, XIII.12]{RS}. As $q$ is convex, positive and $q(0+)=0$, it increases strictly. Finally $W=1/R-2q/R^2$ and $W'=-1/R^2+4q/R^3-2q'/R^2$.
+\end{proof}
+
+\begin{lemma}\label{small}
+$F(R)<0$ for $0<R<\half$.
+\end{lemma}
+\begin{proof}
+From convexity and $q(0+)=0$ we get $Rq'(R)\ge q(R)$. So $F\le4q-R-2q=2q-R\le2R^2-R<0$.
+\end{proof}
+
+\section{Two one-dimensional problems}\label{sec:sep}
+Let $\xi=\abs{y-\mathbf a}+\abs{y-\mathbf b}\in[1,\infty)$, $\eta=\abs{y-\mathbf a}-\abs{y-\mathbf b}\in[-1,1]$ and let $\varphi$ be the angle around the axis. Then
+\begin{gather*}
+\dd y=\tfrac18(\xi^2-\eta^2)\dd\xi\dd\eta\dd\varphi,\qquad V=-\frac{4\xi}{\xi^2-\eta^2},\\
+\abs{\nabla\psi}^2=\frac{4(\xi^2-1)\abs{\psi_\xi}^2+4(1-\eta^2)\abs{\psi_\eta}^2}{\xi^2-\eta^2}+\frac{4\abs{\psi_\varphi}^2}{(\xi^2-1)(1-\eta^2)} .
+\end{gather*}
+For $q>0$ consider the quadratic forms
+\begin{align*}
+a_{R,q}[X]&=\int_1^\infty\bigl(-(\xi^2-1)\abs{X'}^2+(2R\xi-q\xi^2)\abs X^2\bigr)\dd\xi, & X&\in\Da,\\
+b_q[Y]&=\int_{-1}^1\bigl(-(1-\eta^2)\abs{Y'}^2+q\eta^2\abs Y^2\bigr)\dd\eta, & Y&\in\Db,
+\end{align*}
+where $\Da$ is the space of locally absolutely continuous $X$ on $(1,\infty)$ with $\norm X_a^2:=\int(\xi^2-1)\abs{X'}^2+\xi^2\abs X^2<\infty$, and $\Db$ the same on $(-1,1)$ with $\norm Y_b^2:=\int(1-\eta^2)\abs{Y'}^2+\abs Y^2<\infty$. Let
+\[
+M(R,q)=\sup\{a_{R,q}[X]:\norm X_{L^2}=1\},\qquad N(q)=\sup\{b_q[Y]:\norm Y_{L^2}=1\}.
+\]
+These are the largest eigenvalues of the self-adjoint operators
+\[
+\Lx=\tfrac{\mathrm d}{\mathrm d\xi}(\xi^2-1)\tfrac{\mathrm d}{\mathrm d\xi}+2R\xi-q\xi^2,\qquad \Le=\tfrac{\mathrm d}{\mathrm d\eta}(1-\eta^2)\tfrac{\mathrm d}{\mathrm d\eta}+q\eta^2 .
+\]
+Both have discrete spectrum. Indeed $\abs{X(\xi)-X(\xi')}^2\le\norm X_a^2\abs{\int_\xi^{\xi'}\frac{\mathrm ds}{s^2-1}}$ gives $\abs{X(\xi)}^2\le C\norm X_a^2(1+\abs{\ln(\xi-1)})$ near $1$, and $\int_T^\infty\abs X^2\le T^{-2}\norm X_a^2$; so the embedding $\Da\to L^2$ is compact. The same bound with $\ln(1-\abs\eta)$ holds in $\Db$. At a singular end point the differential equation has one regular solution and one that grows like the logarithm; the latter does not lie in $\Da$ or $\Db$. So the eigenfunctions are smooth up to the end points $\xi=1$ and $\eta=\pm1$, and each eigenvalue is simple. If $Y$ is odd, $\abs Y$ is even with the same value of $b_q$; so $N(q)$ is attained at an even function, and from now on \emph{$\Le$ acts on even functions}.
+
+\begin{lemma}\label{dense}
+\textup{(i)} For each $c>0$ the functions $P(\xi)e^{-c\xi}$, $P$ a polynomial, are dense in $\Da$, and polynomials are dense in $\Db$.
+\textup{(ii)} Lipschitz functions with compact support in $[1,\infty)$ are dense in $\Da$; those with compact support in $(-1,1)$ are dense in $\Db$. Those that vanish near a given interior point $z$ are dense in the subspace of functions with value $0$ at $z$.
+\end{lemma}
+\begin{proof}
+(i) Let $s=\xi-1$ and let $f\in\Da$ be orthogonal, in the inner product of $\norm\cdot_a$, to all $s^ne^{-cs}$. The function $\beta\mapsto\av{f,e^{-\beta s}}_a$ is analytic for $\operatorname{Re}\beta>0$ and all its derivatives vanish at $\beta=c$; so it is zero. With $u=(s^2+2s)f'$ and $G=(1+s)^2f$ this says $\int_0^\infty(-\beta u+G)e^{-\beta s}\dd s=0$, that is $\int_0^\infty\bigl(u-\int_0^sG\bigr)e^{-\beta s}\dd s=0$ for all $\beta>0$. By uniqueness of the Laplace transform $u(s)=\int_0^sG$, so $u'=G$ and $u=O(\sqrt s)$ at $0$, while $f=O(1+\abs{\ln s}^{1/2})$. At infinity $uf$ is integrable, a product of two functions in $L^2$, so $uf\to0$ along a sequence. Hence $\norm f_a^2=\int(uf'+Gf)=\int(uf)'=0$. For $\Db$ use Legendre polynomials: integration by parts gives $\av{Y,P_l}_b=(l(l+1)+1)\int YP_l$, so a $Y$ orthogonal to all $P_l$ is zero.
+
+(ii) In $\Da$ cut the functions of (i) off at large $\xi$. In $\Db$ multiply a polynomial by $\chi_\epsilon(\eta)=\min\bigl(1,\,\ln(\frac{1-\abs\eta}{\epsilon^2})/\ln\frac1\epsilon\bigr)_+$, for which $\int(1-\eta^2)\abs{\chi_\epsilon'}^2\le4/\ln\frac1\epsilon\to0$. If $X(z)=0$, the functions $\operatorname{sgn}(X)(\abs X-\delta)_+$ vanish near $z$ and tend to $X$ for $\delta\to0$. Each of them is the limit of functions of the kind just found, multiplied by a fixed smooth function that is $1$ on its support and $0$ near $z$.
+\end{proof}
+
+\begin{lemma}\label{sep}
+Let $R,q>0$. If $M(R,q)+N(q)\le0$, then $q(R)\le q$. If $M(R,q)+N(q)\ge0$, then $q(R)\ge q$. In particular
+\begin{equation}\label{MN}
+M(R,q(R))+N(q(R))=0 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $\psi\in C_c^\infty(\R^3)$ the formulas above give
+\begin{multline}\label{forms}
+\half\norm{\nabla\psi}^2+R\av{\psi,V\psi}+2q\norm\psi^2\\
+\ge-\frac14\int_0^{2\pi}\Bigl(\int_{-1}^1a_{R,q}[\psi(\cdot,\eta,\varphi)]\dd\eta+\int_1^\infty b_q[\psi(\xi,\cdot,\varphi)]\dd\xi\Bigr)\dd\varphi,
+\end{multline}
+with equality if $\psi$ does not depend on $\varphi$. The right side is at least $-\frac14(M+N)\int\abs\psi^2\dd\xi\dd\eta\dd\varphi$. So $M+N\le0$ implies $h(R)+2q\ge0$, that is $e(R)\ge-2q$. If $M+N>0$, by Lemma~\ref{dense}(i) there are normalised $X=P(\xi)e^{-c\xi}$ and a polynomial $Y$ with $a_{R,q}[X]+b_q[Y]>0$. The function $\psi=X(\xi)Y(\eta)$ is Lipschitz on $\R^3$ and decays exponentially, so it lies in $H^1(\R^3)$, and by \eqref{forms} its energy is negative: $e(R)<-2q$, $q(R)>q$. Finally let $0<q'<q$. With the maximiser $X$ for $q$ and $\xi^2\ge1$ we get $M(R,q')\ge M(R,q)+(q-q')$, and with the maximiser $Y$ for $q$ we get $N(q')\ge N(q)-(q-q')\int\eta^2Y^2>N(q)-(q-q')$. So $M+N$ decreases strictly in $q$. If $M+N\ge0$ at $q$, it is positive at every $q'<q$; so $q(R)\ge q$. As $M$ and $N$ are suprema of affine functions they are continuous in $q$, and \eqref{MN} follows.
+\end{proof}
+
+So for a number $A$ that we may choose freely:
+\begin{equation}\label{tests}
+\begin{aligned}
+N(q)\le A\ \text{ and }\ M(R,q)\le-A\quad&\Longrightarrow\quad q(R)\le q,\\
+N(q)\ge A\ \text{ and }\ M(R,q)\ge-A\quad&\Longrightarrow\quad q(R)\ge q .
+\end{aligned}
+\end{equation}
+
+\begin{lemma}\label{subst}
+Let $A\in\R$ and let $X\in C^2([1,\infty))$ satisfy $\Lx X=AX$, $X(1)>0$.
+\textup{(a)} If $X>0$ on $[1,\infty)$, then $M\le A$. \textup{(b)} If $X$ has a zero in $(1,\infty)$, then $M\ge A$. \textup{(c)} If $X$ has at most one zero, then at most one eigenvalue of $\Lx$ is larger than $A$.
+The same holds for even $Y\in C^2((-1,1))$ with $\Le Y=AY$, $Y(0)>0$, with $N$ instead of $M$ and zeros in $(0,1)$.
+Moreover, for each positive $f\in C^2([1,\infty))\cap\Da$ that decays exponentially together with $f'$ and $f''$,
+\begin{equation}\label{barta}
+\inf_{\xi\ge1}\frac{\Lx f}f\le M\le\sup_{\xi\ge1}\frac{\Lx f}f .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $f>0$ be $C^2$ on $[1,\infty)$ and $\phi$ Lipschitz with compact support. Integrating $((\xi^2-1)f')'\phi^2/f$ by parts we find
+\begin{equation}\label{gs}
+a_{R,q}[\phi]=\int_1^\infty\frac{\Lx f}f\,\phi^2\dd\xi-\int_1^\infty(\xi^2-1)f^2\Bigl|\Bigl(\frac\phi f\Bigr)'\Bigr|^2\dd\xi .
+\end{equation}
+With $f=X$ and Lemma~\ref{dense}(ii) this proves (a) and the upper bound in \eqref{barta}; the lower bound is $a_{R,q}[f]=\int f\Lx f$. (b) If $z$ is the smallest zero, let $\phi=X$ on $[1,z]$ and $\phi=0$ beyond; then $a_{R,q}[\phi]=A\norm\phi^2$. (c) If $z$ is the zero, \eqref{gs} on both sides of $z$ gives $a_{R,q}[\phi]\le A\norm\phi^2$ for all $\phi$ that vanish near $z$, hence on a subspace of codimension one, and the min--max principle applies. For $\Le$ the same proof works, with $\phi$ of compact support in $(-1,1)$.
+\end{proof}
+
+\section{Two tests for the largest eigenvalues}\label{sec:tests}
+Let $p=\sqrt q$ and $\sigma=R/p$. Each program decides $M\le A$ or $M\ge A$, and $N\le A$ or $N\ge A$, in its own way.
+
+\subsection{Program A: pivots of tridiagonal matrices}
+Put $x=2p(\xi-1)$. The functions $\phi_n=e^{-x/2}L_n(x)$ with the Laguerre polynomials $L_n$ are orthonormal in $L^2((0,\infty),\mathrm dx)$, and $\Lx=\frac{\mathrm d}{\mathrm dx}(x^2+4px)\frac{\mathrm d}{\mathrm dx}+2R-q+(\sigma-p)x-\frac{x^2}4$. We have $x\phi_n=(2n+1)\phi_n-n\phi_{n-1}-(n+1)\phi_{n+1}$, $x\phi_n'=-\frac12\phi_n-\frac n2\phi_{n-1}+\frac{n+1}2\phi_{n+1}$ and $(x\phi_n')'-\frac x4\phi_n=-(n+\half)\phi_n$. It follows that the matrix of $\Lx$ in this basis is tridiagonal, with
+\begin{equation}\label{lag}
+d_n=2R-q-4p(n+\half)-\half(2n+1)^2-\half+\sigma(2n+1),\qquad o_n=(n+1)(n+1-\sigma)
+\end{equation}
+on the diagonal and between $n$ and $n+1$. The entries at distance two cancel. The matrix has the simple row sums
+\begin{equation}\label{rows}
+d_n+o_n+o_{n-1}=2R-q-2p(2n+1).
+\end{equation}
+In the normalised even Legendre polynomials $\widehat P_{2k}$ the operator $\Le$ has the diagonal entries $-2k(2k+1)+q(\alpha_{2k}^2+\alpha_{2k-1}^2)$ and next to them $q\,\alpha_{2k}\alpha_{2k+1}$, where $\alpha_l^2=(l+1)^2/((2l+1)(2l+3))$, $\alpha_{-1}=0$.
+
+\begin{lemma}\label{pivots}
+Let $T$ be one of these matrices, with entries $d_n,o_n$, and let $A\in\R$. For $n\ge K$ let $s_n$ be the infimum of the form $\av{x,(A-T)x}$ over finite sequences with $x_j=0$ for $j<n$, $x_n=1$. For $\Lx$ let $c_n=A+q-2R+2p(2n+1)$ and suppose $K>\sigma$, $c_K>0$; for $\Le$ suppose $A+2K(2K+1)-q>0$. Then
+\begin{align}
+o_{n-1}+c_n\le{}&s_n\le A-d_n&&\text{for }\Lx,\label{tail}\\
+A+2n(2n+1)-q\le{}&s_n\le A-d_n&&\text{for }\Le.\label{taileta}
+\end{align}
+Continue with $s_n=A-d_n-o_n^2/s_{n+1}$ for $n=K-1,\dots,0$. If all $s_n>0$, the largest eigenvalue is at most $A$. If $s_m<0$ and $s_n>0$ for all $n>m$, it is larger than $A$. If no $s_n$ is zero and $c$ of them are negative, at most $c$ eigenvalues are larger than $A$.
+\end{lemma}
+\begin{proof}
+By \eqref{rows}, for $K>\sigma$ and finite sequences starting at $n\ge K$,
+\[
+\av{x,(A-T)x}=\sum_{j\ge n}c_jx_j^2+o_{n-1}x_n^2+\sum_{j\ge n}o_j(x_j-x_{j+1})^2 ,
+\]
+and all $o_j$ and $c_j$ here are positive. This proves the lower bound in \eqref{tail}; the one in \eqref{taileta} follows from $\eta^2\le1$. The upper bounds come from the sequence with the single entry $x_n=1$. By completing squares from $K$ downwards, for each finite sequence
+\begin{equation}\label{squares}
+\av{x,(A-T)x}\ge\sum_{n=1}^{K}s_n\Bigl(x_n-\frac{o_{n-1}}{s_n}x_{n-1}\Bigr)^2+s_0x_0^2 ,
+\end{equation}
+and for given $x_0,\dots,x_K$ the infimum over the remaining entries is the right side. The three statements follow, since finite sequences are dense in the form domain by Lemma~\ref{dense}(i).
+\end{proof}
+The program starts with an interval that contains $s_K$ and computes the other pivots in ball arithmetic with 90 bits \cite{Arb}. A pivot whose sign is not certain is an error, not a decision.
+
+\subsection{Program B: signs of power series coefficients}
+Let $s=\sigma-1$, $C=s+2sp-q-A$ and $v=(\xi-1)/(\xi+1)\in[0,1)$. Put
+\begin{gather*}
+X=(\xi+1)^se^{-p\xi}G(v),\qquad G=\sum_{n\ge0}g_nv^n,\qquad g_{-1}=0,\ g_0=1,\\
+(n+1)^2g_{n+1}=\bigl(2n^2+(4p-2s)n-C\bigr)g_n-(n-1-s)^2g_{n-1}.
+\end{gather*}
+This is the expansion of Jaff\'e \cite{Jaf}. The recursion is the equation $(1-v)^2(vG')'+(2sv(1-v)-4pv)G'+(C+s^2v)G=0$, which is equivalent to $\Lx X=AX$ and has $v=0$ as its only singular point in $\abs v<1$. So $G$ is analytic there and $X$ is the solution that is regular at $\xi=1$.
+
+\begin{lemma}\label{seriesX}
+Let $n_0\ge2$, $g_{n_0-1}\ne0$ and
+\begin{equation}\label{ratio}
+\frac{g_{n_0}}{g_{n_0-1}}\ge\frac{n_0-1}{n_0},\qquad 4pn_0\ge C+2s^2 .
+\end{equation}
+If $g_0,\dots,g_{n_0}>0$, then $M\le A$. If $g_{n_0}<0$, then $M\ge A$. If $g_0,\dots,g_{n_0}$ are not zero and change sign at most once, at most one eigenvalue of $\Lx$ is larger than $A$.
+\end{lemma}
+\begin{proof}
+Let $r_n=g_n/g_{n-1}$ and suppose \eqref{ratio} for $n$ in place of $n_0$. Then
+\[
+(n+1)^2r_{n+1}\ge2n^2+(4p-2s)n-C-\frac{(n-1-s)^2n}{n-1}=n^2+n+4pn-C-\frac{s^2n}{n-1}\ge n(n+1),
+\]
+since $\frac n{n-1}\le2$. So \eqref{ratio} holds for $n+1$, all later coefficients have the sign of $g_{n_0}$, and $n\abs{g_n}$ does not decrease. If all coefficients are positive, $X>0$ and Lemma~\ref{subst}(a) applies. If $g_{n_0}<0$, then $g_n\le-\mathrm{const}/n$ and $G(v)\to-\infty$ for $v\to1$; as $X(1)>0$, $X$ has a zero, and Lemma~\ref{subst}(b) applies. If the signs change once, at $n=m$, then each term of $v^{-m}G(v)=\sum g_nv^{n-m}$ is non-increasing in $v$, so $G$ has at most one zero; use Lemma~\ref{subst}(c).
+\end{proof}
+
+For $\Le$ write $Y=\sum_{k\ge0}c_k\eta^{2k}$ with $c_0=1$ and
+\[
+(2k+2)(2k+1)c_{k+1}=\bigl(2k(2k+1)+A\bigr)c_k-q\,c_{k-1}.
+\]
+\begin{lemma}\label{seriesY}
+Let $k_0\ge2$, $c_{k_0-1}\ne0$ and
+\[
+\frac{c_{k_0}}{c_{k_0-1}}\ge\frac{k_0-1}{2k_0},\qquad\frac{2qk_0}{k_0-1}-A\le k_0(2k_0+1).
+\]
+If $c_0,\dots,c_{k_0}>0$, then $N\le A$. If $c_{k_0}<0$, then $N\ge A$. If $c_0,\dots,c_{k_0}$ are not zero and change sign at most once, at most one eigenvalue of $\Le$ is larger than $A$.
+\end{lemma}
+\begin{proof}
+Let $b_k=k\abs{c_k}$. The recursion gives, as long as the signs of $c_{k-1}$ and $c_k$ agree,
+\[
+b_{k+1}=b_k+\frac{A\,b_k}{2k(2k+1)}-\frac{q\,b_{k-1}}{2(2k+1)(k-1)} .
+\]
+The hypothesis is $b_{k-1}\le2b_k$ and $x_k:=\bigl(\frac{2qk}{k-1}-A\bigr)/(2k(2k+1))\le\half$ for $k=k_0$. It implies $b_{k+1}\ge(1-x_k)b_k\ge\half b_k$, and $x_{k+1}\le\half$ is clear; so the hypothesis holds for all $k\ge k_0$. As $\sum_k\max(x_k,0)<\infty$, $b_k$ stays above a positive constant, and $\sum c_k$ diverges like the harmonic series, with the sign of $c_{k_0}$. The rest is as in Lemma~\ref{seriesX}.
+\end{proof}
+Program B computes the ratios of consecutive coefficients in double precision, each operation rounded outwards. Ratios are used because the recursion for them is monotone, so the intervals do not grow through subtraction.
+
+\section{From grid points to intervals}\label{sec:grid}
+\begin{lemma}\label{grid}
+Let $r_1<r_2<r_3$ and $q_i^-\le q(r_i)\le q_i^+$.
+
+\textup{(a)} Let $S=(q_2^--q_1^+)/(r_2-r_1)$ and let $\ell$ be the affine function with $\ell(r_2)=q_2^+$, $\ell(r_3)=q_3^+$. If $4\ell(R)-R-2RS<0$ at $R=r_2$ and at $R=r_3$, then $F<0$ on $[r_2,r_3]$.
+
+\textup{(b)} Let $S=(q_3^+-q_2^-)/(r_3-r_2)$. If $4\bigl(q_2^--S(r_2-R)\bigr)-R-2RS>0$ at $R=r_1$ and at $R=r_2$, then $F>0$ on $[r_1,r_2]$.
+\end{lemma}
+\begin{proof}
+(a) On $[r_2,r_3]$ convexity gives $q\le\ell$ and $q'(R)\ge(q(r_2)-q(r_1))/(r_2-r_1)\ge S$. So $F\le4\ell(R)-R-2RS$. This is affine in $R$, so its sign at the two end points decides. (b) On $[r_1,r_2]$ we have $q'(R)\le(q(r_3)-q(r_2))/(r_3-r_2)\le S$ and $q(R)=q(r_2)-\int_R^{r_2}q'\ge q_2^--S(r_2-R)$. Again the bound is affine in $R$.
+\end{proof}
+Each interval between neighbouring grid points is treated with three points; so the result holds for \emph{every} $R$ in the range, not only at the grid points. Table~\ref{parts} lists the runs. For the enclosures the programs guess $q$ and $A$ with ordinary floating point numbers, move $q$ and $A$ by a relative amount between $2\cdot10^{-13}$ and $4\cdot10^{-10}$ to both sides and then prove \eqref{tests}. A wrong guess can only lead to a failure, never to a false statement. At large $R$ we have $F\approx9/R^2$, while a step of length $\delta$ in Lemma~\ref{grid} costs about $R\delta$; so the step must be of order $R^{-3}$, and the number of points up to $R$ grows like $R^4$. This is why the grid stops at $39.05$ and Section~\ref{sec:large} takes over.
+
+\begin{table}[t]
+\caption{The runs. ``Margin'' is the smallest absolute value of the bounds for $F$ in Lemma~\ref{grid}, or of the lower bound for $F'$.}\label{parts}
+\small
+\begin{tabular}{@{}llrl@{\qquad}llrl@{}}
+\toprule
+\multicolumn{4}{c}{program A}&\multicolumn{4}{c}{program B}\\
+range&sign&points&margin&range&sign&points&margin\\\midrule
+$[0.43,1.92607]$&$F<0$&55&$3.4\cdot10^{-2}$&$[0.42,1.99717]$&$F<0$&157&$7.2\cdot10^{-6}$\\
+$[2.1,8.03]$&$F>0$&192&$5.8\cdot10^{-2}$&$[1.99722,14]$&$F>0$&3\,897&$1.4\cdot10^{-5}$\\
+$[8,24]$&$F>0$&46\,657&$1.1\cdot10^{-2}$&$[14,24]$&$F>0$&38\,602&$1.1\cdot10^{-2}$\\
+$[24,33]$&$F>0$&125\,613&$5.6\cdot10^{-3}$&$[24,31]$&$F>0$&77\,863&$6.1\cdot10^{-3}$\\
+$[33,36]$&$F>0$&72\,606&$4.5\cdot10^{-3}$&$[31,35.5]$&$F>0$&87\,464&$3.8\cdot10^{-3}$\\
+$[36,38]$&$F>0$&59\,639&$3.7\cdot10^{-3}$&$[35.5,39.05]$&$F>0$&96\,989&$2.1\cdot10^{-3}$\\
+$[38,39.05]$&$F>0$&35\,326&$3.4\cdot10^{-3}$\\\midrule
+range&sign&boxes&margin&range&sign&boxes&margin\\\midrule
+$[1.92,2.11]$&$F'>0$&760&$0.456$&$[1.97,2.025]$&$F'>0$&27\,500&$0.281$\\\midrule
+$[39.01254,\infty)$&$F>0$&--&see Table \ref{consts}&$[39.01254,\infty)$&$F>0$&--&see Table \ref{consts}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Near the minimum}\label{sec:mid}
+Close to $R_e$ the function $F$ is small and Lemma~\ref{grid} cannot decide its sign everywhere. There we show that $F$ increases. By \eqref{F},
+\begin{equation}\label{Fprime}
+F'(R)=2q'(R)-1-2R\,q''(R).
+\end{equation}
+Fix $R$ and $q=q(R)$. Let $M=M_0>M_1>\dots$ and $N=N_0>N_1>\dots$ be the eigenvalues of $\Lx$ and of $\Le$ (on even functions), with normalised eigenfunctions $X_n$, $Y_n$. Write $\av{\,\cdot\,}$ for the mean with weight $X_0^2$ or $Y_0^2$, $\Var$ for the variance, and
+\[
+d=\av{\xi^2}-\av{\eta^2}>0 .
+\]
+
+\begin{lemma}\label{second}
+We have $q'=2\av\xi/d$. If $M_0-M_1\ge\gamma_X>0$ and $N_0-N_1\ge\gamma_Y>0$, then
+\begin{equation}\label{q2}
+q''\le\frac1d\Bigl[\frac2{\gamma_X}\Var\bigl(2\xi-q'\xi^2\bigr)+\frac{2q'^2}{\gamma_Y}\Var(\eta^2)\Bigr].
+\end{equation}
+\end{lemma}
+\begin{proof}
+The forms $a_{R,q}$, $b_q$ depend linearly on $(R,q)$ on fixed domains and the eigenvalues are simple; so $M$ and $N$ are analytic. Differentiate \eqref{MN} along $q=q(R)$. The derivative of the operator $\Lx$ is $2\xi-q'\xi^2$, that of $\Le$ is $q'\eta^2$. So $2\av\xi-q'\av{\xi^2}+q'\av{\eta^2}=0$. In the second derivative the terms with $q''$ give $-q''\av{\xi^2}+q''\av{\eta^2}=-q''d$, and second-order perturbation theory gives
+\[
+q''d=2\sum_{n\ge1}\frac{\abs{\av{X_0,(2\xi-q'\xi^2)X_n}}^2}{M_0-M_n}+2q'^2\sum_{n\ge1}\frac{\abs{\av{Y_0,\eta^2Y_n}}^2}{N_0-N_n}.
+\]
+Replace the denominators by $\gamma_X$, $\gamma_Y$ and use $\sum_{n\ge1}\abs{\av{X_0,gX_n}}^2=\Var(g)$.
+\end{proof}
+
+A \emph{box} is an interval $[R_1,R_2]$ together with the interval $[q^-(R_1),q^+(R_2)]$, which contains $q(R)$ for all $R\in[R_1,R_2]$ because $q$ increases. As $N$ increases in $q$, the tests \eqref{tests} at the two ends also enclose $N=-M$. On each box the programs bound the right side of \eqref{Fprime} from below by \eqref{q2}.
+
+\emph{The gaps.} At $M_0-\gamma_X$ and $N_0-\gamma_Y$ Program A counts one negative pivot (Lemma~\ref{pivots}), Program B counts one change of sign (Lemmas~\ref{seriesX} and \ref{seriesY}). So at most one eigenvalue lies above these numbers, for $\gamma_X=6.6$, $\gamma_Y=5.6$ in A and $\gamma_X=6.5$, $\gamma_Y=5.5$ in B. At $R=2$ the gaps are about $7.12$ and $5.71$ (floating point).
+
+\emph{The moments in Program A.} For $A=M_0$ the form in \eqref{squares} is non-negative and vanishes at $X_0$. The pivots $s_n$, $n\ge1$, are positive (checked by the program), and $K$ in \eqref{squares} may be taken as large as we like; so all squares vanish, and the coefficients of $X_0$ in the basis $\phi_n$ are $x_0=1$, $x_{n+1}=o_nx_n/s_{n+1}$. For $n\ge n_0=57$ the lower bound in \eqref{tail}, with $c_{n+1}\ge5(n+1)$, and $o_n\le(n+1)^2$ give
+\[
+0<\frac{x_{n+1}}{x_n}\le\frac{n+1}{n+6},\qquad\text{so}\qquad x_n\le x_{n_0}\Bigl(\frac{n_0+5}{n+1}\Bigr)^5 .
+\]
+Multiplication by $x$ is the tridiagonal matrix given before \eqref{lag}. So $\av{x^j}$, $j\le4$, are finite sums plus tails bounded with the last display, and $\xi=1+x/2p$. For $Y_0$ the coefficients decrease from some index on by a factor below $\frac14$ at each step.
+
+\emph{The moments in Program B.} $M$ and $N$ are suprema of affine functions of $(R,q)$, so they are convex, and
+$\av\xi=\frac12\partial_RM$, $\av{\xi^2}=-\partial_qM$, $\av{\eta^2}=N'$ are bounded by difference quotients to the left and to the right with step $2^{-7}$; on a box one takes the corners that are correct by monotonicity. The higher moments follow from
+\begin{align}
+4q\av{\xi^3}&=6R\av{\xi^2}+(2q-2M)\av\xi-2R,\label{vir1}\\
+6q\av{\xi^4}&=10R\av{\xi^3}+(4q-4M+3)\av{\xi^2}-6R\av\xi+2M-1,\label{vir2}\\
+6q\av{\eta^4}&=(3+4q+4N)\av{\eta^2}-1-2N.\label{vir3}
+\end{align}
+To see this, let $U=2R\xi-q\xi^2-M$ and $w=(\xi^2-1)X_0'$, so $w'=-UX_0$. For a polynomial $k$ let $h=k'(\xi^2-1)$. Integrating $k\,ww'$ and $hX_0w'$ by parts, where all boundary terms vanish, gives
+\[
+-\int k'w^2=\int\bigl(kU(\xi^2-1)\bigr)'X_0^2,\qquad\int k'w^2=\int h(\xi^2-1)X_0'^2=\half\int\bigl(h'(\xi^2-1)\bigr)'X_0^2+\int hUX_0^2 .
+\]
+So $\av{\frac12(h'(\xi^2-1))'+hU+(kU(\xi^2-1))'}=0$. The choice $k=1$ is \eqref{vir1} and $k=\xi$ is \eqref{vir2}. The equation for $Y_0$ arises if one puts $R=0$ and replaces $M$ by $-N$; this gives \eqref{vir3}.
+
+\begin{proposition}\label{mid}
+$F'(R)\ge0.45$ on $[1.92,2.11]$. Moreover $F(1.997192)<0<F(1.997194)$.
+\end{proposition}
+The statement on $F'$ is proved by Program A on all of $[1.92,2.11]$; Program B proves $F'\ge0.28$ on $[1.97,2.025]$. For comparison, floating point values at $R_e$ are $q''=0.397$, $F'=0.820$ and $W''=0.1030$, while \eqref{q2} gives $q''\le0.485$ and $F'\ge0.473$ there. The signs at the two points are computed by Program A from $F=4q-R-4R\av\xi/d$ and the moments: $F(1.997192)\in[-1.08279,-1.08275]\cdot10^{-6}$ and $F(1.997194)\in[5.578,5.579]\cdot10^{-7}$. Program B encloses the zero with Lemma~\ref{grid} alone, on a grid whose step shrinks in proportion to the distance from the zero.
+
+\section{Large distances}\label{sec:large}
+In this section $p=\sqrt q\ge20$ and $t=1/p\le\frac1{20}$. We use $p$ as the variable and $R$ as a function of it: as $q(R)$ is convex and increasing, the inverse function $R(q)$ is increasing and \emph{concave}. We abbreviate $R(p)=R(q)$ for $q=p^2$.
+
+\subsection{Trial functions with a single small parameter}
+For a pair $(R,p)$ put $\tau=2-R/p$. For $\Lx$ let $z=1/(1+\xi)\in(0,\half]$, for $\Le$ and $0\le\eta\le1$ let $z=1/(1+\eta)\in[\half,1]$. A prime is the derivative with respect to $\xi$ or $\eta$; it is $-z^2\partial_z$ in both cases. Define polynomials $u_j(z,\tau)$, $v_j(z)$ and numbers $m_j(\tau)$, $n_j$ by $u_0=(1-\tau)z$, $v_0=-z$,
+\begin{align}
+m_j&=2u_j\big|_{z=1/2},& 2u_{j+1}&=u_j'+\sum_{a+b=j}u_au_b+\frac{2\xi u_j-m_j}{\xi^2-1},\label{urec}\\
+n_j&=-2v_j\big|_{z=1/2},& 2v_{j+1}&=\frac{n_j+2\eta v_j}{1-\eta^2}-v_j'-\sum_{a+b=j}v_av_b.\label{vrec}
+\end{align}
+These are polynomials in $z$ divisible by $z$: $\xi^2-1=(1-2z)/z^2$, and $2\xi u_j-m_j=2(1-z)u_j/z-m_j$ is a polynomial that vanishes at $z=\half$; the same holds for $\eta$ with $1-\eta^2=-(1-2z)/z^2$. For example $u_1=\half(1-\tau)^2z^2$, $v_1=-\half z^2$, $(n_0,n_1,n_2,n_3,n_4)=(1,\frac14,\frac14,\frac{23}{64},\frac{41}{64})$. Let $J=11$ and
+\[
+f_X(\xi)=\exp\int_1^\xi\Bigl(-p+\sum_{j=0}^Ju_jt^j\Bigr)\dd\xi',\qquad f_Y(\eta)=\exp\int_0^\eta\Bigl(p+\sum_{j=0}^Jv_jt^j\Bigr)\dd\eta'\quad(0\le\eta\le1).
+\]
+A direct computation, order by order in $t$, gives
+\begin{align}
+\frac{\Lx f_X}{f_X}&=M_J+t^J\rho_X,& M_J&=-p^2+2p(1-\tau)+\sum_{j<J}m_j(\tau)t^j,\label{MJ}\\
+\frac{\Le f_Y}{f_Y}&=N_J+t^J\rho_Y,& N_J&=p^2-2p+\sum_{j<J}n_jt^j,\label{NJ}
+\end{align}
+with
+\begin{align*}
+\rho_X&=(\xi^2-1)\Bigl(u_J'+\sum_{a+b=J}u_au_b\Bigr)+2\xi u_J+\sum_{k=1}^Jt^k(\xi^2-1)\sum_{\substack{a+b=J+k\\a,b\le J}}u_au_b,\\
+\rho_Y&=(1-\eta^2)\Bigl(v_J'+\sum_{a+b=J}v_av_b\Bigr)-2\eta v_J+\sum_{k=1}^Jt^k(1-\eta^2)\sum_{\substack{a+b=J+k\\a,b\le J}}v_av_b .
+\end{align*}
+All these are polynomials in $z$, $\tau$, $t$, because $u_j'$ and $u_au_b$ are divisible by $z^2$. So they are bounded on the \emph{whole} range of $\xi$ and $\eta$, uniformly for $t\le\frac1{20}$, and the bounds are found with rational arithmetic: Program A uses the coefficients in the Bernstein basis, Program B expansions around the centres of subintervals.
+
+The condition $M_J+N_J=0$ reads $2p\tau=\sum_{j<J}(m_j(\tau)+n_j)t^j$. Solved as a power series up to $t^J$ it gives $\tau_a(t)=\sum_{i=1}^J\tau_it^i$ and
+\begin{equation}\label{Ra}
+R_a(p)=p\,(2-\tau_a)=2p-1+\frac t4-\frac{19}{64}t^3-\frac9{32}t^4-\frac{173}{512}t^5-\dots
+\end{equation}
+with rational coefficients, up to the order $t^{J-1}$; and $\abs{M_J+N_J}\le e_0t^J$ at $R=R_a(p)$, where $e_0$ is the sum of the absolute values of the remaining coefficients with the powers of $\frac1{20}$. (Program B inserts $\tau=\tau_a(t)$ from the beginning, so that only $t$ is left; then $e_0=0$.)
+
+\subsection{The errors of the eigenvalues}
+\begin{lemma}\label{errX}
+If $\abs{\rho_X}\le e_X$ for $0\le z\le\half$, then $\abs{M(R_a(p),p^2)-M_J}\le e_Xt^J$.
+\end{lemma}
+\begin{proof}
+$f_X$ is positive and smooth on $[1,\infty)$ and behaves like $e^{-p\xi}$ times a power of $\xi$. Use \eqref{barta}.
+\end{proof}
+
+The function $f_Y$, extended to an even function, has a kink at $\eta=0$, and near $\eta=0$ the bound for $\rho_Y$ is $300$ times larger than near $\eta=1$. Both effects are suppressed because $Y_0$ is concentrated near $\eta=\pm1$.
+
+\begin{lemma}\label{errY}
+Let $\abs{\rho_Y}\le e_Y^{\mathrm{all}}$ on $0\le\eta\le1$ and $\abs{\rho_Y}\le e_Y^{\mathrm{near}}$ on $\frac35\le\eta\le1$, and suppose that $\abs{\sum_{1\le j\le J}v_jt^j}\le0.03$ on $[0,1]$ and $e_Y^{\mathrm{all}}t^J\le10^{-5}$. Then for $p\ge20$
+\[
+\abs{N(p^2)-N_J}\le t^J\Bigl(e_Y^{\mathrm{near}}+\frac{64\,e^{-0.7(p-1.05)}}{p-1.05}\,e_Y^{\mathrm{all}}\Bigr)+22\,p^2e^{-1.94p}.
+\]
+\end{lemma}
+\begin{proof}
+Write $f=f_Y$, $u=f'/f$, $N_f=\Le f/f=N_J+t^J\rho_Y$, $N=N(p^2)$, and let $Y$ be the positive even eigenfunction with $Y(0)=1$.
+
+\emph{Step 1: preparations.} As $\half\le z\le1$ we have $p-1.05\le u\le p-0.4$; so $f\ge e^{(p-1.05)\eta}$ and, from $(f^2)'=2uf^2$,
+\begin{equation}\label{intf}
+\int_0^\eta f^2\le\frac{f(\eta)^2}{2(p-1.05)} .
+\end{equation}
+Next, $0<N<q$: insert the constant function for the lower bound and use $\eta^2\le1$ for the upper one. The function $(1-\eta^2)Y'$ is zero at $\eta=0$ and at $\eta=1$, and its derivative $(N-q\eta^2)Y$ is positive and then negative. So $Y'\ge0$ and $Y\ge1$ on $[0,1)$.
+
+\emph{Step 2: a formula for $N$.} Let $g=Y/f$. From the two equations
+\begin{equation}\label{wr}
+(1-\eta^2)f^2g'=-f'(0)+\int_0^\eta(N-N_f)fY .
+\end{equation}
+At $\eta=1$ the left side is $0$. So, with the weight $fY$ on $(0,1)$,
+\begin{equation}\label{Nmean}
+N=\av{N_f}_{fY}+c,\qquad c=\frac{f'(0)}{\int_0^1fY}\ge0 .
+\end{equation}
+Here $f'(0)=u(0)\le p$ and $\int_0^1fY\ge\int_0^1e^{(p-1.05)\eta}\dd\eta$, so $c\le p^2/(e^{p-1.05}-1)<10^{-5}$ for $p\ge20$. Since $\abs{N_f-N_J}\le10^{-5}$ by assumption, $\abs{N-N_f}\le3\cdot10^{-5}$ on $[0,1]$.
+
+\emph{Step 3: $0.4\le g\le1.0001$ on $[0,0.97]$.} Let $g^*$ be the maximum of $g$ on $[0,0.97]$. There $1/(1-\eta^2)\le17$, and \eqref{wr}, \eqref{intf} give
+\[
+g'\le\frac{3\cdot10^{-5}}{(1-\eta^2)f^2}\int_0^\eta f^2g\le3\cdot10^{-5}\cdot\frac{17}{2(p-1.05)}\,g^*\le2\cdot10^{-5}g^*,
+\]
+so $g^*\le1+2\cdot10^{-5}g^*$ and $g^*\le1.0001$. In the same way
+\[
+g(\eta)\ge1-3\cdot10^{-5}-p\int_0^\eta\frac{\dd s}{(1-s^2)f(s)^2}.
+\]
+As $v_0=-1/(1+\eta)$, we have $f(s)^2\ge(1+s)^{-2}e^{2ps-0.06s}$. The integrand is thus at most $e^{0.06}\frac{1+s}{1-s}e^{-2ps}$, and $\frac{1+s}{1-s}\le e^{4.32s}$ for $s\le0.97$, because $\frac1s\ln\frac{1+s}{1-s}$ increases and is below $4.32$ at $s=0.97$. So the integral is at most $e^{0.06}/(2p-4.32)$, and, since $p/(2p-4.32)$ decreases in $p$, $g\ge1-3\cdot10^{-5}-20\,e^{0.06}/35.68>0.4$.
+
+\emph{Step 4: conclusion.} Now $\int_0^1fY\ge0.4\int_0^{0.97}f^2$ and $\int_0^{0.97}f^2\ge\frac{e^{-0.06}}{1.97^2}\cdot\frac{e^{1.94p}-1}{2p}$, so $c\le22p^2e^{-1.94p}$. The part of the weight $fY$ on $[0,\frac35]$ is at most
+\[
+\frac{1.0001\int_0^{0.6}f^2}{0.4\int_{0.95}^{0.97}f^2}\le\frac{1.0001}{0.4}\cdot\frac{f(0.6)^2}{2(p-1.05)}\cdot\frac1{0.02f(0.95)^2}\le\frac{64}{p-1.05}e^{-0.7(p-1.05)} .
+\]
+Insert this into \eqref{Nmean}.
+\end{proof}
+
+\begin{lemma}\label{errR}
+Let $2C$ be at least the sum of $e_0$, $e_X$, $e_Y^{\mathrm{near}}$, $64\,e^{-0.7\cdot18.95}e_Y^{\mathrm{all}}/18.95$ and $22\cdot20^{J+2}e^{-38.8}$. Then $\abs{R(p)-R_a(p)}\le Ct^J$ for all $p\ge20$.
+\end{lemma}
+\begin{proof}
+The function $p^{J+2}e^{-1.94p}$ decreases for $1.94p>J+2=13$. So Lemmas~\ref{errX} and \ref{errY} give $\abs{M(R_a,q)+N(q)}\le2Ct^J$. On the other hand $M(R(p),q)+N(q)=0$ by \eqref{MN}, and $a_{R',q}[X]-a_{R,q}[X]=2(R'-R)\int\xi X^2\ge2(R'-R)$ for $R'>R$; so $M$ increases in $R$ with slope at least $2$.
+\end{proof}
+
+\subsection{The sign of the slope}
+\begin{proposition}\label{large}
+$F(R)>0$ for all $R\ge39.01254$.
+\end{proposition}
+\begin{proof}
+Let $R'(q)=\mathrm dR/\mathrm dq>0$. By \eqref{F}, $F>0$ is equivalent to
+\begin{equation}\label{Fq}
+(4q-R)\,R'(q)-2R>0 .
+\end{equation}
+Since $\mathrm dt/\mathrm dq=-t^3/2$, the approximation \eqref{Ra} has the derivatives
+\[
+R_a'(q)=t+\sum_{i=2}^J\tfrac{i-1}2\tau_it^{i+1},\qquad\abs{R_a''(q)}\le Bt^3,\quad B=\half\Bigl(1+\sum_{i=2}^J\tfrac{(i-1)(i+1)}2\abs{\tau_i}20^{-i}\Bigr).
+\]
+Let $\theta>0$ and $h=\theta t^2$. As $R(q)$ is concave,
+\[
+R'(q)\ge\frac{R(q+h)-R(q)}h\ge R_a'(q)-\frac{hB t^3}2-\frac{2Ct^J}h .
+\]
+This lower bound is positive; its leading term is $t$. Insert it and $\abs{R-R_a}\le Ct^J$ into \eqref{Fq} and use $0<4q-R_a\le4/t^2$. The left side of \eqref{Fq} is at least
+\begin{equation}\label{Q}
+Q(t)-t^3\Bigl(2\theta B+\frac{8Ct^{J-7}}\theta\Bigr)-Ct^J\bigl(R_a'(q)+2\bigr),\qquad Q=(4q-R_a)R_a'(q)-2R_a .
+\end{equation}
+$Q$ is a polynomial in $t$; the terms of order below $t^3$ cancel and
+\[
+Q(t)=\tfrac94t^3+O(t^4).
+\]
+With the constants of Table~\ref{consts}, all other terms, divided by $t^3$ and bounded at $t=\frac1{20}$, are together smaller than $\frac94$. Finally $p\ge20$ is the same as $R\ge R(20)$, and $R(20)\le R_a(20)+C\,20^{-J}<39.01254$.
+\end{proof}
+
+\begin{table}[t]
+\caption{Constants in Section~\ref{sec:large} for $J=11$, $p\ge20$ (rounded; the programs use exact fractions). ``Exp.'' is an upper bound for $22\cdot20^{J+2}e^{-38.8}$. Program B uses other bounds for the remainders and another step $\theta$.}\label{consts}
+\small
+\begin{tabular}{@{}lrrrrrr@{\qquad}rrrr@{}}
+\toprule
+&$e_0$&$e_X$&$e_Y^{\mathrm{near}}$&$e_Y^{\mathrm{all}}$&exp.&$C$&$\theta$&$Q/t^3\ge$&losses$/t^3\le$&margin\\\midrule
+A&$109$&$5\cdot10^{-4}$&$14\,930$&$4.64\cdot10^6$&$57$&$7565$&$1$&$2.125$&$1.379$&$0.746$\\
+B&$0$&$247$&$14\,930$&$4.64\cdot10^6$&$57$&$7634$&$\frac12$&$2.125$&$1.264$&$0.861$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Both programs also check the hypotheses of Lemma~\ref{errY}; the two numbers there are $0.0276$ and $2.3\cdot10^{-8}$. The leading term $\frac94t^3$ is the attraction $-\frac94R^{-4}$ between a proton and the hydrogen atom that it polarises. The two losses balance: a small step $h$ makes the error $2Ct^J/h$ large, a large step makes $hBt^3/2$ large. Order $J=11$ and the starting point $p=20$ are what this balance needs.
+
+\section{End of the proof}\label{sec:end}
+\begin{proof}[Proof of Theorem \ref{main}]
+\emph{Covering.} By Lemma~\ref{small}, Table~\ref{parts} and Proposition~\ref{large}: $F<0$ on $(0,\half)$ and on $[0.43,1.926]$; $F'>0$ on $[1.92,2.11]$; $F>0$ on $[2.1,39.05]$ and on $[39.01254,\infty)$. These ranges overlap and cover $(0,\infty)$. In $[1.92,2.11]$ the function $F$ increases strictly from a negative to a positive value, so it has exactly one zero $R_e$ there, and none elsewhere. By Proposition~\ref{mid}, $1.997192<R_e<1.997194$. From $F=R^3W'$ and $F(R_e)=0$ we get $W''(R_e)=F'(R_e)/R_e^3>0$. With the runs of Program B alone the same argument works: $F<0$ on $(0,\half)$ and $[0.42,1.99717]$, $F'>0$ on $[1.97,2.025]$, $F>0$ on $[1.99722,39.05]$ and $[39.01254,\infty)$.
+
+\emph{The value.} Program A gives $W(1.997192)\in[-0.6026346191070,-0.6026346191050]$; so $W(R_e)<-0.602634619105$. On $[1.997192,R_e]$ we have $\abs{W'}\le\abs{F(1.997192)}/1.997192^3<1.4\cdot10^{-7}$, so $W$ falls by less than $3\cdot10^{-13}$ from $1.997192$ to $R_e$.
+
+\emph{Limits.} $W\ge\frac1R-2$ tends to $+\infty$ for $R\to0$. For $R\to\infty$, Lemma~\ref{errR} and \eqref{Ra} give $R=2p-1+O(1/p)$, so $2q/R^2=\half(1+\frac1R)^2+O(R^{-2})$ and
+\begin{equation}\label{lim}
+W(R)=\frac1R-\frac{2q}{R^2}=-\half+O(R^{-2}).
+\end{equation}
+Analyticity is Lemma~\ref{convex}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition \ref{lambda}]
+$W_\lambda=W+(\lambda-1)/R$ tends to $+\infty$ for $R\to0$ and to $-\half$ for $R\to\infty$. At $R_e$ it is at most $-0.6026+0.2/1.997<-\half$. By \eqref{lim} there is $R_1>R_e$ with $W_\lambda(R_1)>-\half$, since $(\lambda-1)/R$ exceeds the error $O(R^{-2})$ for large $R$. On $(0,R_1]$ the function $W_\lambda$ takes its minimum, a value below $-\half$, at an interior point $R_-$. On $[R_-,\infty)$ it starts below $-\half$, takes a value above $-\half$ at $R_1$ and tends to $-\half$; so it has a maximum at a point $R_+>R_-$. Both points are critical.
+\end{proof}
+For $\lambda=1.1$ Program A proves the signs directly: $4q-\lambda R-2Rq'$, which has the sign of $W_\lambda'$, is negative on $[1,2]$, positive on $[2.6,3.4]$ and negative on $[9,10]$. In floating point the critical points are at $2.26$ and $8.44$.
+
+\section{The programs}\label{sec:prog}
+The programs, their logs and the script \texttt{verify.sh}, which repeats all runs in a few minutes on one processor core with less than $100$ MB of memory, are at \PaperDataLink.
+
+\textbf{Program A} (\texttt{a\_grid.py}, \texttt{a\_middle.py}, \texttt{a\_large.py}) uses ball arithmetic with $90$ bits from the library FLINT/Arb \cite{Arb} for the matrices of Section~\ref{sec:tests}, and exact fractions in Section~\ref{sec:large}.
+\textbf{Program B} (\texttt{b\_grid.py}, \texttt{b\_large.py}) uses intervals of double precision numbers; after each arithmetic operation both ends are moved outwards by one unit in the last place. It uses the power series of Section~\ref{sec:tests}, difference quotients and \eqref{vir1}--\eqref{vir3}. The two programs share no code. They share the mathematics of Sections~\ref{sec:scaling}, \ref{sec:sep} and \ref{sec:grid}, Lemma~\ref{second} and the plan of Section~\ref{sec:large}; an error there would not be found by comparing them. Apart from the mathematics one has to trust the interpreter, the library FLINT for Program A, and the correct rounding of $+,-,\times,/$ and the square root in double precision for Program B.
+\texttt{summary.py} reads the logs and checks, for each program separately, that every run ended without a failure and that the intervals cover $(0,\infty)$.
+
+\textbf{Controls} (\texttt{controls.py}). False statements must be rejected, and they are: values of $q$ that are wrong by a relative amount of $10^{-9}$ or $10^{-5}$ (28 cases); $F>0$ on $[1,1.2]$, $F<0$ on $[3,3.2]$ and on $[20,20.01]$, where every single interval fails; the repulsion $1.1/R$ instead of $1/R$, for which the sign at $9\le R\le10$ is the opposite; the answer ``eigenvalue $\le A$'' in Program B when the coefficients have changed sign twice; the expansion of Section~\ref{sec:large} with $p\ge10$ instead of $p\ge20$ or with $J=7$ instead of $J=11$; the statement $F'>0$ on $[6,6.2]$, where $F$ decreases, and a gap $\gamma_X=7.2$ or $\gamma_Y=5.8$ near $R_e$. At seven distances between $0.45$ and $33$ the enclosures of $q$ by the two programs overlap.
+
+\textbf{A repaired fault.} An earlier version of Program B gave the answer ``eigenvalue $\le A$'' from the sign of the last coefficients alone, without asking that all earlier ones are positive. The condition was added and everything was run again; no result changed.
+
+\begin{table}[t]
+\caption{Floating point values of the curve, for orientation; not used in the proof.}\label{values}
+\small
+\begin{tabular}{@{}rrrr@{\qquad\quad}rrrr@{}}
+\toprule
+$R$&$W(R)$&$W'(R)$&$\frac19R^2F$&$R$&$W(R)$&$W'(R)$&$\frac19R^2F$\\\midrule
+$0.5$&$0.2650120$&$-3.35\cdot10^{0}$&$-0.012$&$4$&$-0.5460849$&$2.70\cdot10^{-2}$&$3.071$\\
+$1$&$-0.4517863$&$-5.21\cdot10^{-1}$&$-0.058$&$6$&$-0.5119690$&$8.88\cdot10^{-3}$&$7.673$\\
+$1.5$&$-0.5823232$&$-1.03\cdot10^{-1}$&$-0.087$&$8$&$-0.5025704$&$1.99\cdot10^{-3}$&$7.265$\\
+$1.997193$&$-0.6026346$&$0$&$0.000$&$12$&$-0.5001683$&$8.93\cdot10^{-5}$&$2.468$\\
+$2.5$&$-0.5938235$&$2.87\cdot10^{-2}$&$0.312$&$20$&$-0.5000143$&$2.89\cdot10^{-6}$&$1.029$\\
+$3$&$-0.5775629$&$3.42\cdot10^{-2}$&$0.924$&$39$&$-0.5000010$&$1.00\cdot10^{-7}$&$1.004$\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{values} gives some values of the curve. The last column tends to $1$; its maximum, about $8.1$ near $R=6.8$, shows how far the ion is from its asymptotic law at the distances that matter in chemistry.
+
+\subsection*{Statement on the use of AI}
+The proofs, the programs and the text were made by AI systems. Separate AI systems checked earlier versions of the proofs and programs and found the fault mentioned above and some gaps and slips in the text, which are repaired here. No human specialist has checked the work.
+
+\begin{thebibliography}{99}\small
+\bibitem{BH} W. G. Baber, H. R. Hass\'e, The two centre problem in wave mechanics, Proc. Cambridge Philos. Soc. 31 (1935), 564--581.
+\bibitem{BLS} D. R. Bates, K. Ledsham, A. L. Stewart, Wave functions of the hydrogen molecular ion, Philos. Trans. Roy. Soc. London A 246 (1953), 215--240.
+\bibitem{BO} M. Born, R. Oppenheimer, Zur Quantentheorie der Molekeln, Ann. Phys. 389 (1927), 457--484.
+\bibitem{Bur} \O. Burrau, Berechnung des Energiewertes des Wasserstoffmolekel-Ions ($\mathrm H_2^+$) im Normalzustand, Kgl. Danske Vid. Selsk. Mat.-fys. Medd. 7 (1927), no.~14; short version: Naturwissenschaften 15 (1927), 16--17.
+\bibitem{Dam} R. J. Damburg, R. Kh. Propin, S. Graffi, V. Grecchi, E. M. Harrell, J. \v C\'i\v zek, J. Paldus, H. J. Silverstone, $1/R$ expansion for $\mathrm H_2^+$: analyticity, summability, asymptotics, and calculation of exponentially small terms, Phys. Rev. Lett. 52 (1984), 1112--1115.
+\bibitem{EN} S. Esposito, A. Naddeo, The genesis of the quantum theory of the chemical bond, arXiv:1309.4647 (2013).
+\bibitem{FG} F. M. Fern\'andez, J. Garcia, Highly accurate potential energy curves for the hydrogen molecular ion, ChemistrySelect 6 (2021), 9527--9534; arXiv:2107.01228.
+\bibitem{GGHS} S. Graffi, V. Grecchi, E. M. Harrell, H. J. Silverstone, The $1/R$ expansion for $\mathrm H_2^+$: analyticity, summability, and asymptotics, Ann. Physics 165 (1985), 441--483.
+\bibitem{HL} W. Heitler, F. London, Wechselwirkung neutraler Atome und hom\"oopolare Bindung nach der Quantenmechanik, Z. Phys. 44 (1927), 455--472.
+\bibitem{Hog} H. Hogreve, On the stability of the one-electron bond, J. Chem. Phys. 98 (1993), 5579--5594.
+\bibitem{HP2} G. Hunter, H. O. Pritchard, Born--Oppenheimer separation for three-particle systems. II. Two-center wavefunctions, J. Chem. Phys. 46 (1967), 2146--2152.
+\bibitem{HP3} G. Hunter, H. O. Pritchard, Born--Oppenheimer separation for three-particle systems. III. Applications, J. Chem. Phys. 46 (1967), 2153--2158.
+\bibitem{Hyl} E. A. Hylleraas, \"Uber die Elektronenterme des Wasserstoffmolek\"uls, Z. Phys. 71 (1931), 739--763.
+\bibitem{Jaf} G. Jaff\'e, Zur Theorie des Wasserstoffmolek\"ulions, Z. Phys. 87 (1934), 535--544.
+\bibitem{Jen} P. Jennings, Lower bounds for some potential-energy curves of $\mathrm H_2$ and $\mathrm{He}_2^{++}$, J. Chem. Phys. 46 (1967), 2442--2443.
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, IEEE Trans. Comput. 66 (2017), 1281--1292.
+\bibitem{JC} B. P. Johnson, C. A. Coulson, Lower bounds for the energy of $\mathrm H_2^+$, Proc. Phys. Soc. 84 (1964), 263--268.
+\bibitem{Kla} M. Klaus, On $\mathrm H_2^+$ for small internuclear separation, J. Phys. A 16 (1983), 2709--2720.
+\bibitem{Lieb} E. H. Lieb, Monotonicity of the molecular electronic energy in the nuclear coordinates, J. Phys. B 15 (1982), L63--L66.
+\bibitem{LS} E. H. Lieb, B. Simon, Monotonicity of the electronic contribution to the Born--Oppenheimer energy, J. Phys. B 11 (1978), L537--L542.
+\bibitem{LiuFE} X. Liu, Explicit two-sided eigenvalue bounds for Schr\"odinger operators with singular potentials via finite element method, arXiv:2605.05177 (May 2026).
+\bibitem{Liu} X. Liu, From estimate to proof: certified ground-state energy bounds for singular Schr\"odinger operators on $\mathbb R^3$, arXiv:2608.25760 (August 2026, version 2 October 2026).
+\bibitem{MP} M. M. Madsen, J. M. Peek, Eigenparameters for the lowest twenty electronic states of the hydrogen molecule ion, Atomic Data 2 (1971), 171--204.
+\bibitem{MS} J. D. Morgan III, B. Simon, Behavior of molecular potential energy curves for large nuclear separations, Int. J. Quantum Chem. 17 (1980), 1143--1166.
+\bibitem{Pau} L. Pauling, The application of the quantum mechanics to the structure of the hydrogen molecule and hydrogen molecule-ion and to related problems, Chem. Rev. 5 (1928), 173--213.
+\bibitem{Pau33} L. Pauling, The normal state of the helium molecule-ions $\mathrm{He}_2^+$ and $\mathrm{He}_2^{++}$, J. Chem. Phys. 1 (1933), 56--59.
+\bibitem{RS} M. Reed, B. Simon, Methods of Modern Mathematical Physics IV: Analysis of Operators, Academic Press, New York, 1978.
+\bibitem{RFGS} J.-M. Richard, J. Fr\"ohlich, G.-M. Graf, M. Seifert, Proof of stability of the hydrogen molecule, Phys. Rev. Lett. 71 (1993), 1332--1334.
+\bibitem{Tel} E. Teller, \"Uber das Wasserstoffmolek\"ulion, Z. Phys. 61 (1930), 458--480.
+\bibitem{WC} M. Walmsley, C. A. Coulson, Lower bound energy calculations for $\mathrm H_2^+$, Proc. Cambridge Philos. Soc. 62 (1966), 769--776.
+\bibitem{Wang} P. S. C. Wang, Intermediate bracketing theorems for lower bounds, J. Chem. Phys. 48 (1968), 4131--4133.
+\end{thebibliography}
+\end{document}

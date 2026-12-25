@@ -147,6 +147,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Long-range order of uniaxial dipoles in infinite body-centred crystals | `uniaxial-dipole-order/` | complete |
 | No pair order above the phonon frequency in the strongly coupled Holstein model | `no-pair-order-holstein/` | complete |
 | Computer-assisted proofs of memory loss in two conceptual ice-age models driven by the computed orbit of the Earth | `ice-age-models-memory-loss/` | complete |
+| One electron, two protons, one bond length: a computer-assisted proof that the ground-state energy curve of the hydrogen molecular ion with fixed protons has exactly one minimum | `one-electron-one-bond-length/` | complete |
 
 More papers are added when their last checks are done.
 
