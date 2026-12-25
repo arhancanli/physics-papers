@@ -16,7 +16,7 @@ Author: Arhan Canli. Version 1, December 2026.
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
 
-Programs: [LINK]
+Programs: https://github.com/arhancanli/physics-papers/tree/main/spin-half-star-lattice
 
 ## In plain words
 

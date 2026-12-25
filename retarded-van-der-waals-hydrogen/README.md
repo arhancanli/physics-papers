@@ -10,7 +10,7 @@ Arhan Canli
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
 
-Home of this folder: [LINK]
+Home of this folder: https://github.com/arhancanli/physics-papers/tree/main/retarded-van-der-waals-hydrogen
 
 The proofs were made by AI systems; no human specialist has checked them.
 

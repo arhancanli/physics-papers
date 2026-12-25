@@ -1,6 +1,6 @@
 # Long-range order of uniaxial dipoles in infinite body-centred crystals
 
-Author: Arhan Canli. Version 1, December 2026. Programs and paper: [LINK]
+Author: Arhan Canli. Version 1, December 2026. Programs and paper: https://github.com/arhancanli/physics-papers/tree/main/uniaxial-dipole-order
 
 The proofs, the programs and the text were made by AI systems; no human specialist has checked them.
 

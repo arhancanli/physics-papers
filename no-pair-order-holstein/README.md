@@ -1,6 +1,6 @@
 # No pair order above the phonon frequency in the strongly coupled Holstein model
 
-Paper: `no-pair-order-holstein.pdf` (source `no-pair-order-holstein.tex`, figure `figure1.pdf`). Author: Arhan Canli. Link: [LINK].
+Paper: `no-pair-order-holstein.pdf` (source `no-pair-order-holstein.tex`, figure `figure1.pdf`). Author: Arhan Canli. Link: https://github.com/arhancanli/physics-papers/tree/main/no-pair-order-holstein.
 
 **What is shown.** In the Holstein model (electrons coupled to one local lattice vibration of frequency Omega per site, no Coulomb repulsion), let U be the attraction energy and kappa = 2dt the hopping sum per site. For U >= 25 kappa the correlations between electron pairs decay exponentially at every temperature T >= Omega; for U >= 80 kappa at every T >= Omega/3; in every dimension and for every chemical potential. For arbitrary coupling a weaker bound of order Omega^(2/3), up to a logarithm, is proved in every dimension; on the square lattice that power was known (D. Rens, doi:10.5281/zenodo.24372238). The linear law had been stated as a conjecture by the same author (doi:10.5281/zenodo.24406996); it is proved here for strong coupling only.
 

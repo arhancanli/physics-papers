@@ -13,7 +13,7 @@ Arhan Canli
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
 
-Link: [LINK]
+Link: https://github.com/arhancanli/physics-papers/tree/main/line-of-trapped-ions
 
 The proofs and programs were made by AI systems; no human specialist has checked them.
 

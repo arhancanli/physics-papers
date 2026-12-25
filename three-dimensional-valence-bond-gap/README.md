@@ -1,6 +1,6 @@
 # An explicit spectral gap for valence-bond states of spins 1/2 on a decorated three-dimensional lattice
 
-Author: Arhan Canli. Version 1, December 2026. Programs and paper: [LINK]
+Author: Arhan Canli. Version 1, December 2026. Programs and paper: https://github.com/arhancanli/physics-papers/tree/main/three-dimensional-valence-bond-gap
 
 The proofs, the programs and the text were made by AI systems; no human specialist has checked them.
 

@@ -45,7 +45,7 @@ point sits an atom that can be polarized: a quantum harmonic dipole. All electri
 The formula and the two-particle Hamiltonian are due to Al. L. Efros and A. L. Efros (1982) and L. E. Brus (1983, 1984). The model is a lattice form of the electronic polaron of
 Toyozawa (1954) and Haken (1958). Cancès and Lewin (2010) and Lewin and Rougerie (2013) derived the macroscopic dielectric response of periodic crystals of electrons in
 a mean-field model. The discrete dipole lattice and its stability were studied by Costabel, Dauge and Nedaiasl (2023). The companion
-paper `brus-law-many-electrons` ([LINK]) treats all electrons, but only for a weak force, where eps tends to 1. Section 1.6 of the paper compares these and other works.
+paper `brus-law-many-electrons` (https://github.com/arhancanli/physics-papers/tree/main/brus-hamiltonian-dielectric-ball) treats all electrons, but only for a weak force, where eps tends to 1. Section 1.6 of the paper compares these and other works.
 
 ## How to run the programs (this does not verify the proofs)
 

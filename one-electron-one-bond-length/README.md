@@ -13,7 +13,7 @@ Arhan Canli
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
 
-Home of this folder: [LINK]
+Home of this folder: https://github.com/arhancanli/physics-papers/tree/main/one-electron-one-bond-length
 
 The proofs and programs were made by AI systems; no human specialist has checked them.
 

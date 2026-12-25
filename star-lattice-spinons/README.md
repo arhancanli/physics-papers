@@ -14,7 +14,7 @@ Arhan Canli. Version 1, 25 December 2026.
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
 
-Home of this folder: [LINK], folder `star-lattice-spinons`. The paper continues `spin-half-star-lattice` in the same collection.
+Home of this folder: https://github.com/arhancanli/physics-papers/tree/main/star-lattice-spinons, folder `star-lattice-spinons`. The paper continues `spin-half-star-lattice` in the same collection.
 
 The proofs and programs were made by AI systems; no human specialist has checked them.
 
