@@ -4,7 +4,7 @@ Arhan Canli
 
 | file | content |
 |---|---|
-| `crystal-order-with-defects.pdf`, `crystal-order-with-defects.tex` | the paper (21 pages) and its source |
+| `crystal-order-with-defects.pdf`, `crystal-order-with-defects.tex` | the paper (version 2, 22 pages) and its source |
 | `check_facts.py` | exact checks of the finite algebraic facts used in Sections 2, 3 and 5 |
 | `check_facts.log` | its output |
 | `toy_count_1d.py`, `toy_count_2d.py` | brute-force tests of the counting of configurations (Propositions 4.6 and 6.1) in small discrete models |
@@ -27,7 +27,10 @@ defects has diameter at most rho and carries no disclination. The rule is a cons
 
 ## Limits
 
-- For the pair force alone, long-range order at positive temperature is open. The paper does not prove it.
+- For the pair force of this paper without the rule, long-range order at positive temperature is open. The paper does not prove it.
+- For ANOTHER force that depends only on the distance, with infinite walls at some distances, a proof in three dimensions WITHOUT any rule was posted before
+  this paper, on 18 December 2026: https://github.com/SauersML/group-approximation, page
+  `research/a-radial-force-gives-lattice-periodic-gibbs-states.md`. If it is right, it is stronger in kind than Theorem 1.1. We have not checked it.
 - The rule excludes grain walls, long dislocation lines, long cracks, disclinations and melting by definition. One lattice labelling outside bounded islands
   is a consequence of the rule and not of low temperature.
 - The rule gives much away: at one temperature and one chemical potential there are such states for every lattice constant in an interval. They need not be
@@ -35,6 +38,12 @@ defects has diameter at most rho and carries no disclination. The rule is a cons
 - The force is designed. Hard spheres, Lennard-Jones forces and real solids are not covered. No constant is computed.
 - That the axes are kept with small separated defects was known in kind in two dimensions (Heydenreich, Merkl, Rolles 2014). A recent preprint (Jenssen,
   Michelen, December 2026, not checked by us) states crystallisation for hard spheres in four dimensions without any rule.
+
+## Changes
+
+Version 2, 25 December 2026: references added and corrected; no change of results. Version 1 (24 December 2026) had missed the work of 18 December 2026
+named above and said that the combination of its properties had not been found elsewhere; the abstract, the introduction and the sentences on what is open
+are corrected. Also added: W. Nilsson, 11 December 2026, on ground states (https://github.com/OpenRSI-Foundation/physics-commons/issues/510).
 
 ## How to verify
 
