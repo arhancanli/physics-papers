@@ -146,6 +146,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Magnon thermodynamics of the three-dimensional Heisenberg antiferromagnet at large spin: the T^4 law in a window of temperatures | `antiferromagnet-magnons-large-spin/` | complete |
 | Long-range order of uniaxial dipoles in infinite body-centred crystals | `uniaxial-dipole-order/` | complete |
 | No pair order above the phonon frequency in the strongly coupled Holstein model | `no-pair-order-holstein/` | complete |
+| Computer-assisted proofs of memory loss in two conceptual ice-age models driven by the computed orbit of the Earth | `ice-age-models-memory-loss/` | complete |
 
 More papers are added when their last checks are done.
 
