@@ -1,0 +1,1041 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2.5em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\gh}{\hat g}
+\newcommand{\Ko}{K_0}
+\newcommand{\Kst}{K_{\mathrm{st}}}
+\newcommand{\na}{n_{\mathrm a}}
+\newcommand{\ngr}{n_{\mathrm g}}
+\newcommand{\ngn}{n_{\mathrm g}^{\mathrm{LL}}}
+\newcommand{\half}{\tfrac12}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\rd}{\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\Abs}[1]{\bigl\lvert #1\bigr\rvert}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\supp}{supp}
+\title[Light through a slab of atoms]{Light through a slab of atoms:\\ every wave travels at $c$, and the pulse arrives late\\[4pt] \normalsize Transmission for every thickness, front velocity and group delay in a crystal of dipole atoms}
+\author{\PaperAuthor}
+\date{25 December 2026}
+\subjclass[2020]{Primary 78A40; Secondary 35Q61, 78A48, 82D25}
+\keywords{refractive index, dipole lattice, Ewald--Oseen extinction, Lorentz--Lorenz formula, group velocity, front velocity, Fabry--Perot formula}
+\begin{document}
+\begin{abstract}
+Light crosses a transparent crystal later than it would cross the same distance in empty space. Yet between the atoms there is only empty space, and there every wave travels with exactly the vacuum speed~$c$: the incident wave and the wave that each atom sends out. Every wave travels at~$c$; their sum arrives late. We prove this in a model made of atoms. The model is a slab cut from a perfect simple cubic crystal, $M$ layers thick and infinitely wide; the atoms are small flat rigid discs that answer as electric dipoles, and between them acts the full retarded electromagnetic field. For light polarised parallel to the layers whose wavelength is at least $63$ lattice constants, below the lowest resonance of the atoms, for indices up to about $3.6$ and away from grazing incidence, we prove with explicit constants: (1)~the slab transmits and reflects like a plate with the refractive index of the lattice, with an error that does not grow with the number of layers; (2)~this index equals the Lorentz--Lorenz value up to an explicit small error, but if one uses the Lorentz--Lorenz value itself, the error of the phase grows with the thickness; (3)~at normal incidence the front of a pulse arrives with exactly the speed~$c$, while the same pulse arrives later by $(\ngr-1)\ell/c$, up to explicit errors and weak echoes, where $\ell$ is the thickness and $\ngr$ the group index. In an example with visible light and a slab of one millimetre the delay is $1.834$ picoseconds. The atoms may also be quantum-mechanical atoms with many electrons and a non-degenerate ground state, if the field is classical and the light is weak; how weak it must be depends on the thickness.
+
+Limits: a perfect crystal is not glass, water or air, where the atoms sit at random; those cases remain open. Only one of the two polarisations is treated, and the field is not quantised. The explanation is old, and at one frequency such crystals and slabs were solved in the physics literature between 1969 and 1990; what is added are the error bounds and the statements on pulses. The proofs and the programs were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{The question and the answer}
+\subsection{Why is light late?}
+In glass or in a crystal light seems to travel with the speed $c/n$, where $n>1$ is the refractive index. But a crystal consists of atoms, and between them there is vacuum. In vacuum every electromagnetic wave travels with exactly $c$: the wave that comes from the lamp, and the wave that each atom sends out when the light shakes its electrons. Nothing waits. There is no absorption followed by a later re-emission. How can a sum of waves, each of which travels with $c$, travel more slowly than~$c$?
+
+The answer has been known for more than a century. The atoms are driven by the total field and answer with waves of their own. Inside the crystal the sum of all these waves cancels the incident wave (this is called extinction) and replaces it by one wave of the same frequency $\omega$ but with the larger wave number $Q=n\omega/c$. A pulse is made of such waves with neighbouring frequencies, and its bulk moves with the group velocity $\rd\omega/\rd Q$. The very beginning of the pulse, the \emph{front}, does not take part in this, for two different reasons. Nothing can arrive earlier than light in vacuum, because each of the waves needs the time (distance)$/c$. And the front is not held back either, because the electrons have inertia: they need time to start moving, so right behind the front the field is still the incident one.
+
+This paper turns these sentences into theorems for one model that consists of atoms. The model is a slab of a simple cubic crystal with $M$ layers, infinitely wide. The atoms are small flat discs that answer as electric dipoles; between them acts the full retarded Maxwell field, in which all distances between atoms, near and far, are included. No refractive index is put in. It comes out.
+
+\subsection{The results in words}\label{sec:words}
+Let $a$ be the distance between neighbouring atoms, $\ell=Ma$ the thickness, and $k=\omega/c$. Except for the statement on the front, which needs none of these conditions, everything is proved for $ka\le0.1$, for light below the lowest resonance of the atoms, for indices up to about $3.6$ and away from grazing incidence (precisely: \eqref{eq:H} and the second hypothesis in Theorem~\ref{thm:slab}(ii)). The condition $ka\le0.1$ means wavelengths of at least $63\,a$; for $a=0.3$ nm these are all wavelengths above $19$ nm. For visible light $ka$ is about $0.004$. The light is polarised parallel to the layers (s-polarisation at oblique incidence).
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{One frequency, every thickness} (Theorem~\ref{thm:slab}). The transmitted and the reflected amplitude are given by the formula of Fabry and Perot for a homogeneous plate with the index $\na$, where $\na$ is defined by the wave of the infinite lattice. At normal incidence the error is at most about $2\eta\,\na(\na-1)\,ka$ with an explicit number $\eta$. This bound is the same for ten layers and for ten million layers. Behind a surface zone of a few layers the incident wave has been cancelled exactly, and only the slower wave and its reflection remain.
+\item \emph{Which index} (Theorem~\ref{thm:index}). $\na$ equals the index $n$ of the Lorentz--Lorenz formula up to an explicit small error, which comes from the finite size of the atoms and from the finite wavelength. If one replaces $\na$ by $n$, then the error of the phase \emph{does} grow in proportion to the thickness. The error of the delay stays relatively small for every thickness.
+\item \emph{The front} (Theorem~\ref{thm:front}). At normal incidence the field behind the slab is exactly zero until light in vacuum would arrive, and it begins at this very moment.
+\item \emph{The pulse} (Theorem~\ref{thm:pulse}). The same pulse comes out as a copy of the incident pulse, a little weaker, and later than in vacuum by $(\ngr-1)\ell/c$, up to explicit errors and small echoes from the inner reflections. Here $\ngr=\rd(\omega\na)/\rd\omega$ is the group index.
+\item \emph{The bending} (Theorem~\ref{thm:beam}). A packet that arrives obliquely leaves the slab displaced as Snell's law says, and delayed according to the group velocity, up to explicit errors, echoes, and a small correction because $\na$ depends weakly on the direction.
+\item \emph{Atoms with many electrons} (Theorem~\ref{thm:atoms}). The atoms may be quantum-mechanical atoms with $Z$ interacting electrons and a non-degenerate ground state. For weak light the field is that of (1) to (4), with the polarisability computed from the atom. The statement on the front needs no weak light.
+\end{enumerate}
+
+\subsection{An example}\label{sec:example}
+Take $a=0.3$ nm, light of $500$ nm, atoms with one resonance at $100$ nm and a Lorentz--Lorenz index of $n=1.5$ at $500$ nm, and a slab of $1$ mm. It has $3\,333\,333$ layers. A pulse with a total length of $1$ ps arrives at normal incidence. The radius of the atomic discs is $a/20$. Table~\ref{tab:ex} shows the numbers. Light in vacuum crosses the slab in $3.336$ ps, and at this moment the field behind the slab begins. The pulse comes $1.834$ ps later. This is longer than the pulse itself, so front and pulse are clearly separated.
+
+\begin{table}[ht]
+\caption{The example of Section~\ref{sec:example} (one millimetre, $500$ nm, $r_0=a/20$). Floating point evaluation of the formulas of Section~\ref{sec:results}.}\label{tab:ex}
+\begin{tabular}{@{}ll@{}}
+\toprule
+index of the lattice $\na$ & $1.50050$\\
+group index $\ngr$ & $1.5499$\\
+time of the front from $z=0$ to $z=\ell$ & exactly $\ell/c=3.336$ ps\\
+delay of the pulse, $(\ngr-1)\ell/c$ & $1.834$ ps\\
+amplitude of the main pulse, $1-r^2$ & $0.960$\\
+echoes from inner reflections, relative & at most $0.041$\\
+error of the slab formula, $\eps_A$ in \eqref{eq:perr} & $1.0\cdot10^{-4}$\\
+error from the spreading of the pulse & $2.7\cdot10^{-3}$\\
+phase $(\na-n)k\ell$ that the Lorentz--Lorenz index misses & $6.3$ rad\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What is not shown}\label{sec:limits}
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Glass, water and air are not covered.} The slab is a perfect simple cubic crystal, finite in thickness and infinitely wide. (For finitely many atoms there is a statement for a limited time, Proposition~\ref{prop:finite}.) Where the atoms sit at random, light is also scattered out of the beam, and another proof is needed. The Lorentz--Lorenz formula is used there with success; for water it gives $1.328$ from the measured polarisability $1.45$ \AA$^3$ of the molecule, against the measured value $1.333$. But this is not proved here.
+\item \emph{Only s-polarisation} is treated at oblique incidence, and the statement on the exact front is for normal incidence only.
+\item \emph{The field is classical.} Photons, spontaneous emission and vacuum fluctuations do not occur. The atoms are at rest and at temperature zero, and light is not absorbed: its frequency lies below the lowest resonance of the atoms.
+\item \emph{Neighbouring atoms act on each other only by the field of their dipoles}, averaged over the disc. Overlap, exchange, higher multipoles, van der Waals forces and magnetic coupling are left out.
+\item \emph{The radius $r_0$ of the discs is a cut-off} of the coupling to the light, not the size of a real atom: we need $r_0\le a/10$, about $0.03$ nm, while electron clouds are about three times larger. Without a cut-off the equations of motion of point dipoles have runaway solutions \cite{VCL}.
+\end{itemize}
+
+\subsection{Earlier work}\label{sec:prior}
+\emph{The explanation.} That the refractive index follows from the polarisability of the atoms goes back to Lorentz and Lorenz \cite{Lorentz,Lorenz} in 1880. Oseen \cite{Oseen} (1915) and Ewald \cite{Ewald} (1916) showed that the waves of the dipoles extinguish the incident wave. Darwin \cite{Darwin} (1914) treated a crystal as a stack of reflecting planes. Sommerfeld and Brillouin \cite{Sommerfeld,Brillouin} (1914) showed that in a given dispersive medium the front of a signal travels with~$c$. In the teaching literature the statement ``every wave travels at $c$, the sum is delayed'' is well known: \cite{Feynman,JG,FJM,BBS,Cooray,JH,Reali15}.
+
+\emph{The same slab at one frequency.} For point dipoles on a lattice the problem at one frequency was solved in the physics literature long ago: by Mahan and Obermair \cite{MO} (1969) and Philpott \cite{Phil1} (1974) for a half-infinite crystal; by Philpott \cite{Phil0,Phil2} (1974), Litzman \cite{Litz1,Litz2} (1978, 1980) and Poppe and Wijers \cite{PW} (1990) for a slab of $N$ planes. As far as the abstract shows, \cite{Phil2} treats the same problem: a slab of $N$ planes of molecules that are coupled as point dipoles, in s-polarised light. Poppe and Wijers split the field in the slab into bulk waves and two surface zones and use this as a numerical method; our proof of Theorem~\ref{thm:slab} rests on the same splitting. Berman \cite{Berman} (2003) used a transfer matrix for a cubic lattice of point dipoles and explained the mechanism that Theorems~\ref{thm:slab} and~\ref{thm:index} make quantitative: the wave behaves as if its speed were $c/n$ although between the planes it is $c$; the evanescent waves between the planes give the Lorentz--Lorenz formula; the dipoles settle within a few planes. Waves in infinite lattices of polarisable points with retardation were studied by Draine and Goodman \cite{DG} (1993) and by Marino, Carati and Galgani \cite{MCG} (2007).
+
+\emph{Pulses.} Benedek, Benedict and Ser\'enyi \cite{BBS} (2000) studied the extinction of ultrashort pulses in a dielectric layer in the time domain, for a continuous density of dipoles. The closest recent works are three papers of Reali \cite{Reali1,Reali2,Reali3} (October and November 2026). In \cite{Reali1,Reali2} a pulse in a slab is computed from retarded integral equations: the atoms are smeared out to a continuous density, the local-field correction is left out, and the delay is read off from numerical solutions; in one example it agrees with the group index to $0.85$ per cent. The third paper \cite{Reali3}, a text for students, shows in computed pictures for a continuous slab what Theorems~\ref{thm:front}, \ref{thm:pulse} and~\ref{thm:beam} state for atoms: the front travels with~$c$, the pulse comes later by $(\ngr-1)\ell/c$, and an oblique pulse leaves the slab displaced. At one frequency and in two dimensions it also solves numerically a slab of $44\,400$ coupled line dipoles on a square lattice, in which refraction by Snell's law comes out without an index being put in. We found no error bounds in these papers, and no proof for atoms on a lattice.
+
+\emph{Theorems.} Rigorous results on neighbouring questions are: the static Clausius--Mossotti formula for dilute random inclusions (Almog \cite{Almog}, Duerinckx and Gloria \cite{DuG1,DuG2}) and, in an earlier paper of our own that no human specialist has checked, for two charges in a lattice ball of harmonic dipoles \cite{BrusBall}; the static and time-dependent permittivity of crystals from the Hartree model (Canc\`es and Stoltz \cite{CS}); the time-harmonic Maxwell equations with many small particles (Cao, Ghandriche and Sini \cite{CGS1,CGS2}); a dispersive effective medium in the time domain for acoustic waves in bubbly media (Mukherjee and Sini \cite{MS}); and, at one frequency, the scalar Helmholtz equation for a body with random microstructure, with error bounds (Garnier, Giovangigli, Goepfert and Millien \cite{GGGM}).
+
+\emph{What we have read.} Of \cite{Berman,Phil1,Phil2,MO,CS,MS,CGS1,CGS2,GGGM,JG,FJM,JH} we have read only the abstracts, of \cite{Phil0,Litz1,Litz2,DG,Almog} only the titles, short descriptions or quotations in other papers; of \cite{Reali1,Reali2,Reali3} we have read the parts on slabs and pulses. The works from 1880 to 1916 we know from textbooks. If one of them contains more than is said here, the credit is theirs.
+
+\vskip 0pt plus 5\baselineskip\penalty-300\vskip 0pt plus -5\baselineskip
+\subsection{What is added}
+We did not find elsewhere, and add here:
+\begin{itemize}[leftmargin=1.5em]
+\item bounds with explicit constants for the error of the slab formula that hold for every number of layers, and an explicit bound for the difference between the lattice index and the Lorentz--Lorenz index;
+\item for one and the same pulse, in one model made of atoms: the front travels with exactly $c$ and the pulse is late by $(\ngr-1)\ell/c$, with error terms;
+\item the extension to atoms with many interacting electrons in a classical field.
+\end{itemize}
+A limited search does not show that none of this exists elsewhere. The constants in the proofs are computed with interval or ball arithmetic, each by two separately written programs; the examples and tests are in floating point (Section~\ref{sec:num}).
+
+\section{The model}\label{sec:model}
+\subsection{Units}
+We put $a=1$, $c=1$, $\hbar=1$ and use Gaussian units. So $\omega=k$, lengths are measured in lattice constants, times in units of $a/c$ ($10^{-18}$ s for $a=0.3$ nm) and polarisabilities in units of $a^3$. The density of atoms is one.
+
+\subsection{The atoms}
+The atoms sit at $(j_1,j_2,z_m)$ with $j=(j_1,j_2)\in\Z^2$ and $z_m=m-\half$, $m=1,\dots,M$. The slab is the region $0<z<\ell$, $\ell=M$. All dipoles point along the $y$-axis. The polarisation density of one atom is
+\begin{equation}\label{eq:g}
+\mathbf e_y\,p\;g(x_\parallel-j)\,\delta(z-z_m),\qquad g(u)=\frac{3}{\pi r_0^2}\Bigl(1-\frac{\abs u^2}{r_0^2}\Bigr)_+^2,\qquad 0<r_0\le\tfrac1{10},
+\end{equation}
+where $p$ is the dipole moment and $x_\parallel=(x,y)$. So an atom is a flat disc of radius $r_0$ that moves as a whole. Its Fourier transform is $\gh(K)=48J_3(\abs Kr_0)/(\abs Kr_0)^3$, with
+\begin{equation}\label{eq:gh}
+\abs{\gh}\le1=\gh(0),\qquad 1-\tfrac{1}{8}\abs K^2r_0^2\le\gh(K)^2,\qquad \gh(K)^2=O(\abs K^{-7}),
+\end{equation}
+because $\int\abs u^2g=r_0^2/4$. The discs are flat because a thick rigid atom would pass a signal through its own thickness without delay.
+
+The inner motion of an atom is described by a real Hilbert space, a self-adjoint operator $h\ge\Delta>0$ in it and a vector $b$ of finite norm:
+\begin{equation}\label{eq:osc}
+y''+h^2y=bF(t),\qquad p=\av{b,y}.
+\end{equation}
+One harmonic oscillator is the case of one dimension; an atom with many electrons leads to \eqref{eq:osc} for weak light (Section~\ref{sec:atoms}). The driving force $F$ is the $y$-component of the electric field, averaged with $g$ over the disc, without the electrostatic field of the atom's own dipole; the latter belongs to the inner forces of the atom. The polarisability is
+\begin{equation}\label{eq:alpha}
+\alpha(\omega)=\av{b,(h^2-\omega^2)^{-1}b},
+\end{equation}
+which is positive and increasing for $0\le\omega<\Delta$. The dipoles respond along $y$ only. For atoms with an isotropic response in the plane this is no restriction in the infinitely wide slab: for the light considered here the mean $x$-component of the field on every atom is zero by symmetry.
+
+\subsection{The field}
+Maxwell's equations with the polarisation density $P$ give
+\begin{equation}\label{eq:max}
+(\partial_t^2-\Delta)E=-4\pi(\partial_t^2P-\operatorname{grad}\operatorname{div}P).
+\end{equation}
+The total field is the incident field plus the retarded solution of \eqref{eq:max}. The incident light is polarised along $y$ and has the lateral wave vector $(q,0)$ along a lattice axis, $0\le q<k$; so $q=0$ is normal incidence and otherwise the light is s-polarised. We write
+\[
+\kappa=\sqrt{k^2-q^2}
+\]
+for its wave number across the slab. The equations are invariant under lateral translations, so $p_{j,m}=p_m\ee^{\ii qj_1}$, and the field is a sum over the harmonics $\ee^{\ii(q+G_x)x+\ii G_yy}$ with $G\in2\pi\Z^2$. Because of the symmetry $y\to-y$ the mean $x$- and $z$-components on the atoms vanish. For the time dependence $\ee^{-\ii\omega t}$ the harmonic $G$ of $E_y$ satisfies $(-\partial_z^2+s_G^2)E_G=4\pi(k^2-G_y^2)P_G$ with
+\begin{equation}\label{eq:s}
+s_G=\sqrt{\abs{q+G}^2-k^2}\qquad(q+G:=(q+G_x,G_y)).
+\end{equation}
+For $G\ne0$ and $q,k\le\frac1{10}$ this is a positive number, at least $6.18$; for $G=0$ the retarded solution means $s_0=-\ii\kappa$. A layer of dipoles $p_m\ee^{\ii qj_1}$ therefore acts on the atoms of a layer at distance $d=\abs{m-m'}$ with the mean field $(c_0\ee^{\ii\kappa d}+v_d)p_m$, where
+\begin{equation}\label{eq:v}
+c_0=\frac{2\pi\ii k^2\gh(q)^2}{\kappa},\qquad v_d=2\pi\sum_{G\ne0}\gh(q+G)^2\,\frac{k^2-G_y^2}{s_G}\,\ee^{-s_Gd}\qquad(d\ge1).
+\end{equation}
+In its own layer the electrostatic field of the atom itself, $-D_sp$ with $D_s=\half\int_0^\infty Q^2\gh(Q)^2\dd Q$, is removed. This leaves $(c_0+\Ko)p_m$ with
+\begin{equation}\label{eq:K0}
+\Ko=D_s+2\pi\sum_{G\ne0}\gh(q+G)^2\,\frac{k^2-G_y^2}{s_G}.
+\end{equation}
+The numbers $v_d$ and $\Ko$ are real. They depend on $k,q,r_0$.
+
+With $\beta=\beta(\omega,q):=1/\alpha(\omega)-\Ko(k,q)$ the equations of motion are $M$ linear equations:
+\begin{equation}\label{eq:main}
+\beta p_m-\sum_{m'\ne m}v_{\abs{m-m'}}p_{m'}-c_0\sum_{m'=1}^M\ee^{\ii\kappa\abs{m-m'}}p_{m'}=\gh(q)E_0\ee^{\ii\kappa z_m},\qquad m=1,\dots,M,
+\end{equation}
+where $E_0$ is the amplitude of the incident wave $E_0\ee^{\ii(qx+\kappa z)}$. The harmonic $G=0$ of the field is $T E_0\ee^{\ii\kappa z}$ behind the slab, and the reflected one is $RE_0\ee^{-\ii\kappa z}$ in front of it, with
+\begin{equation}\label{eq:TR}
+T=1+\frac{c_0}{\gh(q)E_0}\sum_{m}p_m\ee^{-\ii\kappa z_m},\qquad R=\frac{c_0}{\gh(q)E_0}\sum_mp_m\ee^{\ii\kappa z_m}.
+\end{equation}
+All other harmonics decay away from the slab like $\ee^{-6.1\,\mathrm{dist}}$: they carry no light.
+
+\section{Results}\label{sec:results}
+\subsection{One frequency, every thickness}
+Throughout this subsection we assume
+\begin{equation}\label{eq:H}
+0<r_0\le\tfrac1{10},\qquad 0\le q<k\le\tfrac1{10},\qquad\omega=k<\Delta,\qquad \beta\ge0.7 .
+\end{equation}
+Put
+\[
+b(Q)=\beta-2\sum_{d\ge1}v_d\cos(Qd).
+\]
+A wave $\ee^{\ii Qz_m}$ of the infinite lattice is possible if \eqref{eq:bloch} below holds.
+
+\begin{theorem}[slab formula]\label{thm:slab}
+Assume \eqref{eq:H}.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item There is exactly one $Q\in(\kappa,\pi/2)$ with
+\begin{equation}\label{eq:bloch}
+b(Q)\,(\cos\kappa-\cos Q)=2\pi k^2\gh(q)^2\,\frac{\sin\kappa}{\kappa}.
+\end{equation}
+\item Put
+\begin{equation}\label{eq:rsig}
+r=\frac{\sin\frac{Q-\kappa}2}{\sin\frac{Q+\kappa}2},\qquad\sigma=\sin\frac{Q-\kappa}2,\qquad\eta=\frac{0.1661}{\beta-0.4143-8\pi k^2},
+\end{equation}
+and assume $1-r-4\sigma\eta>0$. Then for every $M\ge1$ the equations \eqref{eq:main} have exactly one solution, and
+\begin{align}
+\Bigl|T\ee^{\ii\kappa\ell}-\frac{(1-r^2)\ee^{\ii Q\ell}}{1-r^2\ee^{2\ii Q\ell}}\Bigr|&\le\frac{4\sigma\eta(1+r)}{1-r-4\sigma\eta},\label{eq:T}\\
+\Bigl|R+\frac{r(1-\ee^{2\ii Q\ell})}{1-r^2\ee^{2\ii Q\ell}}\Bigr|&\le\frac{2\sigma\eta(3+r)}{1-r-4\sigma\eta}.\label{eq:R}
+\end{align}
+\item This solution has the form $p_m=A\ee^{\ii Qz_m}+B\ee^{-\ii Qz_m}+s_m$ with
+\begin{equation}\label{eq:layer}
+\sum_{m=1}^M2^{\min(m,M+1-m)-1}\abs{s_m}\le2\eta(\abs A+\abs B),
+\end{equation}
+and in the equations \eqref{eq:main} the sum of all terms proportional to $\ee^{\ii\kappa z_m}$, the incident wave included, is zero.
+\end{enumerate}
+\end{theorem}
+
+The right sides do not depend on $M$. For small $k$ the bound \eqref{eq:T} is $2\eta(Q-\kappa)Q/\kappa$ up to a factor $1+O(k)$; at normal incidence this is $2\eta\na(\na-1)k$. The second hypothesis in (ii) says for small $k$ that $\cos\theta>\eta(\na^2-1)k$ for the angle of incidence $\theta$; it excludes grazing incidence. The hypothesis $\beta\ge0.7$ allows indices up to about $3.6$. The closed formulas in \eqref{eq:T} and \eqref{eq:R} are those of a homogeneous plate; both the exact and the closed amplitudes satisfy $\abs T^2+\abs R^2=1$ (for the exact ones multiply \eqref{eq:main} by $\bar p_m$, sum and take the imaginary part). Statement (iii) says that from a few layers behind the surface on only two waves are left, both with the wave number $Q$: the incident wave has been extinguished. The uniqueness in (ii) means that in this range the slab has no bound states inside the light cone.
+
+\subsection{Which index}
+Define the \emph{lattice index} $\na$ and the \emph{Lorentz--Lorenz index} $n$ by
+\begin{equation}\label{eq:nn}
+\na=\frac{\sqrt{Q^2+q^2}}{k},\qquad\frac{n^2-1}{n^2+2}=\frac{4\pi}3\alpha(\omega).
+\end{equation}
+With the angles $\theta$ in vacuum and $\theta'$ in the slab, $q=k\sin\theta=\na k\sin\theta'$; this is Snell's law, and $r$ is Fresnel's amplitude $(Q-\kappa)/(Q+\kappa)$ up to a factor between $1$ and $(1-(Q+\kappa)^2/24)^{-1}$. In general $\na$ depends on $\omega,q$ and $r_0$. Put $b_0=1/\alpha-4\pi/3$, so that $n^2-1=4\pi/b_0$, and
+\begin{equation}\label{eq:DJ}
+\Lambda=4.9\,r_0^2+\frac{C_1k^2+C_3q^2}{r_0}+0.1664\,Q^2,\qquad C_1=3.43,\quad C_2=1.76,\quad C_3=3.91.
+\end{equation}
+
+\begin{theorem}[the index]\label{thm:index}
+Assume \eqref{eq:H}, $1-r-4\sigma\eta>0$ and $\Lambda<b_0$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item The two indices satisfy
+\begin{equation}\label{eq:na}
+\abs{\na^2-n^2}\le(n^2-1)\,\frac{\Lambda+b_0(Q^2+k^2)/6}{b_0-\Lambda}=:\delta .
+\end{equation}
+\item Suppose $n^2k^2>q^2$ and let $Q_n=\sqrt{n^2k^2-q^2}$, $r_n=(Q_n-\kappa)/(Q_n+\kappa)$, $\rho=\max(r,r_n)$. Then
+\begin{equation}\label{eq:TLL}
+\Bigl|T\ee^{\ii\kappa\ell}-\frac{(1-r_n^2)\ee^{\ii Q_n\ell}}{1-r_n^2\ee^{2\ii Q_n\ell}}\Bigr|\le\eps_A+\frac{1+\rho^2}{1-\rho^2}\,\abs{Q-Q_n}\,\ell+\frac{2\abs{r-r_n}}{1-\rho^2},
+\end{equation}
+where $\eps_A$ is the right side of \eqref{eq:T}, $\abs{Q-Q_n}\le k^2\delta/(Q+Q_n)$ and
+\[
+\abs{r-r_n}\le\frac{2\kappa\abs{Q-Q_n}}{(Q+\kappa)(Q_n+\kappa)}+\frac{r(Q+\kappa)^2}{24}.
+\]
+\item Let $q=0$, let the hypotheses hold on a frequency interval, $\ngr=\rd Q/\rd\omega$ and $\ngn=\rd(\omega n)/\rd\omega$. Suppose $\delta<n^2$ and put $n_-=\sqrt{n^2-\delta}$, $\nu=n-n_-$, $b_\pm=b_0\pm\Lambda$, $Y=(Q^2+k^2)/12$ and $\alpha_*=k\,\alpha'(\omega)/\alpha(\omega)^2$. Then $\abs{\na-n}\le\nu$ and
+\begin{equation}\label{eq:ng}
+\begin{split}
+\abs{\ngr-\ngn}\le\ &\nu+\frac{2\pi\alpha_*\nu}{b_0^2\,n\,n_-}+\frac{2\pi}{n_-}\Bigl[\frac{\Theta'}{b_-}+\alpha_*\max\Bigl(\frac{1+2Y}{b_-^2}-\frac1{b_0^2},\ \frac1{b_0^2}-\frac{1-2Y}{b_+^2}\Bigr)\\
+&+\frac{1+2Y}{b_-^2}\Bigl(\frac{2.0006\,C_1k^2}{r_0}+0.046\,k^2Q^2+0.3328\,kQ\abs{\ngr}\Bigr)\Bigr],\\
+\Theta'=\ &\frac{k^2}{3(1-Y)}+\frac{k(Q\max(1,\abs{\ngr})+k)}{6(1-Y)^2}.
+\end{split}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+The bound \eqref{eq:ng} contains $\ngr$ on the right with a small factor; solving a linear inequality removes it. Its right side does not depend on the thickness: with the Lorentz--Lorenz formula one makes a small relative error in the delay, for every $\ell$. The phase behaves differently. The middle term of \eqref{eq:TLL} grows in proportion to $\ell$, and this is not a weakness of the proof: the two phases $\na k\ell$ and $nk\ell$ do drift apart, see Figure~\ref{fig:T} and Table~\ref{tab:LL}. \emph{The slab formula with an error that does not depend on the thickness holds only with the lattice index.}
+
+The three terms of $\Lambda$ have simple meanings: the size of the atoms in the plane; the reaction of an atom to its own radiated near field, which one could count as a part of the polarisability of a single atom measured in vacuum; and the change of the field between neighbouring layers.
+
+\begin{table}[ht]
+\caption{Lorentz--Lorenz index against lattice index in the example of Section~\ref{sec:example} for three radii of the atoms: the bound \eqref{eq:na}, the value in floating point, the thickness up to which the phase computed with $n$ is right within $0.1$ and $1$ rad (from the bound), and the phase error at $1$ mm.}\label{tab:LL}
+\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+$r_0$ & $\abs{\na-n}\le$ & value & $0.1$ rad up to & $1$ rad up to & at $1$ mm: bound & value\\
+\midrule
+$a/10$ & $2.07\cdot10^{-3}$ & $1.945\cdot10^{-3}$ & $3.8\,\mu$m & $38\,\mu$m & $26.0$ rad & $24.4$ rad\\
+$a/20$ & $5.52\cdot10^{-4}$ & $5.04\cdot10^{-4}$ & $14\,\mu$m & $144\,\mu$m & $6.9$ rad & $6.3$ rad\\
+$0.016\,a$ & $1.82\cdot10^{-4}$ & not computed & $43\,\mu$m & $437\,\mu$m & $2.3$ rad & not computed\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.52\textwidth,height=5.2cm,xlabel={number of layers $M$},ylabel={$\abs T^2$}, ymin=0.83,ymax=1.012,title={thin slab},title style={font=\small},xmin=0,xmax=82,tick label style={font=\footnotesize},label style={font=\small},x tick label style={/pgf/number format/.cd,fixed,set thousands separator={\,}},legend to name=leg1,legend columns=3,legend style={font=\footnotesize,draw=none}]
+\addplot[blue!70!black,thick] coordinates {(1,0.9958) (1.66667,0.9886) (2.33333,0.9784) (3,0.9658) (3.66667,0.9513) (4.33333,0.9359) (5,0.9201) (5.66667,0.9047) (6.33333,0.8902)
+(7,0.8771) (7.66667,0.8659) (8.33333,0.8569) (9,0.8502) (9.66667,0.8461) (10.3333,0.8447) (11,0.8459) (11.6667,0.8497) (12.3333,0.8561)
+(13,0.8649) (13.6667,0.8759) (14.3333,0.8888) (15,0.9032) (15.6667,0.9185) (16.3333,0.9343) (17,0.9498) (17.6667,0.9644) (18.3333,0.9773)
+(19,0.9878) (19.6667,0.9953) (20.3333,0.9993) (21,0.9997) (21.6667,0.9964) (22.3333,0.9895) (23,0.9796) (23.6667,0.9671) (24.3333,0.9528)
+(25,0.9374) (25.6667,0.9216) (26.3333,0.9062) (27,0.8916) (27.6667,0.8784) (28.3333,0.8670) (29,0.8577) (29.6667,0.8508) (30.3333,0.8464)
+(31,0.8447) (31.6667,0.8456) (32.3333,0.8492) (33,0.8554) (33.6667,0.8640) (34.3333,0.8748) (35,0.8875) (35.6667,0.9017) (36.3333,0.9170)
+(37,0.9327) (37.6667,0.9483) (38.3333,0.9630) (39,0.9761) (39.6667,0.9869) (40.3333,0.9947) (41,0.9991) (41.6667,0.9998) (42.3333,0.9968)
+(43,0.9903) (43.6667,0.9807) (44.3333,0.9684) (45,0.9543) (45.6667,0.9390) (46.3333,0.9232) (47,0.9077) (47.6667,0.8929) (48.3333,0.8796)
+(49,0.8680) (49.6667,0.8585) (50.3333,0.8514) (51,0.8467) (51.6667,0.8447) (52.3333,0.8454) (53,0.8487) (53.6667,0.8547) (54.3333,0.8630)
+(55,0.8736) (55.6667,0.8861) (56.3333,0.9002) (57,0.9154) (57.6667,0.9312) (58.3333,0.9468) (59,0.9616) (59.6667,0.9749) (60.3333,0.9859)
+(61,0.9940) (61.6667,0.9988) (62.3333,0.9999) (63,0.9973) (63.6667,0.9911) (64.3333,0.9817) (65,0.9697) (65.6667,0.9557) (66.3333,0.9405)
+(67,0.9248) (67.6667,0.9092) (68.3333,0.8943) (69,0.8808) (69.6667,0.8690) (70.3333,0.8593) (71,0.8519) (71.6667,0.8471) (72.3333,0.8448)
+(73,0.8452) (73.6667,0.8483) (74.3333,0.8540) (75,0.8621) (75.6667,0.8725) (76.3333,0.8848) (77,0.8988) (77.6667,0.9139) (78.3333,0.9296)
+(79,0.9453) (79.6667,0.9602) (80.3333,0.9737) (81,0.9849) };
+\addplot[red!75!black,dashed,thick] coordinates {(1,0.9961) (1.66667,0.9895) (2.33333,0.9800) (3,0.9682) (3.66667,0.9547) (4.33333,0.9402) (5,0.9254) (5.66667,0.9108) (6.33333,0.8970)
+(7,0.8845) (7.66667,0.8736) (8.33333,0.8648) (9,0.8582) (9.66667,0.8539) (10.3333,0.8521) (11,0.8529) (11.6667,0.8561) (12.3333,0.8618)
+(13,0.8697) (13.6667,0.8797) (14.3333,0.8916) (15,0.9049) (15.6667,0.9192) (16.3333,0.9340) (17,0.9488) (17.6667,0.9628) (18.3333,0.9753)
+(19,0.9859) (19.6667,0.9937) (20.3333,0.9985) (21,1.0000) (21.6667,0.9980) (22.3333,0.9926) (23,0.9843) (23.6667,0.9733) (24.3333,0.9605)
+(25,0.9463) (25.6667,0.9315) (26.3333,0.9168) (27,0.9026) (27.6667,0.8895) (28.3333,0.8779) (29,0.8682) (29.6667,0.8606) (30.3333,0.8554)
+(31,0.8526) (31.6667,0.8522) (32.3333,0.8544) (33,0.8591) (33.6667,0.8661) (34.3333,0.8753) (35,0.8865) (35.6667,0.8992) (36.3333,0.9132)
+(37,0.9279) (37.6667,0.9427) (38.3333,0.9571) (39,0.9703) (39.6667,0.9818) (40.3333,0.9908) (41,0.9969) (41.6667,0.9998) (42.3333,0.9992)
+(43,0.9952) (43.6667,0.9881) (44.3333,0.9782) (45,0.9660) (45.6667,0.9523) (46.3333,0.9377) (47,0.9229) (47.6667,0.9084) (48.3333,0.8948)
+(49,0.8825) (49.6667,0.8720) (50.3333,0.8635) (51,0.8573) (51.6667,0.8534) (52.3333,0.8521) (53,0.8532) (53.6667,0.8569) (54.3333,0.8629)
+(55,0.8712) (55.6667,0.8816) (56.3333,0.8937) (57,0.9072) (57.6667,0.9217) (58.3333,0.9365) (59,0.9512) (59.6667,0.9650) (60.3333,0.9773)
+(61,0.9874) (61.6667,0.9948) (62.3333,0.9990) (63,0.9999) (63.6667,0.9973) (64.3333,0.9914) (65,0.9826) (65.6667,0.9713) (66.3333,0.9582)
+(67,0.9439) (67.6667,0.9290) (68.3333,0.9143) (69,0.9003) (69.6667,0.8874) (70.3333,0.8761) (71,0.8668) (71.6667,0.8596) (72.3333,0.8547)
+(73,0.8523) (73.6667,0.8524) (74.3333,0.8551) (75,0.8601) (75.6667,0.8675) (76.3333,0.8771) (77,0.8885) (77.6667,0.9015) (78.3333,0.9156)
+(79,0.9304) (79.6667,0.9452) (80.3333,0.9594) (81,0.9724) };
+\addplot[only marks,mark=*,mark size=1.1pt,black] coordinates {(1,0.9955) (3,0.9651) (5,0.9193) (7,0.8765) (9,0.8500) (11,0.8460) (13,0.8655) (15,0.9039) (17,0.9506)
+(19,0.9882) (21,0.9996) (23,0.9790) (25,0.9366) (27,0.8908) (29,0.8573) (31,0.8447) (33,0.8558) (35,0.8882)
+(37,0.9335) (39,0.9767) (41,0.9992) (43,0.9899) (45,0.9535) (47,0.9069) (49,0.8675) (51,0.8466) (53,0.8490)
+(55,0.8742) (57,0.9162) (59,0.9623) (61,0.9944) (63,0.9971) (65,0.9691) (67,0.9240) (69,0.8802) (71,0.8516)
+(73,0.8453) (75,0.8626) (77,0.8995) (79,0.9461) (81,0.9854) };
+\legend{formula with the lattice index $\na$\ \ ,formula with the Lorentz--Lorenz index $n$\ \ ,exact solution}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.52\textwidth,height=5.2cm,xlabel={number of layers $M$},yticklabels={}, ymin=0.83,ymax=1.012,title={thick slab},title style={font=\small},xmin=999,xmax=1081,tick label style={font=\footnotesize},label style={font=\small},x tick label style={/pgf/number format/.cd,fixed,set thousands separator={\,}}]
+\addplot[blue!70!black,thick] coordinates {(1000,0.9239) (1000.67,0.9084) (1001.33,0.8936) (1002,0.8802) (1002.67,0.8685) (1003.33,0.8589) (1004,0.8516) (1004.67,0.8469) (1005.33,0.8448)
+(1006,0.8453) (1006.67,0.8485) (1007.33,0.8543) (1008,0.8626) (1008.67,0.8731) (1009.33,0.8855) (1010,0.8996) (1010.67,0.9147) (1011.33,0.9304)
+(1012,0.9461) (1012.67,0.9610) (1013.33,0.9743) (1014,0.9855) (1014.67,0.9937) (1015.33,0.9987) (1016,1.0000) (1016.67,0.9975) (1017.33,0.9915)
+(1018,0.9822) (1018.67,0.9703) (1019.33,0.9564) (1020,0.9412) (1020.67,0.9255) (1021.33,0.9099) (1022,0.8950) (1022.67,0.8814) (1023.33,0.8696)
+(1024,0.8597) (1024.67,0.8522) (1025.33,0.8472) (1026,0.8449) (1026.67,0.8451) (1027.33,0.8481) (1028,0.8536) (1028.67,0.8617) (1029.33,0.8719)
+(1030,0.8842) (1030.67,0.8981) (1031.33,0.9132) (1032,0.9289) (1032.67,0.9446) (1033.33,0.9595) (1034,0.9731) (1034.67,0.9845) (1035.33,0.9931)
+(1036,0.9983) (1036.67,1.0000) (1037.33,0.9979) (1038,0.9922) (1038.67,0.9833) (1039.33,0.9716) (1040,0.9579) (1040.67,0.9428) (1041.33,0.9271)
+(1042,0.9114) (1042.67,0.8964) (1043.33,0.8827) (1044,0.8706) (1044.67,0.8606) (1045.33,0.8529) (1046,0.8476) (1046.67,0.8450) (1047.33,0.8450)
+(1048,0.8477) (1048.67,0.8530) (1049.33,0.8608) (1050,0.8708) (1050.67,0.8829) (1051.33,0.8967) (1052,0.9117) (1052.67,0.9273) (1053.33,0.9430)
+(1054,0.9581) (1054.67,0.9718) (1055.33,0.9835) (1056,0.9924) (1056.67,0.9980) (1057.33,1.0000) (1058,0.9983) (1058.67,0.9929) (1059.33,0.9843)
+(1060,0.9729) (1060.67,0.9593) (1061.33,0.9443) (1062,0.9286) (1062.67,0.9129) (1063.33,0.8979) (1064,0.8840) (1064.67,0.8717) (1065.33,0.8615)
+(1066,0.8535) (1066.67,0.8480) (1067.33,0.8451) (1068,0.8449) (1068.67,0.8473) (1069.33,0.8523) (1070,0.8599) (1070.67,0.8697) (1071.33,0.8816)
+(1072,0.8953) (1072.67,0.9101) (1073.33,0.9258) (1074,0.9415) (1074.67,0.9567) (1075.33,0.9706) (1076,0.9824) (1076.67,0.9916) (1077.33,0.9976)
+(1078,1.0000) (1078.67,0.9986) (1079.33,0.9936) (1080,0.9853) };
+\addplot[red!75!black,dashed,thick] coordinates {(1000,0.9185) (1000.67,0.9333) (1001.33,0.9481) (1002,0.9621) (1002.67,0.9748) (1003.33,0.9854) (1004,0.9934) (1004.67,0.9984) (1005.33,1.0000)
+(1006,0.9981) (1006.67,0.9930) (1007.33,0.9847) (1008,0.9739) (1008.67,0.9611) (1009.33,0.9470) (1010,0.9323) (1010.67,0.9175) (1011.33,0.9032)
+(1012,0.8901) (1012.67,0.8784) (1013.33,0.8686) (1014,0.8610) (1014.67,0.8556) (1015.33,0.8526) (1016,0.8522) (1016.67,0.8543) (1017.33,0.8588)
+(1018,0.8657) (1018.67,0.8748) (1019.33,0.8859) (1020,0.8986) (1020.67,0.9125) (1021.33,0.9271) (1022,0.9420) (1022.67,0.9564) (1023.33,0.9697)
+(1024,0.9813) (1024.67,0.9904) (1025.33,0.9967) (1026,0.9997) (1026.67,0.9993) (1027.33,0.9955) (1028,0.9885) (1028.67,0.9787) (1029.33,0.9667)
+(1030,0.9530) (1030.67,0.9384) (1031.33,0.9236) (1032,0.9091) (1032.67,0.8954) (1033.33,0.8831) (1034,0.8725) (1034.67,0.8639) (1035.33,0.8575)
+(1036,0.8536) (1036.67,0.8521) (1037.33,0.8531) (1038,0.8566) (1038.67,0.8626) (1039.33,0.8708) (1040,0.8811) (1040.67,0.8931) (1041.33,0.9066)
+(1042,0.9210) (1042.67,0.9358) (1043.33,0.9505) (1044,0.9643) (1044.67,0.9767) (1045.33,0.9869) (1046,0.9945) (1046.67,0.9989) (1047.33,0.9999)
+(1048,0.9975) (1048.67,0.9918) (1049.33,0.9831) (1050,0.9719) (1050.67,0.9588) (1051.33,0.9446) (1052,0.9298) (1052.67,0.9150) (1053.33,0.9009)
+(1054,0.8880) (1054.67,0.8766) (1055.33,0.8672) (1056,0.8599) (1056.67,0.8549) (1057.33,0.8524) (1058,0.8524) (1058.67,0.8549) (1059.33,0.8598)
+(1060,0.8671) (1060.67,0.8766) (1061.33,0.8879) (1062,0.9008) (1062.67,0.9149) (1063.33,0.9296) (1064,0.9445) (1064.67,0.9587) (1065.33,0.9718)
+(1066,0.9830) (1066.67,0.9917) (1067.33,0.9975) (1068,0.9999) (1068.67,0.9989) (1069.33,0.9945) (1070,0.9870) (1070.67,0.9768) (1071.33,0.9645)
+(1072,0.9506) (1072.67,0.9359) (1073.33,0.9211) (1074,0.9067) (1074.67,0.8932) (1075.33,0.8812) (1076,0.8709) (1076.67,0.8626) (1077.33,0.8567)
+(1078,0.8531) (1078.67,0.8521) (1079.33,0.8535) (1080,0.8575) };
+\addplot[only marks,mark=*,mark size=1.1pt,black] coordinates {(1000,0.9231) (1002,0.8795) (1004,0.8513) (1006,0.8454) (1008,0.8631) (1010,0.9003) (1012,0.9469) (1014,0.9859) (1016,0.9999)
+(1018,0.9817) (1020,0.9404) (1022,0.8943) (1024,0.8593) (1026,0.8448) (1028,0.8540) (1030,0.8849) (1032,0.9297) (1034,0.9737)
+(1036,0.9985) (1038,0.9918) (1040,0.9571) (1042,0.9106) (1044,0.8701) (1046,0.8474) (1048,0.8479) (1050,0.8714) (1052,0.9124)
+(1054,0.9589) (1056,0.9927) (1058,0.9981) (1060,0.9722) (1062,0.9278) (1064,0.8833) (1066,0.8532) (1068,0.8449) (1070,0.8603)
+(1072,0.8960) (1074,0.9423) (1076,0.9830) (1078,1.0000) (1080,0.9848) };
+\end{axis}
+\end{tikzpicture}
+
+\ref*{leg1}
+\caption{Transmitted fraction $\abs T^2$ of the light against the number of layers, for $k=0.1$, $n=1.5$, $r_0=0.05$ and normal incidence. Dots: exact solution of the equations of all layers. Solid line: the slab formula with the lattice index $\na=1.51529$; it is right for every thickness. Dashed line: the same formula with the Lorentz--Lorenz index $n=1.5$. For a thin slab it is good, after a thousand layers it is out of step.}\label{fig:T}
+\end{figure}
+
+\subsection{The front}
+Now let a pulse arrive at normal incidence. The incident field is $\mathbf e_yf(t-z)$, where $f\in L^2_{\mathrm{loc}}(\R)$ is real and $f=0$ on $(-\infty,0)$. The atoms and the scattered field are at rest for $t<0$. We write $F(u)$ for the field behind the slab, averaged over $x$ and $y$, as a function of the retarded time $u=t-z$. Without atoms $F=f$.
+
+\begin{theorem}[front]\label{thm:front}
+Let $M\ge1$, $0<r_0\le\frac1{10}$, $h\ge\Delta>0$ and $\norm b<\infty$. No other condition on the atoms is needed for \textup{(i)} and \textup{(ii)}.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item For $z>\ell$ the whole field, not only its mean, is exactly zero for $t<z$.
+\item There is a function $K$, bounded on bounded intervals, with
+\begin{equation}\label{eq:front}
+F(u)=f(u)-\int_0^uK(s)f(u-s)\dd s,\qquad K(0+)=2\pi M\norm b^2 .
+\end{equation}
+Hence $F$ begins exactly where $f$ begins, and $\abs{F(u)-f(u)}\le\sup_{s\le u}\abs{K(s)}\int_0^u\abs f$: right behind the front the field is the one without atoms.
+\item If $\alpha(0)\le1/4.9$ and $f\in L^2(\R)$, then $\norm F_{L^2}\le\norm f_{L^2}$, and $F$ is $f$ multiplied in frequency by a function $T(\omega)$ with $\abs{T(\omega)}\le1$ for almost all real $\omega$. For $\omega$ in the range of Theorem~\ref{thm:slab} it is the $T$ of \eqref{eq:TR}.
+\end{enumerate}
+\end{theorem}
+
+In conventional units, $K(0+)=2\pi M\norm b^2$ becomes $\omega_p^2\ell/(2c)$ with the plasma frequency $\omega_p^2=4\pi Ze^2/(m_{\mathrm e}a^3)$, if $\norm b^2=Ze^2/m_{\mathrm e}$ (Section~\ref{sec:atoms}). This is the constant of Sommerfeld's forerunner. In the example $1/K(0+)$ is $2\cdot10^{-21}$ s. This number is a statement about the model: at such short times neither the dipole approximation nor non-relativistic electrons describe a real solid. What carries over to real matter is the reason, retardation and inertia, not the number.
+
+The condition $\alpha(0)\le1/4.9$ in (iii) means that the lattice is stable: the forces between the dipoles do not overcome the binding inside the atoms. It holds for static indices up to about $4.3$. It concerns motions with the symmetry of the light. For dipoles that alternate from chain to chain the corresponding number is $5.37$ (floating point, $r_0=0.1$), so a crystal that is stable against all motions needs the slightly stronger condition $\alpha(0)<1/5.37$. In Theorems~\ref{thm:pulse} and~\ref{thm:beam} the condition $\alpha(0)\le1/4.9$ follows from the other hypotheses: comparing \eqref{eq:K0} term by term, $G_y^2(s_G^{-1}-\abs{q+G}^{-1})\le k^2/s_G$, one gets $\Ko(k,q)\ge\Ko(0,q)$, and $\Ko(0,q)\ge4.51$ by Section~\ref{sec:front}; so $\beta\ge0.7$ gives $1/\alpha(0)\ge1/\alpha(\omega)\ge5.2$.
+
+At oblique incidence we claim no exact front: a rigid flat atom hands a signal across its own width $2r_0$ at once.
+
+\subsection{The pulse}
+\begin{theorem}[delay of the same pulse]\label{thm:pulse}
+Let $\alpha(0)\le1/4.9$ and let the incident field be $\mathbf e_yf(t-z)$ with
+\[
+f(t)=\re f_c(t),\qquad f_c(t)=\gamma(t/\tau)\ee^{-\ii\omega_0t},
+\]
+where $\gamma$ is smooth with support in $[0,1]$. Let $0<\omega_1<\omega_0$, and suppose that the hypotheses of Theorem~\ref{thm:slab}\textup{(ii)} hold with $q=0$ for all $\omega$ in the band $I=[\omega_0-\omega_1,\omega_0+\omega_1]$. Put $\ngr=Q'(\omega_0)$, $r_*=r(\omega_0)$, let $\eps_A$ be the supremum over $I$ of the right side of \eqref{eq:T}, and $B_2=\sup_I\abs{Q''}$, $B_1=\sup_I\abs{(r^2)'}$. Then the field behind the slab is $F=F_{\mathrm{main}}+F_{\mathrm{echo}}+F_{\mathrm{err}}$ with
+\begin{gather}
+F_{\mathrm{main}}(u)=(1-r_*^2)\re\Bigl[\ee^{\ii(Q(\omega_0)-\omega_0)\ell}\,\gamma\Bigl(\frac{u-(\ngr-1)\ell}{\tau}\Bigr)\ee^{-\ii\omega_0u}\Bigr],\label{eq:pmain}\\
+\norm{F_{\mathrm{echo}}}\le\sup_Ir^2\,\frac{\norm{f_c}}{\sqrt2},\label{eq:pecho}\\
+\norm{F_{\mathrm{err}}}\le\frac{\norm{f_c}}{\sqrt2}\Bigl[\eps_A+\frac{B_2\ell}{2\tau^2}\frac{\norm{\gamma''}}{\norm\gamma}+\frac{B_1}{\tau}\frac{\norm{\gamma'}}{\norm\gamma}+\frac{3}{(\tau\omega_1)^j}\frac{\norm{\gamma^{(j)}}}{\norm\gamma}\Bigr]\qquad\text{for every }j\ge1,\label{eq:perr}
+\end{gather}
+in the norm of $L^2(\R)$. $F_{\mathrm{echo}}$ is the sum of the pulses that were reflected $2,4,6,\dots$ times inside the slab (its frequencies in $I$).
+\end{theorem}
+
+So $F_{\mathrm{main}}$ is the incident pulse, multiplied by $1-r_*^2$, with a shift of the carrier phase, and later than in vacuum by exactly $(\ngr-1)\ell$, that is $(\ngr-1)\ell/c$ in conventional units. Theorem~\ref{thm:front} holds for the same pulse: the field is zero before $t=z$ and begins exactly there (if $\gamma$ begins at $0$). The field between the front and the pulse is extremely small if $\gamma$ is smooth, but it is there. The dispersion term with $B_2\ell/\tau^2$ is the usual spreading of a pulse; it limits the thickness for a given pulse length. Figure~\ref{fig:pulse} shows both statements in one model.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.56\textwidth,height=5.6cm,xlabel={retarded time $u=t-z$ (units of $a/c$)},ylabel={envelope},title={the pulse is late: $4096$ layers},title style={font=\small},xmin=-600,xmax=7200,ymin=-0.05,ymax=2.1,ytick={0,0.5,1},tick label style={font=\footnotesize},label style={font=\small},scaled x ticks=false,x tick label style={/pgf/number format/.cd,fixed,set thousands separator={\,}},legend style={font=\footnotesize,draw=none,at={(0.98,0.98)},anchor=north east},legend cell align=left]
+\addplot[gray,thick] coordinates {(-595,0.0000) (-495,0.0000) (-395,0.0000) (-295,0.0000) (-195,0.0000) (-95,0.0000) (5,0.0000) (105,0.0000) (205,0.0001)
+(305,0.0048) (405,0.0345) (505,0.1104) (605,0.2342) (705,0.3911) (805,0.5596) (905,0.7191) (1005,0.8523) (1105,0.9469)
+(1205,0.9948) (1305,0.9923) (1405,0.9394) (1505,0.8406) (1605,0.7040) (1705,0.5428) (1805,0.3745) (1905,0.2200) (2005,0.1005)
+(2105,0.0297) (2205,0.0037) (2305,0.0000) (2405,0.0000) (2505,0.0000) (2605,0.0000) (2705,0.0000) (2805,0.0000) (2905,0.0000)
+(3005,0.0000) (3105,0.0000) (3205,0.0000) (3305,0.0000) (3405,0.0000) (3505,0.0000) (3605,0.0000) (3705,0.0000) (3805,0.0000)
+(3905,0.0000) (4005,0.0000) (4105,0.0000) (4205,0.0000) (4305,0.0000) (4405,0.0000) (4505,0.0000) (4605,0.0000) (4705,0.0000)
+(4805,0.0000) (4905,0.0000) (5005,0.0000) (5105,0.0000) (5205,0.0000) (5305,0.0000) (5405,0.0000) (5505,0.0000) (5605,0.0000)
+(5705,0.0000) (5805,0.0000) (5905,0.0000) (6005,0.0000) (6105,0.0000) (6205,0.0000) (6305,0.0000) (6405,0.0000) (6505,0.0000)
+(6605,0.0000) (6705,0.0000) (6805,0.0000) (6905,0.0000) (7005,0.0000) (7105,0.0000) (7205,0.0000) };
+\addplot[blue!70!black,thick] coordinates {(-595,0.0000) (-495,0.0000) (-395,0.0000) (-295,0.0000) (-195,0.0000) (-95,0.0000) (5,0.0000) (105,0.0000) (205,0.0000)
+(305,0.0000) (405,0.0000) (505,0.0000) (605,0.0000) (705,0.0000) (805,0.0000) (905,0.0000) (1005,0.0000) (1105,0.0000)
+(1205,0.0000) (1305,0.0000) (1405,0.0000) (1505,0.0000) (1605,0.0000) (1705,0.0001) (1805,0.0001) (1905,0.0001) (2005,0.0001)
+(2105,0.0001) (2205,0.0000) (2305,0.0004) (2405,0.0015) (2505,0.0057) (2605,0.0187) (2705,0.0510) (2805,0.1173) (2905,0.2272)
+(3005,0.3739) (3105,0.5351) (3205,0.6883) (3305,0.8167) (3405,0.9078) (3505,0.9540) (3605,0.9517) (3705,0.9009) (3805,0.8059)
+(3905,0.6749) (4005,0.5205) (4105,0.3601) (4205,0.2153) (4305,0.1077) (4405,0.0460) (4505,0.0180) (4605,0.0068) (4705,0.0026)
+(4805,0.0010) (4905,0.0004) (5005,0.0002) (5105,0.0001) (5205,0.0000) (5305,0.0000) (5405,0.0000) (5505,0.0000) (5605,0.0000)
+(5705,0.0000) (5805,0.0000) (5905,0.0000) (6005,0.0000) (6105,0.0000) (6205,0.0000) (6305,0.0000) (6405,0.0000) (6505,0.0000)
+(6605,0.0000) (6705,0.0000) (6805,0.0000) (6905,0.0000) (7005,0.0000) (7105,0.0000) (7205,0.0000) };
+\addplot[only marks,mark=o,mark size=1.2pt,red!75!black] coordinates {(-595,0.0000) (-395,0.0000) (-195,0.0000) (5,0.0000) (205,0.0000) (405,0.0000) (605,0.0000) (805,0.0000) (1005,0.0000)
+(1205,0.0000) (1405,0.0000) (1605,0.0000) (1805,0.0000) (2005,0.0000) (2205,0.0000) (2405,0.0000) (2605,0.0047) (2805,0.1062)
+(3005,0.3757) (3205,0.6903) (3405,0.9087) (3605,0.9519) (3805,0.8061) (4005,0.5203) (4205,0.2107) (4405,0.0284) (4605,0.0000)
+(4805,0.0000) (5005,0.0000) (5205,0.0000) (5405,0.0000) (5605,0.0000) (5805,0.0000) (6005,0.0000) (6205,0.0000) (6405,0.0000)
+(6605,0.0000) (6805,0.0000) (7005,0.0000) (7205,0.0000) };
+\legend{without atoms,behind the slab (exact),$F_{\mathrm{main}}$ of \eqref{eq:pmain}}
+\draw[<->,thin] (axis cs:1250,1.08)--(axis cs:3550,1.08);
+\node[font=\scriptsize,anchor=south] at (axis cs:2400,1.08) {$(\ngr-1)\ell$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.46\textwidth,height=5.6cm,xlabel={retarded time $u=t-z$},title={the front is on time: $3$ layers},title style={font=\small},xmin=-0.5,xmax=3,ymin=-0.03,ymax=0.9,tick label style={font=\footnotesize},label style={font=\small},legend style={font=\footnotesize,draw=none,at={(0.02,0.98)},anchor=north west},legend cell align=left]
+\addplot[gray,thick] coordinates {(-0.5,0.0000) (-0.25,0.0000) (0,0.0000) (0.1,0.0090) (0.2,0.0327) (0.3,0.0667) (0.4,0.1073) (0.5,0.1516) (0.6,0.1976)
+(0.7,0.2433) (0.8,0.2876) (0.9,0.3293) (1,0.3679) (1.1,0.4028) (1.2,0.4337) (1.3,0.4606) (1.4,0.4833) (1.5,0.5020)
+(1.6,0.5169) (1.7,0.5280) (1.8,0.5356) (1.9,0.5399) (2,0.5413) (2.1,0.5400) (2.2,0.5363) (2.3,0.5304) (2.4,0.5225)
+(2.5,0.5130) (2.6,0.5021) (2.7,0.4899) (2.8,0.4768) (2.9,0.4627) (3,0.4481) };
+\addplot[blue!70!black,thick] coordinates {(-0.5,0.0000) (-0.25,0.0000) (0,0.0000) (0.1,0.0087) (0.2,0.0304) (0.3,0.0601) (0.4,0.0935) (0.5,0.1277) (0.6,0.1605)
+(0.7,0.1902) (0.8,0.2158) (0.9,0.2366) (1,0.2525) (1.1,0.2634) (1.2,0.2696) (1.3,0.2714) (1.4,0.2694) (1.5,0.2640)
+(1.6,0.2558) (1.7,0.2455) (1.8,0.2335) (1.9,0.2204) (2,0.2066) (2.1,0.1925) (2.2,0.1786) (2.3,0.1652) (2.4,0.1528)
+(2.5,0.1416) (2.6,0.1320) (2.7,0.1241) (2.8,0.1180) (2.9,0.1139) (3,0.1117) };
+\addplot[red!75!black,dashed,domain=1.5:3,samples=40] {(x-1.5)^2*exp(-(x-1.5))};
+\legend{without atoms,behind the slab (exact),if the front were late}
+\end{axis}
+\end{tikzpicture}
+\caption{Front and pulse in the same model, as functions of the retarded time, so that light in vacuum always arrives at the same place in the diagram. Left: a pulse with $k_0=0.05$ and total length $2500$ through $4096$ layers with $n=1.5$; the pulse comes out as an almost undistorted copy, later by $(\ngr-1)\ell=2299.7$. A weak echo (about $4.7$ per cent) follows much later, outside the picture. Right: the beginning of a pulse $f(u)=u^2\ee^{-u}$ behind three layers. The field begins at $u=0$ exactly, at the beginning with the same strength as without atoms. The dashed line shows what one would see if the beginning travelled with $c/n$ as well.}\label{fig:pulse}
+\end{figure}
+
+\subsection{The bending}
+At oblique incidence we consider a beam that is uniform in $y$.
+
+\begin{theorem}[displaced packet]\label{thm:beam}
+Let $\alpha(0)\le1/4.9$. Let $S$ be a compact convex set of pairs $(\omega,q)$ with $\abs q<\omega$ on which the hypotheses of Theorem~\ref{thm:slab}\textup{(ii)} hold (with $\abs q$ in place of $q$), and $A$ a smooth function with support in $S$. Let the incident field be
+\[
+\mathbf e_y\re\iint A(\omega,q)\,\ee^{\ii(qx+\kappa z-\omega t)}\dd\omega\dd q .
+\]
+The equations do not mix different lateral wave vectors. Among the superpositions of motions with those lateral wave vectors $(q,0)$ that occur in $S$ there is exactly one solution for which the atoms and the scattered field are at rest for $t\to-\infty$, in the sense that at each $q$ their energy per lateral cell tends to zero. Its harmonic $G=0$ behind the slab is the same integral with $A$ replaced by $AT$, $T$ from \eqref{eq:TR}. For $(\omega_0,q_0)\in S$, $r_*=r(\omega_0,q_0)$ and $\xi=(\omega-\omega_0,q-q_0)$, this field on the plane $z=\ell$ is
+\begin{equation}\label{eq:beam}
+\re\,(1-r_*^2)\,\ee^{\ii\varphi}\iint A\,\ee^{\ii(q(x-X)-\omega(t-t_*))}\dd\omega\dd q+\text{echoes}+\text{error},\qquad X=-\frac{\partial Q}{\partial q}\ell,\quad t_*=\frac{\partial Q}{\partial\omega}\ell,
+\end{equation}
+with the derivatives at $(\omega_0,q_0)$ and a constant phase $\varphi$. Let $\eps_A$ be the supremum over $S$ of the right side of \eqref{eq:T}. In the norm of $L^2$ over $(x,t)\in\R^2$ the echoes are at most $2\pi\sup_Sr^2\norm A$ and the error is at most
+\[
+2\pi\Bigl[\eps_A\norm A+\frac\ell2\sup_S\norm{D^2Q}\,\bigl\|\abs\xi^2A\bigr\|+\sup_S\abs{D(r^2)}\,\bigl\|\abs\xi A\bigr\|\Bigr].
+\]
+\end{theorem}
+
+The leading term is the incident packet as it is on the plane $z=0$, moved sideways by $X$ and later by $t_*$. With $\na\sin\theta'=\sin\theta=q_0/\omega_0$ and $\ngr=\partial(\omega\na)/\partial\omega$,
+\begin{equation}\label{eq:snell}
+X=\ell\tan\theta'-\frac{\na\omega_0^2\ell}{Q}\,\frac{\partial\na}{\partial q},\qquad t_*=\frac{\ngr\ell}{\cos\theta'},
+\end{equation}
+while in vacuum the packet would arrive at $\ell\tan\theta$ and after the time $\ell/\cos\theta$. The derivative $\partial\na/\partial q$ is zero at $q=0$ and small otherwise, because $\na$ depends on $q$ only through the small corrections in Lemma~\ref{lem:J}. We do not prove a bound for it; in floating point $\abs{\partial_qJ(k,q,0)}\le0.04\,q/r_0$ for $r_0$ between $0.035$ and $0.1$ (program \texttt{e\_packet.py}). So the packet travels in the direction that Snell's law gives, with the group velocity.
+
+The restriction to the lateral wave vectors that occur in $S$ is necessary. For $r_0=0.1$ and $\alpha(0)>1/5.37$ a thick slab has, in floating point, motions without any light that alternate from chain to chain and grow exponentially from rest at $t=-\infty$. For $\alpha(0)=1/5.3$ four layers are enough (same program), and all hypotheses of the theorem hold there, for example at $\omega=0.01$. If $\alpha(0)$ is so small that the slab is stable at every lateral wave vector, the restriction is not needed.
+
+\subsection{Finitely many atoms}
+\begin{proposition}\label{prop:finite}
+Let the layers be cut to $\abs{j_1},\abs{j_2}\le N$, and let the incident field be the plane pulse of Theorem~\ref{thm:front}. Then at every point whose lateral distance from the $z$-axis is at most $X$, and for all times $t<(1-2r_0)(N-X-1)$, the field is exactly the field of the infinitely wide slab.
+\end{proposition}
+Time zero is the moment when the front reaches $z=0$. To contain the whole delayed pulse one takes $(1-2r_0)(N-X-1)>\ngr\ell+\tau$. The number of atoms is $M(2N+1)^2$. The incident plane wave itself is not cut off.
+
+\subsection{Atoms with many electrons}
+The precise assumptions are in Section~\ref{sec:atoms}. In short: every atom has $Z$ electrons with all Coulomb forces inside the atom, a fixed nucleus and a non-degenerate ground state $\varphi_0$ with energy $E_0$; its wave function $\psi_m$ obeys
+\begin{equation}\label{eq:schr}
+\ii\psi_m'=(H-F_m(t)D)\psi_m,\qquad\psi_m(0)=\varphi_0,\qquad p_m=\av{\psi_m,D\psi_m},
+\end{equation}
+with the dipole operator $D$ (cut off far outside the atom), and the classical Maxwell field is produced by the mean dipoles $p_m$.
+
+\begin{theorem}[many electrons]\label{thm:atoms}
+Let the incident pulse be $\eps f$ with $f\in L^2(\R)$, $f=0$ on $(-\infty,0)$, normal incidence.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item \emph{Front at any intensity.} For every $\eps$, as long as the solution exists, the field behind the slab is exactly zero for $t<z$. Its lateral mean $F_\eps(u)$ satisfies $\abs{F_\eps(u)-\eps f(u)}\le C\abs\eps\int_0^u\abs f$ on every compact interval on which the solution exists, where $C$ may depend on the solution and so on $\eps$, and for $\eps\ne0$ it begins exactly where $f$ begins.
+\item \emph{Weak light.} For every fixed slab, atom, $r_0$ and time $T_*$ there is $\eps_0>0$ such that for $\abs\eps\le\eps_0$ the solution exists on $[0,T_*]$ and $F_\eps=\eps F+O(\eps^2)$ uniformly on $[0,T_*]$ (in terms of the retarded time), where $F$ is the linear field of Theorem~\ref{thm:front}, and of Theorem~\ref{thm:pulse} if its hypotheses hold, with the polarisability
+\begin{equation}\label{eq:kubo}
+\alpha(\omega)=2\av{D\varphi_0,\,h(h^2-\omega^2)^{-1}D\varphi_0},\qquad h=H-E_0\ \text{ on }\ \varphi_0^\perp .
+\end{equation}
+\end{enumerate}
+\end{theorem}
+The time $T_*$ may be larger than $\ngr\ell+\tau$, so the front and the delayed pulse are both covered. How small $\eps_0$ is, and the constant in $O(\eps^2)$, depend on $M$, $T_*$, $r_0$ and the atom and are not computed. So for atoms with many electrons we do not claim uniformity in the thickness.
+
+\section{The lattice sums}\label{sec:sums}
+\begin{lemma}\label{lem:v}
+Let $0\le q,k\le\frac1{10}$ and $0<r_0\le\frac1{10}$. Then $\abs{v_d}\le V_d$ with numbers $V_d$ that do not depend on $q,k,r_0$, and
+\begin{gather*}
+V_1\le0.16521,\quad V_2\le2.8\cdot10^{-4},\quad V_3\le5.2\cdot10^{-7},\quad V_{d+1}\le\ee^{-6}V_d,\\
+V:=\sum_dV_d\le0.1655,\qquad V^*:=\sum_d(2^d-1)V_d\le0.1661,\\
+V^{**}:=\sum_d(2^d+2^{-d})V_d\le0.4143,\qquad\sum_dd^2V_d\le0.1664 .
+\end{gather*}
+\end{lemma}
+\begin{proof}
+In \eqref{eq:v} we have $\abs{\gh}\le1$, $\abs{k^2-G_y^2}\le\max(\frac1{100},G_y^2)$ and $s_G^2\ge\abs G^2-\frac15\abs{G_x}-\frac1{100}\ge38.2$. Insert these bounds; $V_d$ is the resulting positive series. Since $s_G>6$, the factor from $d$ to $d+1$ is at most $\ee^{-6}$. The sums over $\abs{G_x},\abs{G_y}\le16\pi$ were evaluated in interval arithmetic, the remainders estimated by geometric series (programs \texttt{b\_checks.py const} and \texttt{d\_constants.py}): $V_1\le0.1652085$, $V\le0.1654874$, $V^*\le0.1660473$, $V^{**}\le0.4142087$, $\sum d^2V_d\le0.1663268$.
+\end{proof}
+
+The next lemma contains the Lorentz--Lorenz formula: the field that acts on an atom is larger than the mean field by $\frac{4\pi}3P$. The proof uses the symmetry of the cube and nothing else.
+
+\begin{lemma}\label{lem:static}
+Let $J_0=\Ko(0,0)+2\sum_{d\ge1}v_d(0,0)$. Then $J_0=\frac{4\pi}3+\vartheta r_0^2$ with $0\le\vartheta\le4.9$.
+\end{lemma}
+\begin{proof}
+$J_0p$ is the static field on an atom that is caused by all other atoms if all dipoles are equal to $p$ and the sum is taken layer by layer. Let $T(x)=\partial_y^2\abs x^{-1}=(3y^2-\abs x^2)/\abs x^5$ be the $y$-component of the static field of a unit dipole.
+
+\emph{Step 1: point dipoles.} Here the sum over the own layer is $\sum_{j\ne0}T(j,0)$, which converges absolutely. Replace each point dipole by the density $\varpi(x)=\varpi(\abs x)$, smooth, with $\int\varpi=1$ and support in $\abs x<\half$. Since $T$ is harmonic away from the origin and the distances are at least one, the mean value property shows that the mean static fields between different atoms do not change. Consider the wave vector $(0,0,\zeta)$ with small $\zeta\ne0$. In the plane, and then along $z$, Poisson's formula gives for the sum over all atoms, the atom itself included,
+\[
+-4\pi\sum_{G\in2\pi\Z^3}\hat\varpi(K)^2\frac{K_y^2}{\abs K^2}\Big|_{K=G+(0,0,\zeta)} .
+\]
+The term $G=0$ is zero, because $K_y=0$ there. The sum over the layers converges exponentially, uniformly in $\zeta$, so we may let $\zeta\to0$. The rest tends to $-4\pi\sum_{G\ne0}\hat\varpi(G)^2G_y^2/\abs G^2=-\frac{4\pi}3\sum_{G\ne0}\hat\varpi(G)^2$ by the symmetry of the cube. Again by Poisson's formula $\sum_G\hat\varpi(G)^2=\sum_{\nu\in\Z^3}(\varpi*\varpi)(\nu)=\int\varpi^2$, since $\varpi*\varpi$ vanishes for $\abs x\ge1$. The field of the atom on itself is $-4\pi(2\pi)^{-3}\int\hat\varpi^2K_y^2\abs K^{-2}\dd K=-\frac{4\pi}3\int\varpi^2$. The difference is
+\[
+-\tfrac{4\pi}3\Bigl(\int\varpi^2-1\Bigr)+\tfrac{4\pi}3\int\varpi^2=\tfrac{4\pi}3 .
+\]
+
+\emph{Step 2: discs, own layer.} Let $u,u'$ be independent with density $g$ and $w=u-u'$; then $\abs w\le2r_0\le\frac15$ and $\av{\abs w^2}=r_0^2/2$. By Poisson's formula in the plane, $\Ko(0,0)=\sum_{j\ne0}\av{T(j+w,0)}$. The exchange of $x$ and $y$ replaces $T$ by $\frac12\abs\cdot^{-3}$. The mean of $\abs{j+w}^{-3}$ over the directions of $w$ is $\abs j^{-3}{}_2F_1(\frac32,\frac32;1;\abs w^2/\abs j^2)$, which lies between $\abs j^{-3}$ and $\abs j^{-3}(1+2.4\,\abs w^2/\abs j^2)$ (the series has positive coefficients, and for the argument $\frac1{25}$ the constant is $2.3987$). So the discs raise the sum by an amount between $0$ and $\half\cdot2.4\cdot\frac{r_0^2}2\sum_{j\ne0}\abs j^{-5}\le3.06\,r_0^2$, with $\sum_{j\ne0}\abs j^{-5}=4\zeta(\frac52)\beta_{\mathrm D}(\frac52)=5.0903$ ($\beta_{\mathrm D}$ is Dirichlet's beta function).
+
+\emph{Step 3: discs, other layers.} Here $2\sum_dv_d=-4\pi\sum_{G\ne0}\gh(G)^2G_y^2/(\abs G(\ee^{\abs G}-1))$. By \eqref{eq:gh}, $0\le1-\gh(G)^2\le\abs G^2r_0^2/8$. So the discs raise this sum by an amount between $0$ and $\frac\pi2r_0^2\sum_{G}G_y^2\abs G/(\ee^{\abs G}-1)\le1.81\,r_0^2$. Together $\vartheta\le4.87$.
+\end{proof}
+
+In floating point $\vartheta=4.649$ for $r_0=0.1$ and $4.659$ for $r_0=0.05$. For later use: $\half\sum_{j\ne0}\abs j^{-3}=2\zeta(\frac32)\beta_{\mathrm D}(\frac32)\le4.516812$, so $\Ko(0,0)\le4.516812+0.0306$.
+
+Now let $J(k,q,Q)=\Ko(k,q)+2\sum_{d\ge1}v_d(k,q)\cos(Qd)$, so that $b(Q)=1/\alpha-J(k,q,Q)$.
+
+\begin{lemma}\label{lem:J}
+Let $0<r_0\le\frac1{10}$, $0\le q<k\le\frac1{10}$, $\abs Q\le\pi/2$, and $C_1,C_2,C_3$ as in \eqref{eq:DJ}. Then
+\begin{equation}\label{eq:J}
+-\frac{C_2k^2+C_3q^2}{r_0}-0.1664\,Q^2\le J(k,q,Q)-J_0\le\frac{C_1k^2+C_3q^2}{r_0}+0.1664\,Q^2
+\end{equation}
+and $\abs{\partial_QJ}\le0.3328\,\abs Q$. At $q=0$ moreover $-0.046\,kQ^2\le\partial_kJ(k,0,Q)\le2.0006\,C_1k/r_0+0.046\,kQ^2$.
+\end{lemma}
+\begin{proof}
+\emph{Dependence on $Q$.} $J(k,q,Q)-J(k,q,0)=-2\sum_dv_d(1-\cos Qd)$ is at most $Q^2\sum d^2V_d$ in modulus, and $\abs{\partial_QJ}\le2\sum dV_d\abs{\sin Qd}\le2\abs Q\sum d^2V_d$. Use Lemma~\ref{lem:v}.
+
+\emph{Decomposition for $Q=0$.} Write $w=\abs{q+G}$, $s=\sqrt{w^2-k^2}$, $\Phi(w)=\gh(w)^2$ and $\chi(s)=s^{-1}\coth(s/2)$. Since $1+2\sum_{d\ge1}\ee^{-sd}=\coth(s/2)$,
+\[
+J(k,q,0)=D_s+2\pi\sum_{G\ne0}\Phi(w)(k^2-G_y^2)\chi(s),
+\]
+and $D_s$ does not depend on $k,q$. With $h_0(w):=\Phi(w)\chi(w)$ we get $J(k,q,0)-J_0=T_1-T_2-T_3$,
+\begin{gather*}
+T_1=2\pi k^2\sum_{G\ne0}\Phi(w)\chi(s),\qquad T_2=2\pi\sum_{G\ne0}G_y^2\Phi(w)\bigl(\chi(s)-\chi(w)\bigr),\\
+T_3=2\pi\sum_{G\ne0}G_y^2\bigl(h_0(\abs{q+G})-h_0(\abs G)\bigr).
+\end{gather*}
+Here $T_1\ge0$, and $T_2\ge0$ because $\chi$ decreases and $s<w$.
+
+\emph{Constants.} Let $\lambda=1-\frac1{20\pi}$. Then $w\ge\lambda\abs G\ge6.183$ and $s\ge\nu_0w$ with $\nu_0\ge1-1.4\cdot10^{-4}$. Write $\chi(\rho)=(1+e(\rho))/\rho$, $e(\rho)=2/(\ee^\rho-1)$. On $\rho\ge6.18$ the functions $e,\ \rho\abs{e'},\ \rho^2e''$ decrease; we call their values at the lower end of the range of $s$ again $e,e_1,e_2$ ($0.0042,\,0.026,\,0.16$).
+
+\emph{$T_1$ and $T_2$.} Let $\Phi^*(x)=\sup_{y\ge x}(48J_3(y)/y^3)^2$, a decreasing function with $\Phi(w)\le\Phi^*(\lambda\abs Gr_0)$. Then
+\[
+T_1\le2\pi k^2\,\frac{1+e}{\nu_0\lambda}\sum_{G\ne0}\frac{\Phi^*(\lambda\abs Gr_0)}{\abs G}.
+\]
+Further $\chi(s)-\chi(w)\le(w-s)\sup_{[s,w]}\abs{\chi'}\le\frac{k^2}{w+s}\cdot\frac{1+e+e_1}{s^2}$ and $G_y^2\le w^2$, so $T_2$ is bounded in the same way with the factor $(1+e+e_1)/(\nu_0^2(1+\nu_0)\lambda)$ in place of $(1+e)/(\nu_0\lambda)$, about one half of it.
+
+\emph{$T_3$.} We add the terms $G$ and $-G$. Since $G_y$ does not change along the line $G+(tq,0)$,
+\[
+G_y^2\bigl(h_0(G+q)+h_0(G-q)-2h_0(G)\bigr)=q^2\int_{-1}^1(1-\abs t)\,(w_y^2\,\partial_x^2h_0)(G+(tq,0))\dd t .
+\]
+For a radial function $h_0$ and the polar angle $\phi$ of $w$, $w_y^2\partial_x^2h_0=\rho^{-1}\bigl(\sin^2\!\phi\cos^2\!\phi\;\rho^3h_0''+\sin^4\!\phi\;\rho^2h_0'\bigr)$ with $\rho=\abs w$. Without the small terms with $e$, and with $x=\rho r_0$ and $\Phi$ as a function of $x$, we have $\rho^3h_0''=A(x):=x^2\Phi''-2x\Phi'+2\Phi$ and $\rho^2h_0'=-B(x)$, $B:=\Phi-x\Phi'$. If $A,B\ge0$, the bracket lies between $-B$ and $A/4$, so its modulus is at most $\max(A/4,B)$; in all cases it is at most $\abs A/4+\abs B$. The terms with $e$ change $A$ by the factor $1+e$ and by at most $2e_1(\abs{x\Phi'}+\Phi)+e_2\Phi$, and $B$ by the factor $1+e$ and by at most $e_1\Phi$. Let $\mu(x)$ be the bound of the bracket that results and $\mu^*$ its decreasing majorant. Then
+\[
+\abs{T_3}\le\pi q^2\sum_{G\ne0}\frac{\mu^*(\lambda\abs Gr_0)}{\lambda\abs G}.
+\]
+
+\emph{Lattice sums.} For a decreasing function $m$,
+\begin{equation}\label{eq:latsum}
+\sum_{G\ne0}m(\abs G)\le\frac1{2\pi}\int_0^\infty m(\varrho)\varrho\dd\varrho+4\sum_{\nu\ge1}m(2\pi\nu):
+\end{equation}
+a point $G$ with $G_x,G_y\ne0$ is compared with the integral over the cell of side $2\pi$ between $G$ and the axes, and the points on the axes are the last sum. With $m(\varrho)=\Phi^*(\lambda\varrho r_0)/\varrho$ the integral term is $\frac1{2\pi\lambda r_0}\int_0^\infty\Phi^*$. For the last sum put $\delta_0=2\pi\lambda r_0\in(0,\frac\pi5\lambda]$; then
+\[
+r_0\sum_{\nu\ge1}\frac{\Phi^*(\nu\delta_0)}{\nu}\le\frac{\delta_0}{2\pi\lambda}\Bigl[\Phi^*(\delta_0)+\int_{\delta_0}^\infty\Phi^*(x)\frac{\rd x}x\Bigr]\le\frac{L[\Phi^*]}{2\pi\lambda},
+\]
+where $L[\Phi^*]$ is the supremum of $\delta_0[\dots]$ over the whole interval of $\delta_0$; it is finite, because $\delta_0\log(1/\delta_0)$ is bounded. The same holds for $\mu^*$. So for all $r_0\le\frac1{10}$ at once
+\begin{gather*}
+r_0T_1\le C_1k^2,\qquad r_0T_2\le C_2k^2,\qquad r_0\abs{T_3}\le C_3q^2,\\
+\frac{\nu_0\lambda C_1}{1+e}=\frac{\nu_0^2(1+\nu_0)\lambda C_2}{1+e+e_1}=\frac1\lambda\int_0^\infty\Phi^*+\frac{2L[\Phi^*]}{\pi\lambda},\\
+C_3=\frac1{2\lambda^2}\int_0^\infty\mu^*+\frac{L[\mu^*]}{\pi\lambda^2}.
+\end{gather*}
+Appendix~\ref{app:const} evaluates these numbers; two programs give upper bounds below $3.43$, $1.76$ and $3.91$.
+
+\emph{Derivative in $k$ at $q=0$.} From $\rd s/\rd k=-k/s$ and $\chi'<0$,
+\[
+\partial_kJ(k,0,0)=2\pi k\sum_{G\ne0}\Phi(\abs G)\Bigl(2\chi(s)+(k^2-G_y^2)\frac{\abs{\chi'(s)}}s\Bigr).
+\]
+Since $\abs{\chi'(s)}\le(1+e+e_1)/s^2$ and $\abs G^2/s^2\le1.0003$, the bracket is at least $2\chi(s)-1.0003\,(1.04)/s>0$; and since $k^2\abs{\chi'(s)}/s\le3\cdot10^{-4}\chi(s)$ it is at most $2(1+3\cdot10^{-4})\chi(s)$. So $0\le\partial_kJ(k,0,0)\le2k(1+3\cdot10^{-4})\,T_1/k^2$. The rest is $2\sum_d\partial_kv_d(\cos Qd-1)$, at most $Q^2\sum d^2\abs{\partial_kv_d}$ in modulus, and
+\[
+\abs{\partial_kv_d}\le k\cdot2\pi\sum_{G\ne0}\Bigl(\frac2s+\frac{\max(k^2,G_y^2)(1+sd)}{s^3}\Bigr)\ee^{-sd}=:kW_d,\qquad\sum_dd^2W_d\le0.046
+\]
+(interval arithmetic with $k=\frac1{10}$ in $s$).
+\end{proof}
+
+In $400$ random cases $J-J_0$ stayed between the bounds and reached $0.95$ of the upper one. $C_1$ is about $1.9$ times larger than necessary: in floating point $J(k,0,0)-J_0=\frac34k^2\int_0^\infty\gh^2+O(k^2)$ with $\int_0^\infty\gh^2=2.408/r_0$. This leading term is the reaction of a single atom to its own transversal near field.
+
+\section{Proof of the slab formula}\label{sec:slab}
+\subsection{The Bloch number}
+Let $\Psi(Q)$ be the left side minus the right side of \eqref{eq:bloch}. Then $\Psi(\kappa)<0$. At $Q=\pi/2$, by Lemma~\ref{lem:v},
+\[
+\Psi(\tfrac\pi2)\ge(0.7-0.331)\cos0.1-2\pi\cdot0.01>0.3 .
+\]
+On $(\kappa,\pi/2]$ we have $\abs{b'(Q)}\le2\sum dV_d\abs{\sin Qd}\le2\sum d^2V_d\sin Q\le0.3328\sin Q$ and $0\le\cos\kappa-\cos Q\le1$, so
+\[
+\Psi'(Q)=\sin Q\;b(Q)+b'(Q)(\cos\kappa-\cos Q)\ge\sin Q\,(0.7-0.331-0.3328)>0 .
+\]
+This proves (i) of Theorem~\ref{thm:slab}. It also shows that $Q$ is a smooth function of $\omega$ and $q$, by the implicit function theorem.
+
+\subsection{Two geometric sums}
+Put $\sigma_+=\sin\frac{Q+\kappa}2$, so $0<\sigma<\sigma_+$ and $r=\sigma/\sigma_+<1$. For $1\le m\le M$ summation of geometric series gives
+\begin{equation}\label{eq:geo}
+\sum_{m'=1}^M\ee^{\ii\kappa\abs{m-m'}}\ee^{\ii Qz_{m'}}=\Gamma\ee^{\ii Qz_m}-\frac{\ee^{\ii\kappa z_m}}{2\ii\sigma}+\frac{\ee^{\ii(Q+\kappa)\ell}\ee^{-\ii\kappa z_m}}{2\ii\sigma_+},\qquad\Gamma=\frac{-\ii\sin\kappa}{\cos\kappa-\cos Q},
+\end{equation}
+and, with $-Q$ in place of $Q$,
+\begin{equation}\label{eq:geo2}
+\sum_{m'=1}^M\ee^{\ii\kappa\abs{m-m'}}\ee^{-\ii Qz_{m'}}=\Gamma\ee^{-\ii Qz_m}+\frac{\ee^{\ii\kappa z_m}}{2\ii\sigma_+}-\frac{\ee^{\ii(\kappa-Q)\ell}\ee^{-\ii\kappa z_m}}{2\ii\sigma}.
+\end{equation}
+For \eqref{eq:geo}: the terms $m'\le m$ give $\ee^{\ii(Q-\kappa)/2}(\ee^{\ii Qz_m}-\ee^{\ii\kappa z_m}\ee^{-\ii(Q-\kappa)/2})/(2\ii\sigma)$, the terms $m'>m$ give $(\ee^{\ii(Q+\kappa)\ell}\ee^{-\ii\kappa z_m}-\ee^{\ii(Q+\kappa)/2}\ee^{\ii Qz_m})/(2\ii\sigma_+)$, and $\cot\frac{Q-\kappa}2-\cot\frac{Q+\kappa}2=\sin\kappa/(\sigma\sigma_+)=2\sin\kappa/(\cos\kappa-\cos Q)$. By \eqref{eq:bloch},
+\begin{equation}\label{eq:c0G}
+c_0\Gamma=\frac{2\pi k^2\gh(q)^2\sin\kappa}{\kappa(\cos\kappa-\cos Q)}=b(Q).
+\end{equation}
+
+\subsection{The surface zones}
+We look for the solution in the form $p=u+s^{\mathrm l}+s^{\mathrm r}$ with $u_m=A\ee^{\ii Qz_m}+B\ee^{-\ii Qz_m}$, defined for all integers $m$. The sum over all $m'\in\Z$ satisfies $\beta u_m-\sum_{m'\ne m}v_{\abs{m-m'}}u_{m'}=b(Q)u_m$. In the slab the neighbours outside are missing, so
+\[
+\beta u_m-\sum_{1\le m'\le M,\,m'\ne m}v_{\abs{m-m'}}u_{m'}=b(Q)u_m+\rho^{\mathrm l}_m+\rho^{\mathrm r}_m,
+\]
+\[
+\rho^{\mathrm l}_m=\sum_{m'\le0}v_{m-m'}u_{m'},\qquad\rho^{\mathrm r}_m=\sum_{m'>M}v_{m'-m}u_{m'} .
+\]
+For every vector $s$,
+\begin{equation}\label{eq:kappasum}
+c_0\sum_{m'}\ee^{\ii\kappa\abs{m-m'}}s_{m'}=c_0\ee^{\ii\kappa z_m}\sum_{m'}s_{m'}\ee^{-\ii\kappa z_{m'}}-\frac{4\pi k^2\gh(q)^2}{\kappa}\sum_{m'>m}\sin(\kappa(m'-m))\,s_{m'},
+\end{equation}
+because $c_0(\ee^{\ii\kappa d}-\ee^{-\ii\kappa d})=2\ii c_0\sin\kappa d$ and $2\ii c_0=-4\pi k^2\gh(q)^2/\kappa$. Define
+\[
+(\mathcal Ls)_m=\beta s_m-\sum_{m'\ne m}v_{\abs{m-m'}}s_{m'}+\frac{4\pi k^2\gh(q)^2}\kappa\sum_{m'>m}\sin(\kappa(m'-m))\,s_{m'}
+\]
+and let $s^{\mathrm l}$ be the solution of $\mathcal Ls^{\mathrm l}=-\rho^{\mathrm l}$, and $s^{\mathrm r}$ the solution of the mirror image of this equation (exchange $m$ and $M+1-m$) with $-\rho^{\mathrm r}$.
+
+\begin{lemma}\label{lem:L}
+$\mathcal L$ is invertible on $\C^M$, and $\sum_m2^{m-1}\abs{s^{\mathrm l}_m}\le\eta(\abs A+\abs B)$, $\sum_m2^{M-m}\abs{s^{\mathrm r}_m}\le\eta(\abs A+\abs B)$.
+\end{lemma}
+\begin{proof}
+In the norm $\norm s_w=\sum2^{m-1}\abs{s_m}$ the norm of a matrix is the largest weighted column sum. For the terms of $\mathcal L$ outside the diagonal this is at most
+\[
+\sum_{d\ge1}V_d(2^d+2^{-d})+4\pi k^2\sum_{d\ge1}d\,2^{-d}\le0.4143+8\pi k^2,
+\]
+since $\abs{\sin\kappa d}\le\kappa d$ and only $m'>m$ occurs. By \eqref{eq:H} this is less than $\beta$ (it is at most $0.666$). So $\norm{\mathcal L^{-1}}_w\le(\beta-0.4143-8\pi k^2)^{-1}$. Finally $\norm{\rho^{\mathrm l}}_w\le(\abs A+\abs B)\sum_dV_d\sum_{m=1}^d2^{m-1}=(\abs A+\abs B)V^*$, because the distance $d$ occurs for $m\le d$ only.
+\end{proof}
+
+\subsection{Matching}
+Insert $p=u+s^{\mathrm l}+s^{\mathrm r}$ into \eqref{eq:main}. By \eqref{eq:c0G} the terms $\ee^{\pm\ii Qz_m}$ cancel; by the choice of $s^{\mathrm l},s^{\mathrm r}$ the terms $\rho$ cancel. What remains is a multiple of $\ee^{\ii\kappa z_m}$ and a multiple of $\ee^{-\ii\kappa z_m}$. So \eqref{eq:main} holds if both vanish. Put
+\[
+X=\frac{\kappa E_0}{\pi k^2\gh(q)},\quad\text{so that }\frac{c_0}{\gh(q)E_0}=\frac{2\ii}X,\qquad A=X\sigma a,\quad B=X\sigma b',
+\]
+\[
+S^{\mathrm l}=\sum s^{\mathrm l}_m\ee^{-\ii\kappa z_m},\quad S^{\mathrm r}=\sum s^{\mathrm r}_m\ee^{\ii\kappa z_m},\qquad e_{\mathrm l}=\frac{2\ii S^{\mathrm l}}X,\quad e_{\mathrm r}=\frac{2\ii S^{\mathrm r}\ee^{-\ii\kappa\ell}}X .
+\]
+The two conditions are
+\begin{equation}\label{eq:match}
+a-rb'=1+e_{\mathrm l},\qquad ra\,\ee^{\ii Q\ell}-b'\ee^{-\ii Q\ell}=-e_{\mathrm r}.
+\end{equation}
+The condition for $\ee^{\ii\kappa z_m}$ contains the incident wave; this is the last statement of (iii). Eliminating,
+\begin{equation}\label{eq:elim}
+a\,(1-r^2\ee^{2\ii Q\ell})=1+e_{\mathrm l}+re_{\mathrm r}\ee^{\ii Q\ell},\qquad b'=ra\,\ee^{2\ii Q\ell}+e_{\mathrm r}\ee^{\ii Q\ell}.
+\end{equation}
+$e_{\mathrm l}$ and $e_{\mathrm r}$ are linear in $(a,b')$, so \eqref{eq:match} is a linear system of two equations. By Lemma~\ref{lem:L}, with $N=\abs a+\abs{b'}$,
+\begin{equation}\label{eq:e}
+\abs{e_{\mathrm l}},\abs{e_{\mathrm r}}\le e:=\frac2{\abs X}\,\eta(\abs A+\abs B)=2\eta\sigma N .
+\end{equation}
+From \eqref{eq:match}, $\abs a\le1+e+r\abs{b'}$ and $\abs{b'}\le r\abs a+e$, so $N\le1+2e+rN$ and
+\begin{equation}\label{eq:N}
+N\le\frac1{1-r-4\sigma\eta}.
+\end{equation}
+Without the term $1$ the same inequality gives $N(1-r-4\sigma\eta)\le0$, so the homogeneous system has only the solution zero, and \eqref{eq:match} has exactly one solution. This proves the existence of a solution of \eqref{eq:main} and, with Lemma~\ref{lem:L}, the bound \eqref{eq:layer}.
+
+\emph{Transmission.} From \eqref{eq:TR} and $\sum_{m=1}^M\ee^{\ii\theta z_m}=(\ee^{\ii\theta\ell}-1)/(2\ii\sin\frac\theta2)$,
+\[
+T=1+a(\ee^{\ii(Q-\kappa)\ell}-1)-rb'(\ee^{-\ii(Q+\kappa)\ell}-1)+e_{\mathrm l}+\frac{2\ii}X\sum s^{\mathrm r}_m\ee^{-\ii\kappa z_m}.
+\]
+By the left equation in \eqref{eq:match} the constant terms cancel, and
+\[
+T\ee^{\ii\kappa\ell}=a\ee^{\ii Q\ell}-rb'\ee^{-\ii Q\ell}+e_{\mathrm r}',\qquad e_{\mathrm r}'=\frac{2\ii}X\ee^{\ii\kappa\ell}\sum s^{\mathrm r}_m\ee^{-\ii\kappa z_m},\quad\abs{e_{\mathrm r}'}\le e .
+\]
+Insert \eqref{eq:elim}: $T\ee^{\ii\kappa\ell}=(1-r^2)a\ee^{\ii Q\ell}-re_{\mathrm r}+e_{\mathrm r}'$. The difference in \eqref{eq:T} is therefore
+\[
+\frac{(1-r^2)\ee^{\ii Q\ell}(e_{\mathrm l}+re_{\mathrm r}\ee^{\ii Q\ell})}{1-r^2\ee^{2\ii Q\ell}}-re_{\mathrm r}+e_{\mathrm r}' .
+\]
+Since $1-r^2\le\abs{1-r^2\ee^{2\ii Q\ell}}$, its modulus is at most $e+re+re+e=2(1+r)e$. With \eqref{eq:e} and \eqref{eq:N} this is \eqref{eq:T}. No small denominator occurs: the resonances of the plate do not enlarge the error, and $\ell$ enters only through factors of modulus one.
+
+\emph{Reflection.} In the same way
+\[
+R=ra(\ee^{\ii(Q+\kappa)\ell}-1)-b'(\ee^{-\ii(Q-\kappa)\ell}-1)+\frac{2\ii}X\sum(s^{\mathrm l}+s^{\mathrm r})_m\ee^{\ii\kappa z_m}.
+\]
+The right equation in \eqref{eq:match}, multiplied by $\ee^{\ii\kappa\ell}$, says that the two exponentials together give $-\frac{2\ii}XS^{\mathrm r}$, which cancels the sum over $s^{\mathrm r}$. So $R=-ra+b'+e_{\mathrm l}'$ with $e_{\mathrm l}'=\frac{2\ii}X\sum s^{\mathrm l}_m\ee^{\ii\kappa z_m}$, $\abs{e_{\mathrm l}'}\le e$. With \eqref{eq:elim},
+\[
+R+\frac{r(1-\ee^{2\ii Q\ell})}{1-r^2\ee^{2\ii Q\ell}}=-\frac{r(1-\ee^{2\ii Q\ell})(e_{\mathrm l}+re_{\mathrm r}\ee^{\ii Q\ell})}{1-r^2\ee^{2\ii Q\ell}}+e_{\mathrm r}\ee^{\ii Q\ell}+e_{\mathrm l}' .
+\]
+For $\abs\zeta=1$ we have $\abs{1-r^2\zeta}^2=(1-r^2)^2+r^2\abs{1-\zeta}^2$, so $r\abs{1-\zeta}\le\abs{1-r^2\zeta}$, and the modulus is at most $e+re+e+e=(3+r)e$. This is \eqref{eq:R}.
+
+\subsection{Uniqueness}
+Let $p$ solve \eqref{eq:main} with $E_0=0$. Multiply by $\bar p_m$, sum over $m$ and take the imaginary part. The terms with $\beta$ and $v_d$ are real. Since $c_0=\ii\,2\pi k^2\gh(q)^2/\kappa$ and $\sum_{m,m'}\cos(\kappa(m-m'))\bar p_mp_{m'}=\half(\abs{S_-}^2+\abs{S_+}^2)$ with $S_\mp=\sum p_m\ee^{\mp\ii\kappa z_m}$, we get
+\[
+\frac{\pi k^2\gh(q)^2}{\kappa}\bigl(\abs{S_-}^2+\abs{S_+}^2\bigr)=0 .
+\]
+So such a $p$ sends out no light. Now $S_-=0$ in \eqref{eq:kappasum} turns \eqref{eq:main} into $\mathcal Lp=0$, and $p=0$ by Lemma~\ref{lem:L}. This completes the proof of Theorem~\ref{thm:slab}.\qed
+
+\section{The index}\label{sec:index}
+\begin{proof}[Proof of Theorem~\ref{thm:index}]
+(i) Write $\operatorname{sinc}x=\sin x/x$. The equation \eqref{eq:bloch} is $2b(Q)\sin\frac{Q-\kappa}2\sin\frac{Q+\kappa}2=2\pi k^2\gh(q)^2\operatorname{sinc}\kappa$, that is
+\begin{equation}\label{eq:nexact}
+Q^2-\kappa^2=\frac{4\pi k^2(1+\epsilon)}{b(Q)},\qquad1+\epsilon=\frac{\gh(q)^2\operatorname{sinc}\kappa}{\operatorname{sinc}\frac{Q-\kappa}2\operatorname{sinc}\frac{Q+\kappa}2}.
+\end{equation}
+Since $Q^2-\kappa^2=(\na^2-1)k^2$, this reads $\na^2-1=4\pi(1+\epsilon)/b(Q)$. From $1-\frac{x^2}6\le\operatorname{sinc}x\le1$ and \eqref{eq:gh}, $\epsilon\ge-\frac{\kappa^2}6-\frac{q^2r_0^2}8\ge-\frac{k^2}6$; and with $y=(Q^2+\kappa^2)/12\le\frac14$, $1+\epsilon\le(1-y)^{-1}$, so $\epsilon\le\frac43y\le(Q^2+k^2)/9$. Hence $\abs\epsilon\le(Q^2+k^2)/6$. By Lemmas~\ref{lem:static} and~\ref{lem:J}, $b(Q)=b_0-(J-\frac{4\pi}3)$ with $\abs{J-\frac{4\pi}3}\le\Lambda$. The Lorentz--Lorenz relation is equivalent to $n^2-1=4\pi/b_0$. Therefore
+\[
+\na^2-n^2=(n^2-1)\Bigl[\frac{b_0}{b}(1+\epsilon)-1\Bigr]=(n^2-1)\,\frac{(J-\frac{4\pi}3)+b_0\epsilon}{b(Q)},
+\]
+which gives \eqref{eq:na}.
+
+(ii) For $\mathcal S(r,\phi)=(1-r^2)\ee^{\ii\phi}/(1-r^2\zeta)$, $\zeta=\ee^{2\ii\phi}$, one finds
+\[
+\abs{\partial_\phi\mathcal S}=\frac{(1-r^2)\abs{1+r^2\zeta}}{\abs{1-r^2\zeta}^2}\le\frac{1+r^2}{1-r^2},\qquad\abs{\partial_r\mathcal S}=\frac{2r\abs{1-\zeta}}{\abs{1-r^2\zeta}^2}\le\frac2{\abs{1-r^2\zeta}}\le\frac2{1-r^2}.
+\]
+Go from $(r,Q\ell)$ to $(r_n,Q_n\ell)$; both bounds increase with $r$, so $\rho$ may be used. Further $Q^2-Q_n^2=k^2(\na^2-n^2)$. With $\tilde r=(Q-\kappa)/(Q+\kappa)$ we have $\tilde r/r=\operatorname{sinc}\frac{Q+\kappa}2/\operatorname{sinc}\frac{Q-\kappa}2\in[1-\frac{(Q+\kappa)^2}{24},1]$, so $0\le r-\tilde r\le r(Q+\kappa)^2/24$, and $\tilde r-r_n=2\kappa(Q-Q_n)/((Q+\kappa)(Q_n+\kappa))$.
+
+(iii) Let $q=0$, $A=1/\alpha$ and $u=\na^2-1=4\pi(1+\epsilon)/b$, $u_0=n^2-1=4\pi/b_0$. Then $b=A(\omega)-J(k,0,Q(k))$, $A'<0$, $k\abs{A'}=\alpha_*$, and $\ngr=\na+ku'/(2\na)$, $\ngn=n+ku_0'/(2n)$ with $ku_0'=4\pi\alpha_*/b_0^2$. So
+\[
+\ngr-\ngn=(\na-n)+\frac{k(u'-u_0')}{2\na}+\frac{ku_0'}2\Bigl(\frac1{\na}-\frac1n\Bigr).
+\]
+By (i), $\abs{\na-n}\le\nu$ and $\na\ge n_-$; this gives the left two terms in \eqref{eq:ng}. Next
+\[
+ku'=4\pi\Bigl[\frac{k\epsilon'}b+\frac{(1+\epsilon)\alpha_*}{b^2}+\frac{(1+\epsilon)kJ'}{b^2}\Bigr],\qquad kJ'=k\,\partial_kJ+k\ngr\,\partial_QJ .
+\]
+Here $b_-\le b\le b_+$ and $\abs\epsilon\le2Y$; Lemma~\ref{lem:J} bounds $\abs{kJ'}$ by the round bracket in \eqref{eq:ng}, and $(1+\epsilon)/b^2-1/b_0^2$ lies between the two numbers in the maximum. Finally $1+\epsilon=\operatorname{sinc}k/(S_1S_2)$ with $S_{1,2}=\operatorname{sinc}\frac{Q\mp k}2$, $S_1S_2\ge1-Y$ and $\abs{\operatorname{sinc}'x}\le\abs x/3$. So $\abs{(\operatorname{sinc}k)'}\le k/3$ and
+\[
+\abs{(S_1S_2)'}\le\tfrac1{12}\bigl[(Q-k)\abs{\ngr-1}+(Q+k)\abs{\ngr+1}\bigr]\le\tfrac16\bigl(Q\max(1,\abs{\ngr})+k\bigr),
+\]
+which gives $k\abs{\epsilon'}\le\Theta'$.
+\end{proof}
+
+\section{Energy, stability and the front}\label{sec:front}
+\subsection{The energy}
+Let $\Kst(q)$ be the static matrix: $\Ko(0,q)$ on the diagonal and $v_{\abs{m-m'}}(0,q)$ beside it. $(\Kst p)_m$ is the static field on layer $m$ of all other atoms, for dipoles $p_m\ee^{\ii qj_1}$. We split the electric field into its transversal part $E_\perp$ and its longitudinal part $E_\parallel$, the electrostatic field of the instantaneous dipoles.
+
+\begin{lemma}\label{lem:energy}
+Fix a lateral wave vector $q$, $\abs q\le\frac1{10}$. Consider a solution of the equations of the atoms and of the field, smooth in time, with finite energy per lateral cell. Then
+\begin{equation}\label{eq:energy}
+\cE=\half\sum_m\bigl(\norm{y_m'}^2+\norm{hy_m}^2\bigr)-\half\av{p,\Kst(q)p}+\frac1{8\pi}\int\bigl(\abs{E_\perp}^2+\abs B^2\bigr)
+\end{equation}
+is constant in time \textup{(}the integral is over $z\in\R$ and a lateral cell\textup{)}. If $\alpha(0)\le1/4.9$, the sum of the left two terms is at least $\half\sum\abs{p_m}^2(1/\alpha(0)-4.8844)\ge0$, all terms together are non-negative, and $\cE=0$ only for the zero solution.
+\end{lemma}
+\begin{proof}
+Write $\av E_m$ for the mean of $E_y$ over an atom of layer $m$, so $F_m=\av E_m+D_sp_m$. From \eqref{eq:osc}, $\frac{\rd}{\rd t}\half(\norm{y_m'}^2+\norm{hy_m}^2)=\re\bar p_m'F_m$ (if $b$ is not in the domain of $h$, approximate it). By Poynting's theorem $\frac{\rd}{\rd t}\frac1{8\pi}\int(\abs E^2+\abs B^2)=-\sum_m\re\bar p_m'\av E_m$; there is no flux through $z=\pm\infty$, because the field and its derivatives are square integrable in $z$, and $E_y$ is continuous across the layers. The sum of all these derivatives is $\frac{\rd}{\rd t}\half D_s\sum\abs{p_m}^2$. On the other hand $E_\parallel=-4\pi P_\parallel$ gives
+\[
+\frac1{8\pi}\int\abs{E_\parallel}^2=-\half\re\int\overline{P}\cdot E_\parallel=-\half\sum_m\re\bar p_m\bigl((\Kst p)_m-D_sp_m\bigr),
+\]
+and $E_\parallel\perp E_\perp$. Together this is \eqref{eq:energy}. In the harmonic $G=0$ the field points along $y$ and depends on $x$ and $z$ only, so it is transversal and does not contribute to $\Kst$.
+
+\emph{Lower bound.} $p=\av{h^{-1}b,hy}$ gives $\abs p^2\le\alpha(0)\norm{hy}^2$. So it suffices to show $\norm{\Kst(q)}\le4.8844$. We have $\norm{\Kst(q)}\le\abs{\Ko(0,q)}+2V$ with $2V\le0.33098$ (proof of Lemma~\ref{lem:v}), and $\Ko(0,0)\le4.516812+0.0306$ by Section~\ref{sec:sums}. For the dependence on $q$ we use $\Ko(0,q)=\sum_{j\ne0}\av{T(j+w,0)}\cos(qj_1)$, with $w$ as in the proof of Lemma~\ref{lem:static}, and sum over $j_2$ at fixed $j_1=\nu$, that is along a chain in the direction of the dipoles. The chain $\nu=0$ does not depend on $q$. For $\nu\ne0$ Poisson's formula along the chain,
+\[
+\sum_{j_2\in\Z}\partial_y^2\bigl(\varrho^2+(y+j_2)^2\bigr)^{-1/2}=-4\sum_{\mu\ge1}(2\pi\mu)^2\mathrm K_0(2\pi\mu\varrho)\cos(2\pi\mu y)
+\]
+with the Bessel function $\mathrm K_0$, and $\varrho\ge\abs\nu-\frac15$ show that the chain contributes at most $\mathrm X_\nu=4\sum_\mu(2\pi\mu)^2\mathrm K_0(2\pi\mu(\abs\nu-\frac15))$. With $\abs{1-\cos q\nu}\le q^2\nu^2/2$ and $\mathrm K_0(x)\le\sqrt{\pi/(2x)}\,\ee^{-x}$,
+\[
+\abs{\Ko(0,q)-\Ko(0,0)}\le q^2\sum_{\nu\ge1}\nu^2\mathrm X_\nu\le0.594\,q^2\le0.00594 .
+\]
+The sum is $4.516812+0.0306+0.00594+0.33098<4.8844<4.9$ (both programs for the constants evaluate it with controlled rounding).
+
+\emph{Zero.} If $\cE=0$, all terms vanish: $p=0$, then $hy=0$ and $y=0$, and $E_\perp=B=0$, $E_\parallel=0$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:front}}
+\emph{The Volterra equation.} Now $q=0$. By \eqref{eq:max} the harmonic $G$ of $E_y$ satisfies $(\partial_t^2-\partial_z^2+\abs G^2)E_G=-4\pi(\partial_t^2+G_y^2)P_G$. The retarded kernel of the operator on the left is $\half J_0(\abs G\sqrt{t^2-z^2})$ for $t>\abs z$ and zero otherwise. A layer with dipoles $p(t)$, at rest for $t<0$, therefore gives at distance $d$ the harmonic
+\[
+E_G(t)=-2\pi\gh(G)\int_{-\infty}^{t-d}J_0\bigl(\abs G\sqrt{(t-s)^2-d^2}\bigr)\bigl(p''(s)+G_y^2p(s)\bigr)\dd s .
+\]
+Integrate by parts, the term with $p''$ once and the term with $p$ in the other direction:
+\begin{equation}\label{eq:EG}
+E_G(t)=-2\pi\gh(G)\Bigl[p'(t-d)+\int_d^\infty n_G(\tau,d)\,p'(t-\tau)\dd\tau\Bigr],
+\end{equation}
+\[
+n_G(\tau,d)=-\abs G\tau\,\frac{J_1(\abs G\sqrt{\tau^2-d^2})}{\sqrt{\tau^2-d^2}}+G_y^2\int_d^\tau J_0\bigl(\abs G\sqrt{\tau'^2-d^2}\bigr)\dd\tau',\qquad\abs{n_G}\le\tfrac32\abs G^2\tau .
+\]
+In \eqref{eq:EG} the field at distance $d$ at time $t$ depends only on the times up to $t-d$. By \eqref{eq:gh}, $\sum_G(1+\abs G^2)\gh(G)^2<\infty$. So the force on layer $m$ is
+\begin{equation}\label{eq:Fm}
+F_m(t)=f(t-z_m)-\sum_{m'}\Bigl[2\pi g_2\,p_{m'}'(t-\abs{m-m'})+\int_{\abs{m-m'}}^\infty N_{\abs{m-m'}}(\tau)\,p_{m'}'(t-\tau)\dd\tau\Bigr],
+\end{equation}
+with $g_2=\sum_G\gh(G)^2$ and locally bounded functions $N_d$; the removed electrostatic self field $+D_sp_m$ is contained in $N_0$ as a constant. On the other side \eqref{eq:osc} gives
+\begin{equation}\label{eq:c}
+p_m'(t)=\int_0^\infty c(\tau)F_m(t-\tau)\dd\tau,\qquad c(\tau)=\av{b,\cos(h\tau)b},\quad\abs c\le c(0)=\norm b^2 .
+\end{equation}
+Insert \eqref{eq:Fm} into \eqref{eq:c}: the $p_m'$ satisfy a linear Volterra equation of the second kind with locally bounded kernels. It has exactly one solution, $p_m'=\mathcal R_m*f$ with locally bounded $\mathcal R_m$.
+
+\emph{Support.} The vectors of functions with $\supp\mathcal R_m\subset[z_m,\infty)$ are mapped into themselves by the Volterra operator, because a signal from layer $m'$ arrives at layer $m$ at the time $z_{m'}+\abs{m-m'}\ge z_m$ at the earliest. The same holds for the inhomogeneous term $c(t-z_m)$. So the solution has this support. At $t=z_m+0$ all integrals vanish and $\mathcal R_m(z_m+0)=c(0)=\norm b^2$. The dipoles of layer $m$ are at rest for $t<z_m$, so by \eqref{eq:EG} all harmonics of the field at a point $z>\ell$ vanish for $t<z$. This is (i).
+
+\emph{Behind the slab} the harmonic $G=0$ is, with $n_0=0$ in \eqref{eq:EG},
+\begin{equation}\label{eq:Fu}
+F(u)=f(u)-2\pi\sum_{m=1}^Mp_m'(u+z_m),
+\end{equation}
+which is \eqref{eq:front} with $K(s)=2\pi\sum_m\mathcal R_m(s+z_m)$ and $K(0+)=2\pi M\norm b^2$. The operator $f\mapsto F$ is one minus a Volterra operator, and its inverse has the same form. So $f$ vanishes on $(-\infty,u_0)$ if and only if $F$ does. This proves (ii).
+
+\emph{Stability.} Let $f$ be smooth with compact support; the general case follows by continuity. Before the pulse arrives, the energy \eqref{eq:energy} (with the total field) is $\frac1{4\pi}\int f^2$. At a later time $t$ the region $z>\ell$ contains the field $F(t-z)$ in the harmonic $G=0$ of $E$ and $B$; this part is transversal and orthogonal to all other harmonics. Since the left two terms of \eqref{eq:energy} are together non-negative, $\frac1{4\pi}\int_{-\infty}^{t-\ell}F^2\le\frac1{4\pi}\int f^2$ for every $t$, so $\norm F\le\norm f$. A bounded, translation invariant and causal linear operator on $L^2(\R)$ is the multiplication by a bounded analytic function $T(\omega)$ of the upper half plane; here $\abs T\le1$.
+
+\emph{Identification.} By Lemma~\ref{lem:energy} the $p_m$ are bounded in time, since $1/\alpha(0)>4.8844$. So their Laplace transforms $\int\ee^{\ii\omega t}p_m\dd t$ are analytic for $\im\omega>0$, and there they satisfy \eqref{eq:main}, multiplied by $\alpha(\omega)$, with $q=0$, $\kappa=\omega$ and $\re s_G>0$. When $\omega$ tends to a real point in the range of Theorem~\ref{thm:slab}, the matrix tends to the matrix of \eqref{eq:main}, which is invertible there by the uniqueness statement. So the transforms converge and $T(\omega)$ is the number in \eqref{eq:TR}.\qed
+
+\section{The pulse}\label{sec:pulse}
+\begin{proof}[Proof of Theorem~\ref{thm:pulse}]
+By Theorem~\ref{thm:front}(iii), $F=\re F_c$, where $F_c$ is $f_c$ multiplied in frequency by $T(\omega)$; the function $T$ belongs to a real operator. In terms of $u=t-z$ the multiplier is $T$ itself. On the band $I$, Theorem~\ref{thm:slab} gives
+\begin{align*}
+T(\omega)&=\ee^{-\ii\omega\ell}\,\frac{(1-r^2)\ee^{\ii Q\ell}}{1-r^2\ee^{2\ii Q\ell}}+\text{(at most $\eps_A$)}\\
+&=(1-r^2)\ee^{\ii(Q-\omega)\ell}+(1-r^2)\sum_{j\ge1}r^{2j}\ee^{\ii((2j+1)Q-\omega)\ell}+\text{(at most $\eps_A$)} .
+\end{align*}
+The sum over $j$ is the echo multiplier; its modulus is $(1-r^2)r^2/\abs{1-r^2\ee^{2\ii Q\ell}}\le r^2$. Let $F_{\mathrm{echo}}$ be the real part of the part of $f_c$ in $I$ with this multiplier. In the leading term replace $Q(\omega)-\omega$ by $Q(\omega_0)-\omega_0+(\ngr-1)(\omega-\omega_0)$, with an error of the multiplier of at most $\half B_2\ell(\omega-\omega_0)^2$, and $r^2$ by $r_*^2$, with an error of at most $B_1\abs{\omega-\omega_0}$. The multiplier
+\[
+(1-r_*^2)\,\ee^{\ii(Q(\omega_0)-\omega_0)\ell}\,\ee^{\ii(\omega-\omega_0)(\ngr-1)\ell}
+\]
+is a shift by $(\ngr-1)\ell$ of the function $\gamma(\cdot/\tau)$ and gives exactly \eqref{eq:pmain}, if it is used for all $\omega$, not only in $I$.
+
+\emph{Norms.} The transform of $f_c$ is concentrated at $\omega_0$: with $\xi=\tau(\omega-\omega_0)$ it is that of $\gamma$. So multiplication by $\abs{\omega-\omega_0}^j$ gives the norm $\tau^{-j}\norm{\gamma^{(j)}}\,\norm{f_c}/\norm\gamma$, and the part outside $I$ has at most the norm $(\tau\omega_1)^{-j}\norm{\gamma^{(j)}}\,\norm{f_c}/\norm\gamma$. The band contains only positive frequencies, and the real part of a function with positive frequencies has $1/\sqrt2$ of its norm. This gives \eqref{eq:pecho} and the left three terms of \eqref{eq:perr}. Outside the band the true multiplier and the leading one are each at most one in modulus; together they contribute at most twice the outer part, and $2=2\sqrt2/\sqrt2\le3/\sqrt2$.
+\end{proof}
+
+\section{The displaced packet}\label{sec:beam}
+\begin{proof}[Proof of Theorem~\ref{thm:beam}]
+\emph{Existence.} By Theorem~\ref{thm:slab} the matrix of \eqref{eq:main} is invertible on $S$ (for $q<0$ by reflection), and it is smooth in $(\omega,q)$. So the solution $p_m(\omega,q)$ for the amplitude $E_0=A(\omega,q)$ is smooth with compact support in $\omega<\Delta$, and so is $y_m=(h^2-\omega^2)^{-1}bF_m$. At each $q$ the superposition $p_m(t)=\int p_m(\omega,q)\ee^{-\ii\omega t}\dd\omega$, together with all its derivatives, decays faster than any power of $\abs t$; the same holds for $y_m,\ y_m',\ hy_m$ in norm. For each $\omega$ the scattered field is the outgoing one, $s_0=-\ii\kappa$ and $s_G>0$, so the superposition is the retarded field of the dipoles $p_m(t)$. It solves the equations of motion.
+
+\emph{At rest for $t\to-\infty$.} Let $\mathbf K=(q+G_x,G_y,K_z)$. The transversal vector potential $A_\perp$ satisfies $(\partial_t^2+\abs{\mathbf K}^2)A_\perp=4\pi(\partial_tP)_\perp$, and $\abs{(\partial_tP)_\perp}\le\sum_m\abs{\gh(q+G)}\abs{p_m'(t)}$. So the energy of the harmonic oscillator $\mathbf K$ at time $t$ is governed by $\int_{-\infty}^t\ee^{\ii\abs{\mathbf K}s}p_m'(s)\dd s$, which is at most $\int_{-\infty}^t\abs{p_m'}$ and, after one integration by parts, at most $2\abs{\mathbf K}^{-1}\int_{-\infty}^t\abs{p_m''}$. The square of the smaller of the two is integrable over $K_z$, and $\sum_G\gh(q+G)^2<\infty$. So the energy of $E_\perp$ and $B$ per lateral cell is at most $C_M\bigl(\sum_m\int_{-\infty}^t(\abs{p_m'}+\abs{p_m''})\dd s\bigr)^2\to0$. The other terms of \eqref{eq:energy} tend to zero because $y_m',hy_m,p_m$ do.
+
+\emph{Uniqueness.} The difference of two solutions with this property has, at almost every $q$, no incident field, and its energy tends to zero for $t\to-\infty$, because by Lemma~\ref{lem:energy} the energy is a non-negative quadratic form. After averaging in time with a smooth function of compact support it is smooth in time and still a solution with this property. By Lemma~\ref{lem:energy} its energy is constant, so it is zero, and the difference is zero. (Without the condition on $\alpha(0)$ there can be exponentially growing solutions that come from zero at $t=-\infty$; the lemma excludes them for $\abs q\le\frac1{10}$.)
+
+\emph{The formula.} The harmonic $G=0$ behind the slab at $z=\ell$ is $\iint AT\ee^{\ii\kappa\ell}\ee^{\ii(qx-\omega t)}$. By \eqref{eq:T}, $T\ee^{\ii\kappa\ell}$ is $(1-r^2)\ee^{\ii Q\ell}$ plus an echo multiplier of modulus at most $r^2$ plus at most $\eps_A$. Since $S$ is convex, Taylor's formula gives
+\[
+Q(\omega,q)=Q(\omega_0,q_0)+\partial_\omega Q\,(\omega-\omega_0)+\partial_qQ\,(q-q_0)+\text{(at most $\half\sup\norm{D^2Q}\abs\xi^2$)},
+\]
+and $r^2$ differs from $r_*^2$ by at most $\sup\abs{D(r^2)}\abs\xi$. The linear phase is a shift of $x$ by $X=-\partial_qQ\,\ell$ and of $t$ by $t_*=\partial_\omega Q\,\ell$. Parseval's identity in $(x,t)$, $\norm{\iint\Phi\,\ee^{\ii(qx-\omega t)}}=2\pi\norm\Phi$, and $\abs{\re z}\le\abs z$ give the norms. Finally \eqref{eq:snell} follows by differentiating $Q^2=\na^2\omega^2-q^2$.
+\end{proof}
+
+\section{Finitely many atoms}\label{sec:finite}
+\begin{proof}[Proof of Proposition~\ref{prop:finite}]
+For the finite slab the equations are again a linear Volterra system: the mean field that one disc causes on another one is retarded and has a locally bounded kernel, namely \eqref{eq:EG} with the sum over $G$ replaced by an integral over $K\in\R^2$; the integral of $(1+\abs K^2)\gh(K)^2$ is finite. Compare the dipoles of the two slabs at the atoms that exist in both. The difference satisfies the Volterra system of the finite slab, and its inhomogeneous term is the field of the missing atoms, which all have $\max(\abs{j_1},\abs{j_2})\ge N+1$ and are at rest for $t<0$. So the difference can be written as a sum over chains of atoms along which a signal runs from a missing atom to the observer. In one step the signal passes from one disc to another; for lateral positions $j\ne j'$ this takes at least the time $\abs{j-j'}-2r_0\ge(1-2r_0)\abs{j-j'}$, and an atom hands a signal on at once over its whole disc. The last step from the disc at $j$ to an observer at lateral distance at most $X$ from the axis takes at least $\max(0,\abs j-X-r_0)\ge(1-2r_0)(\abs j-X)-r_0$. Together the signal needs at least
+\[
+(1-2r_0)(N+1-X)-r_0\ge(1-2r_0)(N-X-1),
+\]
+since $2(1-2r_0)\ge r_0$. Before that time the difference is zero. The field of the missing atoms at the observer itself is covered by the case of a chain without intermediate atoms.
+\end{proof}
+
+\section{Atoms with many electrons}\label{sec:atoms}
+\subsection{Assumptions}
+(1) \emph{One atom.} $H=\sum_{i=1}^Z\bigl(-\frac{\Delta_i}{2m_{\mathrm e}}-\frac{Ze^2}{\abs{x_i}}\bigr)+\sum_{i<j}\frac{e^2}{\abs{x_i-x_j}}$ on the antisymmetric functions of $Z$ electrons with spin. The lowest eigenvalue $E_0$ is isolated (Zhislin's theorem for neutral atoms \cite{Zhislin}); we \emph{assume} that it is simple. This means closed shells; atoms such as hydrogen, sodium and oxygen are excluded. $\varphi_0$ is a real normalised ground state.
+
+(2) \emph{Coupling.} The light acts by $-F_m(t)D$, $D=\sum_id(x_i)$, where $d$ is a real, odd, smooth and bounded function with bounded derivatives, $d(x)=e\,\mathbf e_y\!\cdot x$ in a ball that contains the atom up to the tail of its density. $F_m$ is given by \eqref{eq:Fm} with $p_m=\av{\psi_m,D\psi_m}$. So all Coulomb forces \emph{inside} an atom are included; \emph{between} the atoms only the retarded field of the mean dipoles acts. The form factor $g$ belongs to the coupling to the light, not to the density of the electrons.
+
+(3) All atoms of a layer are in the same state $\psi_m$. This is consistent with the equations, because they are invariant under lateral translations. The state of the crystal is a product of states of single atoms: correlations between different atoms, and the Pauli principle for electrons of different atoms, are not in the model.
+
+(4) A solution on $[0,T']$ is a family $\psi_m\in C([0,T'];H^1)$ that satisfies the integral form (Duhamel's formula) of \eqref{eq:schr}. The light acts through the electric field only; there is no magnetic coupling.
+
+By inversion symmetry $\av{\varphi_0,D\varphi_0}=0$. The norm $\norm\psi_1=\norm{(H+C)^{1/2}\psi}$ with a suitable constant $C$ is equivalent to the norm of the Sobolev space $H^1$, since the Coulomb potentials are form bounded with bound zero. $\ee^{-\ii Ht}$ is an isometry for it, and $D$ is bounded on $H^1$. The operator
+\[
+\Pi:=\ii[H,D]=\sum_i\frac1{2m_{\mathrm e}}\bigl(\nabla d(x_i)\cdot(-\ii\nabla_i)+(-\ii\nabla_i)\cdot\nabla d(x_i)\bigr)
+\]
+is symmetric and bounded from $H^1$ to $L^2$. Since $[D,D]=0$, a solution of \eqref{eq:schr} satisfies
+\begin{equation}\label{eq:pi}
+p_m'=\av{\psi_m,\Pi\psi_m},
+\end{equation}
+without any term with $F_m$. So $F_m(t)$ in \eqref{eq:Fm} is an explicit causal functional of the wave functions up to time $t$. For $f\in L^2$ the map $\psi\mapsto\varphi_0\ee^{-\ii E_0t}$ plus the Duhamel integral is locally Lipschitz in $C([0,T'];H^1)^M$ and a contraction for small $T'$: the solution exists for a certain time and is unique.
+
+\subsection{Proof of Theorem~\ref{thm:atoms}(i)}
+\emph{Nothing earlier.} For $t<z_m$ neither the pulse nor a wave from another layer has reached layer $m$: a wave from layer $m'$ starts at $z_{m'}$ at the earliest and needs the time $\abs{m-m'}$. So $F_m=0$, $\psi_m=\ee^{-\ii E_0t}\varphi_0$ and $p_m'=0$ for $t<z_m$. By \eqref{eq:EG} the whole field behind the slab vanishes for $t<z$.
+
+\emph{Not later.} Fix an interval $0\le u\le U$ on which the solution exists for the times $t\le z_m+U$, and let $C$ be constants that may depend on the solution. Write $\psi_m=\ee^{-\ii E_0t}(\varphi_0+\chi_m)$. Then $\chi_m=0$ for $t\le z_m$, and Duhamel's formula gives $\norm{\chi_m(z_m+u)}_1\le C\int_0^u\abs{F_m(z_m+s)}\dd s$, because the $H^1$ norm of $\psi_m$ is bounded on the interval. Since $\varphi_0$ is an eigenfunction, $\av{\varphi_0,\Pi\varphi_0}=0$, and \eqref{eq:pi} gives
+\begin{equation}\label{eq:slow}
+\abs{p_m'(z_m+u)}=\Abs{2\re\av{\varphi_0,\Pi\chi_m}+\av{\chi_m,\Pi\chi_m}}\le C\int_0^u\abs{F_m(z_m+s)}\dd s .
+\end{equation}
+This is the inertia of the electrons. Let $\pi_*(u)=\sup_{s\le u}\sum_m\abs{p_m'(z_m+s)}$. In \eqref{eq:Fm} at the time $z_m+s$ the dipole of layer $m'$ enters at times up to $z_m+s-\abs{m-m'}\le z_{m'}+s$. So $\abs{F_m(z_m+s)}\le\abs{\eps f(s)}+C\pi_*(s)$. With \eqref{eq:slow}, $\pi_*(u)\le C\abs\eps\int_0^u\abs f+C\int_0^u\pi_*$, and Gronwall's inequality gives $\pi_*(u)\le C\abs\eps\int_0^u\abs f$. By \eqref{eq:Fu}, which holds here too,
+\[
+\abs{F_\eps(u)-\eps f(u)}\le2\pi\,\pi_*(u)\le C\abs\eps\int_0^u\abs f .
+\]
+If $F_\eps$ vanished on $(-\infty,u_1)$ and $f$ did not, let $u_0<u_1$ be the beginning of $f$. On $(u_0,u_1)$ we would have $\abs f\le C\int_{u_0}^u\abs f$, and Gronwall's inequality would give $f=0$ there, a contradiction. So $F_\eps$ begins where $f$ begins.\qed
+
+\subsection{Proof of Theorem~\ref{thm:atoms}(ii)}
+Let $T_1=T_*+\ell$, $\mathcal X=C([0,T_1];H^1)^M$ as a real Banach space, and
+\[
+\Phi(\psi,\eps)_m=\psi_m-\ee^{-\ii Ht}\varphi_0-\ii\int_0^t\ee^{-\ii H(t-s)}F_m[\psi,\eps](s)\,D\psi_m(s)\dd s .
+\]
+$F_m[\psi,\eps]$ is $\eps f(\cdot-z_m)$ plus a continuous quadratic expression in $\psi$, by \eqref{eq:Fm} and \eqref{eq:pi}. So $\Phi$ is a polynomial map in $(\psi,\eps)$ on $\mathcal X\times\R$ with values in $\mathcal X$. $\Phi=0$ is the Duhamel form of \eqref{eq:schr}. For $\eps=0$ the solution is $\psi^0=\ee^{-\ii E_0t}\varphi_0$, with $F=0$. The derivative there is
+\[
+(\partial_\psi\Phi\,\chi)_m=\chi_m-\ii\int_0^t\ee^{-\ii H(t-s)}F_m^{\mathrm{lin}}[\chi](s)D\psi^0(s)\dd s,
+\]
+where $F_m^{\mathrm{lin}}[\chi](s)$ is linear in $\chi$ and depends only on the times up to $s$. This is one minus a Volterra operator with bounded kernel, hence invertible. The implicit function theorem gives, for small $\abs\eps$, a solution that is analytic in $\eps$, and $p_m'=\eps\,p_m^{\mathrm{lin}\,\prime}+O(\eps^2)$ uniformly on $[0,T_1]$. With \eqref{eq:Fu}, $F_\eps=\eps F+O(\eps^2)$ uniformly on $[0,T_*]$.
+
+It remains to compute the linear term. With $\psi_m=\ee^{-\ii E_0t}(\varphi_0+\eps\chi_m+\dots)$, $\ii\chi_m'=(H-E_0)\chi_m-F_m^{\mathrm{lin}}D\varphi_0$. Since $D\varphi_0\perp\varphi_0$,
+\[
+p_m^{\mathrm{lin}}(t)=2\re\av{D\varphi_0,\chi_m(t)}=2\int_0^t\av{D\varphi_0,\sin(h(t-s))D\varphi_0}\,F_m^{\mathrm{lin}}(s)\dd s,\qquad h=H-E_0\text{ on }\varphi_0^\perp .
+\]
+This is the response of \eqref{eq:osc} with the real Hilbert space of real functions in $\varphi_0^\perp$ and
+\[
+b=(2h)^{1/2}D\varphi_0,\qquad h\ge\Delta>0,
+\]
+because there $p=\int_0^t\av{b,h^{-1}\sin(h(t-s))b}F(s)\dd s$. The norm of $b$ is finite, since $D\varphi_0\in H^1$. So \eqref{eq:alpha} is \eqref{eq:kubo}, and Theorems~\ref{thm:slab} to~\ref{thm:pulse} apply to the linear field. Moreover
+\begin{equation}\label{eq:fsum}
+\norm b^2=2\av{D\varphi_0,(H-E_0)D\varphi_0}=\av{\varphi_0,[D,[H,D]]\varphi_0}=\frac1{m_{\mathrm e}}\Bigl\langle\varphi_0,\sum_i\abs{\nabla d(x_i)}^2\varphi_0\Bigr\rangle ,
+\end{equation}
+which is $Ze^2/m_{\mathrm e}$ up to the part of the density that lies outside the ball where $d(x)=e\,\mathbf e_y\!\cdot x$ (sum rule of Thomas, Reiche and Kuhn).\qed
+
+\begin{remark}
+The energy also shows that the solution in (i) exists for all times: $\sum\av{\psi_m,(H-E_0)\psi_m}-\half\av{p,\Kst(0)p}+\frac1{8\pi}\int(\abs{E_\perp}^2+\abs B^2)$ is conserved, and $\abs{p_m}\le Z\sup\abs d$ is bounded, so the $H^1$ norms stay bounded. This is only a sketch, and we do not use it.
+\end{remark}
+
+\section{Numbers and programs}\label{sec:num}
+\subsection{What the programs do}
+The proofs above use the following numbers: the constants of Lemma~\ref{lem:v}, the bound $1.81$ and the three closed sums in Lemma~\ref{lem:static}, the constants $C_1,C_2,C_3$ and $0.046$ in Lemma~\ref{lem:J}, and the static norm $4.8844$ in Lemma~\ref{lem:energy}. They were computed with interval or ball arithmetic, each by two programs. Everything else in Table~\ref{tab:prog} is a test or an example in floating point; no theorem rests on it.
+
+There are three sets of programs that were written separately and use different methods for the lattice sums: set~a (static part in space, the rest as a sum over $G$; direct solution of \eqref{eq:main}), set~b (a smooth cut-off in $G$; own solution), set~c (Ewald's method in space; the slab is built by joining $2^j$ layers; $Q$ is found as an eigenvalue of one layer and not from \eqref{eq:bloch}). Program~d repeats the interval computations of the sets~a and~b with other cells and other arithmetic. Program~e belongs to set~a; it computes the static field in addition by sums over chains of atoms.
+
+\begin{table}[ht]
+\caption{The programs in the folder \texttt{programs/}.}\label{tab:prog}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+program & content & arithmetic\\
+\midrule
+\texttt{b\_checks.py const}, \texttt{d\_constants.py} & Lemmas~\ref{lem:v}, \ref{lem:static} & interval, ball\\
+\texttt{a\_constants.py}, \texttt{d\_constants.py} & Lemma~\ref{lem:J}, norm in Lemma~\ref{lem:energy} & interval, ball\\
+\texttt{a\_lattice.py}, \texttt{a\_static.py}, \texttt{b\_checks.py lemma} & $v_d$, $\vartheta$ in Lemma~\ref{lem:static}, $J-J_0$, $\Kst$ & floating\\
+\texttt{a\_bounds.py}, \texttt{b\_checks.py slab}, \texttt{c\_bounds.py} & tests of Theorem~\ref{thm:slab} & floating\\
+\texttt{a\_index.py}, \texttt{c\_bounds.py} & tests of Theorem~\ref{thm:index} & floating\\
+\texttt{c\_layers.py}, \texttt{figures.py} & Table~\ref{tab:M}, Figures~\ref{fig:T} and~\ref{fig:pulse} & floating\\
+\texttt{c\_pulse.py}, \texttt{c\_numbers.py}, \texttt{a\_time.py} & front and pulse & floating\\
+\texttt{a\_example.py}, \texttt{b\_checks.py example} & Tables~\ref{tab:ex} and~\ref{tab:LL} & floating\\
+\texttt{e\_packet.py} & remarks after Theorem~\ref{thm:beam} & floating\\
+\texttt{controls.py} & false statements & floating\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tests of the slab formula}
+The bounds \eqref{eq:T} and \eqref{eq:R} were compared with exact solutions of \eqref{eq:main} at random parameters (in set~a $k$ from $0.002$ to $0.1$, $q/k$ up to $0.97$, $n^2$ from $1.03$ to $9.5$; the other sets have similar ranges). Set~a: $400$ cases with up to $260$ layers, largest quotient error/bound $0.933$ for $T$ and $0.624$ for $R$. Set~b: $179$ cases, $0.953$ and $0.623$. Set~c: $160$ cases with up to $2^{20}$ layers, $0.955$ and $0.644$. The bound was never violated, and it is nearly attained. For \eqref{eq:na}, \eqref{eq:TLL} and \eqref{eq:ng} the largest quotients in set~a are $0.947$, $0.757$ and $0.912$ (300 cases, the last one in 100 cases), and in set~c $0.930$ and $0.997$ for the left two. Table~\ref{tab:M} shows that the error does not grow with the number of layers.
+
+\begin{table}[ht]
+\caption{Error of the slab formula \eqref{eq:T}, divided by $k$, for $M$ layers (set~c, floating point), and the proved bound divided by $k$. The last column is the phase by which the Lorentz--Lorenz formula is wrong at $M=2^{20}$. $\sin\theta=q/k$.}\label{tab:M}
+\begin{tabular}{@{}llllllllllr@{}}
+\toprule
+$k$ & $\sin\theta$ & $n$ & $r_0$ & $M=2^2$ & $2^6$ & $2^{10}$ & $2^{14}$ & $2^{20}$ & bound & phase\\
+\midrule
+$0.1$ & $0$ & $1.33$ & $.05$ & $0.0074$ & $0.0066$ & $0.0056$ & $0.0080$ & $0.0055$ & $0.0100$ & $675$ rad\\
+$0.05$ & $0$ & $1.5$ & $.05$ & $0.0200$ & $0.0119$ & $0.0118$ & $0.0174$ & $0.0135$ & $0.0275$ & $215$ rad\\
+$0.01$ & $0$ & $1.5$ & $.05$ & $0.0205$ & $0.0146$ & $0.0195$ & $0.0158$ & $0.0140$ & $0.0269$ & $6.6$ rad\\
+$0.00377$ & $0$ & $1.5$ & $.05$ & $0.0205$ & $0.0194$ & $0.0185$ & $0.0117$ & $0.0194$ & $0.0268$ & $2.0$ rad\\
+$0.01$ & $0.7$ & $1.5$ & $.05$ & $0.0287$ & $0.0179$ & $0.0151$ & $0.0204$ & $0.0141$ & $0.0407$ & $7.4$ rad\\
+$0.05$ & $0$ & $2.4$ & $.1$ & $0.2344$ & $0.0653$ & $0.1155$ & $0.1765$ & $0.2479$ & $0.6720$ & $1799$ rad\\
+$0.01$ & $0.9$ & $3.0$ & $.1$ & $1.884$ & $0.0655$ & $0.0330$ & $0.0322$ & $0.0614$ & $7.154$ & $458$ rad\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tests of front and pulse}
+\emph{Pulse.} With $k_0=0.05$, $n=1.5$, $r_0=0.05$, $4096$ layers and a pulse of length $\tau=2500$, set~c computes the transmitted field from the exact solution at each frequency (Figure~\ref{fig:pulse}, left). The centre of the pulse comes later by $2300.4$, while $(\ngr-1)\ell=2299.7$. The group index of the Lorentz--Lorenz formula would give $2249.5$; at this rather short wavelength the difference between $\na$ and $n$ is visible. The amplitude is $0.95942$, equal to $1-r_*^2$ to all digits. The whole difference $\norm{F-F_{\mathrm{main}}}$ is $0.0470$ of the incident norm; the bounds of Theorem~\ref{thm:pulse} are $0.0471$ for the echoes and $0.0014+0.1010+0.0006$ for the other terms in \eqref{eq:perr}, without the band term.
+
+\emph{Front.} For three layers and an incident pulse $f(u)=u^2\ee^{-u}$ the field was computed by an inverse Laplace transform (Figure~\ref{fig:pulse}, right). For $u<0$ it is zero up to the numerical error $10^{-7}$, which is the same without the slab. At $u=0.05$ and $u=0.3$ it is $0.972$ and $0.901$ of the incident field, although $(n-1)\ell=1.5$: the beginning is not delayed.
+
+\emph{Time domain.} A program that follows the fields and the atoms step by step on a grid with an exact light cone gives a field that is exactly zero before $t=z/c$, and for $200$ layers a delay of $135.0$ against $(\ngr-1)\ell=133.8$. This is only a plausibility test: $k=0.3$ lies outside the proved range, and the form factor of the atoms is replaced by a few harmonics.
+
+\subsection{Controls}
+The same tests must reject false statements. Half of the bound \eqref{eq:T} is violated in $10$ of $60$ random cases, the bound \eqref{eq:T} with the Lorentz--Lorenz index in place of $\na$ in $58$, a thickness that is wrong by one layer in $38$, and $\frac{4\pi}{2.9}$ in place of $\frac{4\pi}3$ in Lemma~\ref{lem:static} is rejected. The script \texttt{verify.sh} runs all programs, the controls, and a last control in which one number of the logs is changed after reading; the comparison with the paper must then fail. The programs and logs are in the folder \PaperDataLink.
+
+\section{Open questions}\label{sec:open}
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{Random positions}: a gas, water, glass. On the length on which the phase changes by one radian a dilute gas of density $\varrho$ loses only a fraction of order $\alpha k^3$ of the light by scattering, so the formula should hold there, but the proof above uses the lattice at every step. The missing estimate is a bound for the scattered field per unit of phase, uniform in the thickness. A natural intermediate step is a lattice with a small fraction of empty sites.
+\item \emph{The other polarisation.} At oblique incidence with the electric field in the plane of incidence two components per layer are coupled.
+\item \emph{Many electrons, uniformly in the thickness}, and with correlations between neighbouring atoms.
+\item \emph{A quantised field}, that is, the same statement for single photons.
+\item \emph{Frequencies near a resonance}, where light is absorbed and the group velocity may exceed $c$ or be negative; Theorem~\ref{thm:front} holds there too, but Theorem~\ref{thm:slab} does not.
+\end{enumerate}
+
+\appendix
+\section{The constants of Lemma \ref{lem:J}}\label{app:const}
+We describe how the integrals and suprema in the proof of Lemma~\ref{lem:J} are bounded. Let $B_\nu(x)=J_\nu(x)/x^\nu$. Then $\frac{\rd}{\rd x}B_\nu=-xB_{\nu+1}$, and with $g_0:=48B_3$,
+\[
+\Phi=g_0^2,\qquad xg_0'=-48x^2B_4,\qquad x^2g_0''=48x^2(x^2B_5-B_4).
+\]
+So $A$ and $B$ are polynomials in $x,B_3,B_4,B_5$. The half line is divided at $x_0$ ($32$ in \texttt{a\_constants.py}, $24$ in \texttt{d\_constants.py}).
+
+\emph{Below $x_0$.} On cells of width $\frac1{64}$ and $\frac1{200}$, respectively, $B_3,B_4,B_5$ are enclosed by their values at the midpoint and the bound
+\[
+\abs{B_\nu'(x)}=x\abs{B_{\nu+1}(x)}\le\min\Bigl(\frac{x}{2^{\nu+1}(\nu+1)!},\ x^{-\nu}\Bigr),
+\]
+which follows from $\abs{J_{\nu+1}}\le1$ and $\abs{J_{\nu+1}(x)}\le(x/2)^{\nu+1}/(\nu+1)!$. This gives upper bounds of $\Phi$ and of the bracket $\mu$ on each cell, and from right to left their decreasing majorants $\Phi^*$, $\mu^*$. The integrals are sums over the cells. $L[\Phi^*]$ is a maximum over the cells for $\delta_0$ up to $\frac\pi5\lambda$; in the cell at zero one uses $\sup_{0<\delta_0<h}\delta_0\log(h/\delta_0)=h/\ee$.
+
+\emph{Beyond $x_0$.} There $J_\nu(x)^2\le\frac2\pi(x^2-\nu^2)^{-1/2}$ for $x>\nu\ge1$ \cite[\S13.74]{Watson}. With $c_*=48^2\cdot\frac2\pi(1-25/x_0^2)^{-1/2}$ one gets $\Phi\le c_*x^{-7}$, $\abs{x\Phi'}\le2c_*x^{-6}$, $\abs{x^2\Phi''}\le c_*(4x^{-5}+2x^{-6})$, hence without the small terms
+\[
+\frac{\abs A}4+\abs B\le\frac{c_*}{x^5}\Bigl(1+\frac7{2x}+\frac3{2x^2}\Bigr),
+\]
+and the tails are integrated in closed form.
+
+\emph{Results.} \texttt{a\_constants.py}: $C_1\le3.4229$, $C_2\le1.7555$, $C_3\le3.9041$. \texttt{d\_constants.py}: $3.3982$, $1.7428$, $3.8460$. The difference comes from the width of the cells. Both give $\sum_dd^2W_d\le0.0456$ and the static norm $4.8844$. The two programs share the formulas of the proof, but no code.
+
+\begin{thebibliography}{99}
+\bibitem{Almog} Y.~Almog, \emph{Averaging of dilute random media: a rigorous proof of the Clausius--Mossotti formula}, Arch. Ration. Mech. Anal. \textbf{207} (2013), 785--812.
+\bibitem{BBS} Cs.~Benedek, M.~G.~Benedict, T.~Ser\'enyi, \emph{Extinction theorem for ultrafast pulses}, arXiv:physics/0007073 (2000).
+\bibitem{Berman} D.~H.~Berman, \emph{An extinction theorem for electromagnetic waves in a point dipole model}, Amer. J. Phys. \textbf{71} (2003), 917--924.
+\bibitem{Brillouin} L.~Brillouin, \emph{\"Uber die Fortpflanzung des Lichtes in dispergierenden Medien}, Ann. Phys. \textbf{349} (1914), 203--240.
+\bibitem{BrusBall} \PaperAuthor, \emph{Brus' formula with a fixed dielectric constant for an electron and a hole in a lattice ball of harmonic dipoles}, version~1, 25 December 2026, \url{https://github.com/arhancanli/physics-papers/tree/main/brus-hamiltonian-dielectric-ball}.
+\bibitem{CS} E.~Canc\`es, G.~Stoltz, \emph{A mathematical formulation of the random phase approximation for crystals}, Ann. Inst. H. Poincar\'e C \textbf{29} (2012), 887--925.
+\bibitem{CGS2} X.~Cao, A.~Ghandriche, M.~Sini, \emph{The electromagnetic waves generated by dielectric nanoparticles}, arXiv:2209.02413 (2022).
+\bibitem{CGS1} X.~Cao, M.~Sini, \emph{The effective permittivity and permeability generated by a cluster of moderately contrasting nanoparticles}, arXiv:2111.02846 (2021).
+\bibitem{Cooray} V.~Cooray, G.~Cooray, F.~Rachidi, M.~Rubinstein, \emph{Does light slowdown in dielectric media?}, arXiv:2403.02766 (2024).
+\bibitem{Darwin} C.~G.~Darwin, \emph{The theory of X-ray reflexion}, Phil. Mag. \textbf{27} (1914), 315--333, 675--690.
+\bibitem{DG} B.~T.~Draine, J.~Goodman, \emph{Beyond Clausius--Mossotti: wave propagation on a polarizable point lattice and the discrete dipole approximation}, Astrophys. J. \textbf{405} (1993), 685--697.
+\bibitem{DuG1} M.~Duerinckx, A.~Gloria, \emph{Analyticity of homogenized coefficients under Bernoulli perturbations and the Clausius--Mossotti formulas}, Arch. Ration. Mech. Anal. \textbf{220} (2016), 297--361.
+\bibitem{DuG2} M.~Duerinckx, A.~Gloria, \emph{The Clausius--Mossotti formula}, Asymptot. Anal. \textbf{134} (2023), 437--453.
+\bibitem{Ewald} P.~P.~Ewald, \emph{Zur Begr\"undung der Kristalloptik}, Ann. Phys. \textbf{354} (1916), 1--38, 117--143.
+\bibitem{FJM} H.~Fearn, D.~F.~V.~James, P.~W.~Milonni, \emph{Microscopic approach to reflection, transmission, and the Ewald--Oseen extinction theorem}, Amer. J. Phys. \textbf{64} (1996), 986--995.
+\bibitem{Feynman} R.~P.~Feynman, R.~B.~Leighton, M.~Sands, \emph{The Feynman Lectures on Physics}, Vol.~I, Chapter~31, Addison--Wesley, 1963.
+\bibitem{GGGM} J.~Garnier, L.~Giovangigli, Q.~Goepfert, P.~Millien, \emph{Scattered wavefield in the stochastic homogenization regime}, arXiv:2309.07777 (2023).
+\bibitem{JH} B.~Jakoby, K.~Hingerl, \emph{Do electromagnetic waves (such as light) really slow down in dielectrics?}, Eur. J. Phys. \textbf{47} (2026), 035203.
+\bibitem{JG} M.~B.~James, D.~J.~Griffiths, \emph{Why the speed of light is reduced in a transparent medium}, Amer. J. Phys. \textbf{60} (1992), 309--313.
+\bibitem{Litz1} O.~Litzman, \emph{The Ewald dynamical theory of reflection and transmission of light by a dielectric slab. The extinction theorem in spatially dispersive media}, Optica Acta \textbf{25} (1978), 509--526.
+\bibitem{Litz2} O.~Litzman, \emph{The microscopical theory of reflection and transmission of light by a spatial dispersive dielectric slab and the Ewald dynamical theory}, Optica Acta \textbf{27} (1980), 231--240.
+\bibitem{Lorentz} H.~A.~Lorentz, \emph{Ueber die Beziehung zwischen der Fortpflanzungsgeschwindigkeit des Lichtes und der K\"orperdichte}, Ann. Phys. \textbf{245} (1880), 641--665.
+\bibitem{Lorenz} L.~Lorenz, \emph{Ueber die Refractionsconstante}, Ann. Phys. \textbf{247} (1880), 70--103.
+\bibitem{MO} G.~D.~Mahan, G.~Obermair, \emph{Polaritons at surfaces}, Phys. Rev. \textbf{183} (1969), 834--841.
+\bibitem{MCG} M.~Marino, A.~Carati, L.~Galgani, \emph{Classical light dispersion theory in a regular lattice}, Ann. Phys. (N.Y.) \textbf{322} (2007), 799--823.
+\bibitem{MS} A.~Mukherjee, M.~Sini, \emph{Dispersive effective model in the time-domain for acoustic waves propagating in bubbly media}, SIAM J. Appl. Math. \textbf{85} (2025), 2508--2542; arXiv:2408.01158.
+\bibitem{Oseen} C.~W.~Oseen, \emph{\"Uber die Wechselwirkung zwischen zwei elektrischen Dipolen und \"uber die Drehung der Polarisationsebene in Kristallen und Fl\"ussigkeiten}, Ann. Phys. \textbf{353} (1915), 1--56.
+\bibitem{Phil0} M.~R.~Philpott, \emph{Absorption, transmission and reflection spectra of molecular crystals}, Chem. Phys. Lett. \textbf{24} (1974), 418--421.
+\bibitem{Phil1} M.~R.~Philpott, \emph{Reflection of light by a semi-infinite dielectric}, J. Chem. Phys. \textbf{60} (1974), 1410--1419.
+\bibitem{Phil2} M.~R.~Philpott, \emph{Effect of spatial dispersion on the S-polarized optical properties of a slab dielectric}, J. Chem. Phys. \textbf{60} (1974), 2520--2529.
+\bibitem{PW} G.~P.~M.~Poppe, C.~M.~J.~Wijers, \emph{Exact solution of the optical response of thick slabs in the discrete dipole approach}, Physica B \textbf{167} (1990), 221--237.
+\bibitem{Reali1} G.~Reali, \emph{Light pulse propagation through a dielectric slab. I. Retarded integral equations and their local finite-difference solution}, arXiv:2610.29336 (21 October 2026).
+\bibitem{Reali2} G.~Reali, \emph{Light pulse propagation through a dielectric slab. II. Two roads to the same field: numerical cross-validation of local (FDTD-ADE) and non-local (retarded integral-equation) solutions}, arXiv:2610.30833 (22 October 2026).
+\bibitem{Reali3} G.~Reali, \emph{How light interacts with matter, revisited}, arXiv:2611.10171 (6 November 2026).
+\bibitem{Reali15} G.~Reali, A.~Stefanini, \emph{Light propagation in dielectric materials: a microscopic derivation of the refractive index and of the extinction theorem}, arXiv:1502.03646 (2015).
+\bibitem{Sommerfeld} A.~Sommerfeld, \emph{\"Uber die Fortpflanzung des Lichtes in dispergierenden Medien}, Ann. Phys. \textbf{349} (1914), 177--202.
+\bibitem{VCL} P.~de Vries, D.~V.~van Coevorden, A.~Lagendijk, \emph{Point scatterers for classical waves}, Rev. Mod. Phys. \textbf{70} (1998), 447--466.
+\bibitem{Watson} G.~N.~Watson, \emph{A Treatise on the Theory of Bessel Functions}, 2nd ed., Cambridge University Press, 1944.
+\bibitem{Zhislin} G.~M.~Zhislin, \emph{A study of the spectrum of the Schr\"odinger operator for a system of several particles}, Trudy Moskov. Mat. Obshch. \textbf{9} (1960), 81--120 (in Russian).
+\end{thebibliography}
+\end{document}

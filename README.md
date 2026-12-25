@@ -163,6 +163,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Order in a field without reflection positivity: antiferromagnets of very large spin and lattice pairs with long hops | `order-in-a-field-large-spin/` | complete |
 | The photoelectric effect for atoms with N electrons in non-relativistic quantum electrodynamics, in the limit of a small fine-structure constant | `photoelectric-n-electrons/` | complete |
 | Rayleigh's fourth-power law for atoms and molecules with a non-degenerate ground state, weakly coupled to the quantised radiation field | `rayleigh-fourth-power/` | complete |
+| Light through a slab of atoms: every wave travels at c, and the pulse arrives late | `light-through-a-slab-of-atoms/` | complete |
 
 More papers are added when their last checks are done.
 
