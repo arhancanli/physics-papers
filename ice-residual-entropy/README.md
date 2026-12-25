@@ -2,7 +2,7 @@
 
 | file | content |
 |---|---|
-| `ice-residual-entropy.pdf`, `ice-residual-entropy.tex` | the paper (version 4) and its source |
+| `ice-residual-entropy.pdf`, `ice-residual-entropy.tex` | the paper (version 5) and its source |
 | `programs/` | all programs, reference logs, controls and a README of its own |
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
@@ -20,6 +20,9 @@ In the ice model every oxygen has two arrows in and two arrows out. The number o
 
 - For Ic, and through W(Ih) >= W(Ic) for the lower bound of Ih, better bounds were public before version 1 of this paper, which missed them: W(Ic) >= 1.5070449 (20 December 2026,
   https://github.com/lefttosolve2/open-math-agents/pull/329546) and W(Ic) <= 1.5102130 (22 December 2026, https://github.com/lefttosolve2/open-math-agents/pull/335260); not refereed, not checked by us.
+- Weaker bounds, also public before version 1 and also missed: L. Eriksson, 1.506756 < W(Ic) < 1.513 (21 December 2026,
+  https://airr.science/papers/ARR-2026-4BM61PNSXZ84PAZT/) and 1.50557 < W < 1.5144 for Ih, Ic and all periodic stackings (22 December 2026,
+  https://airr.science/papers/ARR-2026-4PG9HHYRPK9Q49P5/); not refereed, not checked by us.
 - Each of these four bounds is proved by two separate programs, at least one of them in exact integers.
 - A larger computation gives W <= 1.5106977 (Ih) and W <= 1.5104573 (Ic). These two bounds are proved by one exact program and confirmed by a
   second program in single precision, which is not a proof. They are stated apart, as Proposition 1.2.
@@ -42,6 +45,9 @@ In the ice model every oxygen has two arrows in and two arrows out. The number o
 - Nothing is formally verified. No human specialist has reviewed the paper or the programs.
 
 ## Changes
+
+Version 5, 25 December 2026: references added; no change of results. Two manuscripts of L. Eriksson (21 and 22 December 2026) are named and compared, and
+the abstract now says which other bounds for cubic ice were public before version 1. Version 1: 23 December 2026.
 
 Version 4, 25 December 2026: references added and corrected; no change of results. Versions 1 to 3 said that it is open whether W differs between
 the two lattices, and that no proof in either direction was known to us. This was wrong: the work of Hanshen Chen named above was public before
