@@ -30,7 +30,7 @@ Beyond it the level continues as a resonance with a finite lifetime. The note gi
   1s1/2 below Z = 169.74 (first radius) and 169.72 (9 fm), 2p1/2 below 182.66 and 182.19.
 - For the resonance the two programs share the constants, the model, the power series of the inner solution and the library Arb. For the critical charges they share the constants and the model only.
 - The statement on the resonance concerns one radial channel. It does not exclude other poles.
-- The method and the critical charges are known. In a limited search we found no earlier interval-certified enclosure. The older original papers were not read.
+- The method and the critical charges are known. For another charge distribution, a thin charged shell of radius hbar/(32 m_e c), Q. Du published a certified interval of width 10^-27 for the critical coupling on 13 December 2026 (https://github.com/OpenRSI-Foundation/physics-commons/issues/674), before version 1. For the ball and for the resonance we found no earlier interval-certified enclosure in a limited search. The older original papers were not read.
 - The proofs depend on the programs and on the libraries python-flint (Arb) and mpmath. No proof assistant was used.
 - No human specialist has reviewed this work.
 
@@ -60,6 +60,10 @@ Its last line must read `VERIFY RESULT: all parts passed and all controls were r
 ## Author, licence, use of AI, link
 
 Arhan Canli, 23 December 2026. Paper, programs and logs: CC BY 4.0, see `LICENSE`.
+
+## Changes
+
+Version 3 (25 December 2026): references added and corrected; no change of results. The result of Q. Du for a charged shell is named; versions 1 and 2 missed it and said that we had found no earlier interval-certified enclosure. No theorem, proof, constant or program has changed.
 
 Version 2 (23 December 2026): a preprint of C. A. S. Almeida on a point nucleus and an electron with an anomalous magnetic moment (arXiv:2612.25807) is cited. No theorem, proof, constant or program has changed.
 
