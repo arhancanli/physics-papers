@@ -1,4 +1,4 @@
-# second_orbital.py: exact second-order effective Hamiltonian of the model with a second orbital (Section 9), rational arithmetic.
+# second_orbital.py: exact second-order effective Hamiltonian of the model with a second orbital (Section 10), rational arithmetic.
 # Graphs: one bond, chain of three sites, triangle; it also evaluates the one-orbital case W = 0 (coupling D = 1) and the energies on one site.
 # usage: python3 -I second_orbital.py [control]     control: a wrong formula for D must be refuted
 import sys, itertools

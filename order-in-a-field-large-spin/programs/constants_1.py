@@ -1,5 +1,5 @@
-# constants_1.py: the numerical conditions of Section 6 of the paper, in interval arithmetic (mpmath.iv, 80 bits, outward rounding).
-# Only the point r = 2, k = kappa = K0 is needed (Lemma 6.1); everything is kept as a logarithm to base 2.
+# constants_1.py: the numerical conditions of Section 8.6 of the paper (very large parameters), in interval arithmetic (mpmath.iv, 80 bits, outward rounding).
+# Only the point r = 2, k = kappa = K0 is needed (Lemma 8.2); everything is kept as a logarithm to base 2.
 # usage: python3 -I constants_1.py            the five parameter sets of the paper
 #        python3 -I constants_1.py control    parameter sets that must be refused
 import sys

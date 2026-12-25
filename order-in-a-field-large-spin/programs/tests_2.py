@@ -1,6 +1,6 @@
 # tests_2.py: written separately from tests_1.py. Full matrices, seven vertex-transitive graphs with 8 or 9 sites (rings, tori and a cube,
 # some with couplings to second and third neighbours, most of them not bipartite), five fields, three sources: 105 systems at D = 1.
-# Tests: Lemma 4.1 also at imaginary times t > 0, Lemma 4.2 with arbitrary weights and for removal, Lemma 4.3, 4.4, 4.5, formulas (5.3), (5.4),
+# Tests: Lemma 4.1 also at imaginary times t > 0, Lemma 4.2 with arbitrary weights and for removal, Lemma 4.3, 4.4, 4.5, formulas (5.6), (5.7),
 # the identity used in Lemma A.3. No part of the proof.
 # usage: python3 -I tests_2.py [control]     control: coupling D = 2.5 outside the allowed range; the covariance inequality must fail
 import sys, itertools
@@ -21,7 +21,7 @@ def torus(dims, R):
     return len(P), sorted(E)
 graphs = [torus((8,), 1), torus((8,), 2), torus((9,), 3), torus((3, 3), 1), torus((4, 2), 1), torus((9,), 1), torus((2, 2, 2), 1)]
 low = {k: 9. for k in ('covariances t=0', 'covariances t>0', '<Y e^(-tA) Y> >= 0', 'insertion, removal', 'Laplace form', 'base m^2', 'base zeta', 'energy bound', 'exchange')}
-eq = {k: 0. for k in ('energy identity', 'formula (5.3)', 'formula (5.4)', 'row sum of chi')}
+eq = {k: 0. for k in ('energy identity', 'formula (5.6)', 'formula (5.7)', 'row sum of chi')}
 def least(k, v): low[k] = min(low[k], float(v))
 def most(k, v): eq[k] = max(eq[k], float(v))
 D = 2.5 if CONTROL else 1.0; g = 1/6; count = 0
@@ -63,7 +63,7 @@ for N, E in graphs:
                     w = np.where((n[x] == 0) & (n[y] == 0))[0]; r += (P[w]*ins[x][w]*ins[y][w]*abs(u[w | (1 << x)]-u[w | (1 << y)])**2).sum()
                 for x in range(N):
                     w = np.where(n[x] == 0)[0]; r += lam*(P[w]*ins[x][w]*abs(u[w | (1 << x)]-u[w])**2).sum(); r2 += f[x]*1j*(P[w]*ins[x][w]*(u[w | (1 << x)]-u[w]).conj()).sum()
-                most('formula (5.3)', abs(ee-r)/abs(ee)); most('formula (5.4)', abs(vv.conj() @ (1j*(f @ Y))-r2))
+                most('formula (5.6)', abs(ee-r)/abs(ee)); most('formula (5.7)', abs(vv.conj() @ (1j*(f @ Y))-r2))
             c = cY.T; chi = (c[1:, :].T/(ev[1:]-E0)) @ c[1:, :]; most('row sum of chi', np.abs(chi.sum(1)-m/(2*lam)).max()*lam); Ds = 2*(2*z+lam)
             for x, y in E[:3]:
                 w = np.where(n[x] != n[y])[0]; ra = psi[w ^ ((1 << x) | (1 << y))]/psi[w]

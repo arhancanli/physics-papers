@@ -1,4 +1,4 @@
-# tests_1.py: floating-point tests of the statements of Section 4 and of (5.3), (5.4) on 60 rings with couplings of range 1 to 4
+# tests_1.py: floating-point tests of the statements of Sections 4.2, 4.3 and of (5.6), (5.7) on 60 rings with couplings of range 1 to 4
 # (6 to 10 sites), at D = 1, in random fields and sources. No part of the proof; small systems do not test the induction over scales.
 # usage: python3 -I tests_1.py             all statements: no violation may be found
 #        python3 -I tests_1.py control     false variants: every one of them must be refuted

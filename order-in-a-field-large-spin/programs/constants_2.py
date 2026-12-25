@@ -1,5 +1,5 @@
-# constants_2.py: condition (C1) of Section 5 and (301)^(1/2) < B (called C2 here), written separately: ball arithmetic (python-flint, arb, 100 bits),
-# every scale k = K0, K0+1, ... is summed one by one with the full formulas of Section 5, without the reduction of Lemma 6.1.
+# constants_2.py: condition (C1) of Section 8.5 and (301)^(1/2) < B (called C2 here), written separately: ball arithmetic (python-flint, arb, 100 bits),
+# every scale k = K0, K0+1, ... is summed one by one with the full formulas of Section 8, without the reduction of Lemma 8.2.
 # usage: python3 -I constants_2.py [control]
 import sys
 from flint import arb, ctx
