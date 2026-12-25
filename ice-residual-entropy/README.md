@@ -2,7 +2,7 @@
 
 | file | content |
 |---|---|
-| `ice-residual-entropy.pdf`, `ice-residual-entropy.tex` | the paper (version 3) and its source |
+| `ice-residual-entropy.pdf`, `ice-residual-entropy.tex` | the paper (version 4) and its source |
 | `programs/` | all programs, reference logs, controls and a README of its own |
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
@@ -30,7 +30,9 @@ In the ice model every oxygen has two arrows in and two arrows out. The number o
 
 ## Limits
 
-- The exact value of W is not found. The two intervals overlap: it is not shown whether W(Ih) > W(Ic) or W(Ih) = W(Ic).
+- The exact value of W is not found. The two intervals overlap, so this paper does not show that W(Ih) > W(Ic). A proof of this strict inequality
+  by another author was public before version 1: Hanshen Chen, https://github.com/SUPERkelesss/ice-residual-entropy, proposed proof of
+  14 December 2026, proof in Lean 4 of 15 December 2026. It gives no number for the difference. We have not checked it.
 - The theorem is about the ideal model: perfect lattice, equal weights. Real ice has defects, small energy differences and, at low
   temperature, an ordered phase. Nothing is shown about these or about the measured entropy.
 - W is defined with periodic or free boundaries, not with arbitrary fixed boundary arrows.
@@ -38,6 +40,13 @@ In the ice model every oxygen has two arrows in and two arrows out. The number o
 - The two runs behind Proposition 1.2 (N = 31 cut bonds) were made once and have not been repeated by anybody.
 - Version 3 (17 December 2026) of the preprint of Matsumoto was not read; its numbers are taken from the manuscript in its public repository.
 - Nothing is formally verified. No human specialist has reviewed the paper or the programs.
+
+## Changes
+
+Version 4, 25 December 2026: references added and corrected; no change of results. Versions 1 to 3 said that it is open whether W differs between
+the two lattices, and that no proof in either direction was known to us. This was wrong: the work of Hanshen Chen named above was public before
+version 1. The table of earlier bounds has a new row with the bounds of the same repository of 29 November 2026 (Ih: 1.5064555 to 1.5134461,
+Ic: 1.5064555 to 1.5129971). Theorems, proofs, constants and programs are those of version 1.
 
 ## How to verify
 
