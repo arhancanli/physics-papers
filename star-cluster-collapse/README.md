@@ -1,6 +1,6 @@
 # Existence of the self-similar core collapse in the conducting-gas model of a star cluster
 
-Version 2. New: every heat law between the star cluster and dark matter (see "Changes in version 2" below).
+Version 3, 25 December 2026: references added and corrected; no change of results (see "Changes" below). Versions 1 and 2: 23 December 2026.
 
 | file | content |
 |---|---|
@@ -60,9 +60,12 @@ Which program covers what: program 1 proves n = 0 and n = 4 and Theorem 3.3. The
 shares the reduction and the scheme of the proof with it; it assumes that log of the C library has an error below 8e-16*(1+|log u|) and exp a relative error below 9e-15. Program 2 shares
 no code with either.
 
-## Changes in version 2
+## Changes
 
-Version 1 (23 December 2026) treated n = 0 and n = 4. New: the theorems on the family, their programs, logs and controls, a figure and a table of
+Version 3 (25 December 2026): the earlier proof of D. Titov for the star cluster is named. Versions 1 and 2 had missed it and said that we knew of no
+earlier proof. The theorems, programs and logs are those of version 2.
+
+Version 2 (23 December 2026): version 1 (23 December 2026) treated n = 0 and n = 4. New: the theorems on the family, their programs, logs and controls, a figure and a table of
 alpha(n), the meaning of n as velocity dependence of the cross section, and the reference to Outmezguine and coauthors. The theorems, programs
 and logs of version 1 are unchanged.
 
@@ -70,11 +73,13 @@ and logs of version 1 are unchanged.
 
 The existence question for the star cluster was posted publicly by Yue Ma on 20 December 2026: Physics Commons, problem PC-90589,
 https://github.com/OpenRSI-Foundation/physics-commons/issues/4163. The posting contains the boundary value problem, the values
-alpha = 2.20637649, 1/c1 = 428.87745, A = 2.95335 (not rigorous) and an outline of a proof. What is added here is the proof. The model is that of
+alpha = 2.20637649, 1/c1 = 428.87745, A = 2.95335 (not rigorous) and an outline of a proof. An earlier proof of existence for the star cluster (n = 0) is due to D. Titov, 22 December 2026, 23:38 UTC, 26 minutes before version 1 of this paper:
+https://github.com/OpenRSI-Foundation/physics-commons/issues/5249, with 2.20637646 < alpha < 2.20637653. We have not checked it. For n = 0 the proof here is
+a second one, with narrower intervals and two programs. Not in that post: local uniqueness, dark matter (n = 4), and all heat laws between the two. The model is that of
 D. Lynden-Bell and P. P. Eggleton (1980), in the dark matter case that of S. Balberg, S. L. Shapiro and S. Inagaki (2002).
 Velocity-dependent cross sections, the family between the two cases, were studied numerically by N. J. Outmezguine, K. K. Boddy, S. Gad-Nasr,
 M. Kaplinghat and L. Sagunski (arXiv:2204.06568), who give values of alpha at five members of the family.
-We know of no earlier proof.
+For the heat laws with n > 0 and for the uniqueness statement we know of no earlier proof.
 
 ## Limits
 
