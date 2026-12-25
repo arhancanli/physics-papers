@@ -144,6 +144,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Brus' formula with a fixed dielectric constant for an electron and a hole in a lattice ball of harmonic dipoles | `brus-hamiltonian-dielectric-ball/` | complete |
 | When is a line of trapped ions the ground state? A bound for every number of ions and the sharp threshold for long chains | `line-of-trapped-ions/` | complete |
 | Magnon thermodynamics of the three-dimensional Heisenberg antiferromagnet at large spin: the T^4 law in a window of temperatures | `antiferromagnet-magnons-large-spin/` | complete |
+| Long-range order of uniaxial dipoles in infinite body-centred crystals | `uniaxial-dipole-order/` | complete |
 
 More papers are added when their last checks are done.
 
