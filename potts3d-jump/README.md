@@ -2,7 +2,7 @@
 
 | file | content |
 |---|---|
-| `potts3d-jump.pdf`, `potts3d-jump.tex` | the paper (version 2) and its source |
+| `potts3d-jump.pdf`, `potts3d-jump.tex` | the paper (version 3) and its source |
 | `certificates/cert_q7.txt` ... `cert_q24.txt` | the certificates (format: Section 7 of the paper); 18 to 24 are not needed for the theorem |
 | `certificates/cert_q6.txt` | the certificate for six colours (format and proof: Appendix A of the paper) |
 | `programs/` | the programs and `verify_all.sh`; for six colours `prog3.py`, `prog4.cpp`, `controls6.py`, `verify_q6.sh`, and `make_cert6.py`, which found the certificate (floating point, not part of the proof; needs `clarabel` as well) |
@@ -54,7 +54,9 @@ cd programs
 
 The mathematics that connects the runs with the theorem is in Sections 2 to 6 and Appendix A of the paper and has to be read. The proof in `lean/` is separate from these runs.
 
-## Versions
+## Changes
+
+Version 3, 25 December 2026: reference added; no change of results. The paper now names L. Eriksson, https://github.com/lluiseriksson/potts-ising-simplex-ir-critical-bounds (10 December 2026): an infrared bound for all q colours together and an upper bound for beta_c that grows only like log q. We have read only the description of that repository.
 
 Version 2, 23 December 2026: the theorem now includes q = 6 (Appendix A, programs 3 and 4, `cert_q6.txt`); the folder `lean/` (a formal proof of Theorem 1.1 for q >= 7) and Section 8 of the paper (with another proof of part (2)) are new; the lower bound for the jump of the magnetisation for q >= 18 is 0.258 in place of 0.147 (w = 1.63 in place of 1.55 for q >= 25 in the closed formula, checked by both programs). Certificates for q >= 7 unchanged. Version 1: 23 December 2026.
 
