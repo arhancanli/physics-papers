@@ -1,0 +1,680 @@
+% The author line and the statement on the use of AI systems are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs and the programs were made by AI systems; no human specialist has checked them.}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2.5em}
+\allowdisplaybreaks
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{certificate}[theorem]{Certificate}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\om}{\omega}
+\newcommand{\omc}{\omega_{\mathrm c}}
+\newcommand{\ka}{\kappa}
+\newcommand{\al}{\alpha}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\pr}[2]{\langle #1,#2\rangle}
+\newcommand{\nY}[1]{\lvert #1\rvert_Y}
+\newcommand{\nv}{\mathbf n}
+\newcommand{\ev}{\mathbf e}
+\newcommand{\cv}{\mathbf c}
+\newcommand{\hv}{\mathbf h}
+\newcommand{\Bm}{\mathcal B}
+\newcommand{\Rm}{\mathcal R}
+\newcommand{\Tm}{\mathcal T}
+\newcommand{\ms}{\mathsf m}
+\newcommand{\Wt}{\widetilde W}
+\newcommand{\ub}{\bar u}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\tr}{tr}
+% ---- numbers of program 2 (tail and assembly in the version with rounding bounds)
+\newcommand{\qTot}{0.595}
+\newcommand{\Thet}{2.47}
+\newcommand{\qCore}{0.351}
+\newcommand{\qTwo}{0.386}
+\newcommand{\qTail}{0.182}
+\newcommand{\gNeu}{0.368}
+\newcommand{\gReg}{0.214}
+\newcommand{\dOne}{0.298}
+\newcommand{\dM}{0.288}
+\newcommand{\Kzero}{2.72\cdot10^{5}}
+\newcommand{\Thr}{1.51\cdot10^{-7}}
+\newcommand{\rhoC}{2.74\cdot10^{-11}}
+\newcommand{\rhoI}{3.58\cdot10^{-11}}
+\newcommand{\sEnd}{5.66\cdot10^{-10}}
+\newcommand{\sErr}{4.34\cdot10^{-10}}
+\newcommand{\sMin}{2.19\cdot10^{-10}}
+
+\title[A rotating spiral wave in the whole plane]{A rotating spiral wave of an excitable reaction--diffusion model in the whole plane: a computer-assisted proof}
+\author{\PaperAuthor}
+\date{Version 1, 25 December 2026}
+\subjclass[2020]{Primary 35K57, 35B36; Secondary 35C07, 65G20, 92C10}
+\keywords{spiral waves, excitable media, Barkley model, reaction--diffusion systems, validated numerics, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+In some chemical solutions and on some living tissues one sees waves in the form of a spiral that turns around its centre like a wheel. The media in question are called excitable: at rest they are stable, but a sufficiently strong push starts a pulse that travels on. The simplest descriptions are systems of two partial differential equations. Computers show their rotating spirals easily; proofs that such solutions exist in the whole plane are known to us only for oscillating media: for equations with a special symmetry and for systems near the onset of oscillations. For excitable media spirals were constructed in reduced models, in which the front of the wave is a moving curve, and for the model below another author proved in December 2026 that rotating waves exist on disks of radius $5$ and $8$. We prove existence in the whole plane for one standard model of an excitable medium, the model of Barkley, at one set of parameters. For $a=0.8$, $b=0.05$, $\eps=0.03$ this model, whose second variable does not diffuse, has in the whole plane a smooth one-armed spiral wave that rotates rigidly with the angular frequency $1.3660379085573\pm3\cdot10^{-10}$ and turns, far from its centre, into a periodic wave train of wave length $13.53442$. The proof is computer-assisted: an approximate spiral is computed, and it is then shown with controlled errors that an exact one is near. The numerical part was carried out twice, by two separately written programs that share the main lemmas and the starting data.
+
+The result is a statement of existence only: it does not say whether the spiral is stable or the only one, and it says nothing about other parameters, about spirals whose centre moves, about heart tissue or about a real chemical reaction. The proofs and the programs were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+\subsection{The model and the result}
+The model of Barkley \cite{Barkley91} consists of two equations for a fast variable $u$ (the excitation) and a slow variable $v$ (the recovery),
+\begin{equation}\label{eq:model}
+u_t=\Delta u+f(u,v),\qquad v_t=u-v,\qquad f(u,v)=\frac1\eps\,u(1-u)\Bigl(u-\frac{v+b}{a}\Bigr),\qquad x\in\R^2 .
+\end{equation}
+The second variable does not diffuse. We consider one set of parameters,
+\begin{equation}\label{eq:par}
+a=\tfrac45,\qquad b=\tfrac1{20},\qquad \eps=\tfrac3{100}.
+\end{equation}
+The state $(0,0)$ is at rest and stable for the kinetics: the linearization has the eigenvalues $-b/(a\eps)=-2.083\ldots$ and $-1$. A push of $u$ above the threshold $(v+b)/a$ makes $u$ jump to a value near $1$; then $v$ grows and switches $u$ off. This is what is called excitable. The kinetics $f$ is a polynomial of degree three; the word threshold refers to a zero of $f$, there is no switch in the equation.
+
+Let $(r,\theta)$ be polar coordinates. A \emph{rigidly rotating wave} with angular frequency $\om$ is a solution $u(t,x)=U(r,\theta-\om t)$, $v(t,x)=V(r,\theta-\om t)$. A \emph{wave train} is a solution $u=Q(kx_1-\om t)$, $v=P(kx_1-\om t)$ with $2\pi$-periodic functions $Q$, $P$; its wave length is $2\pi/k$.
+
+\begin{theorem}\label{thm:main}
+Let $(a,b,\eps)$ be as in \eqref{eq:par}. There are a frequency
+\[ \om_*\in[\omc-3\cdot10^{-10},\;\omc+3\cdot10^{-10}],\qquad\omc=1.3660379085573, \]
+and a bounded function $(u,v)\in C^\infty(\R\times\R^2)$ that solves \eqref{eq:model} on the whole plane for all times and has the following properties.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item It rotates rigidly: $u(t,x)=U(r,\theta-\om_*t)$, $v(t,x)=V(r,\theta-\om_*t)$.
+\item It is a one-armed spiral: after a rotation of the plane,
+\begin{equation}\label{eq:far}
+ U(r,\theta)=Q\bigl(\theta+kr+\gamma\log r\bigr)+O(1/r)\qquad(r\to\infty),
+\end{equation}
+uniformly in $\theta$, where $u=Q(kx_1-\om_*t)$ belongs to a wave train of \eqref{eq:model}, $Q$ is real analytic with minimal period $2\pi$, and
+\begin{gather*}
+k\in[0.4642374467,\,0.4642374471],\qquad 2\pi/k\in[13.53442154,\,13.53442156],\\ \gamma\in[0.18590475,\,0.18590476].
+\end{gather*}
+\item No rotation of the plane by an angle in $(0,2\pi)$ leaves $U$ invariant.
+\end{enumerate}
+The proof is computer-assisted: it uses the certificates \textup{\ref{cert:series}, \ref{cert:res}, \ref{cert:core}, \ref{cert:tail}} and \textup{\ref{cert:assembly}} below, which are established by the programs that accompany this paper.
+\end{theorem}
+
+One-armed means the following. Let $u_0$ be a value that $Q$ takes only at points where $Q'\ne0$. For large $r$ the set where $u=u_0$ consists of curves $\theta+kr+\gamma\log r=c+O(1/r)$, one for each of the finitely many points $c$ in one period with $Q(c)=u_0$. (By elliptic regularity the remainder in \eqref{eq:far} is $O(1/r)$ together with its derivative in $\theta$.) Each of these curves is a spiral which winds around the origin infinitely often, with distance $2\pi/k$ between neighbouring turns. Because $k>0$ and $\om_*>0$ the crests move outward: the spiral sends waves away from its centre. Figure~\ref{fig:spiral} shows the approximate solution from which the proof starts; the exact solution differs from it by an amount that cannot be seen in the figure.
+
+\begin{figure}[ht]
+\includegraphics[width=\textwidth]{figure1.pdf}
+\caption{The approximate solution at the frequency $\omc=1.3660379085573$. (a) The variable $u$ (white $0$, black $1$) for $\abs x\le75$. Inside the red circle $r=60$ (matching radius) the approximation is made of piecewise polynomials, outside it is the series \eqref{eq:U} for all $r\ge60$. (b) The centre: the curves $u=1/2$ (blue) and $v=0.35$ (red, dashed) meet at the tip of the spiral. (c) $u$ and $v$ along a ray; the grey line is the matching radius.}\label{fig:spiral}
+\end{figure}
+
+\subsection{What is not proved}\label{sec:not}
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{Stability.} We do not show that the wave attracts nearby solutions, and we do not show that its linearization has no growing mode.
+\item \emph{Uniqueness.} There may be other spirals with other frequencies. The fixed point argument gives uniqueness of a correction at a fixed frequency in a small ball; no statement about spirals follows.
+\item \emph{Other parameters, and meandering.} Nothing is said about other values of $(a,b,\eps)$, not even about nearby ones, and nothing about solutions whose tip does not move on a circle (meandering spirals, which the same model shows for other parameters).
+\item \emph{A second variable that diffuses.} The proof uses that $v$ is obtained from $u$ on each circle separately.
+\item \emph{Hearts and test tubes.} Model \eqref{eq:model} is a caricature. The theorem says nothing about heart tissue and nothing about the Belousov--Zhabotinsky reaction itself, whose chemistry has many more variables.
+\end{itemize}
+
+\subsection{Background and earlier work}\label{sec:history}
+The oscillating reaction found by Belousov and studied by Zhabotinsky shows travelling waves when it is spread in a thin layer \cite{ZZ70}, and Winfree described its rotating spirals \cite{Winfree72}. Barkley introduced the model \eqref{eq:model} for fast simulation \cite{Barkley91} and computed rotating spirals of it and their linear stability numerically \cite{Barkley92}; according to \cite{disks} the slow variable is eliminated there in the rotating frame, as in Section~\ref{sec:frame} below.
+
+Proofs of existence are much rarer than pictures. The survey part of the memoir of Sandstede and Scheel \cite{SS} describes the state of the matter: spirals in the plane are known to exist for the complex Ginzburg--Landau equation and related $\lambda$--$\om$ systems, where a symmetry reduces the problem to ordinary differential equations (Cohen, Neu and Rosales \cite{CNR78}, Greenberg \cite{Greenberg80}, Kopell and Howard \cite{KH81}, Hagan \cite{Hagan82}), and for general systems near a Hopf bifurcation of a homogeneous state (Scheel \cite{Scheel98}). The asymptotic wave number in the Ginzburg--Landau case was treated rigorously by Aguareles, Baldom\'a and Seara \cite{ABS}; spirals of oscillating systems on disks and spheres by Paullet, Ermentrout and Troy \cite{PET94}, Dai \cite{Dai} and Garc\'ia-Azpeitia, Ghanem and Krawcewicz \cite{GGK}. The kinetics with \eqref{eq:par} is far from the oscillating case: small perturbations of the rest state decay without any oscillation. The theory of \cite{SS} describes the structure of spirals, their linearization and their persistence on large disks \emph{under the hypothesis} that a (transverse) spiral of the system exists. Theorem~\ref{thm:main} supplies existence for one system; it does \emph{not} verify the spectral hypotheses of that theory.
+
+For excitable media, discrete models go back to Greenberg and Hastings \cite{GH78}, and there are proofs for reduced models in which the front of the wave is a curve whose speed depends on its curvature: Xin \cite{Xin93} treated symmetric spirals of a free boundary problem on finite disks, Fiedler, Guo and Tsai \cite{FGT04} rotating spirals of curvature flows, and Chen, Guo and Ninomiya \cite{CGN12} rigidly rotating spirals of a model of interacting wave fronts. These are not solutions of a reaction--diffusion system like \eqref{eq:model}.
+
+Closest to this paper is a computer-assisted proof dated 12 December 2026, earlier than ours, which was published on Zenodo by an author under the name Neko2333OWO \cite{disks}. It treats the same model \eqref{eq:model} at the same parameters on the \emph{disks} of radius $5$ and $8$ with Neumann boundary conditions and proves the existence of a rigidly rotating wave which no nontrivial rotation leaves invariant, with $\om\in[1.36597925,1.36597953]$ for radius $5$ and $\om\in[1.36603787280,1.36603787633]$ for radius $8$, together with a phase singularity (a tip). The case of these disks is due to that work, and it names larger disks and the plane as open. On a disk the equation is a compact perturbation of a problem with discrete spectrum. In the plane this is not so, the arm has infinite length, and the far field has to be found together with the centre; this is the subject here. Two further recent works concern stability: \cite{stab} gives conditions under which one-armed spirals in the plane are nonlinearly stable and verifies them for the cubic Ginzburg--Landau equation at small twist (it assumes that all variables diffuse, so it does not apply to \eqref{eq:model}), and the repository \cite{Winden} contains a formal proof that spectral stability implies nonlinear stability.
+
+The method (an approximate solution, an approximate inverse of the linearization, a fixed point argument, and a computer for the inequalities) is established for partial differential equations; see the book of Nakao, Plum and Watanabe \cite{NPW19} and, for solutions on the whole space, van den Berg, H\'enot and Lessard \cite{BHL23} (localized radial patterns) and Cadiot, Lessard and Nave \cite{CLN25} (localized patterns in the plane without radial symmetry). Those patterns decay at infinity. Here the far field is a wave train and the linearization has a neutral mode at infinity; most of Section~\ref{sec:right} is about this.
+
+We state which of these texts we have read: \cite{disks} completely, the statements of the theorems of \cite{stab}, parts of \cite{SS}, the description of the model in \cite{Barkley91}, the abstracts of \cite{ABS,CLN25,Dai,GGK}, the front page of \cite{Winden}. We have not read \cite{Barkley92,CGN12,CNR78,FGT04,Greenberg80,GH78,Hagan82,KH81,NPW19,PET94,Scheel98,BHL23,Winfree72,Xin93,ZZ70}, nor \cite{Arb,Rump}, which are used for the arithmetic; they are cited from bibliographic data, from the descriptions in \cite{SS,disks} and from general knowledge. A search of arXiv, DataCite, Zenodo and public code repositories on 25 December 2026 found no proof of a spiral of an excitable model in the whole plane.
+
+\subsection{Idea of the proof}
+In the rotating frame the slow variable can be eliminated on each circle, $V=KU$ with a harmless averaging operator $K$, and one equation $F_\om(U)=0$ remains (Section~\ref{sec:frame}). Three difficulties are met.
+
+(1) \emph{The frequency is unknown, and $\om\partial_\theta$ is unbounded.} We keep $\om$ fixed and allow an error in one direction instead: for each $\om$ in a small interval we find $U_\om$ and a number $s(\om)$ with $F_\om(U_\om)=s(\om)g_0$, where $g_0$ is a fixed function on the unit disk. The number $s(\om)$ depends continuously on $\om$ and changes its sign. At a zero $\om_*$ the function $g_0$ disappears and the equation holds exactly.
+
+(2) \emph{The far field does not decay.} For each $\om$ we compute the wave train and $18$ further terms of the formal far field $\sum_jQ_j(\theta+\varphi(r))r^{-j}$ with rigorous enclosures. The correction is then sought in a space with a weight that grows like $r^{11.5}$ (Sections~\ref{sec:wavetrain} and \ref{sec:fixed}).
+
+(3) \emph{The linearized operator has to be inverted on the whole plane.} We need only an approximate right inverse with an error of norm $q<1$. It is put together from three pieces: a finite matrix for $r<120$ and $\abs m\le40$ Fourier modes, a convolution in $r$ for the outer region, which contains the neutral mode of the wave train, and an explicit resolvent for the modes $\abs m>40$ (Section~\ref{sec:right}).
+
+\subsection{What the text proves and what the programs prove}\label{sec:division}
+The text proves all statements called Lemma, Proposition or Theorem, for general data, by hand. The programs prove the statements called Certificate: finitely many inequalities between numbers and matrices that belong to the parameters \eqref{eq:par}. There are two programs, written separately. The text follows program~2, whose estimates are simpler to describe and more careful about rounding errors. Section~\ref{sec:program1} describes in which points program~1 is different; it leads to the same theorem with a smaller interval, up to rounding errors that it does not bound (Section~\ref{sec:trust}). What the two programs share is said openly in Section~\ref{sec:trust}, together with the assumptions on computer arithmetic. The numbers in the certificates are rounded in the safe direction. Table~\ref{tab:notation} lists the notation that is used in several sections.
+
+\begin{table}[ht]
+\caption{Notation.}\label{tab:notation}
+\centering\small
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{9.6cm} l@{}}\toprule
+symbol & meaning & place\\\midrule
+$\omc$, $I$ & centre $1.3660379085573$ and interval $[\omc-5\cdot10^{-10},\omc+5\cdot10^{-10}]$ of frequencies & \S\ref{sec:wavetrain}\\
+$K$, $F_\om$ & $(1-\om\partial_\theta)^{-1}$; the equation in the rotating frame & \S\ref{sec:frame}\\
+$Q_j,\al_j$, $U$, $J$ & wave train ($j=0$) and terms of the far field, its sum up to order $J=18$ & \S\ref{sec:wavetrain}\\
+$W$, $\Wt$, $\lambda$, $Y$ & weight, its version constant on cells, their ratio $\le1.0174$, space for right sides & \S\ref{sec:weights}\\
+$\ub$, $\bar s$, $\rho$, $g_0$ & approximate solution and number, residual, fixed function on the unit disk & \S\ref{sec:scheme}\\
+$A=(\mathsf Z,\mathsf S)$, $E$, $q$, $\Theta$ & approximate right inverse, its error, bound of the error, $1/(1-q)$ & \S\ref{sec:scheme}\\
+$M=40$, $R_1=100$, $R_2=120$ & Fourier modes and radii of the core & \S\ref{sec:right}\\
+$\Gamma$, $\sigma=5.42$ & resolvent $(\Delta+\omc\partial_\theta-\sigma)^{-1}$ & \S\ref{sec:right}\\
+$\Rm(\mu)$, $\Tm_j(\mu)$ & symbols of the inverse and of its error in the outer region & \S\ref{sec:bordered}\\\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{The equation in the rotating frame}\label{sec:frame}
+Insert $u=U(r,\theta-\om t)$, $v=V(r,\theta-\om t)$ into \eqref{eq:model}. The second equation becomes $V-\om V_\theta=U$. On $2\pi$-periodic functions let
+\begin{equation}\label{eq:K}
+K=K_\om=(1-\om\partial_\theta)^{-1},\qquad K\ee^{\ii m\theta}=\frac{1}{1-\ii\om m}\,\ee^{\ii m\theta},\qquad (Kg)(\theta)=\int_0^\infty\ee^{-s}g(\theta+\om s)\dd s .
+\end{equation}
+So $V=KU$, and $U$ has to solve
+\begin{equation}\label{eq:F}
+F_\om(U):=\Delta U+\om\,\partial_\theta U+f(U,K_\om U)=0\qquad\text{in }\R^2 .
+\end{equation}
+\begin{lemma}\label{lem:K}
+$K$ is an average over rotations of the plane with a probability density. Therefore it maps real functions to real ones, commutes with $\Delta$ and with multiplication by functions of $r$, and has norm at most $1$ in $L^p(\R^2)$, $1\le p\le\infty$, also with radial weights, and in the H\"older spaces $C^{j,\alpha}$ of every disk around $0$. If $U$ is a bounded solution of \eqref{eq:F} in the sense of distributions, then $U$ and $V=KU$ are of class $C^\infty$, and $u=U(r,\theta-\om t)$, $v=V(r,\theta-\om t)$ solve \eqref{eq:model}.
+\end{lemma}
+\begin{proof}
+The formula in \eqref{eq:K} follows from $\int_0^\infty\ee^{-s}\ee^{\ii m(\theta+\om s)}\dd s=\ee^{\ii m\theta}/(1-\ii\om m)$; the statements on norms and commutation follow from it. Let $U$ be bounded with \eqref{eq:F}. The operator $\Delta+\om\partial_\theta$ is elliptic with smooth coefficients, and $\om\partial_\theta U=\om(x_1\partial_2-x_2\partial_1)U$. Since $f(U,KU)$ is bounded, $U\in W^{2,p}$ on every disk for all $p<\infty$, hence $U\in C^{1,\alpha}$. Then $KU\in C^{1,\alpha}$ on every disk, $f(U,KU)\in C^{1,\alpha}$, $U\in C^{3,\alpha}$, and so on. The function $(1-\om\partial_\theta)KU=U$ gives the second equation of \eqref{eq:model}.
+\end{proof}
+All norms on circles are mean values: $\norm{g}^2=\int_0^\infty\frac1{2\pi}\int_0^{2\pi}\abs g^2\dd\theta\,r\dd r$ is $1/(2\pi)$ times the square of the norm of $L^2(\R^2)$. The derivatives of $f$ are
+\begin{gather*}
+f_u=\frac{(1-2u)w+u(1-u)}{\eps},\qquad f_v=-\frac{u(1-u)}{a\eps},\qquad w=u-\frac{v+b}a,\\ f_{uu}=\frac{2(1-2u)-2w}{\eps},\qquad f_{uv}=-\frac{1-2u}{a\eps},
+\end{gather*}
+$f_{uuu}=-6/\eps$, $f_{uuv}=2/(a\eps)$, and all others vanish. For $u,v\in[-0.05,1.05]$ one has $w\in[-1.425,1.05]$ and therefore
+\begin{equation}\label{eq:fuu}
+\tfrac12\abs{f_{uu}}\le\mu_1:=\frac{5.05}{2\eps}<84.2,\qquad \abs{f_{uv}}\le\mu_2:=\frac{1.1}{a\eps}<45.9 .
+\end{equation}
+
+\section{The wave train and the formal far field}\label{sec:wavetrain}
+Let $I=[\omc-5\cdot10^{-10},\omc+5\cdot10^{-10}]$ with $\omc=1.3660379085573$ as in Theorem~\ref{thm:main}. For a sequence $c=(c_m)_{m\in\Z}$ put $\abs c_\nu=\sum_m\abs{c_m}\nu^{\abs m}$ with $\nu=1.05$. Functions $\sum c_m\ee^{\ii m\psi}$ with $\abs c_\nu<\infty$ form a Banach algebra $\ell_\nu$ of real analytic functions; $K$ has norm at most $1$ in it, and since $\sup_mm\nu^{-m}\le1/(\ee\log\nu)<7.55$,
+\begin{equation}\label{eq:deriv}
+\sum_m\abs{m c_m}\le 7.55\,\abs c_\nu .
+\end{equation}
+\subsection{Wave train}
+We look for $Q\in\ell_\nu$ and $k>0$ with
+\begin{equation}\label{eq:train}
+k^2Q''+\om Q'+f(Q,KQ)=0,\qquad \pr{\zeta}{Q-Q^\sharp}=0 ,
+\end{equation}
+where $Q^\sharp$ is a fixed trigonometric polynomial, $\zeta=Q^{\sharp\prime}/\norm{Q^{\sharp\prime}}$ and $\pr\zeta g=\sum\bar\zeta_mg_m$. The second equation fixes the phase; it is \emph{the same for all} $\om\in I$. (If the phase condition changed with $\om$, the solutions for different $\om$ could not be compared.) Then $u=Q(kx_1-\om t)$, $v=(KQ)(kx_1-\om t)$ is a wave train. Write \eqref{eq:train} as $G_\om(Q,k)=0$ in $\mathcal X=\ell_\nu\times\C$ with the norm $\abs Q_\nu+\abs k$.
+
+\begin{lemma}\label{lem:NK}
+Let $\mathcal A:\mathcal X\to\mathcal X$ be linear and injective, $\bar X=(\bar Q,\bar k)\in\mathcal X$, and assume that $y\mapsto G(\bar X+\mathcal Ay)$ is a polynomial map of $\mathcal X$ with $\abs{G(\bar X)}\le\eta$, $\norm{1-DG(\bar X)\mathcal A}\le Z$, and that its parts of degree two and three come from symmetric bi- and trilinear maps of norm at most $c_2$ and $c_3$. If for some $\varrho>0$
+\[ \eta+Z\varrho+c_2\varrho^2+c_3\varrho^3\le\varrho,\qquad Z+2c_2\varrho+3c_3\varrho^2<1, \]
+then $G(\bar X+\mathcal Ay)=0$ has exactly one solution with $\abs y\le\varrho$. It depends continuously on parameters on which $G$ depends continuously, if the bounds are uniform. If the image of $\mathcal A$ is invariant under $g\mapsto\bar g$ and all data are real, the solution is real.
+\end{lemma}
+\begin{proof}
+$y\mapsto y-G(\bar X+\mathcal Ay)$ maps the ball $\abs y\le\varrho$ into itself and is a contraction there. The rest follows from uniqueness.
+\end{proof}
+In the program $\mathcal A$ is a matrix of floating-point numbers on the modes $\abs m\le90$ (and $k$) and the diagonal operator $(-\bar k^2m^2+\ii\omc m)^{-1}$ on the other modes. So $\mathcal A$, $\partial\mathcal A$ and $\partial^2\mathcal A$ are bounded, and $y\mapsto G(\bar X+\mathcal Ay)$ is indeed a polynomial map. $Q^{\sharp}$ and $\bar X$ come from Newton's method; $\bar X$ is a polynomial of degree four in $\om-\omc$ with $601$ Fourier modes and coefficients of $256$ bits. The defect $G(\bar X)$ is computed in ball arithmetic, for all $\om\in I$ at once (Taylor polynomials in $\om-\omc$ with a remainder). The number $Z$ is the sum of the following parts: the $\ell^1$ norm, column by column, of $DG(\bar X)\mathcal A-1$ on the modes $\abs m\le90$, where all $1201$ Fourier modes of $f_u$ and $f_v$ are kept; for the columns $\abs m>90$ the number $(\abs{f_u}_\nu+\abs{f_v}_\nu/(91\,\om)+\sup\abs{\zeta_m})/(91k)^2$; the modes $\abs m>90$ of $Q''$; the change with $\om\in I$; and the rounding errors of the floating-point matrix product. One finds
+\begin{gather*}
+\abs{G(\bar X)}\le3.5\cdot10^{-37},\qquad Z\le0.027,\\ \norm{\mathcal A}\le5.09,\qquad\norm{\partial\mathcal A}\le28.4,\qquad\norm{\partial^2\mathcal A}\le258.3 .
+\end{gather*}
+
+\subsection{Formal series}
+Let $J=18$ and, with unknown functions $Q_1,\dots,Q_J$ and numbers $\al_1,\dots,\al_J$, $Q_0=Q$, $\al_0=k$,
+\begin{equation}\label{eq:U}
+U(r,\theta)=\sum_{j=0}^{J}Q_j(\psi)r^{-j},\qquad \psi=\theta+\varphi(r),\qquad \varphi'(r)=\al(r)=\sum_{j=0}^J\al_jr^{-j},
+\end{equation}
+so $\varphi(r)=kr+\al_1\log r-\sum_{j\ge2}\al_jr^{1-j}/(j-1)+\text{const}$. For functions of $(r,\psi)$ write $\partial=\partial_\psi$ and $D=\partial_r+\al(r)\partial$; $D$ is the derivative in $r$ at fixed $\theta$. Then $DU=\sum_jV_jr^{-j}$ with $V_j=-(j-1)Q_{j-1}+\sum_i\al_iQ_{j-i}'$, and
+\begin{equation}\label{eq:orders}
+\begin{aligned}
+F_\om(U)&=\sum_{j=0}^{3J+2}E_j(\psi)r^{-j},\\
+E_j&=-(j-2)V_{j-1}+\sum_i\al_iV'_{j-i}+Q''_{j-2}+\om Q_j'+\bigl[f(U,KU)\bigr]_j ,\end{aligned}
+\end{equation}
+where $[\cdot]_j$ is the coefficient of $r^{-j}$ and terms with an index outside the range are omitted. $E_0=0$ is \eqref{eq:train}. For $1\le j\le J$ the equation $E_j=0$, together with the condition $\pr\zeta{Q_j}=0$, has the form
+\begin{equation}\label{eq:linorder}
+k^2Q_j''+\om Q_j'+f_u(Q,KQ)Q_j+f_v(Q,KQ)KQ_j+2k\al_jQ''=-(\text{known from the orders}<j).
+\end{equation}
+The operator on the left is $DG_\om(Q,k)$, applied to $(Q_j,\al_j)$. If $\norm{1-DG_\om(Q,k)\mathcal A}<1$, it has the bounded inverse $\mathcal A\sum_n(1-DG\mathcal A)^n$ (the finite block of $\mathcal A$ is then an invertible matrix, and $\mathcal A$ maps $\mathcal X$ onto the domain of $DG_\om$), so $(Q_j,\al_j)$ exist, are unique, are real, depend continuously on $\om$, and every approximate solution of \eqref{eq:linorder} with a small residual gives an enclosure.
+
+\begin{certificate}[series; program \texttt{s2\_series.py}]\label{cert:series}
+For every $\om\in I$ there are $Q,Q_1,\dots,Q_J\in\ell_\nu$, $k,\al_1,\dots,\al_J\in\R$ which satisfy \eqref{eq:train} and $E_1=\dots=E_J=0$. They depend continuously on $\om$ and lie in balls around explicit polynomials in $\om-\omc$. In particular
+\begin{gather*}
+k(\omc)=0.4642374469175621,\qquad \al_1(\omc)=0.1859047521383,\\ \partial_\om k\approx0.4966,\qquad \abs{\widehat{Q}(1)}\in[0.2258,0.2259],
+\end{gather*}
+where $k(\omc)$ is correct up to $10^{-16}$. For $r\ge60$, $\abs{F_\om(U)(r,\cdot)}_\nu\le\sum_{j=J+1}^{3J+2}\epsilon_jr^{-j}$ with explicit numbers $\epsilon_j$; at $r=60$ this sum is below $2.7\cdot10^{-14}$.
+\end{certificate}
+For orientation, $\al_2=-1.0477$, $\al_3=0.8322$, $\al_4=-2.2237$ at $\omc$; the numbers $\al_j$ grow fast, $\al_{18}\approx-2.1\cdot10^{17}$, and we expect that the complete series diverges. Only the terms up to order $18$ are used; for $r\ge60$ they decrease.
+
+\section{The fixed point argument}\label{sec:fixed}
+\subsection{Weights and spaces}\label{sec:weights}
+Let $\ka=0.08$ and
+\begin{equation}\label{eq:Wc}
+W_{\mathrm c}(r)^{-2}=\int_0^1s^{23}\ee^{-2\ka rs}\dd s\qquad(r\in\R).
+\end{equation}
+The weight $W$ is defined by $W=1$ for $r\le1$, $(\log W)'=\ell(r)$ with
+\[ \ell(r)=\min\{0.03(r-1),\ell_{60}\}\ (1\le r\le60),\qquad \ell(r)=(\log W_{\mathrm c})'(r)-\tfrac1{2r}\ (r>60),\]
+where $\ell_{60}=0.0668\ldots$ is the limit value at $r=60$ of the second formula. Thus $W(r)^2r$ is a constant multiple of $W_{\mathrm c}(r)^2$ for $r\ge60$.
+\begin{lemma}\label{lem:W}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item $W\ge1$ is nondecreasing, $0\le\ell\le\ka$, $\ell/r\le0.03$, $\abs{\ell'}\le0.03$ almost everywhere.
+\item $r^{24}W_{\mathrm c}(r)^{-2}$ is nondecreasing for $r>0$ and has a finite limit. So $W(r)$ grows like $r^{11.5}$, and for $60\le\rho\le r$, $W(\rho)^{-2}\rho^{-1}\le W(r)^{-2}r^{-1}(r/\rho)^{24}$.
+\item If $\abs{r-r'}\le\frac14$ and $r,r'\le121$, then $W(r)\le\lambda W(r')$ with $\lambda=1.0174$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+With the probability density proportional to $s^{23}\ee^{-2\ka rs}$ on $[0,1]$ one has $(\log W_{\mathrm c})'=\ka\,\mathbb E[s]\le\ka$ and $(\log W_{\mathrm c})''=-2\ka^2\operatorname{Var}(s)$, so $\abs{\ell'}\le2\ka^2/4+1/(2\cdot60^2)<0.004$ for $r>60$. $\ell\ge0$ for $r>60$ because $r\mapsto\ka r\,\mathbb E[s]$ is increasing (substitute $s=t/r$ in (b)) and larger than $\frac12$ at $r=60$. The other statements of (a) are clear. For (b) substitute $s=t/r$: $r^{24}W_{\mathrm c}^{-2}=\int_0^rt^{23}\ee^{-2\ka t}\dd t$. For (c) the program bounds $\ell$ on $[1,121]$ by its values on a grid with the bound for $\ell'$; the result is $\sup\ell\le0.0689$, and $\ee^{0.0689/4}\le1.0174$.
+\end{proof}
+The plane is divided into the unit disk $C_0$, the annuli (\emph{cells}) $C_j=\{r_{j-1}<r<r_j\}$ with $1=r_0<r_1<\dots<r_{240}=R_2=120$, of length $\frac14$ for $r<2$ and $\frac12$ for $r>2$, and the rest. $R_1=100$ is one of the points $r_j$. For $r<R_1$ let $\Wt$ be constant on each cell with the value of $W$ at the middle of the cell ($1$ on $C_0$), and $\Wt=W$ for $r\ge R_1$. $Y$ is the space of functions on the plane with finite norm $\nY g=\norm{\Wt g}$. By Lemma~\ref{lem:W}(c), $\lambda^{-1}\Wt\le W\le\lambda\Wt$.
+
+\subsection{Approximate solution and scheme}\label{sec:scheme}
+For $\om\in I$ let $\ub=\ub_\om$ be the approximate solution of Section~\ref{sec:approx}: a real function of class $C^1$, piecewise smooth, equal to the series $U$ for $r\ge60$. $g_0$ is a fixed real function supported in the unit disk (a polynomial there) with $\norm{g_0}=1$, and $\bar s=\bar s(\om)$ is a real number. Put
+\begin{gather*}
+\rho=F_\om(\ub)-\bar sg_0,\qquad L=\Delta+\om\partial_\theta+f_u(\ub,K\ub)+f_v(\ub,K\ub)K,\\
+N(z)=f(\ub+z,K\ub+Kz)-f(\ub,K\ub)-f_u(\ub,K\ub)z-f_v(\ub,K\ub)Kz .
+\end{gather*}
+Assume that there is a linear map $A:g\mapsto(\mathsf Zg,\mathsf Sg)$ on $Y$, where $\mathsf Zg\in H^2_{\mathrm{loc}}(\R^2)$ is a function, $\mathsf Sg$ a number, and $\norm{W^{1/2}\mathsf Zg}$ and $\abs{\mathsf Sg}$ are bounded by multiples of $\nY g$, with
+\begin{equation}\label{eq:rightinv}
+L\,\mathsf Zg-(\mathsf Sg)\,g_0=g+Eg,\qquad\nY{Eg}\le q\nY g,\qquad q<1 .
+\end{equation}
+We look for a solution of $F_\om(\ub+z)=sg_0$ of the form $z=\mathsf Zh$, $s=\bar s+\mathsf Sh$. By \eqref{eq:rightinv} this is $\rho+h+Eh+N(\mathsf Zh)=0$, that is
+\begin{equation}\label{eq:fp}
+h=-(1+E)^{-1}\bigl(\rho+N(\mathsf Zh)\bigr).
+\end{equation}
+\begin{proposition}\label{prop:fp}
+Let $\Theta=1/(1-q)$ and assume that with a number $K_0$
+\begin{equation}\label{eq:quad}
+\nY{N(\mathsf Zh)-N(\mathsf Zh')}\le K_0\,(\nY h+\nY{h'})\,\nY{h-h'}\qquad\text{for }\nY h,\nY{h'}\le2\Theta\nY\rho .
+\end{equation}
+If $4K_0\Theta^2\nY\rho<1$, then \eqref{eq:fp} has exactly one solution with $\nY h\le2\Theta\nY\rho$, and
+\begin{equation}\label{eq:hbound}
+\nY h\le\Theta\nY\rho\,\bigl(1+4K_0\Theta^2\nY\rho\bigr).
+\end{equation}
+\end{proposition}
+\begin{proof}
+$\norm{(1+E)^{-1}}\le\Theta$. The right side of \eqref{eq:fp} maps the ball of radius $2\Theta\nY\rho$ into the ball of radius $\Theta(\nY\rho+K_0(2\Theta\nY\rho)^2)=\Theta\nY\rho(1+4K_0\Theta^2\nY\rho)\le2\Theta\nY\rho$ and has there the Lipschitz constant $4K_0\Theta^2\nY\rho<1$.
+\end{proof}
+\subsection{The nonlinear term}
+\begin{lemma}\label{lem:nonlin}
+Assume \eqref{eq:rightinv} and, for all $h\in Y$, $\norm{W^{1/2}\mathsf Zh}\le D_1\nY h$ and $\abs{\mathsf Sh}\le s_1\nY h$. Let $f_u(\ub,K\ub)\le H$ with $H\ge0$ and $\abs{f_v(\ub,K\ub)}\le F_2$. Then
+\[ \norm{\nabla(W^{1/2}\mathsf Zh)}\le D_{\mathrm g}\nY h,\qquad D_{\mathrm g}^2=D_1\bigl(s_1+(1+q)\lambda\bigr)+\bigl(\tfrac14\ka^2+H+F_2\bigr)D_1^2,\]
+\[ \norm{W\,(\mathsf Zh)(\mathsf Zh')}\le\sqrt\pi\,D_1D_{\mathrm g}\,\nY h\nY{h'},\qquad \sup\abs{\mathsf Zh}\le\sqrt{\tfrac{2\pi}{8\sigma}}\,\bigl(s_1+1+q+(F_1+F_2)D_1\bigr)\nY h,\]
+where $\sigma>0$ and $F_1=\sup\abs{f_u(\ub,K\ub)+\sigma}$. If moreover $\ub,K\ub\in[-0.05,1.05]$ everywhere, then \eqref{eq:quad} holds with $K_0=1.01\,\lambda\,(\mu_1+\mu_2)\sqrt\pi\,D_1D_{\mathrm g}$, provided that $\frac{150.2}{\mu_1+\mu_2}\cdot\sup\abs{\mathsf Zh}\le0.01$ on the ball in \eqref{eq:quad}.
+\end{lemma}
+\begin{proof}
+Let $z=\mathsf Zh$, $y=W^{1/2}z$. Since $\nabla y=W^{1/2}(\nabla z+\frac12\ell z\,x/r)$, integration by parts gives
+\[ \norm{\nabla y}^2=\re\pr{Wz}{-\Delta z}+\tfrac14\norm{\ell y}^2 ,\qquad -\Delta z=\om z_\theta+f_uz+f_vKz-(\mathsf Sh)g_0-(1+E)h .\]
+The term $\om z_\theta$ has no real part. $K$ commutes with $W$, and $W=1$ on the support of $g_0$. Hence the right side is at most $\frac14\ka^2\norm y^2+(H+F_2)\norm y^2+\norm y(\abs{\mathsf Sh}+\norm{W^{1/2}(1+E)h})$, and $W^{1/2}\le W\le\lambda\Wt$. (The integration by parts is justified by replacing $W$ by weights that are constant for large $r$ and satisfy the same bounds.)
+
+The inequality of Ladyzhenskaya in the plane, $\norm y_{L^4}^2\le\frac1{\sqrt2}\norm y_{L^2}\norm{\nabla y}_{L^2}$, reads in our norms $\norm{\abs y^2}\le\frac{\sqrt{2\pi}}{\sqrt2}\norm y\norm{\nabla y}$; the statement on $W(\mathsf Zh)(\mathsf Zh')$ follows with the Cauchy--Schwarz inequality.
+
+For the supremum let $G=(\Delta+\om\partial_\theta-\sigma)z=(\mathsf Sh)g_0+(1+E)h-(f_u+\sigma)z-f_vKz$. As $W,\Wt\ge1$, $\norm G\le(s_1+1+q+(F_1+F_2)D_1)\nY h$. Moreover $z=-\int_0^\infty\ee^{-\sigma t}\ee^{t\Delta}\mathcal R_tG\dd t$ with rotations $\mathcal R_t$, and $\ee^{t\Delta}$ maps $L^2(\R^2)$ to $L^\infty$ with norm $(8\pi t)^{-1/2}$. The integral $\int_0^\infty\ee^{-\sigma t}(8\pi t)^{-1/2}\dd t$ equals $(8\sigma)^{-1/2}$, and $\norm G_{L^2(\R^2)}=\sqrt{2\pi}\norm G$.
+
+Finally $N(z)=\frac12f_{uu}z^2+f_{uv}z\,Kz-\frac1\eps z^3+\frac1{a\eps}z^2Kz$ with coefficients at $(\ub,K\ub)$. For the quadratic part use $z^2-z'^2=(z-z')(z+z')$, $zKz-z'Kz'=\frac12[(z-z')K(z+z')+(z+z')K(z-z')]$, the bound for products, $\norm{(Ky)}_{L^4}\le\norm y_{L^4}$ and $\norm{\Wt\,\cdot}\le\lambda\norm{W\,\cdot}$. The cubic part is smaller by the factor $2(\frac1\eps+\frac1{a\eps})\sup\abs z/(\mu_1+\mu_2)$, where $\frac1\eps+\frac1{a\eps}=75$.
+\end{proof}
+
+\section{The approximate right inverse}\label{sec:right}
+In this section $\sigma=5.42$ and $M=40$. The operators are constructed at $\om=\omc$; the change with $\om$ is treated in Section~\ref{sec:omega}. $F_1$ and $F_2$ denote bounds of $\abs{f_u(\ub,K\ub)+\sigma}$ and $\abs{f_v(\ub,K\ub)}$ on the plane. By Certificate~\ref{cert:core} and Certificate~\ref{cert:tail}, $f_u\in[-20.75,9.91]$ and $\abs{f_v}\le10.89$, so $F_1\le15.34$ and $F_2\le10.89$.
+
+\subsection{High modes and small cells}
+Let $\Gamma=(\Delta+\omc\partial_\theta-\sigma)^{-1}$. On the angular mode $m$ it acts as $\Gamma_m=(\Delta_m+\ii\omc m-\sigma)^{-1}$ with $\Delta_m=\partial_r^2+\frac1r\partial_r-\frac{m^2}{r^2}$. Put
+\[ g_m=(\sigma^2+\omc^2m^2)^{-1/2},\qquad d_m=\sqrt{t-\sigma t^2}\ \text{ with }\ t=\min\{g_m,\tfrac1{2\sigma}\}. \]
+\begin{lemma}\label{lem:Gamma}
+$\norm{\Gamma_m}\le g_m$, $\norm{\Delta_m\Gamma_m}\le1$, $\norm{\nabla\Gamma_m}\le d_m$, $\norm{\partial_r^2\Gamma_m}\le1$.
+\end{lemma}
+\begin{proof}
+$-\Delta$ is a nonnegative self-adjoint operator that commutes with rotations, and $\abs{-\lambda'+\ii\omc m-\sigma}\ge\max\{g_m^{-1},\lambda'\}$ for $\lambda'\ge0$. For $\phi=\Gamma_mh$ with $\norm h=1$ the real part of $\pr{\phi}{(\Delta+\ii\omc m-\sigma)\phi}=\pr\phi h$ gives $\norm{\nabla\phi}^2\le t'-\sigma t'^2$ with $t'=\norm\phi\le g_m$. Finally $\abs{\partial_r^2\phi}$ is at most the norm of the Hessian matrix $D^2\phi$, and $\norm{D^2\phi}_{L^2}=\norm{\Delta\phi}_{L^2}$.
+\end{proof}
+Let $\Pi$ be the orthogonal projection, in the variable $\sqrt rg$ and the measure $\dd r$, on polynomials of degree $\le9$ on each cell $C_j$, $j\ge1$, for each angular mode $\abs m\le M$; on the unit disk it is the projection on the functions $\ee^{\ii m\theta}r^{\abs m}p(r^2)$ with $\deg p\le11$. For $\abs m>M$ put $\Pi=0$.
+\begin{lemma}\label{lem:local}
+Let $h$ be a function in the mode $m$, $\abs m\le M$, with support in $r\le R_1$ and $\Pi h=0$. Then $\norm{\Gamma h}\le\ka_m\norm h$ with
+\[ \ka_m^2=\Bigl(\frac{(1/4)^2}{\sqrt{9\cdot10\cdot11\cdot12}}\bigl(1+d_m+\tfrac14g_m\bigr)\Bigr)^2+\Bigl(\frac{1+2d_m+m^2g_m}{N(N+2)}\Bigr)^2,\qquad N=\abs m+24 .\]
+\end{lemma}
+\begin{proof}
+Let $h_1$, $h_0$ be the parts of $h$ in the cells and in the unit disk; $\norm{\Gamma h}\le\norm{\Gamma h_1}+\norm{\Gamma h_0}$. By duality $\norm{\Gamma h_i}=\sup\abs{\pr{h_i}{\Gamma^*f}}=\sup\abs{\pr{h_i}{(1-\Pi)\phi}}$ with $\phi=\Gamma^*f$, $\norm f=1$; Lemma~\ref{lem:Gamma} holds for $\Gamma^*$ too.
+
+\emph{Cells.} On a cell of half length $\eta\le\frac14$ write $w=\sqrt r\phi$. If $c_i$ are the coefficients of $w$ in normalized Legendre polynomials of the variable $x\in[-1,1]$, then $\int(1-x^2)^2\abs{w_{xx}}^2\dd x=\sum_i(i-1)i(i+1)(i+2)\abs{c_i}^2$, because the functions $(1-x^2)P_i''$ are orthogonal with these squares of norms. So the part of $w$ of degree $\ge10$ is at most $\eta^2(9\cdot10\cdot11\cdot12)^{-1/2}\norm{w''}$. Since $w''=\sqrt r(\phi_{rr}+\phi_r/r-\phi/(4r^2))$ and $r\ge1$, the norm of $w''$ over all cells is at most $1+d_m+\frac14g_m$.
+
+\emph{Disk.} The operator $\mathcal Z=-\operatorname{div}((1-\abs x^2)\nabla)-\partial_\theta^2$ is symmetric on smooth functions of the closed disk without boundary conditions, and the Zernike functions of degree $n$ are eigenfunctions with eigenvalue $n(n+2)$. On the mode $m$, $\mathcal Z\phi=-(1-r^2)\Delta\phi+2r\phi_r+m^2\phi$, whose norm on the disk is at most $1+2d_m+m^2g_m$. The functions of the mode $m$ orthogonal to the range of $\Pi$ have only degrees $n\ge\abs m+24$.
+\end{proof}
+\begin{lemma}\label{lem:Gw}
+Let $\tau_m=2\ka d_m+(0.12+\ka^2+0.06)g_m$; one has $\tau_m<0.08$. If $h$ is in the mode $m$, then
+\[ \norm{W\Gamma h}\le\bar g_m\nY h,\quad \bar g_m=\begin{cases}\lambda g_m/(1-\tau_m)&\text{for every }h,\\ (\ka_m+(\lambda-1)g_m)/(1-\tau_m)&\text{if }\abs m\le M,\,\Pi h=0,\,h=0\text{ for }r>R_1.\end{cases}\]
+\end{lemma}
+\begin{proof}
+Let $\phi=\Gamma h$, $y=W\phi$. From $\phi=W^{-1}y$ one finds $(\Delta_m+\ii\omc m-\sigma)y=Wh+2\ell y_r-(\ell^2-\ell'-\ell/r)y$, that is
+\[ y=\Gamma(Wh)+2\Gamma\bigl((\ell y)_r\bigr)-2\Gamma(\ell'y)-\Gamma\bigl((\ell^2-\ell'-\ell/r)y\bigr).\]
+By duality, $\pr{(\ell y)_r}{\Gamma^*f}=-\pr{\ell y}{(\Gamma^*f)_r+\Gamma^*f/r}$, so $\norm{\Gamma(\ell y)_r}\le(\ka d_m+0.03g_m)\norm y$. With Lemma~\ref{lem:W}(a) the three last terms are at most $\tau_m\norm y$. ($\norm y$ is finite: replace $W$ by weights that are constant for large $r$, with the same bounds for $\ell,\ell',\ell/r$, and pass to the limit.) So $\norm y\le\norm{\Gamma(Wh)}/(1-\tau_m)$. For every $h$, $\norm{Wh}\le\lambda\nY h$. In the second case write $Wh=\Wt h+(W-\Wt)h$: the function $\Wt h$ is annihilated by $\Pi$, because $\Wt$ is constant on cells, and $\abs{W-\Wt}\le(\lambda-1)\Wt$.
+\end{proof}
+Since $L\Gamma h-h=(f_u+\sigma)\Gamma h+f_vK\Gamma h$ and $K$ multiplies the mode $m$ by a number of modulus $k_m=(1+\omc^2m^2)^{-1/2}$, the Cauchy--Schwarz inequality gives, with any $\vartheta>0$,
+\begin{equation}\label{eq:delta}
+\nY{L\Gamma h-h}\le\delta\,\nY h,\qquad\delta=\lambda\Bigl(\sup_m\bigl[(1+\vartheta)(F_1\bar g_m)^2+(1+\vartheta^{-1})(F_2k_m\bar g_m)^2\bigr]\Bigr)^{1/2}.
+\end{equation}
+The supremum runs over the modes in $h$. We obtain $\delta_1$ for functions $h$ with support in $r\le R_1$ and $\Pi h=0$, and $\delta_M=\lambda(F_1+F_2k_{41})\,g_{41}/(1-\tau_{41})$ for functions with modes $\abs m>M$ only and support in $r\ge R_1$. (For these $\Wt=W$ on the support, hence $\norm{Wh}=\nY h$, and the factor $\lambda$ in $\bar g_m$ is not needed.) In both cases the largest value comes from $\abs m=41$, where $g_{41}=0.0178$.
+
+\subsection{The core}\label{sec:core}
+Let $\mathcal V$ be the space of functions $z=\sum_{\abs m\le M}z_m(r)\ee^{\ii m\theta}$ of class $C^1$ with $z=0$ for $r\ge R_2$, such that $\sqrt rz_m$ is a polynomial of degree at most $11$ on each cell and $z_m=r^{\abs m}p_m(r^2)$ with $\deg p_m\le12$ on the unit disk. For $x=(z,\varsigma)\in\mathcal V\times\C$ put $\mathcal Lx=Lz-\varsigma g_0$. The functional $\Pi'$ is defined like $\Pi$, but on the last cell the constant polynomials of the $81$ modes are replaced by one fixed combination of them, $\pr{\mathbf d}{\cdot}$. Then
+\[ H:\mathcal V\times\C\to\operatorname{range}\Pi',\qquad Hx=\Pi'\mathcal Lx \]
+is a map between spaces of the same dimension: for each $m$ there are $13+240\cdot10-2=2411$ parameters in $z_m$ and $12+240\cdot10-1=2411$ conditions, together $81\cdot2411+1=195\,292$ on each side. (The one combination that is kept measures the flux into the neutral mode introduced below: the last cell can carry a force which no other condition sees, see control (4) in Section~\ref{sec:tests}. If it is dropped, or replaced by a combination that does not see this force, the program refuses the certificate below; see Section~\ref{sec:tests}.)
+
+Write $H=(H_1,H_2)$ for the parts with $r<R_1$ and $r>R_1$, and let $q_1=0.12$, $q_2'=0.18$. Let $\abs{H_1x}_{\sharp}$ be the norm of $H_1x$ in $Y$ in which the components with $\abs m\le24$ and degree $\le7$ get the factor $q_1$ and all others the factor $q_2'$.
+\begin{certificate}[core; program \texttt{s5\_core.py}]\label{cert:core}
+There is a positive quadratic form $\mathcal N$ on the range of $H_2$ such that for all $x=(z,\varsigma)\in\mathcal V\times\C$
+\begin{gather*}
+\nY{(1-\Pi')\mathcal Lx}^2\le\abs{H_1x}_\sharp^2+\mathcal N(H_2x),\\
+\nY{z}^2\le14^2\nY{H_1x}^2+\mathcal N(H_2x),\qquad \abs\varsigma^2\le5^2\nY{H_1x}^2+\mathcal N(H_2x),\\ \norm{\Wt^{1/2}z}^2\le13^2\nY{H_1x}^2+\mathcal N(H_2x).
+\end{gather*}
+Here $L$ is replaced by $\Delta+\omc\partial_\theta+\tilde f_u+\tilde f_vK_{\omc}$ with potentials such that for every $\om\in I$, on functions with $\abs m\le M$ and $r\le R_2$, the difference to $L$ has norm at most $3.5\cdot10^{-4}$. Moreover, at $\om=\omc$, $f_u(\ub,K\ub)\in[-20.72,9.90]$, $\abs{f_v(\ub,K\ub)}\le10.89$ and $\ub,K\ub\in[-0.01,1.01]$ for $r\le R_2$.
+\end{certificate}
+By the last three inequalities $H$ is injective, hence bijective. For $g\in Y$ with support in $r\le R_1$ define
+\begin{equation}\label{eq:Ac}
+A_{\mathrm c}g=\bigl(z+\Gamma(1-\Pi)g,\;\varsigma\bigr),\qquad (z,\varsigma)=H^{-1}(\Pi g).
+\end{equation}
+\begin{lemma}\label{lem:core}
+With $q_{\mathrm c}=\bigl((q_2'+14\cdot3.5\cdot10^{-4})^2+\delta_1^2\bigr)^{1/2}$ one has $\nY{L\mathsf Z_{\mathrm c}g-(\mathsf S_{\mathrm c}g)g_0-g}\le q_{\mathrm c}\nY g$ for $A_{\mathrm c}=(\mathsf Z_{\mathrm c},\mathsf S_{\mathrm c})$. Moreover $\abs{\mathsf S_{\mathrm c}g}\le5\nY g$ and $\norm{W^{1/2}\mathsf Z_{\mathrm c}g}\le(13\sqrt{\lambda}+\max_m\bar g_m)\nY g$.
+\end{lemma}
+\begin{proof}
+$H_2x=0$, $H_1x=\Pi g$. So $\mathcal Lx-\Pi g=(1-\Pi')\mathcal Lx$ has norm at most $q_2'\nY{\Pi g}$ for the potential of the certificate, and the change of the potential costs at most $3.5\cdot10^{-4}\nY z\le3.5\cdot10^{-4}\cdot14\nY{\Pi g}$. The function $(1-\Pi)g$ is supported in $r\le R_1$, is annihilated by $\Pi$ for $\abs m\le M$, and \eqref{eq:delta} applies to it. The two errors are added with $\nY{\Pi g}^2+\nY{(1-\Pi)g}^2=\nY g^2$. The bounds follow in the same way, with $W^{1/2}\le\sqrt\lambda\Wt^{1/2}$ and $W^{1/2}\le W$.
+\end{proof}
+\emph{How the certificate is checked.} On the cells with $r>R_1$, where $\Wt=W$ is not constant, $W$ is replaced by its value at the right end of the cell, which is its maximum there; this makes the left sides larger, and on the right side these weights belong to $\mathcal N$. Each form is a sum over the cells: with the coefficients $\xi_j$ of $z$ on the cell $C_j$, which contain the values and slopes $y_{j-1}$, $y_j$ at its two ends, the inequality for $(1-\Pi')\mathcal L$ says $\sum_j\xi_j^*\mathsf F_j\xi_j\ge0$, where $\mathsf F_j$ is a Hermitian matrix of size $972$ ($1054$ for the unit disk together with $\varsigma$). The program finds Hermitian matrices $\mathsf S_j$ of size $162$ such that $\xi_j^*\mathsf F_j\xi_j+y_{j-1}^*\mathsf S_{j-1}y_{j-1}-y_j^*\mathsf S_jy_j\ge0$ for all $\xi_j$, with $\mathsf S_{-1}=0$. The sum over $j$ telescopes, and $y=0$ at $R_2$. Positivity of each matrix is proved by a Cholesky factorization of the matrix minus an explicit multiple of the unit matrix that exceeds all rounding errors (Appendix~\ref{app:rounding}). For $\mathcal N$ the squares of the components of $H_2x$ are taken with weights that grow by the factor $4$ from cell to cell up to a limit; any positive weights are allowed, because $H_2x=0$ in the application. The matrices $\mathsf S_j$ are produced by elimination of the inner variables of $C_j$ and a small reduction of the diagonal; since only the inequality is used, it does not matter how they were found.
+
+The form for $(1-\Pi')\mathcal L$ is the sum of $\nY{\mathcal Lx}^2$ and of terms with $\Pi'\mathcal Lx$. For its computation the potentials are replaced on each cell by trigonometric polynomials with $\abs l\le50$ whose coefficients, in the variable $\theta$, are polynomials of degree $18$ in $r$, and $1/r^2$ by a polynomial. In the variable $\sqrt rz$ the operator $\Delta$ becomes $\partial_r^2+(\frac14-m^2)/r^2$. So $\sqrt r\,\mathcal Lx$ is a polynomial in $r$ of degree at most $29$ in each mode, and the integrals are computed exactly by Gauss quadrature. On the unit disk nothing is replaced, since everything is a polynomial.
+
+\subsection{The outer region: convolution operators}
+In the outer region we use the variables $(r,\psi)$ with $\psi=\theta+\varphi(r)$ and write a function as $\sum_m G_m(r)\ee^{\ii m\psi}$, $G(r)=(G_m(r))$. The operator is
+\begin{equation}\label{eq:Lout}
+\begin{gathered}
+L=D^2+\tfrac1rD+\tfrac1{r^2}\partial^2+\omc\partial+p+\hat pK,\\ p=f_u(U,KU)=\sum_{j=0}^{2J}p_jr^{-j},\qquad \hat p=f_v(U,KU)=\sum_{j=0}^{2J}\hat p_jr^{-j}.
+\end{gathered}
+\end{equation}
+For a matrix valued function $T(\mu)$ let $T*$ be the operator which multiplies the Laplace transform $\int\ee^{-\mu r}G(r)\dd r$ by $T(\mu)$ on the line $\re\mu=0$.
+\begin{lemma}\label{lem:conv}
+Let $T$ be continuous and bounded on the strip $-\ka\le\re\mu\le0$ and analytic in its interior, and let $\norm{T(\mu)}\le C$ on the two lines $\re\mu=0$ and $\re\mu=-\ka$. Then for all $G\in L^2(\R)$ with support in $r\ge0$ and $W_{\mathrm c}G\in L^2$
+\[ \norm{W_{\mathrm c}\,(T*G)}_{L^2(\R)}\le C\,\norm{W_{\mathrm c}G}_{L^2(\R)} .\]
+\end{lemma}
+\begin{proof}
+Let $G$ be bounded with compact support; such functions are dense. The transform of $\ee^{tr}G$ is $\widehat G(\mu-t)$, so by Cauchy's theorem $\ee^{tr}(T*G)=T(\cdot-t)*(\ee^{tr}G)$ for $0\le t\le\ka$, and by the three lines theorem $\norm{\ee^{tr}(T*G)}\le C\norm{\ee^{tr}G}$. Taking adjoints, $\norm{\ee^{-tr}(T^\dagger*f)}\le C\norm{\ee^{-tr}f}$ for the adjoint convolution $T^\dagger*$. By \eqref{eq:Wc}, $W_{\mathrm c}^{-2}=\ka^{-24}\int_0^\ka t^{23}\ee^{-2tr}\dd t$. We square, multiply with $\ka^{-24}t^{23}$ and integrate: $\norm{W_{\mathrm c}^{-1}(T^\dagger*f)}\le C\norm{W_{\mathrm c}^{-1}f}$. The adjoint of this inequality is the assertion.
+\end{proof}
+There is no loss of a constant here although the weight is not a pure exponential; this is the reason for the choice \eqref{eq:Wc}. Because $W^2r$ is a multiple of $W_{\mathrm c}^2$ for $r\ge60$, the lemma holds with the norm $\norm{W\cdot}$ if $G$ is supported in $r\ge R_1$ and the result is considered for $r\ge60$.
+
+\subsection{The bordered Bloch matrix}\label{sec:bordered}
+Let $\mathbf B$ be the matrix of $k^2\partial^2+\omc\partial+p_0+\hat p_0K$ on the modes $\abs m\le M$, that is, compressed to them. Since $Q'$ is annihilated by the full operator, $\mathbf B$ is nearly singular. The program chooses explicit vectors $\nv\approx(\widehat{Q'}(m))_{\abs m\le M}$ (a column) and $\ev$ (a row) with $\ev\,(2k\partial\nv)=1$, and with the orthogonal projections $P_\nv$, $P_\ev$ on $\nv$ and $\ev^*$ it defines $\widehat{\mathbf B}=(1-P_\ev)\mathbf B(1-P_\nv)$; so $\widehat{\mathbf B}\nv=0$, $\ev\widehat{\mathbf B}=0$, and $\mathcal X=\mathbf B-\widehat{\mathbf B}$ is tiny. For $\mu\in\C$ let
+\[ \Bm(\mu)=\widehat{\mathbf B}+2k\mu\partial+\mu^2,\qquad\cv(\mu)=2k\partial\nv+\mu\nv,\qquad\ms(\mu)=\frac1{1-\mu^2}. \]
+Then $\Bm(\mu)\nv=\mu\,\cv(\mu)$: the matrix $\Bm(0)$ is singular, and $\Bm(\mu)^{-1}$ has a pole at $0$. This is the neutral mode: a shift of the phase of the wave train. We separate it with a bordered matrix, which has no pole.
+\begin{lemma}\label{lem:bordered}
+Let $\hv$ be a row vector and suppose that the matrix $\bigl(\begin{smallmatrix}\Bm(\mu)&\cv(\mu)\\ \hv&0\end{smallmatrix}\bigr)$ is invertible. For a column $g$ let $w$, $\beta$ be the solution of $\Bm(\mu)w+\cv(\mu)\beta=g$, $\hv w=0$, and put $\eta=\ev(2k\partial+\mu)w$ and
+\begin{equation}\label{eq:Rdef}
+\Rm(\mu)g=w-\nv\bigl(\eta+\beta\,\ev\nv+\mu\,\ms(\mu)\,\ev g\bigr).
+\end{equation}
+Then $\Bm(\mu)\Rm(\mu)+\ms(\mu)\,\cv(\mu)\,\ev=1$.
+\end{lemma}
+\begin{proof}
+Multiply the equation for $w$ by $\ev$: since $\ev\widehat{\mathbf B}=0$ and $\ev\cv(\mu)=1+\mu\,\ev\nv$, one gets $\mu\eta+(1+\mu\,\ev\nv)\beta=\ev g$. Therefore
+\[ \Bm(\mu)\Rm(\mu)g=g-\cv\beta-\mu\cv\bigl(\eta+\beta\,\ev\nv+\mu\ms\,\ev g\bigr)=g-\cv\bigl(\ev g+\mu^2\ms\,\ev g\bigr)=g-\ms\,\cv\,\ev g .\qedhere\]
+\end{proof}
+Since $\hv$ and the program's vectors are arbitrary, nothing has to be assumed about their accuracy. The matrix $\Rm(\mu)$ is analytic where the bordered matrix is invertible, also at $\mu=0$.
+
+\subsection{The approximate inverse in the outer region}
+Let $g_2\in Y$ have support in $r\ge R_1$ and modes $\abs m\le M$, with coefficients $G(r)$ in the variables $(r,\psi)$. (The change from $\theta$ to $\psi$ multiplies the mode $m$ by $\ee^{-\ii m\varphi(r)}$ and does not change any norm.) Let $\Phi=\partial U=\sum_jQ_j'r^{-j}$, and
+\begin{equation}\label{eq:phase}
+\phi'=\ms*(\ev G)=\tfrac12\int\ee^{-\abs{r-\rho}}\,\ev G(\rho)\dd\rho,\qquad \phi(r)=-\int_r^\infty\phi'(t)\dd t,\qquad y=\Rm*G+\Phi\,\phi .
+\end{equation}
+Here $\ms*$ is the convolution with $\frac12\ee^{-\abs r}$, whose Laplace transform is $\ms(\mu)$. With the matrices of $p_j+\hat p_jK$ from the modes $\abs m\le M$ to all modes, let
+\begin{equation}\label{eq:Cj}
+\mathcal C_j(\mu)=2\al_j\mu\,\partial-(j-2)\al_{j-1}\partial+\bigl[\al^2\bigr]_j\partial^2+\delta_{j1}\mu+\delta_{j2}\partial^2+p_j+\hat p_jK\quad(j\ge1),
+\end{equation}
+where $[\al^2]_j=\sum_i\al_i\al_{j-i}$, and let $\mathbf v_j=2V_j'+Q_{j-1}'$, so that $2D\Phi+\Phi/r=\sum_j\mathbf v_jr^{-j}$.
+\begin{lemma}\label{lem:tail}
+For $r\ge60$
+\begin{equation}\label{eq:tailid}
+Ly=G+\sum_{j\ge0}r^{-j}\,\Tm_j*G+\phi\,\partial F_{\omc}(U),
+\end{equation}
+where, on the modes $\abs m\le M$ and $\abs m>M$ respectively,
+\begin{align*}
+\Tm_0&=\mathcal X\Rm+\ms\,(\mathbf v_0+\mu Q_0'-\cv)\,\ev,&\Tm_0&=(p_0+\hat p_0K)\Rm+\ms\,(\mathbf v_0+\mu Q_0')\,\ev,\\
+\Tm_j&=\mathcal C_j\Rm+\ms\,(\mathbf v_j+\mu Q_j')\,\ev\qquad(j\ge1).
+\end{align*}
+\end{lemma}
+\begin{proof}
+$D^2=\partial_r^2+2\al\partial\partial_r+\al'\partial+\al^2\partial^2$. Collecting the powers of $1/r$ in \eqref{eq:Lout} gives, on functions $\Rm*G$, the symbol $\mathbf B+2k\mu\partial+\mu^2$ on the modes $\abs m\le M$ and $p_0+\hat p_0K$ on the others at order $0$, and \eqref{eq:Cj} at order $j\ge1$. (The term $\al'\partial$ contributes $-(j-1)\al_{j-1}\partial$ and $\frac1rD$ contributes $\al_{j-1}\partial+\delta_{j1}\mu$.) Next,
+\[ L(\Phi\phi)=(L\Phi)\phi+\bigl(2D\Phi+\tfrac1r\Phi\bigr)\phi'+\Phi\phi'' ,\]
+and $L\Phi=\partial F_{\omc}(U)$, because $\Phi=\partial_\theta U$ and $F$ commutes with rotations. The functions $\phi'$, $\phi''$ have the symbols $\ms\ev$ and $\mu\ms\ev$. At order $0$ and $\abs m\le M$ the sum is $(\Bm+\mathcal X)\Rm+\ms(\mathbf v_0+\mu Q_0')\ev$, and Lemma~\ref{lem:bordered} replaces $\Bm\Rm$ by $1-\ms\cv\ev$.
+\end{proof}
+Because $\mathbf v_0=2kQ''$ and $\cv\approx2kQ''+\mu Q'$, the low part of $\Tm_0$ is tiny; the high part is the leak of the modes $\abs m\le M$ into the others. The factor $\Phi$, the exact derivative of the series, and not only $Q'$, has the effect that $\phi$ itself appears only in the last term of \eqref{eq:tailid}, which is of order $r^{-19}$.
+
+\begin{certificate}[tail; program \texttt{s6\_tail.py}]\label{cert:tail}
+The bordered matrix of Lemma~\ref{lem:bordered} is invertible for all $\mu$ in the closed strip $-\ka\le\re\mu\le0$. On the lines $\re\mu=-\ka$ and $\re\mu=0$ the spectral norms satisfy (where two numbers are given, for the output modes $\abs m\le M$ and $\abs m>M$)
+\begin{gather*}
+\norm{\Tm_0}\le4\cdot10^{-6},\ 0.1425;\quad\norm{\Tm_1}\le10.11,\ 0.0542;\quad\norm{\Tm_2}\le35.1,\ 0.0336;\quad\norm{\Tm_3}\le22.8;\\
+\norm{\Rm}\le1.4811,\qquad\norm{(\mu+k\partial)\Rm}\le2.6874,\qquad\norm{\partial\Rm}\le5.7768,\qquad\norm{\ev}\le1.1153,
+\end{gather*}
+and $\sum_{j\ge4}60^{-j}\norm{\Tm_j}$ together with the output modes $\abs m>100$ of $\Tm_0,\dots,\Tm_3$ is at most $4\cdot10^{-5}$. For $r\ge120$: $f_u(U,KU)\in[-20.75,9.91]$, $\abs{f_v(U,KU)}\le10.43$, $U,KU\in[-0.01,1.01]$.
+\end{certificate}
+\emph{How the certificate is checked.} The symbols for $\mu$ and $\bar\mu$ are conjugate up to the reflection $m\to-m$, so $\im\mu\ge0$ suffices. For $\abs{\im\mu}\ge48$ the matrix $\Bm(\mu)$ is dominated by its diagonal $(\mu+\ii km)^2+\ii\omc m$, whose real part is at most $\ka^2-(48-40k)^2$; so $\norm{\Bm(\mu)^{-1}}\le1.3\cdot10^{-3}$. Since $\Bm(\mu)^{-1}\cv(\mu)=\nv/\mu$ and $\hv\nv\ne0$, the bordered matrix is invertible there too, and $\Rm(\mu)=\Bm(\mu)^{-1}(1-\ms\,\cv\,\ev)$. This gives $\norm\Rm\le1.3\cdot10^{-3}$, for the output modes $\abs m\le M$ of $\Tm_0,\Tm_1,\Tm_2$ the bounds $4\cdot10^{-9}$, $1.35$, $8.91$, for the modes $\abs m>M$ the bounds $0.079$, $0.030$, $0.022$, and $\norm{\Tm_3}\le4.90$. The program checks one by one that these numbers are smaller than those found for $\abs{\im\mu}\le48$; so the latter are bounds on the whole lines. For $\abs{\im\mu}\le48$ the program computes the inverse of the bordered matrix at $2503$ points of each line, at distances $\delta\le0.03$, and verifies it. In a disk $\abs{\mu'-\mu}\le\varrho=0.08$ around such a point the bordered matrix changes by a matrix with vanishing last row, namely $(2(\mu'-\mu)(k\partial+\mu)+(\mu'-\mu)^2,\ (\mu'-\mu)\nv)$; its product with the inverse, on inputs $(g,0)$, has norm at most $\vartheta\le0.339$. So the bordered matrix is invertible in these disks, they cover the strip, because $\varrho^2>(\ka/2)^2+(\delta/2)^2$, and the Neumann series bounds all symbols in the disks. Between neighbouring points $\mu_1,\mu_2$ of a line one has
+\begin{equation}\label{eq:chord}
+\norm{T(\mu)}\le\max_i\norm{T(\mu_i)}+\frac{\delta^2}8\sup\norm{T''}\le\max_i\norm{T(\mu_i)}+\frac{\delta^2}{4}\max_i\frac{S_i}{(\varrho-\delta/2)^2},
+\end{equation}
+where $S_i$ is the bound in the disk around $\mu_i$ and $T''$ is estimated by Cauchy's inequality at the nearer of the two points.
+
+\medskip
+Now the function $y$ is cut off. Let $\chi(r)=3t^2-2t^3$ with $t=(r-60)/(R_1-60)\in[0,1]$, $\chi=0$ for $r\le60$ and $\chi=1$ for $r\ge R_1$. Since $\chi G=G$,
+\begin{equation}\label{eq:cut}
+L(\chi y)=g_2+\chi(Ly-G)+g_{\mathrm c},\qquad g_{\mathrm c}=[\Delta,\chi]y=2\chi'Dy+(\chi''+\tfrac1r\chi')y .
+\end{equation}
+$g_{\mathrm c}$ is supported in $60\le r\le R_1$, the domain of $A_{\mathrm c}$.
+\begin{lemma}\label{lem:gc}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item $\nY{\chi(Ly-G)}\le q_{\mathrm t}\nY{g_2}$ with
+\begin{equation}\label{eq:qT}
+q_{\mathrm t}=\lambda\Bigl[\Bigl(\bigl(\textstyle\sum_{j\le2}x_j\norm{\Tm_j}_{\mathrm{low}}\bigr)^2+\bigl(\sum_{j\le2}x_j\norm{\Tm_j}_{\mathrm{high}}\bigr)^2\Bigr)^{1/2}+x_3\norm{\Tm_3}+4\cdot10^{-5}+3\cdot10^{-5}+10^{-12}\Bigr],
+\end{equation}
+where $x_j=\sup_r\chi(r)r^{-j}$: $x_0=1$, $x_1\le0.0103$, $x_2\le1.1\cdot10^{-4}$, $x_3\le1.2\cdot10^{-6}$.
+\item For $60\le r\le R_1$, $\abs{\phi(r)}\le\norm\ev I_1(r)\norm{Wg_2}$ and $\abs{\phi'(r)}\le\norm\ev I_2(r)\norm{Wg_2}$, where
+\[ I_1(r)^2=\int_{R_1}^\infty\bigl(1-\tfrac12\ee^{-(\rho-r)}\bigr)^2\frac{\dd\rho}{W(\rho)^2\rho},\qquad I_2(r)^2=\int_{R_1}^\infty\tfrac14\ee^{-2(\rho-r)}\frac{\dd\rho}{W(\rho)^2\rho}. \]
+\item $\nY{g_{\mathrm c}}\le(\gamma_{\mathrm n}+\gamma_{\mathrm r})\nY{g_2}$, where, with norms of $\ell^2$ of the Fourier coefficients,
+\begin{gather*}
+\gamma_{\mathrm n}=\lambda\norm\ev\Bigl(\int_{60}^{R_1}W^2r\bigl(I_1\norm{2\chi'D\Phi+(\chi''+\tfrac1r\chi')\Phi}+2\chi'I_2\norm\Phi\bigr)^2\dd r\Bigr)^{1/2},\\
+\gamma_{\mathrm r}=\lambda\Bigl[\sup2\chi'\bigl(\norm{(\mu+k\partial)\Rm}+\sup_{r\ge60}\abs{\al(r)-k}\,\norm{\partial\Rm}\bigr)+\sup\abs{\chi''+\tfrac1r\chi'}\,\norm\Rm\Bigr].
+\end{gather*}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Lemma~\ref{lem:conv} for each symbol; the number $4\cdot10^{-5}$ comes from Certificate~\ref{cert:tail}, the number $3\cdot10^{-5}$ is the change of the symbols with $\om\in I$ (Lemma~\ref{lem:omega}(c)), and $10^{-12}$ is a bound for the last term of \eqref{eq:tailid}, obtained from \eqref{eq:deriv}, Certificate~\ref{cert:series} and the bounds for $\phi$ in (b) and in Lemma~\ref{lem:Aout}. (b) By \eqref{eq:phase}, $\phi(r)=-\int(1-\frac12\ee^{-(\rho-r)})\,\ev G(\rho)\dd\rho$ for $r\le R_1$, because $\int_r^\infty\frac12\ee^{-\abs{t-\rho}}\dd t=1-\frac12\ee^{-(\rho-r)}$ for $r<\rho$. Use the Cauchy--Schwarz inequality with the weight $W^2\rho$. (c) $g_{\mathrm c}$ is the sum of $2\chi'D(\Rm*G)+(\chi''+\frac1r\chi')\Rm*G$, where $D(\Rm*G)=((\mu+k\partial)\Rm)*G+(\al-k)\partial\Rm*G$, and of $(2\chi'D\Phi+(\chi''+\frac1r\chi')\Phi)\phi+2\chi'\Phi\phi'$.
+\end{proof}
+\begin{lemma}\label{lem:Aout}
+Define $A_2g_2=(\chi y,0)-A_{\mathrm c}g_{\mathrm c}$. Then $A_2$ satisfies \eqref{eq:rightinv} on these functions with $q$ replaced by $q_2=q_{\mathrm t}+q_{\mathrm c}(\gamma_{\mathrm n}+\gamma_{\mathrm r})$. Moreover $\norm{W^{1/2}\chi y}\le D_{\mathrm t}\nY{g_2}$ with
+\[ D_{\mathrm t}=\frac{\norm\Rm}{W(60)^{1/2}}+\norm\ev\sup_{r\ge60}\norm{\Phi}\Bigl(\int_{60}^{R_1}Wr\chi^2I_1^2\dd r+\int_{R_1}^\infty Wr\,I_3^2\dd r\Bigr)^{1/2}, \]
+where $I_3(r)^2=\int_r^\infty\frac{\dd\rho}{W^2\rho}+\frac{0.143}{W(r)^2r}$.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:cut} and Lemma~\ref{lem:core}, $L\chi y-(L\mathsf Z_{\mathrm c}g_{\mathrm c}-(\mathsf S_{\mathrm c}g_{\mathrm c})g_0)=g_2+\chi(Ly-G)-(\text{error of }A_{\mathrm c}\text{ on }g_{\mathrm c})$. For the bound of $\phi$ for $r\ge R_1$: the part $\rho<r$ of the integral contributes $\frac14\int_{R_1}^r\ee^{-2(r-\rho)}\frac{\dd\rho}{W^2\rho}$, and by Lemma~\ref{lem:W}(b) $\frac{1}{W(\rho)^2\rho}\le\frac{1}{W(r)^2r}(r/\rho)^{24}$; the function $(r/\rho)^{24}\ee^{-2(r-\rho)}$ has a logarithmic derivative in $\rho$ of at least $2-0.24=1.76$, so the integral is at most $\frac1{4\cdot1.76}\frac1{W(r)^2r}$. So $\abs{\phi(r)}\le\norm\ev I_3(r)\norm{Wg_2}$. The integrals converge because $W\sim r^{11.5}$.
+\end{proof}
+\subsection{The change with the frequency}\label{sec:omega}
+For $\om\in I$ we use $A_{\mathrm c}$ and $\Gamma$ as constructed at $\omc$. In the outer region we use $\Rm$, $\ev$ of $\omc$, but the variable $\psi_\om=\theta+\varphi_\om(r)$ and the function $\Phi_\om$ of $\om$; that is, the construction \eqref{eq:phase} is conjugated with a rotation that depends on $r$. The phases are normalized by $\varphi_\om(60)=\varphi_{\omc}(60)$. The operator $L=L_\om$ in \eqref{eq:rightinv} is the one of $\om$. The additional errors are small multiples of $\delta_0=5\cdot10^{-10}$.
+\begin{lemma}\label{lem:omega}
+Let $\dot u$ be the largest change of $\ub_\om$ between $\omc$ and $\om$, taken at fixed $r$ and fixed angle $\theta$ for $r\le60$, and at fixed $r$ and $\psi$ for $r\ge60$. Let $\dot v=\dot u+\frac{2\delta_0}{\omc}\cdot1.01$ and $\dot f=168.4\,\dot u+45.9\,(\dot u+\dot v)$. Then
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item on functions with modes $\abs m\le M$ in $r\le R_2$ the operator $L_\om-L_{\omc}$ has a norm of at most
+\[ \dot f+\delta_0M+\delta_0F_2(M+1)+\sup_{60\le r\le R_2}\abs{\varphi_\om-\varphi_{\omc}}\sum_l\abs l\bigl(\sup\abs{\widehat{f_u}(l)}+\sup\abs{\widehat{f_v}(l)}\bigr); \]
+\item $\norm{(L_\om-L_{\omc})\Gamma}\le\dot f/\sigma+\delta_0(1+F_2)$;
+\item the symbols $\Tm_j$ change such that $\sum_jr^{-j}\Tm_j$ changes for $r\ge60$ by an operator of norm at most
+\begin{align*}
+&2\dot\al M\norm{\mu\Rm}+\bigl(\dot\al'+\tfrac{\dot\al}{60}+\delta_0\bigr)\norm{\partial\Rm}+(2\abs\al+\dot\al)\dot\al\,\norm{\partial^2\Rm}+\bigl(\dot f+\delta_0F_2(M+1)\bigr)\norm\Rm\\
+&\quad+1.02\,\norm\ev\bigl(2\norm{D\Phi_\om-D\Phi_{\omc}}+\tfrac{61}{60}\norm{\Phi_\om-\Phi_{\omc}}\bigr),
+\end{align*}
+where $\dot\al$, $\dot\al'$ bound the changes of $\al(r)$, $\al'(r)$ for $r\ge60$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For $u,v\in[-0.05,1.05]$ one has $\abs{f_{uu}}\le168.4$, $\abs{f_{uv}}\le45.9$ by \eqref{eq:fuu} and $f_{vv}=0$. Since $\om\partial_\theta K=K-1$, $\partial_\om K=\partial_\theta K^2=(K^2-K)/\om$ has norm at most $2/\om$ on bounded functions, and $\abs{\ub}\le1.01$, which gives $\dot v$; its multipliers have modulus $\abs m/(1+\om^2m^2)\le1$, which gives the terms with $F_2$. $(\om-\omc)\partial_\theta$ is at most $\delta_0M$ on modes $\abs m\le M$, and $\abs{m}g_m\le1/\omc$. A shift of the phase of a function by $\dot\varphi$ changes it by at most $\abs{\dot\varphi}\sum_l\abs l\abs{\hat f(l)}$. (c) is read off from \eqref{eq:Cj} and Lemma~\ref{lem:tail}, whose identity holds for each $\om$ with the functions $U_\om$, $\Phi_\om$; one uses $\abs\ms,\abs{\mu\ms}\le1.01$ on the two lines.
+\end{proof}
+In numbers, (a) together with the replacement of $\varphi$ by a piecewise quadratic function for $60<r<120$ (an error of the phase of at most $\frac{h^3}{8}\sup\abs{\al''}$ on each cell of length $h=\frac12$, the main part) and the interpolation error of the potentials gives the number $3.5\cdot10^{-4}$ of Certificate~\ref{cert:core}. (b) is included in $\delta_1$ and $\delta_M$: the change of $f_u$ and $f_v$ is added to $F_1$ and $F_2$, and $\delta_0$ is added to the result. This is enough for the two terms with $\delta_0$, because $\abs m\bar g_m\le0.77$ for all $m$, and the change of $K$ on the mode $m$ contributes at most $\delta_0F_2\abs m\bar g_m/(1+\omc^2m^2)\le0.03\,\delta_0$. The number in (c) is below $3\cdot10^{-5}$ and is included in $q_{\mathrm t}$.
+\subsection{Assembly}
+\begin{proposition}\label{prop:A}
+For $g\in Y$ let $g_1=1_{r<R_1}g$, and let $g_2$, $g_3$ be the parts of $g-g_1$ with modes $\abs m\le M$ and $\abs m>M$. Then $Ag=A_{\mathrm c}g_1+A_2g_2+(\Gamma g_3,0)$ satisfies \eqref{eq:rightinv} for every $\om\in I$ with
+\[ q=\bigl(q_{\mathrm c}^2+q_2^2+\delta_M^2\bigr)^{1/2}. \]
+Moreover, with $\Lambda=(1+(\gamma_{\mathrm n}+\gamma_{\mathrm r})^2)^{1/2}$, $\abs{\mathsf Sg}\le5\Lambda\nY g$ and $\norm{W^{1/2}\mathsf Zg}\le D_1\nY g$, $D_1=\Lambda(13\sqrt\lambda+\max_m\bar g_m)+D_{\mathrm t}+\bar g_{41}$. $A$ may be replaced by its real part, so that $\mathsf Zg$, $\mathsf Sg$ are real for real $g$.
+\end{proposition}
+\begin{proof}
+The three errors have norms at most $q_{\mathrm c}\nY{g_1}$, $q_2\nY{g_2}$, $\delta_M\nY{g_3}$, and $\nY g^2=\sum\nY{g_i}^2$. $A_{\mathrm c}$ is applied to $g_1-g_{\mathrm c}$, whose norm is at most $\nY{g_1}+(\gamma_{\mathrm n}+\gamma_{\mathrm r})\nY{g_2}\le\Lambda\nY g$. The operators $L$, $K$ and the function $g_0$ are real. So for real $g$ the real parts of $\mathsf Zg$ and $\mathsf Sg$ satisfy \eqref{eq:rightinv} with $\re Eg$ in place of $Eg$.
+\end{proof}
+\begin{certificate}[assembly; program \texttt{s7\_assembly.py}]\label{cert:assembly}
+The numbers above satisfy $\delta_1\le\dOne$, $\delta_M\le\dM$, $q_{\mathrm c}\le\qCore$, $q_{\mathrm t}\le\qTail$, $\gamma_{\mathrm n}\le\gNeu$, $\gamma_{\mathrm r}\le\gReg$, $q_2\le\qTwo$, and
+\[ q\le\qTot,\qquad\Theta\le\Thet,\qquad \abs{\mathsf Sg}\le5.79\nY g,\qquad D_1\le15.8,\qquad D_{\mathrm g}\le72.8,\qquad K_0\le\Kzero. \]
+(The program computes with more digits than are printed here. From the rounded numbers of this paper, with $D_{\mathrm t}\le0.569$ and $\max_m\bar g_m\le0.0186$, one gets by hand $q\le0.597$, $\Theta\le2.49$, $K_0\le2.73\cdot10^5$ and in \eqref{eq:sign} the error $4.4\cdot10^{-10}$, which is sufficient as well.)
+With $\ub_\om$ and $\rho$ from Section~\ref{sec:approx}, $4K_0\Theta^2\nY\rho<1$ for all $\om\in I$ (the left side is below $3\cdot10^{-4}$), the condition on $\sup\abs{\mathsf Zh}$ in Lemma~\ref{lem:nonlin} holds, and
+\begin{equation}\label{eq:sign}
+\pm\bar s(\om_\pm)\ge\sEnd>\sErr\ge5.79\,\Theta\nY\rho\,(1+4K_0\Theta^2\nY\rho)\quad\text{at }\om_\pm=\omc\pm3\cdot10^{-10}.
+\end{equation}
+The smallest half width for which the program finds the change of sign is $\sMin$.
+\end{certificate}
+
+\section{The approximate solution}\label{sec:approx}
+For $r\ge60$ let $\ub_\om=U$, the exact series \eqref{eq:U} with the functions of Certificate~\ref{cert:series} for the frequency $\om$. For $r<60$ let
+\[ \ub_\om=u_0+(\om-\omc)u_1,\qquad\bar s(\om)=s_0+(\om-\omc)s_1, \]
+where $u_0,u_1$ are explicit functions, stored as tables of floating-point numbers. On the unit disk they are combinations of $r^{\abs m}p(r^2)\ee^{\ii m\theta}$ of degree at most $44$; on each of $70$ cells between $1$ and $60$ (of length $\frac14$, $\frac12$ or $1$) they are polynomials of degree $13$ in $r$ times $\ee^{\ii m(\theta+\tilde\varphi(r))}$, $\abs m\le112$, where $\tilde\varphi'$ is continuous and linear on each cell; the constants in $\varphi_\om$ are chosen such that $\varphi_\om(60)=\tilde\varphi(60)$ for all $\om\in I$. They are of class $C^1$. In the last cell $59<r<60$ two cubic polynomials in $r$ with coefficients in $\ell_\nu$ are added such that $\ub_\om$ is of class $C^1$ at $r=60$, for each $\om\in I$ and with the exact series on the outside. So $\ub_\om$ is of class $C^1$ in the plane and piecewise smooth, and $F_\om(\ub_\om)$ is a bounded function without singular part at the joints. The function $u_0$ is the result of Newton's method for the equation $F_{\omc}(u)=sg_0$ with $s$ as an unknown, and $u_1\approx\partial_\om u$. How they were found is irrelevant for the proof.
+\begin{certificate}[residual; program \texttt{s4\_residual.py}]\label{cert:res}
+$s_0=-4.28\cdot10^{-14}$ and $s_1=1.88775829\ldots$ For $e=\om-\omc$, $\abs e\le5\cdot10^{-10}$,
+\[ \nY{F_\om(\ub_\om)-\bar s(\om)g_0}\le\lambda\bigl(2.69\cdot10^{-11}+7.04\cdot10^{-10}\abs e+3.34\cdot10^7e^2\bigr), \]
+and, computed with more digits, the right side is at most $\rhoI$.
+\end{certificate}
+\emph{How the certificate is checked.} On each cell $r^2F_{\omc}(u_0)$ and the coefficient of $e$ in $r^2F_\om(\ub_\om)$ are polynomials in $r$ of degree at most $41$ and trigonometric polynomials in $\theta$ of degree at most $336$. So the integral of $r\abs{r^2F}^2$ over a cell is given exactly by $42$ Gauss points in $r$ and $720$ points in $\theta$. The values are computed in ball arithmetic with $100$ bits. The terms of order $e^2$ are estimated by sums of moduli of coefficients; the factor $3.34\cdot10^7$ looks large, but $e^2\le2.5\cdot10^{-19}$. For $r\ge60$ the numbers $\epsilon_j$ of Certificate~\ref{cert:series} are used; this part contributes $1.6\cdot10^{-11}$.
+
+\section{End of the proof}\label{sec:end}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\emph{Step 1: solutions with an error $s(\om)g_0$.} By Proposition~\ref{prop:A} and Certificate~\ref{cert:assembly} the assumptions of Lemma~\ref{lem:nonlin} and Proposition~\ref{prop:fp} hold for every $\om\in I$. We get a unique $h_\om$ in the ball, real by uniqueness, $z_\om=\mathsf Z_\om h_\om$ and $s(\om)=\bar s(\om)+\mathsf S_\om h_\om$ with
+\begin{equation}\label{eq:sg0}
+F_\om(\ub_\om+z_\om)=s(\om)\,g_0 .
+\end{equation}
+
+\emph{Step 2: $s$ is continuous on $I$.} Let $\Psi_\om(h)$ be the right side of \eqref{eq:fp}. All $\Psi_\om$ are contractions with a common constant $\vartheta<1$ on balls with a common radius, hence $\nY{h_\om-h_{\om'}}\le(1-\vartheta)^{-1}\nY{\Psi_\om(h_{\om'})-\Psi_{\om'}(h_{\om'})}$. So it is enough that for \emph{fixed} $h$ the terms $\rho_\om$, $E_\om h$, $N_\om(\mathsf Z_\om h)$ in $Y$ and the number $\mathsf S_\om h$ depend continuously on $\om$; for $(1+E_\om)^{-1}$ use $(1+E_\om)^{-1}-(1+E_{\om'})^{-1}=(1+E_\om)^{-1}(E_{\om'}-E_\om)(1+E_{\om'})^{-1}$.
+
+$A_{\mathrm c}$ and $\Gamma$ do not depend on $\om$. In $A_2$ the convolution is conjugated with the multiplication of the mode $m$ by $\ee^{\ii m(\varphi_\om(r)-\varphi_{\omc}(r))}$, $\abs m\le M$. The difference of the phases is not bounded in $r$, so these operators are not continuous in norm; but applied to a fixed function they are continuous, by dominated convergence. The same holds for the multiplication with $f_u(\ub_\om,K\ub_\om)$ and the other coefficients, which are bounded uniformly and converge pointwise. The operator $(\om-\omc)\partial_\theta$ is bounded on the range of $\mathsf Z_\om$. So $E_\om h$, $\mathsf S_\om h$ and $W^{1/2}\mathsf Z_\om h$ (in $L^2$) are continuous. Since $\nabla(W^{1/2}\mathsf Z_\om h)$ is bounded in $L^2$ by Lemma~\ref{lem:nonlin}, the inequality of Ladyzhenskaya shows that $W^{1/2}\mathsf Z_\om h$ is continuous in $L^4$, and $N_\om(\mathsf Z_\om h)$ is continuous in $Y$ (for the cubic terms use the uniform bound of $\sup\abs{\mathsf Z_\om h}$). Finally $\rho_\om$ depends continuously on $\om$, uniformly for $r<60$; for $r>60$ it converges pointwise and is dominated by $\sum_{j\ge19}\epsilon_jr^{-j}$, whose square is integrable with the weight $W^2r$, which grows like $r^{24}$. No derivative of the spiral with respect to $\om$ was used.
+
+\emph{Step 3: sign change.} By \eqref{eq:hbound} and \eqref{eq:sign}, $\abs{s(\om)-\bar s(\om)}\le\sErr<\abs{\bar s(\om)}$ at the two points $\om=\omc\pm3\cdot10^{-10}$, where $\bar s$ has opposite signs. So $s(\om_*)=0$ for some $\om_*$ between them. By \eqref{eq:sg0} the function $U_*=\ub_{\om_*}+z_{\om_*}$ satisfies $F_{\om_*}(U_*)=0$ exactly. It is bounded and real. By Lemma~\ref{lem:K} it is smooth and gives a solution of \eqref{eq:model} with (i).
+
+\emph{Step 4: far field.} Let $W_1=W\,(1+r^2)^{-3/4}$. We show that $W_1z$ is bounded for $z=z_{\om_*}$, so $z=O(r^{-10})$. In Proposition~\ref{prop:A} all parts of $z$ except $\Phi\phi$ have finite norm $\norm{W\cdot}$, and $\abs{\Phi\phi}\le C/W$ by Lemma~\ref{lem:Aout} and Lemma~\ref{lem:W}(b); so $\norm{W_1z}<\infty$. Then also $W_1(\Delta+\om\partial_\theta-\sigma)z\in L^2$ by \eqref{eq:rightinv}. The logarithmic derivative of $W_1$ and its derivative are bounded, so the argument for the gradient in Lemma~\ref{lem:nonlin} gives $\nabla(W_1z)\in L^2$, hence $(\Delta+\om\partial_\theta-\sigma)(W_1z)\in L^2$, and the proof of the bound for the supremum in Lemma~\ref{lem:nonlin} applies to $W_1z$. For $r\ge60$ we have $U_*=U+z$ and
+\[ U=Q(\theta+\varphi(r))+O(1/r),\qquad\varphi(r)=kr+\al_1\log r+\theta_0+O(1/r). \]
+A rotation removes the constant $\theta_0$. This is \eqref{eq:far} with $\gamma=\al_1(\om_*)$. The enclosures of $k$ and $\al_1$ on the interval $\abs{\om-\omc}\le3\cdot10^{-10}$ follow from Certificate~\ref{cert:series}. $\widehat Q(1)\ne0$ shows that $Q$ has the minimal period $2\pi$.
+
+\emph{Step 5: (iii).} If $U_*(r,\theta+\beta)=U_*(r,\theta)$ for all $r,\theta$, then \eqref{eq:far} with $r\to\infty$ along the values with $kr+\gamma\log r\in2\pi\Z$ gives $Q(\theta+\beta)=Q(\theta)$ for all $\theta$, so $\beta\in2\pi\Z$.
+\end{proof}
+
+\section{Program 1: the same theorem with other estimates}\label{sec:program1}
+Program 1 was written before program 2. It uses the same operator $L$, the same scheme \eqref{eq:rightinv}, \eqref{eq:fp} and the same decomposition of the plane, but other elements, another treatment of $\om$, another inverse in the outer region and cruder estimates. Up to the rounding errors named in Section~\ref{sec:trust} it proves Theorem~\ref{thm:main} with $2\cdot10^{-10}$ in place of $3\cdot10^{-10}$. We list the differences and prove the points which are not covered by the text above.
+
+\emph{Frequencies.} The approximate solution is computed at three nodes $\om_i\in\{\omc-\delta,\omc,\omc+\delta\}$, $\delta=2\cdot10^{-10}$, with the same phase condition, and interpolated quadratically for $r<60$. The boundary data of the series (order $J=20$) at $r=60$ are analytic functions $X(\om)$ in the complex disk $\abs{\om-\omc}\le\tau=10^{-6}$, and the program encloses them there in a ball of radius $R_X$. The interpolation error is
+\[ \abs{X(\om)-X_{\mathrm{int}}(\om)}\le\frac{\abs{(\om-\om_1)(\om-\om_2)(\om-\om_3)}}{6}\sup\abs{X'''}\le\frac{0.385\,\delta^3}{(\tau-\delta)^3}R_X , \]
+because $\max_{\abs t\le1}\abs{t(t^2-1)}=2/(3\sqrt3)<0.385$ and $\abs{X'''}\le6R_X/(\tau-\delta)^3$ by Cauchy's inequality. The residual of the interpolated function differs from the quadratic interpolation of the three residuals at the nodes, which is at most $\frac54$ times the largest of them, by terms of third order in $\delta$; the program bounds these by $10^{-16}$ and adds the error of the boundary data. This makes the residual between the nodes larger, $7.40\cdot10^{-9}$, but it stays below the threshold of the contraction. The sign of $s$ is needed only at the nodes, where the residual is $7.9\cdot10^{-12}$.
+
+\emph{Elements and weight.} All cells have length $\frac12$; the basis in $\theta$ is real; the approximate solution has polynomials of degree $21$. The logarithmic derivative of the weight is $\min\{0.03(r-1),(\log W_{\mathrm c})'-\frac1{2r}\}$ for all $r>1$. This weight falls to about $0.6$ near $r=6.5$ and then grows. The inequality $W^{1/2}\le W$, used in Lemma~\ref{lem:core} for the small term $\Gamma(1-\Pi)g$, then costs a factor at most $1.33$ in a term that is below $0.02$ in comparison with $13$; the factor $1.02$ in the assembly covers it. In Lemma~\ref{lem:nonlin} the dip changes $D_{\mathrm g}$ by less than one per cent, and the bound for $\sup\abs{\mathsf Zh}$, which is some hundred times smaller than needed, by a factor below $2$.
+
+\emph{Outer region.} Instead of the bordered matrix, program 1 uses $\Rm(\mu)=\Bm(\mu)^{-1}(1-\ms(\mu)\cv(\mu)\ev)$ with $\nv=Q'$ and the lines $\re\mu=-\ka$ and $\re\mu=0.12$; by the three lines theorem Lemma~\ref{lem:conv} holds with the larger of the two suprema. It must be shown that $\Rm$ is analytic in the strip. At $\mu=0$ the kernel of $\widehat{\mathbf B}$ is spanned by $\nv$ and $\ev(2k\partial\nv)=1\ne0$; so $\Bm(\mu)^{-1}$ has a simple pole with the residue $\nv\ev$, and since $\ev(1-\cv(0)\ev)=0$, $\Rm$ is regular there, if $\Bm(\mu)$ is invertible for $0<\abs\mu\le\varrho_0$. The program covers the strip outside the disk $\abs\mu\le\varrho_0=2\cdot10^{-4}$ by $1104$ disks around points where $\Bm^{-1}$ is computed. In the small disk one argues as follows. Let $0<\abs\mu\le\varrho_0$, $\Bm(\mu)w=0$, $w\neq0$ and $w=\nv+w_\perp$ or $w=w_\perp$ with $w_\perp\perp\nv$. With $\mathbf B_1=2k\partial+\mu$, $\norm{\mathbf B_1}\le b_1:=2kM+\varrho_0$, one has $\widehat{\mathbf B}w=-\mu\mathbf B_1w$, so $\norm{w_\perp}\le\zeta\norm w$ with $\zeta=\varrho_0b_1/\sigma_2$, where $\sigma_2=1.29$ is the second smallest singular value of $\widehat{\mathbf B}$. Because $\zeta<1$ the case $w=w_\perp$ is excluded, and $\norm{w_\perp}\le\frac{\zeta}{1-\zeta}\norm\nv$. Multiplication by $\ev$ gives $\ev\mathbf B_1w=0$, but
+\[ \abs{\ev\mathbf B_1w}\ge\abs{\ev(2k\partial\nv)}-\varrho_0\norm\ev\norm\nv-\norm\ev b_1\tfrac\zeta{1-\zeta}\norm\nv=\norm\nv\Bigl(\norm\nv^{-1}-\norm\ev\bigl(\varrho_0+\tfrac{b_1\zeta}{1-\zeta}\bigr)\Bigr)>0, \]
+a contradiction; the program finds the value $1.269$ for the last bracket.
+
+On the lines the program chooses centres $\mu_i$ with radii $\varrho_i$ and uses
+\[ \Rm(\mu)-\Rm(\mu_i)=\Bm(\mu)^{-1}\bigl[S(\mu)-S(\mu_i)-\bigl(2(\mu-\mu_i)(\mu_i+k\partial)+(\mu-\mu_i)^2\bigr)\Rm(\mu_i)\bigr] \]
+with $S=1-\ms\cv\ev$, a Neumann series for $\Bm(\mu)^{-1}$ and the triangle inequality. So its bounds are larger than those of program 2, by up to $30$ per cent; only for the output modes $\abs m>M$ of $\Tm_1$ they are much cruder ($2.02$ instead of $0.0542$), and this bound enters only with a factor $1/r\le1/60$. For $\abs{\im\mu}\ge60$ the diagonal dominates: $\norm{\Bm(\mu)^{-1}}\le6\cdot10^{-4}$ there, and by the same estimates as in Section~\ref{sec:right} all symbols are far below the bounds found for smaller $\abs{\im\mu}$; this estimate was made by hand and is not part of the program. 
+
+\emph{Commutator.} With $\Lambda_1^2=\sup_{60\le r\le R_1}W(r)^2r\int_r^\infty\frac{\dd\rho}{W^2\rho}$ the Cauchy--Schwarz inequality gives $W(r)r^{1/2}\abs{\phi(r)}\le\Lambda_1\norm{W\phi'}$, and $\norm{W\phi'}\le(1-\ka^2)^{-1}\norm\ev\norm{Wg_2}$ by Lemma~\ref{lem:conv}. Since $\int\chi'^2=\frac{6}{5\cdot40}$ and $\int\chi''^2=\frac{12}{40^3}$, the part of $g_{\mathrm c}$ which contains $\phi$ is at most
+\[ \Lambda_1\frac{\norm\ev}{1-\ka^2}\Bigl(2\sqrt{\tfrac{6}{200}}\,\sup\norm{D\Phi}+\Bigl(\sqrt{\tfrac{12}{40^3}}+\tfrac1{60}\sqrt{\tfrac{6}{200}}\Bigr)\sup\norm\Phi\Bigr)\norm{Wg_2}. \]
+With $\Lambda_1\le2.66$ this gives $\gamma_{\mathrm n}\le1.26$ instead of $0.37$, and the program compensates this by using the smaller factor $q_1=0.12$ for the components of $\Pi g_{\mathrm c}$ with $\abs m\le24$ and degree $\le7$, where $g_{\mathrm c}$ is concentrated. In the nonlinear term the parts of $z$ in the core and in the outer region are estimated separately.
+
+\begin{table}[ht]
+\caption{Constants of the two programs. Bounds are rounded up, thresholds down.}\label{tab:const}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l l@{}}\toprule
+quantity & program 1 & program 2\\\midrule
+treatment of $\om$ & three nodes, Cauchy's inequality & Taylor polynomials, all $\om\in I$\\
+order $J$ of the series, modes & $20$, $\abs m\le200$ & $18$, $\abs m\le300$\\
+approximate solution & cells $\frac12$, degree $21$, $\abs m\le112$ & cells $\frac14$ to $1$, degree $13$, $\abs m\le112$\\
+residual at $\omc$ / on the interval & $7.92\cdot10^{-12}$ / $7.40\cdot10^{-9}$ & $\rhoC$ / $\rhoI$\\
+$q_{\mathrm c}$ (core), of which $\delta_1$ & $0.376$, $0.324$ & $\qCore$, $\dOne$\\
+$q_{\mathrm t}$ (outer region) & $0.285$ (before the factor $\lambda$) & $\qTail$ (with it)\\
+commutator $\gamma_{\mathrm n}$, $\gamma_{\mathrm r}$ & $1.26$, $0.290$ & $\gNeu$, $\gReg$\\
+$q_2$, $\delta_M$ & $0.565$, $0.301$ & $\qTwo$, $\dM$\\
+total error $q$ of the right inverse & $0.744$ & $\qTot$\\
+$\Theta=1/(1-q)$ & $3.91$ & $\Thet$\\
+bounds for $\mathsf S$ (different $g_0$) and $D_1$ & $18.4$, $24.4$ & $5.79$, $15.8$\\
+$K_0$ & $4.75\cdot10^5$ & $\Kzero$\\
+threshold $1/(4K_0\Theta^2)$ & $3.46\cdot10^{-8}$ & $\Thr$\\
+$\bar s$ at the ends of the interval & $\pm1.992\cdot10^{-9}$ at $\pm2\cdot10^{-10}$ & $\pm\sEnd$ at $\pm3\cdot10^{-10}$\\
+error of $s$ there & $5.7\cdot10^{-10}$ & $\sErr$\\
+result & $\om_*\in\omc\pm2\cdot10^{-10}$ & $\om_*\in\omc\pm3\cdot10^{-10}$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Programs, arithmetic and tests}\label{sec:trust}
+\subsection{What has to be trusted} Besides the text of this paper, the proof depends on the following points.
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{Ball arithmetic} (the library Arb \cite{Arb} through python-flint 0.9.0) for the wave train, the series and the residuals in both programs, and for the weight in the assembly of program 2.
+\item \emph{Double precision with rounding bounds} for the core in both programs and for the tail and the assembly of program 2: IEEE arithmetic with relative error at most $2^{-53}$ for each sum, product and quotient, the resulting bounds for sums and matrix products in any order, and the theorem on Cholesky factorizations in floating-point arithmetic (Rump \cite{Rump}); see Appendix~\ref{app:rounding}.
+\item \emph{Two assumptions of size.} In the core programs the Gauss points, the tables of the basis functions and the discrete Fourier transforms are assumed to be accurate to $10^{-13}$, relative to the size of the vectors in question. A separate program evaluated the form for $(1-\Pi')\mathcal L$ directly on random vectors (modes $\abs m\le6$, unit disk and eight cells; \texttt{logs/checks/core\_forms.log}); the relative difference was at most $7\cdot10^{-11}$, while the positivity tests contain a reserve of $1$ to $2\cdot10^{-9}$ in scaled variables.
+\item \emph{Program 1, tail and assembly.} Here the matrices are inverted and the sums are formed in ordinary double precision without a bound for the rounding errors. In a separate computation (\texttt{logs/checks/far\_field.log}) such inverses had residuals of about $10^{-14}$; the reserve in $q<1$ is $0.25$. We consider this as harmless, but it is not a proof in the strict sense, and it is the reason why the text follows program 2. Program 1 also contains a few typed allowances, above all $0.25$ and $0.15$ for the ranges of $f_u$ and $f_v$ between grid points and for $r>120$. The ranges that it uses, $f_u\in[-20.94,10.14]$ and $\abs{f_v}\le10.57$, are confirmed by program 2: it certifies $f_u\in[-20.75,9.91]$, and $u\in[-0.01,1.01]$ gives $\abs{f_v}=\abs{u(1-u)}/(a\eps)\le10.42$.
+\item The programs do what this paper says. This can be checked only by reading them; together they have about $1900$ (long) lines.
+\end{itemize}
+\subsection{What the two programs share}
+They were written separately: program 2 from a written statement of the lemmas, not from the code of program 1. But they are not independent in every respect. Shared are the operator $L$ and the elimination of $v$; the lemmas of Section~\ref{sec:right} in their main form (Lemmas~\ref{lem:Gamma} to \ref{lem:Gw}, \ref{lem:conv}); the numbers $\sigma$, $\ka$, $M$, $R_1$, $R_2$ and the kind of radial elements; the starting data for Newton's method (a finite difference solution, file \texttt{start.npz}), which are no part of the proof; the libraries numpy, LAPACK and Arb. A wrong lemma would not be found by comparing the programs. The lemmas have therefore been proved here in full. Different are the elements, the bases, the series arithmetic, the treatment of $\om$, the function $g_0$, the inverse in the outer region, the quadratic forms and the assembly. The two programs find the zero of $s$ at the same frequency to $14$ digits.
+\subsection{The programs}
+Table~\ref{tab:prog} lists the parts. Each complete chain was run in one piece on a Linux computer with four processor cores; program 2 needed about $40$ minutes together with the tests of Section~\ref{sec:tests} and at most $0.6$ GB of memory, program 1 about $10$ minutes and at most $0.5$ GB. All logs are in the folder \texttt{logs}; the file \texttt{logs/RUNS.txt} says which log belongs to which statement.
+\begin{table}[ht]
+\caption{Parts of the programs.}\label{tab:prog}
+\centering\small
+\begin{tabular}{@{}l l l@{}}\toprule
+certificate & program 2 & program 1\\\midrule
+\ref{cert:series} wave train, series & \texttt{s2\_series.py} & \texttt{series\_cert.py}\\
+\ref{cert:res} residual & \texttt{s4\_residual.py} & \texttt{res\_cert.py}\\
+\ref{cert:core} core & \texttt{s5\_core.py} & \texttt{core\_cert.py}\\
+\ref{cert:tail} outer region & \texttt{s6\_tail.py} (with \texttt{balls.py}) & \texttt{tail\_cert.py}\\
+\ref{cert:assembly} constants, sign change & \texttt{s7\_assembly.py} & \texttt{assemble.py}\\
+none (floating-point solution) & \texttt{s3\_solve.py} & \texttt{newton\_fe.py}\\\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Tests that must fail}\label{sec:tests}
+A program that always says yes proves nothing. Program 2 was run with falsified data. (1) $\eps$ is changed by the factor $1+10^{-7}$ in the residual: it grows from $2.7\cdot10^{-11}$ to $1.1\cdot10^{-4}$ and the assembly refuses. (2) The factors $q_1,q_2'$ of the core are halved: the positivity test of the form for $(1-\Pi')\mathcal L$ fails on the cell at $r=5.5$. (3) The frequency is changed by the factor $1.02$ in the outer region: the neutral mode is lost ($\norm{\mathcal X}=0.045$ instead of $2\cdot10^{-9}$) and the program refuses. (4) Let $c$ be the force, constant on the last cell, that excites none of the $80$ decaying exponents of the linearization at the wave train, that is, a pure flux into the neutral mode (computed in floating point, with the coefficients at $r=\infty$). There is a function $z$ with $\mathcal Lz\approx c$ on the last cell that no other condition of $H$ notices. The one condition $\mathbf d$ of the last cell, which sees $c$, is replaced by one that does not see it: the positivity test of the form for $(1-\Pi')\mathcal L$ fails on the cell at $r=119.5$. This control was redesigned before it ran at full size: the row chosen originally was orthogonal to $2k\partial\nv$, and a floating-point forecast (\texttt{logs/checks/control\_row.log}) showed that it still sees $c$ and would have been accepted, so that it would have tested nothing; the row used now is $\mathbf d$ without its component along $c$. (If this condition is simply omitted, there are more unknowns than equations and the certificate has to fail; this was also run, but it is not a strong test.) A separate file \texttt{selftest.py} compares the error bounds of matrix products, convolutions and inverses with $200$-bit arithmetic, checks the identity of Lemma~\ref{lem:bordered}, and checks that a norm bound that is too small by $5\cdot10^{-7}$ is refused.
+\subsection{Independent numerical values}
+These computations are no part of the proof; the programs are in \texttt{programs/checks}, the logs in \texttt{logs/checks}. A separate floating-point program (collocation with polynomials of high degree in $r$, Newton's method on disks with Neumann boundary condition, started from disturbed values of \texttt{start.npz}) found $\om=1.3660378746$ for the disk of radius $8$, inside the interval of \cite{disks}, and $\om=1.3660379085606$ for radius $12$, which differs from $\omc$ by $3.3\cdot10^{-12}$ (degree $12$; with degree $10$ the difference is $3.8\cdot10^{-11}$). The difference scheme of order six that produced \texttt{start.npz} gives, on the disk of radius $10$ with the steps $0.1$, $0.0625$ and $0.05$, the values $1.366037754$, $1.366037899$ and $1.366037906$; the observed order of the errors is $5.9$. The wave train computed separately has $k=0.4642374469176$. The certified norms of $\Tm_0,\Tm_1,\Tm_2$ (without the tiny low part of $\Tm_0$), $\Rm$ and $(\mu+k\partial)\Rm$ of program 2 lie one to four per cent above the largest values found by direct inversion at points of the two lines.
+
+\appendix
+\section{Rounding errors}\label{app:rounding}
+Let $\mathbf u=2^{-53}$. A sum of $n$ products of complex floating-point numbers, computed in any order, has an error of at most $g(n)\sum\abs{x_iy_i}$ with $g(n)=4(n+8)\mathbf u$; the factor $4$ covers the constant for complex products and the evaluation of the bounds themselves.
+
+\emph{Matrices with a radius (outer region, program 2).} A matrix is represented by an array $A$ of floating-point numbers and a radius $\varrho_A$ that bounds the spectral norm of the difference to the exact matrix. For products $\varrho_{AB}=\norm A_F\varrho_B+\varrho_A(\norm B_F+\varrho_B)+g(n)\norm A_F\norm B_F$ with Frobenius norms, and similarly for sums and diagonal factors. Periodic functions are represented in the same way with $\ell^1$ norms, and products are convolutions, so no aliasing occurs. An approximate inverse $\widetilde X$ of $\mathsf M$ is verified by $\norm{1-\mathsf M\widetilde X}\le e<1$, where the rounding error of the residual and the radius of $\mathsf M$ are included; for the columns $\widetilde X_1$ of $\widetilde X$ with residual at most $e_1$ the exact ones differ by at most $\norm{\widetilde X}_Fe_1/(1-e)$ (used for the blocks of rows separately). At the points of the self-tests the radii of the inverses are below $2\cdot10^{-9}$.
+
+\emph{Spectral norms.} To prove $\norm A\le c$ the program forms $\mathsf G\approx A^*A$ and shows that $c^2-\mathsf G$ minus a shift has a Cholesky factorization in floating-point arithmetic. If the algorithm runs to completion for a Hermitian matrix $\mathsf H$ of size $n$, then $\mathsf H\ge-8(n+3)\mathbf u\tr\mathsf H$ (this is the theorem of \cite{Rump} with an enlarged constant: the computed factor $\mathsf C$ satisfies $\mathsf C\mathsf C^*=\mathsf H+\mathsf D$ with $\abs{\mathsf D_{ij}}\le c\,(\mathsf H_{ii}\mathsf H_{jj})^{1/2}$, where $c$ is a small multiple of $(n+1)\mathbf u$, so $\norm{\mathsf D}\le c\tr\mathsf H$); the shift contains this number and the error of $\mathsf G$.
+
+\emph{Core.} The matrices $\mathsf F_j$ are Gram matrices computed by Gauss quadrature with $30$ points in $r$, which is exact for the products of polynomials that occur (degree at most $58$). For this purpose $f_u$ and $f_v$ are replaced on each cell and for each Fourier mode by the polynomial of degree $18$ that interpolates them at Chebyshev points; the error is at most $4S\varrho^{-18}/(\varrho-1)$, where $S$ bounds the function on the ellipse with foci $\pm1$ and sum of half axes $\varrho$, and the best of eight values of $\varrho$ is used. The sum of these errors is below $7\cdot10^{-6}$. All positivity tests are done after scaling the diagonal to numbers near $1$, with a shift of more than $8(n+3)\mathbf u$ times the trace plus $2\cdot10^{-13}$ times the diagonal sums of the Gram matrices that enter. The ranges of $f_u$, $f_v$, $u$, $v$ between grid points are found as follows. Where a function of class $C^1$ takes its largest value on the plane, its gradient vanishes; Taylor's formula from this point to the nearest grid point of the same cell needs only bounds for the second derivatives, and these are sums of Fourier and Legendre coefficients. (Largest values for $r\ge120$ are covered by Certificate~\ref{cert:tail}.) On the unit disk the functions $f_u+\sigma$, $f_v$, $u-\frac12$, $v-\frac12$ are, with $r=\cos t$, trigonometric polynomials in $t$ and in $\theta$ of degree at most $88$. If such a function $p$ of one variable has degree $n$ and takes its largest modulus at $t_0$, then $\abs{p(t)}\ge\abs{p(t_0)}\cos n(t-t_0)$ for $n\abs{t-t_0}\le\frac\pi2$ (M.~Riesz); so the maximum over $1200$ values of $t$ and $1024$ values of $\theta$ with equal distances, divided by $\cos(88\pi/2400)\cos(88\pi/1024)$, is a bound; for $u$ and $v$ the degree is $44$ instead of $88$.
+
+\emph{Assembly.} All integrals are bounded by upper sums: on each interval of a grid monotone factors are evaluated at the end where they are larger, the others at the middle with a bound for the derivative. Beyond $r=5000$ the integrals are estimated by Lemma~\ref{lem:W}(b). For $r\ge60$ the weight is evaluated in ball arithmetic by $W_{\mathrm c}^{-2}=23!\,x^{-24}(1-\ee^{-x}\sum_{i\le23}x^i/i!)$, $x=2\ka r$. All other operations are sums, products and quotients of positive floating-point numbers with a relative error below $10^{-11}$, and every bound is multiplied by $1+10^{-9}$.
+
+\section*{Data and programs}
+The programs, the logs of the runs and small data files are in the folder that contains this paper, \url{https://github.com/arhancanli/physics-papers/tree/main/spiral-wave-whole-plane}. \PaperAIStatement{} The text, the programs and the logs are available under the licence CC BY 4.0.
+
+\begin{thebibliography}{99}
+\bibitem{ABS} M. Aguareles, I. Baldom\'a, T. M. Seara, \emph{A rigorous derivation of the asymptotic wavenumber in spiral wave solutions of the complex Ginzburg--Landau equation}, J. Eur. Math. Soc. (2025), \href{https://doi.org/10.4171/jems/1637}{doi:10.4171/jems/1637}, arXiv:2306.02191.
+\bibitem{Barkley91} D. Barkley, \emph{A model for fast computer simulation of waves in excitable media}, Physica D \textbf{49} (1991), 61--70.
+\bibitem{Barkley92} D. Barkley, \emph{Linear stability analysis of rotating spiral waves in excitable media}, Phys. Rev. Lett. \textbf{68} (1992), 2090--2093.
+\bibitem{CLN25} M. Cadiot, J.-P. Lessard, J.-C. Nave, \emph{Stationary non-radial localized patterns in the planar Swift--Hohenberg PDE: constructive proofs of existence}, J. Differential Equations \textbf{414} (2025), 555--608, arXiv:2403.10450.
+\bibitem{CGN12} Y.-Y. Chen, J.-S. Guo, H. Ninomiya, \emph{Existence and uniqueness of rigidly rotating spiral waves by a wave front interaction model}, Physica D \textbf{241} (2012), 1758--1766.
+\bibitem{CNR78} D. S. Cohen, J. C. Neu, R. R. Rosales, \emph{Rotating spiral wave solutions of reaction--diffusion equations}, SIAM J. Appl. Math. \textbf{35} (1978), 536--547.
+\bibitem{Dai} J.-Y. Dai, \emph{Ginzburg--Landau spiral waves in circular and spherical geometries}, SIAM J. Math. Anal. \textbf{53} (2021), 1004--1028, arXiv:2010.12935.
+\bibitem{FGT04} B. Fiedler, J.-S. Guo, J.-C. Tsai, \emph{Multiplicity of rotating spirals under curvature flows with normal tip motion}, J. Differential Equations \textbf{205} (2004), 211--228.
+\bibitem{GGK} C. Garc\'ia-Azpeitia, Z. Ghanem, W. Krawcewicz, \emph{Global bifurcation of spiral wave solutions to the complex Ginzburg--Landau equation}, arXiv:2507.15098 (2025).
+\bibitem{Greenberg80} J. M. Greenberg, \emph{Spiral waves for $\lambda$--$\omega$ systems}, SIAM J. Appl. Math. \textbf{39} (1980), 301--309.
+\bibitem{GH78} J. M. Greenberg, S. P. Hastings, \emph{Spatial patterns for discrete models of diffusion in excitable media}, SIAM J. Appl. Math. \textbf{34} (1978), 515--523.
+\bibitem{Hagan82} P. S. Hagan, \emph{Spiral waves in reaction--diffusion equations}, SIAM J. Appl. Math. \textbf{42} (1982), 762--786.
+\bibitem{Arb} F. Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66} (2017), 1281--1292.
+\bibitem{KH81} N. Kopell, L. N. Howard, \emph{Target pattern and spiral solutions to reaction--diffusion equations with more than one space dimension}, Adv. Appl. Math. \textbf{2} (1981), 417--449.
+\bibitem{NPW19} M. T. Nakao, M. Plum, Y. Watanabe, \emph{Numerical verification methods and computer-assisted proofs for partial differential equations}, Springer, 2019.
+\bibitem{disks} Neko2333OWO, \emph{Non-axisymmetric rigidly rotating waves of the excitable Barkley model on Neumann disks of radius 5 and 8: a computer-assisted proof}, Zenodo (12 December 2026), \href{https://doi.org/10.5281/zenodo.24902227}{doi:10.5281/zenodo.24902227}.
+\bibitem{PET94} J. E. Paullet, B. Ermentrout, W. C. Troy, \emph{The existence of spiral waves in an oscillatory reaction--diffusion system}, SIAM J. Appl. Math. \textbf{54} (1994), 1386--1401.
+\bibitem{Rump} S. M. Rump, \emph{Verification of positive definiteness}, BIT Numer. Math. \textbf{46} (2006), 433--452.
+\bibitem{SS} B. Sandstede, A. Scheel, \emph{Spiral waves: linear and nonlinear theory}, Mem. Amer. Math. Soc. \textbf{285} (2023), no. 1413, arXiv:2002.10352.
+\bibitem{Scheel98} A. Scheel, \emph{Bifurcation to spiral waves in reaction--diffusion systems}, SIAM J. Math. Anal. \textbf{29} (1998), 1399--1418.
+\bibitem{stab} Q. Song, \emph{Stability and phase radiation from spiral waves in the plane}, Zenodo (19 November 2026), \href{https://doi.org/10.5281/zenodo.24376628}{doi:10.5281/zenodo.24376628}.
+\bibitem{BHL23} J. B. van den Berg, O. H\'enot, J.-P. Lessard, \emph{Constructive proofs for localised radial solutions of semilinear elliptic systems on $\R^d$}, Nonlinearity \textbf{36} (2023), 6476--6512.
+\bibitem{Winden} J. van Winden, \emph{SpiralWaveStability}, repository with a formal proof in Lean 4 (December 2026), \url{https://github.com/jvanwinden/SpiralWaveStability}.
+\bibitem{Winfree72} A. T. Winfree, \emph{Spiral waves of chemical activity}, Science \textbf{175} (1972), 634--636.
+\bibitem{Xin93} J. Xin, \emph{Existence of a class of symmetric rotating spiral waves on finite disc domains in excitable media}, Indiana Univ. Math. J. \textbf{42} (1993), 1305--1337.
+\bibitem{ZZ70} A. N. Zaikin, A. M. Zhabotinsky, \emph{Concentration wave propagation in two-dimensional liquid-phase self-oscillating system}, Nature \textbf{225} (1970), 535--537.
+\end{thebibliography}
+\end{document}
