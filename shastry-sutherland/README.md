@@ -15,8 +15,9 @@ The Shastry-Sutherland model is the spin-1/2 Heisenberg antiferromagnet with cou
 square lattice. On every torus with even sides of length at least 4 and for 0 <= J'/J <= 0.6335, the product of dimer singlets is the
 unique ground state. For J'/J < 0.6335 the gap above it is at least J (1 - (J'/J)/0.6335), whatever the volume. The same bound holds for the
 infinite system in the Hilbert space built on the dimer state. This is not the largest value known: certificates for
-0.652235 (13 December 2026) and 0.6522791 (15 December 2026) had been posted before version 1 of this paper, which missed them
-(https://github.com/lefttosolve2/open-math-agents/pull/278318 and /296541; not refereed, not checked by us). The best value in a journal
+larger values had been posted before version 1 of this paper, which missed them: 0.635 (8 December 2026), 0.65001 (10 December), 0.652235 (13 December),
+0.6522791 (15 December) and 0.65227935 (19 December): https://github.com/lefttosolve2/open-math-agents/pull/228728, /250607, /278318, /296541 and /324850;
+not refereed, not checked by us. Smaller than ours and also earlier: 0.6085, D. Kirtchakov, 4 December 2026, https://doi.org/10.5281/zenodo.24807564. The best value in a journal
 that we found is 0.5914 (Loew and Mueller-Hartmann, 2001).
 
 ## Limits
@@ -30,6 +31,12 @@ that we found is 0.5914 (Loew and Mueller-Hartmann, 2001).
   part has to be read.
 - Semidefinite methods and terms that cancel in the sum over the lattice were used before, also for this model; see Section 1.3 of the paper.
 - No human specialist has reviewed the proof or the programs.
+
+## Changes
+
+- Version 3, 25 December 2026: references added and corrected; no change of results. More of the earlier values of others are named, among them the
+  largest one before version 1 (0.65227935) and the first one above ours (0.635, 8 December 2026).
+- Version 2, 24 December 2026: better earlier values of others stated. Version 1: 23 December 2026.
 
 ## How to verify
 
