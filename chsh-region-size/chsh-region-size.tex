@@ -1,0 +1,462 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\h}{\mathfrak h}
+\newcommand{\M}{\mathcal M}
+\newcommand{\Hr}{\mathcal H}
+\newcommand{\Kb}{\mathsf K}
+\newcommand{\Om}{\Omega}
+\newcommand{\cc}[1]{\overline{#1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\tn}[1]{|\mkern-1.5mu|\mkern-1.5mu| #1 |\mkern-1.5mu|\mkern-1.5mu|}
+\newcommand{\half}{\tfrac12}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\dist}{\operatorname{dist}}
+
+\title[Region size and vacuum CHSH violation]{The size of regions in which the vacuum of a free field violates the CHSH inequality}
+\author{\PaperAuthor}
+\date{25 December 2026}
+\subjclass[2020]{Primary 81T05; Secondary 81P40, 46L60}
+\keywords{Bell inequalities, CHSH inequality, vacuum correlations, free scalar field, local algebras, modular theory}
+\begin{document}
+\begin{abstract}
+Let $\beta$ be the largest value of the CHSH expression in the vacuum of the free scalar field for observables in two given regions, normalised so that the CHSH inequality is $\beta\le1$. Summers and Werner proved in the 1980s that $\beta=\sqrt2$ for regions that touch (complementary wedges, tangent double cones) and that $\beta-1\le2e^{-mr}$ for mass $m$ and distance $r$. Chen (19 December 2026) improved this upper bound for wedges and reached $\beta=\sqrt2$ for regions whose points, but not whose causal completions, are far apart. Kuprel (public on 23 December 2026, with a Lean formalisation) proved $\beta>1$ for two wedges at every distance and for two double cones of sufficiently large radius $R_0(m,r)$, for $m>0$ in three space dimensions; the size of the violation and of $R_0$ is left open there. Turturean (22 October 2026) proved in the same setting $\beta=1$ for double cones whose radius is below a fixed multiple of their distance.
+
+We determine the order of magnitude of the radius. In $d\ge2$ space dimensions there is a constant $R_*$ such that for every mass $m\ge0$ and every distance $r>0$ two double cones of radius $R\ge R_*r$ at distance $r$ have $\beta\ge1+c\,e^{-Kmr}$; $R_*,c,K$ depend only on $d$. Together with Turturean's theorem: for $d=3$ and every $m\ge0$, the smallest radius that allows a violation lies between two fixed multiples of the distance, uniformly in the mass (for $m=0$ the lower of the two bounds also follows from a mass limit stated by Z.~He, 3 December 2026). For wedges the lower bound $1+c\,e^{-Kmr}$ holds in every dimension $d\ge1$ ($m>0$ if $d=1$); so the violation decays exponentially in $mr$ and not faster.
+
+Limits: free field only; the constants are not computed; the violation that we construct is far too small to be measured (our trial modes give $\beta-1\ge1.3\cdot10^{-66}$ at $mr=1$, $d=1$). The proofs, the programs and the text were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{Question, results, limits}
+\subsection{The question in plain words}
+Two laboratories are far apart. Each of them measures one of two quantities, with results between $-1$ and $1$. If the results can be explained by information that was shared beforehand, then the four correlations satisfy the inequality of Clauser, Horne, Shimony and Holt (CHSH) \cite{CHSH}. Quantum mechanics allows a violation up to the factor $\sqrt2$ \cite{Ci}. In quantum field theory no source of entangled particles is needed for this: the vacuum itself is entangled, and Summers and Werner proved that it violates the inequality as strongly as quantum mechanics allows if the two regions touch each other \cite{SW85,SW1,SW2,SW88}.
+
+What happens if there is a distance between the regions? Problem 12 of the Vienna list of open quantum problems \cite{IQ} asks: ``Decide whether some (necessarily small) violation of the inequalities is possible for regions arbitrarily far apart. For definiteness, consider a massive scalar free relativistic Bose field.'' The page fixes neither the size nor the shape of the regions, and the answer depends on the size. For regions of fixed size it is \emph{no} beyond a certain distance (Turturean). If the regions may grow with the distance it is \emph{yes} (Kuprel). This paper is about the quantitative question between these two answers: how large must the regions be, and how large is the violation?
+
+\subsection{Definitions}
+For commuting von Neumann algebras $\M_1,\M_2$ on the Hilbert space of the field, with vacuum vector $\Om$, let
+\begin{equation}\label{beta}
+\beta(\M_1,\M_2)=\sup\ \half\ip{\Om}{\big(A_0(B_0+B_1)+A_1(B_0-B_1)\big)\Om},
+\end{equation}
+where $A_0,A_1\in\M_1$ and $B_0,B_1\in\M_2$ run over the self-adjoint operators of norm at most one. The CHSH inequality is $\beta=1$, and always $1\le\beta\le\sqrt2$. We consider the real free scalar field of mass $m\ge0$ in $d\ge1$ space dimensions, with $m>0$ if $d=1$, and two kinds of regions.
+\begin{itemize}[leftmargin=2em]
+\item \emph{Double cones}: two balls of radius $R$ at time zero whose distance is $r>0$ (so the centres have distance $2R+r$), with their causal completions. We write $\beta_m(R;r)$ for the value of \eqref{beta}.
+\item \emph{Wedges}: the causal completions of the half-spaces $\{x_1<-r/2\}$ and $\{x_1>r/2\}$ at time zero. We write $\beta_m(\infty;r)$.
+\end{itemize}
+These regions are causally complete. For them $r$ is at the same time the distance in space, the smallest spacelike interval between points of the two regions, and the time by which one region can be shifted before the two regions cease to be spacelike to each other. If $R\le R'$, then the two smaller cones can be placed inside the two larger ones at the same distance; so $\beta_m(R;r)$ does not decrease with $R$, and $\beta_m(R;r)\le\beta_m(\infty;r)$.
+
+\subsection{What was known}\label{known}
+\begin{itemize}[leftmargin=2em]
+\item \emph{Summers and Werner} \cite{SW85,SW1,SW2,SW88} (1985--1988): $\beta=\sqrt2$ for complementary wedges and for tangent double cones. If the theory has a mass gap $m$, then $\beta\le1+2e^{-mr}$; see \cite[Proposition 4.5]{Su}, where it is also said that no model-independent lower bounds were available. The exponential clustering behind this bound is treated in \cite{Fr}.
+\item \emph{Chen} \cite{Ch} (19 December 2026), $d=3$, $m>0$. There are bounded convex regions such that any two points of the two regions have spacelike interval at least $D$, with $\beta$ as close to $\sqrt2$ as one likes, for every $D$; the causal completions of these regions nearly touch. For wedges, $\beta_m(\infty;r)\to\sqrt2$ as $mr\to0$ with a deficit of order $1/\log^2(1/mr)$, and
+\begin{equation}\label{chen}
+\beta_m(\infty;r)-1\le(1+o(1))\frac{e^{-8mr}}{32\pi^2(mr)^2}\qquad(mr\to\infty).
+\end{equation}
+Whether $\beta_m(\infty;r)>1$ for large $mr$ is stated there as open.
+\item \emph{Kuprel} \cite{Ku} (public since 23 December 2026, 05:17 UTC; the proof is formalised in Lean 4), $d=3$, $m>0$: $\beta_m(\infty;r)>1$ for \emph{every} $r>0$, and for all $m,r>0$ there is $R_0(m,r)$ such that $\beta_m(R;r)>1$ for $R\ge R_0(m,r)$. Kuprel adds that the proof gives no useful estimate of the size of the violation or of $R_0$. The catalogue entry N16 \cite{OQP} lists both, and massless fields, among the questions that remain.
+\item \emph{Turturean} \cite{Tu} (22 October 2026, with a Lean 4 formalisation), $d=3$: there is a constant $C_*>2$ such that for all $m,R>0$ two double cones of radius $R$ with centres at distance at least $C_*R$ have $\beta=1$. The constant is not computed.
+\item \emph{Z.~He} \cite{He} (3 December 2026), $d=3$: for a fixed pair of double cones with spacelike separated closures $\beta$ is continuous as $m\to0$. So the statement of Turturean holds for $m=0$ too, with the same $C_*$. We know only the abstract, because the text is no longer available.
+\end{itemize}
+Weaker forms of nonclassical correlation are known at every distance: Bell correlations of the pair of algebras in a dense set of vector states \cite{HC}, distillable entanglement of the vacuum \cite{VW}, and violations after a local filtering operation \cite{RRS}. They do not imply $\beta>1$ in the vacuum. We have read \cite{Ch,Ku,Tu} as they are posted, without checking the proofs. Our proofs use none of these results; they enter only where they are named.
+
+\subsection{Results}
+\begin{theorem}\label{cones}
+Let $d\ge2$. There are constants $R_*,c,K\in(0,\infty)$, depending only on $d$, such that
+\begin{equation}\label{main}
+\beta_m(R;r)\ \ge\ 1+c\,e^{-Kmr}\qquad\text{for all } m\ge0,\ r>0,\ R\ge R_*\,r .
+\end{equation}
+\end{theorem}
+So a radius that is a fixed multiple of the distance suffices for a violation, with the same multiple for all masses, also when the Compton wavelength $1/m$ is much smaller, or much larger, than the distance. Let $\rho_m(r)=\inf\{R:\beta_m(R;r)>1\}$ be the smallest size that allows a violation.
+\begin{corollary}[uses Turturean's theorem]\label{size}
+Let $d=3$. Then
+\begin{equation}\label{two}
+\frac{r}{C_*-2}\ \le\ \rho_m(r)\ \le\ R_*\,r\qquad\text{for all } m\ge0,\ r>0 .
+\end{equation}
+\end{corollary}
+\begin{proof}
+The upper bound is Theorem~\ref{cones}. If $R\le r/(C_*-2)$, then the centres have distance $2R+r\ge C_*R$, and $\beta_m(R;r)=1$ for every $m>0$ by \cite{Tu}. By \eqref{lsc} below also $\beta_0(R;r)=1$.
+\end{proof}
+The lower bound in \eqref{two} is not ours: for $m>0$ it is noted in the entry N16 of \cite{OQP}, and for $m=0$ it also follows from the result stated in \cite{He}. The new part is the upper bound: a violation needs a size proportional to the distance (Turturean), and such a size suffices (Theorem~\ref{cones}).
+
+\begin{theorem}\label{wedges}
+Let $d\ge1$. There are constants $c,K\in(0,\infty)$, depending only on $d$, such that
+\begin{equation}\label{exc}
+1+c\,e^{-Kmr}\ \le\ \beta_m(\infty;r)\ \le\ 1+2\,e^{-mr}\qquad\text{for all } m>0,\ r>0 .
+\end{equation}
+\end{theorem}
+The upper bound is the one of Summers and Werner. For $d=3$ Chen's bound \eqref{chen} is better for large $mr$, and it shows that $K$ in \eqref{exc} cannot be $8$ or smaller. So the violation is exponentially small in $mr$ and not smaller than that; the exact rate is open. By Lorentz boosts and translations, \eqref{exc} holds for any two wedges $\{x_1<-|t|\}+x$ and $\{x_1>|t|\}+y$ with $y_1-x_1>|y_0-x_0|$, where $r^2=(y_1-x_1)^2-(y_0-x_0)^2$.
+
+\begin{corollary}[known: Kuprel for $d=3$, $m>0$]\label{exist}
+$\beta_m(\infty;r)>1$ for every $r>0$ and all $m\ge0$ $(m>0$ if $d=1)$.
+\end{corollary}
+For $d=3$, $m>0$ this is \emph{Kuprel's theorem} \cite{Ku}, which was public two days before the date of this paper; so is the existence of a radius $R_0(m,r)$ for double cones. We found our construction without knowing \cite{Ku}, but later, and it uses the same mechanism (Hardy's paradox in rare events, packets of large boost frequency). Corollary~\ref{exist} is contained here because its proof (Section~\ref{qual}) is a step towards Theorem~\ref{cones}. The change to other dimensions is routine.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.9,font=\small]
+\draw[fill=blue!8] (0,0) circle (1.25); \draw[fill=blue!8] (3.4,0) circle (1.25);
+\draw[<->] (1.27,0)--(2.13,0) node[midway,above]{$r$}; \draw[->] (0,0)--(-0.88,0.88) node[midway,above right=-2pt]{$R$};
+\begin{scope}[xshift=5.7cm]
+\draw[->] (0,0)--(8.3,0) node[below]{$R/r$};
+\draw[line width=3pt,red!55] (0,0)--(2.1,0); \draw[line width=3pt,black!25] (2.1,0)--(5.1,0); \draw[line width=3pt,green!50!black] (5.1,0)--(7.9,0);
+\draw (0,-0.12)--(0,0.12) node[below=7pt]{$0$}; \draw (2.1,-0.12)--(2.1,0.12) node[below=7pt]{$\frac1{C_*-2}$}; \draw (5.1,-0.12)--(5.1,0.12) node[below=9pt]{$R_*$};
+\node[above,align=center] at (1.0,0.12){$\beta=1$\\ Turturean}; \node[above,align=center] at (3.6,0.12){smallest size\\ in this interval}; \node[above,align=center] at (6.5,0.12){$\beta>1$\\ Theorem \ref{cones}};
+\end{scope}
+\end{tikzpicture}
+\caption{Two double cones over balls of radius $R$ at distance $r$, for $d=3$ and any mass $m\ge0$. The two marks do not depend on $m$ or $r$. Their values are not known. The picture is not to scale.}\label{fig}
+\end{figure}
+
+\subsection{Limits of the results}\label{limits}
+\begin{itemize}[leftmargin=2em]
+\item \emph{Free field only.} Nothing is proved for interacting fields.
+\item \emph{Regions grow with the distance.} For regions of fixed size the answer beyond a certain distance is no \cite{Tu}. Theorem~\ref{cones} does not contradict this.
+\item \emph{The constants are not computed.} The proof shows that $R_*$, $K$ and $1/c$ are finite. Following the estimates would give very large values. We say nothing about sizes strictly between the two marks in Figure~\ref{fig}.
+\item \emph{The violation that we construct is unmeasurably small.} At a distance of one Compton wavelength our best example for $d=1$ has $\beta-1\ge1.3\cdot10^{-66}$ (Section~\ref{num}). This is a statement about the mathematical structure of the vacuum and not a proposal for an experiment. The observables are projections on a few field modes, and no apparatus is described.
+\item \emph{No signalling.} The two algebras commute, so no measurement in one region changes the statistics in the other one. A violation shows correlation without a classical explanation and no influence.
+\end{itemize}
+
+\subsection{The idea}\label{idea}
+In the wedge $\{x_1>|t|\}$ the vacuum looks thermal with respect to Lorentz boosts \cite{BW}. A field mode of boost frequency $\lambda$ is excited with the tiny probability $e^{-2\pi\lambda}$, and each such mode in the right wedge has a partner in the left wedge. For touching wedges the partner is exactly the mirror image. A gap $r$ spoils this correspondence. Two facts help.
+
+\emph{Large boost frequency makes the gap harmless.} In the rapidity variable $\theta$ a translation by $a$ in the direction $x_1$ is multiplication by $e^{iam\sinh\theta}$, and raising the boost frequency by $\lambda$ is multiplication by $e^{i\lambda\theta}$. These operations commute. Hence two numbers do not depend on $\lambda$: the fraction $\kappa$ of the excitations of a mode that is still shared with its mirror image across the gap, and the fraction $\eta$ of its partner that is lost when the partner is cut to a finite window of boost frequencies. The number $\kappa$ is small but positive, and $\eta$ can be made much smaller than $\kappa$ by a wide window. All other errors vanish as $\lambda\to\infty$.
+
+\emph{Hardy's paradox works for rare events.} Hardy \cite{Ha} found four events with ``$a_1$ and $b_1$ sometimes happen together; $a_1$ implies $b_2$; $b_1$ implies $a_2$; $a_2$ and $b_2$ never happen together''. Classically this is impossible. Here $a_1,b_1$ are ``the mode is excited'', and $a_2,b_2$ are ``the partner is excited'', with a small admixture of the vacuum that makes the last requirement true. The violation is about $\kappa\,e^{-2\pi\lambda}$: tiny, but positive as soon as $2\eta<\kappa$.
+
+A packet of boost frequency $\lambda$ and mass $m$ sits at a distance of about $\lambda/m$ from the edge of the wedge. We show that $\lambda=L\,mr$ with a constant $L$ is large enough. Then the packet sits at a distance of about $L\,r$: this is why a size proportional to $r$ suffices whatever the mass is. And it is excited with probability about $e^{-2\pi Lmr}$: this is the exponential in \eqref{main} and \eqref{exc}.
+
+\section{The field and its modes}\label{setting}
+\subsection{One-particle space and local algebras}
+Let $m_k=\sqrt{m^2+k^2}$ for $k\in\R^{d-1}$. The one-particle space is $\h=L^2(\R\times\R^{d-1},d\theta\,dk)$, where $(\theta,k)$ belongs to the momentum $p=(m_k\sinh\theta,k)$ with energy $\omega=\omega(p)=m_k\cosh\theta$; note $d\theta\,dk=dp/\omega$. For $d=1$ the variable $k$ is absent and $m_k=m$. Scalar products are linear in the second entry. A pair of functions $(\varphi,\pi)$ on $\R^d$ (\emph{data} at time zero) gives the vector
+\begin{equation}\label{data}
+X=\Phi+i\omega\Pi,\qquad \Phi(p)=\int\varphi(x)e^{ip\cdot x}dx,\quad \Pi(p)=\int\pi(x)e^{ip\cdot x}dx .
+\end{equation}
+For open $G\subset\R^d$ let $\Hr(G)\subset\h$ be the closed real subspace generated by the vectors \eqref{data} with real $\varphi,\pi\in C_c^\infty(G)$. On the symmetric Fock space over $\h$ with vacuum $\Om$ let $a^*(X)$, $a(X)$ be the creation and annihilation operators, $[a(X),a^*(Y)]=\ip XY$. For $F\in\Hr(G)$ put $\phi(F)=a^*(F)+a(F)$ and $W(F)=e^{i\phi(F)}$. Then
+\begin{equation}\label{weyl}
+\begin{gathered}
+{}[\phi(F),\phi(F')]=2i\Im\ip F{F'},\qquad W(F)W(F')=e^{-i\Im\ip F{F'}}W(F+F'),\\ \ip\Om{W(F)\Om}=e^{-\nm F^2/2}.
+\end{gathered}
+\end{equation}
+$\M(G)$ is the von Neumann algebra generated by $W(F)$, $F\in\Hr(G)$. Since the field obeys a wave equation, this is the algebra of the causal completion of $G$. For data $(\varphi,\pi)$, $(\varphi',\pi')$ the form $\Im\ip F{F'}$ is a constant times $\int(\varphi\pi'-\pi\varphi')$. So it does not depend on $m$, and it vanishes for data with disjoint supports; hence $\M(G)$ and $\M(G')$ commute if $G\cap G'=\emptyset$.
+
+The translation by $a$ in the direction $x_1$ acts as $U(a)=e^{iam_k\sinh\theta}$. Let $(Jf)(\theta,k)=\cc{f(\theta,-k)}$ and $\Kb=-i\,\partial/\partial\theta$, so that $(e^{-y\Kb}f)(\theta)=f(\theta+iy)$ where this makes sense. $J$ is antiunitary, $J\Kb J=-\Kb$, $JU(a)J=U(-a)$, and on data $J$ is the reflection $x_1\to-x_1$ (up to the sign of $\pi$). The one-particle form of the theorem of Bisognano and Wichmann \cite{BW,BGL} says
+\begin{equation}\label{bw}
+\Hr(\{x_1>0\})=\{F\in\operatorname{Dom}S:\ SF=F\},\qquad S=Je^{-\pi\Kb},\quad (Sf)(\theta,k)=\cc{f(\theta+i\pi,-k)} .
+\end{equation}
+
+\subsection{Two half-spaces at distance \texorpdfstring{$r$}{r}}
+Let $B=\{x_1>r/2\}$ and $A=\{x_1<-r/2\}$. Put $U=U(r/2)$ and
+\[S_B=USU^{-1},\qquad \Kb_B=U\Kb U^{-1},\qquad \Delta_B=e^{-2\pi \Kb_B},\qquad S_A=JS_BJ .\]
+Then $\Hr(B)=\{F:S_BF=F\}$ and $\Hr(A)=J\Hr(B)=\{F:S_AF=F\}$. For $X\in\operatorname{Dom}S_B$ we have $X=F+iG$ with $F=\half(X+S_BX)$ and $G=\frac1{2i}(X-S_BX)$ in $\Hr(B)$. Define
+\begin{equation}\label{modes}
+b^*(X)=\phi(F)+i\phi(G)=a^*(X)+a(S_BX),\qquad b(X)=\phi(F)-i\phi(G)=a(X)+a^*(S_BX).
+\end{equation}
+So $b^*(X)\Om=X$ and $b(X)\Om=S_BX$. Let $I=[\ell_1,\ell_2]$ with $\ell_1>0$, and let $V$ be a finite-dimensional subspace of the spectral subspace of $\Kb_B$ for $I$. For $X,Y\in V$
+\begin{equation}\label{ccr}
+[b(X),b^*(Y)]=\ip XY-\ip{S_BY}{S_BX}=\ip X{(1-\Delta_B)Y}=:(X,Y),\qquad [b(X),b(Y)]=0 .
+\end{equation}
+Indeed $[b(X),b(Y)]=\ip X{S_BY}-\ip Y{S_BX}$, and $S_B$ maps the spectral subspace of $I$ into the one of $-I$. The form $(\cdot,\cdot)$ is positive definite on $V$. So \eqref{modes} describes $\dim V$ harmonic oscillators, and by von Neumann's uniqueness theorem the operators $W(F)$, $F\in\{X+S_BX:X\in V\}\subset\Hr(B)$, generate a factor $N_B\subset\M(B)$ that is isomorphic to the algebra of all bounded operators on the Fock space over $(V,(\cdot,\cdot))$. Let $p_B\in N_B$ be the projection onto the vacuum of these oscillators, so $b(X)p_B=0$. The true vacuum $\Om$ is not in the range of $p_B$, but nearly:
+\begin{equation}\label{occ}
+\nm{b(X)\Om}^2=\nm{S_BX}^2=\ip X{\Delta_BX}\le\delta\,(X,X),\qquad \delta:=\frac1{e^{2\pi\ell_1}-1} .
+\end{equation}
+On the left we use the mirror images: for $Y=JX$, $X\in V$, let $\alpha^*(Y)=a^*(Y)+a(S_AY)$ and $\alpha(Y)=a(Y)+a^*(S_AY)$. They generate $N_A\subset\M(A)$ with vacuum projection $p_A$, and $\alpha(JX)\Om=S_AJX=JS_BX$.
+
+\section{Hardy's argument for four modes}
+\begin{lemma}\label{hardy}
+Let $X_1,X_2$ be in the spectral subspace of $\Kb_B$ for $[\ell_1,\ell_2]$, $\ell_1>0$, with $(X_i,X_i)=1$, and let $\delta\le\frac13$ in \eqref{occ}. Let $X_i'=S_BX_i$, $Y_i=JX_i$, $Y_i'=S_AY_i=JX_i'$, $n_i=\nm{X_i'}^2=\nm{Y_i'}^2\le\delta$, and $C_{ij}=\ip{Y_i}{X_j'}$. Write $Y_1'=zX_2+e$ with $e\perp X_2$ in $\h$, and let $\eta=\nm e^2/n_1$. Then $\beta(\M(A),\M(B))\ge1+2v$ with
+\begin{equation}\label{vbound}
+v\ \ge\ |C_{11}|^2-8\sqrt\delta\,n_1-2n_1\big(\sqrt\eta+1.08\,\delta^{1/4}+\sqrt{3\delta}\big)^2-6\,\delta^{3/2} .
+\end{equation}
+\end{lemma}
+Here $n_1$ is the probability that the mode $X_1$ is excited, $C_{11}=\ip\Om{\alpha(Y_1)b(X_1)\Om}$ is the amplitude for a common excitation of $Y_1$ and $X_1$, and $\eta$ measures how badly $X_2$ describes the partner of $Y_1$.
+\begin{proof}
+Let $V=\operatorname{span}(X_1,X_2)$. Let $a_1=\alpha^*(Y_1)p_A\alpha(Y_1)$ and $b_1=b^*(X_1)p_Bb(X_1)$; these are the projections onto the states $|Y_1\rangle$, $|X_1\rangle$ with one quantum in the Fock spaces of $N_A,N_B$. Choose complex $s,s'$ with $|s|=|s'|$ and $\cc{ss'}=-C_{22}$, and let $a_2,b_2$ be the projections onto the unit vectors
+\[(1+|s|^2)^{-1/2}\big(|Y_2\rangle+s'|0\rangle\big),\qquad(1+|s|^2)^{-1/2}\big(|X_2\rangle+s|0\rangle\big).\]
+Since $\nm{X_2}^2=(X_2,X_2)+\ip{X_2}{\Delta_BX_2}=1+n_2$, we have $|s|^2=|C_{22}|\le\sqrt{n_2(1+n_2)}\le1.16\sqrt\delta$ and $|s|\le1.08\,\delta^{1/4}$. We insert $A_i=2a_{i+1}-1$ and $B_j=2b_{j+1}-1$ into \eqref{beta}. With $P(\cdot)=\ip\Om{\cdot\,\Om}$ the value is $1+2v$, where
+\begin{equation}\label{v}
+v=P(a_1b_1)-P(a_1(1-b_2))-P((1-a_2)b_1)-P(a_2b_2).
+\end{equation}
+\emph{Vacuum.} $1-p_B$ is at most the number operator of $N_B$, which has two modes or one. By \eqref{occ}, $\nm{(1-p_B)\Om}^2\le2\delta$. The same holds for $p_A$, so $\nm{(1-p_Ap_B)\Om}^2\le4\delta$.
+
+\emph{The term $P(a_1b_1)$.} It equals $\nm{p_Ap_BZ}^2\ge|\ip\Om{p_Ap_BZ}|^2$ with $Z=\alpha(Y_1)b(X_1)\Om=a^*(Y_1')X_1'+C_{11}\Om$. Here $\nm Z^2\le|C_{11}|^2+2n_1^2\le n_1(1+n_1)+2n_1^2\le2n_1$. So $\ip\Om{p_Ap_BZ}$ differs from $C_{11}$ by at most $\sqrt{4\delta}\sqrt{2n_1}$, and
+\[P(a_1b_1)\ge|C_{11}|^2-2|C_{11}|\sqrt{8\delta n_1}\ge|C_{11}|^2-8\sqrt\delta\,n_1 ,\]
+because $|C_{11}|\le\sqrt{n_1(1+n_1)}\le\sqrt{4n_1/3}$.
+
+\emph{The term $P(a_1(1-b_2))$.} It equals $\nm{(1-b_2)p_A\alpha(Y_1)\Om}^2\le\nm{(1-b_2)Y_1'}^2$, and $Y_1'=zX_2+e$ with $|z|\le\sqrt{n_1}$, since $\nm{X_2}\ge1$. Write $X_2=b^*(X_2)\Om=b^*(X_2)p_B\Om+b^*(X_2)(1-p_B)\Om$. The operator $b^*(X_2)$ maps the range of $p_B$ to vectors with the oscillators in the state $|X_2\rangle$, and $\nm{(1-b_2)|X_2\rangle}^2=1-\frac1{1+|s|^2}\le|s|^2$. The square norm of the other part is
+\[\nm{(1-p_B)\Om}^2+\nm{b(X_2)(1-p_B)\Om}^2=\nm{(1-p_B)\Om}^2+\nm{b(X_2)\Om}^2\le2\delta+n_2\le3\delta ,\]
+because $b(X_2)p_B=0$. So $P(a_1(1-b_2))\le n_1(|s|+\sqrt{3\delta}+\sqrt\eta)^2$. The mirror image $J$ gives the same bound for $P((1-a_2)b_1)$; only $|s'|=|s|$ is used.
+
+\emph{The term $P(a_2b_2)$.} It is at most $\nm{(\alpha(Y_2)+\cc{s'})(b(X_2)+\cc s)\Om}^2$, and
+\[(\alpha(Y_2)+\cc{s'})(b(X_2)+\cc s)\Om=a^*(Y_2')X_2'+\big(\cc{s'}X_2'+\cc sY_2'\big)+\big(C_{22}+\cc{ss'}\big)\Om .\]
+The last bracket is zero by the choice of $s,s'$. The components with two particles and with one particle have square norms at most $2n_2^2$ and $4|s|^2n_2$. Hence $P(a_2b_2)\le2\delta^2+4.64\,\delta^{3/2}\le6\,\delta^{3/2}$.
+\end{proof}
+
+\section{Two wedges at any distance}\label{qual}
+In this section $m\ge0$, $m>0$ if $d=1$, and $r>0$.
+\subsection{The vectors}\label{vectors}
+Let $F\in L^2(\R)$, $0<\nm F\le1$, have $\Kb$-spectrum in $[-\ell,\ell]$. So $F$ is an entire function, and we write $F_y(\theta)=F(\theta+iy)$. Let $\chi\in L^2(\R^{d-1})$ be real and even with $\nm\chi=1$ (for $d=1$ put $\chi=1$). For $\lambda>\ell$ let
+\begin{equation}\label{X1}
+X_1=N\,U\,e^{i\lambda\theta}F(\theta)\chi(k),\qquad N>0\text{ such that }(X_1,X_1)=1 .
+\end{equation}
+Its $\Kb_B$-spectrum lies in $[\lambda-\ell,\lambda+\ell]$, and $N\ge1$. By \eqref{bw},
+\begin{align}
+X_1'&=S_BX_1=N e^{-\pi\lambda}\,U\,e^{-i\lambda\theta}\,\cc{F_\pi}\,\chi,\qquad n_1=N^2e^{-2\pi\lambda}\nm{F_\pi}^2,\label{n1}\\
+Y_1'&=JX_1'=Ne^{-\pi\lambda}\,U^{-1}e^{i\lambda\theta}F_\pi\chi=\sqrt{n_1}\;U\,e^{i\lambda\theta}f_0,\qquad f_0=\frac{e^{-irm_k\sinh\theta}F_\pi\,\chi}{\nm{F_\pi}} .\label{f0}
+\end{align}
+\emph{The unit vector $f_0$ does not depend on $\lambda$.} Next, since $Y_1=JX_1=N\,U^{-1}e^{-i\lambda\theta}\cc F\chi$,
+\[C_{11}=\ip{Y_1}{X_1'}=N^2e^{-\pi\lambda}\iint\chi(k)^2\,e^{irm_k\sinh\theta}\,F(\theta)\,\cc{F(\theta+i\pi)}\;d\theta\,dk .\]
+The factors $e^{\pm i\lambda\theta}$ have cancelled. The integrand is the boundary value of the analytic function $e^{irm_k\sinh z}F(z)\cc{F(\cc z+i\pi)}$. For $0\le\Im z\le\pi$ we have $|e^{irm_k\sinh z}|=e^{-rm_k\cosh(\Re z)\sin(\Im z)}\le1$, and the other two factors are square integrable on horizontal lines, uniformly in the strip. We may therefore move the line of integration to $\Im z=\pi/2$, and obtain
+\begin{equation}\label{kappa}
+|C_{11}|^2\ge\kappa\,n_1,\qquad \kappa=\frac1{\nm{F_\pi}^2}\Big[\iint\chi(k)^2e^{-rm_k\cosh\theta}\,|F(\theta+i\tfrac\pi2)|^2\,d\theta\,dk\Big]^2>0 .
+\end{equation}
+\emph{Also $\kappa$ does not depend on $\lambda$.}
+
+For the partner let $E$ be the spectral projection of $\Kb$ for $[-\ell',\ell']$, $\ell'\ge\ell$, take any $h\in\h$ with $Eh\ne0$, and put
+\begin{equation}\label{X2}
+X_2=N_2\,U\,e^{i\lambda\theta}Eh,\qquad (X_2,X_2)=1,\qquad\lambda>\ell' .
+\end{equation}
+$X_1$ and $X_2$ have $\Kb_B$-spectrum in $[\lambda-\ell',\lambda+\ell']$, so Lemma~\ref{hardy} applies with $\delta=(e^{2\pi(\lambda-\ell')}-1)^{-1}$. The vector $e$ there has norm $\sqrt{n_1}\,\dist(f_0,\C Eh)$, so
+\begin{equation}\label{eta}
+\sqrt\eta=\dist(f_0,\C\,Eh)\le\nm{f_0-h}+\nm{(1-E)h} .
+\end{equation}
+
+\subsection{Existence}
+\begin{proposition}[for $d=3$, $m>0$: Kuprel \cite{Ku}]\label{ex}
+$\beta_m(\infty;r)>1$ for every $r>0$.
+\end{proposition}
+\begin{proof}
+Fix $F$ and $\chi$ as above with $\nm F=1$, and take $h=f_0$. Then $\sqrt\eta\le\nm{(1-E)f_0}\to0$ as $\ell'\to\infty$. Fix $\ell'$ with $2\eta\le\kappa/4$. Now let $\lambda\to\infty$. Then $\delta\to0$. By \eqref{n1} $n_1\ge e^{-2\pi\lambda}\nm{F_\pi}^2$, while $\delta\le2e^{-2\pi(\lambda-\ell')}$ for $\lambda\ge\ell'+1$. So $\delta^{3/2}/n_1\le C e^{-\pi\lambda+3\pi\ell'}\to0$. By \eqref{vbound} and \eqref{kappa}, $\liminf_{\lambda\to\infty} v/n_1\ge\kappa-2\eta>0$.
+\end{proof}
+This proves Corollary~\ref{exist}.
+
+\section{The size of the violation: proof of Theorem \ref{wedges}}\label{quant}
+By dilation $\beta_m(\infty;r)$ depends only on $\mu=mr$, and it does not increase with $\mu$, because the regions shrink when $r$ grows at fixed $m$. We take $r=1$, $m=\mu$. It is enough to find $M_0$ with $\beta_\mu(\infty;1)\ge1+c\,e^{-K\mu}$ for $\mu\ge M_0$; for $\mu<M_0$ then $\beta_\mu(\infty;1)\ge\beta_{M_0}(\infty;1)\ge1+c\,e^{-KM_0}\ge 1+c\,e^{-KM_0}e^{-K\mu}$. Below $C,c$ are positive constants that depend only on $d$ and may change from line to line, and $M_0\ge1$ is enlarged finitely often. Let
+\[D=3+\tfrac{\pi^2}2 .\]
+\subsection{Choice of the vectors}
+Let $g(\theta)=(\mu/\pi)^{1/4}e^{-\mu\theta^2/2}$ and $\chi(k)=(\pi\mu)^{-(d-1)/4}e^{-k^2/(2\mu)}$. Let $E$ be the spectral projection of $\Kb$ for $[-L'\mu,L'\mu]$, and $F=Eg$, $\ell=\ell'=L'\mu$, $\lambda=L\mu$ with constants $L>L'\ge4$ to be chosen in this order: $L'$, then $L$. The squared modulus of the Fourier transform of $g_y=g(\cdot+iy)$ is a Gaussian of variance $\mu/2$ centred at $-\mu y$, and $\nm{g_y}^2=e^{\mu y^2}$; so
+\begin{equation}\label{cut}
+\nm{(1-E)g_y}\le e^{\mu y^2/2}\,e^{-(L'-|y|)^2\mu/2}\qquad(|y|<L') .
+\end{equation}
+
+\emph{Bound for $\kappa$.} Since $m_k\cosh\theta$ is a product of independent factors under the probability density $\chi(k)^2g(\theta)^2$, Jensen's inequality gives
+\[\iint\chi^2e^{-m_k\cosh\theta}|g_{\pi/2}|^2=e^{\pi^2\mu/4}\iint\chi^2g^2e^{-m_k\cosh\theta}\ge e^{\pi^2\mu/4-\langle m_k\rangle\langle\cosh\theta\rangle}\ge e^{\pi^2\mu/4-\mu-d/2},\]
+because $\langle m_k\rangle\le\mu+\langle k^2\rangle/(2\mu)=\mu+\frac{d-1}4$ and $\langle\cosh\theta\rangle=e^{1/(4\mu)}$. By \eqref{cut} with $y=\pi/2$ and $L'\ge4$, the replacement of $g$ by $F=Eg$ changes the square root of the left side by at most $e^{\pi^2\mu/8-2.9\mu}$, which is less than half of it for $\mu\ge M_0$. With $\nm{F_\pi}^2\le e^{\pi^2\mu}$ we get
+\begin{equation}\label{kapq}
+\kappa\ge c\,e^{-(2+\pi^2/2)\mu}=c\,e^{-(D-1)\mu} .
+\end{equation}
+
+\emph{The partner.} Let $\nu=\lceil\mu\rceil$, and let $\varrho$ be the convolution of the indicator function of $[-\frac92,\frac92]$ with $\nu$ copies of $\nu\,\mathbf 1_{[-1/(2\nu),1/(2\nu)]}$. Then $0\le\varrho\le1$, $\varrho=1$ on $[-4,4]$, $\varrho=0$ outside $[-5,5]$, and
+\begin{equation}\label{rho}
+|\varrho^{(j)}|\le(2\nu)^j\qquad(0\le j\le\nu),
+\end{equation}
+since we can put one derivative on each of $j$ different factors, and the derivative of such a factor is a measure of total variation $2\nu$. Let
+\begin{equation}\label{h0}
+h_0=e^{-im_k\sinh\theta}\,g_\pi\,\chi/\nm{F_\pi},\qquad h=\varrho h_0,
+\end{equation}
+and let $X_2$ be given by \eqref{X2} with this $h$.
+
+\emph{Bound for $\eta$.} We estimate the right side of \eqref{eta}, where $f_0$ contains $F_\pi=(Eg)_\pi$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item By \eqref{cut} $\nm{F_\pi-g_\pi}\le2e^{-(L'-\pi)^2\mu/2}\nm{F_\pi}$ and $\nm{g_\pi}\le2\nm{F_\pi}$ for $\mu\ge M_0$. So $\nm{f_0-h_0}\le2e^{-(L'-\pi)^2\mu/2}$.
+\item $|g_\pi|=e^{\pi^2\mu/2}g$, so $\nm{(1-\varrho)h_0}^2\le4\int_{|\theta|>4}g^2\le4e^{-16\mu}$.
+\item The part of $h$ with $|k|>5\mu$ has square norm at most $4\int_{|k|>5\mu}\chi^2\le Ce^{-25\mu/2}$.
+\item Let $|k|\le5\mu$, so $m_k\le6\mu$. In the discs of radius $1$ around the points of $[-5,5]$ the entire function $z\mapsto e^{-im_k\sinh z}g(z+i\pi)/\nm{F_\pi}$ is bounded by $e^{C\mu}$. By Cauchy's estimate its $j$-th derivative on $[-5,5]$ is at most $j!\,e^{C\mu}$. With \eqref{rho} and Leibniz' rule
+\[|\partial_\theta^\nu h(\theta,k)|\le\sum_j\binom\nu j(2\nu)^j(\nu-j)!\;e^{C\mu}\chi(k)\le(3\nu)^\nu e^{C\mu}\chi(k),\]
+and therefore, with $\nu\le2\mu$ and $L'\ge6$, the part of $(1-E)h$ with $|k|\le5\mu$ has norm at most
+\[(L'\mu)^{-\nu}\,\nm{\partial^\nu_\theta h}\le4\,(6/L')^{\mu}\,e^{C_1\mu},\qquad C_1\text{ a constant}.\]
+\end{enumerate}
+We now fix $L'$ so large that $(L'-\pi)^2>D$ and $\log(L'/6)>C_1+D$. Then all four contributions are smaller than $\frac14e^{-D\mu/2}$ for $\mu\ge M_0$, since $D<8$. So $\eta\le e^{-D\mu}$.
+
+\emph{The remaining terms.} Fix $L$ by $\pi L=3\pi L'+D$. Then $\sqrt\delta\le2e^{-\pi(L-L')\mu}\le2e^{-D\mu}$. By \eqref{n1}, with $\nm{F_\pi}\ge\half e^{\pi^2\mu/2}$,
+\begin{equation}\label{nlow}
+n_1\ge\tfrac14e^{(\pi^2-2\pi L)\mu},\qquad \delta^{3/2}/n_1\le C e^{(-3\pi(L-L')+2\pi L-\pi^2)\mu}\le C e^{-D\mu} .
+\end{equation}
+Altogether \eqref{vbound} gives $v\ge n_1(\kappa-Ce^{-D\mu})\ge\half\kappa n_1$ for $\mu\ge M_0$, by \eqref{kapq}. Hence
+\begin{equation}\label{vq}
+v\ge c\,e^{-K\mu}\quad(\mu\ge M_0),\qquad K=2\pi L+2-\tfrac{\pi^2}2 ,
+\end{equation}
+and Theorem~\ref{wedges} is proved. \qed
+
+\begin{remark}
+For $m=0$, $d\ge2$ there is no decay: $\beta_0(\infty;r)=\sqrt2$ for every $r$. By dilation $\beta_0(\infty;r)$ does not depend on $r$. The algebras of the half-spaces $\{x_1>r/2\}$, $r>0$, generate the one of $\{x_1>0\}$; so by the density argument of Section~\ref{small} the supremum over $r$ is the value for touching wedges, which is $\sqrt2$ \cite{SW88}.
+\end{remark}
+
+\section{Double cones: proof of Theorem \ref{cones}}\label{bounded}
+Let $d\ge2$. For $\tau>0$ let $B^{\pm}_{R,\tau}$ be the open balls of radius $R$ with centres $\pm(R+\tau/2)e_1$; they are tangent to the planes $x_1=\pm\tau/2$ and have distance $\tau$. For fixed $\tau$ they increase with $R$, and their union over $R$ is the half-space $\{\pm x_1>\tau/2\}$. We treat small and large $mr$ by different arguments; both give one radius for a whole range of masses.
+
+\subsection{Small masses: compactness}\label{small}
+Let $M<\infty$. We claim that there are $R_1<\infty$ and $\epsilon>0$ with
+\begin{equation}\label{smallm}
+\beta_\mu(R;1)\ge1+\epsilon\qquad\text{for all }0\le\mu\le M,\ R\ge R_1 .
+\end{equation}
+Fix $\mu_0\in[0,M]$. By Proposition~\ref{ex} there are observables for the two half-spaces at distance $1$ and mass $\mu_0$ whose value in \eqref{beta} exceeds $1$. Let $\mathcal W^\pm$ be the $*$-algebras of finite linear combinations of operators $W(F)$ with data in $C_c^\infty(\{\pm x_1>\frac12\})$. They are strongly dense in the two algebras. By Kaplansky's density theorem self-adjoint elements of norm at most one are strong limits of self-adjoint elements of $\mathcal W^\pm$ of norm at most one. The value of \eqref{beta} is continuous under such limits. So there are $a_0,a_1\in\mathcal W^-$ and $b_0,b_1\in\mathcal W^+$, self-adjoint and of norm at most one, with a value $>1$ at the mass $\mu_0$. Only finitely many data occur in them. So their supports lie in $B^\pm_{R,1}$ for some $R=R(\mu_0)$.
+
+Now we keep these four \emph{formal} linear combinations of data and change the mass. The symplectic form in \eqref{weyl} does not depend on the mass, and it is non-degenerate on real data in $C_c^\infty$. The norm of a finite linear combination of Weyl operators is determined by the symplectic form alone, because the Weyl relations have a unique $C^*$-algebra \cite[Theorem 5.2.8]{BR}. So the four elements are self-adjoint contractions for every mass. Their value in \eqref{beta} is a finite linear combination of terms $e^{-\nm F^2/2}$, where
+\begin{equation}\label{cov}
+\nm F^2=\int\Big(\frac{|\Phi(p)|^2}{\omega(p)}+\omega(p)|\Pi(p)|^2\Big)dp,\qquad\omega(p)=\sqrt{\mu^2+p^2},
+\end{equation}
+is continuous in $\mu\in[0,\infty)$, since $1/|p|$ is locally integrable for $d\ge2$. Hence the value stays above some $1+\epsilon(\mu_0)$ in a neighbourhood of $\mu_0$, with the same radius $R(\mu_0)$. Finitely many such neighbourhoods cover $[0,M]$. Take the largest of their radii and the smallest of their $\epsilon$; larger radii are covered by monotonicity. This proves \eqref{smallm}.
+
+\emph{The limit $m\to0$.} The same argument gives a statement for fixed regions. Fix $R$ and $r$, and consider all quadruples of formal linear combinations as above, with data in the two balls, that are self-adjoint and of norm at most one. This set of quadruples does not depend on the mass. By Kaplansky's theorem $\beta_m(R;r)$ is, for every $m\ge0$, the supremum of their values, and each value is continuous in $m\in[0,\infty)$. So $m\mapsto\beta_m(R;r)$ is lower semicontinuous on $[0,\infty)$; in particular
+\begin{equation}\label{lsc}
+\beta_0(R;r)\ \le\ \liminf_{m\to0}\beta_m(R;r)\qquad(d\ge2).
+\end{equation}
+This is the half of continuity that Corollary~\ref{size} needs; for $d=3$ full continuity at $m=0$ is stated in \cite{He}.
+
+\subsection{Large masses: the packets are localised}\label{large}
+We use the vectors of Section~\ref{quant} ($r=1$, $m=\mu\ge M_0$), whose data are supported in $\{x_1\ge\half\}$, and show that almost nothing is lost if the data are cut off at a distance $2R_0$ from the origin with a \emph{constant} $R_0$. The cut data lie in a ball that is tangent to $\{x_1=\frac14\}$.
+
+For $X\in\operatorname{Dom}S_B$ let $(\varphi,\pi)$ be its data. They are complex, supported in $\{x_1\ge\half\}$, and the data of $S_BX$ are $(\cc\varphi,\cc\pi)$. From $(S_BX)(\theta,k)=\cc{X(\theta+i\pi,-k)}$ and \eqref{data} we get
+\begin{equation}\label{refl}
+X(\theta,k)=\Phi(p)+i\omega\Pi(p),\qquad X(i\pi-\theta,k)=\Phi(p)-i\omega\Pi(p),
+\end{equation}
+and hence
+\begin{equation}\label{tn}
+\tn X^2:=\half\big(\nm X^2+\nm{S_BX}^2\big)=\int\Big(\frac{|\Phi|^2}\omega+\omega|\Pi|^2\Big)dp .
+\end{equation}
+For a function $w$ on $\R^d$ let $T_wX$ be the vector with the data $(w\varphi,w\pi)$.
+
+\begin{lemma}\label{loc}
+There is $C=C(d)$ such that $\tn{T_wX}\le e^{C\mu}$ for $X\in\{X_1,X_2\}$, $\mu\ge M_0$, and $w(x)=e^{q\cdot x}$ with $q\in\R^d$, $|q|<\mu/2$.
+\end{lemma}
+\begin{proof}
+Multiplication of the data by $e^{q\cdot x}$ replaces $\Phi(p),\Pi(p)$ by $\Phi(p'),\Pi(p')$ with $p'=p-iq$, provided that $\Phi$ and $\Pi$ are analytic for $|\Im p'|<\mu/2$ with bounds in the spaces of \eqref{tn} that are uniform in $q$ (Paley--Wiener). We prove these bounds.
+
+\emph{Kinematics.} Let $k'$ be the last $d-1$ components of $p'$, $m'=\sqrt{\mu^2+k'^2}$, $\omega'=\sqrt{\mu^2+p'^2}$ (squares without complex conjugation). We have $\Re\omega'^2=\omega^2-q^2\ge\frac34\omega^2$ and $|\Im\omega'^2|=2|p\cdot q|\le\mu|p|\le\frac1{\sqrt3}\Re\omega'^2$. So $|\arg\omega'|\le\frac\pi{12}$, $\frac{\sqrt3}2\omega\le|\omega'|\le\frac{\sqrt5}2\omega$, and likewise $|\arg m'|\le\frac\pi{12}$. Define $\theta'$ by $e^{\theta'}=(p_1'+\omega')/m'$; this does not vanish since $(\omega'+p_1')(\omega'-p_1')=m'^2$. Then $\sinh\theta'=p_1'/m'$, $\cosh\theta'=\omega'/m'$, and $\theta'=\theta$ for $q=0$. As $\Re\cosh\theta'=\cosh(\Re\theta')\cos(\Im\theta')>0$, continuity in $q$ gives $|\Im\theta'|<\frac\pi2$. For fixed $k$ and $q$ we have $d\theta'/dp_1=1/\omega'$, hence
+\begin{equation}\label{jac}
+\frac{d\Re\theta'}{dp_1}=\Re\frac1{\omega'}\ge\frac{\cos(\pi/12)}{|\omega'|}\ge\frac{0.8}\omega .
+\end{equation}
+
+\emph{Reduction to $X$.} The functions $X_1,X_2$ are entire in $\theta$ and analytic in $k'$ (see below), and $\theta',k',\omega'$ are analytic in $p'$. So \eqref{refl} extends: $\Phi(p')$ and $i\omega'\Pi(p')$ are half the sum and half the difference of $X(\theta',k')$ and $X(i\pi-\theta',k')$. With $\omega\le\frac43|\omega'|^2/\omega$ and \eqref{tn},
+\begin{equation}\label{red}
+\tn{T_wX}^2\le\frac23\int\Big(|X(\theta',k')|^2+|X(i\pi-\theta',k')|^2\Big)\frac{dp}\omega .
+\end{equation}
+
+\emph{Bounds for $X$.} Both vectors have the form $X(\theta,k)=e^{\frac i2p_1}G(\theta,k)$, where $G(\cdot,k)$ has $\Kb$-spectrum in $[0,\Lambda]$, $\Lambda=(L+L')\mu$. The factor becomes $e^{\frac i2p_1'}$ at both points $\theta'$ and $i\pi-\theta'$, and its modulus is at most $e^{\mu/4}$. Moreover
+\begin{equation}\label{Gk}
+\nm{G(\cdot,k')}_{L^2(d\theta)}\le e^{C\mu}\chi(k) .
+\end{equation}
+For $X_1$ we have $G(\cdot,k')=Ne^{i\lambda\theta}F\chi(k')$, and \eqref{Gk} holds because $|\chi(k')|\le e^{\mu/8}\chi(k)$ and $N\le2$. For $X_2$ we have $G(\cdot,k')=N_2e^{i\lambda\theta}E(\varrho h_0(\cdot,k'))$ with $N_2\le4$, and in \eqref{h0} the function $e^{-im'\sinh\theta}$ is only needed on the support $|\theta|\le5$ of $\varrho$. There it is analytic in $k'$ and bounded by $e^{\frac\mu2\sinh5}$, since $|\Im m'|\le|q|$. This gives \eqref{Gk}.
+
+Since the $\Kb$-spectrum is bounded, $G(\cdot,k')$ is entire with $\nm{G(\cdot+iy,k')}\le e^{\Lambda|y|}\nm{G(\cdot,k')}$. The mean value property on discs of radius $1$ gives
+\[\int\sup_{|y|\le\pi/2}|G(u+iy,k')|^2du\le\frac2\pi\int_{|y|\le1+\pi/2}\nm{G(\cdot+iy,k')}^2dy\le Ce^{12\Lambda}\nm{G(\cdot,k')}^2,\]
+and the same for the strip $\frac\pi2\le y\le\frac{3\pi}2$. By \eqref{jac} the path $p_1\mapsto\theta'$ runs through the strip $|\Im z|<\frac\pi2$ with strictly increasing real part and $dp_1/\omega\le1.25\,d\Re\theta'$. So the integral over $p_1$ in \eqref{red} is at most $Ce^{\mu/2+12\Lambda}\nm{G(\cdot,k')}^2$. Insert \eqref{Gk} and integrate over $k$.
+\end{proof}
+
+\begin{lemma}\label{cutoff}
+Let $\zeta\in C_c^\infty(\R^d)$, $0\le\zeta\le1$, $\zeta=1$ for $|x|\le R_0$, $\zeta=0$ for $|x|\ge2R_0$, $|\nabla\zeta|\le2/R_0$, with $R_0\ge1$. There is $C_2=C_2(d)$, not depending on $R_0$, such that $\tn{X-T_\zeta X}\le\epsilon:=e^{(C_2-R_0/8)\mu}$ for $X\in\{X_1,X_2\}$ and $\mu\ge M_0$.
+\end{lemma}
+\begin{proof}
+Choose finitely many unit vectors $e_j$ such that the open cones $\{e_j\cdot x>\half|x|\}$ cover $\R^d\setminus\{0\}$, and a smooth partition of unity $\sum_j\psi_j=1$ on $\R^d\setminus\{0\}$, homogeneous of degree $0$, with $\supp\psi_j$ in the $j$-th cone. Then $1-\zeta=\sum_jw_je^{\mu e_j\cdot x/4}$ with $w_j=(1-\zeta)\psi_je^{-\mu e_j\cdot x/4}$, and
+\[|w_j|\le e^{-\mu R_0/8},\qquad|\nabla w_j|\le C\mu\,e^{-\mu R_0/8}.\]
+In \eqref{tn} the part $\int\omega|\Pi|^2$ is the square of the norm that lies halfway between $\nm\pi$ and $(\nm{\nabla\pi}^2+\mu^2\nm\pi^2)^{1/2}$ (up to a constant), and $\int|\Phi|^2/\omega$ is the square of its dual norm. Multiplication by $w_j$ has norm at most $\sup|w_j|+\mu^{-1}\sup|\nabla w_j|$ up to a constant on the two end spaces. By interpolation and duality its norm with respect to $\tn\cdot$ is at most $Ce^{-\mu R_0/8}$. Hence $\tn{T_{1-\zeta}X}\le\sum_jCe^{-\mu R_0/8}\tn{T_{e^{\mu e_j\cdot x/4}}X}$, and Lemma~\ref{loc} finishes the proof.
+\end{proof}
+
+\begin{proposition}\label{largem}
+There are $M_1$, $R_2<\infty$ and $c>0$, depending only on $d$, with $\beta_\mu(R;\half)\ge1+c\,e^{-K\mu}$ for all $\mu\ge M_1$ and $R\ge R_2$, where $K$ is the constant in \eqref{vq}.
+\end{proposition}
+\begin{proof}
+\emph{A basis of modes.} We claim $|(X_1,X_2)|\le\half$ for $\mu\ge M_1$. By \eqref{ccr} and \eqref{X2} it differs from $NN_2\ip{F\chi}{h_0}$ only by exponentially small terms (the term with $\Delta_B$, and $\nm{(1-\varrho)h_0}$; note $EF=F$). Up to $\nm{F-g}\le e^{-L'^2\mu/2}$ the scalar product is $\nm{F_\pi}^{-1}\iint\chi^2g(\theta)g(\theta+i\pi)e^{-im_k\sinh\theta}d\theta dk$. We move the line of integration to $\Im\theta=-1$. There $|e^{-im_k\sinh\theta}|\le1$ and $|g(\theta-i)g(\theta+i\pi-i)|=g(\theta)^2e^{\mu(1+(\pi-1)^2)/2}$. So the scalar product is at most $2e^{(1-\pi)\mu}$. This proves the claim.
+
+Let $Z_1=X_1$ and let $Z_2$ be the combination of $X_1,X_2$ that makes $(Z_1,Z_2)$ orthonormal for $(\cdot,\cdot)$; its coefficients are at most $2$. The vectors
+\[u_1=\tfrac1{\sqrt2}(Z_1+S_BZ_1),\quad u_2=\tfrac i{\sqrt2}(Z_1-S_BZ_1),\quad u_3=\tfrac1{\sqrt2}(Z_2+S_BZ_2),\quad u_4=\tfrac i{\sqrt2}(Z_2-S_BZ_2)\]
+belong to $\Hr(B)$, have norms at most $C$, and by \eqref{ccr} $[\phi(u_a),\phi(u_b)]=i\,\mathsf s_{ab}$ with the standard symplectic matrix $\mathsf s$: they are two canonical pairs. The projections $b_1,b_2$ of Lemma~\ref{hardy} project onto unit vectors in the span of the oscillator states $|0\rangle,|Z_1\rangle,|Z_2\rangle$. Every trace class operator $T$ of two oscillators equals $(2\pi)^{-2}\int\operatorname{Tr}(TW(\xi)^*)W(\xi)d\xi$ over $\xi\in\R^4$, so
+\begin{equation}\label{bj}
+b_j=\int_{\R^4}t_j(\xi)\,W\big(\textstyle\sum_a\xi_au_a\big)d\xi,\qquad|t_j(\xi)|\le C(1+|\xi|^2)e^{-|\xi|^2/4} .
+\end{equation}
+The projections $a_1,a_2$ have the same form with the mirror images $u_1^-=Ju_1$, $u^-_2=-Ju_2$, and so on, in $\Hr(A)$.
+
+\emph{Cutting the data.} Let $\hat u_a=T_\zeta u_a$. The data of $u_a$ are real and $\zeta$ is real; so $\hat u_a$ has real data, supported in $\{x_1\ge\half,|x|\le2R_0\}$. By Lemma~\ref{cutoff} and \eqref{tn}, applied to $Z_i$ and $S_BZ_i$, $\nm{\hat u_a-u_a}\le C\epsilon$. The matrix $\hat{\mathsf s}_{ab}=2\Im\ip{\hat u_a}{\hat u_b}$ satisfies $|\hat{\mathsf s}-\mathsf s|\le C\epsilon$. Let $Q=(\mathsf s\hat{\mathsf s}^{-1})^{1/2}=1+O(\epsilon)$, defined by the power series of the square root near $1$; this needs a bound $\epsilon\le\epsilon_0(d)$, which the choice of $R_0$ below provides. Since $(\mathsf s\hat{\mathsf s}^{-1})\hat{\mathsf s}=\hat{\mathsf s}(\mathsf s\hat{\mathsf s}^{-1})^{T}$, we have $Q\hat{\mathsf s}Q^T=Q^2\hat{\mathsf s}=\mathsf s$. So the vectors $\tilde u_a=\sum_bQ_{ab}\hat u_b$ are again two canonical pairs, with the same supports, and $\nm{\tilde u_a-u_a}\le C\epsilon$. Define $\tilde b_j$ by \eqref{bj} with $\tilde u_a$ in place of $u_a$, and $\tilde a_i$ by the mirror images. These are projections, because \eqref{bj} is the same function of two canonical pairs.
+
+\emph{The error.} By \eqref{weyl} and since the two sides commute, $\ip\Om{\tilde a_i\tilde b_j\Om}$ is the integral of the weights $t$ against $\exp(-\half\nm{\sum\xi_a\tilde u_a+\sum\xi'_a\tilde u^-_a}^2)$. The exponent differs from the one without tilde by at most $C(|\xi|+|\xi'|)^2\epsilon$, and $|e^{-x}-e^{-y}|\le|x-y|$ for $x,y\ge0$. The same holds for the terms with one projection. So the CHSH value of the new projections is at least $1+2v-C\epsilon\ge1+2c\,e^{-K\mu}-C\,e^{(C_2-R_0/8)\mu}$ by \eqref{vq}. We choose \emph{one} $R_0$, depending only on $d$, such that $\epsilon\le\epsilon_0(d)$ and this is at least $1+c\,e^{-K\mu}$ for all $\mu\ge M_1$.
+
+\emph{The ball.} Let $x_1\ge\half$ and $|x|\le2R_0$. For $R>8R_0^2$
+\[\big|x-(R+\tfrac14)e_1\big|^2-R^2=|x|^2-(2R+\half)x_1+\half R+\tfrac1{16}\le4R_0^2-\half R-\tfrac3{16}<0 .\]
+So the supports of the new data are compact subsets of the open ball $B^+_{R,1/2}$, and on the left of $B^-_{R,1/2}$. By mollification the vectors belong to $\Hr(B^\pm_{R,1/2})$, and the new projections to the algebras of these balls, which have distance $\half$. Put $R_2=8R_0^2+1$.
+\end{proof}
+
+\subsection{Conclusion}
+By dilation $\beta_m(R;r)=\beta_{m\tau}(R/\tau;r/\tau)$ for $\tau>0$. If $2mr\ge M_1$, take $\tau=2r$: Proposition~\ref{largem} with $\mu=2mr$ gives $\beta_m(R;r)\ge1+c\,e^{-2Kmr}$ for $R\ge2R_2r$. If $2mr\le M_1$, take $\tau=r$: \eqref{smallm} with $M=M_1/2$ gives $\beta_m(R;r)\ge1+\epsilon\ge1+\epsilon\,e^{-2Kmr}$ for $R\ge R_1r$. So Theorem~\ref{cones} holds with $R_*=\max(R_1,2R_2)$, with $2K$ in place of $K$, and with $\min(c,\epsilon)$ in place of $c$. \qed
+
+\begin{remark}
+For $d=1$ Section~\ref{large} works without change. Section~\ref{small} works on every interval $[\mu_0,M]$ with $\mu_0>0$, but not at $\mu=0$, where \eqref{cov} diverges. So for $d=1$ we obtain \eqref{main} for $mr\ge\mu_0$, with $R_*$ depending on $\mu_0$.
+\end{remark}
+\begin{remark}
+Chen \cite{Ch} proves for $d=3$, $m>0$ that the supremum of $\beta$ over pairs of convex regions whose points have spacelike interval at least $D$ and time differences at most $H$ is $\beta_m(\infty;\sqrt{H^2+D^2}-H)$. If this is combined with Theorem~\ref{wedges}, that supremum is at least $1+c\exp(-Km(\sqrt{H^2+D^2}-H))$.
+\end{remark}
+
+\section{Numerical examples}\label{num}
+The proofs do not use a computer. As a test we evaluated the CHSH value $1+2v$ of the four projections of Lemma~\ref{hardy} for explicit modes, for $d=1$. The coefficient functions, in the variable of the boost frequency $k$ on a window $[k_1,k_2]$, are $X_1(k)=\exp(-(k-k_0)^2/2\sigma^2)$ with $(k_0,\sigma)=(5.66,0.65)$, $(11.88,0.75)$, $(24.42,0.95)$ in the three cases, and $X_2$ is the partner $Y_1'$ of $Y_1$, cut to the window. The inner products are integrals with Macdonald functions $K_{i\nu}(mr)$. Two programs that share no code compute $v$ (Table~\ref{tab}): one uses Bessel functions and characteristic functions, the other uses sums over the rapidity and a generating function. The arithmetic has between 120 and 400 digits. It is floating point arithmetic and not an interval proof. Each value is, up to numerical error, a lower bound $\beta_m(\infty;r)\ge1+2v$, and not an estimate of $\beta$ itself.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{ccccccc}
+\toprule
+$mr$ & window & $\kappa$ & $\eta$ & $P(a_1)$ & $v/P(a_1)$ & $2v$\\
+\midrule
+0.1 & $[3,\,8.5]$ & $0.0884$ & $0.00435$ & $2.27\cdot10^{-14}$ & $0.0516$ & $2.3\cdot10^{-15}$\\
+0.5 & $[6.6,\,15]$ & $0.0152$ & $0.00473$ & $9.63\cdot10^{-31}$ & $0.00455$ & $8.7\cdot10^{-33}$\\
+1 & $[13.8,\,27.5]$ & $0.000982$ & $0.000252$ & $1.73\cdot10^{-63}$ & $0.000393$ & $1.3\cdot10^{-66}$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Two wedges, $d=1$: lower bounds $\beta-1\ge2v$ from explicit modes; both programs agree in all digits shown.}\label{tab}
+\end{table}
+
+A third program tests the effect without any formula of this paper about the continuum (only the last step, the four probabilities for given modes, is taken from the second program). It takes a ring of 3000 coupled oscillators (mass $0.3$ per lattice spacing) in its ground state and two blocks of $n$ neighbouring sites with $g$ sites missing between them. It computes the normal modes of a block from the covariance matrix and evaluates the CHSH value of four projections on two modes per block. For $g=1$ the best member of a small family of trial modes gives no violation for blocks of $n=8$ sites, but $v=9.2\cdot10^{-14}$ for $n=30$ and $v=1.4\cdot10^{-13}$ for $n=60$. For $g=2$ there is no violation in this family for $n=60$, but $v=3.0\cdot10^{-32}$ for $n=90$. This is consistent with the picture that the blocks must grow with the distance. A missing violation in this family is no proof that there is none.
+
+As a control, the wedge values were also computed without the admixture of the vacuum in $a_2,b_2$ ($s=s'=0$). Then $v<0$ in all three cases: the admixture is needed. The programs, the logs and a script that repeats everything are at \PaperDataLink.
+
+\section{What remains open}
+\begin{itemize}[leftmargin=2em]
+\item The critical ratio $R/r$ between the two marks of Figure~\ref{fig}, its dependence on $mr$, and any numerical value for $R_*$ or $C_*$.
+\item The rate $\lim-\frac1{mr}\log(\beta_m(\infty;r)-1)$, if it exists. For $d=3$ it lies between $8$ (Chen) and $K$.
+\item The lower bound in \eqref{two} for $d\ne3$.
+\item Interacting fields. The boost symmetry and the relation \eqref{bw} between boosts and the reflection hold there too in a form for the full algebra \cite{BW}, but the argument above uses bounded observables made of independent modes, which come from the free field.
+\end{itemize}
+
+\subsection*{Use of AI tools} The proofs, the programs and the text were made by AI systems; no human specialist has checked them. The proofs were derived a second time by separate AI sessions: an earlier version by one, the printed version by another. The latter session added the short argument for \eqref{lsc}. Nothing in this paper is machine-verified in a proof assistant.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{BW} J. J. Bisognano, E. H. Wichmann, \emph{On the duality condition for a Hermitian scalar field}, J. Math. Phys. 16 (1975), 985--1007.
+\bibitem{BR} O. Bratteli, D. W. Robinson, \emph{Operator algebras and quantum statistical mechanics 2}, 2nd ed., Springer, 1997.
+\bibitem{BGL} R. Brunetti, D. Guido, R. Longo, \emph{Modular localization and Wigner particles}, Rev. Math. Phys. 14 (2002), 759--785.
+\bibitem{Ch} B. Chen, solution of problem PC-285, 19 December 2026, \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/3813}{Physics Commons issue 3813}; files \texttt{PROOF.md}, \texttt{WEDGES.md}, \texttt{GAP.md}, \texttt{CHAOS.md} in \href{https://github.com/bochencs/pc285-vacuum-chsh-large-spacelike-interval-v2/tree/bf017f7d7ab8b51129586c8727db232d20dc26ec}{github.com/bochencs/pc285-vacuum-chsh-large-spacelike-interval-v2}. Not peer reviewed.
+\bibitem{Ci} B. S. Cirel'son, \emph{Quantum generalizations of Bell's inequality}, Lett. Math. Phys. 4 (1980), 93--100.
+\bibitem{CHSH} J. F. Clauser, M. A. Horne, A. Shimony, R. A. Holt, \emph{Proposed experiment to test local hidden-variable theories}, Phys. Rev. Lett. 23 (1969), 880--884.
+\bibitem{Fr} K. Fredenhagen, \emph{A remark on the cluster theorem}, Comm. Math. Phys. 97 (1985), 461--463.
+\bibitem{HC} H. Halvorson, R. Clifton, \emph{Generic Bell correlation between arbitrary local algebras in quantum field theory}, J. Math. Phys. 41 (2000), 1711--1717.
+\bibitem{Ha} L. Hardy, \emph{Nonlocality for two particles without inequalities for almost all entangled states}, Phys. Rev. Lett. 71 (1993), 1665--1668.
+\bibitem{He} Z. He, \emph{Zero-mass continuity of regional Bell correlations for a free scalar field}, version 1.0, Zenodo, 3 December 2026, \href{https://doi.org/10.5281/zenodo.24802517}{doi:10.5281/zenodo.24802517}. Not peer reviewed. The record was deleted on 18 December 2026; we have read only the abstract, which is still part of the public DOI metadata.
+\bibitem{IQ} IQOQI Vienna, Open quantum problems, Problem 12, \emph{Bell inequalities for long range vacuum correlations}, \url{https://oqp.iqoqi.oeaw.ac.at/bell-inequalities-for-long-range-vacuum-correlations}.
+\bibitem{Ku} B. Kuprel, \emph{The vacuum of the massive free field violates CHSH at every separation, for wedges and for large double cones}, 22 December 2026, with Lean 4 formalisation, \href{https://github.com/Kuprel/oqm-n16/tree/208c1b9ef75212e009f71a2cbf55098d5d9f906c}{github.com/Kuprel/oqm-n16}; announced in \href{https://github.com/jpbruneton/open_quantum_problems/issues/197}{issue 197} of \cite{OQP}. Not peer reviewed.
+\bibitem{OQP} J.-P. Bruneton (maintainer), \emph{Open quantum problems}, entry N16, \url{https://openquantumproblems.com/p/N16}, read on 25 December 2026.
+\bibitem{RRS} B. Reznik, A. Retzker, J. Silman, \emph{Violating Bell's inequalities in vacuum}, Phys. Rev. A 71 (2005), 042104.
+\bibitem{Su} S. J. Summers, \emph{Yet more ado about nothing: the remarkable relativistic vacuum state}, \href{https://arxiv.org/abs/0802.1854}{arXiv:0802.1854}.
+\bibitem{SW85} S. J. Summers, R. F. Werner, \emph{The vacuum violates Bell's inequalities}, Phys. Lett. A 110 (1985), 257--259.
+\bibitem{SW1} S. J. Summers, R. F. Werner, \emph{Bell's inequalities and quantum field theory. I. General setting}, J. Math. Phys. 28 (1987), 2440--2447.
+\bibitem{SW2} S. J. Summers, R. F. Werner, \emph{Bell's inequalities and quantum field theory. II. Bell's inequalities are maximally violated in the vacuum}, J. Math. Phys. 28 (1987), 2448--2456.
+\bibitem{SW88} S. J. Summers, R. F. Werner, \emph{Maximal violation of Bell's inequalities for algebras of observables in tangent spacetime regions}, Ann. Inst. H. Poincar\'e Phys. Th\'eor. 49 (1988), 215--243.
+\bibitem{Tu} D. Turturean, \emph{The vacuum Bell correlation of the massive free scalar field attains the classical bound for bounded regions beyond a finite separation}, letter of 22 October 2026, with Lean 4 formalisation, \href{https://github.com/physical-superintelligence/oqp-batch-2026/tree/7049357c42a8fe85262da08fdc10d57b4d9e67a0/oqp12-vacuum-bell-correlations}{github.com/physical-superintelligence/oqp-batch-2026}. Not peer reviewed.
+\bibitem{VW} R. Verch, R. F. Werner, \emph{Distillability and positivity of partial transposes in general quantum field systems}, Rev. Math. Phys. 17 (2005), 545--576.
+\end{thebibliography}
+\end{document}
