@@ -152,6 +152,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Parity is not spontaneously broken in lattice QCD with massive staggered quarks | `parity-staggered-lattice-qcd/` | complete |
 | Almost every monochromatic field ionises the hydrogen atom | `almost-every-field-ionises-hydrogen/` | complete |
 | Parity in lattice QCD at every temperature: staggered, heavy Wilson and twisted-mass quarks | `parity-lattice-qcd-every-temperature/` | complete |
+| The leading logarithm of the splitting of the 2s and 2p levels of hydrogen in non-relativistic quantum electrodynamics | `splitting-2s-2p-hydrogen/` | complete |
 
 More papers are added when their last checks are done.
 
