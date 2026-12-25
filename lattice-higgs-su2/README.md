@@ -2,12 +2,12 @@
 
 | file | content |
 |---|---|
-| `lattice-higgs-su2.pdf`, `lattice-higgs-su2.tex` | the paper (version 1) and its source |
+| `lattice-higgs-su2.pdf`, `lattice-higgs-su2.tex` | the paper (version 2) and its source |
 | `programs/` | five small programs with their logs and a README; they illustrate, they do not prove |
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
 
-Author: Arhan Canli. The proofs, programs and text were made by AI systems under the direction of the author. No human specialist has checked them.
+Author: Arhan Canli. Home of this folder: https://github.com/arhancanli/physics-papers/tree/main/lattice-higgs-su2. The proofs, programs and text were made by AI systems under the direction of the author. No human specialist has checked them.
 
 ## The question
 
@@ -34,11 +34,21 @@ Lattice Z^d, d >= 2, in particular d = 4. Inverse gauge coupling beta, Higgs cou
 - No fermions, a fixed length or a simple quartic potential, a non-compact U(1) field: this is not the Standard Model.
 - In 4 only the absence of a gap is proved: no power law, no massless one-particle state, and nothing on the mass of the neutral massive field.
 - Known before: exponential decay for kappa >= C beta, all compact groups (Osterwalder and Seiler 1978, Fradkin and Shenker 1979, Seiler 1982); for the group U(1) at every
-  fixed m (Chatterjee and Yakir 2025); abelian Higgs models (Balaban, Brydges, Imbrie and Jaffe 1984). For the absence of exponential decay in
+  fixed m (Chatterjee and Yakir 2025); for SU(2) with a Higgs field of fixed length at every fixed m and large beta, the covariances of the gauge
+  field in unitary gauge with free boundary conditions (G. T. Alcock, 30 November 2026, https://doi.org/10.5281/zenodo.24671258; before version 1
+  of this paper, which missed it; not checked by us); abelian Higgs models (Balaban, Brydges, Imbrie and Jaffe 1984). For the absence of exponential decay in
   abelian models see Brydges and Seiler 1986, of which we could read only the abstract. Scaling limits to a massive
   Gaussian field, without decay on the lattice: Chatterjee 2024 for SU(2), Rajasekaran, Yakir and Zhou 2026 for all compact connected groups.
   A gap near its free value for pure SU(2) theory with a flux and without Higgs field: Misumi 2026. Our search for earlier work was limited.
 - The proofs have to be read. No program verifies them.
+
+## Changes
+
+- Version 2, 25 December 2026: references added and corrected; no change of results. Version 1 said that we had found no earlier proof of exponential
+  decay for SU(2) at fixed small m. There is one, by G. T. Alcock (30 November 2026). Added here to that statement: all bounded local gauge-invariant
+  observables, vacuum and periodic boundary conditions, one Gibbs state on these observables, the rate with error bounds on both sides, smaller m, the
+  quartic potential, the U(1) part, and a proof without cluster expansion.
+- Version 1: 24 December 2026.
 
 ## Check of the files
 
