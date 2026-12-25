@@ -4,7 +4,7 @@ Arhan Canli
 
 | file | content |
 |---|---|
-| `gaussian-network-liquid-or-solid.pdf`, `gaussian-network-liquid-or-solid.tex`, `figure1.pdf` | the paper (version 1, 25 December 2026), its source and its figure |
+| `gaussian-network-liquid-or-solid.pdf`, `gaussian-network-liquid-or-solid.tex`, `figure1.pdf` | the paper (version 2, 25 December 2026), its source and its figure |
 | `programs/` | an exact toy, a simulation of the shear modulus, a count of constants, the figure |
 | `logs/` | reference output of the programs |
 | `verify.sh` | runs the programs |
@@ -46,6 +46,11 @@ All statements are about averages over the random networks.
   junction, is not covered by statement 3. Between the percolation threshold and n0 the sign of G is open.
 - Entanglement of the strands is treated only on average.
 - No quadratic lower bound for the energy of the infinite system at small strain; no proof of G = 0 without an infinite cluster.
+
+## Changes
+
+Version 2, 25 December 2026: reference added; no change of results. The section on earlier work now names O. Farago and Y. Kantor (Europhys. Lett. 57
+(2002) 458) on phantom networks near the percolation threshold. Version 1: 25 December 2026.
 
 ## How to run the programs (this does not verify the proofs)
 
