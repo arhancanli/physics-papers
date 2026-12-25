@@ -2,7 +2,7 @@
 
 | file | content |
 |---|---|
-| `quantum-ising-critical-field.pdf`, `quantum-ising-critical-field.tex` | the paper (version 1) and its source |
+| `quantum-ising-critical-field.pdf`, `quantum-ising-critical-field.tex` | the paper (version 2) and its source |
 | `programs/` | the programs and `verify_all.sh` |
 | `logs/` | reference logs of all parts |
 | `LICENSE` | CC BY 4.0 |
@@ -18,6 +18,16 @@ For H = - sum_<ij> Z_i Z_j - g sum_i X_i (Pauli matrices, nearest neighbours) at
 
 Simulations give 3.0443 and 5.158; these values are not used.
 
+Earlier bounds, public before version 1 of this paper, which missed them (we have not checked the proofs):
+
+| | square lattice | cubic lattice |
+|---|---|---|
+| L. Eriksson, 21 December 2026, https://airr.science/papers/ARR-2026-2BWCXN1WPD99GA2Q/ | 2.851 < g_c < 3.385 | |
+| L. Eriksson, 22 December 2026, https://airr.science/papers/ARR-2026-0S090J33Y19A3TW0/ (every d >= 2) | 2.68547 < g_c <= 3.465 | 5.028 <= g_c <= 5.478 (our floating-point evaluation of the formula; printed there: 4.975 below) |
+| this paper | 2.79 < g_c < 3.249 | 5.01 < g_c < 5.39 |
+
+On both lattices Eriksson's lower bound is better than ours and our upper bound is better than Eriksson's. Our intervals are narrower.
+
 - Upper bounds: an exit inequality in continuous imaginary time on clusters of 25 sites; the site just left is cut at the moment of exit.
 - Lower bounds: the infrared bound of Dyson, Lieb and Simon, with <X> bounded from above and <ZZ> from below on clusters of 25 sites (Griffiths inequalities).
 
@@ -27,6 +37,11 @@ Simulations give 3.0443 and 5.158; these values are not used.
 - Quoted, not proved: the Griffiths-Kelly-Sherman and FKG inequalities, and Gaussian domination (Dyson, Lieb, Simon 1978).
 - The checks use exact integers, rational numbers and interval arithmetic. The proof still depends on the compiler, the interpreter, the libraries `python-flint` and `mpmath`, and the processor. Nothing is formally verified. No human specialist has read the paper.
 - The paper of Driessler, Landau and Perez (1979) could be read only as an abstract; there is no statement on priority.
+
+## Changes
+
+- Version 2, 25 December 2026: references added and corrected; no change of results. Version 1 said that we had found no other valid explicit bounds of this quality; this was wrong. The bounds of L. Eriksson are named and compared.
+- Version 1: 23 December 2026.
 
 ## How to verify
 
