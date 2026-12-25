@@ -149,6 +149,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Computer-assisted proofs of memory loss in two conceptual ice-age models driven by the computed orbit of the Earth | `ice-age-models-memory-loss/` | complete |
 | One electron, two protons, one bond length: a computer-assisted proof that the ground-state energy curve of the hydrogen molecular ion with fixed protons has exactly one minimum | `one-electron-one-bond-length/` | complete |
 | Liquid or solid: an elastic alternative and a positive shear modulus for random Gaussian networks with a matched soft repulsion | `gaussian-network-liquid-or-solid/` | complete |
+| Parity is not spontaneously broken in lattice QCD with massive staggered quarks | `parity-staggered-lattice-qcd/` | complete |
 
 More papers are added when their last checks are done.
 
