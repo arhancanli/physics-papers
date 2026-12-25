@@ -6,7 +6,7 @@ Arhan Canli
 
 | file | content |
 |---|---|
-| `one-electron-one-bond-length.pdf`, `one-electron-one-bond-length.tex` | the paper (version 1, 25 December 2026) and its source |
+| `one-electron-one-bond-length.pdf`, `one-electron-one-bond-length.tex` | the paper (version 2, 25 December 2026) and its source |
 | `programs/` | the two programs (A and B), the controls, a small program for the figure and the tables |
 | `logs/` | the logs of all runs |
 | `verify.sh` | repeats all runs and checks that the intervals cover all distances |
@@ -40,11 +40,34 @@ Moreover 1.997192 < R_e < 1.997194 and -0.602634619108 < W(R_e) < -0.60263461910
 
 ## What is not shown
 
-- One electron only. The neutral molecule H2 has two electrons that repel each other. That is a different problem; nothing here applies to it.
+- One electron only. The neutral molecule H2 has two electrons that repel each other. That is a different problem; its curve is not treated here.
 - The protons are held fixed: no vibration, no rotation. No relativistic effects.
 - Nothing is said about excited states.
 - The numbers are not new. They were known to many digits. What is added is the proof that there is exactly one minimum.
-- We found no earlier proof in a limited search; this does not show that none exists.
+- We found no earlier proof that there is exactly one minimum, also in a second search on 25 December 2026; a limited search does not show that
+  none exists.
+
+## Earlier public works that version 1 did not mention
+
+- https://github.com/litlfred/qou (folder `computations/probes/h2plus`; commit 549e331 of 15 December 2026, pull request 14767, merged on
+  20 December 2026) has enclosures of W(R) in exact rational arithmetic at 3563 distances between 0.4 and 31, later 6963, and bounds between
+  them from the concavity of R^2 (W(R) - 1/R). This is the step from points to intervals that the paper also uses. From these bounds it derives
+  certified vibrational and rotational levels, which are not treated here. We found no statement there on the sign of the slope or on the number of
+  minima.
+- https://github.com/hyllios/lean_dft (file `QM/Schrodinger/HVZ/HydrogenIonCurve.lean`, dated 12 December 2026) states in Lean that W has a smallest
+  value below -1/2 and that every point where W takes it lies between 1 and 5. It does not say that there is only one such point.
+
+We have read the statements and descriptions of both, but have not run or checked their programs and proofs. What the paper adds is the sign of
+the slope at every distance, near the minimum and out to infinity, and so the proof that there is exactly one minimum. The concavity itself is
+older than all of this (Section 1.5 of the paper).
+
+## Changes in version 2 (25 December 2026)
+
+- The two works above are described and cited in Section 1.5 and named in the abstract; Section 1.3 says that the step from points to intervals was
+  used before.
+- Two references for the concavity were added. One of them, a paper of 1975, was not available to us beyond its title and an excerpt.
+- Section 1.4: the sentence on the neutral molecule H2 is more precise.
+- Theorems, proofs, programs, logs and numbers are unchanged. Version 1 was public from 25 December 2026, 00:57 UTC.
 
 ## How to run the programs (this does not verify the proofs)
 
