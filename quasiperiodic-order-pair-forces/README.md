@@ -4,7 +4,7 @@ Arhan Canli
 
 | file | content |
 |---|---|
-| `quasiperiodic-order-pair-forces.pdf`, `quasiperiodic-order-pair-forces.tex` | the paper (version 1, 25 December 2026) and its source |
+| `quasiperiodic-order-pair-forces.pdf`, `quasiperiodic-order-pair-forces.tex` | the paper (version 2, 25 December 2026) and its source |
 | `programs/` | tests, the constants of Table 2, the data of the figures, a simulation |
 | `logs/` | output of these programs from our run |
 | `LICENSE` | CC BY 4.0 |
@@ -45,6 +45,13 @@ nearest-neighbour rule with a large alphabet, without period in all directions, 
 force; this answered, before the present paper, a question of van Enter, Miekisz and Zahradnik from 1998. We have not checked their proof. The model here is an elementary second example with two states per site and an explicit
 force. For convex pair repulsions it answers a question of van Enter, Koivusalo and Miekisz (2020, Section 6). Adhikari, Gheissari and Peled
 (arXiv:2609.01499) proved the same kind of order, and more, for integer height functions. The paper compares these works in Section 1.5.
+
+## Changes
+
+Version 2, 25 December 2026: reference completed; no change of results. Version 1 mentioned a model that was posted on a public forum on
+19 December 2026 without names and without its statement. Version 2 names the authors, H.-M. Yu and Q. Qian
+(https://github.com/OpenRSI-Foundation/physics-commons/issues/3664), and says what the post states: finite range, three dimensions, no period in
+any direction, low positive temperature. We have not checked the proof. Version 1: 25 December 2026.
 
 ## How to run the programs (this does not verify the proofs)
 
