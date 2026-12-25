@@ -1,6 +1,6 @@
 # No pair order above the phonon frequency in the strongly coupled Holstein model
 
-Version 2, 25 December 2026 (version 1: 25 December 2026).
+Version 3, 25 December 2026: references added; no change of results (versions 1 and 2: 25 December 2026).
 Paper: `no-pair-order-holstein.pdf` (source `no-pair-order-holstein.tex`, figure `figure1.pdf`). Author: Arhan Canli. Link: https://github.com/arhancanli/physics-papers/tree/main/no-pair-order-holstein.
 
 The model: electrons coupled to one local lattice vibration of frequency Omega per site, no Coulomb repulsion. U is the attraction energy, t the hopping, kappa = 2dt the hopping sum per site. "No pair order" means: the correlations of electron pairs in the equilibrium state without pair field decay exponentially, uniformly in the size of the lattice.
@@ -9,8 +9,8 @@ The model: electrons coupled to one local lattice vibration of frequency Omega p
 
 - Theorem 1 (version 1): for U >= 25 kappa no pair order at every T >= Omega; for U >= 80 kappa at every T >= Omega/3; every dimension, every chemical potential.
 - Theorem 2 (version 1): for every coupling a weaker bound of order Omega^(2/3), up to a logarithm, in every dimension. On the square lattice this power was known (D. Rens, doi:10.5281/zenodo.24372238).
-- Theorem A (new): for U >= 3 kappa no pair order at every T >= C Omega, with C = 330 on the square lattice and 212 on the cubic lattice (table from 2.8 and 2.5 kappa to 8 kappa).
-- Theorem B (new): the same form of the law, with a constant that is not computed, for U >= 1.75 kappa = 7t (square lattice) and U >= 1.5 kappa = 9t (cubic lattice). It follows from a condition (G) on static lattice distortions.
+- Theorem A (new in version 2): for U >= 3 kappa no pair order at every T >= C Omega, with C = 330 on the square lattice and 212 on the cubic lattice (table from 2.8 and 2.5 kappa to 8 kappa).
+- Theorem B (new in version 2): the same form of the law, with a constant that is not computed, for U >= 1.75 kappa = 7t (square lattice) and U >= 1.5 kappa = 9t (cubic lattice). It follows from a condition (G) on static lattice distortions.
 - Theorems A and B are for periodic lattices with all sides of length at least 3. Theorems 1 and 2 hold on every finite graph.
 
 A law linear in Omega had been stated as a conjecture by D. Rens (doi:10.5281/zenodo.24406996). It is proved here for the grand canonical state in the ranges above, not at weak coupling and not at fixed density.
@@ -20,6 +20,10 @@ A law linear in Omega had been stated as a conjecture by D. Rens (doi:10.5281/ze
 **What is not shown.** The linear law is open at weak coupling. Condition (G) is false there for special chemical potentials (Proposition 6), so metals need another idea. Not treated: states selected by a pair field, twisted boundary conditions and the superfluid stiffness, fixed particle number, order of four electrons, Coulomb repulsion. Nothing follows for a real superconductor, and this is not a general bound for transition temperatures: other electron-phonon models can have an arbitrarily large ratio T_c/Omega (Hofmann et al., npj Quantum Materials 7, 83 (2022)).
 
 The proofs, the programs and the text were made by AI systems; no human specialist has checked them.
+
+## Changes in version 3
+
+References added; no change of results. The table of earlier results (Section 1.6) now also names two works of D. Rens: doi:10.5281/zenodo.24374043 (19 November 2026; estimates and eight obstructions to particular methods; the linear law is called open) and arXiv:2612.03342 (2 December 2026; decay of correlations for temperatures above a very large multiple of the hopping, for every Omega). Neither states a bound linear in Omega.
 
 ## Changes in version 2
 
