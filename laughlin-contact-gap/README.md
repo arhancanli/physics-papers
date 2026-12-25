@@ -26,8 +26,13 @@ So no energy lies strictly between 0 and these constants. The proof is computer-
 - Only the interaction V_0 is treated. The Coulomb interaction, other repulsions of positive range, and fermions are not covered.
 - Stability under perturbations, disorder or mixing with higher Landau levels is not shown.
 - Nothing is claimed on the sphere, the number of zero-energy states, the Hall conductance or quasiparticles.
-- The constant in the plane is smaller than the constant 0.53475 stated by A. Seidel and X. Tang (version 0.7-draft, 17 December 2026). For the torus, X.-J. Hou, with advice from Y.-H. Wu (October 2026), states 1/3 for shortest period at least 20 sqrt(2) magnetic lengths; for the sphere, X. Shen (7 October 2026) states 1/3. An earlier Lean formalisation by spqlife (13 December 2026, https://doi.org/10.5281/zenodo.25147274) states a uniform gap on the square torus, with an explicit constant for at least 16 particles. The paper has a table and the credits. We have not checked these works and do not use them.
+- The constant in the plane is smaller than the constant 0.53475 stated by A. Seidel and X. Tang (version 0.7-draft, 17 December 2026). For the torus, X.-J. Hou, with advice from Y.-H. Wu (October 2026), states 1/3 for shortest period at least 20 sqrt(2) magnetic lengths; for the sphere, X. Shen (7 October 2026) states 1/3. An earlier Lean formalisation by spqlife (13 December 2026, https://doi.org/10.5281/zenodo.25147274) states a uniform gap on the square torus, with an explicit constant for at least 16 particles. On general tori the same author stated the larger constant 0.483 on 14 December 2026 (https://github.com/spqlife/laughlin-double-collision-gap, https://doi.org/10.5281/zenodo.25191636), before version 1 of this paper, which missed it: for shortest period at least 10 sqrt(2) magnetic lengths and at least two flux quanta per particle. What part 1 above adds to it are periods from 9 sqrt(2) on and every flux. The paper has a table and the credits. We have not checked these works and do not use them.
 - The proof is computer-assisted and reviewed internally (twice, by AI systems with their own programs). There has been no external human review. The programs check the finite inequalities and small examples only; that the lemmas imply the theorem is proved in the text, and this part has to be read.
+
+## Changes
+
+- Version 3, 25 December 2026: references added and corrected; no change of results. The larger constant 0.483 of spqlife on tori is named.
+- Version 2, 23 December 2026: the folder `lean`, Section 11 and Appendix B of the paper are new. Version 1: 23 December 2026.
 
 ## How to verify
 
@@ -43,7 +48,7 @@ The last line must be `RESULT verify_all PASS`. `programs/README.md` describes t
 
 ## Author, licence, use of AI
 
-Arhan Canli. Version 2, 23 December 2026; version 1: 23 December 2026. Version 2 adds the folder `lean`, Section 11 and Appendix B of the paper, and the reference to the work of spqlife; theorem, proof, constants, certificates and programs are unchanged. Paper, certificates and programs: CC BY 4.0, see `LICENSE`; Lean files: Apache 2.0, see `lean/LICENSE`. Programs: https://github.com/arhancanli/physics-papers
+Arhan Canli. Version 3, 25 December 2026; versions 1 and 2: 23 December 2026. Version 2 adds the folder `lean`, Section 11 and Appendix B of the paper, and the reference to the work of spqlife; theorem, proof, constants, certificates and programs are unchanged. Paper, certificates and programs: CC BY 4.0, see `LICENSE`; Lean files: Apache 2.0, see `lean/LICENSE`. Programs: https://github.com/arhancanli/physics-papers
 
 The proofs, programs and internal checks in this paper were produced by AI systems under the author's direction.
 
