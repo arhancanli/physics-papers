@@ -158,6 +158,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Tunnelling out of the hydrogen ground state in a slowly varying electric field: matching upper and lower bounds for the exponent | `tunnelling-hydrogen-slow-field/` | complete |
 | A rotating spiral wave of an excitable reaction-diffusion model in the whole plane: a computer-assisted proof | `spiral-wave-whole-plane/` | complete |
 | The splitting of 2s(1/2) and 2p(1/2) in a no-pair Dirac model of hydrogen with quantised radiation field | `splitting-2s-2p-dirac-no-pair/` | complete |
+| Kirchhoff's radiation law for light coupled to N thermal atoms, at every collective coupling strength | `kirchhoff-n-atoms/` | complete |
 
 More papers are added when their last checks are done.
 
