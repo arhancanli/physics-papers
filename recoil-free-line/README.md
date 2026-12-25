@@ -1,6 +1,6 @@
 # The recoil-free line of a nucleus in anharmonic quantum crystals with convex nearest-neighbour forces: at moderate momentum infinite-size limits have it for d >= 3 at every temperature and for d = 2 at T = 0, and, for a class of bounded stiffness, not for d = 1, 2 at T > 0
 
-Author: Arhan Canli. Version 1, December 2026.
+Author: Arhan Canli. Version 2, 26 December 2026: two older papers read and compared with the theorems; no change of results. Version 1: 24 December 2026, 11:47 UTC.
 
 | file | content |
 |---|---|
@@ -35,9 +35,21 @@ The model: atoms attached to the sites of Z^d, nearest-neighbour potentials V of
 - Quartic and stiffer potentials are covered by points 1 and 2, not by points 3 and 4.
 - The table with the mass and wave length of iron-57 uses one assumed spring constant. It is an illustration and not a prediction for iron.
 - The proofs are on paper. The programs work in floating point; they look for counterexamples and prove nothing. The argument for d = 2, T > 0 has no numerical test beyond its lemmas.
-- The search for earlier work was limited. One related paper (Brascamp, Lieb, Lebowitz 1975) could not be obtained. No human specialist has reviewed the proofs.
+- The search for earlier work was limited. No human specialist has reviewed the proofs.
 
-## How to verify
+## Earlier work that version 1 had not read
+
+Version 1 said that the paper of Brascamp, Lieb and Lebowitz (The statistical mechanics of anharmonic lattices, Bull. Int. Statist. Inst. 46, 1975, 393-404) could not be obtained. That was wrong: it is freely available in the list of publications of J. L. Lebowitz (https://cmsr.rutgers.edu/research-cmsr/publications-cmsr), as is Bricmont, Fontaine, Lebowitz and Spencer, Commun. Math. Phys. 78 (1981) 363-371.
+
+- The 1975 paper proves for classical anharmonic crystals that the mean square displacement of an atom grows with the size in one dimension, grows at least like the logarithm of the size in two (for a large class of potentials, convex or not), and stays bounded in three if V'' >= const > 0. The 1981 paper proves power-law upper bounds for truncated correlations of the displacements in three and more dimensions.
+- None of the four points above is contained in these papers. They do not treat quantum mechanics, the average of exp(i k.q) or the spectrum. But the static facts behind presence and absence of the line are theirs in the classical case, and so are some steps of our proofs. For convex potentials with bounded stiffness it follows from their arguments that the static average of exp(i k.q) tends to zero in the cases of points 3 and 4; we do not claim this. Section 1.6 of the paper compares the statements one by one.
+
+## Changes in version 2 (26 December 2026)
+
+- New Section 1.6; the abstract, Section 1.5 and four places in the proofs name the two papers; one reference added.
+- Theorems, proofs, programs, logs and numbers are unchanged.
+
+## How to run the programs (this does not verify the proofs)
 
     shasum -a 256 -c SHA256SUMS            # or: sha256sum -c SHA256SUMS
     python3 -m pip install -r programs/requirements.txt
