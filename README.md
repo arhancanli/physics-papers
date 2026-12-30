@@ -188,6 +188,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Two holes bind and four holes form two separate pairs in an antiferromagnet with strong Ising exchange and a 1/r repulsion between the holes | `separate-hole-pairs/` | complete |
 | An inequality for the mean conductance of coherent magnetic multilayers with equal or random spacers | `mean-conductance-multilayers/` | complete |
 | Which open shells are deformed? Mean-field shapes and rotational levels of a model nucleus with one pair attraction | `deformed-nuclei-from-one-attraction/` | complete |
+| Two classical ions in an ideal linear Paul trap: explicit stability times of the crystal | `ion-crystal-paul-trap/` | complete |
 
 More papers are added when their last checks are done.
 
