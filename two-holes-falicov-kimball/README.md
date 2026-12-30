@@ -1,6 +1,6 @@
 # Two holes bind in the Falicov-Kimball limit of the Hubbard model on the square lattice: a computer-assisted proof for 7 <= U <= 50
 
-Arhan Canli. Version 1, 24 December 2026. Paper, programs and tables: https://github.com/arhancanli/physics-papers
+Arhan Canli. Version 1, 24 December 2026; folder updated 30 December 2026 (one missing line `#include <string>` added in `programs/second.cpp`, without which g++ on Linux did not compile it; paper, theorem, certificate and tables unchanged). Paper, programs and tables: https://github.com/arhancanli/physics-papers
 
 | file | content |
 |---|---|
