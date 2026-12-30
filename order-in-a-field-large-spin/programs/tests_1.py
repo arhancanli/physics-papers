@@ -1,4 +1,4 @@
-# tests_1.py: floating-point tests of the statements of Sections 4.2, 4.3 and of (5.6), (5.7) on 60 rings with couplings of range 1 to 4
+# tests_1.py: floating-point tests of the statements of Sections 4.2, 4.3 and of (4.5), (4.6) on 60 rings with couplings of range 1 to 4
 # (6 to 10 sites), at D = 1, in random fields and sources. No part of the proof; small systems do not test the induction over scales.
 # usage: python3 -I tests_1.py             all statements: no violation may be found
 #        python3 -I tests_1.py control     false variants: every one of them must be refuted
@@ -63,15 +63,15 @@ for trial in range(20 if CONTROL else 60):
     # chi row sum
     ys=sum(Yv); op=LinearOperator((S.n,S.n),matvec=lambda w:S.H(w.ravel())-S.E*w.ravel()+100*psi*(psi@w.ravel()),dtype=float)
     x0,_=cg(op,ys,rtol=1e-11,maxiter=4000); rec('chi row',-abs(Yv[0]@x0-m/(2*lam))/(m/(2*lam)),info)
-    # insertion inequality with e^{-2sG}, m1+m2=<Y_T^2>+zeta|T|
+    # proof of Lemma 4.2 with b = 1: <e^{-2sG}> <= exp(-sm+(1+2^(1/2))/2 s^2 T), here for sums over a set of k sites
     rho=np.array([np.where(S.occ[x]==0,psi[S.idx|(1<<x)]/psi,0) for x in range(N)])
     rhm=np.array([np.where(S.occ[x]==1,psi[S.idx&~(1<<x)]/psi,0) for x in range(N)])
     for _ in range(6):
         k=int(rng.integers(1,N+1)); T=list(rng.choice(N,k,replace=False)); YT=YY[np.ix_(T,T)].sum()
         for G,sg in ((rho[T].sum(0),1),(rhm[T].sum(0),-1)):
             for s in 10**rng.uniform(-2,1.0,4):
-                lhs=np.log((p2*np.exp(-2*s*G)).sum()); rec('insertion log margin',-s*m*k+2**.5*s*s*(YT+sg*zeta*k)-lhs,info)
-                if CONTROL: rec('FALSE insertion with .3 for 2^(1/2)',-s*m*k+.3*s*s*(YT+sg*zeta*k)-lhs,info)
+                lhs=np.log((p2*np.exp(-2*s*G)).sum()); rec('insertion log margin',-s*m*k+(1+2**.5)/2*s*s*(YT+sg*zeta*k)-lhs,info)
+                if CONTROL: rec('FALSE insertion with .3 for (1+2^(1/2))/2',-s*m*k+.3*s*s*(YT+sg*zeta*k)-lhs,info)
     # transport: E(v)>=sum_tau psi^2 G_c G_c'|U_c-U_c'|^2 + lam G_c|U_c-u|^2 ; exact formula for <v,Y_b psi>
     u=rng.normal(size=S.n); v=u*psi; Ev=v@S.H(v)-S.E*(v@v)
     ups=np.array([np.where(S.occ[x]==0,u[S.idx|(1<<x)],0) for x in range(N)])
