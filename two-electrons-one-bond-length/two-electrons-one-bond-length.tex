@@ -1,0 +1,955 @@
+% The author line and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{ragged2e}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\half}{\tfrac12}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\rtw}{r_{12}}
+\newcommand{\sect}{\mathcal S}
+\newcommand{\Eel}{E_{\mathrm{el}}}
+\newcommand{\eps}{\varepsilon}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\title[Two electrons, two protons, one bond length]{Two electrons, two protons, one bond length\\ A computer-assisted proof that the ground-state energy curve of the hydrogen molecule with fixed protons has exactly one minimum}
+\author{\PaperAuthor}
+\date{30 December 2026}
+\subjclass[2020]{Primary 81V55; Secondary 81Q10, 35P15, 65G30}
+\keywords{hydrogen molecule, Born--Oppenheimer curve, bond length, lower bounds for eigenvalues, van der Waals force, computer-assisted proof, interval arithmetic}
+\raggedbottom
+\begin{document}
+\begin{abstract}
+How far apart are the two protons in a hydrogen molecule? In the usual picture one holds the protons fixed at a distance $R$, finds the lowest energy $E(R)$ of the two electrons together with the repulsion of the protons, and calls the distance at which this energy is smallest the bond length. This presupposes that the curve $E$ has a single valley: no second minimum, and no hill between the molecule and two separate atoms. The curve has been computed since 1927. Computed points alone, however, do not exclude another minimum between them or far outside. We prove with computer assistance that there is none. For all $0<R<\infty$: the energy falls strictly up to one distance $R_e$ and rises strictly beyond it, towards the energy of two separate atoms. Moreover $1.328<R_e<1.516$ Bohr radii, that is between $0.70$ and $0.81$\,\AA, and the energy at $R_e$ lies between $0.174449$ and $0.174621$ hartree (about $4.75$ electron volts) below that limit.
+
+Limits: two protons held fixed, two electrons with their full Coulomb repulsion, no relativistic effects, and the ground state only, which is a spin singlet; so ``no barrier'' is a statement about this state. The numbers are not new; computations have given them with many more digits for decades. What is added is the proof of the shape. That the curve rises for all sufficiently large $R$ was proved by Anapolitanos, Lewin and Roth in 2019, without an explicit distance.
+
+The key steps are lower bounds with the full repulsion of the electrons, a concavity property that leads from $43$ distances to all distances between them, and an inequality for the slope whose error is a product of two small residuals. A program is called certified if every rounding and truncation error in it is enclosed. Two separately written certified programs carry the computations at all distances.
+The proofs and programs were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+
+\section{The question and the results}
+\subsection{The model}
+We use atomic units: lengths in Bohr radii ($0.529177$\,\AA), energies in hartree ($27.2114$\,eV). Two protons sit at points $A,B\in\R^3$ with $\abs{A-B}=R>0$. For electrons at $x_1,x_2$ let $r_{iA}=\abs{x_i-A}$, $r_{iB}=\abs{x_i-B}$ and $\rtw=\abs{x_1-x_2}$. The Hamiltonian is
+\begin{equation}\label{H}
+H(R)=h_1+h_2+\frac1{\rtw}+\frac1R\quad\text{on }L^2(\R^6),\qquad h=-\half\Delta-\frac1{r_A}-\frac1{r_B},
+\end{equation}
+where $h_i$ is $h$ for the electron $i$, and
+\[
+E(R)=\inf\operatorname{spec}H(R),\qquad 0<R<\infty .
+\]
+In the Born--Oppenheimer picture \cite{BO} the protons, which are $1836$ times heavier than the electrons, move slowly in the potential $E$. For $R\to\infty$ the curve tends to $-1$, the energy of two hydrogen atoms; $D=-1-\min E$ is the binding energy for fixed protons, and the \emph{bond length} is the position of the minimum. That there is only one such position is tacitly assumed whenever one speaks of \emph{the} bond length. Figure~\ref{fig} shows the curve.
+
+The ground state is a spin singlet: the wave function is symmetric in the positions of the electrons (Section~\ref{sec:setting}). Two hydrogen atoms whose electrons have parallel spins are in a triplet state, which has a curve of its own; it is not treated here.
+
+Without the term $1/\rtw$ the problem separates; for one electron the corresponding statement for all distances is proved in the companion paper \cite{Comp}. With $1/\rtw$ nothing separates, and every lower bound has to deal with functions of six variables.
+
+\subsection{Results}
+\begin{theorem}\label{main}
+There is exactly one $R_e\in(0,\infty)$ with $E'(R_e)=0$, and
+\[
+E'<0\ \text{ on }(0,R_e),\qquad E''(R_e)>0,\qquad E'>0\ \text{ on }(R_e,\infty).
+\]
+Moreover $1.328125<R_e<1.515625$ and $0.174449\le-1-E(R_e)\le0.174621$.
+\end{theorem}
+\begin{proposition}\label{cor}
+$E(R)>E(R_e)$ for all $R\ne R_e$. There is exactly one $R_0>0$ with $E(R_0)=-1$; it satisfies $0.703125<R_0<0.78125$, and $E<-1$ on all of $(R_0,\infty)$. So in the ground state the force $-E'$ between the protons is repulsive at every distance below $R_e$ and attractive at every distance above: in this state, a spin singlet, no barrier has to be passed when the protons approach from far away down to $R_e$.
+\end{proposition}
+In other units: $0.7028\,\text{\AA}<R_e<0.8021\,\text{\AA}$, and the binding energy $D$ for fixed protons lies between $4.746$ and $4.752$ electron volts. Computations without error bounds give $0.7414\,\text{\AA}$ and $4.748$ electron volts \cite{KW,Pac}. The distance $R_0$, below which the molecule has more energy than two separate atoms, lies between $0.372$ and $0.414\,\text{\AA}$. The end $1.515625$ and the bound $0.174621$ come from one of the two programs that are used for $R\le2.71875$; the other one alone gives $1.3398<R_e<1.5176$ and a binding energy of at most $0.1779$ hartree (Section~\ref{sec:points}). Each of the two proves that there is exactly one critical point in $(0,2.71875]$, a minimum.
+
+Theorem~\ref{main} is the union of three statements that are proved in different ways.
+\begin{theorem}[short distances]\label{short}
+On $(0,\,87/32]$, where $87/32=2.71875$, there is exactly one $R_e$ with $E'(R_e)=0$. It has the properties in Theorem~\ref{main}, and $E'>0$ on $(R_e,2.71875]$.
+\end{theorem}
+\begin{theorem}[middle region]\label{middle}
+$E'(R)>0$ for $2.7\le R\le14.05$.
+\end{theorem}
+\begin{theorem}[large distances]\label{large}
+For every $R\ge14$ we have $E'(R)>0$ and $-1-1.3\cdot10^{-6}\le E(R)<-1$.
+\end{theorem}
+The regions overlap in $[2.7,2.71875]$ and $[14,14.05]$, so Theorem~\ref{main} follows at once. For Proposition~\ref{cor}: $E(R)\ge\frac1R-4\to\infty$ for $R\to0$ (Section~\ref{sec:setting}), $E$ falls on $(0,R_e)$, and at $R=45/64$ and $R=50/64$ the certified data give $E\ge-0.92593$ and $E\le-1.00474$; on $(R_e,\infty)$ the energy rises, and by Lemma~\ref{gap} $-1-\frac1R-\frac3{R^2}\le2e_1(R)+\frac1R\le E(R)<-1$ for $R\ge14$, where $e_1$ is the lowest energy of one electron in the field of both protons. So the limit is $-1$, and it is not reached.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[name=A,width=8.3cm,height=6.2cm,xmin=0.6,xmax=8,ymin=-1.225,ymax=-.96,xlabel={distance $R$ of the protons (Bohr radii)},ylabel={energy (hartree)},label style={font=\small},tick label style={font=\scriptsize},title={(a) the curve $E(R)$},title style={font=\small},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+\addplot[dashed,gray] coordinates {(0.6,-1) (8,-1)};
+\addplot[thick,green!45!black,smooth] coordinates {(2.7,-1.07798) (2.85,-1.06712) (3,-1.05727) (3.15,-1.04845) (3.3,-1.04065) (3.417,-1.03524) (3.592,-1.02826) (3.767,-1.02246) (3.942,-1.01770) (4.067,-1.01473) (4.267,-1.01108) (4.467,-1.00828) (4.667,-1.00616) (4.8,-1.00498) (5.05,-1.00342) (5.3,-1.00235) (5.55,-1.00161) (5.8,-1.00110) (6,-1.00081) (6.3,-1.00052) (6.6,-1.00034) (6.9,-1.00022) (7.1,-1.00017) (7.4,-1.00011) (7.7,-1.00008) (8,-1.00005) (8.2,-1.00004)};
+\addplot[only marks,mark=*,mark size=1.1pt,blue!60!black] coordinates {(0.78125,-1.00474) (0.859375,-1.06107) (0.9375,-1.10116) (1.01562,-1.12936) (1.07812,-1.14551) (1.14062,-1.15717) (1.1875,-1.16353) (1.21875,-1.16681) (1.23438,-1.16819) (1.25,-1.16941) (1.26562,-1.17048) (1.28125,-1.17141) (1.29688,-1.17220) (1.3125,-1.17286) (1.32812,-1.17340) (1.35938,-1.17413) (1.39062,-1.17445) (1.42188,-1.17439) (1.45312,-1.17400) (1.48438,-1.17330) (1.51562,-1.17233) (1.54688,-1.17112) (1.57812,-1.16969) (1.625,-1.16719) (1.67188,-1.16433) (1.73438,-1.16003) (1.8125,-1.15407) (1.89062,-1.14764) (1.98438,-1.13951) (2.09375,-1.12968) (2.21875,-1.11839) (2.375,-1.10452) (2.54688,-1.08999) (2.71875,-1.07647)};
+\draw[red!70!black,thick] (axis cs:1.328125,-1.195) -- (axis cs:1.515625,-1.195);
+\node[font=\scriptsize,anchor=west,red!70!black] at (axis cs:1.6,-1.197) {interval that contains $R_e$};
+\node[font=\scriptsize,anchor=south] at (axis cs:5.6,-1) {two separate atoms: $-1$};
+\node[font=\scriptsize,anchor=west,green!45!black,align=left] at (axis cs:3.2,-1.075) {all $R$ between\\$2.7$ and $14.05$};
+\end{axis}
+\begin{axis}[name=B,at={(A.outer south east)},anchor=outer south west,xshift=2mm,width=7.4cm,height=6.2cm,xmin=2.4,xmax=22,ymode=log,ymin=5e-8,ymax=.3,xlabel={$R$},label style={font=\small},tick label style={font=\scriptsize},title={(b) $-1-E(R)$, logarithmic},title style={font=\small}]
+\addplot[only marks,mark=*,mark size=1.1pt,blue!60!black] coordinates {(2.375,.104522) (2.546875,.089986) (2.71875,.076473)};
+\addplot[thick,green!45!black,smooth] coordinates {(2.7,7.798e-02) (2.9,6.372e-02) (3.1,5.127e-02) (3.3,4.065e-02) (3.475,3.278e-02) (3.708,2.427e-02) (3.942,1.770e-02) (4.133,1.341e-02) (4.4,9.132e-03) (4.667,6.158e-03) (4.883,4.396e-03) (5.217,2.662e-03) (5.55,1.608e-03) (5.8,1.086e-03) (6.2,6.019e-04) (6.6,3.380e-04) (7,1.936e-04) (7.3,1.283e-04) (7.7,7.770e-05) (8.1,4.873e-05) (8.433,3.366e-05) (8.9,2.137e-05) (9.367,1.421e-05) (9.717,1.068e-05) (10.18,7.618e-06) (10.65,5.585e-06) (11,4.471e-06) (11.5,3.342e-06) (12,2.540e-06) (12.5,1.957e-06) (12.88,1.622e-06) (13.38,1.277e-06) (13.88,1.015e-06)};
+\addplot[thick,blue!60!black] coordinates {(14,1.227e-6) (15,7.25e-7) (17,3.11e-7) (20,1.12e-7) (22,6.2e-8)};
+\node[font=\scriptsize,anchor=west,blue!60!black,align=left] at (axis cs:12.2,6e-6) {upper bound\\for $R\ge14$};
+\end{axis}
+\end{tikzpicture}
+\caption{(a) Dots: the $42$ distances up to $2.71875$ (those with $E<-0.96$ are visible) at which $E$ is enclosed between two certified bounds; for the visible ones the bounds are at most $0.7\cdot10^{-3}$ hartree apart, less than the size of a dot. The theorem concerns all distances between them as well. Line: upper bounds from Section~\ref{sec:mid}; $E$ lies at most $2.5\cdot10^{-3}$ below at the points that were drawn, less than twice the width of the line. (b) The distance to the limit, $-1-E(R)$, on a logarithmic scale: dots and green line as in (a) (lower bounds), blue line: the upper bound $x(R)$ from Section~\ref{sec:large}, straight between the values at $14,15,17,20,22$.}\label{fig}
+\end{figure}
+
+\subsection{What is not proved}\label{sec:limits}
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{Fixed protons.} Vibration, rotation and the accuracy of the Born--Oppenheimer picture are not treated.
+\item \emph{No relativistic or radiative effects}, no finite size of the protons. No other molecule.
+\item \emph{Ground state (spin singlet) only.} The triplet state and the excited states are not treated.
+\item \emph{No new digits.} The literature has $R_e=1.4011$ and $D=0.174476$ \cite{KW,Pac}. Our interval for $R_e$ is wide, because Section~\ref{sec:points} uses bounds of $E$ and not of $E'$.
+\item \emph{Computer-assisted.} More than a thousand integrals and several thousand inequalities between numbers are checked by programs (Section~\ref{sec:prog}). The proof is as reliable as the written argument and these programs.
+\end{itemize}
+
+\subsection{Why computed points are not enough}\label{sec:why}
+A table of energies, however accurate, leaves three gaps. The usual energies are upper bounds, because they come from trial functions; nothing in them says how far below the true value may lie. They concern finitely many distances. And a table ends somewhere, while the curve goes on.
+
+The second gap is closed by a property that is easy to state: in suitable units the energy is a concave function of $R$ (Section~\ref{sec:setting}). If $R^2E(R)$ is known at two points up to an error $\delta$, concavity bounds the slope between and beside them, with an error that behaves like $\sqrt\delta$. Near the minimum this suffices. Far outside it does not: at $R=14$ the curve is only $10^{-6}$ below its limit and $RE'(R)\approx6\cdot10^{-6}$. A short calculation shows what this requires. For a concave function with $\abs{g''}\approx2$, known up to $\delta=R^2\epsilon$, the best difference quotient has the error $2\sqrt{2\delta}$, so that $RE'$ is known up to $2\sqrt{2\epsilon}$; to see its sign, the energy would have to be enclosed with an error below $5\cdot10^{-12}$. Our bounds for $E$ at this distance have the error $3\cdot10^{-8}$. This is why a second method is used for $R\ge2.7$, in which the error of the slope is a product of two small quantities and no square root is lost (Section~\ref{sec:virial}).
+
+That concavity and a computed minimum cannot decide the question is shown by a small change of the model. Replace the repulsion $1/R$ of the protons by $\lambda/R$ with $1.0001\le\lambda\le1.24$, and let $E_\lambda=E+(\lambda-1)/R$. Then $R^2E_\lambda$ differs from $R^2E$ by a linear function and is still concave, the electronic part of the energy is the same, and there is still a deep minimum: $E_\lambda(89/64)\le-1.174449+0.24\cdot\frac{64}{89}<-1.001$. But $E_\lambda(14)\ge-1-1.3\cdot10^{-6}+\frac{10^{-4}}{14}>-1$ by Theorem~\ref{large}, while $E_\lambda\to-1$ for $R\to\infty$. So this curve rises above its limit and comes back to it: it has a maximum, a barrier. Such systems exist: for $\mathrm{He}_2^{++}$, two electrons and two nuclei of charge $2$, the computed curve has a minimum and a maximum \cite{Jen}. A proof for $\lambda=1$ has to use something that fails for $\lambda=1.0001$, namely the size of the slope at large distances.
+
+\subsection{Which parts are by hand and which are computed}
+\begin{table}[t]\footnotesize
+\caption{Region, proof and programs. ``Certified'': every rounding and truncation error is enclosed. A and B are written separately.}\label{who}
+\begin{tabular}{@{}L{2.3cm}L{4.2cm}L{4.2cm}L{3.8cm}@{}}\toprule
+region&by hand&program A&program B\\\midrule
+\mbox{$R\le0.359375$}, $E'<0$&concavity and one number (Lemma \ref{small})&one upper bound $\abs{E_{\mathrm{el}}}R<1$; certified&the same; certified\\[3pt]
+up to $2.71875$, one zero of $E'$, a minimum&Lemmas \ref{baz}, \ref{levels}, \ref{between}, \ref{unique}&bounds of $E$ at $43$ distances, of the second level at $6$; certified&the same, own derivation; certified\\[3pt]
+\mbox{$2.7$ to $14.05$}, $E'>0$&Lemmas \ref{virial}, \ref{xroot}, \ref{poly}&integrals for ten families of trial functions, $1400$ cells of $R$; certified&integrals at $170$ distances, exact polynomials in $R$, own cells; certified\\[3pt]
+$R\ge14$, $E'>0$&trial function, Lemma \ref{virial}, estimates, gap, monotonicity in $R$ (Section \ref{sec:large})&constants at $R=14$ and $15$; certified&constants at $R=14$, own estimates on a grid; certified\\\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{who} gives the overview. Three points carry the proofs.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \emph{Lower bounds with the repulsion.} The operator $h_1+h_2$ is solvable, $1/\rtw$ is positive. A choice that goes back to Bazley \cite{Baz} turns one trial function into a lower bound for $E$ with an error that is quadratic in the residual; only the levels of the one-electron ion have to be counted.
+\item \emph{From points to intervals.} In units of $R$ the energy is concave in $R$. So finitely many two-sided bounds control $E'$ on whole intervals.
+\item \emph{The slope at larger distances.} There $E'$ is tiny, and bounds for $E$ alone lose a square root. We use an identity for the virial of $E$ in which the error is a product of two residuals, one of the function and one of its response to a change of $R$.
+\end{enumerate}
+\emph{Organization.} Section~\ref{sec:setting} contains the scaling and the concavity, Section~\ref{sec:lower} the lower bounds, Section~\ref{sec:int} the integrals and the counts of levels. The three theorems are proved in Section~\ref{sec:points} (short distances), Section~\ref{sec:large} (large distances) and Section~\ref{sec:mid} (middle region); the last two use the identity of Section~\ref{sec:virial}. Section~\ref{sec:prog} describes the programs, Section~\ref{sec:open} what remains open. The appendices have the certified energies, two explicit functions and a list of symbols.
+
+In each region the theorem is reduced by hand to finitely many inequalities between numbers. The programs check these inequalities. No step uses a computed value without an error bound.
+
+\subsection{Earlier work}\label{sec:prior}
+Heitler and London \cite{HL} explained the binding in 1927; James and Coolidge \cite{JCo} used functions that contain $\rtw$, and we use functions of their type; Ko{\l}os and Wolniewicz \cite{KW} computed the curve for $0.4\le R\le10$; Pachucki \cite{Pac} gives it with about fifteen digits for $0.1\le R\le20$. These are upper bounds or computations without error bounds.
+
+\emph{Lower bounds.} Goodisman and Secrest \cite{GS} computed lower bounds of Weinstein and Temple for the ground state of $\mathrm H_2$ with numerical integration (we have read the abstract). Jennings \cite{Jen} computed lower bounds for the curve of $\mathrm H_2$ for $0.6\le R\le4$ with the same comparison operator $h_1+h_2$; the integrals are not rigorous and nothing is said about the shape. The method is the special choice of Bazley \cite{Baz} and Bazley and Fox \cite{BF}. Newer lower bounds for atoms with few electrons are in \cite{PM}.
+
+\emph{Certified computations.} Liu \cite{Liu} obtained certified energies for one-electron operators, for the ion at the one distance $R=2$. A public repository \cite{Qou} contains since 15 December 2026 certified enclosures of the curve of the ion at $3563$ distances and, between them, the envelope from the concavity of $R^2$ times the electronic energy, as in our Lemma~\ref{between}. It makes no statement on the shape of the curve. For $\mathrm H_2$ it encloses variational energies in a finite basis (18 December 2026); it has no lower bounds for the operator. Two contributions to the public forum Physics Commons \cite{PCom} state uniform lower bounds for two electrons and two protons at arbitrary fixed positions, $-1.49$ hartree (23 December 2026) and $-1.482$ hartree (29 December 2026); we have read the statements and have not checked the proofs. For two electrons with their full repulsion in the field of \emph{one} nucleus, Eriksson \cite{Eri} (21 December 2026, not peer reviewed) gives a certified interval for the critical nuclear charge, with a lower bound on the whole configuration space by another method; we have read the abstract and have not checked the proof.
+
+\emph{Theorems.} For \emph{one} electron Lieb and Simon \cite{LS} (two nuclei) and Lieb \cite{Lieb} (several nuclei) proved that the electronic part of the energy does not decrease when the nuclei move apart. We do not know such a theorem for two electrons that repel each other; it would not decide the sign of $E'$, because $1/R$ decreases. For one electron and two equal nuclear charges, Eriksson \cite{EriTwo} (29 December 2026, not peer reviewed) counts the stationary points of the curve for every value of the charge; for charge $1$ this is the statement of \cite{Comp}. We have read the abstract and have not checked the proof. Concavity by scaling was used by Thirring \cite{Thi}. Richard, Fr\"ohlich, Graf and Seifert \cite{RFGS} proved that the molecule is bound, with moving protons. At large distances Morgan and Simon \cite{MS} justified the expansion in $1/R$, Lieb and Thirring \cite{LT} proved attraction between neutral systems. Anapolitanos, Lewin and Roth \cite{ALR} proved for $\mathrm H_2$ that $E'(R)=6C_6R^{-7}+O(R^{-8})$; so $E'(R)>0$ for all sufficiently large $R$ is their theorem, with constants that are not given. Theorem~\ref{large} adds an explicit distance. A public Lean library \cite{LDFT} contains since 12 December 2026 machine-checked statements on $\mathrm H_2$ with the full repulsion of the electrons: for $R\to\infty$ the energy tends to $-1$, and $R^6(E(R)+1)$ has a negative limit. We found there no explicit distance and no statement on the slope or the number of minima of this curve; we have read the statements and have not checked the proofs. The trial function of Section~\ref{sec:large} is of the kind used by Slater and Kirkwood \cite{SK} and by Canc\`es and Scott \cite{CS}. An expectation value with an approximate response function (Lemma~\ref{virial}) is a classical idea going back to Hylleraas.
+
+Up to 30 December 2026 we searched journals, preprint servers and public repositories for a proof that the curve of $\mathrm H_2$ has exactly one critical point, on the half line or on any interval, and found none. A limited search does not show that none exists. Several older papers are not openly accessible; for these we rely on titles, abstracts and later literature.
+
+\section{Setting, scaling, concavity}\label{sec:setting}
+\begin{lemma}\label{ground}
+For every $R>0$ the number $E(R)$ is a simple isolated eigenvalue of $H(R)$ with a positive eigenfunction $\psi_0$. It lies in the sector $\sect$ of functions that are symmetric under exchange of the electrons, even under inversion at the midpoint of $A$ and $B$, and invariant under rotations about the axis $AB$ and under reflections in planes through it. $E$ is real analytic.
+\end{lemma}
+\begin{proof}
+Let $e_1(R)$ be the lowest level of $h$. The essential spectrum of $H$ starts at $e_1+1/R$ (one electron far away). With $\varphi$ the ground state of $h$ and $f\in C_0^\infty$ normalized, the function $\varphi(x_1)\lambda^{3/2}f(\lambda x_2)$ has the energy $e_1+\frac1R+\frac{\lambda^2}2\norm{\nabla f}^2-\lambda(1+o(1))\int f^2/\abs x$ for $\lambda\to0$, because the distant electron sees the charges of two protons and of one electron; this is below $e_1+1/R$ for small $\lambda$. So $E$ is an isolated eigenvalue. The semigroup $e^{-tH}$ improves positivity \cite{RS}, so $E$ is simple and $\psi_0>0$; the symmetries of $H$ map $\psi_0$ to a positive ground state, that is to itself. The potential is infinitesimally $T$-bounded, and after the change of scale below the operators form an analytic family, so $E$ is analytic.
+\end{proof}
+The infimum over all of $L^2(\R^6)$ is the physical ground state: $\psi_0$ is symmetric under exchange and belongs to the spin singlet, which the Pauli principle allows. Triplet states lie higher. Real functions suffice, because $H$ is real.
+
+Put $T=-\half\Delta_1-\half\Delta_2$ and let $V$ be the sum of the Coulomb terms of the electrons for protons at distance $1$. With $x_i=Ry_i$, $R^2(H(R)-1/R)$ is unitarily equivalent to $T+RV$. Hence
+\begin{equation}\label{g}
+g(R):=R^2E(R)=R+e(R),\qquad e(R):=\inf\operatorname{spec}(T+RV).
+\end{equation}
+As an infimum of functions that are affine in $R$, $e$ is concave, and so is $g$. Dropping $1/\rtw$ and writing $h=\half(-\half\Delta-2/r_A)+\half(-\half\Delta-2/r_B)\ge-2$ we get $-4R^2\le e(R)\le0$, so $g(0+)=0$. The sign of $E'$ is that of
+\begin{equation}\label{F}
+F(R):=R^3E'(R)=Rg'(R)-2g(R),\qquad F'=Rg''-g'.
+\end{equation}
+With $\av{\cdot}_0$ the expectation in $\psi_0$, $e'(R)=\av V_0$ in scaled units and
+\begin{equation}\label{vir}
+RE'(R)=-E(R)-\av{T}_0\qquad\text{(virial theorem)}.
+\end{equation}
+
+\section{Lower bounds with the repulsion of the electrons}\label{sec:lower}
+\begin{lemma}\label{baz}
+Let $z\in\R$ and suppose that $\mathcal A:=h_1+h_2+\frac1R-z$ has at most $N\ge1$ negative directions in $\sect$. Let $\psi\in\sect$ be in the domain of $H$, with $\rtw^{1/2}(H-z)\psi\in L^2$, and
+\begin{equation}\label{star}
+\int\rtw\abs{(H-z)\psi}^2<\av{\psi,(H-z)\psi}.
+\end{equation}
+Then $H-z$ has at most $N-1$ negative directions in $\sect$. In particular $E\ge z$ if $N=1$, and the second level $E_2$ of $H$ in $\sect$ satisfies $E_2\ge z$ if $N=2$.
+\end{lemma}
+\begin{proof}
+Let $W=1/\rtw$. Since $(H-z)\psi=\mathcal A\psi+W\psi$, expanding $\rtw\abs{\mathcal A\psi}^2=\rtw\abs{(H-z)\psi}^2-2\psi(H-z)\psi+\psi^2/\rtw$ shows that \eqref{star} is the same as $b^2<a$ with $a=-\av{\psi,\mathcal A\psi}$ and $b^2=\av{\mathcal A\psi,\rtw\mathcal A\psi}$. Suppose that $\mathcal A+W<0$ on an $N$-dimensional subspace $X$ of $\sect$. By \eqref{star} $\av{\psi,(H-z)\psi}>0$, so $\psi\notin X$. For $\varphi\in X$ and $c\in\R$,
+\[
+\av{\varphi+c\psi,\mathcal A(\varphi+c\psi)}\le\av{\varphi,\mathcal A\varphi}+2\abs c\av{\varphi,W\varphi}^{1/2}b-c^2a\le\av{\varphi,(\mathcal A+W)\varphi}+c^2(b^2-a),
+\]
+which is negative unless $\varphi=0$ and $c=0$. So $\mathcal A<0$ on a space of dimension $N+1$, a contradiction.
+\end{proof}
+The bound is quadratic in the error of $\psi$: for $\psi\to\psi_0$ the condition holds with $z\to E$.
+
+The levels of $h_1+h_2$ are sums of two levels of the ion. These are counted by separation.
+\begin{lemma}\label{levels}
+Let $q>0$. The number of levels of $h$ below $-2q/R^2$ with angular momentum $m$ about the axis is the number of pairs $(n,n')$ with $M_n+N_{n'}>0$, where $M_n$ and $N_{n'}$ are the eigenvalues, in decreasing order, of the operators with the forms
+\begin{align*}
+-M&:\ \int_1^\infty\Bigl[(\xi^2-1)f'^2+\bigl(q\xi^2-2R\xi+\tfrac{m^2}{\xi^2-1}\bigr)f^2\Bigr]\dd\xi,\\
+-N&:\ \int_{-1}^1\Bigl[(1-\eta^2)g'^2+\bigl(-q\eta^2+\tfrac{m^2}{1-\eta^2}\bigr)g^2\Bigr]\dd\eta .
+\end{align*}
+\end{lemma}
+\begin{proof}
+In the coordinates $\xi=(r_A+r_B)/R$, $\eta=(r_A-r_B)/R$ and the angle, the volume element is $\frac{R^3}8(\xi^2-\eta^2)$, and the form of $h+2q/R^2$ on functions $f(\xi,\eta)e^{im\phi}$ is, up to the factor $2\pi$, $\frac R4$ times
+\[
+\int\Bigl[(\xi^2-1)f_\xi^2+(1-\eta^2)f_\eta^2+\Bigl(\frac{m^2}{\xi^2-1}+\frac{m^2}{1-\eta^2}+q\xi^2-2R\xi-q\eta^2\Bigr)f^2\Bigr]\dd\xi\dd\eta .
+\]
+This is minus the form of $M\otimes1+1\otimes N$ in $L^2(\dd\xi\dd\eta)$. The number of negative directions of a form does not depend on the scalar product, and for a sum of two operators in separate variables it is the number of pairs with negative sum. No completeness of separated solutions is used.
+\end{proof}
+Since $M$ and $N$ decrease when $\abs m$ grows, few pairs have to be examined. In $\sect$ the two electrons have the same parity and opposite $m$. A pair without the lowest level $1\sigma_g$ has at least twice the energy of the second level of $h$; a partner of $1\sigma_g$ is of type $\sigma_g$. So for $N=1$ in Lemma~\ref{baz} it suffices that $z-\frac1R$ is below $e_1$ (this also puts the essential spectrum above), below twice the second level, and below $e_1$ plus the second $\sigma_g$ level.
+
+\emph{An example.} At $R=89/64=1.390625$ the certified lower bound is $z=-1.174504$, so $z-\frac1R=-1.893605$. The lowest level of the ion is $e_1=-1.28770$ and the next ones are $-0.61101$ ($1\sigma_u$) and $-0.39548$ ($2\sigma_g$). Hence $z-\frac1R$ lies below $e_1$, below twice the second level, $-1.22202$, and below $e_1$ plus the second $\sigma_g$ level, $-1.68318$; only the pair $1\sigma_g^2$, with the energy $-2.57540$, is below it. So one trial function that satisfies \eqref{star} proves $E(89/64)\ge-1.174504$. The variational bound is $E(89/64)\le-1.174449$: the interval has the length $5.5\cdot10^{-5}$ hartree.
+
+\emph{Two levels.} For $N=2$ two pairs are allowed. Write $\lambda=z-\frac1R$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item At the six distances of Section~\ref{sec:second} the allowed pairs are $1\sigma_g^2$ and $1\sigma_g2\sigma_g$. It suffices that $\lambda<e_1$, that all levels of $h$ except the lowest are at least $\lambda/2$, and that the third $\sigma_g$ level is at least $\lambda-e_1$. Indeed, a pair without $1\sigma_g$ then has at least the energy $\lambda$, and a pair of $1\sigma_g$ with the third or a higher $\sigma_g$ level as well.
+\item In Sections~\ref{sec:large} and \ref{sec:mid} the allowed pairs are $1\sigma_g^2$ and $1\sigma_u^2$. It suffices that $2e_1\le\lambda<e_1$, that all levels with $m=0$ except the lowest even and the lowest odd one are at least $\lambda-e_1$, and that all levels with $m\ne0$ are at least $\lambda/2$. Indeed, in $\sect$ both electrons have the same parity. If one of them is in $1\sigma_g$ or $1\sigma_u$ and the other in a different level with $m=0$, the sum is at least $e_1+(\lambda-e_1)$. If neither is, it is at least $2(\lambda-e_1)\ge\lambda$, because $\lambda\ge2e_1$. Two levels with $m\ne0$ have at least the sum $\lambda$.
+\end{enumerate}
+In both cases $\lambda<e_1$ puts the essential spectrum of $h_1+h_2$ in $\sect$, which starts at $e_1$, above $\lambda$. In all these conditions $e_1$ may be replaced by one and the same lower bound $e\le e_1$, as the programs do: a pair with one electron in an allowed level then has at least the energy $e_1+(\lambda-e)\ge\lambda$, and in (b) a pair without such an electron at least $2(\lambda-e)\ge\lambda$, because $\lambda\ge2e$.
+
+\section{Trial functions, integrals and counts of levels}\label{sec:int}
+\subsection{The functions}
+For $R\le2.875$ we use functions of the type of James and Coolidge \cite{JCo},
+\begin{equation}\label{jc}
+\psi=e^{-\alpha(\xi_1+\xi_2)}\sum_{w=0}^2\rho^wP_w(\xi_1,\eta_1,\xi_2,\eta_2),\qquad\rho=\frac{2\rtw}R,
+\end{equation}
+with polynomials $P_w$ that have rational coefficients and the symmetries of $\sect$; $118$ coefficients at $25$ distances, $69$ at the other $18$, and $33$ for the second level. Here $\xi_i=(r_{iA}+r_{iB})/R\ge1$ and $\eta_i=(r_{iA}-r_{iB})/R\in[-1,1]$. How the coefficients were found (by minimizing in floating point and rounding) does not matter: Lemma~\ref{baz} and the variational principle hold for every function.
+
+\subsection{How $H$ acts}
+Put $k=R/2$, $\mathsf D_i=\xi_i^2-\eta_i^2$. Then
+\[
+\frac1{r_{iA}}+\frac1{r_{iB}}=\frac{2\xi_i}{k\mathsf D_i},\qquad\dd^3x_i=k^3\mathsf D_i\dd\xi_i\dd\eta_i\dd\phi_i,
+\]
+and on functions without $\phi_i$ one has $k^2\Delta_i=\mathsf D_i^{-1}\mathsf L_i$, $\mathsf L_i=\partial_{\xi_i}(\xi_i^2-1)\partial_{\xi_i}+\partial_{\eta_i}(1-\eta_i^2)\partial_{\eta_i}$. With $\phi=\phi_1-\phi_2$,
+\begin{equation}\label{rho2}
+\begin{aligned}\rho^2&=\mathsf A-2\mathsf m\cos\phi,\qquad\mathsf m^2=(\xi_1^2-1)(1-\eta_1^2)(\xi_2^2-1)(1-\eta_2^2),\\ \mathsf A&=\xi_1^2+\eta_1^2+\xi_2^2+\eta_2^2-2-2\xi_1\xi_2\eta_1\eta_2 .\end{aligned}
+\end{equation}
+Since $\Delta_i\rtw^w=w(w+1)\rtw^{w-2}$, we get for $f=f(\xi_1,\eta_1,\xi_2,\eta_2)$
+\begin{equation}\label{act}
+\begin{aligned}
+k^2H(\rho^wf)={}&\rho^w\Bigl[-\half\sum_i\frac{\mathsf L_if}{\mathsf D_i}-2k\sum_i\frac{\xi_if}{\mathsf D_i}+\frac k2f\Bigr]+k\rho^{w-1}f\\
+&-\frac w2\rho^{w-2}\sum_i\frac{\mathsf G_if}{\mathsf D_i}-w(w+1)\rho^{w-2}f,\\
+\mathsf G_if={}&(\xi_i^2-1)\,\partial_{\xi_i}(\rho^2)\,\partial_{\xi_i}f+(1-\eta_i^2)\,\partial_{\eta_i}(\rho^2)\,\partial_{\eta_i}f .
+\end{aligned}
+\end{equation}
+The products $(\xi_i^2-1)\partial_{\xi_i}\rho^2$ and $(1-\eta_i^2)\partial_{\eta_i}\rho^2$ are polynomials in $\xi$, $\eta$ and $\mathsf m\cos\phi$; for instance
+\[
+(\xi_1^2-1)\partial_{\xi_1}\rho^2=2(\xi_1^2-1)(\xi_1-\xi_2\eta_1\eta_2)-2\xi_1\mathsf m\cos\phi .
+\]
+So $k^2(H-z)\psi$ is $e^{-\alpha(\xi_1+\xi_2)}$ times a finite sum of powers $\rho^w$, $w\ge-1$, with coefficients of the form $a_1/\mathsf D_1+a_2/\mathsf D_2+a_3$, where the $a_j$ are polynomials; the terms with $\rho^{w-2}$ carry the factor $w$, so no power below $\rho^{-1}$ appears. In the integrals of \eqref{star} the weight is $\rtw$, so that only $\rho^s$ with $s\ge-1$ occurs. The volume element contributes $\mathsf D_1\mathsf D_2$; by the symmetry between the electrons all integrands can be brought to the form polynomial$/\mathsf D_1$ plus polynomial. All these integrals are finite, because $1/\rho$ and $1/\mathsf D_i$ are locally integrable with respect to $\dd\xi_i\dd\eta_i$.
+
+\subsection{Mean over the angle}
+Let $J_\sigma$ be the mean of $\rho^{2\sigma}=(\mathsf A-2\mathsf m\cos\phi)^\sigma$ over $\phi$. By Laplace's integral for Legendre functions $J_\sigma=\mathsf Q^{\sigma/2}P_\sigma(\mathsf A/\sqrt{\mathsf Q})$ with $\mathsf Q=\mathsf A^2-4\mathsf m^2$, and the recursion of the $P_\sigma$ gives
+\[
+(\sigma+1)J_{\sigma+1}=(2\sigma+1)\mathsf AJ_\sigma-\sigma\mathsf QJ_{\sigma-1},
+\]
+for integer and for half-integer $\sigma$. So even powers of $\rho$ have polynomial means, and odd powers reduce to the two functions $\av{1/\rho}$ and $\av{\cos\phi/\rho}$ (program A). Program B keeps $\mathsf m\cos\phi$ as a variable, expands $\cos^n\phi$ into $\cos m\phi$, and uses all $m$ that occur.
+
+\subsection{The remaining integrals}\label{sec:rem}
+Neumann's expansion is
+\begin{equation}\label{neu}
+\frac1\rho=\sum_{l\ge0}(2l+1)\sum_{m=0}^l\varepsilon_m(-1)^m\Bigl[\frac{(l-m)!}{(l+m)!}\Bigr]^2P_l^m(\eta_1)P_l^m(\eta_2)P_l^m(\xi_<)Q_l^m(\xi_>)\cos m\phi
+\end{equation}
+with $\varepsilon_0=1$, $\varepsilon_m=2$ for $m\ge1$, $\xi_<=\min(\xi_1,\xi_2)$ and $\xi_>=\max(\xi_1,\xi_2)$.
+
+\emph{The variables $\eta$.} After the reduction above $\eta_2$ occurs in polynomials only. Since $P_l$ is orthogonal to all polynomials of lower degree, only finitely many $l$ contribute: the sum over $l$ is finite and nothing is cut off. The integrals over $\eta_2$ are rational numbers. For $\eta_1$ the denominator $\mathsf D_1$ gives
+\[
+I_i=\int_{-1}^1\frac{\eta^i\dd\eta}{\xi^2-\eta^2},\qquad I_0=\frac{\Lambda(\xi)}\xi,\quad I_{i+2}=\xi^2I_i-\frac2{i+1}\ (i\text{ even}),\quad\Lambda(\xi)=\ln\frac{\xi+1}{\xi-1},
+\]
+and $I_i=0$ for odd $i$. So the integrand in $\xi_1$ has the form $C_0+C_1\Lambda/\xi_1$ with rational polynomials.
+
+\emph{The inner variable $\xi$.} With $Q_l=\half P_l\Lambda-W_{l-1}$, where $W_{l-1}$ is a polynomial, one needs
+\[
+\int_1^Xy^nP_l(y)e^{-cy}\dd y,\qquad\int_X^\infty y^nQ_l(y)e^{-cy}\dd y,\qquad c=2\alpha .
+\]
+The first is elementary. In the second the logarithm is removed by partial integration; since $\Lambda'(y)=-2/(y^2-1)$, what remains are polynomials times $e^{-cX}$ and $e^{-cX}\Lambda(X)$, and
+\[
+\int_X^\infty\frac{e^{-cy}}{y\mp1}\dd y=e^{\mp c}\,\mathrm E_1\bigl(c(X\mp1)\bigr).
+\]
+\emph{The outer variable.} One integral over $\xi_1\in(1,\infty)$ remains, for each pair of functions. The integrand is a finite sum of products of polynomials, $e^{-c\xi_1}$, $\Lambda(\xi_1)$ and $\mathrm E_1$. In the variable $\sigma=\ln(\xi_1-1)$ it is analytic in the strip $\abs{\operatorname{Im}\sigma}<\pi/2$, because there $\operatorname{Re}(\xi_1-1)>0$, and it decays at both ends.
+
+\subsection{Quadrature with an error bound}\label{sec:quad}
+Three rules are used. In each the integrand is evaluated in ball arithmetic \cite{Arb}, that is as an interval that contains the exact value.
+\begin{lemma}\label{gauss}
+Let $f$ be analytic in the ellipse with foci $\pm1$ and sum of the half axes $\varrho>1$, with $\abs f\le M$ there. The Gauss--Legendre rule with $n\ge2$ nodes has on $[-1,1]$ an error of at most $\frac{64}{15}M\varrho^{-2n}/(1-\varrho^{-2})$.
+\end{lemma}
+\begin{proof}
+The Chebyshev coefficients of $f$ satisfy $\abs{a_j}\le2M\varrho^{-j}$ \cite{Tre}. The rule is exact up to degree $2n-1$, and both the rule and the integral vanish on $T_j$ for odd $j$. For even $j\ge4$ the integral of $T_j$ is $-2/(j^2-1)$, and the rule gives at most $2$ in absolute value, because its weights are positive with sum $2$. So the error on $T_j$ is at most $2+\frac2{15}=\frac{32}{15}$, and $\sum_{j=2n,2n+2,\ldots}2M\varrho^{-j}\cdot\frac{32}{15}$ is the bound.
+\end{proof}
+\begin{lemma}\label{trap}
+Let $f$ be analytic in $\abs{\operatorname{Im}\sigma}<a$, with $f\to0$ uniformly for $\abs{\operatorname{Re}\sigma}\to\infty$ in each smaller strip and $\int\abs{f(x+iy)}\dd x\le M$ for all $\abs y<a$. Then $\bigl|h\sum_{j\in\mathbb Z}f(jh)-\int f\bigr|\le\dfrac{2M}{e^{2\pi a/h}-1}$.
+\end{lemma}
+\begin{proof}
+See \cite{TW}. By Poisson's formula the difference is the sum of the Fourier transform $\hat f(2\pi j/h)$ over $j\ne0$, and shifting the line of integration gives $\abs{\hat f(\omega)}\le Me^{-a\abs\omega}$.
+\end{proof}
+\emph{Section~\ref{sec:points}.} Program A uses adaptive Gauss quadrature in $200$ bits, program B Taylor polynomials of degree $25$ on panels in $\sigma$ with an enclosure of the remainder. \emph{Section~\ref{sec:mid}.} Program A uses Lemma~\ref{gauss} on $21$ panels between $\sigma=-60$ and $\sigma=5$ with the weaker exponent $-2(n-1)$, program B Lemma~\ref{trap} with $h=\frac1{24}$. For both lemmas a bound $M$ of the integrand at complex $\sigma$ is needed. It is obtained from the absolute values of all coefficients of the polynomials in $\xi_1-1$ and from
+\[
+\abs{\mathrm E_1(z)}\le\mathrm E_1(\operatorname{Re}z)\quad(\operatorname{Re}z>0),\qquad\abs{Q_l^{(m)}(X)}\le\abs{Q_l^{(m)}(\operatorname{Re}X)}\quad(\operatorname{Re}X>1);
+\]
+the second inequality follows from $Q_l^{(m)}(X)=\mathrm{const}\int_{-1}^1(1-t^2)^l(X-t)^{-l-m-1}\dd t$. The two ends are bounded by absolute values of all terms; near $\xi_1=1$ at most three logarithms occur.
+
+\subsection{Counting the levels of the ion}\label{sec:count}
+Lemma~\ref{levels} needs statements of the form $M_n+N_{n'}\le0$. They are proved by finding a number $a$ with $N_{n'}\le a$ and $M_n\le-a$. The number $a$ comes from floating point; the two inequalities are certified, in two ways.
+
+\emph{Program A: signs of pivots.} In the orthonormal functions $\sqrt{2p}\,e^{-p(\xi-1)}L_n(2p(\xi-1))$, $p=\sqrt q$, the operator $M$ with $m=0$ is tridiagonal with the entries
+\begin{equation}\label{tri}
+-q+2R-2p(2n+1)-\half(2n+1)^2-\half+\frac Rp(2n+1),\qquad\pm(n+1)\Bigl(n+1-\frac Rp\Bigr)
+\end{equation}
+on and beside the diagonal; $N$ is tridiagonal in Legendre functions of one parity, with the squares $\frac{(l+1)^2-m^2}{(2l+1)(2l+3)}$ of the matrix elements of $\eta$. The number of eigenvalues of $M$ above $a$ is the number of negative pivots in the elimination of $a-M$ (Sylvester's law of inertia). The elimination runs from large $n$ to $n=0$; beyond a finite index the matrix is diagonally dominant and positive, which gives an interval for the first pivot. All pivots are balls that do not contain zero.
+
+\emph{Program B: signs of coefficients.} The solution of $(M-a)X=0$ that is regular at $\xi=1$ is $(\xi+1)^\tau e^{-p\xi}\sum_ng_nv^n$ with $v=\frac{\xi-1}{\xi+1}\in(0,1)$, $\tau=\frac Rp-1$. By Sturm's oscillation theorem the number of eigenvalues above $a$ is the number of zeros of $X$ in $(1,\infty)$, and by the rule of Descartes this is at most the number of sign changes in $(g_n)$. The ratios $g_n/g_{n-1}$ obey a two-term recursion that is monotone in the ratio, so intervals do not blow up, and from an explicit index on the ratios stay at least $1$. For $N$ the same is done with a power series in $\eta^2$. For $m\ne0$ both programs use that $M$ decreases when $\abs m$ grows and take $M$ with $m=0$.
+
+\section{From finitely many distances to all: proof of Theorem \ref{short}}\label{sec:points}
+\subsection{The certified data}
+Let $r_1<\dots<r_{43}$ be the distances $n/64$ with
+\begin{align*}
+n={}&20,23,25,27,31,35,40,45,50,55,60,65,69,73,76,78,79,80,81,82,83,84,85,87,\\&89,91,93,95,97,99,101,104,107,111,116,121,127,134,142,152,163,174,184 .
+\end{align*}
+At each of them both programs prove numbers $L_j\le E(r_j)\le U_j$ (file \texttt{h2\_points.jsonl}); $U_j-L_j\le6.2\cdot10^{-3}$, and $\le0.6\cdot10^{-4}$ for $1.3\le r_j\le1.6$. The upper bound is the energy of the function \eqref{jc}, the lower bound is Lemma~\ref{baz} with $N=1$ and Lemma~\ref{levels}. In what follows the $U_j$ are raised by $10^{-9}$ and the $L_j$ lowered by $2\cdot10^{-6}$; program B proves exactly these weaker bounds, and those of program A are inside. \label{sec:second}At the six distances $n=76,83,89,95,101,107$ a second function and Lemma~\ref{baz} with $N=2$ give lower bounds $z_2$ of the second level, between $-0.8305$ and $-0.7559$.
+
+The data are listed in Table~\ref{tab43} in the appendix.
+
+\subsection{Signs of the slope}
+\begin{lemma}\label{small}
+If $R_1\abs{\Eel(R_1)}<1$, where $\Eel=E-1/R$, then $F<0$ on $(0,R_1]$.
+\end{lemma}
+\begin{proof}
+$e$ is concave with $e(0)=0$ and $e\le0$. So $e(R)\ge\frac R{R_1}e(R_1)$ and $Re'(R)\le e(R)$ for $R\le R_1$. Hence $F=Re'-2e-R\le-e(R)-R\le\frac R{R_1}\abs{e(R_1)}-R=R(R_1\abs{\Eel(R_1)}-1)<0$.
+\end{proof}
+At $R_1=23/64=0.359375$ the value is at most $0.95611$. So $E'<0$ on $(0,0.359375]$.
+\begin{lemma}\label{between}
+Let $a<b$ be neighbouring points of the list, $\sigma$ the smallest of the numbers $\frac{r_j^2U_j-r_i^2L_i}{r_j-r_i}$ with $r_i<r_j\le a$ (also with $r_i=0$, $g(0+)=0$) and $\sigma'$ the largest of the numbers $\frac{r_j^2L_j-r_i^2U_i}{r_j-r_i}$ with $b\le r_i<r_j$. Then $\sigma'\le g'\le\sigma$ on $[a,b]$, and with the chord $c$ through $(a,a^2L_a)$ and $(b,b^2L_b)$, for $R\in[a,b]$,
+\[
+F(R)\le R\sigma-2c(R),\qquad F(R)\ge R\sigma'-2\min\bigl(b^2U_b-\sigma'(b-R),\;a^2U_a+\sigma(R-a)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+$g$ is concave: a difference quotient over an interval to the left of $R$ is at least $g'(R)$, one to the right at most $g'(R)$. $g$ lies above its chord, and the bounds of $g'$ on $[a,b]$ give the two upper bounds of $g$. Insert into $F=Rg'-2g$.
+\end{proof}
+Each of the bounding functions is linear in $R$, so its sign on $[a,b]$ is decided at the ends, in rational arithmetic. The result of program A is $E'<0$ on $(0,1.328125]$ and $E'>0$ on $[1.515625,2.71875]$; the last point $184/64=2.875$ serves for the quotients to the right of $2.71875$. Program B finds $E'<0$ on $(0,1.339844]$ and $E'>0$ on $[1.517578,2.71875]$.
+
+\subsection{Only one zero}\label{sec:onezero}
+The signs above leave a gap of length $3/16$ in which $F$ passes from negative to positive values. That it does so only once cannot be read off from signs at points. It remains to show $F'>0$ on $[1.3125,1.546875]$, which contains both gaps.
+\begin{lemma}\label{unique}
+Fix $R$, let $v_0=e'(R)$, $T_0=e(R)-Re'(R)=g-Rg'$, and let $\gamma>0$ be a lower bound for the distance of $e(R)$ to the rest of the spectrum of $T+RV$ in $\sect$. For $0<\mu<1$ put
+\[
+\kappa=\frac1R\max\Bigl\{1+\frac{T_0}\gamma,\ \frac\mu{1-\mu}+\frac1\gamma\Bigl(\frac{e(R)-\mu e(R/\mu)}{1-\mu}-T_0\Bigr)_+\Bigr\}.
+\]
+Then $\abs{e'''(R)}\le3\kappa\abs{e''(R)}$. If this holds with $3\kappa\le\theta$ on $[p,d]$, and $p<c<d$, then for $x\in[p,d]$
+\begin{equation}\label{jensen}
+\abs{g''(x)}\le\frac2{d-p}\Bigl(\frac{g(c)-g(p)}{c-p}-\frac{g(d)-g(c)}{d-c}\Bigr)\exp\Bigl(\theta\int_p^dw(s)\abs{s-x}\dd s\Bigr),
+\end{equation}
+where $w$ is the continuous function on $[p,d]$ that vanishes at the ends, is linear on $[p,c]$ and $[c,d]$ and has integral $1$.
+\end{lemma}
+\begin{proof}
+Let $K=T+RV-e(R)$, $f=(V-v_0)\psi_0$, which is orthogonal to $\psi_0$, and $w_0=K^{-1}f$ on the orthogonal complement $Q$ of $\psi_0$ in $\sect$. Let $\psi(R)$ be the normalized positive ground state of $T+RV$. Differentiating $K\psi=0$ gives $K\psi'=-(V-v_0)\psi$, and $\av{\psi',\psi}=0$, so $\psi'=-w_0$. From $e'=\av{\psi,V\psi}$ we get $e''=2\av{\psi',(V-v_0)\psi}=-2\av{w_0,Kw_0}$. Differentiating once more, $K\psi''=-2(V-v_0)\psi'+e''\psi$ and
+\[
+e'''=2\av{\psi'',(V-v_0)\psi}+2\av{\psi',(V-v_0)\psi'}=-2\av{K\psi'',\psi'}+2\av{\psi',(V-v_0)\psi'}=6\av{w_0,(V-v_0)w_0}.
+\] On $Q$ we have $K\ge\gamma$. Since $e=T_0+Rv_0$,
+\[
+R(V-v_0)=K+T_0-T\le K+T_0\le\Bigl(1+\frac{T_0}\gamma\Bigr)K .
+\]
+From $\mu T+RV\ge\mu e(R/\mu)$ we get $(1-\mu)T\le K+e(R)-\mu e(R/\mu)$, so
+\[
+-R(V-v_0)=T-T_0-K\le\frac\mu{1-\mu}K+\frac{e(R)-\mu e(R/\mu)}{1-\mu}-T_0 .
+\]
+Both together: $\abs{\av{w_0,(V-v_0)w_0}}\le\kappa\av{w_0,Kw_0}$, that is $\abs{e'''}\le3\kappa\abs{e''}$. Hence $\abs{g''(s)}\ge\abs{g''(x)}e^{-\theta\abs{s-x}}$ on $[p,d]$; $g''\le0$ does not vanish there. The first factor in \eqref{jensen} equals $\int w\abs{g''}$, and by Jensen's inequality $\int w(s)e^{-\theta\abs{s-x}}\dd s\ge\exp(-\theta\int w\abs{s-x})$.
+\end{proof}
+We take $\mu=3/5$. $T_0$, $e(R)$ and $e(R/\mu)$, $R/\mu\le2.79$, are bounded with the data. The sum of the two lowest levels of $T+RV$ in $\sect$ is concave in $R$ (an infimum over two-dimensional spaces), so its lower bounds at the six distances may be interpolated linearly; this gives $\gamma$ between $0.56$ and $0.88$, and $\kappa\le3.9$. The integral in \eqref{jensen} is convex in $x$, so the ends of an interval suffice. By \eqref{F}, $F'(x)>0$ if and only if $\abs{g''(x)}<-g'(x)/x$. Table~\ref{convex} shows the result of program A on the eight intervals between neighbouring points of $[1.3125,1.546875]$; for each of them \eqref{jensen} is used with a suitable triple of points. The difference of the two columns is at least $0.085$ on each interval.
+\begin{table}[ht]\footnotesize
+\caption{Only one zero (program A): upper bounds of $\kappa$ and $\abs{g''}$, lower bounds of $\gamma$ and $-g'(x)/x$ on eight intervals. $F'>0$ where the fourth column is smaller than the fifth.}\label{convex}
+\begin{tabular}{@{}lcccc@{}}\toprule
+interval&$\kappa\le$&$\gamma\ge$&$\abs{g''}\le$&$-g'(x)/x\ge$\\\midrule
+$[1.31250,1.32813]$&$3.37$&$0.656$&$2.136$&$2.353$\\
+$[1.32812,1.35938]$&$3.46$&$0.660$&$2.228$&$2.318$\\
+$[1.35937,1.39063]$&$3.37$&$0.683$&$2.205$&$2.296$\\
+$[1.39062,1.42188]$&$3.27$&$0.709$&$2.197$&$2.282$\\
+$[1.42187,1.45313]$&$3.20$&$0.728$&$2.158$&$2.268$\\
+$[1.45312,1.48438]$&$3.13$&$0.751$&$2.127$&$2.254$\\
+$[1.48437,1.51563]$&$3.05$&$0.778$&$2.098$&$2.240$\\
+$[1.51562,1.54688]$&$2.99$&$0.798$&$2.088$&$2.227$\\\bottomrule
+\end{tabular}
+\end{table}
+ Program B works with cells of length $1/512$, its own bounds for $\kappa$ and $\gamma$ and finds the smallest difference $0.244$ between $1.339844$ and $1.517578$.
+
+\subsection{End of the proof}
+$E'<0$ on $(0,1.328125]$, $E'>0$ on $[1.515625,2.71875]$ and $F'>0$ on an interval that contains the rest. So $F$, and with it $E'$, has exactly one zero $R_e$, and $E''(R_e)=F'(R_e)/R_e^3>0$. For the energy: $-1-E(R_e)\ge-1-U_j$ with $r_j=1.390625$ gives $0.174449$. For the other bound, $E\ge c(R)/R^2$ with the chords $c=c_0+c_1R$ between $1.3125$ and $1.546875$; the only stationary point of $c/R^2$ is $R=-2c_0/c_1$, and the exact minimum gives $-1-E(R_e)\le0.17462058$. This bound and the end $1.515625$ come from the sign step of program A; that of program B gives $R_e<1.517578$ and $0.177897$. \qed
+
+\section{The slope with a quadratic error}\label{sec:virial}
+\begin{lemma}\label{virial}
+Let $\varphi\in\sect$ be in the domain of $H$, $\varphi=a\psi_0+\chi$ with $\chi\perp\psi_0$, $\norm{\psi_0}=1$. Let $u\in\sect$ be in the domain of $H$, $s\in\R$, and put $r=(H-E)\varphi$, $\zeta=(H-E)u+(T-s)\varphi$. Then
+\begin{equation}\label{vv}
+-a^2RE'(R)=\av{\varphi,T\varphi}+\av{\varphi,H\varphi}+2\av{r,u}-2\av{\chi,\zeta}+\av{\chi,(T-2s-E)\chi}-\av{\chi,(H-E)\chi}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+$\av{\varphi,T\varphi}=a^2\av T_0+2\av{\chi,T(a\psi_0)}+\av{\chi,T\chi}$ and $T(a\psi_0)=T\varphi-T\chi$. Moreover $\av{\chi,T\varphi}=\av{\chi,\zeta}-\av{\chi,(H-E)u}+s\norm\chi^2$, and $\av{\chi,(H-E)u}=\av{(H-E)\chi,u}=\av{r,u}$. So $\av{\varphi,T\varphi}=a^2\av T_0+2\av{\chi,\zeta}-2\av{r,u}+2s\norm\chi^2-\av{\chi,T\chi}$. Add $a^2E=\av{\varphi,H\varphi}-\av{\chi,(H-E)\chi}-E\norm\chi^2$ and use \eqref{vir}.
+\end{proof}
+The first three terms are computable up to the small $E$-dependence of $r$. The error is quadratic: $\chi$ is of the size of $r$, and $\zeta$ is small if $u$ is close to the response $-(H-E)^{-1}(T-\av T_0)\psi_0$. The natural choice is
+\begin{equation}\label{u}
+u=-(R\partial_R+\mathcal D)\varphi_R,\qquad\mathcal D=x_1\cdot\nabla_1+x_2\cdot\nabla_2+3,
+\end{equation}
+for a family $\varphi_R$ (in scaled variables simply $u=-R\partial_R\varphi_R$): since $(R\partial_R+\mathcal D)H=H(R\partial_R+\mathcal D)-2T-V_R$ with the full potential $V_R=H-T$, one has for every constant $\hat q$ and $r_*=(H-\hat q)\varphi_R$
+\begin{equation}\label{zetar}
+(H-\hat q)u+(T+\hat q)\varphi_R=-(R\partial_R+\mathcal D+1)r_* ,
+\end{equation}
+so $\zeta$ is as small as the residual itself. To see \eqref{zetar}, apply $R\partial_R+\mathcal D$ to $(H-\hat q)\varphi_R=r_*$: the left side becomes $(H-\hat q)(R\partial_R+\mathcal D)\varphi_R-(2T+V_R)\varphi_R=-(H-\hat q)u-(T+H)\varphi_R$, and $H\varphi_R=r_*+\hat q\varphi_R$. If $\hat q$ depends on $R$, the same calculation gives $T+\hat q+R\hat q'$ in place of $T+\hat q$ on the left of \eqref{zetar}.
+
+\emph{Size of the gain.} If $\varphi$ is replaced by better and better functions, so that $\norm r$ and $\norm\zeta$ are of order $\epsilon$, the error in \eqref{vv} is of order $\epsilon^2$. The quotient $\av{\varphi,H\varphi}-E$ is of the same order $\epsilon^2$. So the identity gives the slope with the same quality as the energy, whereas differences of energies give it only with the error $\epsilon$. The price is the second vector $u$, the lower bound for the second level, and the two residual norms.
+\begin{lemma}\label{chi}
+Let $E_2-E\ge\gamma>0$, where $E_2$ is the second level of $H$ in $\sect$, and $0<\mu<1$. For $\chi\perp\psi_0$ in $\sect$,
+\[
+\av{\chi,T\chi}\le\frac{\av{\chi,(H-E)\chi}}{1-\mu}+\frac{E(R)-\frac1\mu E(R/\mu)}{1-\mu}\norm\chi^2,\qquad\norm\chi^2\le\frac1\gamma\av{\chi,(H-E)\chi}.
+\]
+\end{lemma}
+\begin{proof}
+$\mu T+V_R\ge\frac1\mu E(R/\mu)$ by scaling $x\to\mu x$; subtract from $H-E=T+V_R-E$. The second inequality is the definition of $\gamma$.
+\end{proof}
+
+\section{Large distances: proof of Theorem \ref{large}}\label{sec:large}
+\subsection{Trial function}
+Let $R\ge14$ and let the axis point from $A$ to $B$. Local coordinates: $x=x_1-A$, $y=x_2-B$, $r=\abs x$, $s=\abs y$, $\upsilon=r+s$, third component along the axis. Let
+\[
+\Phi_0=\frac1\pi e^{-r-s},\qquad I=\frac1R-\frac1{r_{1B}}-\frac1{r_{2A}}+\frac1{\rtw},
+\]
+so $H\Phi_0=(-1+I)\Phi_0$. For $r+s<R$ the interaction has the multipole series $I=\sum_{l,l'\ge1}V_{ll'}R^{-l-l'-1}$ with $V_{ll'}$ a harmonic polynomial of degree $l$ in $x$ and $l'$ in $y$; $V_{11}=x\cdot y-3x_3y_3$. Let $P$ be the exchange of the electrons and
+\begin{equation}\label{trial}
+\varphi=(1+P)\Phi_0(1+\mathsf g),\qquad\mathsf g=-\frac{V_{11}\,\mathsf a(r,s)}{R^3}-\frac{V_{12}\,\mathsf b(r,s)+V_{21}\,\mathsf b(s,r)}{R^4},
+\end{equation}
+\[
+\mathsf a=c_a(1+\tfrac35r)(1+\tfrac35s)e^{-\upsilon/10},\qquad\mathsf b=c_b(1+\tfrac35r)(1+\tfrac{23}{30}s)e^{-\upsilon/10}
+\]
+with rational $c_a,c_b$ (file \texttt{large\_ab.json}). On $\Phi_0\mathsf g$ the operator $H-I+1$ acts as $\mathsf L\mathsf g=-\half\Delta\mathsf g+\partial_r\mathsf g+\partial_s\mathsf g$, and on a product with a harmonic polynomial
+\[
+\mathsf L(V_{ll'}\mathsf a)=V_{ll'}(\ell_l+\ell_{l'})\mathsf a,\qquad\ell_l=-\half\partial^2-\frac{l+1}r\partial+\frac lr+\partial
+\]
+in the respective variable. The factors $1+\frac35r$, $1+\frac{23}{30}s$ are chosen so that the terms with $1/r$, $1/s$ cancel. Hence, with $\ell$ for the sum of the two operators,
+\begin{equation}\label{W}
+\begin{gathered}(H+1)\varphi=(1+P)\Phi_0W,\qquad W=\frac{V_{11}(1-\ell\mathsf a)}{R^3}+\frac{V_{12}(1-\ell\mathsf b)+\ldots}{R^4}+\varrho+I\mathsf g,\\ \varrho=I-\frac{V_{11}}{R^3}-\frac{V_{12}+V_{21}}{R^4}.\end{gathered}
+\end{equation}
+By \eqref{zetar} with $\hat q=-1$, $\zeta_*:=(H+1)u+(T-1)\varphi=-(1+P)\Phi_0Z$ with $Z=(4-\upsilon)W+(R\partial_R+x\cdot\nabla_x+y\cdot\nabla_y)W$. The function $I$ and all $V_{ll'}R^{-l-l'-1}$ are homogeneous of degree $-1$ in $(x,y,R)$. So with $\vartheta=r\partial_r+s\partial_s$
+\begin{equation}\label{Z}
+Z=\frac{V_{11}(3-\upsilon+\vartheta)(1-\ell\mathsf a)}{R^3}+\ldots+(3-\upsilon)\varrho-I\Bigl\{\frac{V_{11}(2-\upsilon+\vartheta)\mathsf a}{R^3}+\ldots\Bigr\},
+\end{equation}
+where the dots stand for the same expressions with $V_{12}$, $V_{21}$, $\mathsf b$ and $R^{-4}$. No derivative of the singular function $I$ occurs.
+
+\subsection{The inequality to be checked}
+Put $x=-1-E$, $\mathcal Q(R)=\av{\varphi,(H+1)\varphi}$, $\mathcal N(R)=\norm\varphi^2$. In scaled variables $R\mathcal Q'=-(2\av{(H+1)\varphi,u}+\av{\varphi,T\varphi}+\av{\varphi,H\varphi})$ and $R\mathcal N'=-2\av{\varphi,u}$. Since $r=(H+1)\varphi+x\varphi$ and $\zeta=\zeta_*+xu$ for $s=1$, Lemma~\ref{virial} becomes
+\begin{equation}\label{master}
+a^2RE'=R\mathcal Q'+xR\mathcal N'+2\av{\chi,\zeta_*+xu}-\av{\chi,(T-1+x)\chi}+\av{\chi,(H-E)\chi}.
+\end{equation}
+With $\gamma$ from Lemma~\ref{gap} below, $\av{\chi,(H-E)\chi}=\av{\chi,r}$ gives $\norm\chi\le\norm r/\gamma$ and $\av{\chi,(H-E)\chi}\le\norm r^2/\gamma$, and by Lemma~\ref{chi} with $E(R)<-1$, $E(R/\mu)\ge-1-x_0$
+\begin{equation}\label{quad}
+\av{\chi,(T-1+x)\chi}-\av{\chi,(H-E)\chi}\le\Bigl[\frac\mu{(1-\mu)\gamma}+\frac1{\gamma^2}\Bigl(\frac1\mu-1+x+\frac{x_0}{\mu(1-\mu)}\Bigr)\Bigr]\norm r^2 .
+\end{equation}
+\emph{The energy.} $\av{\varphi,(H-E)\varphi}=\av{\chi,(H-E)\chi}\le\norm r^2/\gamma$ means $x\mathcal N\le-\mathcal Q+(\norm{(H+1)\varphi}+x\mathcal N^{1/2})^2/\gamma$. So $x$ is below the smaller or above the larger root of a quadratic equation; the larger root is excluded by $E\ge2e_1+\frac1R\ge-1-\frac1R-\frac3{R^2}$ (Lemma~\ref{gap}). This gives $x\le x_0:=1.3\cdot10^{-6}$ for all $R\ge14$.
+
+\emph{Exchange.} For every $f$, $\norm{(1+P)f}^2\le2\norm f^2+4\norm f\,\norm{f1_{\upsilon\ge R}}$: on the set where $r_{1A}+r_{2B}\ge r_{1B}+r_{2A}$ the sum $\upsilon=r_{1A}+r_{2B}$ is at least half of the four distances, so $\upsilon\ge R$; use the Cauchy--Schwarz inequality there and on the mirror image.
+
+\subsection{Norms}\label{sec:norms}
+\emph{Inside, $r+s<R$.} The $V_{ll'}$ are orthogonal with respect to the angles, with the mean values
+\[
+\av{V_{ll'}^2}=\frac{(2l+2l')!}{(2l+1)!(2l'+1)!}r^{2l}s^{2l'};\qquad\abs{V_{11}}\le2rs,\quad\abs{V_{12}}\le3rs^2,\quad\av{V_{11}^4}=\tfrac{24}{25}r^4s^4 .
+\]
+The binomial theorem sums them over $l+l'=L$, $l,l'\ge1$:
+\begin{equation}\label{multi}
+\sum_{l+l'=L}\av{V_{ll'}^2}=\frac{(r+s)^{2L+2}-(r-s)^{2L+2}}{2rs(2L+1)(2L+2)}-\frac{r^{2L}+s^{2L}}{2L+1}.
+\end{equation}
+So $\av{\varrho^2}=\sum_{L\ge4}R^{-2L-2}\,(\ldots)$, and the part with $L>L_0$ is at most $\frac1{8L_0rs}\bigl(\frac{r+s}R\bigr)^{2L_0+4}$, because $\frac1{(2L+1)(2L+2)}<\frac1{4L(L+1)}$. The contributions of $r+s<R$ to $\norm{\Phi_0W}$ and $\norm{\Phi_0Z}$ are therefore integrals of explicit functions of $(r,s)$.
+
+\emph{Outside, $r+s\ge R$.} Here the angular mean of $I^2$ is elementary.
+\begin{lemma}\label{mean}
+Put $b(t)=1/\max(R,t)$, $b_2(t)=\frac1{2Rt}\ln\frac{R+t}{\abs{R-t}}$, $d(t)=\abs{R-t}$, $\mathsf l(z)=z\ln\abs z$. For $r,s>0$ the mean of $I^2$ over all directions of $x$ and $y$ is
+\begin{align*}
+&\frac1{R^2}+b_2(r)+b_2(s)+\frac{\mathsf l(R+s+r)-\mathsf l(R+s-r)-\mathsf l(d(s)+r)+\mathsf l(d(s)-r)}{4Rrs}\\
+&\quad-\frac2R\bigl(b(r)+b(s)\bigr)+\frac2R\,m_1(r,s)+2b(r)b(s)-2m_2(r,s)-2m_2(s,r),
+\end{align*}
+where $m_1(r,s)=b(r)$, $m_2(r,s)=b_2(r)$ for $s\le d(r)$; $m_1=\frac1s$, $m_2=\frac{b(r)}s$ for $s\ge R+r$; and between these values
+\[
+m_1=\frac1{2Rr}\Bigl[\frac{s^2-d(r)^2}{2s}+R+r-s\Bigr],\qquad m_2=\frac1{2Rr}\Bigl[1-\frac{d(r)}s+\ln\frac{R+r}s\Bigr].
+\]
+\end{lemma}
+\begin{proof}
+If a point is distributed uniformly on a sphere of radius $r$ whose centre has the distance $R$ from a fixed point $c$, its distance $t$ from $c$ lies in $[d(r),R+r]$ and has the density $t/(2Rr)$. This gives the means $b$ of $1/r_{1B}$ and $b_2$ of $1/r_{1B}^2$, and the same for $1/r_{2A}$; these two are independent. In $\rtw=\abs{x-(y+Re)}$, with $e$ the unit vector of the axis, let $t=\abs{y+Re}$. For fixed $t$ the mean of $\rtw^{-2}$ over the directions of $x$ is $\frac1{2tr}\ln\frac{t+r}{\abs{t-r}}$, and the integral over $t\in[d(s),R+s]$ with the density $t/(2Rs)$ gives the fourth term. For the terms with $r_{1B}$ let $t=r_{1B}$. The mean of $1/\rtw$ over the directions of $y$ is $1/\max(t,s)$, so $m_1$ and $m_2$, the means of $1/\rtw$ and of $1/(r_{1B}\rtw)$, are $\frac1{2Rr}\int\frac{t\dd t}{\max(t,s)}$ and $\frac1{2Rr}\int\frac{\dd t}{\max(t,s)}$ over $[d(r),R+r]$. Exchange $r$ and $s$ for $r_{2A}$.
+\end{proof}
+In this region $\varrho$ is estimated by the triangle inequality in the root mean square over the angles,
+\[
+\av{\varrho^2}^{1/2}\le\av{I^2}^{1/2}+\sqrt{\tfrac23}\,\frac{rs}{R^3}+\frac{(r^2s^4+r^4s^2)^{1/2}}{R^4},
+\]
+and $\abs{(2-\upsilon+\vartheta)\mathsf a}\le(\frac{11}{10}\upsilon-2)\mathsf a$, because $\vartheta\mathsf a=(p-\frac\upsilon{10})\mathsf a$ with $0\le p\le2$ and $\upsilon\ge14$; the same holds for $\mathsf b$. In all there are six integrals over $r+s\ge R$: $\av{\varrho^2}$ with the weights $1$ and $(\upsilon-3)^2$, and $\av{I^2}$ with the weights $4r^2s^2\mathsf a^2$, $9r^2s^4\mathsf b^2$ and these two times $(\frac{11}{10}\upsilon-2)^2$.
+
+\emph{All $R$ at once.} Each bound is computed at one distance $R_1$ and used for all $R\ge R_1$. This is justified as follows.
+
+(i) \emph{Inside.} Fix $(r,s)$ with $r+s<R$. In $R^3W$ the terms with $V_{11}$ do not depend on $R$, those with $V_{12}$, $V_{21}$ are multiplied by $R^{-1}$, a multipole of $\varrho$ with $l+l'=L\ge4$ by $R^{2-L}$, and in $R^3I\mathsf g$ every term contains a negative power of $R$. The same holds for $R^3Z$. By orthogonality the mean squares are sums of such terms with positive coefficients (or are bounded by such sums), so they do not increase in $R$. When $R$ grows, points with $r+s>R_1$ enter; for them the value at $R=r+s$ is the largest one, and it is used.
+
+(ii) \emph{Outside.} With $r=R\hat r$, $s=R\hat s$ the set becomes $\hat r+\hat s\ge1$. $I$ and $\varrho$ are $R^{-1}$ times functions of $(\hat r,\hat s)$, and $\int\Phi_0^2(\cdot)$ becomes $R^6\int(\cdot)e^{-2R(\hat r+\hat s)}$. So $R^6\int\Phi_0^2\varrho^2$ is $\int R^{10}e^{-2R(\hat r+\hat s)}(\ldots)$. The weight $(\upsilon-3)^2$ adds two powers. In $R^6\norm{\Phi_0I\mathsf g}^2$ the polynomials $\mathsf a$, $\mathsf b$ bring the power to at most $12$, and $(\frac{11}{10}\upsilon-2)^2$ to at most $14$. In the exchange terms at most $15$ occurs. The derivative of $R^ke^{-2R\hat\upsilon}$ has the sign of $k-2R\hat\upsilon\le k-28<0$. The factors $\upsilon-3$, $\frac{11}{10}\upsilon-2$ and $\Sigma-5$ are not pure powers; $R\partial_R\ln(R\hat\upsilon-3)^2=\frac{2R\hat\upsilon}{R\hat\upsilon-3}\le\frac{28}{11}$, so they raise the effective power by less than $1$. Hence all these terms decrease.
+
+(iii) $\gamma$ increases in $R$. The energy difference $x$ enters with positive coefficients, but multiplied by powers of $R$: $R^3x$ in (4) and (5) of Section~\ref{sec:six}, and $R^6x$ in (6) together with $\norm{\Phi_0\mathsf g}^2$ or an exchange term. The bound of $x$ is the smaller root of $x=A+(w+x)^2/\gamma$, where $A$ is the bound of $-\mathcal Q/\mathcal N$ and $w$ that of $\norm{(H+1)\varphi}/\mathcal N^{1/2}$. By (i) and (ii) $R^6A$ and $R^3w$ do not increase. For $X=R^6x$ the equation is $X=R^6A+(R^3w+R^{-3}X)^2/\gamma$, so its smaller root does not increase either; hence $R^6x$ does not increase and $R^3x$ decreases.
+
+So bounds of $R^3\norm{\Phi_0W}$ and $R^3\norm{\Phi_0Z}$ at one distance hold for all larger ones. The computed region ends at $\upsilon=2R+8\ge36$. Beyond, write $e^{-2\upsilon}=e^{-1.9\upsilon}e^{-0.1\upsilon}$, take the maximum of the polynomial factors times $e^{-1.9\upsilon}$ and use $\int\abs{x-c}^{-2}\theta^3\pi^{-1}e^{-2\theta\abs x}\dd x\le2\theta^2$ for the squares of the singular terms: this part is below $10^{-11}$ for each of the six integrals, which is added. Table~\ref{norms} shows the norms at $R=14$.
+\begin{table}[ht]\footnotesize
+\caption{Norms at $R=14$, times $R^3$: the parts of $W$ and $Z$ inside $r+s<R$ (terms with $1-\ell\mathsf a$, $1-\ell\mathsf b$; $\varrho$; $I\mathsf g$), the part outside, and the bound of the whole; all entries are upper bounds. For the exact function a Monte Carlo evaluation (no proof value) gives $0.365(6)$ and $1.67(7)$.}\label{norms}
+\begin{tabular}{@{}lccccc@{}}\toprule
+&first terms&$\varrho$&$I\mathsf g$&outside&all\\\midrule
+$R^3\norm{\Phi_0W}$, program A&$0.0839$&$0.3642$&$0.0376$&$0.0905$&$0.4211$\\
+\phantom{$R^3\norm{\Phi_0W}$, }program B&$0.0839$&$0.3691$&$0.0378$&$0.0763$&$0.4231$\\
+$R^3\norm{\Phi_0Z}$, program A&$0.3424$&$1.759$&$0.2495$&$1.077$&$2.308$\\
+\phantom{$R^3\norm{\Phi_0Z}$, }program B&$0.3424$&$1.783$&$0.2457$&$0.8901$&$2.246$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The main term.} $\half\mathcal Q=\av{\Phi_0^2(1+\mathsf g)W}+\av{P\Phi_0(1+\mathsf g),\Phi_0W}$, and
+\[
+\av{\Phi_0^2(1+\mathsf g)W}=-\frac{c_6}{R^6}-\frac{c_8}{R^8}+J+2\av{\Phi_0^2\mathsf g\varrho}+\av{\Phi_0^2\mathsf g^2I},\quad J=e^{-2R}\Bigl(\frac1R+\frac58-\frac{3R}4-\frac{R^2}6\Bigr),
+\]
+with the rational numbers $c_6=6.49439\ldots$, $c_8=124.1225\ldots$ (the exact coefficients of the expansion are $6.49903$ and $124.399$). $RJ'>0$. The term with $\varrho$ has no contribution from $r+s<R$ by orthogonality. Derivatives with respect to $R$ are again taken with the homogeneity of $I$ and partial integration, for instance
+\[
+R\partial_R\av{\Phi_0^2\mathsf g^2I}=\int\Phi_0^2I\,\mathsf g\bigl[(5-2\upsilon)\mathsf g+2(R\partial_R+x\cdot\nabla_x+y\cdot\nabla_y)\mathsf g\bigr].
+\]
+
+\emph{Exchange.} Let $X=\av{P\Phi_0(1+\mathsf g),\Phi_0W}$ and $\Sigma=r_{1A}+r_{1B}+r_{2A}+r_{2B}$. The integrand of $X$ is $\pi^{-2}e^{-\Sigma}(1+P\mathsf g)\bigl(\mathsf L\mathsf g+I(1+\mathsf g)\bigr)$, and by homogeneity
+\begin{multline*}
+RX'=\frac1{\pi^2}\int e^{-\Sigma}\Bigl\{(5-\Sigma)I(1+P\mathsf g)(1+\mathsf g)+I\bigl[(\mathsf E P\mathsf g)(1+\mathsf g)+(1+P\mathsf g)\mathsf E\mathsf g\bigr]\\
++(6-\Sigma)(1+P\mathsf g)\mathsf L\mathsf g+(\mathsf EP\mathsf g)\mathsf L\mathsf g+(1+P\mathsf g)\mathsf E\mathsf L\mathsf g\Bigr\},
+\end{multline*}
+where $\mathsf E$ replaces $\mathsf a$, $\mathsf b$ (or $\ell\mathsf a$, $\ell\mathsf b$) by $(\vartheta-1)\mathsf a$, $(\vartheta-1)\mathsf b$ (or the same of $\ell\mathsf a$, $\ell\mathsf b$). Since $\Sigma\ge2R\ge28$, $\abs{5-\Sigma}=\Sigma-5$. We insert $\abs I\le\frac1R+\frac1{r_{1B}}+\frac1{r_{2A}}+\frac1{\rtw}$, $\abs{V_{11}}\le2rs$, $\abs{V_{12}}\le3rs^2$, $e^{-\upsilon/10}\le1$ and the absolute values of all coefficients. What remains are products of the one-electron integrals
+\begin{equation}\label{Eij}
+\mathsf E_{ij}=\frac1\pi\int_{\R^3}e^{-r_A-r_B}r_A^ir_B^j\dd x=\frac2R\iint_{\abs{r_A-r_B}\le R\le r_A+r_B}r_A^{i+1}r_B^{j+1}e^{-r_A-r_B}\dd r_A\dd r_B,
+\end{equation}
+with $i,j\ge-1$. They are rational multiples of $e^{-R}$ (for rational $R$); for instance $\mathsf E_{00}=e^{-R}(1+R+\frac{R^2}3)$. For $1/\rtw$ we use that the potential $\int\frac{\nu(x)\dd x}{\abs{x-y}}$ of a density $0\le\nu\le m$ with the integral $M$ is largest if $\nu=m$ on a ball around $y$; so it is at most $2\pi m\bigl(\frac{3M}{4\pi m}\bigr)^{2/3}$. Here $\nu=\frac1\pi e^{-r_A-r_B}r_A^ir_B^j$, whose maximum is attained on the segment between $A$ and $B$, at $r_A:r_B=i:j$, if $i+j\le R$.
+
+
+\subsection{The six terms}\label{sec:six}
+We write $\mathsf h_{c,c',c''}$ for the function that arises from $\mathsf g$ if $\mathsf a$ is replaced by $(c+c'\upsilon+c''\vartheta)\mathsf a$ and $\mathsf b$ in the same way, and $\norm\cdot_{\mathrm{out}}$ for the norm over $r+s\ge R$. Multiplied by $R^6/2$, the terms of \eqref{master} other than the main term are bounded as follows.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item By homogeneity and partial integration $R\partial_R\av{\Phi_0^2\mathsf g\varrho}=\int\Phi_0^2\varrho\,\mathsf h_{4,-2,1}$. Only $r+s\ge R$ contributes, so $R^6$ times it is at most $R^6\norm{\Phi_0\varrho}_{\mathrm{out}}\norm{\Phi_0\mathsf h_{4,-2,1}}_{\mathrm{out}}$; the factor $2$ in $2\av{\Phi_0^2\mathsf g\varrho}$ is included in the table.
+\item In the same way $R\partial_R\av{\Phi_0^2\mathsf g^2I}=\int\Phi_0^2I\mathsf g\,\mathsf h_{3,-2,2}$, at most $\norm{\Phi_0I\mathsf g}\,\norm{\Phi_0\mathsf h_{3,-2,2}}$.
+\item $\abs{RX'}$ is the exchange term above.
+\item $\abs{\av{\chi,\zeta}}\le\norm r\norm\zeta/\gamma$, where $\zeta=\zeta_*+xu$. By the estimate for $(1+P)f$,
+\[
+\norm r\le\bigl(2w^2+4ww_{\mathrm{out}}\bigr)^{1/2}+x\norm\varphi,\qquad w=\norm{\Phi_0W},\quad w_{\mathrm{out}}=\norm{\Phi_0W}_{\mathrm{out}},
+\]
+and the same for $\zeta$ with $Z$ in place of $W$ and $u$ in place of $\varphi$. Here $u=-(1+P)\Phi_0(3-\upsilon+\mathsf h_{2,-1,1})$ and $\norm{(3-\upsilon)\Phi_0}=\sqrt{3/2}$, because $r$ and $s$ are independent with mean $\frac32$ and variance $\frac34$; so $\norm u\le2\bigl(\sqrt{3/2}+\norm{\Phi_0\mathsf h_{2,-1,1}}\bigr)$.
+\item Half of the right side of \eqref{quad}, with the best of a list of values of $\mu$.
+\item $\half xR\mathcal N'$. Since $\mathcal N=2(1+\norm{\Phi_0\mathsf g}^2)+2\av{P\Phi_0(1+\mathsf g),\Phi_0(1+\mathsf g)}$ and $\norm{\Phi_0\mathsf g}^2$ is a combination of $R^{-6}$ and $R^{-8}$, this is at most $x$ times $8\norm{\Phi_0\mathsf g}^2$ plus an exchange term.
+\end{enumerate}
+The largest one is (4): it is the product of the residual of the function and the residual of its response, divided by the gap. With $R^3\norm r\le0.72$ and $R^3\norm\zeta\le4.6$ (program A, $R=14$) the bound is about $23$. Since both residual norms decrease like $R^{-3}$ and the main term like $R^{-6}$, the quotient does not improve through the leading powers when $R$ grows; it improves because $\varrho$, $I\mathsf g$ and the outside parts have higher powers of $1/R$ or are exponentially small.
+
+\subsection{The gap}
+\begin{lemma}\label{gap}
+For $R\ge14$: $e_1(R)\ge-\half-\frac1R-\frac3{2R^2}$ and $E_2(R)\ge-0.78-\frac1R-\frac3{2R^2}$. Hence, as $E<-1$,
+\[
+E_2-E\ge\gamma:=0.22-\frac1R-\frac3{2R^2},\qquad\gamma(14)=0.1409\ldots
+\]
+\end{lemma}
+\begin{proof}
+\emph{Levels of the ion.} We use Lemma~\ref{levels} with $q=p^2$, $p^2=R^2\lambda/2$ for the level $-\lambda$. If $f_0>0$, then $\int wf'^2\ge-\int\frac{(wf_0')'}{f_0}f^2$ for a weight $w$ that vanishes at the ends, or if $f_0$ increases towards a free end. With $x=\xi-1$, $c=(p^2-R)^{1/2}$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item $-M_0\ge p^2-2R+2\beta$, $\beta=\half+(\frac14+p^2-R)^{1/2}\le p$, with $f_0=e^{-\beta\xi}$.
+\item $-M_1\ge p^2-2R+6c$: here $\xi^2-1\ge2x$, $p^2\xi^2\ge p^2(1+2x)$, and $-(2xf')'+2c^2xf$ has the levels $2c(2n+1)$.
+\item For $m\ne0$, $-M_0\ge p^2-2R+4c-\frac14$: use $f_0=x^{1/2}e^{-cx}$ and $\frac1{x^2+2x}\ge\frac1{2x}-\frac14$.
+\item $-N_0\ge-p^2+2(p^2-1)^{1/2}-1-4\mathsf ke^{-1.96\mathsf k}$, $\mathsf k=(p^2-1)^{1/2}-1\ge4.7$, with $f_0=\cosh(\mathsf k\eta)\frac{e^{\abs\eta}}{1+\abs\eta}$. Indeed $-((1-\eta^2)f_0')'/f_0-p^2\eta^2$ equals the constant without the last term plus $(1-\eta)\eta\frac{2+\eta}{1+\eta}-2\mathsf k\eta^2(1-\tanh\mathsf k\eta)$ for $\eta\ge0$; the subtraction is at most $\frac2e\eta$ and at most $4\mathsf k\eta^2e^{-2\mathsf k\eta}$, which is smaller than the first term for $\eta\le0.98$, and at most $4\mathsf ke^{-1.96\mathsf k}$ beyond.
+\item The second even and the second odd level of $-N$ are at least $-p^2+\min(3.36p,0.64p^2)$. Put $t=1-\abs\eta$, $w=t(2-t)$, cut at $t=0.4$ with free ends; beyond the cut the potential is at least $0.64p^2-p^2$; before it $w\ge1.6t$. It remains to see that the second level of $\int\tau(f'^2+f^2)$ on an interval $[0,\tau_0]$ with free end is at least $2.1$. If the zero of the second function is at $\tau\le\half$, compare with $e^{-\tau}(1-2\tau)$, level $3$ on $[0,\half]$. If it is at $\tau>\half$, use $f_0=1-e^{-2(\tau-1/2)}$ and $\frac{4t}{e^{2t}-1}+t+\half\ge2.1$ for $t\ge0$.
+\end{enumerate}
+Elementary inequalities in $t=1/R\in[0,\frac1{14}]$, checked by both programs with interval arithmetic, then give for $R\ge14$ (example: with $\lambda=\half+t+\frac32t^2$, (a) and (d) give $e_1\ge-\lambda$ if $2(p^2-R+\frac14)^{1/2}+2(p^2-1)^{1/2}-2R>4\mathsf ke^{-1.96\mathsf k}$, and $R$ times the left side is $\frac32\bigl[(\mathsf u^2+\frac34t^2)^{1/2}+\mathsf u\bigr]^{-1}-\bigl[(\mathsf v^2-\half t^2)^{1/2}+\mathsf v\bigr]^{-1}$ with $\mathsf u=\frac{1-t}2$, $\mathsf v=\frac{1+t}2$, which is close to $\half$): the bound for $e_1$; all levels with $m=0$ except the lowest even and the lowest odd one are at least $-0.28-\frac1R$; all levels with $m\ne0$ are at least $-0.39-\frac1R$. In $\sect$ only pairs of equal parity and opposite $m$ occur, so at most two levels of $h_1+h_2$ in $\sect$ lie below $-0.78-\frac2R-\frac3{2R^2}$.
+
+\emph{The ionic function.} We apply Lemma~\ref{baz} with $N=2$, $z=-0.78-\frac1R-\frac3{2R^2}$ and $\psi=\phi_A\phi_A+\phi_B\phi_B$, both electrons in the ground state of the same atom. On $\phi_A\phi_A$ the operator $H-z$ is multiplication by $\frac1{\rtw}-c$ with $c=0.22-\frac2R-\frac3{2R^2}+\frac1{r_{1B}}+\frac1{r_{2B}}$, whose mean value is $\bar c=0.22-\frac3{2R^2}$ up to $2e^{-2R}(1+\frac1R)$. With $\av{1/\rtw}=\frac58$ and $\av{\rtw}=\frac{35}{16}$ the condition \eqref{star} reads, up to small terms, $\frac58-2\bar c+\frac{35}{16}\bar c^2<\frac58-\bar c$, that is $\bar c<\frac{16}{35}$. The small terms come from the deviations of $1/r_{iB}$ from $1/R$. For $r\le R/2$ the mean of $(1/r_{1B}-1/R)^2$ over the angles is at most $\frac49r^2R^{-4}$, and with $\rtw\le r_{1A}+r_{2A}$ and $\av{r^2(r+\frac32)}=12$ this part contributes $\frac{16}3R^{-4}$ to $\av{\rtw(1/r_{1B}-1/R)^2}$; the part $r>R/2$ is exponentially small. The products of $\phi_A\phi_A$ and $\phi_B\phi_B$ are below $3\cdot10^{-8}$. Program B needs a single evaluation for all $R\ge14$: the difference of the two sides of \eqref{star} is at least $0.088$.
+\end{proof}
+
+\subsection{Numbers}\label{sec:tailnum}
+Multiply \eqref{master} by $R^6/2$. The main term is $6c_6+8c_8R^{-2}$; all other terms are bounded by functions that do not increase in $R$. Table~\ref{tail} shows what the two programs prove.
+\begin{table}[ht]\footnotesize
+\caption{Large distances: upper bounds for $R^6/2$ times the terms of \eqref{master} that are subtracted. Both programs are certified; all numbers are rounded up, those of the main term down; each sum is rounded once.}\label{tail}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+&\multicolumn{2}{c}{$R=14$}&\multicolumn{2}{c}{$R=15$}\\
+term&A&B&A&B\\\midrule
+derivative of $2\av{\Phi_0^2\mathsf g\varrho}$&$0.122$&$0.102$&$0.034$&$0.029$\\
+derivative of $\av{\Phi_0^2\mathsf g^2I}$&$0.852$&$0.852$&$0.631$&$0.635$\\
+exchange&$4.961$&$5.208$&$1.366$&$1.430$\\
+$2\norm\chi\norm\zeta$&$23.123$&$21.237$&$12.406$&$11.920$\\
+terms with $\norm r^2$&$11.613$&$11.033$&$6.664$&$6.524$\\
+change of the norm&$0.0001$&$0.0001$&$0.0001$&$0.0001$\\\midrule
+sum&$40.668$&$38.430$&$21.096$&$20.535$\\
+main term, on $[14,15]$ and on $[15,\infty)$&$43.379$&$43.379$&$38.966$&$38.966$\\\midrule
+bound for $-1-E(R)$&$1.23\cdot10^{-6}$&$1.22\cdot10^{-6}$&$7.3\cdot10^{-7}$&$7.3\cdot10^{-7}$\\\bottomrule
+\end{tabular}
+\end{table}
+On $[14,15]$ the main term is at least $6c_6+8c_8/15^2$ and the other terms are at most their bounds at $14$; on $[15,\infty)$ the main term is at least $6c_6$. So $E'(R)>0$ for all $R\ge14$. The numbers of program B at $R=14$ alone suffice, since $38.430<6c_6$. The programs also check $\mathcal Q<0$, so $E<-1$. \qed
+
+\emph{Program A} computes the inside integrals term by term: for each multipole the integral over $r+s<R$ is a finite sum of incomplete gamma functions, evaluated in ball arithmetic. The outside integrals are bounded on boxes in $(r+s,r-s)$ by inserting balls into Lemma~\ref{mean}.
+
+\emph{Program B} covers the quadrant by squares of side $\frac1{50}$ in $(r,s)$; $R$ is a grid point. Inside, every term of \eqref{multi} increases in $r$ and in $s$ and is taken at the upper corner of the square, with $R$ replaced by the larger of $R$ and the smallest $r+s$ of the square; this is at the same time the supremum over all larger distances. Outside, each term of Lemma~\ref{mean} is taken at its worse corner: $b_2$ increases for $t<R$ and decreases for $t>R$, $\mathsf l$ is monotone outside $\abs z\le1/e$. Three terms have a logarithmic singularity, $b_2(r)$ and $b_2(s)$ at $R$ and the mean of $\rtw^{-2}$ at $s=0$ or $r=0$. On the squares that touch these lines the mean over the square is used in place of the maximum, for instance
+\[
+\frac1h\int_{R-h}^R\ln\frac{R+t}{R-t}\frac{\dd t}{2Rt}\le\frac{\ln(2R+h)+1-\ln h}{2R(R-h)},\qquad h=\tfrac1{50},
+\]
+times $1.05$ for the variation of the weight $t^2e^{-2t}$ on the interval; by Minkowski's inequality this is allowed in $\int(\av{I^2}^{1/2}+\ldots)^2$. The numbers are intervals with outward rounding, logarithms and exponentials occur only at grid points and come from tables in ball arithmetic. The integrals \eqref{Eij} are computed by integrating first over $r_B$, from $\abs{R-r_A}$ to $R+r_A$. At $R=14$ the total is about five per cent smaller than that of program A.
+
+For comparison, the published curve \cite{Pac} has $-1-E(14)=9.607\cdot10^{-7}$ and $E'(14)\approx4.28\cdot10^{-7}$. At $R=13$ the same constants fail: the sum is $92.1$ in program A and $83.7$ in program B. So the method in this simple form ends shortly below $14$, which is why the middle region has to reach this far.
+
+\section{The middle region: proof of Theorem \ref{middle}}\label{sec:mid}
+On each of ten intervals
+\[
+[2.7,3.3],\ [3.3,4],\ [4,4.8],\ [4.8,5.8],\ [5.8,7],\ [7,8.2],\ [8.2,9.6],\ [9.6,11],\ [11,12.5],\ [12.5,14]
+\]
+with a point $R_c$ inside we use one family $\varphi_R=\sum_{i=0}^3(R-R_c)^i\varphi_i$ with
+\[
+\varphi_i=e^{-\alpha(\xi_1+\xi_2)}\sum_u\rho^uP_{u,i},\qquad u\le2,
+\]
+where the polynomials $P_{u,i}$ contain factors $p(\eta_1)p(-\eta_2)$ and $p(-\eta_1)p(\eta_2)$; $p$ is a polynomial close to $e^{\beta\eta}$ and describes one electron at each proton: for large $\alpha$ the function $e^{-\alpha\xi}e^{\alpha\eta}$ is $e^{-2\alpha r_B/R}$. The degree of $p$ grows from $5$ in the first interval to $14$ in the last. Each family has $4\times56$ free coefficients, which were found by least squares in floating point and rounded to rational numbers. The response is $u=-R\partial_R\varphi_R$ in scaled variables, that is, the polynomial in $R$ is differentiated.
+
+\begin{table}[ht]\footnotesize
+\caption{The families: exponent $\alpha$, centre $R_c$, degree of $p$; exponent $\alpha_2$ and number of terms of the function for the second level.}\label{fams}
+\begin{tabular}{@{}lccccc@{}}\toprule
+interval&$\alpha$&$R_c$&degree of $p$&$\alpha_2$&terms\\\midrule
+$[2.7,3.3]$&$1.5$&$3.0$&$5$&$1.5$&$43$\\
+$[3.3,4]$&$1.825$&$3.65$&$5$&$1.6425$&$12$\\
+$[4,4.8]$&$2.2$&$4.4$&$6$&$2.2$&$12$\\
+$[4.8,5.8]$&$2.65$&$5.3$&$7$&$2.65$&$12$\\
+$[5.8,7]$&$3.2$&$6.4$&$8$&$3.2$&$12$\\
+$[7,8.2]$&$3.8$&$7.6$&$10$&$3.8$&$12$\\
+$[8.2,9.6]$&$4.45$&$8.9$&$11$&$4.45$&$12$\\
+$[9.6,11]$&$5.15$&$10.3$&$12$&$5.15$&$12$\\
+$[11,12.5]$&$5.875$&$11.75$&$13$&$5.875$&$12$\\
+$[12.5,14]$&$6.625$&$13.25$&$14$&$6.625$&$12$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The gap and a weighted norm}
+Let $z_2(R)$ be a function such that $h_1+h_2$ has at most two levels in $\sect$ below $z_2(R)-\frac1R$, and let one function per interval satisfy \eqref{star} with $z=z_2(R)$ for all $R$ of the interval. Then $E_2\ge z_2$ by Lemma~\ref{baz} with $N=2$. The two levels are $1\sigma_g^2$ and $1\sigma_u^2$. At $R=14.05$ they differ by $3\cdot10^{-5}$ only; the additional function, with both electrons at the same proton, removes the second one. The triplet state, which at $R=14$ lies only about $10^{-9}$ above the ground state, is antisymmetric in the positions and does not belong to $\sect$.
+
+The counts for all $R$ follow from counts at finitely many $R$: if $S_k(R)$ is the $k$-th level of $h_1+h_2$ in $\sect$, then $RS_k(R)$ is the $k$-th level of $\frac1RT+V'$ with $V'$ independent of $R$, so it does not increase in $R$, and $S_3(R)\ge\frac{R'}RS_3(R')$ for $R\le R'$. For a cell with the right end $R'$, let $\lambda$ be a number for which condition (b) of Section~\ref{sec:lower} is certified at $R'$, and let $e_1$ be a lower bound of the lowest level of $h$ at $R'$. Then for all $R$ of the cell we may take
+\begin{equation}\label{cellgap}
+z_2(R)=\frac{1+R'\lambda}R,\qquad E_0(R)=\frac{1+2R'e_1}R\le2e_1(R)+\frac1R .
+\end{equation}
+
+\begin{table}[ht]\footnotesize
+\caption{Levels of $h_1+h_2$ in $\sect$ at eight distances. The three pair energies are computed in floating point; $\lambda$ is the value below which at most two levels are certified, and $z_2=\lambda+\frac1R$ is the resulting lower bound for the second level of $H$.}\label{levs}
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+$R$&$1\sigma_g^2$&$1\sigma_u^2$&third pair&$\lambda$&$z_2$\\\midrule
+$3$&$-1.8218$&$-1.4028$&$-1.2298$&$-1.2328$&$-0.8995$\\
+$4$&$-1.5922$&$-1.3911$&$-1.0846$&$-1.0876$&$-0.8376$\\
+$4.8$&$-1.4742$&$-1.3624$&$-1.0397$&$-1.0427$&$-0.8344$\\
+$5.8$&$-1.3736$&$-1.3225$&$-0.9987$&$-1.0016$&$-0.8292$\\
+$7$&$-1.2969$&$-1.2783$&$-0.9569$&$-0.9599$&$-0.8171$\\
+$9$&$-1.2246$&$-1.2213$&$-0.8984$&$-0.9014$&$-0.7903$\\
+$11$&$-1.1824$&$-1.1819$&$-0.8517$&$-0.8547$&$-0.7638$\\
+$14$&$-1.1430$&$-1.1430$&$-0.7995$&$-0.8025$&$-0.7311$\\\bottomrule
+\end{tabular}
+\end{table}
+Let $\bar q=\av{\varphi,H\varphi}/\norm\varphi^2\ge E$, $\gamma=z_2-\bar q\le E_2-E$, and let $E_0\le2e_1+\frac1R$ be as in \eqref{cellgap}. On the orthogonal complement of $\psi_0$ in $\sect$
+\begin{equation}\label{Gam}
+\frac1{\rtw}\le\Gamma(H-E),\qquad\Gamma=1+\frac{\bar q-E_0}\gamma,
+\end{equation}
+because there $H-E=\frac1{\rtw}+(h_1+h_2+\frac1R-E)\ge\frac1{\rtw}-(E-E_0)$ and $H-E\ge E_2-E$, so that $\frac1{\rtw}\le\bigl(1+\frac{E-E_0}{E_2-E}\bigr)(H-E)$; the bracket increases with $E$, and $\bar q\ge E$ may be inserted.
+\begin{lemma}\label{xroot}
+Let $\norm\varphi=1$, $x=\bar q-E$, $\hat q\in\R$, $\delta\ge\abs{\hat q-\bar q}$, $r=(H-\hat q)\varphi$, $\eps=\int\rtw r^2$. Then, with $\chi$ as in Lemma~\ref{virial}, $x=\av{\chi,(H-E)\chi}$, $\norm\chi^2\le x/\gamma$ and
+\begin{equation}\label{x}
+\sqrt x\Bigl(1-\frac{\delta+x}\gamma\Bigr)\le\sqrt{\Gamma\eps}.
+\end{equation}
+If moreover $\zeta=(H-\hat q)u+(T-s)\varphi$ and $\eps'=\int\rtw\zeta^2$, then
+\begin{equation}\label{mid}
+\begin{aligned}
+a^2RE'\ge{}&-\bigl[\av{\varphi,T\varphi}+\bar q+2\av{H\varphi,u}-2\bar q\av{\varphi,u}\bigr]-2x\abs{\av{\varphi,u}}-2\sqrt x\Bigl[\sqrt{\Gamma\eps'}+(\delta+x)\frac{\norm u}{\sqrt\gamma}\Bigr]\\
+&-x\Bigl[\frac\mu{1-\mu}+\frac1\gamma\Bigl(\frac{\bar q-\frac1\mu E(R/\mu)}{1-\mu}-2s-\bar q+x\Bigr)_+\Bigr],\qquad0<\mu<1 .
+\end{aligned}
+\end{equation}
+\end{lemma}
+\begin{proof}
+$\av{\varphi,(H-E)\varphi}=\av{\chi,(H-E)\chi}$ is $x$. Also $x=\av{\chi,(H-E)\varphi}=\av{\chi,r}+(\hat q-E)\norm\chi^2$, since $\av{\chi,\varphi}=\norm\chi^2$. By \eqref{Gam} $\abs{\av{\chi,r}}\le\sqrt\eps\,\av{\chi,\frac1{\rtw}\chi}^{1/2}\le\sqrt{\eps\Gamma x}$, and $\hat q-E\le\delta+x$. This is \eqref{x}. For \eqref{mid} insert into \eqref{vv}: the first bracket is $\av{\varphi,T\varphi}+\av{\varphi,H\varphi}+2\av{(H-E)\varphi,u}$ up to $2x\av{\varphi,u}$; the vector $\zeta$ of Lemma~\ref{virial} is $\zeta+(\hat q-E)u$ here; the last line is Lemma~\ref{chi} with $E\le\bar q$.
+\end{proof}
+\emph{Normalization.} The lemma assumes $\norm\varphi=1$, while the response \eqref{u} belongs to the family $\varphi_R$ that is not normalized. This is harmless: at each fixed $R$ we divide $\varphi_R$ and $u$ by the same number $\norm{\varphi_R}$. Identity \eqref{vv} holds for every pair $\varphi,u$, and $\zeta$ is linear in the pair, so nothing else changes. One may also replace $u$ by $u-\av{\varphi,u}\varphi$. Then $\zeta$ becomes $\zeta-\av{\varphi,u}r$, the bracket in the first line of \eqref{mid} keeps its value, and the term $2x\abs{\av{\varphi,u}}$ disappears, at the price of $\abs{\av{\varphi,u}}\sqrt\eps$ added to $\sqrt{\eps'}$ and of $\norm u+\abs{\av{\varphi,u}}$ in place of $\norm u$. The programs take the better of the two bounds.
+
+\emph{Which root.} With $\gamma$ fixed, the left side of \eqref{x} increases in $x$ up to $x=(\gamma-\delta)/3$ and decreases afterwards. So \eqref{x} says that $x$ is at most the smaller root or at least the larger one. On each cell the program finds two numbers $x_+<x_-$ such that for every $R$ of the cell the left side of \eqref{x} exceeds the right side for all $x\in[x_+,x_-]$. So $x(R)<x_+$ or $x(R)>x_-$. As $x(R)=\bar q(R)-E(R)$ is continuous on the interval of a family, the first alternative holds on the whole cell if it holds at one point of it. At $R=14.05$ it is given by Theorem~\ref{large}: there $x\le\bar q+1+1.3\cdot10^{-6}$. At the common end of two neighbouring cells the bound $x_+$ of the finished cell is compared with $x_-$ of the next one. At a change of the family $\bar q$ jumps, and one checks that $x_++(\bar q_{\mathrm{new}}-\bar q_{\mathrm{old}})$ is below the new $x_-$. In all cells $x_+/x_-\le0.019$, so this alternative is never close.
+
+One goes from $R=14.05$ to the left. The value $E(R/\mu)$ in \eqref{mid} is used with $\mu\le\half$, so at a distance of at least $2R$; there it is bounded from below by what was found before, or by Theorem~\ref{large}.
+
+\subsection{All $R$ of an interval at once}
+\begin{lemma}\label{poly}
+Let $k=R/2$ and let $\hat q$, $s$ be quadratic polynomials of $R$. In the scaled variables $k^2T$ and $k(H-T)$ do not depend on $R$. The integrals (common measure factor omitted)
+\[
+\norm\varphi^2,\ \av{\varphi,k^2T\varphi},\ \av{\varphi,u},\ \norm u^2;\quad\av{\varphi,k^2H\varphi},\ \av{u,k^2H\varphi};\quad\int\rho\,(k^2r)^2,\ \int\rho\,(k^2\zeta)^2
+\]
+are polynomials in $R$ of degree $6$; $7$; $14$, respectively.
+\end{lemma}
+\begin{proof}
+$\varphi$ and $u$ have degree $3$ in $R$, $k^2H=k^2T+k\cdot k(H-T)$ adds $1$, $k^2\hat q$ and $k^2s$ add $4$.
+\end{proof}
+Program A computes the bilinear forms of the $\varphi_i$, $k^2T\varphi_i$ and $k(H-T)\varphi_i$ as balls ($108$ integrals for each family) and so has the coefficients of these polynomials; here $\hat q$ may have any degree, and we take a polynomial of degree $10$ close to $\bar q$ and $s=-\hat q-R\hat q'$, because for $\hat q$ that depends on $R$ the same calculation gives \eqref{zetar} with $T+\hat q+R\hat q'$ on the left. Then \eqref{mid} is evaluated on small cells of $R$. For a cell $\abs{R-c}\le h$ and a function $f$ built from these polynomials,
+\[
+f(R)\in f(c)+[-h,h]\,f'(c)+[0,h^2]\,\half f''(c)+[-h^3,h^3]\,\tfrac16f'''([c-h,c+h]),
+\]
+where the last factor is an enclosure of the third derivative on the whole cell. This is Taylor's formula with Lagrange's remainder. It is applied to $\bar q$, $\bar q-\hat q$, $\eps$, $\eps'$, $\norm u^2$, $\av{\varphi,u}$ and the first bracket of \eqref{mid}, so that large terms which cancel at every single $R$ also cancel in the enclosure. If \eqref{star} or the positivity of the right side of \eqref{mid} cannot be verified on a cell, the cell is halved; if a count of levels cannot be verified, the program stops and reports a failure. The largest cells have the length $0.02$.
+
+All integrals of Section~\ref{sec:int} are again finite sums, because $p$ is a polynomial. The last integral, over $\sigma=\ln(\xi_1-1)$, is done with Lemma~\ref{gauss} (Section~\ref{sec:quad}). The largest radius of all $1170$ integrals is $2.4\cdot10^{-16}$. The residuals $\eps$, $\eps'$ are small differences of large terms, so their relative error is larger; it is about $10^{-4}$ in the last interval and smaller elsewhere, far below what matters.
+
+\subsection{The result}
+\begin{table}[ht]\footnotesize
+\caption{The ten families in program A. $\gamma$ (smallest), $\Gamma$, $x$, $\eps$, $\eps'$ (largest values at $13$ points of the interval, for orientation; the values used on the cells are slightly worse, for instance $.152$ and $4.13$ for $\gamma$ and $\Gamma$ in the first row). Last three columns, for all $R$ of the interval: the smallest quotient of the right side of \eqref{mid} and its first bracket, attained near the given $R$; the same quotient found by program B (certified); a lower bound for $a^2E'(R)$, hence for $E'(R)$.}\label{ten}
+\begin{tabular}{@{}lrrrrrrlrl@{}}\toprule
+interval&cells&$\gamma$&$\Gamma$&$x$&$\eps$&$\eps'$&quotient (A)&B&$E'\ge$\\\midrule
+$[2.7,3.3]$&$275$&$.157$&$3.97$&$1.9\cdot10^{-3}$&$5.3\cdot10^{-4}$&$4.1\cdot10^{-3}$&$.776$ ($3.30$)&$.753$&$3.7\cdot10^{-2}$\\
+$[3.3,4]$&$338$&$.161$&$3.46$&$2.4\cdot10^{-3}$&$6.8\cdot10^{-4}$&$5.6\cdot10^{-3}$&$.705$ ($3.30$)&$.656$&$1.8\cdot10^{-2}$\\
+$[4,4.8]$&$184$&$.171$&$2.83$&$2.0\cdot10^{-3}$&$7.0\cdot10^{-4}$&$4.7\cdot10^{-3}$&$.534$ ($4.00$)&$.474$&$5.5\cdot10^{-3}$\\
+$[4.8,5.8]$&$124$&$.170$&$2.52$&$8.3\cdot10^{-4}$&$3.3\cdot10^{-4}$&$2.5\cdot10^{-3}$&$.449$ ($4.81$)&$.386$&$1.2\cdot10^{-3}$\\
+$[5.8,7]$&$120$&$.172$&$2.16$&$1.9\cdot10^{-4}$&$8.7\cdot10^{-5}$&$1.4\cdot10^{-3}$&$.458$ ($5.81$)&$.412$&$2.0\cdot10^{-4}$\\
+$[7,8.2]$&$66$&$.183$&$1.84$&$3.1\cdot10^{-5}$&$1.7\cdot10^{-5}$&$4.8\cdot10^{-4}$&$.502$ ($7.01$)&$.472$&$3.7\cdot10^{-5}$\\
+$[8.2,9.6]$&$70$&$.198$&$1.64$&$6.0\cdot10^{-6}$&$3.6\cdot10^{-6}$&$2.1\cdot10^{-4}$&$.556$ ($8.22$)&$.569$&$7.5\cdot10^{-6}$\\
+$[9.6,11]$&$70$&$.218$&$1.49$&$1.0\cdot10^{-6}$&$6.9\cdot10^{-7}$&$5.8\cdot10^{-5}$&$.663$ ($9.62$)&$.674$&$2.3\cdot10^{-6}$\\
+$[11,12.5]$&$75$&$.236$&$1.39$&$2.4\cdot10^{-7}$&$1.8\cdot10^{-7}$&$2.1\cdot10^{-5}$&$.752$ ($11.02$)&$.759$&$8.7\cdot10^{-7}$\\
+$[12.5,14.05]$&$78$&$.254$&$1.32$&$6.8\cdot10^{-8}$&$5.2\cdot10^{-8}$&$7.7\cdot10^{-6}$&$.825$ ($12.53$)&$.827$&$3.5\cdot10^{-7}$\\\bottomrule
+\end{tabular}
+\end{table}
+The last family is used up to $14.05$. Table~\ref{ten} and Figure~\ref{quot} show that the right side of \eqref{mid} is positive on every cell. The cells cover $[2.7,14.05]$ without a gap; on each of them, at common ends of cells and at the nine changes of the family, $x$ is on the side of the smaller root. The proof of Theorem~\ref{large} does not use this section. So $E'>0$ on $[2.7,14.05]$. \qed
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[name=A,width=7.6cm,height=5.4cm,xmin=2.5,xmax=14.3,ymin=0,ymax=1,xlabel={$R$},label style={font=\small},tick label style={font=\scriptsize},title={(a) proved part of the main term},title style={font=\small}]
+\addplot[thick,green!45!black,mark=*,mark size=.8pt] coordinates {(2.700,0.853) (2.901,0.855) (3.021,0.841) (3.121,0.820) (3.241,0.793) (3.300,0.706) (3.382,0.736) (3.521,0.766) (3.646,0.793) (3.784,0.807) (4.001,0.535) (4.081,0.581) (4.243,0.635) (4.403,0.679) (4.583,0.706) (4.803,0.452) (4.923,0.537) (5.125,0.604) (5.305,0.660) (5.505,0.694) (5.805,0.465) (5.945,0.587) (6.165,0.628) (6.405,0.707) (6.645,0.733) (7.005,0.511) (7.210,0.612) (7.430,0.663) (7.730,0.750) (8.210,0.573) (8.330,0.661) (8.650,0.701) (8.970,0.787) (9.610,0.676) (9.670,0.714) (10.030,0.777) (10.610,0.843) (11.010,0.762) (11.230,0.817) (11.650,0.868) (12.505,0.832) (12.560,0.848) (13.040,0.887) (14.040,0.855)};
+\end{axis}
+\begin{axis}[name=B,at={(A.outer south east)},anchor=outer south west,xshift=2mm,width=7.6cm,height=5.4cm,xmin=2.5,xmax=14.3,ymode=log,ymin=1e-7,ymax=.3,xlabel={$R$},label style={font=\small},tick label style={font=\scriptsize},title={(b) the slope $E'(R)$, logarithmic},title style={font=\small}]
+\addplot[thick,green!45!black] coordinates {(2.700,6.450e-02) (2.901,5.709e-02) (3.021,5.153e-02) (3.121,4.645e-02) (3.241,4.063e-02) (3.300,3.423e-02) (3.382,3.308e-02) (3.521,2.998e-02) (3.646,2.722e-02) (3.784,2.375e-02) (4.001,1.202e-02) (4.081,1.180e-02) (4.243,1.044e-02) (4.403,9.007e-03) (4.583,7.284e-03) (4.803,3.345e-03) (4.923,3.329e-03) (5.125,2.767e-03) (5.305,2.309e-03) (5.505,1.793e-03) (5.805,7.420e-04) (5.945,7.552e-04) (6.165,5.781e-04) (6.405,4.526e-04) (6.645,3.268e-04) (7.005,1.296e-04) (7.210,1.113e-04) (7.430,8.875e-05) (7.730,6.618e-05) (8.210,2.592e-05) (8.330,2.565e-05) (8.650,1.830e-05) (8.970,1.414e-05) (9.610,5.997e-06) (9.670,5.976e-06) (10.030,4.651e-06) (10.610,3.088e-06) (11.010,2.017e-06) (11.230,1.847e-06) (11.650,1.471e-06) (12.505,8.154e-07) (12.560,8.025e-07) (13.040,6.363e-07) (14.040,3.567e-07)};
+\addplot[only marks,mark=o,mark size=1.6pt,blue!60!black] coordinates {(3,6.2225e-2) (4.8,7.674e-3) (7,2.713e-4) (10,6.37e-6) (13,7.42e-7) (14,4.28e-7)};
+\end{axis}
+\end{tikzpicture}
+\caption{(a) The certified lower bound of $a^2RE'(R)$ divided by the first bracket of \eqref{mid} (program A; the smallest value in each of $44$ parts of the interval). It drops at the left end of each family, where the trial functions are least accurate. (b) Line: the certified lower bound of $E'(R)$ at the same places. Circles: the slope of the published curve \cite{Pac}, for comparison.}\label{quot}
+\end{figure}
+
+\emph{What limits the bound.} The smallest quotient in program A is $.449$, at $R\approx4.80$. This is the proved lower bound divided by the main term; the bound for the error is there $.551$ of the main term. Near this point the first bracket is $0.0355$. The error consists of about $.0079$ from $2x\abs{\av{\varphi,u}}$, $.0063$ from the last line of \eqref{mid}, $.0047$ from the term with $\eps'$ and $.0006$ from the shift $\delta+x$. No part dominates. A better second-level function would enlarge $\gamma$ from $.167$ towards the true gap of about $.29$ and reduce all of them; this was not needed.
+
+\begin{table}[ht]\footnotesize
+\caption{The inequality \eqref{mid} on eleven small cells that contain the given $R$ (program A), most of them near the left ends of the intervals; the cells of the complete run are partly larger, and its bounds there up to seven per cent worse: first bracket with the opposite sign (``main term'', rounded down), bound of all error terms, the part $2\sqrt{x\Gamma\eps'}$ of it, $x$, $\gamma$, $\Gamma$, and the quotient of the right side and the main term.}\label{anat}
+\begin{tabular}{@{}rlllllll@{}}\toprule
+$R$&main term&error&with $\eps'$&$x$&$\gamma$&$\Gamma$&quotient\\\midrule
+$2.75$&$2.01\cdot10^{-1}$&$2.75\cdot10^{-2}$&$9.98\cdot10^{-3}$&$1.78\cdot10^{-3}$&$0.154$&$4.02$&$.864$\\
+$3.30$&$1.59\cdot10^{-1}$&$4.68\cdot10^{-2}$&$1.40\cdot10^{-2}$&$2.50\cdot10^{-3}$&$0.157$&$3.56$&$.707$\\
+$4.00$&$8.97\cdot10^{-2}$&$4.14\cdot10^{-2}$&$1.05\cdot10^{-2}$&$2.07\cdot10^{-3}$&$0.174$&$2.89$&$.538$\\
+$4.80$&$3.55\cdot10^{-2}$&$1.95\cdot10^{-2}$&$4.71\cdot10^{-3}$&$8.53\cdot10^{-4}$&$0.166$&$2.58$&$.451$\\
+$5.81$&$9.26\cdot10^{-3}$&$4.96\cdot10^{-3}$&$1.53\cdot10^{-3}$&$1.92\cdot10^{-4}$&$0.168$&$2.20$&$.464$\\
+$7.01$&$1.77\cdot10^{-3}$&$8.68\cdot10^{-4}$&$3.34\cdot10^{-4}$&$3.10\cdot10^{-5}$&$0.180$&$1.87$&$.511$\\
+$8.21$&$3.71\cdot10^{-4}$&$1.59\cdot10^{-4}$&$9.27\cdot10^{-5}$&$6.05\cdot10^{-6}$&$0.196$&$1.66$&$.572$\\
+$9.61$&$8.52\cdot10^{-5}$&$2.76\cdot10^{-5}$&$1.90\cdot10^{-5}$&$1.03\cdot10^{-6}$&$0.216$&$1.50$&$.676$\\
+$11.01$&$2.91\cdot10^{-5}$&$6.95\cdot10^{-6}$&$5.36\cdot10^{-6}$&$2.46\cdot10^{-7}$&$0.234$&$1.40$&$.761$\\
+$12.52$&$1.21\cdot10^{-5}$&$2.02\cdot10^{-6}$&$1.63\cdot10^{-6}$&$6.79\cdot10^{-8}$&$0.252$&$1.33$&$.834$\\
+$14.00$&$5.98\cdot10^{-6}$&$6.62\cdot10^{-7}$&$4.86\cdot10^{-7}$&$3.01\cdot10^{-8}$&$0.268$&$1.27$&$.889$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{anat} shows how the terms scale. Between $R=2.75$ and $R=14$ the main term falls by more than four powers of ten. The error follows it, because $x$, $\eps$ and $\eps'$ fall in the same way; at the right end it is about a tenth of the main term.
+
+\begin{table}[ht]\footnotesize
+\caption{Comparison with the published curve \cite{Pac}, which has no error bounds. The certified intervals of $E$ and the lower bounds of $E'$ are those of program A; $E'$ from the published table by local interpolation of $\ln(-1-E)$.}\label{pub}
+\begin{tabular}{@{}rlllr@{}}\toprule
+$R$&certified interval for $E(R)$&published $E(R)$&$E'\ge$&published $E'$\\\midrule
+$3$&$[-1.0591431,\,-1.0571146]$&$-1.0573262689$&$5.2\cdot10^{-2}$&$6.22\cdot10^{-2}$\\
+$4.8$&$[-1.0058325,\,-1.0049431]$&$-1.0051160061$&$3.3\cdot10^{-3}$&$7.67\cdot10^{-3}$\\
+$7$&$[-1.0002220,\,-1.0001880]$&$-1.0001979145$&$1.3\cdot10^{-4}$&$2.71\cdot10^{-4}$\\
+$10$&$[-1.0000091863,\,-1.0000085389]$&$-1.0000087557$&$4.7\cdot10^{-6}$&$6.37\cdot10^{-6}$\\
+$13$&$[-1.0000015744,\,-1.0000015187]$&$-1.0000015293$&$6.5\cdot10^{-7}$&$7.42\cdot10^{-7}$\\
+$14$&$[-1.0000009900,\,-1.0000009590]$&$-1.0000009607$&$3.5\cdot10^{-7}$&$4.28\cdot10^{-7}$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The joints}
+All sections use the same $E$, with $1/R$ inside, and the same units. At $R=2.71875$ this section gives $E\in[-1.078305,-1.076568]$ and Section~\ref{sec:points} $E\in[-1.077113,-1.076473]$: they meet. At $R=14$ this section gives $E\in[-1.00000099,-1.00000095]$ and Section~\ref{sec:large} $E\in[-1.0000013,-1)$; the published value is $-1.00000096068$ \cite{Pac}. The regions overlap in $[2.7,2.71875]$ and in $[14,14.05]$, and in both overlaps the sign $E'>0$ is proved twice. The middle region uses Theorem~\ref{large} as the start; Theorem~\ref{large} uses neither the middle region nor Section~\ref{sec:points}; Section~\ref{sec:points} uses neither of the others.
+
+\subsection{How many programs}\label{sec:howmany}
+
+The integrals and the last step of this section are certified in two programs.
+
+Program B has its own derivation. It forms $\varphi_R$ and $u$ at a single rational $R$ as polynomials with rational coefficients and computes $\zeta$ from its definition, not from \eqref{zetar}. It keeps $\mathsf m\cos\phi$ as a variable, uses Lemma~\ref{trap} for the outer integral and returns the eight forms of Lemma~\ref{poly} as balls, at $17$ points of each interval. A polynomial of degree $6$, $7$ or $14$ is determined by $7$, $8$ or $15$ values, so there is no interpolation error; the other points are checks, and $630$ surplus values agree. For the residual forms the values are kept as balls $y_j$ and the polynomial as $\sum_jy_j\ell_j(R)$ with the Lagrange polynomials $\ell_j$ of the exact points: the $\ell_j$ are evaluated first, so that the radii are multiplied by $\sum\abs{\ell_j}$ only. The last step has its own cells ($1225$ in all), its own counts of levels, and a fixed quadratic polynomial for $\hat q$ and for $s$. Result: $E'>0$ on $[2.7,14.05]$, with the quotients in Table~\ref{ten}. The balls of A and B overlap in all eight forms at all $170$ points. A ninth form, of degree $6$, decides \eqref{star} for the second level; it is enclosed at eight points of each interval, and its distance from zero is there more than $10^{11}$ times its radius.
+
+
+\section{The programs}\label{sec:prog}
+The programs, the data and the logs are at \PaperDataLink, folder \texttt{two-electrons-one-bond-length}. Table~\ref{progs} lists what each of them proves.
+\begin{table}[ht]\footnotesize
+\caption{What is proved by which program.}\label{progs}
+\begin{tabular}{@{}L{3.9cm}L{5.0cm}L{5.0cm}@{}}\toprule
+part&program A&program B\\\midrule
+bounds of $E$ at $43$ distances, of $E_2$ at $6$&\texttt{h2\_engine\_A}, \texttt{h2\_one}; certified&\texttt{h2\_engine\_B}; own derivation, certified\\[2pt]
+counts of levels (Section \ref{sec:count})&\texttt{h2\_levels\_A}: signs of pivots of tridiagonal matrices; certified&\texttt{h2\_levels\_B}, \texttt{levels\_mid\_B}: sign changes of power series coefficients; certified\\[2pt]
+Lemmas \ref{between}, \ref{unique}&\texttt{h2\_signs\_A}: rational arithmetic&\texttt{h2\_signs\_B}: decimal intervals, other cells\\[2pt]
+integrals for $2.7\le R\le14.05$&\texttt{engine\_M}: certified&\texttt{engine\_R}: certified\\[2pt]
+sign of $E'$ for $2.7\le R\le14.05$&\texttt{mid\_A}: certified&\texttt{mid\_R}: certified\\[2pt]
+gap for $R\ge14$ (Lemma \ref{gap})&\texttt{gap\_A}: ball arithmetic&\texttt{gap\_B}: ball arithmetic, other form of the inequalities\\[2pt]
+constants of Section \ref{sec:large}&\texttt{large\_A}: rational moments, balls; certified&\texttt{large\_B}: grid with outward rounding, iterated integrals; certified\\\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Arithmetic.} The balls of the library Arb \cite{Arb} contain the exact value of every operation. Where double precision is used for certified statements (level counts of program B, \texttt{large\_B}), every result is widened by one unit in the last place in each direction, which is sufficient because the four operations and the square root are correctly rounded; exponentials and logarithms come from ball arithmetic. Floating point without error bounds is used only for guesses: trial functions, approximate levels, positions of panels, the choice of $\mu$. Every guess enters a certified inequality.
+
+\emph{What A and B share}: the mathematics of this paper, the trial functions (any function is allowed, so an error there cannot make a false statement true), the idea of closed inner integrals and the library \cite{Arb}. No integral is passed from one to the other. An error in a lemma would not be found by comparing the programs. The ranges $1.328125<R_e<1.515625$ and $D\le0.174621$ are from the sign step of A; B alone gives $1.339844<R_e<1.517578$ and $D\le0.177897$.
+
+\emph{Controls.} A program that always answers ``yes'' would also pass. Therefore \texttt{controls} submits false statements, and all of them have to be rejected:
+\begin{itemize}[leftmargin=1.6em]
+\item a lower bound of $E(163/64)$ that is too high by $4.7\cdot10^{-4}$: the quotient of the two sides of \eqref{star} is then about $48$ instead of a number below $1$;
+\item counts of levels at energies that are too high, in both programs;
+\item the step from points to intervals with all lower bounds weakened by $5\cdot10^{-4}$, or without the distances between $90/64$ and $100/64$, in both programs;
+\item $E'>0$ for all $R\ge12$ (program A) and for all $R\ge13$ (program B) with the constants of Section~\ref{sec:large};
+\item the gap lemma with constants that are too strong: $e_1\ge-\half-\frac1R-\frac9{10R^2}$, second levels at $-0.20$ and $-0.25$, $z=-0.50$, and $2.2$ in place of $2.1$ in part (e): five of five rejected;
+\item one of the $1080$ matrix entries of Section~\ref{sec:mid} changed by $10^{-4}$ of its size;
+\item levels of the two ions that are too high by about $0.01$ in Section~\ref{sec:mid};
+\item program B of Section~\ref{sec:mid} with one value of $\eps'$ changed by one part in a thousand (the surplus points disagree) and with residuals ten times larger.
+\end{itemize}
+One control is a true statement that has to be accepted.
+
+\emph{How to repeat the runs.} \texttt{sh verify.sh} repeats everything except the long integral runs in about a quarter of an hour on one processor core, with less than $300$ megabytes of memory; of the long runs it repeats one distance in both programs, one value of \texttt{engine\_R} and a part of one matrix. \texttt{sh verify.sh full} repeats all integrals of program A and those of program B for $R\le2.875$. The integrals of \texttt{engine\_R} took $44$ hours of processor time on the machine that was used (on a faster one about twelve, an estimate); their output is part of the data, and the last line of each of the $180$ runs is in \texttt{logs/b\_nodes.log}. The last line of \texttt{verify.sh} has to be \texttt{ALL PARTS OK}.
+
+\emph{Checks without proof value.} Energies from trial functions of another type (explicitly correlated Gaussian functions) are upper bounds that lie in the certified intervals or above them within $10^{-5}$ hartree. A Monte Carlo evaluation in Cartesian coordinates, which uses no spheroidal formula, was made at eleven distances from $2.8$ to $14$: it reproduces the first bracket of \eqref{mid}, $\eps$ and $\eps'$ of program A within its statistical errors of $0.1$ to $4$ per cent. The estimates of Lemma~\ref{mean} on the squares of program B were compared at $393$ random points with a direct quadrature over the angles: the bound is never smaller, the smallest quotient is $1.015$. The published values \cite{Pac} lie in all certified intervals: at three points of each of the $1400$ cells there is no contradiction.
+
+A program checks numbers; whether these numbers imply the theorems is the content of the written proofs. The proofs and programs were made by AI systems; no human specialist has checked them.
+
+\section{What remains open}\label{sec:open}
+\emph{A sharper bond length.} The interval for $R_e$ has the length $0.19$, although the energies at the $43$ distances are known to $10^{-4}$ or better near the minimum. The loss comes from differences of energies. The identity of Section~\ref{sec:virial} applies at $R\approx1.4$ as well, and signs of $E'$ at two distances on either side of $1.4011$ would fix two decimals of $R_e$. This has not been done.
+
+\emph{Other states and other molecules.} The triplet state is the lowest state of another symmetry class, and the method applies to it; according to computations its curve falls over a long range of distances and has a very shallow minimum near $R=7.85$ \cite{KW}, so that the statement to be proved is a different one. For molecules with more electrons the comparison operator still consists of one-electron operators, but its lowest levels no longer describe the ground state alone, and the lower bounds would need more functions. Nothing is claimed there.
+
+\emph{Moving protons.} The theorem says nothing about vibrational or rotational levels. Its content is the shape of the potential that is used for them.
+
+\emph{A proof without a computer.} The two outer regions have simple structures: for small $R$ the repulsion of the protons dominates, for large $R$ the van der Waals attraction. In between the slope is a difference of large terms that cancel, and we know of no argument that would give its sign without numbers.
+
+\appendix
+\section{The certified energies at \texorpdfstring{$43$}{43} distances}
+Table~\ref{tab43} contains the data of Section~\ref{sec:points}: $L\le E(n/64)\le U$ in hartree, with the repulsion of the protons included. The bounds are rounded outward to six digits; the programs use the exact numbers in the file \texttt{h2\_points.jsonl}. $K$ is the number of coefficients of the trial function.
+\begin{table}[ht]\footnotesize
+\caption{Certified bounds of $E$ at the $43$ distances $R=n/64$, valid in both programs.}\label{tab43}
+\begin{tabular}[t]{@{}rllll@{}}\toprule
+$n$&$R$&$L$&$U$&$K$\\\midrule
+$20$&$0.312500$&$0.493139$&$0.499318$&$69$\\
+$23$&$0.359375$&$0.122139$&$0.124658$&$69$\\
+$25$&$0.390625$&$-0.070282$&$-0.068726$&$69$\\
+$27$&$0.421875$&$-0.230011$&$-0.229019$&$69$\\
+$31$&$0.484375$&$-0.477006$&$-0.476492$&$69$\\
+$35$&$0.546875$&$-0.655476$&$-0.655156$&$69$\\
+$40$&$0.625000$&$-0.814592$&$-0.814383$&$69$\\
+$45$&$0.703125$&$-0.925923$&$-0.925760$&$69$\\
+$50$&$0.781250$&$-1.004880$&$-1.004740$&$69$\\
+$55$&$0.859375$&$-1.061200$&$-1.061069$&$69$\\
+$60$&$0.937500$&$-1.101279$&$-1.101159$&$69$\\
+$65$&$1.015625$&$-1.129572$&$-1.129364$&$69$\\
+$69$&$1.078125$&$-1.145577$&$-1.145513$&$118$\\
+$73$&$1.140625$&$-1.157232$&$-1.157171$&$118$\\
+$76$&$1.187500$&$-1.163589$&$-1.163531$&$118$\\
+$78$&$1.218750$&$-1.166868$&$-1.166810$&$118$\\
+$79$&$1.234375$&$-1.168249$&$-1.168192$&$118$\\
+$80$&$1.250000$&$-1.169470$&$-1.169413$&$118$\\
+$81$&$1.265625$&$-1.170539$&$-1.170483$&$118$\\
+$82$&$1.281250$&$-1.171464$&$-1.171409$&$118$\\
+$83$&$1.296875$&$-1.172254$&$-1.172198$&$118$\\
+$84$&$1.312500$&$-1.172918$&$-1.172859$&$118$\\\bottomrule
+\end{tabular}\qquad
+\begin{tabular}[t]{@{}rllll@{}}\toprule
+$n$&$R$&$L$&$U$&$K$\\\midrule
+$85$&$1.328125$&$-1.173456$&$-1.173397$&$118$\\
+$87$&$1.359375$&$-1.174189$&$-1.174131$&$118$\\
+$89$&$1.390625$&$-1.174504$&$-1.174449$&$118$\\
+$91$&$1.421875$&$-1.174445$&$-1.174392$&$118$\\
+$93$&$1.453125$&$-1.174050$&$-1.173997$&$118$\\
+$95$&$1.484375$&$-1.173353$&$-1.173301$&$118$\\
+$97$&$1.515625$&$-1.172384$&$-1.172333$&$118$\\
+$99$&$1.546875$&$-1.171172$&$-1.171122$&$118$\\
+$101$&$1.578125$&$-1.169743$&$-1.169694$&$118$\\
+$104$&$1.625000$&$-1.167242$&$-1.167194$&$118$\\
+$107$&$1.671875$&$-1.164373$&$-1.164325$&$118$\\
+$111$&$1.734375$&$-1.160079$&$-1.160030$&$118$\\
+$116$&$1.812500$&$-1.154123$&$-1.154073$&$118$\\
+$121$&$1.890625$&$-1.147692$&$-1.147640$&$118$\\
+$127$&$1.984375$&$-1.139566$&$-1.139510$&$118$\\
+$134$&$2.093750$&$-1.129959$&$-1.129677$&$69$\\
+$142$&$2.218750$&$-1.118706$&$-1.118388$&$69$\\
+$152$&$2.375000$&$-1.104907$&$-1.104522$&$69$\\
+$163$&$2.546875$&$-1.090469$&$-1.089985$&$69$\\
+$174$&$2.718750$&$-1.077113$&$-1.076473$&$69$\\
+$184$&$2.875000$&$-1.066061$&$-1.064673$&$69$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Two explicit functions}
+The functions in Section~\ref{sec:large} are given completely by $c_a=\frac{305}{1024}$ and $c_b=\frac{1557}{8192}$ in \eqref{trial}. With them and the formulas of Section~\ref{sec:large} a reader can recompute Tables~\ref{norms} and \ref{tail} independently of our programs.
+
+The function that gives the second level for all $R$ in $[12.5,14.05]$ has twelve terms. With $\alpha_2=6.625$ and $\rho=2\rtw/R$ it is
+\[
+\psi=e^{-\alpha_2(\xi_1+\xi_2)}\sum_jc_j\,\rho^{w_j}\,\mathrm{Sym}\bigl[\xi_1^{a_j}\eta_1^{b_j}\xi_2^{c_j'}\eta_2^{d_j}\,p(\eta_1)p(\eta_2)\bigr],
+\]
+where $\mathrm{Sym}$ is the sum over the function, its image under exchange of the electrons, and the images of both under $(\eta_1,\eta_2)\to(-\eta_1,-\eta_2)$. The exponents, written as $a_jb_jc_j'd_j\,|\,w_j$, and the coefficients $c_j$ are
+\begin{center}\footnotesize
+\begin{tabular}{@{}lrlrlr@{}}\toprule
+$0000\,|\,0$&$0.22873956$&$1000\,|\,0$&$-0.12352544$&$2000\,|\,0$&$0.023939455$\\
+$0100\,|\,0$&$-0.17680438$&$1001\,|\,0$&$0.18815949$&$0000\,|\,1$&$0.11085569$\\
+$0101\,|\,0$&$-0.043744473$&$1010\,|\,0$&$-0.048533752$&$0100\,|\,1$&$-0.11743459$\\
+$0200\,|\,0$&$0.020662496$&$1100\,|\,0$&$0.011656607$&$1000\,|\,1$&$0.065251223$\\\bottomrule
+\end{tabular}
+\end{center}
+and the coefficients of $1,\eta,\ldots,\eta^{13}$ in $p$ are
+{\footnotesize $1.00082542838$, $6.62533948756$, $21.8645528769$, $48.4293443291$, $81.547441306$, $106.880133308$, $109.871228558$, $108.022438356$, $113.007038885$, $76.4235071963$, $15.7410330654$, $14.9123521006$, $33.8196724608$, $15.5579332011$}. All decimals are exact numbers. The polynomial $p$ is close to $e^{6.625\,\eta}$, so that $e^{-\alpha_2\xi_i}p(\eta_i)$ is close to $e^{-13.25\,r_{iB}/R}$: both electrons are at the same proton, with an exponent near $1$ for $R=13.25$. For this function and $z=z_2(R)$ from \eqref{cellgap}, inequality \eqref{star} holds for all $R$ of the interval.
+
+\section{List of symbols}
+\begin{center}\footnotesize
+\begin{tabular}{@{}lL{11.2cm}@{}}\toprule
+symbol&meaning\\\midrule
+$R$; $E(R)$&distance of the protons; lowest energy of $H(R)$, with $1/R$ included\\
+$R_e$, $D$&position of the minimum; $D=-1-E(R_e)$\\
+$h$, $e_1$&Hamiltonian of one electron in the field of both protons (without $1/R$); its lowest level\\
+$\sect$&symmetric under exchange and inversion, invariant under rotations about the axis and reflections\\
+$g=R^2E$, $e=g-R$&concave functions of $R$ (Section \ref{sec:setting})\\
+$F=R^3E'$&$=Rg'-2g$; has the sign of $E'$\\
+$z$, $z_2$&lower bounds for the first and second level of $H$ in $\sect$ (Lemma \ref{baz})\\
+$\lambda$&$z-\frac1R$; also a level of the ion with the opposite sign in Lemma \ref{gap}\\
+$\varphi$, $\chi$, $a$&trial function; its part orthogonal to $\psi_0$; $a=\av{\psi_0,\varphi}$\\
+$r$, $\zeta$&residuals $(H-E)\varphi$ and $(H-E)u+(T-s)\varphi$; with $\hat q$ in place of $E$ in Section \ref{sec:mid}\\
+$u$&approximate response of $\varphi$ to a change of $R$, \eqref{u}\\
+$\gamma$&lower bound for $E_2-E$\\
+$x$&$-1-E$ in Section \ref{sec:large}; $\bar q-E$ in Section \ref{sec:mid}\\
+$\Gamma$, $\eps$, $\eps'$&factor in \eqref{Gam}; $\int\rtw r^2$, $\int\rtw\zeta^2$\\
+$\xi_i$, $\eta_i$, $\rho$&spheroidal coordinates of electron $i$; $2\rtw/R$\\
+$r,s,\upsilon$&in Section \ref{sec:large}: distances of the electrons from their own protons; $\upsilon=r+s$\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}\small
+\bibitem{ALR} I. Anapolitanos, M. Lewin, M. Roth, Differentiability of the van der Waals interaction between two atoms, arXiv:1902.06683 (2019).
+\bibitem{Baz} N. W. Bazley, Lower bounds for eigenvalues with application to the helium atom, Phys. Rev. 120 (1960), 144--149.
+\bibitem{BF} N. W. Bazley, D. W. Fox, Lower bounds for eigenvalues of Schr\"odinger's equation, Phys. Rev. 124 (1961), 483--492.
+\bibitem{BO} M. Born, R. Oppenheimer, Zur Quantentheorie der Molekeln, Ann. Phys. 389 (1927), 457--484.
+\bibitem{CS} E. Canc\`es, L. R. Scott, Van der Waals interactions between two hydrogen atoms: the Slater--Kirkwood method revisited, SIAM J. Math. Anal. 50 (2018), 381--410.
+\bibitem{Comp} \PaperAuthor, One electron, two protons, one bond length, 25 December 2026, \url{https://github.com/arhancanli/physics-papers/tree/main/one-electron-one-bond-length}.
+\bibitem{Eri} L. Eriksson, A certified interval for the critical nuclear charge of a two-electron atom, AIRR.SCIENCE, ARR-2026-0H1JX79MTD8Z2A2R (21 December 2026, not peer reviewed), \url{https://airr.science/papers/ARR-2026-0H1JX79MTD8Z2A2R/}.
+\bibitem{EriTwo} L. Eriksson, The sharp charge for loss of the one-electron molecular well, AIRR.SCIENCE, ARR-2026-60K08M8XMF9S0A7J (29 December 2026, not peer reviewed), \url{https://airr.science/papers/ARR-2026-60K08M8XMF9S0A7J/}.
+\bibitem{GS} J. Goodisman, D. Secrest, Use of numerical integration in the computation of the expectation value of $H^2$ with applications to $\mathrm H_2$, J. Chem. Phys. 45 (1966), 1515--1522.
+\bibitem{HL} W. Heitler, F. London, Wechselwirkung neutraler Atome und hom\"oopolare Bindung nach der Quantenmechanik, Z. Phys. 44 (1927), 455--472.
+\bibitem{LDFT} hyllios/lean\_dft, public repository at github.com, folder \texttt{QM/Dispersion}, commit 8442efe (12 December 2026).
+\bibitem{JCo} H. M. James, A. S. Coolidge, The ground state of the hydrogen molecule, J. Chem. Phys. 1 (1933), 825--835.
+\bibitem{Jen} P. Jennings, Lower bounds for some potential-energy curves of $\mathrm H_2$ and $\mathrm{He}_2^{++}$, J. Chem. Phys. 46 (1967), 2442--2443.
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, IEEE Trans. Comput. 66 (2017), 1281--1292.
+\bibitem{KW} W. Ko{\l}os, L. Wolniewicz, Potential-energy curves for the $X\,{}^1\Sigma_g^+$, $b\,{}^3\Sigma_u^+$, and $C\,{}^1\Pi_u$ states of the hydrogen molecule, J. Chem. Phys. 43 (1965), 2429--2441.
+\bibitem{Lieb} E. H. Lieb, Monotonicity of the molecular electronic energy in the nuclear coordinates, J. Phys. B 15 (1982), L63--L66.
+\bibitem{LS} E. H. Lieb, B. Simon, Monotonicity of the electronic contribution to the Born--Oppenheimer energy, J. Phys. B 11 (1978), L537--L542.
+\bibitem{LT} E. H. Lieb, W. E. Thirring, Universal nature of van der Waals forces for Coulomb systems, Phys. Rev. A 34 (1986), 40--46.
+\bibitem{Qou} litlfred/qou, public repository at github.com, folder \texttt{computations/probes/h2plus} (15 December 2026) and pull request 15577 (18 December 2026).
+\bibitem{Liu} X. Liu, From estimate to proof: certified ground-state energy bounds for singular Schr\"odinger operators on $\mathbb R^3$, arXiv:2608.25760 (2026).
+\bibitem{MS} J. D. Morgan III, B. Simon, Behavior of molecular potential energy curves for large nuclear separations, Int. J. Quantum Chem. 17 (1980), 1143--1166.
+\bibitem{Pac} K. Pachucki, Born--Oppenheimer potential for $\mathrm H_2$, Phys. Rev. A 82 (2010), 032509; arXiv:1007.0322.
+\bibitem{PCom} Physics Commons, problem PC-90676, contributions 5944 (23 December 2026) and 14027 (29 December 2026), not peer reviewed, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/5944}, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/14027}.
+\bibitem{PM} E. Pollak, R. Martinazzo, Lower bounds for Coulombic systems, J. Chem. Theory Comput. 17 (2021), 1535--1547.
+\bibitem{RS} M. Reed, B. Simon, Methods of Modern Mathematical Physics IV: Analysis of Operators, Academic Press, New York, 1978.
+\bibitem{RFGS} J.-M. Richard, J. Fr\"ohlich, G.-M. Graf, M. Seifert, Proof of stability of the hydrogen molecule, Phys. Rev. Lett. 71 (1993), 1332--1334.
+\bibitem{SK} J. C. Slater, J. G. Kirkwood, The van der Waals forces in gases, Phys. Rev. 37 (1931), 682--697.
+\bibitem{Thi} W. Thirring, Convexity properties of Coulomb systems, Acta Phys. Austriaca Suppl. 14 (1975), 631--642.
+\bibitem{Tre} L. N. Trefethen, Approximation Theory and Approximation Practice, SIAM, Philadelphia, 2013.
+\bibitem{TW} L. N. Trefethen, J. A. C. Weideman, The exponentially convergent trapezoidal rule, SIAM Rev. 56 (2014), 385--458.
+\end{thebibliography}
+\end{document}
