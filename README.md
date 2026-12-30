@@ -185,6 +185,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Uniform bounds up to order |log T| for the renormalised perturbation series of a three-dimensional Fermi gas with spherical Fermi surface | `uniform-bounds-to-order-log-t/` | complete |
 | The hopping sets a ceiling for electron pair order, whatever the interaction of the densities | `ceiling-on-pair-order/` | complete |
 | Ramsey's separated fields for a flying hydrogen atom: the centre of the fringe with an explicit error | `ramsey-fringe-hydrogen/` | complete |
+| Two holes bind and four holes form two separate pairs in an antiferromagnet with strong Ising exchange and a 1/r repulsion between the holes | `separate-hole-pairs/` | complete |
 
 More papers are added when their last checks are done.
 

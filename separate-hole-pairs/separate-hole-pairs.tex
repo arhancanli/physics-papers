@@ -1,0 +1,326 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\la}{\lambda}
+\newcommand{\be}{\beta}
+\newcommand{\ka}{\kappa}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\kket}[1]{\lvert #1\rangle}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\Bcl}{B_{\mathrm{cl}}}
+
+\title[Two holes bind and four holes form two separate pairs]{Two holes bind and four holes form two separate pairs in an antiferromagnet with strong Ising exchange and a $1/r$ repulsion between the holes}
+\author{\PaperAuthor}
+\date{30 December 2026}
+\subjclass[2020]{Primary 82B10, 82D55; Secondary 81V70, 65G20}
+\keywords{$t$-$J_z$ model, holes in an antiferromagnet, pairing, phase separation, Coulomb repulsion, computer-assisted proof}
+
+\begin{document}
+\begin{abstract}
+Two holes in an antiferromagnet can bind, but at strong exchange holes do not stop at pairs: without a further force they clump. Real holes are charged. Is there a repulsion that keeps two holes together and keeps the pairs apart? We prove that there is one in a simplified model, the $t$-$J_z$ model on the square lattice, in which only the $z$ parts of neighbouring spins are coupled, with a repulsion $V/r$ between the holes. For $J_z\ge9t$, $0.36\le V/J_z\le0.46$ and every even side $L\ge1840$ of the torus, and over all spin states, two holes bind with an energy of at least $0.41\,t$, while four holes form two pairs: the energy of four holes is that of two pairs up to $C/L$, and for every $R$ the probability that the two pairs are at least $R$ apart in the ground state tends to $1$ as $L$ grows. This is far from the copper oxides: there $J/t$ is about $0.3$ to $0.4$, a factor $22$ to $30$ below this range, and the exchange is isotropic (Heisenberg, not Ising). In this model the pair is not a $d$-wave pair, it hardly moves, and no superconductivity is shown. For $J_z/t$ between $1$ and $3$ we give numerical values of the window, which are not proved; at $J_z/t=0.4$ we could not show a window even numerically. For static holes such a window was found numerically by Barnes and Kovarik in 1990. The proof reduces the problem to a finite inequality for clusters of up to four holes with all spins around them, checked by three separately written programs in double precision. The proofs, the programs and this text were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}
+
+\subsection{The question and the result}
+A hole that moves through an antiferromagnet leaves a trace of wrong spins, and a second hole can repair it. This is one of the oldest ideas for the pairs of holes in the copper oxides. But the same mechanism does not stop at two: in the $t$-$J_z$ model two pairs attract each other as well \cite{FH}, and at strong exchange all holes separate from the electrons \cite{EKL,Qian,JD,GoelStrong,TH3}. Pairs that clump cannot form a gas. The holes are charged, however, and their Coulomb repulsion acts between all of them, while the attraction of holes at rest acts only between neighbours. The question is whether a repulsion of the right strength stops the clumping and leaves the pairs.
+
+Let $\Lambda=(\Z/L)^2$ with even $L$. Each site is empty or holds one electron with spin up or down; $P$ forbids double occupancy; $n_x\in\{0,1\}$ is the number of electrons at $x$. Let
+\begin{equation}\label{H}
+\begin{aligned}
+H={}&-t\sum_{\langle xy\rangle,\sigma}P\bigl(c^*_{x\sigma}c_{y\sigma}+c^*_{y\sigma}c_{x\sigma}\bigr)P+J\sum_{\langle xy\rangle}\Bigl(S^z_xS^z_y-\tfrac14n_xn_y\Bigr)\\
+&+V\sum_{\{x,y\}}\frac{(1-n_x)(1-n_y)}{\ab{x-y}},\qquad t=1,
+\end{aligned}
+\end{equation}
+where $\langle xy\rangle$ runs over the bonds, $\{x,y\}$ over all pairs of sites, and $\ab{x-y}$ is the Euclidean distance on the torus, that is, the length of the shortest connection; there is no sum over periodic images and no background charge. We write $J$ for $J_z$. $E(n)=E_L(n)$ is the lowest energy with $n$ holes over all spin states. $\ab{x}_1$ denotes the $\ell^1$ distance on the torus.
+
+\begin{theorem}\label{main}
+Let $J\ge9$, $0.36\,J\le V\le0.46\,J$, and let $L\ge1840$ be even.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item Two holes bind: $2E(1)-E(0)-E(2)\ge0.41$.
+\item Two pairs do not gain energy: $\ab{E(4)+E(0)-2E(2)}\le C/L$ with $C$ independent of $L$.
+\item Single holes cost energy: $E(3)+E(1)-2E(2)\ge0.39$.
+\item In every ground state with four holes, with probability at least $0.91-C/L$ the holes form exactly two groups of two, each of $\ell^1$ diameter at most $3$ and at $\ell^1$ distance at least $4$ from the other. For every $R$ the probability that the holes can be divided into two pairs with all four distances between the pairs at least $R$ tends to $1$ as $L\to\infty$.
+\end{enumerate}
+\end{theorem}
+The constants $0.41$ and $0.39$ grow with $J$; Table \ref{cells} gives better values. Together, (a), (b) and (d) say that there is no bound cluster of four holes, although there is one of two. In the convention of \eqref{H} the difference in (b) is positive for these $L$. This sign is a property of the convention and not of the model: for two charges $2$ at their best distance the shortest connection gives $+5.7\,V/L$, while periodic images with a neutralising background give $-6.5\,V/L$ (floating point).
+
+\subsection{What is not shown}\label{limits}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item \emph{Copper oxides.} There $J/t$ is about $0.3$ to $0.4$, a factor $22$ to $30$ below the range of the theorem, the exchange is isotropic, there is hopping to second neighbours and a finite density of holes. Nothing is said about these materials.
+\item \emph{Smaller $J$.} For $1\le J\le3$ the window is seen numerically (Section \ref{numbers}). At $J=0.4$ we could not show a window even numerically: the pair is bound up to $V\approx0.29$, but our calculation for four holes is not converged.
+\item \emph{The pair.} It is not a $d$-wave pair. In the range of the theorem its lowest states have total momentum on the lines $k_1=0$ or $k_2=0$, and the $d$-wave pair lies higher (floating point, Section \ref{numbers}).
+\item \emph{Superconductivity.} None is shown, and in this model it is not to be expected: the pair hardly moves. Its whole band has a width of about $0.02\,t$, against a repulsion $4V/R$ between two pairs at distance $R$. A crystal of pairs is more plausible than a superfluid.
+\item \emph{More holes.} The theorem is about two, three and four holes, not about a density of holes.
+\end{enumerate}
+
+\subsection{Earlier work}\label{earlier}
+\emph{The window is known numerically.} Barnes and Kovarik \cite{BK} studied static holes with a $1/r$ repulsion in the isotropic model by Monte Carlo and found pairs without phase separation for a range of the dielectric constant, $52<\varepsilon<104$ according to a summary of the abstract (we have not read the paper); with $e^2/a=3.8$ eV and $J=0.125$ eV this is $0.29<V/J<0.58$. For static holes in our model the range is $1/(2+\sqrt2)=0.293<V/J<0.5$ (Section \ref{idea}). Kivelson, Emery and Lin \cite{KEL} treated weak hopping. Gazza, Martins, Riera and Dagotto \cite{GMRD} found on ladders that a repulsion between neighbours breaks the pair only at several $J$. Emery and Kivelson \cite{EK} and L\"ow, Emery, Fabricius and Kivelson \cite{Loew,LoewB} studied phase separation that is frustrated by a long-range repulsion, Arrigoni, Harju, Hanke, Brendel and Kivelson \cite{AHHBK} stripes and pairs in the $t$-$J$ model with a long-range repulsion, and Diaz-Reynoso and Mireles \cite{DRM} the symmetry of pairs in a $t$-$t'$-$t''$-$J_z$ model with long-range repulsion.
+
+Without a repulsion, White and Scalapino \cite{WS} computed pairs of holes in the $t$-$J$ model at $J/t=0.5$; Riera and Dagotto \cite{RD} studied two holes with a repulsion of short range.
+
+\emph{Clumping is a theorem.} Emery, Kivelson and Lin \cite{EKL} proposed in 1990 that the holes of the $t$-$J$ model separate from the electrons. For strong exchange, complete separation at every density was proved in December 2026: on the square lattice by Qian \cite{Qian} (23 December) for $J\ge8\,t$, and for $J\ge6.05\,t$ with a numerical bound from the literature, and by JD AI Research Labs \cite{JD} (23 December) for $J\ge6.38\,t$; in every dimension $d$ by Goel \cite{GoelStrong} (24 December) for $J>16d(2d-1)\ab t$, which is $96\ab t$ on the square lattice. For the $t$-$J_z$ model without the repulsion a proof for $J_z\ge4t$ is in \cite{TH3}; this value was known from numerical work. In the other limit, very large $U$ or very small $J/t$, Goel proved that any fixed number of holes gathers in one region \cite{GoelMany} and that light doping leads to two phases \cite{GoelWeak}; the nearly round shape of the region \cite{GoelDrop} and positive temperature \cite{GoelT} are treated in further papers (first versions 24 December, new versions 29 December 2026). A \emph{weak} Coulomb repulsion with a neutralising background then makes droplets and patterns \cite{GoelC1,GoelC2,GoelC3}. For coupled Hubbard cells with tuned site energies the same author announces a Meissner effect \cite{GoelM}. We have read the abstracts of these papers, not the proofs. They leave open whether a stronger repulsion leaves pairs. Theorem \ref{main} gives a positive answer for the simplified exchange, strong coupling and up to four holes.
+
+Binding of two holes without the repulsion was proved by Goel \cite{GoelTwo} for the Hubbard model at very large $U$ (20 December 2026) and in \cite{TH2} for the $t$-$J_z$ model with $J_z\ge0.3\,t$ (23 December 2026). We found no earlier proof that holes bind in pairs and that the pairs do not cluster (searches of 30 December 2026: DataCite and Crossref with more than 40 lists of words, repositories, issues and code at GitHub, five web searches).
+
+\subsection{Idea of the proof}\label{idea}
+At rest, two neighbouring holes save one bond, $J/2$, and pay $V$: they bind if $V<J/2$. Four holes in a square save four bonds and pay $(4+\sqrt2)V$; two pairs save two and pay $2V$. The square loses if $V>J/(2+\sqrt2)$. (Three holes in a row save two bonds and pay $\frac52V$; they lose against a pair and a single hole only if $V>J/3$, which holds in the range of the theorem.) The motion of the holes shifts these numbers by terms of order $t^2/J$, and the task is to control it for all positions of the holes and all spins.
+
+\emph{Step 1} (Section \ref{local}). Each hop is bounded by its cost at the two ends. For the hops of a pair the fermionic signs must be kept; they enter through a small matrix at each site. The result is an inequality $H-E(0)\ge\frac n2e_*+B$ with a function $B$ of the configuration that is a sum over clusters of holes, and a number $e_*$ that is only slightly below the energy of a pair. \emph{Step 2} (Section \ref{finite}). $B\ge0$ is a finite problem for clusters of up to four holes with all spins next to them; three programs solve it. \emph{Step 3} (Section \ref{exact}). To compare four holes with the exact energy of two pairs one cuts the configuration space according to the distances of the holes, on many scales. A cut at distance $r$ costs $r^{-2}$, the repulsion pays $r^{-1}$.
+
+\section{Configurations and energies}\label{conf}
+Fix one of the two N\'eel patterns. For an occupied site $x$ let $d_x=1$ if the spin at $x$ is opposite to the pattern, and $d_x=0$ if not; we call $d_x$ the label. A bond between two electrons is \emph{broken} if their labels differ. Let $b$ be the number of broken bonds and $a$ the number of pairs of neighbouring holes. A bond between electrons contributes $-J/2$ if it is not broken and $0$ if it is, and a bond with a hole contributes $0$. Hence $E(0)=-JL^2$, and for holes at $h_1,\dots,h_n$ the diagonal part of $H-E(0)$ is
+\begin{equation}\label{D}
+D=\frac J2(4n-a+b)+V\sum_{i<j}\frac1{\ab{h_i-h_j}}.
+\end{equation}
+When the electron at $y$ hops into a neighbouring hole $x$, the label at $x$ becomes $1-d_y$, because the two sites belong to different sublattices; all other labels stay. In the basis $(-1)^{\ab{h_1}+\dots+\ab{h_n}}c_{h_1}\cdots c_{h_n}\kket F$, where $F$ is the full lattice with the given labels and $\ab{h}=h^1+h^2$, a state is a function $\psi$ of $(h_1,\dots,h_n;d)$ that is antisymmetric in the holes, and every hop has matrix element $-1$ if the hole keeps its place in the list \cite[Lemma 2.2]{FH}. So
+\begin{equation}\label{Q}
+Q(\psi):=\langle\psi,(H-E(0))\psi\rangle=\sum_cD(c)\ab{\psi(c)}^2-\sum_{\{c,c'\}}2\operatorname{Re}\overline{\psi(c)}\psi(c'),
+\end{equation}
+where $c$ runs over the configurations and $\{c,c'\}$ over the pairs of configurations that are joined by a hop.
+
+\section{The local inequality}\label{local}
+
+\subsection{The hops of a pair}\label{stars}
+Let $b$ be a site with neighbours $b+e_1,\dots,b+e_4$. Fix everything else. Let $c_i$ be the configuration with holes at $b$ and $b+e_i$ and with the same label $\delta$ at the other three neighbours of $b$. If the electron at $b+e_j$, $j\ne i$, hops into $b$, one obtains the configuration $x_{ij}$ with holes at $b+e_i$, $b+e_j$ and label $1-\delta$ at $b$ (Figure \ref{star}). It is reached from $c_i$ and from $c_j$, and by antisymmetry with opposite signs. So $x_{ij}$ contributes $-2\operatorname{Re}\overline{\psi(x_{ij})}(\psi(c_i)-\psi(c_j))$ to \eqref{Q}, and for $u_{ij}>0$
+\begin{equation}\label{sq}
+u_{ij}\ab{\psi(x_{ij})}^2-2\operatorname{Re}\overline{\psi(x_{ij})}\bigl(\psi(c_i)-\psi(c_j)\bigr)\ge-\frac1{u_{ij}}\ab{\psi(c_i)-\psi(c_j)}^2 .
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.92,>=stealth]
+\newcommand{\cross}[1]{\begin{scope}[shift={#1}]\draw[black!30] (-1,0)--(1,0) (0,-1)--(0,1);\end{scope}}
+\newcommand{\el}[2]{\fill[white] #1 circle (.19);\node at #1 {\small $#2$};}
+\newcommand{\ho}[1]{\draw[fill=white,line width=.8pt] #1 circle (.15);}
+\cross{(0,0)}\ho{(0,0)}\ho{(1,0)}\el{(0,1)}{\delta}\el{(-1,0)}{\delta}\el{(0,-1)}{\delta}\node at (0,-1.7) {\small $c_1$};
+\cross{(4.2,0)}\ho{(5.2,0)}\ho{(4.2,1)}\el{(4.2,0)}{\bar\delta}\el{(3.2,0)}{\delta}\el{(4.2,-1)}{\delta}\node at (4.2,-1.7) {\small $x_{12}$};
+\cross{(8.4,0)}\ho{(8.4,0)}\ho{(8.4,1)}\el{(9.4,0)}{\delta}\el{(7.4,0)}{\delta}\el{(8.4,-1)}{\delta}\node at (8.4,-1.7) {\small $c_2$};
+\draw[<->] (1.6,0)--(2.7,0) node[midway,above] {\small $-1$};\draw[<->] (5.8,0)--(6.9,0) node[midway,above] {\small $+1$};
+\end{tikzpicture}
+\caption{The hops of a pair at a site $b$ (centre). Circles are holes, $\bar\delta=1-\delta$. The state in the middle is reached from two positions of the pair, with opposite signs.}\label{star}
+\end{figure}
+
+Take $u_{ij}=u_s$ if $e_i,e_j$ are opposite and $u_{ij}=u_t$ if they are perpendicular, with $u_s\le u_t$. The sum of the right sides of \eqref{sq} over all pairs $\{i,j\}$ is minus the quadratic form of a weighted Laplacian of the complete graph with four vertices. Its eigenvalues are $0$, $4/u_t$ and twice $2/u_s+2/u_t$, and leaving out edges makes the form smaller. Hence, if
+\begin{equation}\label{lam}
+\la\ge\frac2{u_s}+\frac2{u_t},
+\end{equation}
+any collection of these hops costs at most $u_s$ or $u_t$ at $x_{ij}$ and $\la$ at each $c_i$. Without the signs the cost at $c_i$ would be $3\cdot2/u$ in place of $4/u$.
+
+\emph{Star hops.} We use this for the hops between $c_i$ and $x=x_{ij}$ if, in the state $x$, the electron $y$ in the middle has exactly two hole neighbours $h,h'$; the two other neighbours of $y$, and all other electrons next to $h$ or $h'$, have a label different from that of $y$; $h$ and $h'$ have no hole neighbour; and, if $h-y$ and $h'-y$ are perpendicular, the fourth corner of their plaquette is an electron.
+
+\subsection{All other hops}
+For a hop $c\to c'$ let $\Delta$ be the change of \eqref{D}, with $1/r$ replaced by $\max(1/r-1/\sqrt5,0)$, which is zero for $r\ge\sqrt5$. So $\Delta=\frac J2q+Vv$ with an integer $q$ and a number $v$ given by the geometry, and $\Delta$ changes sign for the reversed hop. With a number $M=M(c,c')=M(c',c)>0$ put
+\begin{equation}\label{p}
+p(c,c')=\sqrt{1+s^2}-s,\qquad s=\frac{\Delta}{2M}.
+\end{equation}
+Then $p(c,c')p(c',c)=1$ and $2\ab{\psi(c)\psi(c')}\le p(c,c')\ab{\psi(c)}^2+p(c',c)\ab{\psi(c')}^2$. We read $M$ off from the state of higher energy, the one towards which $q$ is positive (if $q=0$: $v$ positive; if $q=v=0$, $M$ does not matter). There let the hopping electron $y$ have $m$ hole neighbours. Then $M=1.03,2,3,4$ for $m=1,2,3,4$, except $M=2.5$ if $m=2$, both other neighbours of $y$ have a different label, and some electron next to one of the two holes has the label of $y$. These numbers are choices that were found by trial; the proof does not depend on how.
+
+\subsection{The inequality}
+Let $K(c)$ be the sum of all costs at $c$, and let
+\begin{equation}\label{B}
+e_*:=\tfrac72J+V-2\la,\qquad B(c):=D(c)-\tfrac n2e_*-K(c) .
+\end{equation}
+We have shown
+\begin{equation}\label{loc}
+Q(\psi)\ge\sum_c\ab{\psi(c)}^2\Bigl(\frac n2e_*+B(c)\Bigr)
+\end{equation}
+for every antisymmetric $\psi$. A pair at rest in a N\'eel state has $B=0$: its energy is $\frac72J+V$ and its six hops belong to two stars.
+
+\emph{Clusters.} Join two holes if their $\ell^1$ distance is at most $3$. The cost of a hop into the hole $x$ depends only on labels and holes at distance at most $2$ from $x$ and from the holes next to the hopping electron. A hole of another cluster has $\ell^1$ distance at least $4$ from $x$ before and at least $3$ after the hop, so Euclidean distance at least $\sqrt5$, and does not enter $\Delta$. Let $Y$ be the set of electrons next to a hole of the cluster and $Z$ the set of all other electrons next to $Y$. For a cluster let $\Bcl$ be defined as $B$, with $b$ replaced by the number of broken bonds with an end in $Y$ plus one half for each broken bond between two sites of $Z$ that lies in a plaquette opposite to a bond between two sites of $Y$. A bond with an end in $Y$ cannot be used by two clusters, since this requires holes at $\ell^1$ distance at most $3$. A bond between two $Z$ sites lies in two plaquettes and can be used by at most two clusters, each time with weight one half. Hence
+\begin{equation}\label{add}
+B(c)\ge\sum_{\text{clusters}}\Bcl+V\sum\frac1{\ab{h-h'}},
+\end{equation}
+where the last sum runs over the pairs of holes in different clusters.
+
+\section{The finite problem}\label{finite}
+
+\subsection{Minima over all spins}
+For given $(J,V,\la,u_s,u_t)$ let $\be_n$ be the minimum of $\Bcl$ over all clusters of $n$ holes and all labels on $Y\cup Z$. Up to symmetry there are $1,5,32,451$ clusters for $n=1,2,3,4$, with up to $16$ sites in $Y$. Three programs treat this problem.
+\begin{itemize}[leftmargin=1.6em]
+\item Program A (\file{minima\_a.cpp}) goes through all labels on $Y$. The cost $\pi_y(\tau)$ of an electron $y$ depends on $Z$ only through the number $\tau$ of broken bonds from $y$ to $Z$. It is replaced by $\max_{\tau'\ge\tau}(\pi_y(\tau')-\frac J2(\tau'-\tau))$, which can only lower $\Bcl$; after that a further broken bond never helps, and only few labels on $Z$ have to be enumerated.
+\item Program B (\file{minima\_b.cpp}) puts both states of every hop on a grid, counts their energies from the beginning, reads $M$ and the star property off from the higher state, and searches the labels on $Z$ by branch and bound. It tests $M(c,c')=M(c',c)$ and $\Delta(c,c')=-\Delta(c',c)$ on samples.
+\item Program C (\file{minima\_c.cpp}) computes the exact minimum over the labels on $Z$ by eliminating one variable after the other, without any bound.
+\end{itemize}
+A and B stop when a pattern lies above a threshold and give lower bounds; C gives the minimum. For $n=2$ the minimum is $0$. It is attained by the pair at rest, where it is an identity; at the states $x_{ij}$ of an isolated pair $\Bcl$ is about $10^{-6}$, because $u_s,u_t$ are chosen slightly below the values that would give zero.
+
+\subsection{From corner points to regions}
+\begin{lemma}\label{conc}
+Let $T$ be a triangle in the plane of $(J,V)$, and let $\la,u_s,u_t$ be affine functions on $T$ with $u_s\le u_t$ that satisfy \eqref{lam} at the corners. Then \eqref{lam} holds in $T$, and in every point of $T$ the minimum of $\Bcl$ over clusters of $n$ holes is at least the smallest of the three minima at the corners.
+\end{lemma}
+\begin{proof}
+$2/u_s+2/u_t$ is convex. For a fixed configuration $D$, $u_s$, $u_t$ are affine, $\la$ enters $B$ as an integer times $\la$, $\Delta$ is affine and $s\mapsto\sqrt{1+s^2}-s$ is convex. So $B$ is concave.
+\end{proof}
+We use the points $J=9,10,11,14,20,32,60$ with $V/J=0.36$ and $0.46$ (\file{points.txt}). For $J\ge60$ take the rays $(60+\xi,v(60+\xi))$, $\la$ constant and $u_s,u_t$ with slopes $\frac32-\frac v2-10^{-6}$ and $\frac32-(1-\frac1{\sqrt2})v-10^{-6}$. Along a ray $B$ is concave in $\xi$, and its slope for $\xi\to\infty$ is the same expression with $J=1$, $V=v$, $\la=0$ and $p$ replaced by $\max(-\Delta,0)/M$. This slope is concave in $v$, and the programs find that it is at least $0$ for all configurations with up to four holes at $v=0.36$ and $0.46$. Hence $B$ does not decrease along the rays.
+
+\subsection{Trial states and the first consequences}
+Let $e_2:=E(2)-E(0)$. By \eqref{loc}, $e_2\ge e_*$. Trial states with two holes, total momentum $0$ and integer coefficients (\file{trial\_states.txt}) give $e_2\le e_*+\epsilon$ with $\epsilon$ as in Table \ref{cells}. The bound is affine in $(J,V)$ for a fixed state, so the corners suffice. For $J\ge60$ we use the pair at rest, $\epsilon=2\la$. From \eqref{loc} and \eqref{add}, $E(1)-E(0)\ge\frac12e_*+\be_1$. Three holes form a cluster of three, or at least one of them is alone, so $E(3)-E(0)\ge\frac32e_*+\min(\be_1,\be_3)$. Therefore
+\begin{equation}\label{ac}
+2E(1)-E(0)-E(2)\ge2\be_1-\epsilon,\qquad E(3)+E(1)-2E(2)\ge\be_1+\min(\be_1,\be_3)-2\epsilon .
+\end{equation}
+
+\begin{table}[ht]
+\centering\footnotesize\setlength{\tabcolsep}{2.9pt}
+\begin{tabular}{lccccccccccc}
+\toprule
+$J$ & $\be_1$ & $\be_3$ & $\be_4$ & $\epsilon$ & $a_0$ & \multicolumn{2}{c}{\eqref{C1}: left, right} & \multicolumn{2}{c}{\eqref{C3}: left, right} & (a) & (c)\\
+\midrule
+$9$ to $10$ & $0.2169$ & $0.2244$ & $1.185$ & $0.0177$ & $194$ & $0.0378$ & $0.0353$ & $0.0166$ & $0.0157$ & $0.416$ & $0.398$\\
+$10$ to $11$ & $0.2325$ & $0.4889$ & $1.473$ & $0.0133$ & $212$ & $0.0396$ & $0.0264$ & $0.0174$ & $0.0116$ & $0.451$ & $0.438$\\
+$11$ to $14$ & $0.2491$ & $0.7378$ & $1.756$ & $0.0160$ & $196$ & $0.0471$ & $0.0319$ & $0.0208$ & $0.0142$ & $0.482$ & $0.466$\\
+$14$ to $20$ & $0.3021$ & $1.2228$ & $2.576$ & $0.0166$ & $190$ & $0.0634$ & $0.0331$ & $0.0280$ & $0.0145$ & $0.587$ & $0.571$\\
+$20$ to $32$ & $0.4150$ & $1.9715$ & $4.121$ & $0.0167$ & $182$ & $0.0971$ & $0.0332$ & $0.0429$ & $0.0147$ & $0.813$ & $0.796$\\
+$32$ to $60$ & $0.6492$ & $3.3748$ & $7.036$ & $0.0201$ & $162$ & $0.1780$ & $0.0402$ & $0.0788$ & $0.0178$ & $1.278$ & $1.258$\\
+$\ge60$ & $1.2049$ & $6.5264$ & $13.593$ & $0.1014$ & $90$ & $0.5953$ & $0.2027$ & $0.2657$ & $0.0884$ & $2.308$ & $2.207$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The cells $J_1\le J\le J_2$, $0.36\le V/J\le0.46$. $\be_n$: smallest minimum at the corners (program C), rounded down. $\epsilon$ is rounded up. The two sides of \eqref{C1} and \eqref{C3} are rounded. The columns (a) and (c) are the lower bounds \eqref{ac}, rounded down. The numbers of programs A and B alone, which are lower bounds for $\be_3$ and $\be_4$, satisfy all conditions too.}\label{cells}
+\end{table}
+
+\section{Four holes and two pairs}\label{exact}
+We prove $E(4)-E(0)>2e_2$ for $L\ge1840$ in the convention of \eqref{H}, then the upper bound and part (d). All distances $r_{ij}=\ab{h_i-h_j}_1$ in this section are $\ell^1$ distances, and $1/\ab{h_i-h_j}\ge1/r_{ij}$. A hop changes the distance to every other hole by exactly $1$.
+
+\subsection{Cutting}\label{cut}
+Let $a<a'$ be integers, $\theta(r)=0$ for $r\le a$, $\theta(r)=\pi/2$ for $r\ge a'$, linear between. For a graph $g$ on $\{1,2,3,4\}$ let
+\[
+J_g=\prod_{ij\in g}\cos\theta(r_{ij})\prod_{ij\notin g}\sin\theta(r_{ij}),\qquad\sum_gJ_g^2=1 .
+\]
+For a hop $c\to c'$ of the hole $i$ one has $\sum_gJ_g(c)J_g(c')=\prod_j\cos(\theta(r_{ij})-\theta(r'_{ij}))\ge1-\sum_j(1-\cos(\theta(r_{ij})-\theta(r_{ij}')))$. With $2\ab{\psi(c)\psi(c')}\le\ab{\psi(c)}^2+\ab{\psi(c')}^2$ and the eight hops that change $r_{ij}$,
+\begin{equation}\label{ims}
+Q(\psi)\ge\sum_gQ(J_g\psi)-\sum_c\ab{\psi(c)}^2\sum_{i<j}\ka(r_{ij}),\qquad\ka(r)=\begin{cases}\pi^2/(a'-a)^2,&a\le r\le a',\\0&\text{otherwise}.\end{cases}
+\end{equation}
+Several $J_g$ may be replaced by the root of the sum of their squares; by the Cauchy--Schwarz inequality \eqref{ims} remains true. We join all connected $g$ to one function, all $g$ with an isolated vertex to a second one, and keep the three graphs with two components of two vertices separately. The first two functions are symmetric, so the products with $\psi$ stay antisymmetric. For a graph with components $\{1,2\}$, $\{3,4\}$ the product is antisymmetric in $1,2$ and in $3,4$; this is all that will be used.
+
+\emph{Scales.} Let $a_0$ be an even integer, $a_{k+1}=\lceil\frac32a_k\rceil$, and let $K$ be the largest index with $a_K\le L/4$. With $q:=\frac32+\frac1{2a_0}$ we have $a_{k+1}\le qa_k$ and $a_{k+1}-a_k\ge\frac12a_k$. We cut $\psi$ with $(a,a')=(a_K,a_{K+1})$, then the piece of the connected graphs with $(a_{K-1},a_K)$, and so on down to $(a_0,a_1)$. If $r=a_{k+1}$, the hops that decrease $r$ belong to one cut and those that increase it to the next one. So the total cost of all cuts at distance $r$ is at most $4\pi^2/a_k^2$ for $a_k\le r\le a_{k+1}$, hence
+\begin{equation}\label{eta}
+\text{at most }\ \frac{\omega}{r^2}\le\eta\frac Vr,\qquad\omega=4\pi^2q^2,\quad\eta=\frac{\omega}{a_0V},
+\end{equation}
+and it is $0$ for $r<a_0$.
+
+\subsection{Pieces with a single hole, and the last connected piece}\label{T12}
+Here we use \eqref{loc} and \eqref{add}. In a cluster of at most four holes $r\le9<a_0$, so the costs \eqref{eta} are covered by the repulsion between different clusters. If the graph has an isolated vertex, this hole is a cluster, and the energy is at least $2e_*+\be_1+\min(\be_1,\be_3)$. If the graph is connected at the scale $a_0$, the clusters have the sizes $4$; $3,1$; $2,1,1$; $1,1,1,1$; or $2,2$. In the last case one distance between the clusters is at most $a_1\le b_0:=qa_0$ and the others at most $b_0+3$, $b_0+3$, $b_0+6$. So all these pieces have an energy above $2e_2$ if
+\begin{equation}\label{C1}
+\min\Bigl(\be_4,\ \be_1+\be_3,\ 2\be_1,\ (1-\eta)V\Bigl[\frac1{b_0}+\frac2{b_0+3}+\frac1{b_0+6}\Bigr]\Bigr)>2\epsilon .\tag{C1}
+\end{equation}
+
+\subsection{Two components of two holes}\label{T3}
+Let the components be $\{1,2\}$ and $\{3,4\}$ at the scale $a=a_k$: the four distances between the pairs are at least $a$, and $r_{12},r_{34}\le a_{k+1}$. Let $\rho=\lfloor(a-1)/2\rfloor$, and let $b_{12}$ be the number of broken bonds with both ends at distance at most $\rho$ from $h_1$ or both at distance at most $\rho$ from $h_2$; $b_{34}$ is defined in the same way. No bond is counted twice, since $2\rho<a$. So $Q$ of the piece is at least the form $Q^{(\rho)}$ of the holes $1,2$, in which $b$ is replaced by $b_{12}$, plus that of $3,4$, plus the repulsion between the pairs. For fixed $h_3,h_4$ the first form is that of two holes on functions that vanish when $h_1$ or $h_2$ comes near $h_3$ or $h_4$.
+
+\begin{lemma}\label{ring}
+Let $2\be_1>\epsilon$, let $D\ge4$ be an integer with $(\pi/D)^2\le V/(2D)$ and $2D<a$, let $\ell_0=\frac a4-D-4\ge1$, $\ell=\frac{16}{17}\ell_0$ and $a\le L/4$. Then for every function $\chi(h_1,h_2;d)$ that is antisymmetric in $h_1,h_2$
+\[
+Q^{(\rho)}(\chi)-\sum\ab\chi^2\,\ka(r_{12})\ge(e_2-\tau)\nm\chi^2,\qquad\tau=\frac{\pi^2}{2\ell^2}+s\epsilon,\quad s=\frac{(\pi/D)^2}{2\be_1+V/(2D)},
+\]
+where $\ka$ is the cost of the cut at the scale $a$, provided that $s<1$.
+\end{lemma}
+\begin{proof}
+\emph{Distance of the two holes.} Cut $r_{12}$ between $D$ and $2D$ as in Section \ref{cut}; this costs $(\pi/D)^2$ for $D\le r_{12}\le2D$ and nothing elsewhere. In the outer piece $r_{12}\ge D\ge4$, the two holes are single clusters, and \eqref{loc} gives the energy $e_*+2\be_1+V/r_{12}$; the last term covers the cost of this cut and $\ka(r_{12})$, and $e_*+2\be_1\ge e_2$. (For \eqref{loc} with two holes only bonds between sites at distance at most $2$ from a hole, or at most $3$ in a plaquette between the two holes, are needed; they are counted in $b_{12}$.) In the inner piece $r_{12}\le2D<a$. Write $Q^{(\rho)}=(1-s)Q^{(\rho)}+sQ^{(\rho)}$. For the second part use \eqref{loc}: for $r_{12}\ge4$ it gives at least $e_*+2\be_1+V/(2D)$, which covers the cost of the cut, and $s(e_2-e_*)\le s\epsilon$ is lost.
+
+\emph{Position of the pair.} It remains to show $Q^{(\rho)}\ge e_2-\pi^2/(2\ell^2)$ for the inner piece. Let $S_\pm=S^1\pm S^2$ with $S=\frac12(h_1+h_2)$. Choose $\ell'\in[\ell,\ell_0]$ such that $L/\ell'$ is an integer; this is possible because $L\ge4a\ge16\ell_0$. The functions $\cos(\pi(z-\alpha)/(2\ell'))$ on $\ab{z-\alpha}\le\ell'$, $\alpha\in\ell'\Z$, have squares that add up to $1$. We localise with the products of such functions of $S_+$ and $S_-$. A hop changes $S_+$ and $S_-$ by $\frac12$ each, so the sum of the products at the two ends is at least $\cos^2(\pi/(4\ell'))$, and the eight hops cost at most $8\sin^2(\pi/(4\ell'))\le\pi^2/(2\ell^2)$.
+
+\emph{The ring.} In one piece both holes stay at distance at most $m=\ell'+D+1$ from some lattice site $o$, because $\ab S_1=\max(\ab{S_+},\ab{S_-})$. The labels at sites farther than $m$ from $o$ never change. Let $t_0$ be an integer with $m+3\le t_0\le m+4$, and let the ring be the set of sites at distance $t_0$ or $t_0+1$ from $o$. It is connected, its sites have distance at least $3$ from the holes, and distance at most $2m+5\le\frac a2-1$ from each of them; since distances are integers, this is at most $\rho$. Suppose first that a bond in the ring is broken. This is a fixed energy $J/2$ that was not used in \eqref{loc}, because there each end of a bond has distance at most $2$ from one of the holes. So the energy is at least $e_*+\frac J2>e_2$. If no bond in the ring is broken, the labels are constant on the ring. Replace all labels outside the ring by this constant. The hops are the same as before, and every broken bond of the new configuration is counted in $b_{12}$. So $Q^{(\rho)}$ is at least the form of the true operator with two holes on the torus, which is at least $e_2$.
+\end{proof}
+
+So the piece has at least the energy $2e_2-2\tau(a)+(1-\eta)V\sum1/r$, with the sum over the four distances between the pairs. If $k<K$, the piece comes from a connected graph at the scale $a_{k+1}$. So one of these distances is at most $a_{k+2}\le q^2a$, and the others are at most $q^2a+qa$, $q^2a+qa$ and $q^2a+2qa$. If $k=K$, they are at most $L<4a_{K+1}\le4qa_K$. We take $D=\lfloor\gamma a\rfloor$ with a fixed $\gamma$. In the bound for $\tau$ we use $D\ge\gamma a-1$ in $s$ and $D\le\gamma a$ in $\ell$; then $a\,\tau(a)$ decreases in $a$, and it suffices that
+\begin{align}
+(1-\eta)\frac V{a_0}\Bigl[\frac1{q^2}+\frac2{q^2+q}+\frac1{q^2+2q}\Bigr]&>2\tau(a_0),\tag{C3}\label{C3}\\
+\Bigl(1-\frac\omega{a_*V}\Bigr)\frac V{qa_*}&>2\tau(a_*),\tag{C4}\label{C4}
+\end{align}
+where \eqref{C4} is used with $a_K\ge a_*$, that is, for $L\ge4qa_*$.
+
+\begin{proposition}\label{lower}
+In every cell of Table \ref{cells} the conditions of Lemma \ref{ring}, \eqref{C1}, \eqref{C3} and, for $L\ge1840$, \eqref{C4} hold with a suitable $\gamma$. Hence $E(4)-E(0)>2e_2$. More precisely, every piece has an energy above $2e_2$ by a positive multiple of its norm squared; for the pieces of Section \ref{T12} and for those of Section \ref{T3} with $a_k<R$ the factor has a lower bound $\mu(R)>0$ that does not depend on $L$.
+\end{proposition}
+The numbers are computed by \file{conditions.py}. They hold in the whole cell, since $\be_n$ may be replaced by the smallest corner value (Lemma \ref{conc}), $\epsilon$ by the largest one, and all conditions improve when $V$ grows. The tightest cell is the first one.
+
+\subsection{Upper bound and distance of the pairs}\label{upper}
+Apply the same cuts, with a scale proportional to $L$, to a ground state with two holes. Some piece has an energy of at most $e_2+C/L^2$. By the proof of Lemma \ref{ring} it is an inner piece with a constant ring, and after the labels outside are made constant it is a state with two holes in a ball of radius below $L/8$ and a N\'eel state outside. Two copies, one of them shifted by a vector with even $\ell^1$ length close to $L/2$, give a state with four holes and an energy of at most $2e_2+C/L$. This proves (b).
+
+For (d) let $c$ be a configuration whose clusters are not two clusters of two holes. Then $B(c)\ge m:=\min(2\be_1,\be_1+\be_3,\be_4)$, and \eqref{loc} with the upper bound shows that these configurations have probability at most $(2\epsilon+C/L)/m$; in all cells $2\epsilon/m\le0.085$. If the holes of $c$ cannot be divided into two pairs with all four distances at least $R$, then $c$ occurs only in pieces of Section \ref{T12} and in pieces of Section \ref{T3} with $a_k<R$. By Proposition \ref{lower} the probability of these configurations is at most $C/(L\mu(R))$. This completes the proof of Theorem \ref{main}.\qed
+
+\section{Rounding, tests and controls}\label{tests}
+All programs use double precision without interval arithmetic. The quantities \eqref{B} are sums of at most a few hundred terms of size below $10^4$, so the rounding errors are far below $10^{-9}$. The conditions \eqref{C1} to \eqref{C4} hold with margins above $10^{-4}$, and $\Bcl\ge0$ for $n=2$ is an identity for the pair at rest and has a margin of $10^{-6}$ at the states $x_{ij}$. The sums that belong to the trial states are exact integers and are computed by two methods.
+
+The script \file{verify.sh} repeats everything in less than ten minutes. It decides the theorem with the numbers of each of the three programs alone. Two tests are not part of the proof. In \file{test\_operator.py} the costs are written once more, and the matrix ``cost minus hopping'' with exact fermionic signs is shown to have no negative eigenvalue on thirteen sets of up to $4000$ configurations with two to four holes; without the signs it has negative eigenvalues on several of them. In \file{test\_bound.py} random clusters are compared with the minima. Four controls must be refused, and are: $u_s$ too large and $\la$ too small, in the programs for the minima (which then find negative values) and in the conditions (\eqref{lam} fails); trial states without their signs (the stored sums no longer agree); minima divided by ten (\eqref{C1} and \eqref{C3} fail in the first cell).
+
+\section{Numerical values of the window}\label{numbers}
+\emph{This section is floating point and not proved.} We computed the lowest energies of one to four holes on the infinite lattice in spaces of up to $280\,000$ configurations that were selected by their weight, with exact signs, for total momenta with components $0$ and $\pi$, and we added the second-order contribution of the configurations left out (\file{energies.cpp}). Without the repulsion the results agree with the bounds proved in \cite{TH2,FH}. The exact energy is a concave function of $V$. We used this: every state that was found at one value of $V$ gives a bound at all others, and Table \ref{win} contains the lowest of these numbers.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{window} & \multicolumn{4}{c}{inside the window} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+$J$ & four holes & pair & $V$ & $2E(1)-E(0)$ & $E(3)+E(1)$ & mean distance\\
+ & unbound above & breaks at & & ${}-E(2)$ & ${}-2E(2)$ & in the pair\\
+\midrule
+$3$ & $0.81$ & $1.7$ & $1.2$ & $0.47$ & $0.47$ & $1.3$\\
+$2$ & $0.58$ & $1.3$ & $0.9$ & $0.31$ & $0.31$ & $1.5$\\
+$1$ & $0.30$ & $0.8$ & $0.5$ & $0.20$ & $0.20$ & $1.9$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The window at moderate $J$, all energies in units of $t$, floating point. Four holes are called unbound if no state in the selected space lies below two pairs. The second-order terms for four holes are below $0.04$ at $J=2,3$ and $0.06$ at $J=1$, so the lower edge at $J=1$ is the least certain number.}\label{win}
+\end{table}
+
+In the lower part of the window, for $V$ up to about $1.1$, $0.8$ and $0.5$ at $J=3,2,1$, three holes have a lower energy than a pair and a single hole. For four holes, two pairs are lower than three holes and a single one in the whole window.
+
+The range of the repulsion matters. Let $v_r$ be the repulsion at distance $r$. At rest the pair is bound if $v_1<J/2$. A square of four holes loses against two pairs only if $v_1+v_{\sqrt2}>J/2$, and four holes in a row lose only if $v_1+2v_2+v_3>J/2$. So for holes at rest there is no window if only neighbouring holes repel each other, and a repulsion that ends at the diagonal neighbour is not enough either.
+
+\emph{The pair.} The total momentum belongs to translations of the holes and the labels; such a translation by one site also reverses all spins. In this convention the $d$-wave pair has momentum $(\pi,\pi)$. In second order in $t$ the energy of a pair is $\frac72J+V$ minus the form in \eqref{sq}. Its lowest states are combinations of positions with sum zero at every site. For $u_s=u_t$ they form a flat band; for $u_s<u_t$ the band is flat along the lines $k_1=0$ and $k_2=0$ only. So the fermionic signs almost stop the motion of the pair. At $J=9$ the whole band is about $0.02\,t$ wide. The $d$-wave pair lies above the lowest pair by about $0.03\,t$, $0.035\,t$ and $0.06\,t$ at $J=3,2,1$ inside the window.
+
+\section{Outlook}
+The theorem shows in a model that pairing and clumping can be separated by a repulsion of long range. For a superfluid of pairs the pairs would have to move. Hopping to second neighbours, which does not disturb the N\'eel state, would do this in first order; it is not treated here. Three further questions are open: every number of pairs (we expect the method of Section \ref{exact} to apply to $2m$ holes if $\be_n>0$ for all $n\le2m$, but have not carried this out; for five holes program A alone gives $\be_5\ge0.46$ at all corners, \file{logs/five\_holes.txt}), smaller $J$, where the costs of Section \ref{local} are too crude below $J\approx7$, and the isotropic exchange, where the energy without holes is not a sum over bonds.
+
+\section*{Programs and data}
+The programs, the corner points, the trial states and the outputs of the runs behind the theorem and Section \ref{numbers} are in the folder of this paper, \PaperDataLink. The proofs, the programs and this text were made by AI systems; no human specialist has checked them.
+
+\begin{thebibliography}{99}
+\bibitem{AHHBK} E. Arrigoni, A. P. Harju, W. Hanke, B. Brendel, S. A. Kivelson, Stripes and superconducting pairing in the $t$-$J$ model with Coulomb interactions, Phys. Rev. B \textbf{65} (2002) 134503; arXiv:cond-mat/0012293.
+\bibitem{BK} T. Barnes, M. D. Kovarik, Static-hole energies in the $t$-$J$ model and a $t$-$J$-$\varepsilon$ model of the high-temperature superconductors, Phys. Rev. B \textbf{42} (1990) 6159--6164.
+\bibitem{DRM} U. A. Diaz-Reynoso, F. Mireles, Pairing symmetry and superconductivity from long-range Coulomb interactions in the extended $t$-$t'$-$t''$-$J_z$ model for cuprates, arXiv:2609.19490 (16 September 2026).
+\bibitem{EK} V. J. Emery, S. A. Kivelson, Frustrated electronic phase separation and high-temperature superconductors, Physica C \textbf{209} (1993) 597--621.
+\bibitem{EKL} V. J. Emery, S. A. Kivelson, H. Q. Lin, Phase separation in the $t$-$J$ model, Phys. Rev. Lett. \textbf{64} (1990) 475--478.
+\bibitem{FH} \PaperAuthor, Two pairs of holes attract each other in the $t$-$J_z$ model on the square lattice: a computer-assisted proof, uniform in the volume, 24 December 2026, folder \file{hole-pairs-attract} of the same collection as this paper.
+\bibitem{GMRD} C. Gazza, G. B. Martins, J. Riera, E. Dagotto, Hole pairs in a spin liquid: Influence of electrostatic hole-hole repulsion, Phys. Rev. B \textbf{59} (1999) R709--R712; arXiv:cond-mat/9803314.
+\bibitem{GoelTwo} D. Goel, Two holes bind and magnetic phases coexist in the repulsive Hubbard model, doi:10.5281/zenodo.25442552 (20 December 2026; sixth version 23 December 2026).
+\bibitem{GoelMany} D. Goel, Strong enough repulsion gathers any fixed number of holes in the Hubbard model into one connected ferromagnetic region, doi:10.5281/zenodo.25587910 (24 December 2026); new version with a shorter title, doi:10.5281/zenodo.25714978 (28 December 2026).
+\bibitem{GoelStrong} D. Goel, Strong exchange separates electrons and holes in the $t$-$J$ model into two phases at every density, doi:10.5281/zenodo.25589225 (24 December 2026); second version doi:10.5281/zenodo.25643705 (26 December 2026).
+\bibitem{GoelWeak} D. Goel, Emery--Kivelson--Lin (1990) phase separation holds in the lightly doped square-lattice \mbox{$t$-$J$} model at fixed weak exchange, doi:10.5281/zenodo.25595403 (24 December 2026); third version doi:10.5281/zenodo.25747102 (29 December 2026).
+\bibitem{GoelC1} D. Goel, Weak Coulomb repulsion breaks the hole-rich phase of the lightly doped, strongly repulsive Hubbard model into nearly round droplets of nearly one size, doi:10.5281/zenodo.25602601 (24 December 2026).
+\bibitem{GoelC2} D. Goel, Weak Coulomb repulsion turns the phase separation of the strongly repulsive Hubbard model into intermediate-scale patterns at every density between the two phases, doi:10.5281/zenodo.25603732 (24 December 2026).
+\bibitem{GoelC3} D. Goel, Spin entropy and weak Coulomb repulsion form hole-rich droplets in the lightly doped Hubbard model, even at infinite on-site repulsion, doi:10.5281/zenodo.25611726 (24 December 2026).
+\bibitem{GoelM} D. Goel, Purely repulsive electrons show the Meissner effect and flux quantization in weakly coupled Hubbard cells, doi:10.5281/zenodo.25650132 (26 December 2026); third version doi:10.5281/zenodo.25747378 (29 December 2026).
+\bibitem{GoelDrop} D. Goel, Nearly all holes in the lightly doped Hubbard model gather in one nearly round drop at every fixed strong repulsion $U$, doi:10.5281/zenodo.25601415 (24 December 2026); second version doi:10.5281/zenodo.25755064 (29 December 2026).
+\bibitem{GoelT} D. Goel, Light doping splits the Hubbard model into two phases at small positive temperature at every fixed strong repulsion $U$, doi:10.5281/zenodo.25603588 (24 December 2026); second version doi:10.5281/zenodo.25770884 (29 December 2026).
+\bibitem{JD} JD AI Research Labs, Complete phase separation for the square-lattice $t$-$J$ model at $J/t\ge4000/627$, 23 December 2026, \url{https://github.com/JD-AI-Research-Labs/physics-commons-pc90682}.
+\bibitem{KEL} S. A. Kivelson, V. J. Emery, H. Q. Lin, Doped antiferromagnets in the weak-hopping limit, Phys. Rev. B \textbf{42} (1990) 6523--6530.
+\bibitem{Loew} U. L\"ow, V. J. Emery, K. Fabricius, S. A. Kivelson, Study of an Ising model with competing long- and short-range interactions, Phys. Rev. Lett. \textbf{72} (1994) 1918--1921.
+\bibitem{LoewB} U. L\"ow, V. J. Emery, K. Fabricius, S. A. Kivelson, The effect of Coulomb interactions on phase separation, in: Phase Separation in Cuprate Superconductors, Springer, 1994, 383--391.
+\bibitem{Qian} Q. Qian, Complete phase separation for $J/t$ at least eight via a finite-volume perimeter inequality, 23 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/5559}; Complete phase separation at $J/t$ at least $6.05$ via a depleted-lattice certificate, 23 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/5899}.
+\bibitem{RD} J. Riera, E. Dagotto, Two holes in a locally antiferromagnetic background: The role of retardation and Coulomb repulsion effects, Phys. Rev. B \textbf{57} (1998) 8609--8621; arXiv:cond-mat/9708185.
+\bibitem{TH2} \PaperAuthor, Binding of two holes in the $t$-$J_z$ model on the square lattice: a computer-assisted proof for $J_z/t\ge0.3$, uniform in the volume, 23 December 2026, folder \file{two-holes-binding} of the same collection.
+\bibitem{TH3} \PaperAuthor, Phase separation and small clusters of holes in the $t$-$J_z$ model, 24 December 2026, folder \file{hole-clusters} of the same collection.
+\bibitem{WS} S. R. White, D. J. Scalapino, Hole and pair structures in the $t$-$J$ model, Phys. Rev. B \textbf{55} (1997) 6504--6517; arXiv:cond-mat/9605143.
+\end{thebibliography}
+\end{document}
