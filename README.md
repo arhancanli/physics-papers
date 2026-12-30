@@ -191,6 +191,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Two classical ions in an ideal linear Paul trap: explicit stability times of the crystal | `ion-crystal-paul-trap/` | complete |
 | Mobile d-wave pairs of holes in an Ising antiferromagnet with second-neighbour hopping and Coulomb repulsion: a proof for up to four holes at strong exchange | `mobile-d-wave-pairs/` | complete |
 | Josephson coupling of two thin films of strongly bound lattice electrons: explicit two-sided bounds proportional to the contact area | `josephson-from-electrons/` | complete |
+| Handedness order in the easy-plane quantum antiferromagnet on the triangular lattice for very large spin, ground state included | `handedness-triangular-magnet/` | complete |
 
 More papers are added when their last checks are done.
 
