@@ -168,6 +168,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | The Compton effect for atoms with N electrons in non-relativistic quantum electrodynamics, in the limit of a small fine-structure constant | `compton-effect/` | complete |
 | Heat weakens Bragg spots but does not broaden them: a proof for convex anharmonic quantum lattices | `heat-weakens-bragg-spots/` | complete |
 | Antibunching and the Mollow spectrum of a laser-driven atom from the quantised field, in the limit of small coupling | `antibunching-from-the-quantised-field/` | complete |
+| The light of an excited atom in a magnetic field: Zeeman lines and the Hanle effect from the quantised field, in the limit of small coupling | `zeeman-and-hanle-light/` | complete |
 
 More papers are added when their last checks are done.
 
