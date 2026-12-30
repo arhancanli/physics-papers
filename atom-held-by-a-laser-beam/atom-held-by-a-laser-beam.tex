@@ -1,0 +1,572 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{theorem}{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\om}{\omega}
+\newcommand{\al}{\alpha}
+\newcommand{\dl}{\delta}
+\newcommand{\heff}{h_{\mathrm{eff}}}
+\newcommand{\hc}{h_{\mathrm c}}
+\newcommand{\wP}{w^{P}}
+\newcommand{\eb}{\boldsymbol\epsilon}
+\newcommand{\kp}{\kappa_{\mathrm p}}
+\newcommand{\ke}{\kappa_{\mathrm e}}
+\newcommand{\Res}{\mathrm{Res}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\bnm}[1]{\bigl\lVert #1\bigr\rVert}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\Img}{\operatorname{Im}}
+\newcommand{\uK}{\,\mu\mathrm K}
+\newcommand{\um}{\,\mu\mathrm m}
+\newcommand{\us}{\,\mu\mathrm s}
+\title[A laser beam holds a hydrogen atom: a proof in the classical field]{A focused laser beam holds a hydrogen atom for one second: a proof with explicit constants in the classical field}
+\author{\PaperAuthor}
+\date{30 December 2026. Programs and data: \PaperDataLink}
+\begin{document}
+\begin{abstract}
+An optical tweezer holds a neutral atom in the focus of a laser beam, because the light lowers the energy of the atom by $\frac12\al\av{E^2}$, with the polarisability $\al$ and the time average of the squared electric field. For the hydrogen atom we derive this from the Schr\"odinger equation of an electron and a proton that both move and attract each other by the full Coulomb force, in a classical light field that solves Maxwell's equations exactly. The centre of mass moves in the potential $-\frac12\al\av{E^2}$, up to a small correction that does not depend on time and an explicit error that grows linearly in time. No parameter tends to zero. For a continuous beam of $1$\,W at $1064$\,nm with a nominal waist of $1\um$, an atom that starts in its ground state in the focus, at rest and cold (a Gaussian wave packet with an energy of $37.5\uK$), is, at each time up to one second, in an explicit region around the focus ($1.29\um$ from the axis in the focal plane, $11.9\um$ along the beam) with probability at least $0.990$; without the light it would leave within microseconds. The time average has to be carried to the eighth order in the field: with the usual second order the error bound reaches one per cent after a quarter of a nanosecond. All this is a statement about the classical field. In the quantised field the same atom scatters a photon within one second with a probability of about $1.4$ per cent (an estimate, not part of the theorem), which is more than our bound for its being outside the region. The hyperfine coupling ($68$\,mK, more than $100$ times the depth of the trap), gravity and the noise of a real laser are not included either. The potential itself has been known since the 1960s; what is offered here is a proof with constants. The proofs, the programs and the text were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{Introduction and results}
+\subsection{The question}
+A focused laser beam attracts small neutral particles to its focus. Ashkin proposed this for atoms \cite{Ashkin1970,Ashkin1978}, sodium atoms were held in this way in 1986 \cite{Chu86}, and beams far from every resonance \cite{Miller93} are now a standard tool to hold cold atoms \cite{Grimm}. The textbook explanation has two steps: the oscillating field $E$ of the light polarises the atom, and the time average of the energy of the induced dipole is the potential
+\begin{equation}\label{eq:pot}
+V_2(R)=-\tfrac12\,\al(\om)\,\av{E^2}(R)
+\end{equation}
+for the centre of mass $R$. During one second a laser field of wavelength $1064$\,nm oscillates $2.8\cdot10^{14}$ times. A small error per oscillation can therefore destroy the picture long before the atom has moved through the trap. How large is the error, and does a proof reach times at which one can speak of holding an atom? We answer this for hydrogen, with numbers.
+
+\subsection{The atom and the light}\label{sec:setting}
+Units: $\hbar=e=1$, reduced mass $m_{\mathrm r}=1$; the length $a$ and the energy (two Rydberg energies) are those of hydrogen with the reduced mass; $c=137.036$. With the masses $m_{\mathrm e},m_{\mathrm p}$ and $M=m_{\mathrm e}+m_{\mathrm p}$ put $\kp=m_{\mathrm p}/M$, $\ke=m_{\mathrm e}/M$; in these units $m_{\mathrm e}=1/\kp$, $m_{\mathrm p}=1/\ke$ and $M=1/(\kp\ke)=1838.15$.
+
+\emph{Light.} Let $\eb$ be a finite $\C^3$-valued measure on the unit sphere with $n\cdot\eb(\mathrm dn)=0$, and
+\begin{equation}\label{eq:field}
+\cE(x)=\int e^{ikn\cdot x}\,\eb(\mathrm dn),\qquad E(x,t)=\Rea\bigl[\cE(x)e^{-i\om t}\bigr]=-\partial_tA(x,t),
+\end{equation}
+with $k=\om/c$ and $\nabla\cdot A=0$. This is an exact solution of Maxwell's equations in empty space: a superposition of propagating plane waves of one frequency, for example a beam, crossed beams, or the standing wave of an optical lattice. Evanescent fields near a surface, pulses, and fields with sources in the region are not of this form. Let $F$ be the total variation of $\eb$; then $\ab{\cE}\le F$ everywhere. Put $G=F/c$, which bounds the magnetic field. The time average is $\av{E^2}=\frac12\ab{\cE}^2$.
+
+\emph{Atom.} On $L^2(\R^6;\C^4)$, with the electron at $x_{\mathrm e}$ and the proton at $x_{\mathrm p}$,
+\begin{equation}\label{eq:H}
+H(t)=\frac{(p_{\mathrm e}+A(x_{\mathrm e},t))^2}{2m_{\mathrm e}}+\frac{(p_{\mathrm p}-A(x_{\mathrm p},t))^2}{2m_{\mathrm p}}-\frac1{\ab{x_{\mathrm e}-x_{\mathrm p}}}+\frac{g_{\mathrm e}}{4m_{\mathrm e}}\sigma_{\mathrm e}\cdot B(x_{\mathrm e},t)-\frac{g_{\mathrm p}}{4m_{\mathrm p}}\sigma_{\mathrm p}\cdot B(x_{\mathrm p},t),
+\end{equation}
+$B=\nabla\times A$, $g_{\mathrm e}=2.0023$, $g_{\mathrm p}=5.5857$. As $A$ is smooth and bounded with all derivatives, $H(t)$ is self-adjoint on $H^2(\R^6;\C^4)$, and by Kato's theorem the unitary propagator exists and keeps this space.
+
+Let $R=\ke x_{\mathrm e}+\kp x_{\mathrm p}$ be the centre of mass, $r=x_{\mathrm e}-x_{\mathrm p}$, and $P,p$ their momenta; $K=P^2/2M$. The internal ground state is $u(r)=\pi^{-1/2}e^{-r}$ with energy $E_1=-\frac12$. Put
+\[
+\hc=\tfrac12p^2-\tfrac1r+\tfrac12,\qquad \hc u=0,\qquad \hc\ge\tfrac38\ \text{ on the complement of }u,\qquad P_0=\lvert u\rangle\langle u\rvert .
+\]
+``The atom is in its ground state with the centre-of-mass wave function $\psi$'' means the state
+\begin{equation}\label{eq:dressed}
+e^{-ir\cdot A(R,t)}\,u(r)\,\psi(R),\qquad \psi\in L^2(\R^3;\C^4).
+\end{equation}
+The phase changes no position; the state differs from $u\psi$ by at most $F/\om$ in norm. The dynamic polarisability is
+\begin{equation}\label{eq:alpha}
+\al=\bigl\langle zu,\bigl[(\hc-\om)^{-1}+(\hc+\om)^{-1}\bigr]zu\bigr\rangle .
+\end{equation}
+
+\subsection{Results}
+\begin{theorem}[the atom moves in the light potential]\label{thm:1}
+Let $N\ge2$ and $1\le N_1\le N$ be integers with $N\om<\frac38$ and let $b_1>\dots>b_N>0$ be such that the denominators \eqref{eq:cm} with $m\le n$, $b=b_n$, are positive. Let $c_0,c_0',c_0'',R_0,R_1,R_2,d,w$ be the explicit numbers of Section \ref{sec:bounds}; they are sums of products of $F$, $G$, $\om$, $k$, $1/M$, $\al$ and functions of $b_1,\dots,b_N$. Then there is a symmetric operator $\dl$ on $L^2(\R^3;\C^4)$, independent of time, a differential operator of at most first order with smooth bounded coefficients, with $\nm{\dl\psi}\le d\,\nm\psi+w\,\nm{\ab P\psi}/M$, such that the following holds. Let
+\begin{equation}\label{eq:heff}
+\heff=\frac{P^2}{2M}-\frac12\al\av{E^2}(R)+\dl,\qquad \psi_t=e^{-i\heff t}\psi_0,\qquad v_1(t)=\frac{\nm{\ab P\psi_t}}M,\quad v_2(t)=\frac{\nm{P^2\psi_t}}{M^2},
+\end{equation}
+and let $\Psi_t$ be the solution of the Schr\"odinger equation \eqref{eq:H} that starts at $t=0$ in the ground state \eqref{eq:dressed} with $\psi=\psi_0$, $\nm{\psi_0}=1$. Then
+\begin{equation}\label{eq:thm1}
+\bnm{\Psi_t-e^{-iE_1t}e^{-ir\cdot A(R,t)}u\,\psi_t}\le C_0(0)+C_0(t)+\int_0^t\bigl[R_0+R_1v_1(s)+R_2v_2(s)\bigr]\dd s
+\end{equation}
+with $C_0(t)=c_0+c_0'+c_0''v_1(t)$.
+\end{theorem}
+The square of the left side bounds the probability that the atom is excited or ionised at time $t$. The constants are upper bounds and not predictions: the error rate of Theorem \ref{thm:2} is dominated by our estimate of the recoil and Doppler terms and is no rate of excitation.
+
+\begin{theorem}[one laser beam]\label{thm:2}
+Let the beam be
+\begin{equation}\label{eq:beam}
+\cE(x)=\int_{S^2}\mathcal N(1+n_z)e^{s(n_z-1)}e(n)e^{ikn\cdot x}\dd n,\qquad e(n)=\cos\phi\,\hat\theta-\sin\phi\,\hat\phi ,
+\end{equation}
+the field of a Huygens source at the complex point $z=ib$, $s=kb$, with wavelength $1064$\,nm, power $1$\,W and $b=2.9526\um$, that is, nominal waist $(2b/k)^{1/2}=1\um$. Then $\al=4.54939\,a^3$ and the potential \eqref{eq:pot} has at the focus the depth $598.8\uK$ (times $k_{\mathrm B}$). Let $\psi_0$ be the Gaussian at rest in the focus with the position spreads $0.0848,\,0.0848,\,0.1723\um$ along $x,y,z$, with any spin state. Then for every $t$ with $0\le t\le1$\,s:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item the left side of \eqref{eq:thm1} is at most $2.5\cdot10^{-4}+8.0\cdot10^{-5}\,t/(1\,\mathrm s)$; the probability to find the atom excited or ionised is at most $1.1\cdot10^{-7}$;
+\item with probability at least $0.990$ the centre of mass is in the region
+\begin{equation}\label{eq:region}
+\ab z<11.9\um,\qquad (x^2+y^2)^{1/2}<1.29\um\,\bigl(1+(z/2.65\um)^2\bigr)^{1/2};
+\end{equation}
+\item $\nm{\dl\psi_t}$ is at most $6.6\cdot10^{-4}$ of the depth.
+\end{enumerate}
+\end{theorem}
+\noindent\emph{Remarks.} (1) Statement (b) holds at each single time; it does not say that one and the same atom is inside at all times at once. It counts every way out, also along the beam and to infinity. The same proof gives smaller regions with smaller probabilities (Table \ref{tab:regions}).
+
+(2) \emph{What the light does.} Without the light half of the same wave packet has left the cylinder of radius $1.29\um$ after $2.9\us$, and after one second it is $0.37$\,m wide.
+
+(3) \emph{The trap.} Small oscillations in the potential $V_2$ have the periods $1.57\us$ along the polarisation, $1.48\us$ across it and $6.27\us$ along the beam. So one second is more than $6\cdot10^5$ oscillations across the beam and $2.8\cdot10^{14}$ optical cycles.
+
+(4) \emph{The waist.} ``Nominal waist $1\um$'' is the label $(2b/k)^{1/2}$ of the paraxial approximation. In the exact beam the intensity falls to $e^{-2}$ at $1.09\um$ along the polarisation and at $1.03\um$ across it, and the peak intensity is $58.4\,\mathrm{MW/cm^2}$, $8$ per cent below the paraxial value $2P/(\pi w^2)$.
+
+(5) \emph{Cold start.} The Gaussian is nearly the ground state of the trap; its energy above the bottom is $37.5\uK$. Other states are allowed: (b) then holds with the number $y(0)$ of Section \ref{sec:trap}, and mixtures by averaging. A rough estimate for thermal states shows that the bound becomes weak above about $50\uK$ (at $50\uK$ about $0.10$, at $100\uK$ about $0.40$ for the probability to be outside).
+
+(6) \emph{Sudden switching.} If the atom starts in the undressed state $u\psi_0$, one has to add $F/\om\le9.81\cdot10^{-4}$ to the error in (a): then the error is at most $1.4\cdot10^{-3}$, the probability of excitation at most $1.8\cdot10^{-6}$, and (b) remains true.
+
+(7) \emph{The correction $\dl$.} Nearly all of the bound in (c) comes from the spins (an effective magnetic field where the light is locally elliptic). Without the two $\sigma\cdot B$ terms the bound is $7.5\cdot10^{-5}$ of the depth, and then $\dl$ may be left out of $\heff$ altogether up to $1.7\us$, a little more than one oscillation, at the price of $0.01$ more in the error. For longer times the potential is known to this relative accuracy only. Statements (a) and (b) do not suffer from this, because $\dl$ does not depend on time.
+
+\begin{table}[htbp]
+\caption{The beam of Theorem \ref{thm:2} at $1$\,W: probability to be outside the region $\ab z<L$, $(x^2+y^2)^{1/2}<1.29\um(1+(z/2.65\um)^2)^{1/2}$ at each time up to $1$\,s.}\label{tab:regions}
+\begin{tabular}{lccccc}
+\toprule
+$L$ & $11.9\um$ & $8.9\um$ & $6.0\um$ & $4.5\um$ & $3.0\um$\\
+\midrule
+outside, at most & $0.0095$ & $0.0103$ & $0.0138$ & $0.0202$ & $0.0533$\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\caption{Other powers, same beam, start in the Gaussian that belongs to the power. ``Period'' is the transverse period of the comparison potential $Q$ of Section \ref{sec:trap}, which is shorter than the true periods, by $3$ per cent across the polarisation and $8$ per cent along it. The last column is an estimate and not part of the theorem.}\label{tab:powers}
+\begin{tabular}{rcccccc}
+\toprule
+power & depth & period & error rate & outside at $1$\,s & $\nm{\dl\psi}$/depth & scattered photons\\
+ & (mK) & ($\us$) & (per s) & at most & at most & (per s, estimate)\\
+\midrule
+$0.1$\,W & $0.060$ & $4.54$ & $4.7\cdot10^{-6}$ & $0.098$ & $6.4\cdot10^{-4}$ & $0.0015$\\
+$0.3$\,W & $0.180$ & $2.62$ & $1.6\cdot10^{-5}$ & $0.032$ & $6.4\cdot10^{-4}$ & $0.0044$\\
+$1$\,W & $0.599$ & $1.44$ & $8.0\cdot10^{-5}$ & $0.0095$ & $6.6\cdot10^{-4}$ & $0.0145$\\
+$3$\,W & $1.80$ & $0.83$ & $4.6\cdot10^{-4}$ & $0.0033$ & $7.0\cdot10^{-4}$ & $0.044$\\
+$10$\,W & $5.99$ & $0.45$ & $6.3\cdot10^{-3}$ & $0.0016$ & $7.7\cdot10^{-4}$ & $0.15$\\
+$30$\,W & $18.0$ & $0.26$ & $0.15$ & $0.027$ & $9.2\cdot10^{-4}$ & $0.44$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+At $30$\,W the bound is $0.0013$ after $0.1$\,s. At $100$\,W (depth $60$\,mK) it is $0.0006$ after $1$\,ms; for $1$\,s nothing is proved.
+\end{table}
+\begin{figure}[htbp]
+\centering\includegraphics[width=.98\textwidth]{figure.pdf}
+\caption{(a) The potential $-V_2$ of Theorem \ref{thm:2} in the plane $y=0$, polarisation along $x$, and the region $\Omega$ of Section \ref{sec:beam}, which is contained in \eqref{eq:region}. (b) The time until the error bound of Theorem \ref{thm:1} reaches $0.01$, against the order $N$ (Table \ref{tab:orders}).}\label{fig}
+\end{figure}
+
+\subsection{How far the average has to go}
+Table \ref{tab:orders} shows the time until the time-dependent part of \eqref{eq:thm1} reaches $0.01$, for the beam of Theorem \ref{thm:2}. The usual argument, second order in the field, says nothing about even one oscillation in the trap; the fourth order reaches five oscillations, the eighth more than a minute. The way out is simple. As long as no number $n\le N$ of photons can excite the atom, a dressed ground state can be built to order $N$. All static terms that arise go into $\heff$, where they do no harm: trapping rests on the conservation of the energy $\heff$, whatever its exact form. Only the residual of order $N+1$ grows with time.
+\begin{table}[htbp]
+\caption{Order of averaging and useful time, $1$\,W. $N_1$ is the order up to which the motion of the atom is included. With the weights \eqref{eq:weights}, which are used in Theorem \ref{thm:2}, the last entry is $126$\,s.}\label{tab:orders}
+\begin{tabular}{lccccccc}
+\toprule
+order $N$ & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+$N_1$ & 1 & 1 & 2 & 2 & 3 & 4 & 5\\
+\midrule
+error $0.01$ after & $0.24$\,ns & $24$\,ns & $7.7\us$ & $0.47$\,ms & $25$\,ms & $4.3$\,s & $133$\,s\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our estimate of the gap allows eight orders, because nine photons ($10.49$\,eV) have more energy than the first excitation ($10.20$\,eV). This is a limit of the proof and not of the physics: nine, ten and eleven photons miss the nearest level by $0.29$, $0.43$ and $0.07$\,eV, and ionisation needs twelve photons ($13.98$\,eV). A statement for all times is not to be expected: in a homogeneous periodic field hydrogen ionises in the end for almost every strength and frequency of the field \cite{OwnIon}. For the beam itself we prove nothing about infinite times.
+
+\subsection{What was known}\label{sec:known}
+The potential \eqref{eq:pot} is old: Askar'yan \cite{Askaryan} for the force of a light beam on atoms, Letokhov \cite{Letokhov} for atoms in a standing wave, Ashkin \cite{Ashkin1970,Ashkin1978}, Gordon and Ashkin \cite{GordonAshkin}; the review \cite{Grimm} is the standard reference. The first optical trap for atoms is that of Chu, Bjorkholm, Ashkin and Cable \cite{Chu86}, an early one far from resonance that of Miller, Cline and Heinzen \cite{Miller93}. Effective Hamiltonians for rapidly driven systems were derived formally to high order by Rahav, Gilary and Fishman \cite{Rahav}.
+
+The method is not new either. High-order dressing by a gap condition belongs to adiabatic theory (Nenciu \cite{Nenciu}), to space-adiabatic perturbation theory (Panati, Spohn and Teufel \cite{PST}) and to the theory of molecules (Martinez and Sordoni \cite{MartinezSordoni}). For time-periodic systems, effective Hamiltonians of arbitrary order with error bounds are given by Dey, Lonigro, Yuasa and Burgarth \cite{Dey} and, for unbounded operators, by Burgarth, Hillier, Lonigro and Richter \cite{Burgarth}; long times for driven lattice systems by Mori, Kuwahara and Saito \cite{Mori} and by Abanin, De Roeck, Ho and Huveneers \cite{Abanin}.
+
+Rigorous results on atoms and molecules in classical light: resonances and perturbation series for the AC Stark effect with a Coulomb potential (Yajima \cite{Yajima82}, Graffi and Yajima \cite{GraffiYajima}, Graffi, Grecchi and Silverstone \cite{GGS}); molecules with moving nuclei in a laser pulse (Jilcott \cite{Jilcott}, Hagedorn, Rousse and Jilcott \cite{HRJ}); the dipole approximation with error estimates (Bo\ss mann, Grummt and Kolb \cite{BGK}); time averages of oscillating magnetic potentials with a Coulomb term (Antonelli, Athanassoulis, Hajaiej and Markowich \cite{Antonelli}); ionisation bounds for short pulses (Fring, Kostrykin and Schrader \cite{FKS}); complete ionisation (Costin, Lebowitz and Tanveer \cite{CLT}, and our paper \cite{OwnIon}); survival of hydrogen in weak slow fields (our paper \cite{OwnHalf} of 25 December 2026, and the later note \cite{MaIssue} of 29 December 2026). None of these works treats the force of light on an atom or trapping. We found no earlier theorem of the form of Theorems \ref{thm:1} and \ref{thm:2}. The search covered GitHub, DataCite, Crossref, INSPIRE, arXiv listings and the web; one large index (OpenAlex) could be asked only a few questions, and in the works of others marked in Section \ref{sec:made} we read abstracts only.
+
+\subsection{What is not covered}\label{sec:limits}
+\begin{enumerate}[leftmargin=2em]
+\item \emph{The quantised field.} By the usual formula the atom scatters $0.0145$ photons per second at $1$\,W, one in $69$ seconds. Within one second this happens with probability $1.4$ per cent, more than the bound in (b) and very much more than the bound in (a): these are statements about the classical field. A scattered photon brings on average two recoil energies, $17\uK$, which does not free the atom.
+\item \emph{The hyperfine coupling} ($1420$\,MHz, or $68$\,mK, more than $100$ times the depth) is not in $H$. In leading order it is a constant for each hyperfine level and does not change the trap, but the proof with it is not written; ``any spin state'' refers to $H$ as defined in \eqref{eq:H}. Other relativistic corrections change $\al$ by about $5\cdot10^{-5}$ relative and the hyperfine coupling by about $10^{-6}$ (estimates), less than the bound in (c).
+\item \emph{Gravity} is small ($2.4\cdot10^{-5}$ of the depth over $12\um$), but it is unbounded below and would need an extra argument.
+\item Noise of the laser, stray magnetic fields, intensity ramps, collisions, cooling and loading of the trap.
+\item \emph{Other atoms.} For an alkali atom $1064$\,nm lies below the first line, but two photons lie above it: the construction stops at low order, and the constants need spectral data. Beads and living cells, the other half of Ashkin's work, are not touched, nor is light near a resonance.
+\item \emph{Experiment.} The laser is an ordinary one, but hydrogen had not been held in an optical trap by 2025 \cite{Amit25}, and we found no later success; proposals and rates exist \cite{Kawasaki,Scott24,Amit25}. The start at $37.5\uK$ is colder than laser cooling on the Lyman $\al$ line allows; hydrogen has been cooled to such temperatures by evaporation in a magnetic trap \cite{Fried}.
+\end{enumerate}
+
+\subsection{How this paper was made}\label{sec:made}
+The proofs, the programs and the text were made by AI systems. Two further AI runs that had taken no part in the work checked an earlier version: one read the proofs line by line, the other checked the numbers and their meaning and searched the literature; both wrote programs of their own. Their corrections are built in. A third AI run read the present text, derived the steps of the proofs again and recomputed the numbers of Theorem \ref{thm:2} with a program written from the text; its corrections are built in too. No human specialist has checked the paper, and nothing is verified in a proof assistant. Of \cite{Jilcott,HRJ,Yajima82,GraffiYajima,GGS,Amit25,Dey} we know only titles, abstracts or keywords, of \cite{Letokhov,Askaryan} only what reviews say; the text of \cite{Burgarth} was searched for atoms and traps and not read as a whole.
+
+\section{The transformed Hamiltonian}\label{sec:transf}
+Write $\Psi=e^{-ir\cdot A(R,t)}\Psi'$. The charge of the electron is $-1$, so the transformation turns $p_{\mathrm e}+A(x_{\mathrm e})$ into $\ke P+p+a_{\mathrm e}$ and $p_{\mathrm p}-A(x_{\mathrm p})$ into $\kp P-p-a_{\mathrm p}$, where
+\begin{equation}\label{eq:ae}
+a_{\mathrm e}=A(x_{\mathrm e})-A(R)-\ke\nabla_R(r\cdot A(R)),\qquad a_{\mathrm p}=A(x_{\mathrm p})-A(R)+\kp\nabla_R(r\cdot A(R)),
+\end{equation}
+and adds $-r\cdot\partial_tA(R,t)=r\cdot E(R,t)$. Hence $i\partial_t\Psi'=[K+\hc+E_1+W(t)]\Psi'$ with $W=W_1+w_2+w_4+\wP$,
+\begin{equation}\label{eq:W}
+\begin{aligned}
+W_1&=r\cdot E(R,t),\qquad w_4=\tfrac12(\kp a_{\mathrm e}^2+\ke a_{\mathrm p}^2),\qquad \wP=\tfrac1{2M}\{P,a_{\mathrm e}-a_{\mathrm p}\},\\
+w_2&=\bar a\cdot p+\tfrac{g_{\mathrm e}\kp}4\sigma_{\mathrm e}\cdot B(x_{\mathrm e},t)-\tfrac{g_{\mathrm p}\ke}4\sigma_{\mathrm p}\cdot B(x_{\mathrm p},t),\qquad \bar a:=\kp a_{\mathrm e}+\ke a_{\mathrm p}.
+\end{aligned}
+\end{equation}
+No multipole approximation has been made: $W_1$ is the dipole energy at the centre of mass, $w_2$ contains the magnetic dipole, the electric quadrupole and all higher multipoles, $w_4$ the diamagnetic energy, and $\wP$ the force on a moving dipole in a magnetic field (R\"ontgen term) with the recoil.
+
+\emph{Plane waves.} For one plane wave $A=\mathbf ae^{iq\cdot x}$, $\mathbf a\cdot q=0$, $\ab q=k$, we have $x_{\mathrm e}=R+\kp r$, $x_{\mathrm p}=R-\ke r$ and
+\[
+\bar a=e^{iq\cdot R}\mathbf a\bigl[\kp(e^{i\kp q\cdot r}-1)+\ke(e^{-i\ke q\cdot r}-1)\bigr],\qquad a_{\mathrm e}-a_{\mathrm p}=e^{iq\cdot R}\bigl[\mathbf a(e^{i\kp q\cdot r}-e^{-i\ke q\cdot r})-iq(r\cdot\mathbf a)\bigr];
+\]
+the gradient terms cancel in $\bar a$. The two parts of $a_{\mathrm e}-a_{\mathrm p}$, and those of $a_{\mathrm e}$ and $a_{\mathrm p}$, are orthogonal. Therefore
+\begin{equation}\label{eq:abounds}
+\ab{\bar a}\le\ab{\mathbf a}\,\ab{q\cdot r},\qquad \ab{a_{\mathrm e}},\ \ab{a_{\mathrm p}},\ \ab{a_{\mathrm e}-a_{\mathrm p}}\le\ab{\mathbf a}\,k\,\ab r,\qquad \nabla_r\cdot a_{\mathrm e}=\nabla_r\cdot a_{\mathrm p}=0,
+\end{equation}
+\begin{equation}\label{eq:wP}
+\wP=\tfrac1M\bigl[(a_{\mathrm e}-a_{\mathrm p})\cdot P-\tfrac i2k^2(r\cdot\mathbf a)e^{iq\cdot R}\bigr].
+\end{equation}
+For the field \eqref{eq:field}, $\ab{\mathbf a}=\ab{\eb}/\om$, so $k\ab{\mathbf a}=\ab{\eb}/c$. The $\sigma\cdot B$ terms are bounded by $s_0\ab{\eb}/c$ with $s_0=\sqrt2\,(g_{\mathrm e}\kp+g_{\mathrm p}\ke)/4\le0.7087$; the factor $\sqrt2$ is needed for complex polarisation vectors.
+
+\emph{Frequencies.} Every term is a sum of components $e^{-im\om t}$. $W_1$, $w_2$ and $\wP$ have $m=\pm1$, each with half the amplitude. $w_4$ has the components $m=\pm2$, bounded by $G^2r^2/8$ each, and a static component bounded by $G^2r^2/4$.
+
+\section{The dressing operator}\label{sec:dress}
+We look for an operator $T(t)$ from $L^2(\R^3;\C^4)$ (centre of mass and spins) to $L^2(\R^6;\C^4)$, periodic in time and close to $u$, and for a static $\heff$, such that $T(t)e^{-i\heff t}\psi_0$ solves the transformed equation up to a small residual. We use two gradings. The \emph{order} $n$: $W_1$ has order $1$, $w_2$ and $\wP$ have order $2$, $w_4$ has order $4$. The \emph{degree} $l$: $K$ and $\wP$ have degree $1$, everything else degree $0$. Put
+\begin{equation}\label{eq:index}
+T_{0,0}=u,\qquad T_{n,l}\ \text{ for }\ (n,l)\in\mathcal I:=\{1\le n\le N,\ l=0\}\cup\{1\le n\le N_1,\ l=1\},
+\end{equation}
+and $T_{n,l}=0$ for all other indices. For $(n,l)\in\mathcal I$ define recursively
+\begin{equation}\label{eq:Y}
+Y_{n,l}=W_1T_{n-1,l}+w_2T_{n-2,l}+w_4T_{n-4,l}+\wP T_{n-2,l-1}+[K,T_{n,l-1}]-\sum_{0<j<n}\ \sum_{l'}T_{n-j,l'}V_{j,l-l'},
+\end{equation}
+where $[K,T]$ means $(P^2/2M)T-T(P^2/2M)$, and
+\begin{equation}\label{eq:V}
+V_{n,l}:=\text{static part of }\ip u{Y_{n,l}},\qquad (i\partial_t-\hc)T_{n,l}=Y_{n,l}-uV_{n,l}.
+\end{equation}
+Here $\ip u\cdot$ is the scalar product in $r$ only, so that $V_{n,l}$ acts on $L^2(\R^3;\C^4)$. The equation is solved for each frequency: with $T_{n,l}=\sum_mT_{n,l,m}e^{-im\om t}$ and likewise for $Y$,
+\begin{equation}\label{eq:norm}
+\begin{aligned}
+(1-P_0)T_{n,l,m}&=-(\hc-m\om)^{-1}(1-P_0)Y_{n,l,m},\qquad \ip u{T_{n,l,m}}=\frac{\ip u{Y_{n,l,m}}}{m\om}\quad(m\ne0),\\
+\ip u{T_{n,l,0}}&:=-\tfrac12\ \text{static part of}\ \sum_{0<j<n}\ \sum_{l'}T_{j,l'}^*\,T_{n-j,l-l'} .
+\end{aligned}
+\end{equation}
+The resolvents exist because $m\om\le N\om<\frac38$. The free choice in the last line makes $T$ an isometry on average, and this makes $\heff$ symmetric:
+
+\begin{lemma}\label{lem:sym}
+$V_{n,l}$ is symmetric on Schwartz functions for all $(n,l)\in\mathcal I$.
+\end{lemma}
+\begin{proof}
+Put $V_{0,1}:=K$, and $V_{0,0}:=0$. Let $\mathcal H_{0,0}=\hc$, $\mathcal H_{0,1}=K$, $\mathcal H_{1,0}=W_1$, $\mathcal H_{2,0}=w_2$, $\mathcal H_{4,0}=w_4$, $\mathcal H_{2,1}=\wP$; all are symmetric. For $(n,l)\in\mathcal I\cup\{(0,0),(0,1)\}$ the equations \eqref{eq:Y}, \eqref{eq:V} say
+\[
+i\partial_tT_{n,l}=\sum_{j,l'}\bigl(\mathcal H_{j,l'}T_{n-j,l-l'}-T_{n-j,l-l'}V_{j,l'}\bigr),
+\]
+and only indices from this set occur on the right. Let $\mathcal N_{n,l}=\sum_{j,l'}T_{j,l'}^*T_{n-j,l-l'}$. The terms with $\mathcal H$ cancel, and
+\[
+i\partial_t\mathcal N_{n,l}=\sum_{j,l'}\bigl(V_{j,l'}^*\mathcal N_{n-j,l-l'}-\mathcal N_{n-j,l-l'}V_{j,l'}\bigr).
+\]
+The static part of $\mathcal N_{0,0}$ is $1$. By \eqref{eq:norm} the static part of $\mathcal N_{n,l}$ is $0$ for $(n,l)\in\mathcal I$: the terms $j=0$ and $j=n$ give $2\ip u{T_{n,l,0}}$, since the last line of \eqref{eq:norm} is symmetric. The $V_{j,l'}$ are static. The static part of the identity therefore reads $0=V_{n,l}^*-V_{n,l}$.
+\end{proof}
+\emph{First terms.} $\ip u{W_1u}=0$ because $u$ is even, so $V_{1,0}=0$ and
+\[
+T_{1,0}=-\tfrac12\bigl[(\hc-\om)^{-1}(r\cdot\cE)u\,e^{-i\om t}+(\hc+\om)^{-1}(r\cdot\overline{\cE})u\,e^{i\om t}\bigr].
+\]
+In second order $w_2$ has no static part, and by the rotation symmetry of $\hc$ and $u$
+\begin{equation}\label{eq:V2}
+V_{2,0}=-\tfrac14\al\,\ab{\cE(R)}^2=-\tfrac12\al\av{E^2}(R),
+\end{equation}
+which is \eqref{eq:pot}. Also $V_{1,1}=0$. We set $\dl:=\sum_{n=3}^NV_{n,0}+\sum_{n=1}^{N_1}V_{n,1}$ and $\heff=K+V_{2,0}+\dl$.
+
+\emph{Residual.} Let $T=\sum T_{n,l}$ over $(0,0)$ and $\mathcal I$. Summing \eqref{eq:V},
+\begin{equation}\label{eq:res}
+(i\partial_t-K-\hc-W)T-T(i\partial_t-\heff)=-\Res,
+\end{equation}
+where $\Res$ is the sum of those products $W_1T_{n,l}$, $w_2T_{n,l}$, $w_4T_{n,l}$, $\wP T_{n,l}$, $[K,T_{n,l}]$ and $-T_{i,l}V_{j,l'}$ ($i\ge1$) that are not contained in any $Y_{n',l'}$ with $(n',l')\in\mathcal I$. These are:
+\begin{itemize}[leftmargin=2em]
+\item degree $0$: $W_1T_{N,0}$; $w_2T_{n,0}$ for $n\ge N-1$; $w_4T_{n,0}$ for $n\ge N-3$; $-T_{i,0}V_{j,0}$ for $i+j>N$;
+\item degree $1$: the same with $T_{n,1}$ and $N_1$ in place of $N$; $\wP T_{n,0}$ for $n+2>N_1$; $[K,T_{n,0}]$ for $n>N_1$; $-T_{i,1}V_{j,0}$ and $-T_{i,0}V_{j,1}$ for $i+j>N_1$;
+\item degree $2$: $\wP T_{n,1}$, $[K,T_{n,1}]$, $-T_{i,1}V_{j,1}$, all $n,i,j$.
+\end{itemize}
+
+\section{Bounds}\label{sec:bounds}
+\subsection{Norms}
+All operators that occur in degree $0$ have the form
+\begin{equation}\label{eq:class}
+(X\psi)(R,r)=\int e^{iq_\theta\cdot R}x_\theta(r)\psi(R)\,\mu(\mathrm d\theta),\qquad \ab{q_\theta}\le nk,
+\end{equation}
+with matrices $x_\theta(r)$ and a finite measure $\mu$ (a product of copies of $\ab{\eb}$). For $b\ge0$ let the norm of $X$ with weight $b$ be $\int\nm{e^{br}x_\theta}\mu(\mathrm d\theta)$, where $\nm{e^{br}x_\theta}$ is the norm as a map $\C^4\to L^2(\mathrm dr;\C^4)$. Then $\nm{e^{br}X\psi}\le(\text{norm})\,\nm\psi$, products with potentials multiply norms, and $X^*X'$ is a potential of the form \eqref{eq:class} with values in the matrices and norm at most the product. Let $t_{n,m}$ be a bound of the norm of $T_{n,0,m}$ with weight $b_n$, and $g_{n,m}$ the same for the gradient in $r$.
+
+In degree $1$ the operators have the form $\int e^{iq\cdot R}(x_0+x_1\cdot P/M)\mu(\mathrm d\theta)$, with $P$ to the right and $x_1=(x_{1,1},x_{1,2},x_{1,3})$. For $x_1$ we take the larger of the norms of the maps $(v_i)_i\mapsto\sum_ix_{1,i}v_i$ and $v\mapsto(x_{1,i}v)_i$ (row and column). Both satisfy the recursion below, for these reasons: sources of the form $q_ix$ and $a_i(r)x$ have both norms at most $\ab q\nm x$ and $\sup\ab a\,\nm x$ (Cauchy--Schwarz at each point $r$); multiplication by matrices, the weighted resolvent and the gradient estimate act alike on both; and taking adjoints exchanges the two. Let $x_{0,n,m}$, $x_{1,n,m}$ be bounds for $T_{n,1,m}$ with weight $b_n$. We use
+\begin{equation}\label{eq:rules}
+Pe^{iq\cdot R}=e^{iq\cdot R}(P+q),\qquad [K,e^{iq\cdot R}x]=e^{iq\cdot R}\tfrac1M\bigl(q\cdot P+\tfrac12q^2\bigr)x .
+\end{equation}
+
+\subsection{Exponential weights}
+\begin{lemma}\label{lem:weight}
+Let $0\le b<1$ and let $m$ be an integer with
+\begin{equation}\label{eq:cm}
+\frac1{c_m(b)}:=\frac38\Bigl[\frac{1+b}{(1+b/2)^2}\Bigr]^3-\frac{b^2}2-m\om>0 .
+\end{equation}
+Let $f,g$ be orthogonal to $u$ with $(\hc-m\om)g=f$. Then $\nm{e^{br}g}\le c_m(b)\nm{e^{br}f}$ and
+\begin{equation}\label{eq:grad}
+\nm{e^{br}\nabla g}\le2\bigl[\nm{e^{br}g}\,\nm{e^{br}f}+\bigl(\tfrac12+\tfrac{b^2}2+m\om\bigr)\nm{e^{br}g}^2\bigr]^{1/2}+b\,\nm{e^{br}g}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $\varphi=\min(r,\rho)$, $g_w=e^{b\varphi}g$, $f_w=e^{b\varphi}f$. Then
+\[
+\Rea\ip{g_w}{f_w}=\bigl\langle g_w,\bigl(\hc-\tfrac12b^2\ab{\nabla\varphi}^2-m\om\bigr)g_w\bigr\rangle .
+\]
+We have $\hc\ge\frac38(1-P_0)$, also on the continuous spectrum. The function $g_w$ is not orthogonal to $u$ but to $v=e^{-b\varphi}u$, so $\ab{\ip u{g_w}}^2\le(1-\ip uv^2/\nm v^2)\nm{g_w}^2$. For $\rho\to\infty$, $\ip uv\to(1+b/2)^{-3}$ and $\nm v^2\to(1+b)^{-3}$, so $\ip uv^2/\nm v^2\to[(1+b)/(1+b/2)^2]^3$. This gives the first claim by monotone convergence. For the second, $\frac14p^2-\frac1r\ge-1$ gives $\ip{g_w}{\hc g_w}\ge\frac14\nm{\nabla g_w}^2-\frac12\nm{g_w}^2$; insert this into the same identity and use $\nm{e^{b\varphi}\nabla g}\le\nm{\nabla g_w}+b\nm{g_w}$.
+\end{proof}
+Such estimates are of the type of Combes and Thomas \cite{CombesThomas}. The lemma is nearly sharp (Section \ref{sec:tests}). Further, $e^{br}P_0e^{-br}$ and $e^{br}(1-P_0)e^{-br}$ are complementary oblique projections and have the same norm
+\[
+\Pi(b)=\nm{e^{br}u}\,\nm{e^{-br}u}=(1-b^2)^{-3/2},
+\]
+and $re^{-xr}\le1/(\mathrm ex)$, $r^2e^{-xr}\le(2/(\mathrm ex))^2$, where $\mathrm e=\exp(1)$. Explicitly,
+\begin{equation}\label{eq:moments}
+\begin{aligned}
+&\nm{e^{br}u}=(1-b)^{-3/2},\qquad \nm{e^{br}zu}=(1-b)^{-5/2},\qquad \nm{e^{br}ru}=\sqrt3\,(1-b)^{-5/2},\\
+&\nm{e^{br}(\hat q\cdot r)(\hat a\cdot\hat r)u}=5^{-1/2}(1-b)^{-5/2}\ \ (\hat a\perp\hat q),\qquad \nm{e^{br}r^2u}=(45/2)^{1/2}(1-b)^{-7/2}.
+\end{aligned}
+\end{equation}
+
+\subsection{Degree zero}\label{sec:deg0}
+Write $\eta_j=1/(\mathrm e(b_{n-j}-b_n))$. From \eqref{eq:Y}, for weight $b_n$ and frequency $m$, the norm of $Y_{n,0,m}$ is at most
+\begin{multline}\label{eq:y}
+y_{n,m}=\tfrac F2\eta_1\sum_\pm t_{n-1,m\pm1}+\tfrac G2\sum_\pm\bigl[\eta_2\,g_{n-2,m\pm1}+s_0t_{n-2,m\pm1}\bigr]\\
++\tfrac{G^2}2\eta_4^2\bigl[t_{n-4,m-2}+2t_{n-4,m}+t_{n-4,m+2}\bigr]+\sum_{0<j<n}t_{n-j,m}\bar V_j,
+\end{multline}
+where $\bar V_j$ bounds $V_{j,0}$ in norm, and where the terms with $T_{0,0}=u$ are not of this form but are replaced by their exact values from \eqref{eq:moments}: $\frac F2(1-b_1)^{-5/2}$ for $n=1$, $m=\pm1$; $\frac G2[5^{-1/2}(1-b_2)^{-5/2}+s_0(1-b_2)^{-3/2}]$ for $n=2$, $m=\pm1$; $\frac{G^2}8(45/2)^{1/2}(1-b_4)^{-7/2}$ for $n=4$, $m=\pm2$, and twice this for $m=0$. For the overlap with $u$ we move the operators to $u$, which has the weight $e^{-b_{n-j}r}$ at its disposal:
+\begin{multline}\label{eq:o}
+o_{n,m}=\tfrac F2(1+b_{n-1})^{-5/2}\sum_\pm t_{n-1,m\pm1}+\tfrac G2\bigl[5^{-1/2}(1+b_{n-2})^{-5/2}+s_0(1+b_{n-2})^{-3/2}\bigr]\sum_\pm t_{n-2,m\pm1}\\
++\tfrac{G^2}8(45/2)^{1/2}(1+b_{n-4})^{-7/2}\bigl[t_{n-4,m-2}+2t_{n-4,m}+t_{n-4,m+2}\bigr]+\sum_{0<j<n}t_{n-j,m}\bar V_j,
+\end{multline}
+again with exact values for the terms with $u$: $\frac G2s_0$ ($n=2$, $m=\pm1$; $\bar a\cdot p$ has mean zero in $u$), $\frac38G^2$ ($n=4$, $m=\pm2$), $\frac34G^2$ ($n=4$, $m=0$). With $f=\Pi(b_n)y_{n,m}$ ($f=y_{1,m}$ for $n=1$, where $Y$ is orthogonal to $u$) and $z=c_m(b_n)f$, Lemma \ref{lem:weight} and \eqref{eq:norm} give
+\begin{equation}\label{eq:t}
+\begin{aligned}
+t_{n,m}&=z+(1-b_n)^{-3/2}\tau_{n,m},\qquad g_{n,m}=2\bigl[zf+(\tfrac12+\tfrac12b_n^2+m\om)z^2\bigr]^{1/2}+b_nz+(1-b_n)^{-3/2}\tau_{n,m},\\
+\tau_{n,m}&=\frac{o_{n,m}}{\ab m\om}\quad(m\ne0),\qquad \tau_{n,0}=\tfrac12\sum_{0<j<n}\sum_{m'}t_{j,m'}t_{n-j,m'},\qquad \tau_{1,m}=0 .
+\end{aligned}
+\end{equation}
+Finally $\bar V_1=0$, $\bar V_2=\frac14\al F^2$, $\bar V_3$ is given by the next lemma, and $\bar V_n=o_{n,0}$ for $n\ge4$, where in the last sum of \eqref{eq:o} $t_{n-j,0}$ may be replaced by $\tau_{n-j,0}$.
+
+\begin{lemma}\label{lem:V3}
+$\nm{V_{3,0}}\le\bar V_3:=2\cdot\frac F2\cdot\frac G2\,k\,c_1(0)\bigl[(45/2)^{1/2}+2\sqrt3\,s_0\bigr]$.
+\end{lemma}
+\begin{proof}
+$V_{3,0}$ is the static part of $\ip{w_2u}{T_{1,0}}+\ip{W_1u}{T_{2,0}}$; the part of $T_{2,0}$ along $u$ does not contribute, because $\ip{W_1u}u=0$, and in $T_{2,0}$ only the part made by $w_2$ has the parity to contribute. So there are four terms, one of each kind for each sign of the frequency, and each is at most $\nm{(w_2u)_{\mathrm{odd}}}\,c_1(0)\,\nm{(r\cdot\eb)u}$, since $W_1u$ is odd in $r$ and $\hc$ keeps parity. The odd part of $\bar a\cdot pu=i(\bar a\cdot\hat r)u$ comes from the even part of $\bar a$, that is from $\cos(\cdot)-1$, and is at most $\frac G2\cdot\frac k2r^2u$ in modulus. The odd part of the $\sigma\cdot B$ terms is at most $\frac G2s_0kr\,u$. With \eqref{eq:moments} at $b=0$ the sum of the four terms is the number stated.
+\end{proof}
+
+\subsection{Degree one}\label{sec:deg1}
+The terms $W_1$, $w_2$, $w_4$ act on $T_{n,1}$ as in \eqref{eq:y}, \eqref{eq:o}, with $x_{0}$ and $x_{1}$ separately in place of $t$. In addition, by \eqref{eq:wP} and \eqref{eq:rules}:
+\begin{itemize}[leftmargin=2em]
+\item $\wP T_{n-2,0}$ gives $h=\frac G2\sqrt2\,\eta_2\sum_\pm t_{n-2,m\pm1}$ to $x_1$ and $(n-\frac32)\frac kMh$ to $x_0$; for $n\ge3$ the same numbers bound its overlap with $u$. For $n=2$, $h=\frac G2\sqrt3(1-b_2)^{-5/2}$ and $\frac k{2M}h$; its overlap with $u$ comes only from the even part of $a_{\mathrm e}-a_{\mathrm p}$ and is at most $\frac G2\cdot\frac k2$, in $x_1$. (The factor $\sqrt2$ is not needed. We have kept it, because the programs contain it.)
+\item $[K,T_{n,0}]$ gives $nk\,t_{n,m}$ to $x_1$ and $\frac{n^2k^2}{2M}t_{n,m}$ to $x_0$; for the overlap $t_{n,0}$ is replaced by $\tau_{n,0}$.
+\item $T_{i,1}V_{j,0}$ gives $x_{1,i}\bar V_j$ to $x_1$ and $(x_{0,i}+x_{1,i}\frac{jk}M)\bar V_j$ to $x_0$; $T_{i,0}V_{j,1}$ gives $t_i\bar v_{1,j}$ and $t_i\bar v_{0,j}$, where $\bar v_{0,j},\bar v_{1,j}$ are the bounds for the two parts of $V_{j,1}$, that is of the overlap with $u$ at frequency $0$.
+\item In \eqref{eq:norm} the product $T_{j,1}^*T_{n-j,0}$ has $P$ on the left; moving it to the right costs $\frac{nk}Mx_{1,j}t_{n-j}$ in $x_0$.
+\end{itemize}
+
+\subsection{The constants of Theorem \ref{thm:1}}\label{sec:const}
+Let $t_n=\sum_mt_{n,m}$, and likewise $g_n$, $x_{0,n}$, $x_{1,n}$ and $g^{(0)}_n,g^{(1)}_n$ (gradients in degree one); $\rho_n=1/(\mathrm eb_n)$. Then
+\begin{equation}\label{eq:c0}
+\begin{gathered}
+c_0=\tfrac F2\bigl(c_1(0)+c_{-1}(0)\bigr)+\sum_{n=2}^Nt_n,\qquad c_0'=\sum_{n\le N_1}x_{0,n},\qquad c_0''=\sum_{n\le N_1}x_{1,n},\\
+d=\sum_{n=3}^N\bar V_n+\sum_{n\le N_1}\bar v_{0,n},\qquad w=\sum_{n\le N_1}\bar v_{1,n}.
+\end{gathered}
+\end{equation}
+$R_0,R_1,R_2$ collect the norms (weight $0$) of the products listed after \eqref{eq:res}, sorted by powers of $P/M$. From degree $0$,
+\begin{equation}\label{eq:R0}
+R_0\ni F\rho_Nt_N+\sum_{n\ge N-1}G(\rho_ng_n+s_0t_n)+\sum_{n\ge N-3}2G^2\rho_n^2t_n+\sum_{i+j>N}t_i\bar V_j ;
+\end{equation}
+the first three terms with $x_{a,n}$, $g^{(a)}_n$ and $N_1$ in place of $t_n$, $g_n$ and $N$ go to $R_a$, $a=0,1$. In \eqref{eq:R0} $n\ge1$. For $N\le3$ the product $w_4T_{0,0}$ also belongs to the residual and adds $\frac12(45/2)^{1/2}G^2$ to $R_0$; for $N_1=1$ the product $\wP T_{0,0}$ adds $\sqrt3\,G$ to $R_1$ and $\sqrt3\,G\frac k{2M}$ to $R_0$. Further, with $h_n=\sqrt2\,G\rho_n$ and $x_{0,i}':=x_{0,i}+x_{1,i}\frac{jk}M$:
+\begin{center}\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llll}
+\toprule
+product & in $R_0$ & in $R_1$ & in $R_2$\\
+\midrule
+$\wP T_{n,0}$, $n+2>N_1$ & $(n+\frac12)\frac kMh_nt_n$ & $h_nt_n$ & \\
+$[K,T_{n,0}]$, $n>N_1$ & $\frac{n^2k^2}{2M}t_n$ & $nk\,t_n$ & \\
+$T_{i,1}V_{j,0}$, $i+j>N_1$ & $x_{0,i}'\bar V_j$ & $x_{1,i}\bar V_j$ & \\
+$T_{i,0}V_{j,1}$, $i+j>N_1$ & $t_i\bar v_{0,j}$ & $t_i\bar v_{1,j}$ & \\
+$T_{i,1}V_{j,1}$ & $x_{0,i}'\bar v_{0,j}$ & $x_{1,i}\bar v_{0,j}+x_{0,i}'\bar v_{1,j}$ & $x_{1,i}\bar v_{1,j}$\\
+$[K,T_{n,1}]$ & $\frac{n^2k^2}{2M}x_{0,n}$ & $nk\,x_{0,n}+\frac{n^2k^2}{2M}x_{1,n}$ & $nk\,x_{1,n}$\\
+$\wP T_{n,1}$ & $(n+\frac12)\frac kMh_nx_{0,n}$ & $h_n(x_{0,n}+(n+\frac12)\frac kMx_{1,n})$ & $h_nx_{1,n}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here we used $\sum_{ij}\nm{P_iP_j\psi}^2=\nm{P^2\psi}^2$.
+
+\begin{proof}[Proof of Theorem \ref{thm:1}]
+By Lemma \ref{lem:sym}, $\dl$ is symmetric on Schwartz functions. Its coefficients are integrals \eqref{eq:class} with finite measures and bounded $q$, so they are smooth and bounded with all derivatives. A symmetric perturbation of $K$ of first order with such coefficients is relatively bounded with bound $0$; so $\heff$ is self-adjoint on $H^2$ (Kato--Rellich), and $D(\heff^j)=H^{2j}$ for all $j$, because $\heff^j-K^j$ has order at most $2j-1$. Hence $e^{-i\heff t}$ keeps every $H^{2j}$. The bound for $\dl$ is \eqref{eq:c0}.
+
+Let $\psi_0$ be a Schwartz function and $\Phi_t=T(t)\psi_t$. The functions $x_\theta(r)$ lie in $H^2$ and, with their gradients, in $L^2$ with the weight $e^{b_Nr}$. So $\Phi_t$ is continuous in $H^2(\R^6)$ and $C^1$ in $L^2$; this remains true after multiplication by $e^{-ir\cdot A(R,t)}$, whose derivatives grow only like powers of $r$. By \eqref{eq:res}, $i\partial_t\Phi=(K+\hc+W)\Phi-\Res\,\psi_t$. The transformed exact solution starts in $\Psi_0'=u\psi_0$. Since the exact propagator is unitary, Duhamel's formula gives
+\[
+\bnm{e^{iE_1t}\Psi'_t-u\psi_t}\le\nm{(T(0)-u)\psi_0}+\nm{(T(t)-u)\psi_t}+\int_0^t\nm{\Res\,\psi_s}\dd s .
+\]
+The first two terms are at most $C_0(0)$ and $C_0(t)$ (for $T_{1,0}$ use $\nm{zu}=1$ and Lemma \ref{lem:weight} with $b=0$), and $\nm{\Res\,\psi_s}\le R_0+R_1v_1(s)+R_2v_2(s)$. Other $\psi_0$ in $H^2$ follow by density in $H^2$, where $v_1,v_2$ are continuous; for other $\psi_0$ in $L^2$ the right side is read as $+\infty$ if the integrals diverge.
+\end{proof}
+Note that the unbounded operator $r\cdot E$ is never applied to an unknown function: it acts only on $T_{n,l}$, which decays like $e^{-b_nr}$. What the true solution does in the continuum is inside the bound, because the exact propagator is unitary.
+
+\section{Trapping}\label{sec:trap}
+Let $V_2=V_{2,0}$, $U\ge\sup(-V_2)$, $X:=V_2+U\ge0$, $D\ge\sup\ab{\Delta V_2}$.
+\subsection{Conservation of the energy}
+For $\psi\in H^2$, $2\Rea\ip{K\psi}{X\psi}=\frac1M\sum_a\ip{P_a\psi}{XP_a\psi}-\frac1{2M}\ip\psi{(\Delta X)\psi}$, hence
+\begin{equation}\label{eq:KX}
+\nm{(K+X)\psi}^2=\nm{K\psi}^2+\nm{X\psi}^2+\tfrac1M\sum_a\ip{P_a\psi}{XP_a\psi}-\tfrac1{2M}\av{\Delta X}\ \ge\ \nm{K\psi}^2+\nm{X\psi}^2-\tfrac D{2M}.
+\end{equation}
+Let $y(t)=\nm{(K+X)\psi_t}$. The norm of $(\heff+U)\psi_t=(K+X+\dl)\psi_t$ does not depend on $t$. With $\ip\psi{K\psi}\le y$ we have $v_1(t)^2=2\av K/M\le2y(t)/M$, and
+\begin{equation}\label{eq:yt}
+y(t)\le y(0)+\nm{\dl\psi_0}+\nm{\dl\psi_t}\le y(0)+2\Bigl[d+w\,\bigl(2\sup_sy(s)/M\bigr)^{1/2}\Bigr].
+\end{equation}
+The right side is a concave function of $\sup y$, so $\sup_ty(t)$ is at most its largest fixed point $y_*$. (The supremum is finite, because $\nm{(\heff+U)\psi_t}$ is constant and $\dl$ is $K$-bounded with bound $0$.) Then for all times
+\begin{equation}\label{eq:v}
+v_1\le(2y_*/M)^{1/2},\qquad v_2=\tfrac2M\nm{K\psi_t}\le\tfrac2M\bigl(y_*^2+D/2M\bigr)^{1/2}.
+\end{equation}
+So the integrand in \eqref{eq:thm1} is bounded uniformly in time, and the error grows only linearly.
+
+\subsection{The probability to be outside}
+Let $\Omega\subset\R^3$ and $U_1\ge\sup_{R\notin\Omega}(-V_2(R))$, $U_1<U$. Outside $\Omega$ we have $X\ge U-U_1$. So
+\begin{equation}\label{eq:pout}
+\nm{1_{R\notin\Omega}\psi_t}\le\frac{\nm{X\psi_t}}{U-U_1}\le\frac{(y_*^2+D/2M)^{1/2}}{U-U_1}=:p,\qquad \text{Prob}(R\notin\Omega\text{ at time }t)\le(p+\Delta(t))^2,
+\end{equation}
+where $\Delta(t)$ is the right side of \eqref{eq:thm1}. This is Chebyshev's inequality for the energy; it includes tunnelling and every other way out.
+
+\subsection{The start}\label{sec:start}
+Now let $\eb$ be real and $\ab\eb$ symmetric under rotations about the $z$ axis, $\cE(0)=\cE_0\hat x$, $\cE_0>0$, $C=n_z$, $F_f:=\int f\,\ab\eb$. Since $1-\cos x\le x^2/2$,
+\[
+\ab{\cE(R)}^2=\iint\eb\cdot\eb'\cos(k(n-n')\cdot R)\ \ge\ \cE_0^2-\tfrac{k^2}2\iint\ab\eb\,\ab{\eb'}\,((n-n')\cdot R)^2 ,
+\]
+so $0\le X\le x_{00}+Q$ with $x_{00}=U-\frac\al4\cE_0^2$ and
+\begin{equation}\label{eq:Q}
+Q=K_x(x^2+y^2)+K_zz^2,\qquad K_x=\tfrac\al8k^2FF_{1-C^2},\qquad K_z=\tfrac\al4k^2\bigl(FF_{C^2}-F_C^2\bigr).
+\end{equation}
+Let $\psi_0$ be the ground state of $K+Q$, a Gaussian with energy $e_0=\Omega_x+\frac12\Omega_z$, $\Omega_j=(2K_j/M)^{1/2}$, and position variances $S_j=1/(2M\Omega_j)$. We may take $D=\frac\al2k^2(F^2-F_C^2)$, which equals $\Delta Q$. Use \eqref{eq:KX} for $X$ and for $x_{00}+Q$, and $0\le X\le x_{00}+Q$:
+\begin{equation}\label{eq:y0}
+y(0)^2\le(e_0+x_{00})^2+\tfrac1{2M}\bigl(\Delta Q-\av{\Delta X}_0\bigr).
+\end{equation}
+Here $\Delta X=\frac\al4k^2\iint\eb\cdot\eb'\ab{n-n'}^2\cos(k(n-n')\cdot R)$. In the Gaussian the mean of the cosine lies between $1-\frac{k^2}2[S_x\ab{n-n'}^2+S_z(C-C')^2]$ and $1$. With $J_4=\iint\ab\eb\ab{\eb'}\ab{n-n'}^4$ and $J_z=\iint\ab\eb\ab{\eb'}\ab{n-n'}^2(C-C')^2$,
+\begin{equation}\label{eq:lap}
+\Delta Q-\av{\Delta X}_0\le\tfrac\al4k^2\Bigl\{2(F^2-F_C^2)-2\bigl(\cE_0^2-\tfrac14F_{1-C^2}^2-\tfrac14(F_C+F_{C^2})^2\bigr)+\tfrac{k^2}2(S_xJ_4+S_zJ_z)\Bigr\},
+\end{equation}
+\[
+J_4=4\bigl(F^2-2F_C^2+F_{C^2}^2+\tfrac12F_{1-C^2}^2\bigr),\qquad J_z=4\bigl(FF_{C^2}-F_C^2\bigr)-4\bigl(F_{C^3}F_C-F_{C^2}^2\bigr).
+\]
+The first line uses $\iint\eb\cdot\eb'\ab{n-n'}^2=2\ab{\int\eb}^2-2\sum_{ij}(\int\eb_in_j)^2$ and, for the beam \eqref{eq:beam}, $\int\eb_xn_z=\frac12(F_C+F_{C^2})$, $\int\eb_zn_x=-\frac12F_{1-C^2}$, all other $\int\eb_in_j=0$.
+
+\section{The beam and the numbers}\label{sec:beam}
+\subsection{Closed form and power}
+For \eqref{eq:beam}, $\ab\eb=\mathcal N(1+C)e^{s(C-1)}$ and $(1+C)e(n)=\hat x-n\,n_x+\hat y\times n$. Put $\zeta=k[x^2+y^2+(z-ib)^2]^{1/2}$, $Z=(x,y,z-ib)$; $j_n$ are the spherical Bessel functions. Then
+\begin{equation}\label{eq:closed}
+\cE=4\pi\mathcal Ne^{-s}\Bigl\{\hat x\Bigl(j_0-\frac{j_1}\zeta\Bigr)+k^2x\,Z\,\frac{j_2}{\zeta^2}+ik\frac{j_1}\zeta\,(z-ib,0,-x)\Bigr\},
+\end{equation}
+which is an entire function of $x,y,z$. The flux of energy through a plane $z=\text{const}$ is $\frac1{2Z_0}(2\pi/k)^2\int\ab\eb^2\operatorname{sign}(C)\,\mathrm dn$, $Z_0=376.73\,\Omega$; the part with $C<0$ is smaller by the factor $7\cdot10^{-16}$. The moments $F_f$ and $\cE_0=\frac12F_{1+C}$ are elementary integrals.
+
+\subsection{The largest field}
+\begin{lemma}\label{lem:sup}
+$\sup_R\ab{\cE(R)}\le\cE_0+2F_-$ with $F_-=\int_{C<1/2}\ab\eb\le3\pi\mathcal Ne^{-s/2}/s$.
+\end{lemma}
+\begin{proof}
+$\ab{\cE(R)}\le\sup_v\int\ab{v\cdot\eb}$ over complex unit vectors $v$. For $C\ge\frac12$, $\eb_x>0$ and $2\ab{v\cdot\eb}\le\ab{v\cdot\eb}^2/\eb_x+\eb_x$. In the integral over $\phi$ the mixed terms $\eb_i\eb_j/\eb_x$, $i\ne j$, vanish by symmetry. The diagonal terms $\int\eb_y^2/\eb_x$ and $\int\eb_z^2/\eb_x$ are at most $\int\eb_x$ for each $C\ge\frac12$: the first since $(1-C)^2\le1+C$, the second since
+\[
+\int_0^{2\pi}\frac{(1-C^2)\cos^2\phi}{C\cos^2\phi+\sin^2\phi}\dd\phi=\frac{2\pi(1-C^2)}{\sqrt C(1+\sqrt C)}\le\pi(1+C),
+\]
+which is $2\le\sqrt C+3C$. So the part $C\ge\frac12$ contributes at most $\int_{C\ge1/2}\eb_x\le\cE_0+F_-$.
+\end{proof}
+So $U=\frac\al4(\cE_0+2F_-)^2$. The largest depth lies within $0.32\uK$ of the depth at the focus.
+
+\subsection{The field outside the region}
+In oblate coordinates $x^2+y^2=(\varsigma^2+1)(1-\eta^2)b^2$, $z=\varsigma\eta b$ we have $\ab{\Img\zeta}=s\ab\eta$, $\ab\zeta=s(\varsigma^2+\eta^2)^{1/2}$ and $\ab{j_n(\zeta)/\zeta^n}\le\cosh(s\eta)/(2n+1)!!$. For large $\ab\zeta$ we use that $\ab{\sin\zeta}$ and $\ab{\cos\zeta}$ are at most $\cosh(s\eta)$: with $\kappa=1/\ab\zeta$,
+\[\ab{j_0}\le\kappa\cosh(s\eta),\qquad\ab{j_1/\zeta}\le\kappa^2(1+\kappa)\cosh(s\eta),\qquad\ab{j_2/\zeta^2}\le\kappa^3(1+3\kappa+3\kappa^2)\cosh(s\eta).\]
+Let
+\[
+\Omega=\{\varsigma\le4,\ \ab\eta\ge0.9\}.
+\]
+In $\Omega$, $\ab z\le4b=11.81\um$ and $x^2+y^2\le0.19\,b^2(1+\varsigma^2)$ with $\varsigma\le\ab z/(0.9b)$; as $0.19^{1/2}b=1.287\um$ and $0.9b=2.657\um$, $\Omega$ is contained in the region \eqref{eq:region}. Outside $\Omega$ we insert the smaller of the two bounds for each of $j_0$, $j_1/\zeta$, $j_2/\zeta^2$ into the three components of \eqref{eq:closed}; the result is monotone in $\ab\zeta$, $x^2+y^2$, $\ab z$ and $\ab\eta$; taking the worst corner of each of many small boxes with $\varsigma\le60$, and one estimate for $\varsigma\ge60$, gives $\ab\cE\le0.29209\,\cE_0$ outside $\Omega$ (largest value found on a grid: $0.256\,\cE_0$). For $\varsigma\le3,\,2,\,1.5,\,1$ in place of $4$ the factors are $0.3434$, $0.4891$, $0.6102$, $0.7842$, which gives Table \ref{tab:regions}.
+
+\subsection{True oscillation frequencies}
+To second order in $R$, $\ab{\cE(R)}^2=\cE_0^2-k^2\sum_j(\cE_0h_j-\gamma_j^2)R_j^2+\dots$ with
+\[
+\begin{gathered}
+h_x=\tfrac18F_{(1-C^2)(1+3C)},\qquad h_y=\tfrac18F_{(1-C^2)(3+C)},\qquad h_z=\tfrac12F_{C^2(1+C)},\\
+\gamma_x=\tfrac12F_{1-C^2},\qquad \gamma_y=0,\qquad \gamma_z=\tfrac12(F_C+F_{C^2}).
+\end{gathered}
+\]
+So the frequencies of small oscillations in $V_2$ are $[\al k^2(\cE_0h_j-\gamma_j^2)/2M]^{1/2}$. The periods are $1.565$, $1.476$, $6.271\us$; those of the comparison potential $Q$ are $1.435\us$ and $5.918\us$.
+
+\subsection{The numbers of Theorem \ref{thm:2}}\label{sec:numbers}
+$\om=0.0428460$, $k=3.1266\cdot10^{-4}$, $s=17.436$, $F=4.2013\cdot10^{-5}$, $G=3.066\cdot10^{-7}$, $F/\cE_0=1.0286$, $\cE_0=2.098\cdot10^7$\,V/m; $N=8$, $N_1=5$, and
+\begin{equation}\label{eq:weights}
+(b_1,\dots,b_8)=(0.2454,\,0.2071,\,0.1598,\,0.1130,\,0.0775,\,0.0616,\,0.0518,\,0.0443).
+\end{equation}
+The gap condition is $8\om=0.3428<0.375$; the largest $c_m(b_n)$ is $c_8(b_8)\approx33$. The recursion gives
+\begin{center}
+\begin{tabular}{ccccccc}
+\toprule
+$\bar V_2$ & $\bar V_3$ & $\bar V_4$ & $\bar V_5$ & $\bar V_6$ & $\bar V_7$ & $\bar V_8$\\
+\midrule
+$2.01\cdot10^{-9}$ & $4.37\cdot10^{-14}$ & $1.20\cdot10^{-12}$ & $4.63\cdot10^{-16}$ & $8.83\cdot10^{-18}$ & $7.80\cdot10^{-20}$ & $4.26\cdot10^{-22}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+$C_0\le1.229\cdot10^{-4}$, $d\le6.52\cdot10^{-4}$ of the depth, $w\le3.44\cdot10^{-10}$. In temperature units: depth $598.8\uK$, $e_0=37.5\uK$, $x_{00}=0.32\uK$, $y(0)\le40.3\uK$, $y_*\le41.1\uK$, $(D/2M)^{1/2}\le34.0\uK$, $U-U_1\ge547.7\uK$; hence $p\le0.0972$. The integrand of \eqref{eq:thm1} is at most $7.93\cdot10^{-5}$ per second, and $\Delta(1\,\mathrm s)\le3.25\cdot10^{-4}$. With all digits kept, $(p+\Delta(1\,\mathrm s))^2\le0.0095$, and $\Delta^2\le1.1\cdot10^{-7}$. This proves Theorem \ref{thm:2}. Part (c) follows from $\nm{\dl\psi_t}\le d+wv_1$. \qed
+
+The largest parts of the error rate, per second, are the second-order Doppler term $[K,T_{n,1}]$ ($2.3\cdot10^{-5}$ in $R_2v_2$, $1.1\cdot10^{-5}$ in $R_1v_1$), $r\cdot E\,T_{8,0}$ ($6\cdot10^{-6}$), $w_2T_{7,0}+w_2T_{8,0}$ ($6\cdot10^{-6}$) and $w_2T_{n,1}$ ($1.1\cdot10^{-5}$). The motion of the atom limits the bound, not the ninth photon. If $T_{n,1}$ is left out, the first-order Doppler term alone destroys the bound after about a microsecond.
+
+\section{Programs and tests}\label{sec:tests}
+\emph{Program 1} (\texttt{bound.py}, \texttt{beam.py}, \texttt{table.py}) evaluates the formulas of Sections \ref{sec:bounds} to \ref{sec:beam} in interval arithmetic (mpmath), all roundings outward; the covering of the region outside $\Omega$ by boxes is done in double precision with a relative margin of $10^{-9}$. \emph{Program 2} (\texttt{second.cpp}) was written from the text of the proof with other methods for $\al$, for the moments of the beam and for the covering; it uses long double numbers without interval arithmetic. The two agree in all printed digits; for the field outside $\Omega$ its finer grid gives $0.2904$. The programs share the physical input constants (CODATA values), so their agreement does not test these.
+
+\emph{Tests in floating point; the proofs do not use them.}
+\begin{enumerate}[leftmargin=2em]
+\item \texttt{algebra.py}: the transformed Hamiltonian \eqref{eq:W} (without spin) as an identity of differential operators at random points, mass ratio $4$: relative defect $3\cdot10^{-18}$; with one wrong sign $0.27$. The recursion of Section \ref{sec:dress} with random Hermitian matrices: all $V_{n,l}$ symmetric to $6\cdot10^{-19}$, and the list of omitted products after \eqref{eq:res} complete to $6\cdot10^{-17}$. \texttt{toy.py}: an atom with five levels on a ring; the true evolution stays within the bound.
+\item \texttt{atomtest.py}: exact $T_{n,0}$ for hydrogen with fixed nucleus in a homogeneous field up to $n=7$. The weighted norms are below the bounds $t_n$, with ratios $0.89$, $0.07$, $0.009$ and then below $10^{-3}$: the constants are generous. $\al(0)=\frac92$, $\al(\om)=4.54938877\,a^3$. $V_{4,0}=-22.4\,F^4$, close to the static value $-1333.125/64=-20.8$ from the known hyperpolarisability \cite{Sewell}. Lemma \ref{lem:weight} for $2996$ random functions: largest ratio $0.997$, for the gradient $0.65$.
+\item \texttt{remainder.py}: the same atom in a field of $F=0.002$, which is $48$ times stronger than in Theorem \ref{thm:2}, over $50$ optical cycles, against the dressed state (Table \ref{tab:rem}). With the wrong sign of $V$ the error is $0.067$, so the test can fail. Its basis has $437$ states with energies up to $100$, which represent the continuum, and gives $\al$ to eight digits. The evolution is accurate to about $3\cdot10^{-11}$, so for $N=6$ and $N=8$ only an upper limit of the true error is given.
+\item \texttt{beamtest.py}: \eqref{eq:closed} against the integral \eqref{eq:beam} to $10^{-13}$, the power from the Poynting vector in the focal plane, the periods by finite differences, $y(0)$ by quadrature ($35.1\uK$, bound $40.3\uK$).
+\end{enumerate}
+\begin{table}[htbp]
+\caption{Test of the remainder on the hydrogen atom (fixed nucleus, $F=0.002$, $50$ cycles, floating point).}\label{tab:rem}
+\begin{tabular}{cccc}
+\toprule
+order $N$ & true error & norm of the exact residual $\times\,t$ & proved bound $R_0t$\\
+\midrule
+$2$ & $3.0\cdot10^{-6}$ & $3.4\cdot10^{-3}$ & $3.0\cdot10^{-2}$\\
+$4$ & $1.8\cdot10^{-9}$ & $3.1\cdot10^{-6}$ & $2.8\cdot10^{-4}$\\
+$6$ & $<3\cdot10^{-11}$ & $8.0\cdot10^{-9}$ & $4.4\cdot10^{-6}$\\
+$8$ & $<3\cdot10^{-11}$ & $6.1\cdot10^{-11}$ & $2.8\cdot10^{-6}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+In perturbation theory the true loss of the atom of Theorem \ref{thm:2} by twelve-photon ionisation is of the order $10^{-55}$ per second (floating point, not part of the programs published here). The bound $8\cdot10^{-5}$ per second is a property of the method.
+
+\begin{thebibliography}{99}
+\bibitem{Abanin} D.~Abanin, W.~De Roeck, W.~W. Ho, F.~Huveneers, \emph{A rigorous theory of many-body prethermalization for periodically driven and closed quantum systems}, Commun. Math. Phys. \textbf{354} (2017), 809--827.
+\bibitem{Amit25} O.~Amit, D.~Taray, V.~Wirthl, V.~Weis, M.~W. Syed, A.~Ozawa, et al., \emph{Towards trapping of hydrogen atoms for computable optical clock applications}, Phys. Rev. A \textbf{112} (2025), 033101.
+\bibitem{Antonelli} P.~Antonelli, A.~Athanassoulis, H.~Hajaiej, P.~Markowich, \emph{On the XFEL Schr\"odinger equation: highly oscillatory magnetic potentials and time averaging}, Arch. Ration. Mech. Anal. \textbf{211} (2014), 711--732; arXiv:1209.6089.
+\bibitem{Ashkin1970} A.~Ashkin, \emph{Acceleration and trapping of particles by radiation pressure}, Phys. Rev. Lett. \textbf{24} (1970), 156--159.
+\bibitem{Ashkin1978} A.~Ashkin, \emph{Trapping of atoms by resonance radiation pressure}, Phys. Rev. Lett. \textbf{40} (1978), 729--732.
+\bibitem{Askaryan} G.~A. Askar'yan, \emph{Effects of the gradient of a strong electromagnetic beam on electrons and atoms}, Sov. Phys. JETP \textbf{15} (1962), 1088--1090.
+\bibitem{BGK} L.~Bo\ss mann, R.~Grummt, M.~Kolb, \emph{On the dipole approximation with error estimates}, Lett. Math. Phys. \textbf{108} (2018), 185--193; arXiv:1309.1655.
+\bibitem{Burgarth} D.~Burgarth, R.~Hillier, D.~Lonigro, L.~Richter, \emph{The Floquet--Magnus expansion of unbounded operators}, arXiv:2605.23734 (2026).
+\bibitem{Chu86} S.~Chu, J.~E. Bjorkholm, A.~Ashkin, A.~Cable, \emph{Experimental observation of optically trapped atoms}, Phys. Rev. Lett. \textbf{57} (1986), 314--317.
+\bibitem{CombesThomas} J.~M. Combes, L.~Thomas, \emph{Asymptotic behaviour of eigenfunctions for multiparticle Schr\"odinger operators}, Commun. Math. Phys. \textbf{34} (1973), 251--270.
+\bibitem{CLT} O.~Costin, J.~L. Lebowitz, S.~Tanveer, \emph{Ionization of Coulomb systems in $\R^3$ by time periodic forcings of arbitrary size}, Commun. Math. Phys. \textbf{296} (2010), 681--738.
+\bibitem{Dey} A.~Dey, D.~Lonigro, K.~Yuasa, D.~Burgarth, \emph{Error bounds for the Floquet--Magnus expansion and their application to the semiclassical quantum Rabi model}, Phys. Rev. A \textbf{112} (2025), 053723; arXiv:2504.20533.
+\bibitem{Fried} D.~G. Fried, T.~C. Killian, L.~Willmann, D.~Landhuis, S.~C. Moss, D.~Kleppner, T.~J. Greytak, \emph{Bose--Einstein condensation of atomic hydrogen}, Phys. Rev. Lett. \textbf{81} (1998), 3811--3814.
+\bibitem{FKS} A.~Fring, V.~Kostrykin, R.~Schrader, \emph{On the absence of bound-state stabilization through short ultra-intense fields}, J. Phys. B \textbf{29} (1996), 5651--5671.
+\bibitem{GordonAshkin} J.~P. Gordon, A.~Ashkin, \emph{Motion of atoms in a radiation trap}, Phys. Rev. A \textbf{21} (1980), 1606--1617.
+\bibitem{GGS} S.~Graffi, V.~Grecchi, H.~J. Silverstone, \emph{Resonances and convergence of perturbation theory for $N$-body atomic systems in external AC-electric field}, Ann. Inst. H. Poincar\'e Phys. Th\'eor. \textbf{42} (1985), 215--234.
+\bibitem{GraffiYajima} S.~Graffi, K.~Yajima, \emph{Exterior complex scaling and the AC-Stark effect in a Coulomb field}, Commun. Math. Phys. \textbf{89} (1983), 277--301.
+\bibitem{Grimm} R.~Grimm, M.~Weidem\"uller, Y.~B. Ovchinnikov, \emph{Optical dipole traps for neutral atoms}, Adv. At. Mol. Opt. Phys. \textbf{42} (2000), 95--170; arXiv:physics/9902072.
+\bibitem{HRJ} G.~A. Hagedorn, V.~Rousse, S.~W. Jilcott, \emph{The AC Stark effect, time-dependent Born--Oppenheimer approximation, and Franck--Condon factors}, Ann. Henri Poincar\'e \textbf{7} (2006), 1065--1083.
+\bibitem{Jilcott} S.~W. Jilcott, \emph{The AC Stark effect and the time-dependent Born--Oppenheimer approximation}, Ann. Henri Poincar\'e \textbf{4} (2003), 947--972.
+\bibitem{Kawasaki} A.~Kawasaki, \emph{Magic wavelength for the hydrogen $1S$--$2S$ transition}, Phys. Rev. A \textbf{92} (2015), 042507.
+\bibitem{Letokhov} V.~S. Letokhov, \emph{Narrowing of the Doppler width in a standing light wave}, JETP Lett. \textbf{7} (1968), 272--275.
+\bibitem{MaIssue} GitHub user \texttt{yuema137}, \emph{A joint photon-space barrier for the driven Coulomb ground state}, note of 29 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/12859}.
+\bibitem{MartinezSordoni} A.~Martinez, V.~Sordoni, \emph{Twisted pseudodifferential calculus and application to the quantum evolution of molecules}, Mem. Amer. Math. Soc. \textbf{200} (2009), no.~936.
+\bibitem{Miller93} J.~D. Miller, R.~A. Cline, D.~J. Heinzen, \emph{Far-off-resonance optical trapping of atoms}, Phys. Rev. A \textbf{47} (1993), R4567--R4570.
+\bibitem{Mori} T.~Mori, T.~Kuwahara, K.~Saito, \emph{Rigorous bound on energy absorption and generic relaxation in periodically driven quantum systems}, Phys. Rev. Lett. \textbf{116} (2016), 120401; arXiv:1509.03968.
+\bibitem{Nenciu} G.~Nenciu, \emph{Linear adiabatic theory. Exponential estimates}, Commun. Math. Phys. \textbf{152} (1993), 479--496.
+\bibitem{OwnIon} \PaperAuthor, \emph{Almost every monochromatic field ionises the hydrogen atom}, 25 December 2026, \url{https://github.com/arhancanli/physics-papers/tree/main/almost-every-field-ionises-hydrogen}.
+\bibitem{OwnHalf} \PaperAuthor, \emph{The half-life of the hydrogen ground state in a weak, slowly oscillating electric field: the static exponent $2/3$ for most fields}, 25 December 2026, \url{https://github.com/arhancanli/physics-papers/tree/main/half-life-hydrogen-slow-field}.
+\bibitem{PST} G.~Panati, H.~Spohn, S.~Teufel, \emph{Space-adiabatic perturbation theory}, Adv. Theor. Math. Phys. \textbf{7} (2003), 145--204.
+\bibitem{Rahav} S.~Rahav, I.~Gilary, S.~Fishman, \emph{Effective Hamiltonians for periodically driven systems}, Phys. Rev. A \textbf{68} (2003), 013820.
+\bibitem{Scott24} J.~P. Scott, R.~M. Potvliege, D.~Carty, M.~P.~A. Jones, \emph{Trap induced broadening in a potential hydrogen lattice clock}, Metrologia \textbf{61} (2024), 025001.
+\bibitem{Sewell} G.~L. Sewell, \emph{Stark effect for a hydrogen atom in its ground state}, Proc. Cambridge Philos. Soc. \textbf{45} (1949), 678--679.
+\bibitem{Yajima82} K.~Yajima, \emph{Resonances for the AC-Stark effect}, Commun. Math. Phys. \textbf{87} (1982), 331--352.
+\end{thebibliography}
+\end{document}

@@ -174,6 +174,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | The photon pair of an atomic cascade, derived from an atom with Coulomb forces and the quantised field, in the limit of small coupling: polarisation, delay and Bell's inequality, mainly for a model of hydrogen | `photon-pair-of-an-atomic-cascade/` | complete |
 | Two electrons, two protons, one bond length: a computer-assisted proof that the ground-state energy curve of the hydrogen molecule with fixed protons has exactly one minimum | `two-electrons-one-bond-length/` | complete |
 | Auger electron or X-ray photon: the decay of a lithium-like ion with a K-shell hole in non-relativistic quantum electrodynamics, for large nuclear charge | `auger-or-x-ray/` | complete |
+| A focused laser beam holds a hydrogen atom for one second: a proof with explicit constants in the classical field | `atom-held-by-a-laser-beam/` | complete |
 
 More papers are added when their last checks are done.
 
