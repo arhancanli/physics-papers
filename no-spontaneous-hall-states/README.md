@@ -4,16 +4,20 @@ Arhan Canli
 
 | file | content |
 |---|---|
-| `no-spontaneous-hall-states.pdf`, `no-spontaneous-hall-states.tex`, `figure1.pdf` | the paper (version 1, 25 December 2026), its source and its figure |
+| `no-spontaneous-hall-states.pdf`, `no-spontaneous-hall-states.tex`, `figure1.pdf` | the paper (version 2, 31 December 2026; version 1: 25 December 2026), its source and its figure |
+| `lean/` | proof of Theorem 1.1 (dimension one and two) in Lean 4, with a README of its own |
 | `programs/` | tests of identities, signs and inequalities on small clusters, the figure |
 | `logs/` | reference output of the programs |
 | `verify.sh` | runs the programs |
-| `LICENSE` | CC BY 4.0 |
+| `LICENSE` | CC BY 4.0 for everything except `lean/`, which has the Apache License 2.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
 
 Home of this folder: https://github.com/arhancanli/physics-papers/tree/main/no-spontaneous-hall-states
 
-The proofs were made by AI systems; no human specialist has checked them.
+The proofs, the programs, the Lean files and the text were made by AI systems; no human specialist has checked them.
+
+Version 2 adds a proof in Lean 4 of the theorem on one and two dimensions (folder `lean`, Section 8 of the paper). Theorems, proofs, programs and
+numbers are those of version 1.
 
 ## The question
 
@@ -32,6 +36,16 @@ All statements hold at every positive temperature, for every periodic equilibriu
 3. Honeycomb lattice at half filling, hopping between neighbours, all real U and all V >= 0: no current on any bond.
 4. Heisenberg antiferromagnets on bipartite lattices: no scalar chirality. Hard-core bosons with hopping of one sign: no currents.
 
+## What has been checked in Lean 4
+
+- Theorem 1.1 completely: dimension one and two, every positive temperature, every periodic equilibrium state; also the honeycomb lattice with
+  U >= 3V >= 0 (no Haldane mass) and with V = 0 (no currents).
+- The bound for finite systems, without the rate.
+- Every model of the theorem (in case (b): with periodic mu) has a periodic equilibrium state, in every dimension; so the theorem does not speak about nothing.
+
+Not in Lean: Theorems 1.2 to 1.6 (points 2, 3 and 4 above, except what point 1 covers), and the variational principle, which connects condition (1.3) of the
+paper with the usual definition of equilibrium states; it is cited from the literature.
+
 ## What is not shown
 
 - Nothing about the Hubbard model with repulsion away from half filling, and nothing about loop currents in the cuprates.
@@ -44,7 +58,8 @@ All statements hold at every positive temperature, for every periodic equilibriu
 
 ## How to run the programs (this does not verify the proofs)
 
-The proofs do not use a computer. The programs use floating point arithmetic.
+The proofs in the paper do not use a computer. The programs use floating point arithmetic. The Lean files do not depend on them; `lean/README.md` says how to
+compile them.
 
 | program | what it does |
 |---|---|

@@ -1,0 +1,334 @@
+@theorem_one : ∀ {d n : ℕ},
+  d ≤ 2 →
+    ∀ (M : LatticeModel d n) (β : ℝ),
+      0 < β →
+        ∀ (ω : LState d n),
+          ω.Periodic →
+            (∀ (sub : Site d n → Bool),
+                (∀ (k : Fin d → ℤ) (x : Site d n), sub (shift k x) = sub x) →
+                  (∀ (x y : Site d n), M.t x y ≠ 0 → sub x ≠ sub y) →
+                    (∀ (V : Finset (Site d n)) (v : Site d n → ℝ), 0 ≤ ∑ x ∈ V, ∑ y ∈ V, M.W x y * v x * v y) →
+                      IsEquilibrium M.HR β ω →
+                        ∀ (x y : Site d n), sub x = sub y → ω.bond x y = if x = y then 1 else 0) ∧
+              (∀ (μ : Site d n → ℝ),
+                  (∀ (V : Finset (Site d n)) (v : Site d n → ℝ), 0 ≤ ∑ x ∈ V, ∑ y ∈ V, -M.W x y * v x * v y) →
+                    IsEquilibrium (M.HA μ) β ω → ∀ (x y : Site d n), (ω.bond x y).im = 0) ∧
+                ∀ (sub : Site d n → Bool),
+                  (∀ (k : Fin d → ℤ) (x : Site d n), sub (shift k x) = sub x) →
+                    (∀ (x y : Site d n), M.t x y ≠ 0 → sub x ≠ sub y) →
+                      ∀ (U : ℝ),
+                        (∀ (x y : Site d n), M.W x y = if x = y then U else 0) →
+                          IsEquilibrium M.HR β ω → ∀ (x y : Site d n), (ω.bond x y).im = 0
+@states_exist : ∀ {d n : ℕ} (M : LatticeModel d n) (β : ℝ),
+  0 < β →
+    (∃ ω, ω.Periodic ∧ IsEquilibrium M.HR β ω) ∧
+      ∀ (μ : Site d n → ℝ),
+        (∀ (k : Fin d → ℤ) (x : Site d n), μ (shift k x) = μ x) → ∃ ω, ω.Periodic ∧ IsEquilibrium (M.HA μ) β ω
+@honeycomb_haldane_mass : ∀ {t U V β : ℝ},
+  0 ≤ V →
+    3 * V ≤ U →
+      0 < β →
+        ∀ (ω : LState 2 2),
+          ω.Periodic →
+            IsEquilibrium (graphene t U V).HR β ω →
+              ∀ (x y : Site 2 2), x.orb = y.orb → Complex.I * (ω.bond x y - ω.bond y x) = 0
+structure NoHallState.Site (d n : ℕ) : Type
+number of parameters: 2
+fields:
+  NoHallState.Site.cell : Fin d → ℤ
+  NoHallState.Site.orb : Fin n
+constructor:
+  NoHallState.Site.mk {d n : ℕ} (cell : Fin d → ℤ) (orb : Fin n) : Site d n
+def NoHallState.shift : {d n : ℕ} → (Fin d → ℤ) → Site d n → Site d n :=
+fun {d n} k x => { cell := x.cell + k, orb := x.orb }
+structure NoHallState.LatticeModel (d n : ℕ) : Type
+number of parameters: 2
+fields:
+  NoHallState.LatticeModel.t : Site d n → Site d n → ℝ
+  NoHallState.LatticeModel.W : Site d n → Site d n → ℝ
+  NoHallState.LatticeModel.range : ℕ
+  NoHallState.LatticeModel.t_symm : ∀ (x y : Site d n), self.t x y = self.t y x
+  NoHallState.LatticeModel.t_periodic : ∀ (k : Fin d → ℤ) (x y : Site d n), self.t (shift k x) (shift k y) = self.t x y
+  NoHallState.LatticeModel.t_range : ∀ (x y : Site d n), self.range < nm (y.cell - x.cell) → self.t x y = 0
+  NoHallState.LatticeModel.W_symm : ∀ (x y : Site d n), self.W x y = self.W y x
+  NoHallState.LatticeModel.W_periodic : ∀ (k : Fin d → ℤ) (x y : Site d n), self.W (shift k x) (shift k y) = self.W x y
+  NoHallState.LatticeModel.W_summable : ∀ (x : Site d n), Summable fun y => |self.W x y|
+constructor:
+  NoHallState.LatticeModel.mk {d n : ℕ} (t W : Site d n → Site d n → ℝ) (range : ℕ)
+    (t_symm : ∀ (x y : Site d n), t x y = t y x)
+    (t_periodic : ∀ (k : Fin d → ℤ) (x y : Site d n), t (shift k x) (shift k y) = t x y)
+    (t_range : ∀ (x y : Site d n), range < nm (y.cell - x.cell) → t x y = 0)
+    (W_symm : ∀ (x y : Site d n), W x y = W y x)
+    (W_periodic : ∀ (k : Fin d → ℤ) (x y : Site d n), W (shift k x) (shift k y) = W x y)
+    (W_summable : ∀ (x : Site d n), Summable fun y => |W x y|) : LatticeModel d n
+inductive NoHallState.Spin : Type
+number of parameters: 0
+constructors:
+NoHallState.Spin.up : Spin
+NoHallState.Spin.dn : Spin
+@[reducible] def NoHallState.Conf : Type → Type :=
+fun Λ => Finset Λ × Finset Λ
+def NoHallState.sg : {Λ : Type} → [LinearOrder Λ] → Λ → Finset Λ → ℂ :=
+fun {Λ} [LinearOrder Λ] u S => (-1) ^ #({x ∈ S | x < u})
+def NoHallState.fa : {Λ : Type} → [LinearOrder Λ] → Λ → Matrix (Finset Λ) (Finset Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] u => Matrix.of fun S T => if u ∈ T ∧ S = T.erase u then sg u T else 0
+def NoHallState.par : {Λ : Type} → [LinearOrder Λ] → Matrix (Finset Λ) (Finset Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] => Matrix.diagonal fun S => (-1) ^ #S
+def NoHallState.cE : {Λ : Type} → [LinearOrder Λ] → Λ → Spin → Matrix (Conf Λ) (Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] x x_1 =>
+  match x_1 with
+  | Spin.up => Matrix.kroneckerMap (fun x1 x2 => x1 * x2) (fa x) 1
+  | Spin.dn => Matrix.kroneckerMap (fun x1 x2 => x1 * x2) par (fa x)
+def NoHallState.cV : {d n : ℕ} → (V : Finset (Site d n)) → Site d n → Spin → Matrix (Conf ↥V) (Conf ↥V) ℂ :=
+fun {d n} V x s => if h : x ∈ V then cE ⟨x, h⟩ s else 0
+def NoHallState.numV : {d n : ℕ} → (V : Finset (Site d n)) → Site d n → Matrix (Conf ↥V) (Conf ↥V) ℂ :=
+fun {d n} V x => ∑ s, (cV V x s).conjTranspose * cV V x s
+def NoHallState.LatticeModel.kinetic : {d n : ℕ} →
+  LatticeModel d n → (V : Finset (Site d n)) → Matrix (Conf ↥V) (Conf ↥V) ℂ :=
+fun {d n} M V => ∑ x ∈ V, ∑ y ∈ V, ↑(M.t x y) • ∑ s, (cV V x s).conjTranspose * cV V y s
+def NoHallState.LatticeModel.HR : {d n : ℕ} →
+  LatticeModel d n → (V : Finset (Site d n)) → Matrix (Conf ↥V) (Conf ↥V) ℂ :=
+fun {d n} M V => M.kinetic V + (1 / 2) • ∑ x ∈ V, ∑ y ∈ V, ↑(M.W x y) • ((numV V x - 1) * (numV V y - 1))
+def NoHallState.LatticeModel.HA : {d n : ℕ} →
+  LatticeModel d n → (Site d n → ℝ) → (V : Finset (Site d n)) → Matrix (Conf ↥V) (Conf ↥V) ℂ :=
+fun {d n} M μ V =>
+  M.kinetic V + (1 / 2) • ∑ x ∈ V, ∑ y ∈ V, ↑(M.W x y) • (numV V x * numV V y) - ∑ x ∈ V, ↑(μ x) • numV V x
+def NoHallState.FormNonneg : {d n : ℕ} → (Site d n → Site d n → ℝ) → Prop :=
+fun {d n} W => ∀ (V : Finset (Site d n)) (v : Site d n → ℝ), 0 ≤ ∑ x ∈ V, ∑ y ∈ V, W x y * v x * v y
+@[reducible] def NoHallState.Letter : ℕ → ℕ → Type :=
+fun d n => Site d n × Spin × Bool
+def NoHallState.wordV : {d n : ℕ} → (V : Finset (Site d n)) → List (Letter d n) → Matrix (Conf ↥V) (Conf ↥V) ℂ :=
+fun {d n} V w => (List.map (fun l => if l.2.2 = true then (cV V l.1 l.2.1).conjTranspose else cV V l.1 l.2.1) w).prod
+structure NoHallState.LState (d n : ℕ) : Type
+number of parameters: 2
+fields:
+  NoHallState.LState.ρ : (V : Finset (Site d n)) → Matrix (Conf ↥V) (Conf ↥V) ℂ
+  NoHallState.LState.pos : ∀ (V : Finset (Site d n)), (self.ρ V).PosSemidef
+  NoHallState.LState.tr : ∀ (V : Finset (Site d n)), (self.ρ V).trace = 1
+  NoHallState.LState.cons : ∀ (V V' : Finset (Site d n)),
+      V ⊆ V' →
+        ∀ (w : List (Letter d n)), (∀ l ∈ w, l.1 ∈ V) → (self.ρ V * wordV V w).trace = (self.ρ V' * wordV V' w).trace
+constructor:
+  NoHallState.LState.mk {d n : ℕ} (ρ : (V : Finset (Site d n)) → Matrix (Conf ↥V) (Conf ↥V) ℂ)
+    (pos : ∀ (V : Finset (Site d n)), (ρ V).PosSemidef) (tr : ∀ (V : Finset (Site d n)), (ρ V).trace = 1)
+    (cons :
+      ∀ (V V' : Finset (Site d n)),
+        V ⊆ V' → ∀ (w : List (Letter d n)), (∀ l ∈ w, l.1 ∈ V) → (ρ V * wordV V w).trace = (ρ V' * wordV V' w).trace) :
+    LState d n
+def NoHallState.supp : {d n : ℕ} → List (Letter d n) → Finset (Site d n) :=
+fun {d n} w => (List.map Prod.fst w).toFinset
+def NoHallState.LState.mean : {d n : ℕ} → LState d n → List (Letter d n) → ℂ :=
+fun {d n} ω w => (ω.ρ (supp w) * wordV (supp w) w).trace
+def NoHallState.shiftWord : {d n : ℕ} → (Fin d → ℤ) → List (Letter d n) → List (Letter d n) :=
+fun {d n} k w => List.map (fun l => (shift k l.1, l.2)) w
+def NoHallState.LState.Periodic : {d n : ℕ} → LState d n → Prop :=
+fun {d n} ω => ∃ p, 0 < p ∧ ∀ (k : Fin d → ℤ) (w : List (Letter d n)), ω.mean (shiftWord (↑p • k) w) = ω.mean w
+def NoHallState.LState.bond : {d n : ℕ} → LState d n → Site d n → Site d n → ℂ :=
+fun {d n} ω x y => ∑ s, ω.mean [(x, s, true), (y, s, false)]
+def NoHallState.nm : {d : ℕ} → (Fin d → ℤ) → ℕ :=
+fun {d} z => univ.sup fun i => (z i).natAbs
+def NoHallState.cube : (d : ℕ) → ℕ → Finset (Fin d → ℤ) :=
+fun d r => Fintype.piFinset fun x => Icc (-↑r) ↑r
+def NoHallState.box : (d n : ℕ) → ℕ → Finset (Site d n) :=
+fun d n L => map (siteEquiv d n).symm.toEmbedding (cube d L ×ˢ univ)
+def NoHallState.entropy.{u_1} : {n : Type u_1} →
+  [Fintype n] → [DecidableEq n] → {ρ : Matrix n n ℂ} → ρ.IsHermitian → ℝ :=
+fun {n} [Fintype n] [DecidableEq n] {ρ} h => ∑ i, (h.eigenvalues i).negMulLog
+def NoHallState.Zp.{u_1} : {n : Type u_1} → [Fintype n] → [DecidableEq n] → Matrix n n ℂ → ℝ :=
+fun {n} [Fintype n] [DecidableEq n] K => (NormedSpace.exp K).trace.re
+def NoHallState.IsEquilibrium : {d n : ℕ} →
+  ((V : Finset (Site d n)) → Matrix (Conf ↥V) (Conf ↥V) ℂ) → ℝ → LState d n → Prop :=
+fun {d n} H β ω =>
+  Filter.Tendsto
+    (fun L =>
+      (β * (ω.ρ (box d n L) * H (box d n L)).trace.re - entropy ⋯ + Real.log (Zp (-(↑β • H (box d n L))))) /
+        ↑(#(box d n L)))
+    Filter.atTop (nhds 0)
+def NoHallState.currentV : {d n : ℕ} →
+  LatticeModel d n → (V : Finset (Site d n)) → Site d n → Site d n → Matrix (Conf ↥V) (Conf ↥V) ℂ :=
+fun {d n} M V x y =>
+  (Complex.I * ↑(M.t x y)) • ∑ s, ((cV V x s).conjTranspose * cV V y s - (cV V y s).conjTranspose * cV V x s)
+def NoHallState.LState.current : {d n : ℕ} → LState d n → LatticeModel d n → Site d n → Site d n → ℂ :=
+fun {d n} ω M x y => (ω.ρ {x, y} * currentV M {x, y} x y).trace
+def NoHallState.nbCells : Finset (Fin 2 → ℤ) :=
+{0, ![-1, 0], ![0, -1]}
+def NoHallState.Nb : Site 2 2 → Site 2 2 → Prop :=
+fun x y => x.orb = 0 ∧ y.orb = 1 ∧ y.cell - x.cell ∈ nbCells ∨ x.orb = 1 ∧ y.orb = 0 ∧ x.cell - y.cell ∈ nbCells
+def NoHallState.graT : ℝ → Site 2 2 → Site 2 2 → ℝ :=
+fun t x y => if Nb x y then t else 0
+def NoHallState.graW : ℝ → ℝ → Site 2 2 → Site 2 2 → ℝ :=
+fun U V x y => if x = y then U else if Nb x y then V else 0
+def NoHallState.graphene : ℝ → ℝ → ℝ → LatticeModel 2 2 :=
+fun t U V =>
+  { t := graT t, W := graW U V, range := 1, t_symm := ⋯, t_periodic := ⋯, t_range := ⋯, W_symm := ⋯, W_periodic := ⋯,
+    W_summable := ⋯ }
+def NoHallState.Orb : {d n : ℕ} → ℕ → Site d n → Site d n → Site d n → Site d n → Prop :=
+fun {d n} p x y u v => ∃ k, u = shift (↑p • k) x ∧ v = shift (↑p • k) y
+def NoHallState.src : {d n : ℕ} → ℕ → ℂ → Site d n → Site d n → Site d n → Site d n → ℂ :=
+fun {d n} p ζ x y u v => (if Orb p x y u v then ζ else 0) + if Orb p y x u v then (starRingEnd ℂ) ζ else 0
+def NoHallState.JV : {d n : ℕ} → ℕ → ℂ → Site d n → Site d n → (V : Finset (Site d n)) → Matrix (Conf ↥V) (Conf ↥V) ℂ :=
+fun {d n} p ζ x y V =>
+  Q (Matrix.kroneckerMap (fun x1 x2 => x1 * x2) (res V (src p ζ x y)) 1) - (res V (src p ζ x y)).trace • 1
+@car : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ], CAR fun i => cE i.1 i.2
+@no_spontaneous_hall_state : ∀ {d n : ℕ},
+  d ≤ 2 →
+    ∀ (M : LatticeModel d n) {β : ℝ},
+      0 < β →
+        ∀ {ω : LState d n},
+          ω.Periodic →
+            (∀ (sub : Site d n → Bool),
+                (∀ (k : Fin d → ℤ) (x : Site d n), sub (shift k x) = sub x) →
+                  (∀ (x y : Site d n), sub x = sub y → M.t x y = 0) →
+                    FormNonneg M.W →
+                      IsEquilibrium M.HR β ω →
+                        ∀ (x y : Site d n), sub x = sub y → ω.bond x y = if x = y then 1 else 0) ∧
+              (∀ (μ : Site d n → ℝ),
+                  (FormNonneg fun x y => -M.W x y) →
+                    IsEquilibrium (M.HA μ) β ω → ∀ (x y : Site d n), (ω.bond x y).im = 0) ∧
+                ∀ (sub : Site d n → Bool),
+                  (∀ (k : Fin d → ℤ) (x : Site d n), sub (shift k x) = sub x) →
+                    (∀ (x y : Site d n), sub x = sub y → M.t x y = 0) →
+                      ∀ (U : ℝ),
+                        (∀ (x y : Site d n), M.W x y = if x = y then U else 0) →
+                          IsEquilibrium M.HR β ω → ∀ (x y : Site d n), (ω.bond x y).im = 0
+@no_haldane_mass : ∀ {d n : ℕ},
+  d ≤ 2 →
+    ∀ (M : LatticeModel d n) (sub : Site d n → Bool),
+      (∀ (k : Fin d → ℤ) (x : Site d n), sub (shift k x) = sub x) →
+        (∀ (x y : Site d n), sub x = sub y → M.t x y = 0) →
+          FormNonneg M.W →
+            ∀ {β : ℝ},
+              0 < β →
+                ∀ {ω : LState d n},
+                  ω.Periodic →
+                    IsEquilibrium M.HR β ω → ∀ (x y : Site d n), sub x = sub y → ω.bond x y = if x = y then 1 else 0
+@no_current_attraction : ∀ {d n : ℕ},
+  d ≤ 2 →
+    ∀ (M : LatticeModel d n) (μ : Site d n → ℝ),
+      (FormNonneg fun x y => -M.W x y) →
+        ∀ {β : ℝ},
+          0 < β → ∀ {ω : LState d n}, ω.Periodic → IsEquilibrium (M.HA μ) β ω → ∀ (x y : Site d n), (ω.bond x y).im = 0
+@no_current_hubbard : ∀ {d n : ℕ},
+  d ≤ 2 →
+    ∀ (M : LatticeModel d n) (sub : Site d n → Bool),
+      (∀ (k : Fin d → ℤ) (x : Site d n), sub (shift k x) = sub x) →
+        (∀ (x y : Site d n), sub x = sub y → M.t x y = 0) →
+          ∀ (U : ℝ),
+            (∀ (x y : Site d n), M.W x y = if x = y then U else 0) →
+              ∀ {β : ℝ},
+                0 < β →
+                  ∀ {ω : LState d n}, ω.Periodic → IsEquilibrium M.HR β ω → ∀ (x y : Site d n), (ω.bond x y).im = 0
+@uniform_bound_a : ∀ {d n : ℕ},
+  d ≤ 2 →
+    ∀ (M : LatticeModel d n) {β : ℝ},
+      0 < β →
+        ∀ (sub : Site d n → Bool),
+          (∀ (k : Fin d → ℤ) (x : Site d n), sub (shift k x) = sub x) →
+            (∀ (x y : Site d n), sub x = sub y → M.t x y = 0) →
+              FormNonneg M.W →
+                ∀ (p : ℕ) (ζ : ℂ) (x y : Site d n),
+                  sub x = sub y →
+                    ∀ {η : ℝ},
+                      0 < η →
+                        ∃ l₁,
+                          0 < l₁ ∧
+                            ∀ (l : ℝ),
+                              |l| ≤ l₁ →
+                                ∀ (V : Finset (Site d n)),
+                                  Real.log (Zp (-(↑β • (M.HR V + ↑l • JV p ζ x y V)))) ≤
+                                    Real.log (Zp (-(↑β • M.HR V))) + η * |l| * ↑(#V)
+@uniform_bound_b : ∀ {d n : ℕ},
+  d ≤ 2 →
+    ∀ (M : LatticeModel d n) (μ : Site d n → ℝ) {β : ℝ},
+      0 < β →
+        (FormNonneg fun x y => -M.W x y) →
+          ∀ (p : ℕ) (x y : Site d n) {η : ℝ},
+            0 < η →
+              ∃ l₁,
+                0 < l₁ ∧
+                  ∀ (l : ℝ),
+                    |l| ≤ l₁ →
+                      ∀ (V : Finset (Site d n)),
+                        Real.log (Zp (-(↑β • (M.HA μ V + ↑l • JV p Complex.I x y V)))) ≤
+                          Real.log (Zp (-(↑β • M.HA μ V))) + η * |l| * ↑(#V)
+@uniform_bound_c : ∀ {d n : ℕ},
+  d ≤ 2 →
+    ∀ (M : LatticeModel d n) {β : ℝ},
+      0 < β →
+        ∀ (sub : Site d n → Bool),
+          (∀ (k : Fin d → ℤ) (x : Site d n), sub (shift k x) = sub x) →
+            (∀ (x y : Site d n), sub x = sub y → M.t x y = 0) →
+              (∀ (x y : Site d n), x ≠ y → M.W x y = 0) →
+                ∀ (p : ℕ) (x y : Site d n),
+                  sub x ≠ sub y →
+                    ∀ {η : ℝ},
+                      0 < η →
+                        ∃ l₁,
+                          0 < l₁ ∧
+                            ∀ (l : ℝ),
+                              |l| ≤ l₁ →
+                                ∀ (V : Finset (Site d n)),
+                                  Real.log (Zp (-(↑β • (M.HR V + ↑l • JV p Complex.I x y V)))) ≤
+                                    Real.log (Zp (-(↑β • M.HR V))) + η * |l| * ↑(#V)
+@graphene_no_haldane_mass : ∀ {t U V : ℝ},
+  0 ≤ V →
+    3 * V ≤ U →
+      ∀ {β : ℝ},
+        0 < β →
+          ∀ {ω : LState 2 2},
+            ω.Periodic →
+              IsEquilibrium (graphene t U V).HR β ω →
+                ∀ (x y : Site 2 2), x.orb = y.orb → ω.bond x y = if x = y then 1 else 0
+graphene_no_current : ∀ (t U : ℝ) {β : ℝ},
+  0 < β →
+    ∀ {ω : LState 2 2}, ω.Periodic → IsEquilibrium (graphene t U 0).HR β ω → ∀ (x y : Site 2 2), (ω.bond x y).im = 0
+@no_current : ∀ {d n : ℕ} {ω : LState d n} {x y : Site d n},
+  (ω.bond x y).im = 0 → ∀ (M : LatticeModel d n), ω.current M x y = 0
+@equilibrium_exists_R : ∀ {d n : ℕ} (M : LatticeModel d n) {β : ℝ}, 0 < β → ∃ ω, ω.Periodic ∧ IsEquilibrium M.HR β ω
+@equilibrium_exists_A : ∀ {d n : ℕ} (M : LatticeModel d n) (μ : Site d n → ℝ),
+  (∀ (k : Fin d → ℤ) (x : Site d n), μ (shift k x) = μ x) →
+    ∀ {β : ℝ}, 0 < β → ∃ ω, ω.Periodic ∧ IsEquilibrium (M.HA μ) β ω
+@atomic_equilibrium : ∀ {d n : ℕ} (β ε : ℝ),
+  IsEquilibrium (atomicModel d n ε).HR β (atomic d n (Real.exp (-(β * ε))) ⋯) ∧
+    IsEquilibrium ((atomicModel d n 0).HA fun x => -ε) β (atomic d n (Real.exp (-(β * ε))) ⋯)
+@atomic_periodic : ∀ {d n : ℕ} {q : ℝ} (hq : 0 < q), (atomic d n q hq).Periodic
+@atomic_charge : ∀ {d n : ℕ} {q : ℝ} (hq : 0 < q) (x : Site d n), (atomic d n q hq).bond x x = ↑(2 * q / (1 + q))
+variant_without_bipartite_false : ¬∀ (d n : ℕ),
+    d ≤ 2 →
+      ∀ (M : LatticeModel d n) (sub : Site d n → Bool),
+        (∀ (k : Fin d → ℤ) (x : Site d n), sub (shift k x) = sub x) →
+          FormNonneg M.W →
+            ∀ (β : ℝ),
+              0 < β →
+                ∀ (ω : LState d n),
+                  ω.Periodic →
+                    IsEquilibrium M.HR β ω → ∀ (x y : Site d n), sub x = sub y → ω.bond x y = if x = y then 1 else 0
+variant_charge_one_false : ¬∀ (d n : ℕ),
+    d ≤ 2 →
+      ∀ (M : LatticeModel d n) (μ : Site d n → ℝ),
+        (FormNonneg fun x y => -M.W x y) →
+          ∀ (β : ℝ),
+            0 < β →
+              ∀ (ω : LState d n),
+                ω.Periodic → IsEquilibrium (M.HA μ) β ω → ∀ (x y : Site d n), ω.bond x y = if x = y then 1 else 0
+'theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'states_exist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'honeycomb_haldane_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.no_spontaneous_hall_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.no_haldane_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.no_current_attraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.no_current_hubbard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.uniform_bound_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.uniform_bound_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.uniform_bound_c' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.graphene_no_haldane_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.graphene_no_current' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.car' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.no_current' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.equilibrium_exists_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.equilibrium_exists_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.atomic_equilibrium' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.atomic_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.atomic_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.variant_without_bipartite_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoHallState.variant_charge_one_false' depends on axioms: [propext, Classical.choice, Quot.sound]

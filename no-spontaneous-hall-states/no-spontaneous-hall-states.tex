@@ -53,15 +53,18 @@
 \newcommand{\bigabs}[1]{\bigl\lvert#1\bigr\rvert}
 \newcommand{\norm}[1]{\lVert#1\rVert}
 \newcommand{\bS}{\mathbf S}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\path{#1}}
+\newcommand{\FarmResult}{On 31 December 2026 the 26 files of \file{NoHallState} were rebuilt from an empty folder on a second computer; the build had no error and printed the same axioms, \file{leanchecker}, which comes with Lean and replays all declarations, accepted all 26 files, and \file{nanoda}, a second proof checker written independently in Rust, checked 53\,278 declarations without a type error.}
 
 \title[Absence of spontaneous Hall states]{Absence of spontaneous Hall states\\ in half-filled bipartite and attractive Hubbard models\\ at positive temperature}
 \author{\PaperAuthor}
-\date{Version 1, 25 December 2026}
+\date{Version 2, 31 December 2026: a proof of Theorem~\ref{thm:2d} in Lean 4 added (Section~\ref{sec:lean}), no theorem changed. Version 1: 25 December 2026}
 \subjclass[2020]{Primary 82B10; Secondary 82B20, 82D20, 81V74}
 \keywords{Hubbard model, time reversal, Haldane mass, loop currents, scalar chirality, reflection positivity, KMS states}
 \begin{document}
 \begin{abstract}
-A magnetic field drives the electrons of a thin conductor sideways; this is the Hall effect. In 1988 Haldane described a crystal that shows the effect without a net magnetic field: its electrons circulate in the same sense in every cell. Can electrons choose such a circulation by themselves, only because they interact? We prove for several standard lattice models that this does not happen at any positive temperature. The models are the Hubbard model with repulsion at half filling on bipartite lattices, the Hubbard model with attraction at every filling on every lattice, and spinless electrons at half filling with repulsion between neighbours. In these models no periodic equilibrium state of the infinite lattice has a Haldane mass, a scalar spin chirality or a Hall part in its linear response. With spin, the matrix of the interaction has to be definite; on the honeycomb lattice with a coupling $U$ on the sites and a repulsion $V$ between neighbours this means $\abs U>3V$. On the honeycomb lattice at half filling we also prove, for all real $U$ and all $V\ge0$, that no current flows on any bond. In one and two dimensions the central statement has a short and complete proof, which also gives a bound for finite systems.
+A magnetic field drives the electrons of a thin conductor sideways; this is the Hall effect. In 1988 Haldane described a crystal that shows the effect without a net magnetic field: its electrons circulate in the same sense in every cell. Can electrons choose such a circulation by themselves, only because they interact? We prove for several standard lattice models that this does not happen at any positive temperature. The models are the Hubbard model with repulsion at half filling on bipartite lattices, the Hubbard model with attraction at every filling on every lattice, and spinless electrons at half filling with repulsion between neighbours. In these models no periodic equilibrium state of the infinite lattice has a Haldane mass, a scalar spin chirality or a Hall part in its linear response. With spin, the matrix of the interaction has to be definite; on the honeycomb lattice with a coupling $U$ on the sites and a repulsion $V$ between neighbours this means $\abs U>3V$. On the honeycomb lattice at half filling we also prove, for all real $U$ and all $V\ge0$, that no current flows on any bond. In one and two dimensions the central statement has a short and complete proof, which also gives a bound for finite systems. The theorem on one and two dimensions has also been proved in the proof assistant Lean~4; the other theorems have not.
 
 \emph{Limits.} For repulsion we do not cover fillings other than one half, hopping between second neighbours, lattices that are not bipartite, the Haldane mass on the honeycomb lattice for $\abs U<3V$, and, in general, staggered currents; a simulation found such currents in a model with two layers. So real graphene is not covered, and nothing follows about loop currents in the cuprates. At temperature zero we only treat limits of states of positive temperature. \PaperAIStatement
 \end{abstract}
@@ -707,6 +710,40 @@ For the honeycomb lattice with couplings $U$, $V$ and $V_2$ on the sites, betwee
 The proofs do not use a computer. The folder of this paper, at \url{https://github.com/arhancanli/physics-papers/tree/main/no-spontaneous-hall-states}, has programs that test Table~\ref{tab:1} (two programs written separately), Lemma~\ref{lem:glue} with a control in which $W$ is not positive, the ingredients of Lemma~\ref{lem:MW}, the bounds for insertions, the signs and the closed ring of Section~\ref{sec:poshoney}, and the eigenvalues of Remark~\ref{rem:graphene}, all on small clusters in floating point arithmetic. Such tests do not prove the theorems.
 \end{remark}
 
+\section{What has been checked in Lean}\label{sec:lean}
+Theorem~\ref{thm:2d}, the theorem on one and two dimensions, has been proved in the proof assistant Lean~4 \cite{Lean} with its library Mathlib \cite{Mathlib}. The files are in the folder \file{lean} at \url{https://github.com/arhancanli/physics-papers/tree/main/no-spontaneous-hall-states}; \file{lean/README.md} says how to compile them. The proofs contain no gap and use only the three standard axioms of Lean.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.56\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}@{}}
+\toprule
+this paper & Lean\\
+\midrule
+Theorem~\ref{thm:2d}, all three parts in one statement & \lean{theorem\_one}\\
+its parts (a), (b), (c) & \lean{no\_haldane\_mass}, \lean{no\_current\_attraction}, \lean{no\_current\_hubbard}\\
+honeycomb lattice, $U\ge3V\ge0$: the conclusion of (a); $V=0$, all real $U$: the conclusion of (b) & \lean{graphene\_no\_haldane\_mass}, \lean{graphene\_no\_current}\\
+\eqref{eq:finite} and the same bound for (b) and (c), without the rate & \lean{uniform\_bound\_a}, \lean{uniform\_bound\_b}, \lean{uniform\_bound\_c}\\
+every model (with \eqref{eq:HA}: for periodic $\mu$) has a periodic equilibrium state, in every dimension & \lean{states\_exist}\\
+canonical anticommutation relations & \lean{car}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{What the Lean statements say.} A site is a cell $z\in\Z^d$ together with one of $n$ places in the cell; every set $\La$ of Section~\ref{sec:model} has this form. The operators $c_{xs}$ are matrices on the Fock space of a finite set $V$ of sites, and $H_V$ is the sum of the terms of \eqref{eq:HR} or \eqref{eq:HA} in $V$. A state of the infinite lattice is a family of density matrices, one for each finite set, that give every product of operators $c,c\dg$ the same mean in every set that contains its sites. This includes all states on the even operators. A state is periodic if it is invariant under $p\Z^d$ for some $p\ge1$. An equilibrium state is a state with \eqref{eq:E} along the cubes $\{-L,\dots,L\}^d$ of cells. That these are the states with maximal entropy density minus $\beta$ times energy density is the variational principle, which we cite; it is not proved in Lean, and neither is the relation to the KMS condition. The models in Lean are a little more general: the graph of the hopping need not be connected, in \eqref{eq:HA} terms $t_{xx}$ are allowed, and $\mu$ need not be periodic. In (b) and (c) the number $\sum_s\om(c\dg_{xs}c_{ys})$ is real for all pairs of sites, also for pairs without hopping.
+
+\emph{Where the Lean proof differs from Section~\ref{sec:2d}.} Lemma~\ref{lem:glue} is proved in the same way. Lemma~\ref{lem:MW} is replaced: instead of a mixture of rotated states and a comparison of entropies, Bogoliubov's inequality is applied to a rotation of the spin whose angle fades out logarithmically around the pair $x,y$. This gives, for every $\eta>0$, a $\la_1>0$ such that
+\[
+ \log\Tr e^{-\beta(H_V+\la J_V^-)}\le\log\Tr e^{-\beta H_V}+\eta\abs\la\,\abs V\qquad\text{for $\abs\la\le\la_1$ and every finite set $V$.}
+\]
+There is no boundary term, but also no rate; the factor $C/\sqrt{\log(1/\abs\la)}$ of \eqref{eq:finite} is not in Lean.
+
+\emph{Not in Lean.} Theorems~\ref{thm:spin} to~\ref{thm:spins}: every statement on three or more dimensions, on the Hall response, on currents on the honeycomb lattice with $V>0$, on spinless electrons, on spins and on bosons. For these the proofs of this paper are the only support.
+
+\emph{Existence.} For every model with \eqref{eq:HR}, and for every model with \eqref{eq:HA} and periodic $\mu$, it is proved in Lean that a periodic equilibrium state exists, for every $d$ and every $\beta>0$ (\lean{states\_exist}); the state found is invariant under all translations of $\Z^d$ (\lean{exists\_state} in \file{Existence.lean}). This is known in general. In Lean \eqref{eq:E} is asked and proved along the cubes; for periodic states this is the same as along all boxes, because the densities have limits \cite{AM,BR,Is}. The proof takes the Gibbs states of large cubes, averages them over translations and passes to a limit. For electrons that neither hop nor interact the state is given explicitly; its mean charge is $2/(1+e^{\beta\eps})$ for the energy $\eps$ of an electron (\lean{atomic\_equilibrium}, \lean{atomic\_charge}).
+
+\emph{Checks.} Two wrong variants are refuted in Lean: (a) for all lattices and all real periodic $t$, with terms $t_{xx}$ allowed (\lean{variant\_without\_bipartite\_false}), and (b) with the conclusion of (a) (\lean{variant\_charge\_one\_false}). Another AI system, which had not taken part in the Lean files, compared the definitions and statements with this paper word by word, added the files \file{Statements.lean}, with Theorem~\ref{thm:2d} in the words of this paper, and \file{Control.lean}, and computed examples with a program of its own, in floating point arithmetic. For copies of a cell of three sites $A,B,A'$ with the hopping amplitudes $1$ and $0.7$, $U=4$, $V=1$ and $\beta=2$, the numbers $\sum_s\om(c\dg_{xs}c_{ys})$ are $-0.5345$ for $A,B$, $-0.3037$ for $B,A'$, $0$ for $A,A'$ and $1$ for $x=y$. With an imaginary hopping $0.3\,\ii$ between second neighbours on a square the Haldane mass is not zero, as it must be. Lean checks that the proofs prove the statements; that the statements say what is meant has to be checked by a reader. \FarmResult
+
+\emph{Changes.} Version~2 adds this section, the folder \file{lean}, one sentence in the abstract and two references. Theorems, proofs, programs and numbers are those of version~1.
+
 \begin{thebibliography}{99}\footnotesize
 \bibitem{AM} H.~Araki, H.~Moriya, Equilibrium statistical mechanics of fermion lattice systems, \emph{Rev. Math. Phys.} \textbf{15} (2003), 93--198; \href{https://arxiv.org/abs/math-ph/0211016}{arXiv:math-ph/0211016}.
 \bibitem{BR} O.~Bratteli, D.~W.~Robinson, \emph{Operator Algebras and Quantum Statistical Mechanics 2}, 2nd ed., Springer, 1997.
@@ -721,9 +758,11 @@ The proofs do not use a computer. The folder of this paper, at \url{https://gith
 \bibitem{KM} C.~L.~Kane, E.~J.~Mele, Quantum spin Hall effect in graphene, \emph{Phys. Rev. Lett.} \textbf{95} (2005), 226801; \href{https://arxiv.org/abs/cond-mat/0411737}{arXiv:cond-mat/0411737}.
 \bibitem{KT} T.~Koma, H.~Tasaki, Decay of superconducting and magnetic correlations in one- and two-dimensional Hubbard models, \emph{Phys. Rev. Lett.} \textbf{68} (1992), 3248--3251; \href{https://arxiv.org/abs/cond-mat/9709068}{arXiv:cond-mat/9709068}.
 \bibitem{LJY1} Z.-X.~Li, Y.-F.~Jiang, H.~Yao, Solving the fermion sign problem in quantum Monte Carlo simulations by Majorana representation, \emph{Phys. Rev. B} \textbf{91} (2015), 241117; \href{https://arxiv.org/abs/1408.2269}{arXiv:1408.2269}.
+\bibitem{Lean} L.~de Moura, S.~Ullrich, The Lean 4 theorem prover and programming language, \emph{Proc. CADE} \textbf{28} (2021), 625--635.
 \bibitem{Li1} E.~H.~Lieb, Two theorems on the Hubbard model, \emph{Phys. Rev. Lett.} \textbf{62} (1989), 1201--1204.
 \bibitem{Li2} E.~H.~Lieb, Flux phase of the half-filled band, \emph{Phys. Rev. Lett.} \textbf{73} (1994), 2158--2161; \href{https://arxiv.org/abs/cond-mat/9410025}{arXiv:cond-mat/9410025}.
 \bibitem{LLM} E.~H.~Lieb, M.~Loss, R.~J.~McCann, Uniform density theorem for the Hubbard model, \emph{J. Math. Phys.} \textbf{34} (1993), 891--898; \href{https://arxiv.org/abs/cond-mat/9304015}{arXiv:cond-mat/9304015}.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, \emph{Proc. CPP} (2020), 367--381.
 \bibitem{MN} N.~Macris, B.~Nachtergaele, On the flux phase conjecture at half-filling: an improved proof, \emph{J. Stat. Phys.} \textbf{85} (1996), 745--761; \href{https://arxiv.org/abs/cond-mat/9604043}{arXiv:cond-mat/9604043}.
 \bibitem{No} The Nobel Prize in Physics 2016 (D.~J.~Thouless, F.~D.~M.~Haldane, J.~M.~Kosterlitz), \url{https://www.nobelprize.org/prizes/physics/2016/summary/}.
 \bibitem{PA} \emph{Parity is not spontaneously broken in lattice QCD with massive staggered quarks}, version 1, 2026, \url{https://github.com/arhancanli/physics-papers/tree/main/parity-staggered-lattice-qcd}.
