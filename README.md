@@ -166,6 +166,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Light through a slab of atoms: every wave travels at c, and the pulse arrives late | `light-through-a-slab-of-atoms/` | complete |
 | Cherenkov radiation from the atoms of a crystal: threshold, cone and Frank-Tamm energy with an explicit error bound | `cherenkov-from-atoms/` | complete |
 | The Compton effect for atoms with N electrons in non-relativistic quantum electrodynamics, in the limit of a small fine-structure constant | `compton-effect/` | complete |
+| Heat weakens Bragg spots but does not broaden them: a proof for convex anharmonic quantum lattices | `heat-weakens-bragg-spots/` | complete |
 
 More papers are added when their last checks are done.
 
