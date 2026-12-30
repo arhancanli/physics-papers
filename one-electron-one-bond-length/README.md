@@ -6,7 +6,7 @@ Arhan Canli
 
 | file | content |
 |---|---|
-| `one-electron-one-bond-length.pdf`, `one-electron-one-bond-length.tex` | the paper (version 2, 25 December 2026) and its source |
+| `one-electron-one-bond-length.pdf`, `one-electron-one-bond-length.tex` | the paper (version 3, 30 December 2026) and its source |
 | `programs/` | the two programs (A and B), the controls, a small program for the figure and the tables |
 | `logs/` | the logs of all runs |
 | `verify.sh` | repeats all runs and checks that the intervals cover all distances |
@@ -40,7 +40,8 @@ Moreover 1.997192 < R_e < 1.997194 and -0.602634619108 < W(R_e) < -0.60263461910
 
 ## What is not shown
 
-- One electron only. The neutral molecule H2 has two electrons that repel each other. That is a different problem; its curve is not treated here.
+- One electron only. The neutral molecule H2 has two electrons that repel each other. That is a different problem; its curve is not treated here,
+  but in our later paper of 30 December 2026 (folder `two-electrons-one-bond-length`).
 - The protons are held fixed: no vibration, no rotation. No relativistic effects.
 - Nothing is said about excited states.
 - The numbers are not new. They were known to many digits. What is added is the proof that there is exactly one minimum.
@@ -60,6 +61,17 @@ Moreover 1.997192 < R_e < 1.997194 and -0.602634619108 < W(R_e) < -0.60263461910
 We have read the statements and descriptions of both, but have not run or checked their programs and proofs. What the paper adds is the sign of
 the slope at every distance, near the minimum and out to infinity, and so the proof that there is exactly one minimum. The concavity itself is
 older than all of this (Section 1.5 of the paper).
+
+## A later public work
+
+- L. Eriksson, "The sharp charge for loss of the one-electron molecular well", 29 December 2026, https://airr.science/papers/ARR-2026-60K08M8XMF9S0A7J/,
+  after versions 1 and 2 of this paper (25 December 2026): one electron and two equal charges; according to the abstract it counts all stationary points
+  for every positive charge, by another method, and so it includes H2+. We have read the abstract and have not checked the proof.
+
+## Changes in version 3 (30 December 2026)
+
+- References added, no theorem changed: the work of L. Eriksson and our later paper on H2 are named (Sections 1.4 and 1.5). Programs, logs and numbers
+  are unchanged.
 
 ## Changes in version 2 (25 December 2026)
 
