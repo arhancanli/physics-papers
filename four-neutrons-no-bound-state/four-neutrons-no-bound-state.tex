@@ -1,0 +1,521 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\al}{\alpha}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ka}{\kappa}
+\newcommand{\si}{\sigma}
+\newcommand{\la}{\lambda}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\fm}{\,\mathrm{fm}}
+\newcommand{\MeV}{\,\mathrm{MeV}}
+\newcommand{\Xc}{X_{\mathrm c}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\Pt}[1]{P_{(#1)}}
+\newcommand{\wave}[3]{{}^{#1}\!#2_{#3}}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\Kin}{T}
+
+\title[No bound state of two, three or four neutrons for a two-body force]{Two, three or four neutrons do not bind through the Argonne v18 two-body force: a computer-assisted proof}
+\author{\PaperAuthor}
+\date{30 December 2026}
+\subjclass[2020]{Primary 81V35, 81V70; Secondary 65G20, 81Q10, 35P15}
+\keywords{neutrons, tetraneutron, trineutron, few-body systems, absence of bound states, Hall--Post inequalities, computer-assisted proof}
+
+\begin{document}
+\begin{abstract}
+Can neutrons alone form a nucleus? Careful numerical calculations say no for four neutrons, but experiments keep the question open: in 2022 one group reported a structure above the energy at which four neutrons separate, and another group reported indications of a bound state. We prove a statement about one realistic model of the nuclear force. Two, three or four neutrons that interact only through the neutron--neutron part of the Argonne v18 two-body potential have no bound state, that is, no state in which they stay together with an energy below that of separate neutrons. More precisely, after the centre of mass is removed, the Hamiltonian is at least one thousandth of the kinetic energy. This holds with and without the magnetic interaction of the neutrons. The conclusion agrees with earlier numerical work, and for idealized forces of zero range the corresponding statement was proved by Moser and Seiringer in 2018; what we add is a proof for a realistic force, in which the errors of all approximations are bounded. The proof does not cover three-neutron forces, other two-neutron forces or more than four neutrons, and it does not exclude resonances or structures above threshold, so there is no contradiction to the first experiment. It is a statement about a model and cannot refute the second. The idea is to bound the force from below by a small part of the kinetic energy and six separable terms, and to reduce four neutrons to an inequality for three, with the momentum of the fourth as a parameter. Two separately written programs verify this inequality for all values of the parameter: a certain ratio has to be below $1$, and the certified bounds are below $0.953$ and $0.864$. They use double precision with a rounding analysis by hand, not interval arithmetic. The proofs and programs were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}
+
+\subsection{The question and the result}
+Two neutrons are almost bound. If the force between them were about eight per cent stronger, there would be a dineutron. Whether three or four neutrons can profit from the additional pairs and form a nucleus without protons has been asked since the 1960s. The Pauli principle works against it: only two neutrons can share the lowest orbital state.
+
+We study this question for one explicit force. The Argonne v18 potential \cite{AV18} is a two-nucleon potential that was fitted to the nucleon--nucleon scattering data below $350\MeV$; it contains central, tensor, spin--orbit and momentum-dependent terms. Let $V_{ij}$ be its neutron--neutron part and
+\begin{equation}\label{H}
+H_N=\sum_{i=1}^N\frac{p_i^2}{2M}+\sum_{1\le i<j\le N}V_{ij}
+\end{equation}
+the nonrelativistic Hamiltonian of $N$ neutrons on antisymmetric functions of positions and spins. Energy zero belongs to neutrons at rest and far from each other. A \emph{bound state} is a state in which the neutrons stay together: a square integrable eigenfunction of $H_N$, after the centre of mass is removed, with an energy below zero or, in an exceptional case, equal to zero.
+
+\begin{theorem}\label{main}
+Let $N=2$, $3$ or $4$, and let $V$ be the neutron--neutron part of the Argonne v18 potential with all its terms, or the same without the magnetic moment interaction. After the centre of mass is removed,
+\begin{equation}\label{lower}
+H_N\ \ge\ \frac{1}{1000}\,\Kin ,\qquad \Kin=\text{kinetic energy of the relative motion}.
+\end{equation}
+Hence $H_N$ has no spectrum below zero and no eigenvalue at zero. There is no bound state of two, three or four neutrons for this force.
+\end{theorem}
+
+In words: in every state the attraction, on average, is at most $99.9$ per cent of the kinetic energy of the relative motion, so the total energy is never negative. The inequality remains true if any repulsive three- or four-neutron force is added, and for every pair force $V'\ge V$ in the sense of quadratic forms. Remark \ref{margin} gives a small margin in the other direction, which is larger than the last printed digit of the strength parameters of the potential.
+
+The proof is computer-assisted and uses the assumptions on computer arithmetic that are stated in Section \ref{rounding}. Table \ref{status} says which parts were proved by hand, which by interval arithmetic and which by double precision with a rounding analysis.
+
+\subsection{What the theorem does not say}\label{notsay}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{Three-neutron forces are not included.} Realistic nuclear Hamiltonians contain them. An attractive three-neutron force could in principle bind. For very large numbers of neutrons, Gridnev et al.\ proved that the Argonne v18 force together with modern three-body forces of the Urbana or Illinois type does so \cite{Gridnev}.
+\item \emph{Resonances are not excluded}, nor are eigenvalues inside the continuous spectrum $(0,\infty)$ or an enhancement of cross sections at low energy.
+\item \emph{Other two-neutron forces are not covered}, for example potentials from chiral effective field theory, except those that are larger than $V$ as quadratic forms or lie within the margin of Remark \ref{margin}.
+\item \emph{Five or more neutrons are not covered.}
+\item The potential is a model with fitted constants. The theorem is a statement about this model and not about real nuclei, in which additional forces, relativity and the structure of the neutron play a role.
+\end{itemize}
+
+\subsection{The experiments}
+Marqu\'es et al.\ \cite{Marques02} reported in 2002 some six events from the breakup of $^{14}$Be with the characteristics of a bound cluster of neutrons, most probably of four. Kisamori et al.\ \cite{Kisamori} found in 2016, in the reaction $^4$He($^8$He,$^8$Be), a candidate for a resonant state at $0.83\pm0.65\,\text{(stat)}\pm1.25\,\text{(syst)}\MeV$ above the four-neutron threshold, with a significance of $4.9\si$. Duer et al.\ \cite{Duer} observed in 2022, after the knockout of an $\al$-particle from $^8$He, a resonance-like structure near threshold in the system of four neutrons. They call it consistent with a quasi-bound tetraneutron state that exists for a very short time; its energy is $2.37\pm0.38\,\text{(stat)}\pm0.44\,\text{(syst)}\MeV$ and its width $1.75\pm0.22\,\text{(stat)}\pm0.30\,\text{(syst)}\MeV$. This structure lies \emph{above} the four-neutron threshold; it is not a bound state, and there is no contradiction to Theorem \ref{main}. Lazauskas, Hiyama and Carbonell \cite{LHC23} explain such a structure by the reaction mechanism and by correlations between two dineutrons, without a resonance. For three neutrons, a measurement of the decay of excited $^7$He published in 2026 found no evidence of a resonance \cite{Huang26}.
+
+Faestermann et al.\ \cite{Faestermann} reported in 2022, from the reaction $^7$Li($^7$Li,$^{10}$C), indications for a \emph{bound} tetraneutron; in the interpretation of their peak that they favour, its binding energy is $0.42\pm0.16\MeV$. In a later review, two of the authors suggest that some experiments observed a bound ground state and others an unbound correlated state \cite{Faestermann25}. The model of Theorem \ref{main} and a bound tetraneutron exclude each other, but a theorem about a model cannot refute an experiment. It says that such a state, if it exists, is not produced by the Argonne v18 two-body force alone.
+
+\subsection{Earlier theoretical work}
+The absence of a bound state is the result of all calculations with realistic two-neutron forces known to us, and we claim no priority for the statement.
+
+\emph{Variational and approximate arguments.} The first answers did not agree. Mitra and Bhasin \cite{MitraBhasin} and Jacob and Gupta \cite{JacobGupta} concluded from separable forces in $P$ waves that a bound trineutron is possible. Tang and Bayman argued in 1965 for the ``nonexistence of the tetraneutron'' \cite{TangBayman}; Okamoto and Davies \cite{OkamotoDavies} and Barbi \cite{Barbi} found by variational calculations that three neutrons are unbound. Lim and Duffy traced the disagreement to the potentials and confirmed the nonexistence \cite{LimDuffy}. A preprint of Phillips of 1966 is entitled ``The non-existence of the bound state of three neutrons'' \cite{Phillips66}; we know only its title. Timofeyuk wrote in 2003 that ``the two-body nucleon--nucleon (NN) force cannot by itself bind four neutrons'' \cite{Timofeyuk}; the argument uses a hyperspherical expansion cut at a finite order, with effective central forces. The wording is close to our theorem. The difference is the force and that a finite expansion gives a limit only within its model space. A model of two dineutron molecules did not lead to a bound tetraneutron either \cite{BZ}.
+
+\emph{Calculations with realistic forces.} Gl\"ockle studied a three-neutron model with the Faddeev equations \cite{Glockle}. Offermann and Gl\"ockle found that, in the Reid potential, the $\wave3P2$--$\wave3F2$ force would have to be about four times as strong to bind three neutrons \cite{OffermannGlockle}. Pieper \cite{Pieper} used quantum Monte Carlo methods with modern Hamiltonians, two- and three-body forces included, and concluded that a bound tetraneutron would require changes that destroy the description of other nuclei. Lazauskas and Carbonell solved the Faddeev and Faddeev--Yakubovsky equations for three \cite{LC3n} and four neutrons \cite{LC4n} and followed the poles from artificially bound states; the poles end far from the physical region. Later work asked which three-neutron force would be needed to produce a narrow resonance; it would have to be remarkably attractive \cite{Hiyama16}. Ishikawa found no resonance of three neutrons with a realistic force, and showed that extrapolation from an external trap can simulate one \cite{Ishikawa}. Deltuva solved the four-neutron transition equations \cite{Deltuva}; the word ``rigorous'' in the title of that paper means an exact few-body equation solved numerically, not a mathematical proof. Higgins, Greene, Kievsky and Viviani \cite{Higgins20,Higgins21} computed adiabatic hyperspherical potential curves for three and four neutrons, with the Argonne v18 force among others. They found the lowest curve positive at all hyperradii, ``which guarantees both that there is no bound state and that there can be no resonance state in the low energy range below 10 MeV'' \cite{Higgins20}. This is strong numerical evidence for the same force as ours. It is not a proof, because a curve computed in a finite basis is an upper bound of the exact curve, while the absence of a bound state needs a lower bound. Other calculations do find resonances: Shirokov et al.\ \cite{Shirokov} one of four neutrons at about $0.8\MeV$ with a width of about $1.4\MeV$, by an extension of the no-core shell model, and Gandolfi et al.\ \cite{Gandolfi} resonances of three and four neutrons, by extrapolation from external wells. These have positive energy; they are not bound states, and our theorem does not decide this disagreement. A lattice calculation of 2026 saw no resonance of four neutrons \cite{Wu26}. A review is \cite{MarquesCarbonell}.
+
+\emph{Lower bounds and point interactions.} The comparison of an $N$-body Hamiltonian with the sum of its pair Hamiltonians goes back to Hall and Post \cite{HallPost}; it was used for lower bounds of the ground state energy of three nucleons \cite{Brady}, and necessary conditions for bound states of few particles are studied in \cite{ChenSpruch}. The review \cite{RichardHP} contains many applications. For fermions with interactions of zero range, stability was proved for $N+1$ particles by Correggi, Finco and Teta \cite{CFT} and Moser and Seiringer \cite{MS17}, and for $2+2$ particles by Moser and Seiringer \cite{MS18}. For equal masses and a negative or infinite scattering length their lower bound of the energy is zero \cite[Corollary 1]{MS18}. The neutron--neutron scattering length is negative. So in the idealized model in which two neutrons interact only at zero distance, it was already a theorem that four neutrons have no negative energy. This model contains no finite range, no force in $P$ waves and no tensor force. The step from two pairs to an inequality for three particles with the momentum of the fourth as a parameter is theirs. New here are, as far as we know, the bound of Lemma \ref{exch2}, the weight $w$ in Lemma \ref{red}, the use for a force with spin, tensor and spin--orbit terms, and the certificate.
+
+\emph{Search for an earlier proof.} Apart from the model of zero range just described, we found no earlier proof of the absence of bound states of three or four neutrons; in particular we found none for a realistic force. The searches were made on 25 and 30 December 2026: INSPIRE, with the papers that cite \cite{TangBayman,MS18} and the papers after 2024 that cite \cite{Timofeyuk,Higgins20}; DataCite and Crossref with 27 lists of words for the years from 1950 and 22 lists for the years from 2024, read by title and in part by abstract; web search; public repositories and forums of open problems; the arXiv listings of the last week in nuclear theory and mathematical physics; the index of preprints at airr.science. OpenAlex was not available to us. The theoretical papers of 1965 to 1979 on neutrons and \cite{Brady} are known to us only by title and abstract, or through later papers.
+
+\subsection{Idea of the proof}\label{idea}
+We use units with $\hbar=M=1$ and momenta in $\fm^{-1}$. For a pair, $k=(p_1-p_2)/2$ is the relative momentum and $k^2+V$ the energy.
+
+\emph{Step 1. A lower bound of the force.} The neutron--neutron force is strongly repulsive at short distance and attractive outside. In most partial waves the attraction is weak compared with the centrifugal barrier. Only six directions in the space of pair functions are attractive enough to matter: two in the wave $\wave1S0$, one in $\wave1D2$, one in $\wave3P0$ and two in the coupled wave $\wave3P2$--$\wave3F2$. We find six explicit functions $g_1,\dots,g_6$ (Gaussians times powers) with
+\begin{equation}\label{idea1}
+V\ \ge\ -\tfrac1{20}k^2-U,\qquad U=\sum_n|g_n\rangle\langle g_n| .
+\end{equation}
+All repulsion that is not needed is thrown away here. The price is one twentieth of the kinetic energy per pair, one tenth in total for four neutrons. The dineutron remains unbound with $U$: the smallest eigenvalue of the matrix that decides this, $D(0)$ in Section \ref{step2}, is $0.024$, and a bound state would need a value below $0$.
+
+\emph{Step 2. From four neutrons to three.} The force $U$ has finite rank, so ``no bound state'' becomes a question on the function $\chi_n(p_3,p_4)$ that describes neutrons 3 and 4 while the pair $(1,2)$ is in the state $g_n$. For antisymmetric states the other five pairs appear as exchange terms: one term $\Xc$ in which the pairs $(1,2)$ and $(3,4)$ change roles, and four equal terms $X$ in which one neutron is exchanged. The first is bounded by a part of the diagonal term, with no numerical work (Lemma \ref{exch2}). The second leaves neutron 4 alone. So its momentum $q$ is a parameter, and what remains is, for every $q$, an inequality for the exchange of one neutron between a pair and a third particle,
+\begin{equation}\label{idea2}
+-X_q\ \le\ \theta\,M_q ,\qquad \theta<1 ,
+\end{equation}
+where $X_q$ is an explicit integral operator on $L^2(\R^3)$ with $36$ components and $M_q$ multiplication by an explicit positive matrix. For three neutrons the case $q=0$ is enough. The inequality is required for all functions, so it covers every angular momentum and parity at once (Remark \ref{why}).
+
+\emph{Step 3. The certificate.} At a fixed $q$, \eqref{idea2} is a question on the largest eigenvalue of a compact operator. It is approximated by a finite matrix, and what is left out is bounded. Both sides depend on $q$ only through quantities for which convexity in $q^2$ gives control between two values of $q$. For large $q$ a crude norm is enough. The largest ratio $-X_q/M_q$ is about $0.72$, near $q=1\fm^{-1}$; the certified bounds are below $0.953$ and $0.864$ in the two programs, for all $q\ge0$ (Figure \ref{fig} and Table \ref{values}).
+
+The constant in the theorem is $0.9\,(1-\theta)\cdot0.0243$: the kinetic energy that is left after step 1, the room left in \eqref{idea2}, and the distance of the dineutron from binding.
+
+\subsection{Which part is proved how}
+Table \ref{status} separates the arguments by hand from the two kinds of computation.
+\begin{table}[ht]\small
+\begin{tabular}{@{}p{3.9cm}p{3.8cm}p{6.3cm}@{}}
+\toprule
+part & method & remarks\\
+\midrule
+Lemma \ref{pair}: bound \eqref{idea1}, all partial waves & by hand and \textbf{interval arithmetic} & two separately written programs (ball arithmetic of Arb; intervals of mpmath); a third test in momentum space in floating point\\
+Lemmas \ref{kin}--\ref{red}: reduction to \eqref{idea2} & by hand & tested in finite models with 3 and 4 fermions\\
+Proposition \ref{I}: inequality \eqref{idea2} for all $q$ & by hand and \textbf{double precision} & two separately written programs, each of which covers all $q$ alone; errors of approximation bounded in the programs; a third program gives the plain values\\
+Lemma \ref{round}: rounding & by hand & uses the IEEE standard for arithmetic and an assumption on library functions; the norms that enter are computed by plain quadrature, with a large margin\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Status of the parts. Proposition \ref{I} does not rest on interval arithmetic. Common to both programs, so that an error there would hit both, are the statement of \eqref{idea2}, the table of strengths in Appendix \ref{app} and the rounding constants. All checks were made by AI systems.}\label{status}
+\end{table}
+
+\section{The force}\label{force}
+All constants are those printed in \cite{AV18}, Section II and Tables I and II. The neutron--neutron part acts on antisymmetric pair functions, so the total spin is $S=0$ with even $L$ or $S=1$ with odd $L$. With $x=\mu r$,
+\begin{equation}\label{V}
+V=v_\pi(m_{\pi^0})+\sum_{i}\Bigl[I_i\,T_\mu^2(r)+\bigl(P_i+x\,Q_i+x^2R_i\bigr)W(r)\Bigr]O_i+V_{\mathrm{MM}} ,
+\end{equation}
+where $O_i$ runs through $1,L^2$ for $S=0$ and $1,L^2,S_{12},L\!\cdot\!S,(L\!\cdot\!S)^2$ for $S=1$, with the numbers of Table \ref{av18}, and
+\begin{gather*}
+v_\pi(m)=f^2\Bigl(\frac m{m_{\pi^\pm}}\Bigr)^2\frac m3\bigl[Y_m\,\si_1\!\cdot\!\si_2+T_m\,S_{12}\bigr],\qquad
+W(r)=\Bigl[1+e^{(r-r_0)/a}\Bigr]^{-1},\\
+Y_m=\frac{e^{-mr}}{mr}\bigl(1-e^{-cr^2}\bigr),\qquad
+T_m=\Bigl(1+\frac3{mr}+\frac3{(mr)^2}\Bigr)\frac{e^{-mr}}{mr}\bigl(1-e^{-cr^2}\bigr)^2 .
+\end{gather*}
+Here $\mu=(m_{\pi^0}+2m_{\pi^\pm})/3$, $m_{\pi^0}=134.9739$, $m_{\pi^\pm}=139.5675$, $M=939.56563\MeV$, $\hbar c=197.32705\MeV\fm$, $f^2=0.075$, $c=2.1\fm^{-2}$, $r_0=0.5\fm$, $a=0.2\fm$. The magnetic moment interaction is the only electromagnetic term between two neutrons in \cite{AV18}:
+\begin{gather*}
+V_{\mathrm{MM}}=-\frac{\al\mu_n^2}{4M^2}\Bigl[\tfrac23F_\delta(r)\,\si_1\!\cdot\!\si_2+\frac{F_t(r)}{r^3}S_{12}\Bigr],\qquad \al^{-1}=137.03599,\ \mu_n=-1.91304,\\
+F_\delta=b^3\Bigl(\tfrac1{16}+\tfrac y{16}+\tfrac{y^2}{48}\Bigr)e^{-y},\qquad y=br,\quad b=4.27\fm^{-1},\\
+F_t=1-\Bigl(1+y+\tfrac{y^2}2+\tfrac{y^3}6+\tfrac{y^4}{24}+\tfrac{y^5}{144}\Bigr)e^{-y}.
+\end{gather*}
+\begin{table}[ht]\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+spin & operator & $I$ & $P$ & $Q$ & $R$\\
+\midrule
+$S=0$ & $1$ & $-11.27028$ & $3342.7664$ & $1857.4367$ & $0$\\
+ & $L^2$ & $0.12472$ & $16.7780$ & $9.0972$ & $0$\\
+$S=1$ & $1$ & $-7.62701$ & $1811.5710$ & $967.2603$ & $1847.8059$\\
+ & $L^2$ & $0.06709$ & $342.0669$ & $185.4713$ & $-615.2339$\\
+ & $S_{12}$ & $1.07985$ & $0$ & $-190.0949$ & $-811.2040$\\
+ & $L\!\cdot\!S$ & $-0.62697$ & $-570.5571$ & $-309.3605$ & $819.1222$\\
+ & $(L\!\cdot\!S)^2$ & $0.74129$ & $9.3418$ & $5.0652$ & $-376.4384$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Strengths in MeV of the neutron--neutron part, from Table II of \cite{AV18}.}\label{av18}
+\end{table}
+
+This is the neutron--neutron version of the potential, with its own numbers in the central terms, not the proton--proton or neutron--proton version. Our implementation reproduces the published scattering length and effective range, $-18.487$ and $2.840\fm$ with $V_{\mathrm{MM}}$, $-18.818$ and $2.834\fm$ without, and all 40 published phase parameters with which we compared it. The condition for a finite slope at the origin, equation (24) of \cite{AV18}, reproduces six of the numbers $Q$ to the last digit; a wrong mass or cut-off would show there. There is no cut-off in the theorem beyond those inside the potential.
+
+\emph{Domain.} The potential contains $L^2$ and $(L\!\cdot\!S)^2$, so it is not a multiplication operator. Since $L^2\le r^2k^2$ and the radial functions of these terms decay exponentially and are bounded near zero, $\ab V\le C(k^2+1)$ as a form. Together with Lemma \ref{pair} below, in which $U$ is bounded, the quadratic form of $H_N$ lies between $c'\Kin-C$ and $C(\Kin+1)$ with $c'>0$. It is closed on the Sobolev space $H^1$ and bounded below, and $H_N$ is the operator of this form. The core of the potential is finite; no boundary condition is needed.
+
+\section{Step 1: a separable lower bound of the force}\label{step1}
+From here on $\hbar=M=1$ and $V$ stands for $MV/\hbar^2$ in $\fm^{-2}$. The six strength functions have the form
+\begin{equation}\label{g}
+g_{t,m}(k)=\sum_l i^{-l}g_{t,l}(\ab k)\,\bigl[Y_l(\hat k)\otimes\text{spin}\bigr]_{Jm},\qquad g_{t,l}(k)=k^l\sum_{a=1}^{10}c_{t,l,a}\,e^{-\al_ak^2},
+\end{equation}
+with the exponents and coefficients of Appendix \ref{app}; $J=0$ for the two functions in $\wave1S0$ and for $\wave3P0$, $J=2$ for $\wave1D2$ and for the two functions in $\wave3P2$--$\wave3F2$. The index $n=(t,m)$ takes $1+1+5+1+5+5=18$ values.
+
+\begin{lemma}\label{pair}
+Let $U=\sum_n|g_n\rangle\langle g_n|$. On antisymmetric pair functions $V+\frac1{20}k^2+U\ge0$, with the same functions $g_n$ for the force with and without $V_{\mathrm{MM}}$.
+\end{lemma}
+\begin{proof}
+Put $\eps'=0.0499$ and $H=V+\eps'k^2$ in a fixed partial wave (or pair of coupled waves).
+
+\emph{(i) Finitely many negative directions are repaired by finitely many functions.} Let $\phi_1,\dots,\phi_n$ be functions in the wave, $H\phi_t=g_t+\eta_t$, and let the matrix $\mathsf N_{ts}=-\ip{\phi_t}{H\phi_s}$ be positive. If $H$ has at most $n$ negative directions, the span of the $\phi_t$ is a maximal negative subspace, $H\ge0$ on its $H$-orthogonal complement, and
+\[
+H+\sum_{t,s}(\mathsf N^{-1})_{ts}|H\phi_t\rangle\langle H\phi_s|\ \ge\ 0 ,
+\]
+because the left side vanishes on the span and equals $H$ on the complement. If the smallest eigenvalue $\la$ of $\mathsf N$ is larger than $1$ and $\delta=\la-1$, then
+\begin{align*}
+\sum(\mathsf N^{-1})_{ts}|H\phi_t\rangle\langle H\phi_s|&\le\frac{1+\delta}{\la}\sum_t|g_t\rangle\langle g_t|+\frac{1+1/\delta}{\la}\sum_t|\eta_t\rangle\langle\eta_t|\\
+&\le\sum_t|g_t\rangle\langle g_t|+\frac{1+1/\delta}{\la}\Bigl(\sum_t\nm{k^{-1}\eta_t}^2\Bigr)k^2 ,
+\end{align*}
+and $\nm{k^{-1}\eta}\le\nm{r\eta}/(l+\frac12)$ by Hardy's inequality. So it is enough that the last coefficient is at most $\frac1{20}-\eps'=10^{-4}$. The $\phi_t$ are explicit piecewise polynomials of degree five, twice continuously differentiable, proportional to $r^{-l}$ beyond $30\fm$; they are stored with the programs and need no justification. In $\wave1S0$ the function $\phi_t$ tends to a constant. It then lies in the completion of the test functions in the norm $\nm{u'}$, on which the form of $H$ is continuous since $V$ decays exponentially for $S=0$. Both programs find
+\[
+\la\ge1.0016\ (\wave1S0),\quad 1.0040\ (\wave1D2),\quad1.0050\ (\wave3P0),\quad1.00018\ (\wave3P2\text{--}\wave3F2)
+\]
+and a coefficient of $k^2$ of at most $8.4\cdot10^{-6}$ for the force with $V_{\mathrm{MM}}$. Without $V_{\mathrm{MM}}$ (other functions $\phi_t$, same $g_t$) all $\la\ge1.0007$ and the coefficient is at most $7.9\cdot10^{-6}$.
+
+\emph{(ii) Counting negative directions.} Program 1 constructs a symmetric matrix function $m(r)$, piecewise linear, with $m'+m^2\le V/\eps'+L(L+1)/r^2$ on every cell and with $n$ jumps of rank one upwards. Since $\int f'^2+(m'+m^2)f^2=\int(f'-mf)^2$ up to boundary terms and jumps, each jump costs at most one direction. Program 2 replaces $V/\eps'+L(L+1)/r^2$ on 2291 cells by constants from below; the number of negative directions is then the number of negative pivots of a block tridiagonal matrix. Both find at most $2,1,1,2$ negative directions in $\wave1S0$, $\wave1D2$, $\wave3P0$, $\wave3P2$--$\wave3F2$, and none in $\wave3F4$--$\wave3H4$ and $\wave3H6$--$\wave3J6$, where $\eps'$ is replaced by $\frac1{20}$. On $(0,0.02]$ the potential matrix is positive, so that $m(r)=(l+1)/r$ satisfies the inequality there. Beyond $30\fm$ one has for $S=0$ the bound $\ab V\le10^{-6}e^{-0.6(r-30)}\fm^{-2}$ and, with $\ab{f(r)}^2\le2\ab{f(30)}^2+2(r-30)\int\ab{f'}^2$, the tail costs at most $4\cdot10^{-6}\ab{f(30)}^2+6\cdot10^{-6}\int\ab{f'}^2$, less than what $m(30)\ge0.019$ and the kinetic energy give. For $S=1$, $l\ge1$ and $\ab V\le0.006/r^3+10^{-6}e^{-0.6(r-30)}<\eps'l(l+1)/r^2$, so $m(30)\ge0$ is enough. The magnetic term beyond $30\fm$ changes $\mathsf N$ by at most $1.9\cdot10^{-6}$, which is included.
+
+\emph{(iii) All other waves.} For $S=0$, $L\ge4$, for $S=1$, $J=L$ and for $S=1$, $J=L\pm1$, $J\ge8$, the inequality $\frac1{20}(L+\frac12)^2/r^2+V>0$ holds for every $r>0$; by Hardy's inequality this is sufficient. The programs verify it for $r\le40\fm$ uniformly in $J$: after multiplication by $r^2$ the diagonal entries and the determinant are polynomials in $J-8$ (or in $L(L+1)$) whose coefficients are positive on each of finitely many intervals of $r$. Beyond $40\fm$ all radial functions are below $3.6\cdot10^{-5}/r^2$ in absolute value, this bound improves with $r$, and the operators multiply them by less than $100(L+\frac12)^2$ in total. With (ii) every partial wave of two neutrons is covered: $S=0$ with even $L$; $S=1$ with $\wave3P0$, with $J=L$ odd, and with $J=L\pm1$ even.
+\end{proof}
+
+As an independent test, a third program computes the lowest eigenvalue of $k^{-1}(V+U)k^{-1}$ in momentum space in floating point. It must be at least $-0.05$. The values are $-0.04973$, $-0.04971$, $-0.04932$, $-0.04988$ in the four waves of (i), and above $-0.049$ in all others up to $J=12$. With the other relative sign of the $F$ part of $g$ the value in $\wave3P2$--$\wave3F2$ is $-0.131$, so this test sees a wrong phase.
+
+\section{Step 2: reduction to an inequality with one parameter}\label{step2}
+Put $\eps=\frac1{20}$, write $U'=U/(1-2\eps)=U/0.9$ and from now on $g_n$ for $g_n/\sqrt{0.9}$, so that $U'=\sum_n|g_n\rangle\langle g_n|$. Define the $18\times18$ matrices
+\[
+G_{nn'}(\ka)=\ip{g_n}{(k^2+\ka^2)^{-1}g_{n'}},\qquad D(\ka)=1-G(\ka),\qquad \cH_{nn'}(\ka^2)=\int\frac{\overline{g_n(k)}\,g_{n'}(k)}{k^2(k^2+\ka^2)}\dd k .
+\]
+They are diagonal in $m$ and couple only functions of the same wave, and $D(\ka)-D(0)=\ka^2\cH (\ka^2)\ge0$. After a rotation of the pairs of functions in $\wave1S0$ and $\wave3P2$--$\wave3F2$ the matrix $D(0)$ is diagonal, with entries $0.0244$, $0.9165$, $0.9463$, $0.8727$, $0.8018$, $0.9626$. Its smallest eigenvalue satisfies
+\begin{equation}\label{d}
+d>0.0243 .
+\end{equation}
+We set the total momentum to zero; it only adds a nonnegative number to $H_N$, since $V$ depends on relative momenta. For four neutrons put $P=p_3+p_4$, $u=(p_3-p_4)/2$. Then
+\begin{equation}\label{T}
+\Kin=\tfrac12\sum p_i^2=k_{12}^2+\ka^2,\qquad \ka^2=u^2+\tfrac12P^2 .
+\end{equation}
+
+\begin{lemma}\label{kin}
+At total momentum zero $\sum_{i<j}k_{ij}^2=\frac N2\Kin$. Hence $H_N\ge0.9\,\bigl(\Kin-\sum_{i<j}U'_{ij}\bigr)$ for $N=2,3,4$.
+\end{lemma}
+\begin{proof}
+$\sum_{i<j}\ab{p_i-p_j}^2=N\sum p_i^2-\ab{\sum p_i}^2$ gives the first claim. By Lemma \ref{pair}, $H_N\ge(1-\frac{N\eps}2)\Kin-\sum U_{ij}$, and $1-\frac{N\eps}2\ge0.9$.
+\end{proof}
+
+For a function $\chi=\chi_n(p_3s_3,p_4s_4)$, antisymmetric under the exchange of 3 and 4, put
+\[
+(A^*\chi)(p,s)=\sum_ng_n(k_{12};s_1,s_2)\,\chi_n(p_3s_3,p_4s_4),
+\]
+and let $\Pt{\pi}$ be the operator that permutes the particles (momenta and spins).
+
+\begin{lemma}\label{bs}
+Let $N=4$ and $c\le1$. Then $\Kin-\sum_{i<j}U'_{ij}\ge c\Kin$ on antisymmetric functions if and only if for all $\chi$
+\begin{gather}\label{Q}
+Q[\chi]:=\ip\chi{D(\ka)\chi}-\Xc+4X\ \ge\ c\,\ip\chi\chi ,\\
+\Xc=\ip{A^*\chi}{\Kin^{-1}\Pt{13)(24}A^*\chi},\qquad X=\ip{A^*\chi}{\Kin^{-1}\Pt{23}A^*\chi}.\nonumber
+\end{gather}
+For $N=3$ the same holds with $Q[\chi]=\ip\chi{D(\ka)\chi}+2X$, where $\chi=\chi_n(p_3s_3)$ and $\ka^2=\frac34p_3^2$.
+\end{lemma}
+\begin{proof}
+For antisymmetric $\psi$ all pairs contribute equally, $\ip\psi{\sum U'_{ij}\psi}=6\nm{A\psi}^2$. With $C=A\Kin^{-1/2}$ on antisymmetric functions, the first statement is $6C^*C\le1-c$, which is equivalent to $6CC^*\le1-c$. Here $C^*\chi=\mathcal A\,f$ with $f=\Kin^{-1/2}A^*\chi$ and the antisymmetrizer $\mathcal A=\frac1{24}\sum_\pi\operatorname{sgn}(\pi)\Pt\pi$. The function $f$ is antisymmetric under $(12)$ and $(34)$. The 24 permutations are the 4 elements of the group generated by $(12)$ and $(34)$, the 4 elements of its coset with $(13)(24)$, an even permutation, and the 16 elements of its double coset with $(23)$, an odd one. Therefore
+\[
+6\ip f{\mathcal Af}=\ip ff+\ip f{\Pt{13)(24}f}-4\ip f{\Pt{23}f},\qquad\ip ff=\ip\chi{G(\ka)\chi}.
+\]
+For $N=3$ the factor is 3, and 2 and 4 of the 6 permutations give $\ip ff-2\ip f{\Pt{23}f}$.
+\end{proof}
+
+\begin{lemma}\label{exch2}
+$\displaystyle\ab{\Xc}\le\Bigl\langle\chi,\ \frac{u^2}{\ka^2}\bigl(D(\ka)-D(0)\bigr)\chi\Bigr\rangle .$ Hence
+\begin{equation}\label{S}
+Q[\chi]\ge\ip\chi{S\chi}+4X,\qquad S=D(0)+\frac{P^2}2\cH (\ka^2)\ \ge\ D(0).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix $P$ and write $v=k_{12}$, so $\Kin=u^2+v^2+P^2/2$. The integrand of $\Xc$ is $\bar a\,b/\Kin$ with $a=\sum_ng_n(v)\chi_n(P;u)$ and $b=\sum_ng_n(u)\chi_n(-P;v)$. Use $2\ab{ab}\le\ab a^2u^2/v^2+\ab b^2v^2/u^2$. The two halves are equal after the names are exchanged, and
+\[
+u^2\int\frac{\overline{g_n(v)}g_{n'}(v)}{v^2(v^2+\ka^2)}\dd v=u^2\cH_{nn'}(\ka^2)=\frac{u^2}{\ka^2}\bigl(D(\ka)-D(0)\bigr)_{nn'} .
+\]
+Then \eqref{S} follows from $D(\ka)-u^2\cH (\ka^2)=D(0)+(\ka^2-u^2)\cH (\ka^2)$ and \eqref{T}.
+\end{proof}
+
+The permutation $(23)$ does not touch neutron 4. So $X=\int X_q[\chi(\cdot\,,q)]\dd q$, summed over $s_4$, where $q=p_4$ is a parameter. With the shifted momenta $a=p_3+q/3$, $b=p_2+q/3$,
+\begin{gather}
+X_q[\chi]=\iint\sum\overline{\chi_n(a,s_3)}\,K_{ns_3,n's_2}(a,b)\,\chi_{n'}(b,s_2)\dd a\dd b,\nonumber\\
+K_{ns_3,n's_2}(a,b)=\frac{\sum_{s_1}\overline{g_n(k_{12};s_1,s_2)}\;g_{n'}(k_{13};s_1,s_3)}{a^2+b^2+a\cdot b+E},\label{K}\\
+k_{12}=-\bigl(b+\tfrac a2\bigr),\qquad k_{13}=-\bigl(a+\tfrac b2\bigr),\qquad E=\tfrac23q^2 ,\nonumber\\
+\ka^2=\tfrac34a^2+E,\qquad P=a+\tfrac23q,\qquad p_3=a-\tfrac13q .\nonumber
+\end{gather}
+In these variables $X_q$ commutes with rotations and depends on $q$ only through $E$. The direction of $q$ enters only through $S$ and the following weight.
+
+\begin{lemma}\label{red}
+Let
+\begin{equation}\label{w}
+w(p_3,p_4)=1+\frac12\,\frac{p_3^2-p_4^2}{p_3^2+p_4^2}\in\bigl[\tfrac12,\tfrac32\bigr],\qquad M_q(a)=\tfrac14\,w(p_3,q)\,S(p_3,q).
+\end{equation}
+Suppose there is $\theta<1$ such that for every $q\in\R^3$ and all $\chi_n(a,s)$, without any symmetry,
+\begin{equation}\label{Ineq}
+-X_q[\chi]\ \le\ \theta\int\sum_{n,n',s}\overline{\chi_n(a,s)}\,M_q(a)_{nn'}\,\chi_{n'}(a,s)\dd a .
+\end{equation}
+Then $H_N\ge0.9\,(1-\theta)\,d\;\Kin$ for $N=3$ and $N=4$.
+\end{lemma}
+\begin{proof}
+\emph{$N=4$.} Integrate \eqref{Ineq} over $q=p_4$. The density $\ip\chi{S\chi}$ is symmetric under the exchange of $p_3$ and $p_4$, because $S$ depends on $P^2$ and $u^2$ and $\chi$ is antisymmetric. Since $w(p_3,p_4)+w(p_4,p_3)=2$, the weight may be replaced by $1$, and $4X\ge-\theta\ip\chi{S\chi}$. By \eqref{S}, $Q\ge(1-\theta)\ip\chi{S\chi}\ge(1-\theta)d\ip\chi\chi$. Now use Lemma \ref{bs} with $c=(1-\theta)d$ and Lemma \ref{kin}.
+
+\emph{$N=3$.} Take $q=0$. Then $w=\frac32$, $\ka^2=\frac34p_3^2$, and $X_0$ is the exchange term of three particles. So $2X\ge-\frac34\theta\ip\chi{S\chi}\ge-\frac34\theta\ip\chi{D(\ka)\chi}$, since $S\le D(\ka)$ by $P^2/2\le\ka^2$. Hence $Q\ge(1-\theta)\ip\chi{D(\ka)\chi}\ge(1-\theta)d\ip\chi\chi$.
+\end{proof}
+
+\begin{remark}[Why one inequality excludes all bound states]\label{why}
+A bound state would have some total angular momentum and parity, and it would be antisymmetric. None of this has to be known in \eqref{Ineq}: it is an inequality between two quadratic forms for \emph{all} square integrable functions $\chi_n(a,s)$ with $36$ components, so it holds in every partial wave and for every symmetry. In a state of four neutrons the function $\chi(\cdot\,,q)$ may contain every momentum $q$ and every angular momentum of the other three; this is why \eqref{Ineq} is needed for all $q$. The Pauli principle enters in Lemma \ref{bs}, where it fixes the signs of the exchange terms. The tensor, spin--orbit and magnetic terms enter in Lemma \ref{pair} only; after it they are contained in $U$, whose components with $l=0,1,2,3$ are all kept. A state with energy exactly zero is excluded as well, because $H_N\ge c\,\Kin$ with $c>0$ and $\ip\psi{\Kin\psi}>0$ for every $\psi\ne0$.
+\end{remark}
+
+The weight $w$ gives a little more room. With $w=1$ the lemma holds as well, but the largest ratio in \eqref{Ineq}, in floating point, is then $0.78$ at small $q$; with \eqref{w} it is $0.72$. The Lemmas \ref{bs} and \ref{exch2} were tested in finite models: 3 and 4 fermions with spin on five momenta and random complex pair functions. The nonzero spectra of $\Kin^{-1/2}\sum U'_{ij}\Kin^{-1/2}$ and $1-Q$ agree to $10^{-13}$, and a wrong sign of an exchange term is seen.
+
+\section{Step 3: the inequality for all values of the parameter}\label{step3}
+
+\begin{proposition}\label{I}
+Inequality \eqref{Ineq} holds for every $q\in\R^3$ with $\theta=0.9521$ by program 1, and with $\theta=0.8631$ by program 2, under the assumptions on the arithmetic stated in Section \ref{rounding}.
+\end{proposition}
+
+This section describes what the programs bound. Both sides of \eqref{Ineq} are rotated together with $q$, so only $q=\ab q\ge0$ matters. The numbers are in Section \ref{results}.
+
+\subsection{Common tools}
+\emph{Weighted norms.} Suppose $M_q(a)\ge\operatorname{diag}(1/m_t(a))$. If $R$ is an operator with kernel $R(a,b)$, then $R\le\varrho M_q$ with
+\begin{equation}\label{hs}
+\varrho^2=\sum_{t,t'}\iint m_t(a)\,m_{t'}(b)\,\nm{R_{tt'}(a,b)}^2\dd a\dd b ,
+\end{equation}
+the weighted Hilbert--Schmidt norm. All small remainders are bounded in this way. When $R$ is rotation invariant and $m_t$ depends on the direction of $a$, the integral over directions is a convolution on the sphere, and $m_t(a)$ may be replaced by its root mean square over directions.
+
+\emph{Finite rank part.} Let $F=\sum_k\la_k|f_k\rangle\langle f_k|$ with finitely many functions. If $\Gamma\ge(\ip{f_k}{M_q^{-1}f_{k'}})$ as matrices and $\Gamma=LL^{\mathsf T}$, then $F\le\theta M_q$ for $\theta=\max(0,\lambda_{\max}(L^{\mathsf T}\operatorname{diag}(\la)L))$. A larger $\Gamma$ can only raise this value, also when the $\la_k$ have both signs: if $0\le\Gamma_0\le\Gamma$, then $\Gamma_0^{1/2}=W\Gamma^{1/2}$ with $\nm W\le1$, and $\Gamma_0^{1/2}\operatorname{diag}(\la)\Gamma_0^{1/2}=W\,\Gamma^{1/2}\operatorname{diag}(\la)\Gamma^{1/2}\,W^{\mathsf T}\le\theta\,WW^{\mathsf T}\le\theta$.
+
+\emph{Partial waves.} $X_q$ is block diagonal in the total angular momentum $j$ and parity, with $\sum_{j,\pm}(2j+1)\nm{X_j^\pm}^2_{\mathrm{HS}}$ equal to the square of the full weighted Hilbert--Schmidt norm when the weights depend only on $\ab a$. So the square of the norm of any block with $j>j_{\max}$ is at most the missing part of this sum divided by $2j_{\max}+3$.
+
+\emph{Convexity in $E$.} For fixed $a,b$ and $T_0=a^2+b^2+a\cdot b$ the function $1/(T_0+E)$ is convex. For $E=(1-t)E_1+tE_2$,
+\begin{equation}\label{chord}
+0\le\frac{1-t}{T_0+E_1}+\frac t{T_0+E_2}-\frac1{T_0+E}\le\Bigl(\frac1{\sqrt{T_0+E_1}}-\frac1{\sqrt{T_0+E_2}}\Bigr)^2 ,
+\end{equation}
+so $-X_q\le(1-t)(-X_{q_1})+t(-X_{q_2})+R$ with a remainder $R$ that is bounded by \eqref{hs}. This, and not monotonicity in $q$, controls all values of $q$.
+
+\subsection{Program 1: whole intervals of $q$}
+Program 1 treats 72 intervals $[q_1,q_2]$ from $0$ to $32\fm^{-1}$. At both ends $-X_{q_i}$ is compared with \emph{one} lower bound of $M_q(a)$ that is valid for all $q$ in the interval. On boxes in $(\ab a,\cos)$, where $\cos$ is the cosine of the angle between $a$ and $q$, it uses the smallest value of $P^2$, the largest value of $\ka^2$ in the decreasing function $\cH$, and the smallest $w$. The function $\cH$ is taken from a table; beyond its end $\cH (t)\ge(T/t)\cH (T)$ is used. For radii $a\ge r_{\max}\ge\frac23q_2$ put $s=\frac23q$ and $c=\cos$. If $c\le0$, then $P^2/(k^2+\ka^2)$ increases with $a$, since its derivative has the sign of $2k^2(a-s\ab c)+\frac32s(as+a^2\ab c-2s^2\ab c)\ge0$ for $a\ge s$. If $c>0$, then $P^2\ge a^2+s^2$. The weight $w$ increases with $a$ for $a\ge\frac13q$. So the value at $r_{\max}$ bounds all larger radii.
+
+The kernel is sampled at 12 Gauss nodes per cell in $a$ and $b$. If a function is analytic and bounded by $B$ in the ellipse with foci at the ends of the cell and sum of semi-axes $\rho$ (in units of half the cell), the error of interpolation at the nodes, in the mean square over the cell, is at most $4B\rho^{-11}/(\rho-1)$ in each variable; $B$ comes from bounds of \eqref{K} at complex $a$. The samples are projected on polynomials of low degree in each cell, and the norm of what is lost is computed. Blocks with $j\le\frac{13}2$ are diagonalized; eigenvectors with eigenvalue above $0.004$ or below $-0.05$ are kept, the others bounded. Leaving out negative eigenvalues would be allowed; keeping them improves the bound. Blocks $\frac{15}2\le j\le\frac{21}2$ are bounded one by one, larger $j$ by the sum rule. The Gram matrix of the kept functions with $M_q^{-1}$, bounded box by box in $(\ab a,\cos)$, gives the finite part. For the interval $[0,0.003]$ the radii below $10^{-4}$ are treated separately.
+
+For all $q\ge32$ the weighted norm \eqref{hs} of the whole operator is bounded once: with $P^2\ge(s-a)^2$ for $a\le s$, the ratio $(s-a)^2/(k^2+\frac34a^2+\frac32s^2)$ increases with $s$ and decreases with $a$, so the weight at $q=32$ is valid for all larger $q$.
+
+\subsection{Program 2: single values of $q$, then the steps between them}
+Program 2 was written from the statement of \eqref{Ineq} without use of the code of program 1; the Cholesky test of Section \ref{rounding} and one term at small $q$ were added later. It treats 95 values of $q$ from $10^{-4}$ to $32$. At one value: Gauss interpolation with a variable number of nodes per cell, a cut-off radius, blocks $j\le\frac{11}2$ or $\frac{13}2$ in the finite part, larger $j$ as before, and a Gram matrix with an upper bound of $M_q^{-1}$ that is bilinear in $(\ab a,\cos)$. This bound uses that $S^{-1}$ is operator convex along the affine family $\cos\mapsto S$, that along $\ab a$ the chord plus $\frac{h^2}8S^{-1}\cH S^{-1}$ is an upper bound for a step $h$ at fixed $\cH$, and that $1/w$ is convex in $\cos$.
+
+Between neighbouring values $q_1<q_2$, let $r_1,r_2$ be the certified ratios. Then
+\begin{equation}\label{steps}
+r(q)\le\max(r_1,r_2)\,(1+\eps_M)+\eps_X\qquad(q_1\le q\le q_2),
+\end{equation}
+where $\eps_X$ is the weighted norm of $\frac{(E_2-E_1)^2}8\cdot\frac{2\ab{gg}}{(T_0+E_1)^3}$ and $\eps_M$ bounds the convexity defect of the weight, $(1-t)M_{q_1}+tM_{q_2}\le(1+\eps_M)M_q$ at every fixed $a$. With $'$ for $\dd/\dd E$, $e=E/\ka^2$, $A=P^2/2=\frac12a^2+a\cdot s+\frac12s^2$, $\tau=a\cdot s+s^2$ (here $s=\frac23q$ is a vector) one has $EA'=\tau/2$, $E^2A''=-a\cdot s/4$, $-e\cH\le E\cH'\le0$, $0\le E^2\cH''\le2e^2\cH$, hence
+\[
+E^2S''\le\Bigl[\tfrac14(-a\cdot s)_++(-\tau)_+e+2Ae^2\Bigr]\cH,\qquad\pm ES'\le\Bigl(\tfrac{\ab\tau}2+Ae\Bigr)\cH ,
+\]
+and similar elementary formulas for $w$; the supremum over $a$ is taken on boxes. For $q\le10^{-4}$ the certified value at $10^{-4}$ is carried down with explicit corrections: a factor $1.0097$, and norms $0.0414$, $0.0003$, $0.0086$ for small radii, for the change of $E$ at larger radii, and for radii below $q/3$. For $q\ge32$ a weighted norm is used, with $P^2/2\ka^2\ge\min(\text{value at }q=32,\frac27)$ for $a\le s/2$.
+
+\section{Rounding}\label{rounding}
+Write $u=2^{-53}$. The pair part (Lemma \ref{pair}) needs no analysis, since it uses interval arithmetic. For Proposition \ref{I} we assume IEEE double precision with rounding to nearest, and that the library functions $\exp,\cos,\arccos$ and square root have relative errors of at most $8u$.
+
+The kernel \eqref{K} contains Gaussian sums with cancellations. Put $g^{\mathrm{abs}}_{t,l}(k)=k^l\sum_a\ab{c_{t,l,a}}e^{-\al_ak^2}$ and $\tilde g_{t,l}(k)=(1+k)^l\sum_a\ab{c_{t,l,a}}e^{-\al_ak^2/2}$. Let $N_1$ be the weighted norm \eqref{hs} of $g^{\mathrm{abs}}(k_{12})g^{\mathrm{abs}}(k_{13})/\Kin$ and $N_2$ that of $e(x)(\ab a+\ab b)\,\tilde g(k_{12})\tilde g(k_{13})/\Kin$, both as sums over the quadrature nodes, where $e(x)\,u\,(\ab a+\ab b)$ bounds the error of the computed components of $k_{12},k_{13}$ at the angular node $x$.
+
+\begin{lemma}\label{round}
+The computed block $\tilde A_j$ and the exact block $A_j$ at the same nodes satisfy
+\[
+\sqrt{2j+1}\,\nm{\tilde A_j-A_j}_{\mathrm{HS}}\le12.7\,u\,(5000N_1+11N_2)=:\delta .
+\]
+\end{lemma}
+\begin{proof}
+\emph{Components.} One has $\ab{\partial(k^lY_le^{-\al k^2})}\le(l+2.5)(1+k)^le^{-\al k^2/2}$ for $\al\le4$, because $2\sqrt{\al/e}<2.5$, and $l\le3$. The two factors $g$ give $11\,u\,e(x)(\ab a+\ab b)$. For most nodes $e(x)=50$ is ample. Program 1 computes the sine of the angle as $\sqrt{1-x^2}$, which loses accuracy near the poles: the error is up to $1459u$ at the outermost of the 162 nodes and above $50u$ at five of them. We therefore use $e(x)=50$ plus the measured error at each node. Program 2 uses $\sqrt{(1-x)(1+x)}$ and has no such loss.
+
+\emph{Products and sums.} Every entry is a sum of products along one path. In program 1 the weights of the Gauss rules have relative errors of up to $3419u$ (radius) and $572u$ (angle), and the nested sums have at most $250$ terms in total along a path. In program 2 the weights have relative errors of at most $1200u$ in total and the longest scalar product has $84\cdot36=3024$ terms. Also $\Kin\ge\frac12(a^2+b^2)+E$, so the denominator has a small relative error. In both cases the relative error with respect to the sum of absolute values is below $5000u$.
+
+\emph{Sums of absolute values.} In program 1 a block is $2\pi\int K(x)\,d^j(x)\dd x$ in helicity states. By the Cauchy--Schwarz inequality and $\int(d^j)^2\dd x=2/(2j+1)$ its norm is at most $(2j+1)^{-1/2}$ times the norm of $K$. Taking absolute values inside the spin rotation costs at most a factor $\sqrt{10}$ and inside the projection on at most four polynomials per cell and variable at most $4$; $4\sqrt{10}<12.7$. In program 2 an entry is $\frac{8\pi^2}{2j+1}\sum_{m,m'}L_m\int R_{mm'}K_{mm'}\dd x$ with products of Clebsch--Gordan coefficients and spherical harmonics. From $\sum_mL_m^2=(2j+1)/4\pi$ and $\sum_{m'}\int R_{mm'}^2\dd x=1/2\pi$ each entry squared is at most $\frac{8\pi^2}{2j+1}\sum\int K_{mm'}^2\dd x$. There are at most 9 pairs of orbital quantum numbers for given parity, and the change of the spin basis costs at most $2$ in absolute values; $3\cdot2<12.7$.
+\end{proof}
+
+The norms $N_1,N_2$ were computed by plain quadrature at $42$ values of $q$ in $[0,32]$. They are floating-point numbers, not bounds. The largest are $N_1=4.5\cdot10^3$ and $N_2=3.0\cdot10^6$; more nodes change them by $5\cdot10^{-8}$ in relative size. With a spare factor $2$ this gives $\delta\le1.6\cdot10^{-7}$ for program 1 and $0.8\cdot10^{-7}$ for program 2. The programs allow for more. They add $4\cdot2\cdot10^{-6}\nm{X}_{\mathrm{HS}}$ under the root in the sum rule for large $j$, where $2\sqrt{11}\,\delta\nm X_{\mathrm{HS}}$ is needed for at most 11 values of $j$. And they add $10^{-5}$ to every result.
+
+\emph{Gram matrices.} Each entry of the Gram matrix is a sum of at most $2000$ nested terms. The sum of absolute values is at most $360\max\ab{\la_k}$: at most $24$ from the interpolation in the radius (the sum of the squares of the Lagrange polynomials in the Gauss norm), at most $6$ angular rows per channel, $2$ for the $2\times2$ blocks and $1.25$ for the ratio of the two bounds of the weight. With at most $1000$ functions and $\ab{\la_k}\le4$ the error matrix has norm below $4\cdot10^{-7}$. The programs add $10^{-6}$ to the diagonal before the factorization, which can only raise the result.
+
+\emph{Eigenvalues.} The eigenvalue routine only proposes a number $t$. It is accepted as an upper bound of the spectrum of a symmetric matrix $B$ of order $n$ only if the Cholesky factorization of $(t-c)-B$ runs to the end in floating point, with $c$ at least $(n+1)u/(1-(n+1)u)$ times the trace of $t-B$ \cite{Rump}. This is done for the remainders, for the single blocks and for the final matrices.
+
+\emph{The rest.} The error terms are sums of nonnegative numbers, with relative rounding errors below $10^{-8}$. The composite Gauss rules for $D(0)$ and $\ka^2\cH (\ka^2)$ have errors of at most $1.9\cdot10^{-11}$, uniformly in $\ka$, by bounds on complex ellipses, and agree with closed forms to $10^{-14}$. Radii above $72\fm^{-1}$ are left out by both programs. There $k_{12}^2+k_{13}^2\ge0.45\max(a,b)^2$, and the weighted norm of this part is below $3\cdot10^{-10}$ for all $q$.
+
+As a test, 42 entries of blocks at $q=0.01$, $1$, $10$ were compared with a separate evaluation with 40 digits. The largest difference is $2\cdot10^{-18}$, which is $10^{-8}$ of the bound of the lemma.
+
+\section{Results, tests and controls}\label{results}
+
+\begin{table}[ht]\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+range of $q$ in $\fm^{-1}$ & program 1 & program 2\\
+\midrule
+$0$ to $0.003$ & 0.8061 & 0.8217\\
+$0.003$ to $0.1$ & 0.7130 & 0.8307\\
+$0.1$ to $0.5$ & 0.8720 & 0.8147\\
+$0.5$ to $0.75$ & 0.9514 & 0.8434\\
+$0.75$ to $1$ & 0.9510 & 0.8616\\
+$1$ to $1.5$ & \textbf{0.9521} & \textbf{0.8631}\\
+$1.5$ to $2$ & 0.9454 & 0.8395\\
+$2$ to $4$ & 0.9254 & 0.7887\\
+$4$ to $10$ & 0.7280 & 0.6153\\
+$10$ to $32$ & 0.6083 & 0.4814\\
+all $q\ge32$ & 0.9406 & 0.7459\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Largest certified bound of the ratio $-X_q/M_q$, all error terms included. Every interval of the programs that touches a range is counted in it. Program 1: 72 intervals without gaps and one piece for all $q\ge32$. Program 2: 95 values, 94 steps, one piece for $q\le10^{-4}$ and one for $q\ge32$.}\label{values}
+\end{table}
+
+\begin{figure}[ht]
+\includegraphics[width=0.92\textwidth]{figure.pdf}
+\caption{Certified bounds of the ratio $-X_q/M_q$ and plain values from a third program. Inequality \eqref{Ineq} needs a value below $1$ for every $q$. The horizontal scale is logarithmic; the bounds at the left end hold down to $q=0$, and for $q>32\fm^{-1}$ the bounds are $0.9406$ and $0.7459$.}\label{fig}
+\end{figure}
+
+Table \ref{values} and Figure \ref{fig} show the result. The bounds of program 1 are larger, mainly because it treats whole intervals: the term from \eqref{chord} is $0.135$ for the first interval and $0.04$ to $0.05$ near $q=1$. In both programs all partial waves $j$, both parities and all $36$ components are included.
+
+\emph{Computation.} The 72 intervals and 95 values were computed on one server (numpy 2.5.4, scipy 1.18.1). One of the intervals, $[1.1757,1.258]$, which has the largest bound, was repeated on a computer with another processor and gave the same printed digits. A program checks that no interval is missing, that the ends join exactly, and that the stored outputs contain no undefined number. After these runs one function of program 2 was improved: the bound of the part beyond the cut-off radius had left out boxes in which $\ab a$ and $\ab b$ are very different. They contribute at most $2.8\cdot10^{-5}$ in the norm, and since they add in squares, the term grows by less than $10^{-8}$; no printed digit changes. This was computed for all 95 values.
+
+\emph{A third evaluation.} A third program, which shares with the other two only the table of strengths, computes the largest ratio without error bounds, on a product grid in $\ab a$ and $\cos$ at conserved angular momentum $\frac12$ along $q$ (at $q=0.3$, $1.05$ and $2$ the value for $\frac32$ is smaller). Some values:
+\begin{center}\small
+\begin{tabular}{@{}l@{\ }*{12}{r@{\ }}r@{}}
+\toprule
+$q$ & $10^{-4}$ & $0.1$ & $0.3$ & $0.5$ & $0.8$ & $1$ & $1.05$ & $1.2$ & $1.5$ & $2$ & $3$ & $4$ & $8$\\
+ratio & 0.520 & 0.533 & 0.593 & 0.651 & 0.705 & 0.718 & 0.719 & 0.718 & 0.697 & 0.633 & 0.493 & 0.389 & 0.264\\
+\bottomrule
+\end{tabular}
+\end{center}
+Where we refined the grid, they are stable to $0.001$ for $q\le4$ and to a few $0.001$ above. All lie below the certified bounds. The function with the largest ratio at $q\approx1$ consists to $70$ per cent of the nearly bound $\wave1S0$ pair and to $24$ per cent of the first $\wave3P2$ function, at radii $\ab a$ of the order of $q$, far from every cut-off. The largest ratio over all $q$ is about $0.72$. So the inequality has room, and the certified bounds are far from sharp.
+
+\emph{Controls that must fail.} (a) With the other sign of the exchange term the ratio at $q=1.05$ is $1.38$ in the third program, and the finite parts of programs 1 and 2 are $1.51$ and $1.50$. (b) If the $\wave3P2$--$\wave3F2$ part of $U$ is multiplied by $2.4$, the smallest eigenvalue of $D(0)$ and hence the pair do not change, but the ratio becomes $1.07$, and the finite parts of the programs are $1.16$ and $1.15$. So the programs do find a violation when there is one, and the inequality is a condition on three particles, not a consequence of the unbound pair. (c) Near the binding of the pair the method keeps working for a while: with $U$ multiplied by $1.02$ the ratio at $q=1$ is $0.85$, with $1.0245$ it is $0.93$, where $D(0)$ has the eigenvalue $0.0005$. (d) A table of $\cH$ that ends too early gives a wrong weight at large $q$; the test of the weight finds it. (e) Damaged copies of the stored outputs are refused.
+
+\section{Proof of Theorem \ref{main}}
+\emph{$N=3,4$.} Lemma \ref{red} with $\theta=0.9521$ from Proposition \ref{I} and $d>0.0243$ gives $H_N\ge0.9\cdot0.0479\cdot0.0243\,\Kin>0.00104\,\Kin$. With $\theta=0.8631$ from program 2 alone the constant is $0.0029$.
+
+\emph{$N=2$.} By Lemma \ref{pair}, $k^2+V\ge0.95k^2-U\ge0.9(k^2-U')$, and $k^2-U'\ge d\,k^2$ because $G(0)\le1-d$. So $H_2\ge0.9\,d\,k^2>0.02\,k^2$.
+
+Thus $H_N\ge\frac1{1000}\Kin\ge0$. An eigenvector with eigenvalue $0$ would have $\ip\psi{\Kin\psi}=0$, which is impossible. The functions $g_n$ and hence all constants are the same with and without $V_{\mathrm{MM}}$.\qed
+
+\begin{remark}[Margin]\label{margin}
+If $V'\ge V-0.0004\,k^2$ on pair functions, then by Lemma \ref{kin} $H_N[V']\ge(0.001-0.0004\cdot\frac N2)\Kin\ge0.0002\,\Kin$, and the conclusion holds for $V'$. By Hardy's inequality a change $\delta V\ge-0.0001/r^2\fm^{-2}$, that is $-0.0041\MeV\fm^2/r^2$, is allowed, and $(L+\frac12)^2$ instead of $\frac14$ for given $L$. Half a unit in the last printed digit of the 28 numbers in Table \ref{av18} changes $V$ by at most $2.7\cdot10^{-4}\MeV\fm^2/r^2$ for $L=0$ and $3.5\cdot10^{-3}\MeV\fm^2/r^2$ for $L=1$, against $4.1\cdot10^{-3}$ and $3.7\cdot10^{-2}$ allowed (numbers in floating point). So the rounding of the printed strengths does not matter. The margin is small, and we make no statement on forces that differ from $V$ by more.
+\end{remark}
+
+\section{Outlook}
+The certificate depends on the force only through the six functions $g_n$. For another two-neutron force it is enough to verify $V'\ge-\frac1{20}k^2-U$ with the same $U$, a computation of minutes, or to find new functions and to run Step 3 again. A three-neutron force of finite range could be treated in the same way if it is bounded below by a separable term, but the reduction of Section \ref{step2} would change. Replacing double precision by ball arithmetic in Step 3 would remove Lemma \ref{round}. The theorem says nothing on the more difficult question that the experiment of Duer et al.\ raises, the structure of the continuum of four neutrons just above threshold.
+
+\section*{Programs and data}
+The programs, their inputs and the outputs of all runs are in the folder of this paper, \PaperDataLink. The script \file{programs/verify.sh} repeats the pair part, the end pieces, the steps, the tests and the controls in about ten minutes (quick mode), or everything (full mode, about 14 hours with one thread). The file \file{README.md} explains the names of the files. The proofs, the programs and this text were made by AI systems; no human specialist has checked them.
+
+\appendix
+\section{The strength functions}\label{app}
+Exponents $\al_a$ in $\fm^2$ and coefficients $c_{t,l,a}$ of \eqref{g}, for $k$ in $\fm^{-1}$ and before the division by $\sqrt{0.9}$ in Section \ref{step2}. The decimals are exact by definition. The same numbers are in the file \file{strength.json} in the folder \file{programs/data}.
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$\al_a$ & $\wave1S0$, no.\ 1 & $\wave1S0$, no.\ 2 & $\wave1D2$, no.\ 1 & $\wave3P0$, no.\ 1\\
+ & $l=0$ & $l=0$ & $l=2$ & $l=1$\\
+\midrule
+$0.015$ & $8.947262554623\cdot10^{-2}$ & $3.015621466845\cdot10^{-1}$ & $4.068521907163\cdot10^{-4}$ & $1.291111766671\cdot10^{-3}$\\
+$0.0279$ & $-9.941885329108\cdot10^{-1}$ & $-1.728301751468\cdot10^{0}$ & $-5.752029032967\cdot10^{-3}$ & $-1.214257283869\cdot10^{-2}$\\
+$0.0519$ & $3.097498408459\cdot10^{0}$ & $3.930874404329\cdot10^{0}$ & $3.325056582515\cdot10^{-2}$ & $5.313464693333\cdot10^{-2}$\\
+$0.09655$ & $-2.247995988817\cdot10^{0}$ & $-3.708638686311\cdot10^{0}$ & $-6.743332647675\cdot10^{-2}$ & $-4.438942645466\cdot10^{-2}$\\
+$0.1796$ & $9.860818435591\cdot10^{-2}$ & $8.218460498028\cdot10^{-1}$ & $1.183802743714\cdot10^{-2}$ & $-3.455578197969\cdot10^{-1}$\\
+$0.3341$ & $-7.909705598681\cdot10^{-1}$ & $-5.240694672457\cdot10^{-2}$ & $-9.198634441552\cdot10^{-2}$ & $5.361938618979\cdot10^{-1}$\\
+$0.6214$ & $6.208214553048\cdot10^{-2}$ & $5.108794851052\cdot10^{-1}$ & $7.362008468885\cdot10^{-2}$ & $2.256167515057\cdot10^{-1}$\\
+$1.156$ & $-2.067002161243\cdot10^{-1}$ & $3.940085308274\cdot10^{-3}$ & $-1.075102306640\cdot10^{-1}$ & $2.735266395002\cdot10^{-1}$\\
+$2.15$ & $3.017508728932\cdot10^{-2}$ & $9.436119293526\cdot10^{-2}$ & $9.386186490778\cdot10^{-2}$ & $1.827188627874\cdot10^{-2}$\\
+$4.0$ & $-4.448083949465\cdot10^{-2}$ & $4.540258354164\cdot10^{-2}$ & $-5.494574635016\cdot10^{-2}$ & $4.551057843494\cdot10^{-2}$\\
+\bottomrule
+\end{tabular}
+
+\medskip
+
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$\al_a$ & $\wave3P2\text{--}\wave3F2$, no.\ 1 & $\wave3P2\text{--}\wave3F2$, no.\ 1 & $\wave3P2\text{--}\wave3F2$, no.\ 2 & $\wave3P2\text{--}\wave3F2$, no.\ 2\\
+ & $l=1$ & $l=3$ & $l=1$ & $l=3$\\
+\midrule
+$0.015$ & $-7.310330785427\cdot10^{-3}$ & $9.451830296388\cdot10^{-6}$ & $-6.180707853286\cdot10^{-3}$ & $-1.061786374835\cdot10^{-5}$\\
+$0.0279$ & $7.854142443088\cdot10^{-4}$ & $-1.406771778530\cdot10^{-4}$ & $6.092272775795\cdot10^{-3}$ & $1.043443027592\cdot10^{-4}$\\
+$0.0519$ & $2.334059657262\cdot10^{-1}$ & $7.834401573618\cdot10^{-4}$ & $1.225307142769\cdot10^{-1}$ & $-7.540945743967\cdot10^{-4}$\\
+$0.09655$ & $-5.968063566321\cdot10^{-1}$ & $-1.996647388409\cdot10^{-3}$ & $-3.909647535626\cdot10^{-1}$ & $3.205426845638\cdot10^{-3}$\\
+$0.1796$ & $4.319131530847\cdot10^{-1}$ & $1.031039726063\cdot10^{-2}$ & $3.669039111718\cdot10^{-1}$ & $4.805846825349\cdot10^{-3}$\\
+$0.3341$ & $-5.674846032444\cdot10^{-1}$ & $1.719729515096\cdot10^{-2}$ & $-3.012663645793\cdot10^{-1}$ & $-5.621353793675\cdot10^{-2}$\\
+$0.6214$ & $4.267678547466\cdot10^{-1}$ & $1.445585444160\cdot10^{-2}$ & $6.165623565621\cdot10^{-1}$ & $1.589395944328\cdot10^{-2}$\\
+$1.156$ & $-4.054734698163\cdot10^{-1}$ & $1.850751646630\cdot10^{-2}$ & $-4.064957946984\cdot10^{-1}$ & $-1.083985406655\cdot10^{-1}$\\
+$2.15$ & $2.633238650573\cdot10^{-1}$ & $4.082922796124\cdot10^{-3}$ & $3.015845320565\cdot10^{-1}$ & $9.041417229910\cdot10^{-2}$\\
+$4.0$ & $-9.782749139302\cdot10^{-2}$ & $8.928790990062\cdot10^{-3}$ & $-1.098785072030\cdot10^{-1}$ & $-9.837548323433\cdot10^{-2}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}
+\bibitem{AV18} R. B. Wiringa, V. G. J. Stoks, R. Schiavilla, Accurate nucleon-nucleon potential with charge-independence breaking, Phys. Rev. C \textbf{51} (1995) 38--51; arXiv:nucl-th/9408016.
+\bibitem{Barbi} M. Barbi, The non-existence of the trineutron, Nucl. Phys. A \textbf{99} (1967) 522--528.
+\bibitem{BZ} C. A. Bertulani, V. Zelevinsky, Is the tetraneutron a bound dineutron--dineutron molecule?, J. Phys. G \textbf{29} (2003) 2431--2437; arXiv:nucl-th/0212060.
+\bibitem{Brady} T. Brady, E. Harms, L. Laroze, J. S. Levinger, Hall--Post lower bound calculations for the three-nucleon system, Nucl. Phys. A \textbf{168} (1971) 509--512.
+\bibitem{ChenSpruch} Z. Chen, L. Spruch, Lower bounds on the ground-state energy and necessary conditions for the existence of bound states: the few-body problem, Phys. Rev. A \textbf{42} (1990) 133--138.
+\bibitem{CFT} M. Correggi, D. Finco, A. Teta, Energy lower bound for the unitary $N+1$ fermionic model, Europhys. Lett. \textbf{111} (2015) 10003; arXiv:1502.02597.
+\bibitem{Deltuva} A. Deltuva, Tetraneutron: rigorous continuum calculation, Phys. Lett. B \textbf{782} (2018) 238--241; arXiv:1805.04349.
+\bibitem{Duer} M. Duer et al., Observation of a correlated free four-neutron system, Nature \textbf{606} (2022) 678--682.
+\bibitem{Faestermann} T. Faestermann, A. Bergmaier, R. Gernh\"auser, D. Koll, M. Mahgoub, Indications for a bound tetraneutron, Phys. Lett. B \textbf{824} (2022) 136799.
+\bibitem{Faestermann25} T. Faestermann, R. Gernh\"auser, Recent results on the tetraneutron, arXiv:2506.11623 (2025).
+\bibitem{Gandolfi} S. Gandolfi, H.-W. Hammer, P. Klos, J. E. Lynn, A. Schwenk, Is a trineutron resonance lower in energy than a tetraneutron resonance?, Phys. Rev. Lett. \textbf{118} (2017) 232501; arXiv:1612.01502.
+\bibitem{Glockle} W. Gl\"ockle, S-matrix pole trajectory in a three-neutron model, Phys. Rev. C \textbf{18} (1978) 564--572.
+\bibitem{Gridnev} D. K. Gridnev, S. Schramm, K. A. Gridnev, W. Greiner, Nuclear interactions with modern three-body forces lead to the instability of neutron matter and neutron stars, Eur. Phys. J. A \textbf{50} (2014) 118; arXiv:1306.5573.
+\bibitem{HallPost} R. L. Hall, H. R. Post, Many-particle systems: IV. Short-range interactions, Proc. Phys. Soc. \textbf{90} (1967) 381--396.
+\bibitem{Higgins20} M. D. Higgins, C. H. Greene, A. Kievsky, M. Viviani, Nonresonant density of states enhancement at low energies for three or four neutrons, Phys. Rev. Lett. \textbf{125} (2020) 052501; arXiv:2005.04714.
+\bibitem{Higgins21} M. D. Higgins, C. H. Greene, A. Kievsky, M. Viviani, Comprehensive study of the three- and four-neutron systems at low energies, Phys. Rev. C \textbf{103} (2021) 024004; arXiv:2011.11687.
+\bibitem{Hiyama16} E. Hiyama, R. Lazauskas, J. Carbonell, M. Kamimura, Possibility of generating a 4-neutron resonance with a $T=3/2$ isospin 3-neutron force, Phys. Rev. C \textbf{93} (2016) 044004.
+\bibitem{Huang26} S. W. Huang et al., Direct observation of three-neutron emission from $^7$He$^*$ and the search for the trineutron, Phys. Rev. Research \textbf{8} (2026) L022003; arXiv:2603.10859.
+\bibitem{Ishikawa} S. Ishikawa, Three-neutron bound and continuum states, Phys. Rev. C \textbf{102} (2020) 034002; arXiv:2008.10980.
+\bibitem{JacobGupta} H. Jacob, V. K. Gupta, Existence of the trineutron, Phys. Rev. \textbf{174} (1968) 1213--1220.
+\bibitem{Kisamori} K. Kisamori et al., Candidate resonant tetraneutron state populated by the $^4$He($^8$He,$^8$Be) reaction, Phys. Rev. Lett. \textbf{116} (2016) 052501.
+\bibitem{LC3n} R. Lazauskas, J. Carbonell, Three-neutron resonance trajectories for realistic interaction models, Phys. Rev. C \textbf{71} (2005) 044004.
+\bibitem{LC4n} R. Lazauskas, J. Carbonell, Is a physically observable tetraneutron resonance compatible with realistic nuclear interactions?, Phys. Rev. C \textbf{72} (2005) 034003; arXiv:nucl-th/0507022.
+\bibitem{LHC23} R. Lazauskas, E. Hiyama, J. Carbonell, Low energy structures in nuclear reactions with $4n$ in the final state, Phys. Rev. Lett. \textbf{130} (2023) 102501.
+\bibitem{LimDuffy} T. K. Lim, K. Duffy, Trineutron problem clarified, Phys. Rev. C \textbf{19} (1979) 2063--2064.
+\bibitem{Marques02} F. M. Marqu\'es et al., Detection of neutron clusters, Phys. Rev. C \textbf{65} (2002) 044006.
+\bibitem{MarquesCarbonell} F. M. Marqu\'es, J. Carbonell, The quest for light multineutron systems, Eur. Phys. J. A \textbf{57} (2021) 105; arXiv:2102.10879.
+\bibitem{MitraBhasin} A. N. Mitra, V. S. Bhasin, Existence of the trineutron, Phys. Rev. Lett. \textbf{16} (1966) 523.
+\bibitem{MS17} T. Moser, R. Seiringer, Stability of a fermionic $N+1$ particle system with point interactions, Commun. Math. Phys. \textbf{356} (2017) 329--355; arXiv:1609.08342.
+\bibitem{MS18} T. Moser, R. Seiringer, Stability of the $2+2$ fermionic system with point interactions, Math. Phys. Anal. Geom. \textbf{21} (2018) 19; arXiv:1801.07925.
+\bibitem{OffermannGlockle} R. Offermann, W. Gl\"ockle, Is there a three-neutron resonance?, Nucl. Phys. A \textbf{318} (1979) 138--144.
+\bibitem{OkamotoDavies} K. Okamoto, B. Davies, Note on the existence of the trineutron, Phys. Lett. B \textbf{24} (1967) 18--21.
+\bibitem{Phillips66} A. C. Phillips, The non-existence of the bound state of three neutrons, preprint PRINT-66-273, University of Sussex (1966), listed in INSPIRE.
+\bibitem{Pieper} S. C. Pieper, Can modern nuclear Hamiltonians tolerate a bound tetraneutron?, Phys. Rev. Lett. \textbf{90} (2003) 252501; arXiv:nucl-th/0302048.
+\bibitem{RichardHP} J.-M. Richard, A. Valcarce, J. Vijande, Hall--Post inequalities: review and application to molecules and tetraquarks, Ann. Phys. \textbf{412} (2020) 168009; arXiv:1910.08295.
+\bibitem{Rump} S. M. Rump, Verification of positive definiteness, BIT Numer. Math. \textbf{46} (2006) 433--452.
+\bibitem{Shirokov} A. M. Shirokov et al., Prediction for a four-neutron resonance, Phys. Rev. Lett. \textbf{117} (2016) 182502; arXiv:1607.05631.
+\bibitem{TangBayman} Y. C. Tang, B. F. Bayman, Nonexistence of the tetraneutron, Phys. Rev. Lett. \textbf{15} (1965) 165--168.
+\bibitem{Timofeyuk} N. K. Timofeyuk, Do multineutrons exist?, J. Phys. G \textbf{29} (2003) L9; arXiv:nucl-th/0301020.
+\bibitem{Wu26} L. Wu, S. Elhatisari, U.-G. Mei\ss ner, S. Shen, L.-S. Geng, Y. Kim, Searching for the tetraneutron resonance on the lattice, Phys. Rev. Lett. \textbf{136} (2026) 142502; arXiv:2601.01801.
+\end{thebibliography}
+\end{document}
