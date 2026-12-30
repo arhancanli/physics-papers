@@ -1,0 +1,427 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{theorem}{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\la}{\lambda}
+\newcommand{\be}{\beta}
+\newcommand{\om}{\omega}
+\newcommand{\Jl}{J_{\mathrm l}}
+\newcommand{\Jr}{J_{\mathrm r}}
+\newcommand{\tr}{t_{\mathrm r}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\Ho}{H^{\mathrm{op}}}
+\newcommand{\Eo}{E^{\mathrm{op}}}
+\newcommand{\eh}{\hat e}
+\newcommand{\Kc}{\mathcal K}
+\newcommand{\Gc}{\mathcal G}
+
+\title[Two holes bind in the two-leg $t$-$J$ ladder]{Two holes bind in the two-leg $t$-$J$ ladder: a computer-assisted proof for every even length $L\ge12$}
+\author{\PaperAuthor}
+\date{30 December 2026}
+\subjclass[2020]{Primary 82B10, 82D55; Secondary 81V70, 65G20}
+\keywords{$t$-$J$ model, two-leg ladder, holes in an antiferromagnet, pairing, reflection positivity, computer-assisted proof}
+
+\begin{document}
+\begin{abstract}
+Do two holes in an antiferromagnet attract each other strongly enough to form a pair when hopping is the largest energy? For the two-leg $t$-$J$ ladder numerical work has said yes since 1992. We give a proof for certain couplings. The model is the standard one: hopping $t$ along the legs and $\tr$ on the rungs, no doubly occupied sites, and an exchange with full spin flips, $\Jl$ on the legs and $\Jr$ on the rungs, on a ring of $L$ rungs. For $\tr=t$, rungs with twice the exchange of the legs, $\Jr=2\Jl$ (couplings that do not come from a Hubbard ladder), and every $\Jl/t$ from $0.3$ to $0.5$, the energy $2E(1)-E(0)-E(2)$ that two holes gain by staying together is at least $0.09\,t$, and at least $0.24\,t$ at $\Jl=0.4\,t$. The same is proved, with other numbers, for equal couplings $\Jl=\Jr=0.5\,t$ and for five ladders with $\Jl=4t^2/U$ and $\Jr=4\tr^2/U$ at $U=8t$ or $U=10t$. Each bound holds with the same constant for every even $L\ge12$ and for the lowest energies over all spin states. These are not statements about the Hubbard ladder, for which nothing is proved: on a ring of $6$ rungs with equal hopping and $U=8t$, exact diagonalisation gives a binding energy of $0.308\,t$ in the $t$-$J$ ladder and $-0.007\,t$, that is no binding, in the Hubbard ladder. The proof is computer-assisted. Its main point is that the energy of the ladder without holes, which grows with the length, is subtracted exactly: a hole cuts the magnet into an open piece, and the open piece is compared with the closed ladder by reflection positivity, which never touches a hole. What remains are inequalities between matrices of size at most a few thousand; two separately written programs check them. The theorem is about two holes in a ladder. It says nothing about the copper-oxide plane, about a density of holes, or about superconductivity. The proofs in this paper were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}
+\subsection{The question and the result}
+Soon after the discovery of superconductivity in the copper oxides it was proposed that the pairs form without phonons, by the magnetic exchange between the electrons \cite{And}. The simplest form of the question is about two holes. Take a magnet with one electron on every site and remove two electrons. Is the lowest energy with both holes in the same magnet lower than with the holes in two different ones? The difficulty is that a hole gains by moving, more than the exchange can give, and moving is easier alone.
+
+The two-leg ladder (Figure \ref{fig}) is the smallest geometry in which numerical work finds the answer yes at exchange couplings well below the hopping. Dagotto, Riera and Scalapino \cite{DRS} found the binding numerically in 1992, and it has been studied by several methods since, for instance in \cite{TTR}; there are materials made of such ladders \cite{Ueh,Ecc,Goz}, and hole pairs were seen in ladders of cold atoms \cite{Hir}.
+
+Let $x\in\Z_L$ number the rungs and $l\in\{0,1\}$ the legs. On the space without doubly occupied sites (projection $P$) let
+\begin{multline}\label{H}
+H_L=-t\sum_{x,l,\sigma}P\bigl(c^*_{x,l,\sigma}c_{x+1,l,\sigma}+\text{h.c.}\bigr)P-\tr\sum_{x,\sigma}P\bigl(c^*_{x,0,\sigma}c_{x,1,\sigma}+\text{h.c.}\bigr)P\\
++\Jl\sum_{x,l}\bigl(\mathbf S_{x,l}\cdot\mathbf S_{x+1,l}-\tfrac14n_{x,l}n_{x+1,l}\bigr)+\Jr\sum_x\bigl(\mathbf S_{x,0}\cdot\mathbf S_{x,1}-\tfrac14n_{x,0}n_{x,1}\bigr).
+\end{multline}
+The exchange is isotropic in spin space. $E_L(h)$ denotes the lowest eigenvalue of $H_L$ on the space with $h$ holes, that is with $2L-h$ electrons: the minimum over all spin states and all momenta. We set $t=1$ and
+\[ b_L=2E_L(1)-E_L(0)-E_L(2). \]
+Two holes bind if $b_L>0$ with a bound that does not depend on $L$.
+
+\begin{theorem}\label{main}
+Let $t=1$.
+\begin{enumerate}[label=\textup{(\Alph*)},leftmargin=2.2em]
+\item Let $\tr=1$, $\Jr=2\Jl$ and $0.3\le\Jl\le0.5$. For every even $L\ge12$ we have $b_L\ge F(\Jl)$, where $F$ is piecewise linear with
+\[ \begin{array}{c|ccccc}\Jl&0.30&0.35&0.40&0.45&0.50\\\hline F(\Jl)&0.0946&0.1702&0.2435&0.3153&0.3865\end{array} \]
+\item Let $\tr=1$ and $\Jl=\Jr=0.5$. Then $b_L\ge0.0366$ for every even $L\ge12$.
+\item Let $\tr$, $\Jl$ and $\Jr=\tr^2\Jl$ be one of the triples in the last block of Table \ref{tab}. Then $b_L$ is at least the number given there, for every even $L\ge12$.
+\end{enumerate}
+In all cases there are separate bounds $E_L(1)-E_L(0)\ge e_1$ and $E_L(2)-E_L(0)\le c_2$ with the numbers of Table \ref{tab}, and $b_L\ge2e_1-c_2$.
+\end{theorem}
+
+The bounds hold for the infinite ladder as well (lower limit over even $L$). At $\Jl=0.5$ in part (A) the rung exchange is as large as the hopping; at all other points hopping is the largest constant. Figure \ref{plot} shows part (A) together with exact values for a short ring.
+
+\emph{Which couplings belong to a Hubbard ladder?} For a large repulsion $U$ the Hubbard model with hoppings $t$ and $\tr$ leads to the exchange $4t^2/U$ on the legs and $4\tr^2/U$ on the rungs. The rows (B) and (C) of Table \ref{tab} have this form: $\Jl=0.5$ is $U=8t$, $\Jl=0.4$ is $U=10t$, and $\Jr=\tr^2\Jl$. The rows (A) do not come from a Hubbard ladder: $\Jr=2\Jl$ would need $\tr=1.41\,t$. In all rows the $t$-$J$ model is only the strong-coupling form of the Hubbard ladder with a piece left out: the expansion in $t/U$ also contains terms of order $t^2/U$ in which an electron moves over a neighbouring site to the site behind it, with or without a spin flip. These three-site terms act only next to a hole. They are usually omitted, and we omit them.
+
+At $U=8t$ to $10t$ the difference is not small. Table \ref{hub} compares the binding energies on a ring of $6$ rungs. The omitted terms lower the binding, for equal hopping by a third, and the Hubbard ladder of this length binds less in every row; for equal hopping at $U=8t$, the couplings of part (B), it does not bind at all. This is one short ring and says nothing about long ladders. But for the Hubbard ladder nothing is proved here, and the theorem must not be read as a statement about it.
+
+\begin{table}[t]
+\caption{Certified numbers, in units of $t$. Blocks from top to bottom: part (A), part (B), part (C); in (B) and (C) the couplings are $4t^2/U$ and $4\tr^2/U$ with $U=4t/\Jl$, but the numbers are for the $t$-$J$ model and not for the Hubbard ladder: at $\tr=1$, $U=8t$ the $t$-$J$ ring of $6$ rungs binds by $0.308$ and the Hubbard ring by $-0.007$, that is not at all (Table \ref{hub}). $k$, $n'$, $w$ are the sizes of Sections \ref{one} and \ref{two}. The last column is the exact value on a ring of $8$ rungs (floating point, for comparison only; it depends on the length, most for equal couplings).}\label{tab}
+\small
+\begin{tabular}{@{}lllcrrrr@{}}
+\toprule
+$\tr$ & $\Jl$ & $\Jr$ & $k,n',w$ & $e_1$ & $c_2$ & $b_L\ge$ & $b_8$\\
+\midrule
+$1$&$0.3$&$0.6$&$4,4,4$&$-1.32499$&$-2.74459$&$0.0946$&$0.1633$\\
+$1$&$0.35$&$0.7$&$4,4,4$&$-1.15254$&$-2.47536$&$0.1702$&$0.2248$\\
+$1$&$0.4$&$0.8$&$4,4,4$&$-0.98343$&$-2.21042$&$0.2435$&$0.2885$\\
+$1$&$0.45$&$0.9$&$4,4,4$&$-0.81698$&$-1.94930$&$0.3153$&$0.3539$\\
+$1$&$0.5$&$1$&$4,4,4$&$-0.65262$&$-1.69176$&$0.3865$&$0.4206$\\
+\midrule
+$1$&$0.5$&$0.5$&$6,5,4$&$-1.15670$&$-2.35000$&$0.0366$&$0.3808$\\
+\midrule
+$1.1$&$0.5$&$0.605$&$5,5,4$&$-1.09360$&$-2.33425$&$0.1470$&$0.3741$\\
+$1.2$&$0.4$&$0.576$&$5,5,4$&$-1.32929$&$-2.78930$&$0.1307$&$0.2539$\\
+$1.2$&$0.5$&$0.72$&$5,5,4$&$-1.04017$&$-2.33329$&$0.2529$&$0.3622$\\
+$1.4$&$0.4$&$0.784$&$5,5,4$&$-1.36198$&$-2.77774$&$0.0537$&$0.1164$\\
+$1.4$&$0.5$&$0.98$&$5,5,4$&$-1.04061$&$-2.24653$&$0.1653$&$0.2065$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=38cm,y=9cm]
+\draw[->] (0.285,0)--(0.52,0) node[right] {$\Jl/t$}; \draw[->] (0.285,0)--(0.285,0.47) node[above] {energy$/t$};
+\foreach \x in {0.30,0.35,0.40,0.45,0.50} \draw (\x,0.006)--(\x,-0.006) node[below] {\small $\x$};
+\foreach \y in {0.1,0.2,0.3,0.4} \draw (0.2865,\y)--(0.2835,\y) node[left] {\small $\y$};
+\fill[blue!10] (0.30,0)--(0.30,0.0946)--(0.35,0.1702)--(0.40,0.2435)--(0.45,0.3153)--(0.50,0.3865)--(0.50,0)--cycle;
+\draw[thick,blue!60!black] (0.30,0.0946)--(0.35,0.1702)--(0.40,0.2435)--(0.45,0.3153)--(0.50,0.3865);
+\foreach \p in {(0.30,0.0946),(0.35,0.1702),(0.40,0.2435),(0.45,0.3153),(0.50,0.3865)} \fill[blue!60!black] \p circle (1.6pt);
+\foreach \p in {(0.30,0.1633),(0.35,0.2248),(0.40,0.2885),(0.45,0.3539),(0.50,0.4206)} \draw[thick] \p circle (2pt);
+\node[blue!60!black,anchor=west] at (0.455,0.262) {\small proved, all even $L\ge12$};
+\node[anchor=east] at (0.445,0.385) {\small ring of $8$ rungs, exact};
+\end{tikzpicture}
+\caption{Part (A), $\Jr=2\Jl$, $\tr=t$. Line and full dots: the lower bound $F$ for $b_L$. Open dots: $b_8$ by exact diagonalisation, in floating point.}\label{plot}
+\end{figure}
+
+\begin{table}[t]
+\caption{Binding energy $b_6$ on a ring of $6$ rungs, in units of $t$, by exact diagonalisation in floating point: the $t$-$J$ model \eqref{H} with $J=4t^2/U$, the same with the three-site terms, and the Hubbard ladder.}\label{hub}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+$\tr$ & $U$ & $t$-$J$ & with three-site terms & Hubbard\\
+\midrule
+$1$&$8t$&$0.3078$&$0.2133$&$-0.0074$\\
+$1.1$&$8t$&$0.3452$&$0.2938$&$0.0538$\\
+$1.2$&$8t$&$0.3484$&$0.3347$&$0.1257$\\
+$1.2$&$10t$&$0.2314$&$0.2284$&$0.1222$\\
+$1.4$&$8t$&$0.2213$&$0.1783$&$0.1616$\\
+$1.4$&$10t$&$0.1335$&$0.1123$&$0.0976$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What is not shown}\label{limits}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item \emph{The plane.} The copper oxides are layers, not ladders. For the square lattice at these couplings binding of two holes with full spin flips is not proved.
+\item \emph{A density of holes, superconductivity.} The theorem is about two holes. It contains no statement about four holes, about order of pairs or about a current.
+\item \emph{The Hubbard model.} For it nothing is proved. We treat the $t$-$J$ model without the three-site terms; Table \ref{hub} shows how much this matters.
+\item \emph{The materials.} In Sr$_{14}$Cu$_{24}$O$_{41}$ the rung exchange is smaller than the leg exchange: neutron scattering gave $130$ meV on the legs and $72$ meV on the rungs \cite{Ecc}, Raman scattering a ratio of about $0.8$ \cite{Goz}. Our theorem needs $\Jr\ge\Jl$. We have read only the abstracts of these two papers.
+\item \emph{Odd rings and open ladders.} Exact numbers for up to $8$ rungs show binding there too (Section \ref{tests}), but the proof uses an even ring.
+\item \emph{The pair.} Its size and symmetry are not determined.
+\end{enumerate}
+
+\subsection{Earlier work}\label{earlier}
+\emph{Theorems.} That two holes bind when $J/t$ is small is not new in itself. Goel \cite{GoelTwo} proved in December 2026 that in the Hubbard model on $\Z^2$ and $\Z^3$, and in the projected $t$-$J$ model, two holes bind at every sufficiently large repulsion. There $J/t\to0$, the holes sit in a ferromagnetic region, and no value of the coupling is given. The separation of phases at fixed weak exchange is proved in \cite{GoelWeak,GoelThree}, also without a value. The closest earlier result is Kremer's \cite{Kre}: a computer-assisted proof of 12 December 2026 that two holes bind on an infinite strip of weakly coupled Hubbard rings of four sites at $U/t=3/2$. There the hopping between the rings is weaker than inside them and the repulsion is moderate; here the ladder is uniform, but the model is the $t$-$J$ model and not the Hubbard model. For the square lattice binding at named couplings is known with the Ising part of the exchange only, for $J_z\ge0.3\,t$ \cite{TH2}, with weak spin flips, at most $0.13$ of the Ising part \cite{THflip}, and for the Hubbard model in which one kind of electron does not move \cite{THfk}. For strong exchange the holes of the square lattice do not stop at pairs but clump \cite{Qian,JD,GoelStrong}. On ladders with special additional couplings Bose and Gayen \cite{BG} found exact bound states of two holes, and Nielsen \cite{Nie} solved a ladder with Ising exchange and hopping along the legs only.
+
+\emph{Tools.} The exchange part of the $t$-$J$ model is reflection positive at fixed positions of the holes. Goel \cite{GoelStrong} used this for strong exchange, and it is where our treatment of one hole starts. Kmecl \cite{Kme} proved a uniform spectral gap for the ladder without holes, $\Jr\ge\Jl$ and even $L\ge32$, with a transfer operator in the direction of the legs, which is also the tool of our Section \ref{mirror}. Reflection positivity for quantum spins goes back to \cite{DLS,FILS}, see also \cite{KLS}; window bounds go back to Anderson \cite{And51}.
+
+We found no earlier proof of binding in the standard ladder at a named value of $J/t$ (searches of 30 December 2026: DataCite, Crossref, GitHub, four web searches; HAL and OpenAlex were not searched).
+
+\subsection{Idea of the proof}\label{idea}
+The energy $E_L(0)$ grows like $L$, while $b_L$ is a fraction of $t$. A bound on the energy per rung is useless, however good it is, if its error is multiplied by $L$. So $E_L(0)$ has to drop out exactly, both in the lower bound for one hole and in the upper bound for two.
+
+\emph{One hole.} Look at the hole at a fixed moment, on rung $j$. The other $L-1$ rungs form an open ladder without holes. We show that its Hamiltonian is at least $Y+Y'+\text{const}$, where $Y$ and $Y'$ are matrices acting on the few rungs next to the hole on both sides, and where the constant contains $E_L(0)(L-1-2n')/L$, so that only the energy of $2n'+1$ rungs is left over. For this the magnet is reflected at a cut far from the hole. The hopping is not estimated; it stays in the problem. What is left is one particle with a cloud of $k-1$ rungs around it, and its energy is bounded by a window of $k$ rungs. Windows that do not contain the hole cost nothing.
+
+\emph{Two holes.} Here one needs a trial state on top of the exact, unknown ground state without holes. We apply an operator $B$ that removes two electrons from $w$ neighbouring rungs and add all translates. The energy of this state, minus $E_L(0)$, is a quotient of two expectation values of local operators in the exact ground state. Such expectation values are bounded by the same reflections, after a small multiple of the local operator has been added to the Hamiltonian as a source.
+
+\emph{Finite problems.} Both times the reflections lead to a short ladder made of a block and its mirror image. Its lowest energy has to be bounded from below, rigorously. For this we use that the energy operator of such a double block generates a semigroup that preserves positive matrices: one positive matrix with the right property proves the bound (Lemma \ref{cone}). So the largest matrices have the size of one block, not of the double block.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.95]
+\foreach \x in {0,...,12} {\draw[gray] (\x,0)--(\x,1);}
+\draw[gray] (-0.6,0)--(12.6,0) (-0.6,1)--(12.6,1);
+\fill[blue!12,rounded corners] (6.65,-0.25) rectangle (9.35,1.25);
+\fill[blue!12,rounded corners] (2.65,-0.25) rectangle (5.35,1.25);
+\foreach \x in {0,...,12} {\foreach \y in {0,1} {\ifnum\x=6 \else \fill (\x,\y) circle (0.08);\fi}}
+\draw[thick,fill=white] (6,1) circle (0.13); \fill (6,0) circle (0.08);
+\node at (4,1.6) {$Y'$}; \node at (8,1.6) {$Y$}; \node at (6,1.55) {hole};
+\draw[dashed,red!70!black] (10.5,-0.45)--(10.5,1.45); \draw[dashed,red!70!black] (1.5,-0.45)--(1.5,1.45);
+\node[red!70!black] at (10.5,-0.75) {cut}; \node[red!70!black] at (1.5,-0.75) {cut};
+\end{tikzpicture}
+\caption{One hole on rung $j$. The other rungs form an open ladder without holes. The mirrors are at cuts (dashed) far from the hole; the magnet is replaced by operators $Y$, $Y'$ on the shaded rungs and a constant.}\label{fig}
+\end{figure}
+
+\section{Mirrors for the ladder without holes}\label{mirror}
+Without holes $H_L$ is the Heisenberg ladder. We write $h_{\mathrm r}=\Jr(\mathbf S_0\cdot\mathbf S_1-\frac14)$ for the energy of a rung. The \emph{cut} between two neighbouring rungs carries $V=\Jl\sum_l(\mathbf S_l\cdot\mathbf S'_l-\frac14)$, and $-2\Jl\le V\le0$. $\Ho_n$ is the ladder of $n$ rungs with open ends and $\Eo_n$ its lowest energy.
+
+Rotate the spins of every second rung by $\pi$ about the $y$ axis; on the ring this needs an even $L$. The rotation is the real matrix $i\sigma^y$ on each spin. $h_{\mathrm r}$ does not change, and every cut becomes
+\begin{equation}\label{cut}
+V'=-\Jl\sum_{a=1}^8C_a\otimes C'_a,\qquad C_a\in\{S^x_l,\ iS^y_l,\ S^z_l,\ \tfrac12:\ l=0,1\},
+\end{equation}
+because $-S^xS'^x-(iS^y)(iS'^y)-S^zS'^z=-S^xS'^x+S^yS'^y-S^zS'^z$. All $C_a$ are real matrices.
+
+A \emph{block} of $n$ rungs has a real symmetric matrix $A=\Ho_n+{}$source. The source is real, symmetric, and commutes with the rotation by $\pi$ about the $y$ axis. The sources used below are invariant under all rotations of the total spin. $\theta A$ is the mirror image: the order of the rungs is reversed. (For other sources $\theta A$ has to be the mirror image rotated by $\pi$ about the $y$ axis. With this definition \eqref{KT}, Lemma \ref{mir}(d) and \eqref{G} hold for every real symmetric source, by the same proof; with the plain mirror image Lemma \ref{mir}(c), (d) is false in general.)
+
+\subsection{Transfer operator}
+Let $\Omega$ be the space of finite sets of marks, where a mark is a time in $[0,\be]$ with a label $a\in\{1,\dots,8\}$, with the measure that gives weight $\Jl$ per unit of time and label. Its total mass is $e^{8\be\Jl}$. Expand $e^{-\be H}$ in the terms \eqref{cut} of all cuts; this Dyson series converges absolutely. For a block $A$ put
+\[ K_A(\om,\om')=\Tr\,T\Bigl[e^{-\be A}\prod_{(s,a)\in\om}C_a^{\mathrm{first}}(s)\prod_{(s,a)\in\om'}C_a^{\mathrm{last}}(s)\Bigr], \]
+where $T$ orders in time, $C_a^{\mathrm{first}}$ and $C_a^{\mathrm{last}}$ act on the first and on the last rung of the block, and the block is taken after the rotation. By the assumption on the source it does not matter whether the first or the second rung of the block is a rotated one. $K_A$ is real and bounded, hence a real Hilbert--Schmidt operator on $L^2(\Omega)$. Coinciding times have measure zero, so for a block of one rung, too,
+\begin{equation}\label{KT}
+K_{\theta A}=K_A^{T}.
+\end{equation}
+In particular $K:=K_{h_{\mathrm r}}$, one rung without source, is self-adjoint, and $n$ rungs without source give $K^n$. For a ring made of blocks $A_1,\dots,A_r$ with $r\ge2$ and an even number of rungs
+\begin{equation}\label{ring}
+\Tr e^{-\be H}=\Tr\bigl(K_{A_1}\cdots K_{A_r}\bigr).
+\end{equation}
+For an open ladder with the block $A$ at the left end, then $N\ge0$ rungs without source, then $\theta A$,
+\begin{equation}\label{open}
+\Tr e^{-\be H}=\langle b_A,K^Nb_A\rangle,
+\end{equation}
+where $b_A(\om)$ is the trace with marks on the last rung of $A$ only; $b_A$ is real. No electron crosses a cut, so there are no fermionic signs in \eqref{ring} and \eqref{open}.
+
+We write $\nm\cdot_p$ for the Schatten norms. For even $L$, $Z_L:=\Tr e^{-\be H_L}=\Tr K^L=\nm K_L^L$.
+
+\begin{lemma}\label{mir}
+Let $L$ be even.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item $E_L(0)/L$ does not decrease when the even number $L$ grows. With its limit $e$ we have $E_L(0)\le Le$.
+\item $2e\le\Eo_{2j+2}-\Eo_{2j}$ for every $j\ge1$.
+\item Let $A$ be a block of $n'$ rungs and $N\ge0$. The lowest energy of $A$, $N$ rungs, $\theta A$ in a row is at least $E(A|\theta A)+N\,E_L(0)/L$, where $E(A|\theta A)$ is the lowest energy of $A$ and $\theta A$ joined by one cut.
+\item Let $A$ be a block of $n$ rungs and $L\ge2n$. The lowest energy of the ring of $L$ rungs in which $n$ neighbouring rungs carry $A$ and the others no source is at least $\frac12E_{\circ}(A,\theta A)+(L-n)E_L(0)/L$, where $E_\circ(A,\theta A)$ is the lowest energy of the ring made of $A$ and $\theta A$, with two cuts.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+All statements follow by taking $-\be^{-1}\ln$ and $\be\to\infty$.
+
+(a) $\nm K_{L'}\le\nm K_L$ for $L'\ge L$, so $Z_{L'}^{1/L'}\le Z_L^{1/L}$. The limit exists because $-L(2\Jl+\Jr)\le E_L(0)\le0$.
+
+(b) By \eqref{open} with $A$ a single rung, the partition function of the open ladder of $2j$ rungs is $\langle b,K^{2j-2}b\rangle$. By the Cauchy--Schwarz inequality it is log-convex in $j$, so $j\mapsto\Eo_{2j}$ is concave. Its increments decrease to a limit, and this limit is $2e$ since $\ab{E_L(0)-\Eo_L}\le2\Jl$.
+
+(c) $\langle b_A,K^Nb_A\rangle\le\nm K_\infty^N\nm{b_A}^2$ with $\nm K_\infty\le\nm K_L=Z_L^{1/L}$, and $\nm{b_A}^2$ is the partition function of $A|\theta A$.
+
+(d) By H\"older's inequality $\Tr(K_AK^{L-n})\le\nm{K_A}_p\nm{K^{L-n}}_q$ with $p=L/n\ge2$ and $q=L/(L-n)$. Here $\nm{K^{L-n}}_q=Z_L^{(L-n)/L}$, and $\nm{K_A}_p\le\nm{K_A}_2=(\Tr K_A^TK_A)^{1/2}$ is the square root of the partition function of the ring of $\theta A$ and $A$, by \eqref{KT} and \eqref{ring}.
+\end{proof}
+
+Lemma \ref{mir}(c) compares the open piece with the closed ladder of the same length $L$. This is why nothing that grows with $L$ remains in Section \ref{one}.
+
+\subsection{Energies of a double block from below}
+A state of a block and its mirror image is a matrix $M$ whose rows belong to the block and whose columns belong to the image. The Hamiltonian acts on it as
+\begin{equation}\label{G}
+\Gc(M)=AM+MA-\Jl\sum_{i}\bigl(S^x_iMS^x_i+S^y_iMS^y_i+S^z_iMS^z_i+\tfrac14M\bigr),
+\end{equation}
+where $i$ runs over the sites of the block at the cuts: two sites for $E(A|\theta A)$, four for $E_\circ(A,\theta A)$. This is \eqref{cut} after the rotation has been undone inside the block, which changes each $C_a$ at most by a sign.
+
+\begin{lemma}\label{cone}
+Let $A$ and $C_1,\dots,C_m$ be real $D\times D$ matrices, $A$ symmetric, $\Jl\ge0$, and let $\Gc(M)=AM+MA-\Jl\sum_aC_aMC_a^T$ be symmetric for the scalar product $\Tr M^TN$. If there are a positive definite $W$ and a number $\mu$ such that $\Gc(W)-\mu W$ is positive semidefinite, then all eigenvalues of $\Gc$ are at least $\mu$.
+\end{lemma}
+\begin{proof}
+$F_s=e^{-s(\Gc-\mu)}$, $s\ge0$, maps positive semidefinite matrices to positive semidefinite ones, because $M\mapsto e^{-sA}Me^{-sA}$ and $M\mapsto M+s\Jl\sum_aC_aMC_a^T$ do and by Trotter's formula. Hence $\frac{d}{ds}F_s(W)=-F_s\bigl((\Gc-\mu)W\bigr)\le0$ and $F_s(W)\le W$. If $M$ is Hermitian and $-cW\le M\le cW$, then $-cW\le F_s(M)\le cW$ for all $s\ge0$. An eigenvector of $\Gc$ can be chosen symmetric or antisymmetric, since $\Gc$ commutes with transposition; in the second case multiply it by $i$. An eigenvalue below $\mu$ would make $F_s(M)$ grow without bound.
+\end{proof}
+
+The best witness $W$ is the ground state itself. In practice we take $W=g\,(\Gc-\mu)^{-1}(1)$ with $\mu=E-g$, where $E$ is the computed lowest energy; then $\Gc(W)-\mu W=g\cdot1$ up to rounding, which leaves a comfortable reserve. How $W$ was found plays no role in the proof.
+
+\subsection{The energy per rung from above}
+By Lemma \ref{mir}(b), $e\le\frac12(\Eo_{12}-\Eo_{10})$. $\Eo_{12}$ is bounded from above by a trial state and $\Eo_{10}$ from below by Lemma \ref{cone}. The number $\eh$ of the certificate is at least the result. The error is below $2\cdot10^{-7}$ plus the finite-size error, which is itself small because the ladder has a gap. Finally, $e$ is homogeneous: $e(s\Jl,s\Jr)=s\,e(\Jl,\Jr)$ for $s>0$.
+
+\section{One hole from below}\label{one}
+Fix integers $k\ge2$ and $n'\ge b:=k-1$, a real symmetric matrix $Y$ on the $2b$ spins of $b$ rungs, invariant under rotations of the total spin, and a real symmetric operator $X$ on the states of $k-1$ rungs with exactly one hole, which conserves the number of electrons.
+
+Let $L\ge2n'+2$ be even. On the space with one hole let $N_j$ be the projection on ``the hole is on rung $j$''. On its range the exchange terms of $H_L$ are of three kinds.
+\begin{itemize}[leftmargin=1.6em]
+\item Those among the other $L-1$ rungs. They form the open ladder $\Ho_{L-1}$ on the rungs $j+1,\dots,j+L-1$.
+\item Two leg bonds between the electron left on rung $j$ and the rungs $j\pm1$. We call their sum $G_j$.
+\item Three bonds that end at the empty site. They vanish, together with their terms $-\frac14nn'$.
+\end{itemize}
+Let $Y_j$ be $Y$ on the rungs $j+1,\dots,j+b$, counted from the hole outwards, and $Y'_j$ its mirror image on $j-1,\dots,j-b$. Apply Lemma \ref{mir}(c) to the block $A=\Ho_{n'}-Y$, with $Y$ at the outer end, and $N=L-1-2n'$. If $\mu_\circ\le E(A|\theta A)$, then
+\begin{equation}\label{rest}
+\Ho_{L-1}\ \ge\ Y_j+Y'_j+\mu_\circ+(L-1-2n')\,\frac{E_L(0)}L .
+\end{equation}
+The exchange commutes with every $N_j$, and the hopping is left as it is. Summing \eqref{rest} over $j$ we obtain, on the whole space with one hole,
+\begin{equation}\label{T}
+H_L\ \ge\ \mathcal T+\mu_\circ+(L-1-2n')\frac{E_L(0)}L,\qquad \mathcal T=\text{hopping}+\sum_jN_j\,(G_j+Y_j+Y'_j).
+\end{equation}
+$\mathcal T$ acts only near the hole. Consider $k$ neighbouring rungs with exactly one hole and the operator
+\begin{multline}\label{g}
+g=\frac{\text{leg hopping}}{k-1}+\frac{\text{rung hopping}}k+\frac{\text{terms of }G\text{ inside}}{k-1}+[\,Y\text{ if the hole is on the first rung}\,]\\
++[\,Y'\text{ if it is on the last rung}\,]+X_{1,\dots,k-1}-X_{2,\dots,k},
+\end{multline}
+where $X$ is zero if the hole is not on its rungs. Put $g=0$ if there is no hole on the $k$ rungs. The operator $g$ is even in the electron operators and conserves their number, so its translates round the ring are defined without signs.
+
+\begin{lemma}\label{onehole}
+Suppose $g\ge c_T/k$ on all states of $k$ rungs with exactly one hole, and $E(A|\theta A)\ge\mu_\circ$ for $A=\Ho_{n'}-Y$. Then for every even $L\ge2n'+2$
+\begin{equation}\label{e1}
+E_L(1)-E_L(0)\ \ge\ c_T+\mu_\circ-(2n'+1)\,\eh=:e_1 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Every leg bond lies in $k-1$ of the $L$ windows of $k$ rungs, every rung lies in $k$ windows, the hole is on the first rung of exactly one window and on the last rung of exactly one, and the terms with $X$ cancel in the sum. So the translates of $g$ sum to $\mathcal T$. The hole lies in exactly $k$ windows, hence $\mathcal T\ge c_T$. By \eqref{T}, $E_L(1)-E_L(0)\ge c_T+\mu_\circ-(2n'+1)E_L(0)/L$, and $E_L(0)/L\le e\le\eh$ by Lemma \ref{mir}(a).
+\end{proof}
+
+The loss in \eqref{e1} is small: at $\Jl=0.4$, $\Jr=0.8$ the windows have only $k=4$ rungs, $e_1=-0.98343$, and exact values of $E_L(1)-E_L(0)$ are $-0.97215$ and $-0.97709$ for $L=6$ and $8$. For equal couplings the magnetic correlations reach further and we use $k=6$.
+
+\section{Two holes from above}\label{two}
+Fix $w\ge3$, $n=w+2$ and a real operator $B$ that maps states of $w$ rungs without holes to states with two holes. Number the $w$ rungs from $0$ to $w-1$. We require
+\begin{equation}\label{sum}
+\text{the numbers of the rungs of the two holes add up to }w-2,\ w-1\text{ or }w.
+\end{equation}
+Let $L\ge2n$ be even and let $\om$ be the normalised trace over the ground states of $H_L$ without holes. It is invariant under translations $\tau_x$, under the mirror and under the exchange of the legs. Put $Q=\sum_x\tau_x(B)$. For every ground state $\Omega_0$ the variational principle gives $\langle Q\Omega_0,(H_L-E_L(0))Q\Omega_0\rangle\ge(E_L(2)-E_L(0))\nm{Q\Omega_0}^2$. Averaged over the ground states this reads
+\begin{equation}\label{var}
+(E_L(2)-E_L(0))\,\om(Q^*Q)\le\om(Q^*[H_L,Q]),
+\end{equation}
+and by translation invariance
+\[ \om(Q^*Q)=L\sum_r\om(B^*\tau_rB),\qquad\om(Q^*[H_L,Q])=L\sum_r\om(B^*[H_L,\tau_rB]). \]
+
+Only $r\in\{-1,0,1\}$ contributes. Indeed $\tau_r$ shifts the sum of the two rung numbers by $2r$, one hop changes it by at most $1$, and by \eqref{sum} the sums for $B$ differ by at most $2$. For $L\ge2w+4$ the holes cannot meet round the ring. The terms for $r$ and $-r$ are complex conjugates of each other. So let $B_a=\tau_aB$ on a window of $n$ rungs numbered from $0$, and
+\begin{equation}\label{ND}
+N=\operatorname{Re}\bigl(B_1^*[H,B_1]+2B_0^*[H,B_1]\bigr),\qquad D=\operatorname{Re}\bigl(B_1^*B_1+2B_0^*B_1\bigr),
+\end{equation}
+where $\operatorname{Re}Z=\frac12(Z+Z^*)$. All bonds that touch the rungs $1,\dots,w$ of $B_1$ lie in the window, so $H$ may be replaced by the Hamiltonian of the window. For a number $c_2$ let $\Kc$ be the average of $N-c_2D$ over the exchange of the legs and the mirror image of the window. It is a real symmetric matrix on $2n$ spins, and $\om(\Kc)=\om(N)-c_2\om(D)$.
+
+\begin{lemma}\label{twohole}
+Suppose that for some $\la>0$ and $A=\Ho_n-\la\Kc$ we have $E_\circ(A,\theta A)>2n\,\eh$. Then $E_L(2)-E_L(0)<c_2$ for every even $L\ge2n$.
+\end{lemma}
+\begin{proof}
+Use $\om$ as a trial state for the ring in which one window carries the source $-\la\Kc$. With Lemma \ref{mir}(d),
+\[ E_L(0)-\la\,\om(\Kc)\ \ge\ \tfrac12E_\circ(A,\theta A)+(L-n)\frac{E_L(0)}L, \]
+so $\la\,\om(\Kc)\le nE_L(0)/L-\frac12E_\circ(A,\theta A)\le n\eh-\frac12E_\circ(A,\theta A)<0$. If $\om(D)$ were $0$, then $Q\Omega_0=0$ for all ground states, so $\om(N)=0$ and $\om(\Kc)=0$, a contradiction. Hence $\om(D)>0$, $\om(N)<c_2\,\om(D)$, and \eqref{var} gives the claim.
+\end{proof}
+
+If $B$ is scaled such that $\om(D)$ is about $1$, a good $\la$ lies between $0.02$ and $0.04$. A larger $\la$ disturbs the magnet, a smaller one makes the finite-size error $n\eh-\frac12E_\circ(\Ho_n,\Ho_n)$ too important. At $\Jl=0.4$, $\Jr=0.8$ the loss is about $0.001\,t$.
+
+Theorem \ref{main} at a single point follows from Lemmas \ref{onehole} and \ref{twohole} and the inequalities of Section \ref{list}.
+
+\section{From points to intervals}\label{interval}
+For part (A) let $(\Jl,\Jr)=J(1,2)$, with the hopping fixed, and suppose that the inequalities have been checked at $J=a$ and at $J=b$ with the same $k,n',w$, the same $B$ and the same $\la$. For $J$ between $a$ and $b$ interpolate $Y$, $X$, $c_T$, $\mu_\circ$, $c_2$ and $\eh$ linearly.
+\begin{itemize}[leftmargin=1.6em]
+\item $g$ is linear in $(J,Y,X)$, so $g\ge c_T/k$ remains true.
+\item The Hamiltonian of $A|\theta A$ is linear in $(J,Y)$, and the lowest eigenvalue is concave. So $E(A|\theta A)$ is at least the interpolated $\mu_\circ$.
+\item $e$ is linear in $J$, so the interpolated $\eh$ is at least $e$.
+\item For fixed $B$ the operator $N$ is linear in $J$, $D$ does not depend on $J$, and $c_2$ is linear. So $\Ho_n-\la\Kc$ is linear in $J$, $E_\circ(A,\theta A)$ is concave, and it stays above the interpolated $2n\eh$.
+\end{itemize}
+Lemmas \ref{onehole} and \ref{twohole} apply at $J$ with the interpolated numbers, and $b_L$ is at least the linear interpolation of the two values of $2e_1-c_2$. We use the intervals $[0.30,0.35]$, $[0.35,0.40]$, $[0.40,0.45]$ and $[0.45,0.50]$, each with its own $B$. This proves part (A).
+
+\section{The finite list}\label{list}
+For each point the following is checked. The matrices $Y,X,B,W$ and the numbers are contained in a file, the certificate. They were found by optimisation in floating point and are guesses; only the checks count.
+\begin{enumerate}[label=\textup{(C\arabic*)},leftmargin=2.8em]
+\item $\eh\ge\frac12(\Eo_{12}-\Eo_{10})$.
+\item $E(A|\theta A)\ge\mu_\circ$ for $A=\Ho_{n'}-Y$, by Lemma \ref{cone} with the two sites at one end.
+\item $g\ge c_T/k$ on all states of $k$ rungs with one hole.
+\item $E_\circ(A,\theta A)>2n\eh$ for $A=\Ho_n-\la\Kc$, by Lemma \ref{cone} with the four sites at both ends.
+\item The hypotheses $n'\ge k-1$, $\la>0$ and \eqref{sum}.
+\end{enumerate}
+Two programs do this. They have no common code for the checks; for (C1) both take their floating-point guesses from the same routine.
+
+\emph{Program A} works with multiplicity spaces of the total spin, in the basis of coupling paths in which the exchanges of neighbouring spins are Young's orthogonal matrices. All numbers are intervals (Arb \cite{Arb}, $100$ bits), the couplings are exact decimals and the certificate is read as exact binary fractions. A symmetric matrix $Z$ is accepted as positive definite if $S^TZS$ differs from the identity by less than $1$ in the row-sum norm, where $S$ is a floating-point guess. The largest blocks have the size $990$ for $k=6$ and $297$ for $w=4$.
+
+\emph{Program B} works in the ordinary basis of hole positions and spins up or down, sector by sector in $S^z$, and uses no representation theory for the checks. It computes in double precision with a priori bounds for the rounding errors, and proves positivity by a Cholesky decomposition of the matrix shifted by more than the possible error. The matrices $Y$ and $\Kc$ are invariant under rotations in this basis only up to rounding; $Y$ is made exactly symmetric under the flip of all spins, which for matrices that conserve $S^z$ is the condition of Section \ref{mirror}. For $\Kc$ no symmetry is needed: with the rotated mirror image of Section \ref{mirror}, Lemma \ref{mir}(d) holds for every real symmetric source, and \eqref{G} is the energy of just this ring. In program A the invariance is exact. The largest matrices have the size $5544$ for $k=6$ and $924$ for $w=4$. The condition on $L$ cannot simply be dropped: for part (B) and $L=4$ exact diagonalisation gives $E_4(2)-E_4(0)=-2.2453$, so that the bound $c_2=-2.35$ is false there.
+
+\begin{table}[t]
+\caption{Reserve of the checks in program B: the proven lower bound for the least eigenvalue of the matrix that has to be positive, and for (C4) the bound for the rounding errors, which is already subtracted.}\label{res}
+\small
+\begin{tabular}{@{}llllrrrr@{}}
+\toprule
+part & $\tr$ & $\Jl$ & $\Jr$ & (C2) & (C3) & (C4) & rounding (C4)\\
+\midrule
+A&$1$&$0.3$&$0.6$&$1.2\cdot10^{-8}$&$2.3\cdot10^{-9}$&$2.6\cdot10^{-7}$&$7.0\cdot10^{-10}$\\
+A&$1$&$0.35$&$0.7$&$4.6\cdot10^{-10}$&$2.3\cdot10^{-9}$&$3.0\cdot10^{-7}$&$7.6\cdot10^{-10}$\\
+A&$1$&$0.35$&$0.7$&$4.6\cdot10^{-10}$&$2.3\cdot10^{-9}$&$3.0\cdot10^{-7}$&$7.7\cdot10^{-10}$\\
+A&$1$&$0.4$&$0.8$&$5.5\cdot10^{-10}$&$2.2\cdot10^{-9}$&$3.4\cdot10^{-7}$&$8.1\cdot10^{-10}$\\
+A&$1$&$0.4$&$0.8$&$5.5\cdot10^{-10}$&$2.2\cdot10^{-9}$&$3.4\cdot10^{-7}$&$8.1\cdot10^{-10}$\\
+A&$1$&$0.45$&$0.9$&$4.4\cdot10^{-10}$&$2.2\cdot10^{-9}$&$3.7\cdot10^{-7}$&$8.3\cdot10^{-10}$\\
+A&$1$&$0.45$&$0.9$&$4.4\cdot10^{-10}$&$2.2\cdot10^{-9}$&$3.8\cdot10^{-7}$&$8.4\cdot10^{-10}$\\
+A&$1$&$0.5$&$1$&$3.6\cdot10^{-10}$&$2.2\cdot10^{-9}$&$4.1\cdot10^{-7}$&$8.5\cdot10^{-10}$\\
+B&$1$&$0.5$&$0.5$&$6.0\cdot10^{-11}$&$5.8\cdot10^{-7}$&$1.3\cdot10^{-6}$&$2.5\cdot10^{-8}$\\
+C&$1.1$&$0.5$&$0.605$&$3.0\cdot10^{-7}$&$8.0\cdot10^{-7}$&$1.3\cdot10^{-5}$&$9.6\cdot10^{-9}$\\
+C&$1.2$&$0.4$&$0.576$&$3.0\cdot10^{-7}$&$8.0\cdot10^{-7}$&$7.1\cdot10^{-6}$&$3.2\cdot10^{-9}$\\
+C&$1.2$&$0.5$&$0.72$&$3.0\cdot10^{-7}$&$8.0\cdot10^{-7}$&$1.4\cdot10^{-5}$&$6.2\cdot10^{-9}$\\
+C&$1.4$&$0.4$&$0.784$&$3.0\cdot10^{-7}$&$8.0\cdot10^{-7}$&$1.5\cdot10^{-5}$&$1.8\cdot10^{-9}$\\
+C&$1.4$&$0.5$&$0.98$&$3.0\cdot10^{-7}$&$7.9\cdot10^{-7}$&$1.4\cdot10^{-5}$&$2.0\cdot10^{-9}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Reserves.} Table \ref{res} shows how far the matrices are from losing positivity. The reserves are small numbers because $c_T$, $\mu_\circ$ and $c_2$ were chosen close to the best possible values; what matters is that they exceed the rounding errors by a wide margin, and that program A, which works with intervals, accepts the same files.
+
+\emph{How the certificates were found.} For one hole we maximise $e_1$ over $Y$ and $X$. This is a concave problem; we smooth the least eigenvalue of the windows and use a quasi-Newton method, with the gradient of $E(A|\theta A)$ taken from its ground state. For two holes, $B$ minimises the quotient of the two expectation values in \eqref{var}, with the ground state of the ring of $2n$ rungs in place of $\om$; this is a linear eigenvalue problem with a few thousand unknowns. Components of $B$ that act on very improbable states of the magnet are left out, since they make $\Kc$ large and spoil the bound; for part (B) the final value of $c_2$ itself was optimised. The optimiser is included in the folder, but nothing depends on it.
+
+A file with $w=4$ and $k=4$ takes about one minute with program A and six seconds with program B on a laptop; the certificate of part (B) needs up to $1.5$ GB of memory. Table \ref{tab} contains only points at which both programs passed.
+
+\subsection{Coupling paths}
+Program A uses the following standard facts. The states of $m$ spins $\frac12$ with total spin $S$ are $\mathbb C^{f}\otimes\mathbb C^{2S+1}$, where the first factor has a basis of paths $(s_1,\dots,s_m)$, $s_1=\frac12$, $s_m=S$, $\ab{s_{i+1}-s_i}=\frac12$, and $s_i$ is the total spin of the first $i$ spins. Operators that commute with all rotations act on the first factor. The exchange $P_{i,i+1}$ of two neighbouring spins, for which $\mathbf S_i\cdot\mathbf S_{i+1}=\frac12P_{i,i+1}-\frac14$, only changes $s_i$. If $s_{i-1}\ne s_{i+1}$ it is $1$; if $s_{i-1}=s_{i+1}=s$ it is, in the order $s_i=s+\frac12$, $s-\frac12$,
+\[ \begin{pmatrix}-\rho&\sqrt{1-\rho^2}\\[3pt] \sqrt{1-\rho^2}&\rho\end{pmatrix},\qquad\rho=\frac1{2s+1}, \]
+and $-1$ if $s=0$. An operator on the first $m'$ spins acts on the first $m'$ steps of the path. The map $M\mapsto\sum_{a}S^a_iMS^a_i$ in \eqref{G} becomes a map between the blocks with spins $S$ and $S'$, $\ab{S-S'}\le1$; its matrix elements are the square roots of rational numbers which follow from the same $2\times2$ matrix. Positivity of the matrix is then checked block by block. For the window with one hole the exchange of the two legs is used as well, so that the hole may be put on one leg and two signs $\pm\tr$ of the rung hopping are treated.
+
+\subsection{Rounding in program B}
+Sums and products of matrices are accepted with the usual bounds: a computed product $AB$ of matrices with inner size $m$ differs from the exact one by at most $4(m+80)u\nm A_2\nm B_2$ in the Frobenius norm $\nm\cdot_2$, $u=2^{-53}$, and for the sums that build the window matrix $100u$ times the sum of the Frobenius norms of the terms is added. A symmetric matrix $Z$ of size $m$ is accepted as positive if the Cholesky decomposition of $Z-s$ runs to the end for an $s$ larger than the sum of these errors and of $4(m+3)^2u\max_iZ_{ii}$, which bounds the backward error of the decomposition.
+
+\section{Tests}\label{tests}
+None of this is part of the proof.
+
+\emph{Reflections.} The inequality $2E(X|Z)\ge E(X|\theta X)+E(\theta Z|Z)$ behind Lemma \ref{mir} was tested by exact diagonalisation on ladders of $2$ to $6$ rungs with random couplings inside the blocks and $0$, $1$ or $2$ holes per block, in $3036$ cases, without a violation. It fails, as it must, for $\Jl<0$, without the mirror image, and when electrons hop through the cut. Inequality \eqref{rest} was compared with exact energies of open ladders with $3$ to $9$ rungs; it fails when the block is shorter than the support of $Y$.
+
+\emph{Both bounds separately.} At every point of Table \ref{tab} the exact values of $E_L(1)-E_L(0)$ and $E_L(2)-E_L(0)$ for $L=6$ and $8$ lie on the correct sides of $e_1$ and $c_2$, although the theorem needs $L\ge12$. A second, separately written program (\file{tests/rings2.py}) gives the same energies for $L=6$ at all these points; it also gave the row $\tr=1.1$ of Table \ref{hub} and repeated the row $\tr=1.2$, $U=10t$.
+
+\emph{Where the method must fail.} For $\Jl=\Jr=0.1$ the method gives $2e_1-c_2=-0.79$, and for two chains without coupling no statement, as it should be. Damaged certificates are refused: a changed coupling, a changed $Y$, numbers that are too good, a negative $\la$, and hole positions that violate \eqref{sum}.
+
+\emph{Other geometries.} At $\Jl=0.4$, $\Jr=0.8$ the exact binding energy is $0.34$ and $0.32$ on rings of $5$ and $7$ rungs, and $0.21$ to $0.26$ on open ladders of $4$ to $8$ rungs. The lowest pair with spin $1$ lies $0.38\,t$ above the pair with spin $0$ on $8$ rungs.
+
+\emph{Four holes.} On $6$ and $8$ rungs, open or closed, with $(\Jl,\Jr)=(0.4,0.8)$, $(0.5,0.5)$ and $(0.4,0.4)$, exact diagonalisation gives $E(4)+E(0)-2E(2)$ between $0.24$ and $0.74$ and $E(3)+E(1)-2E(2)$ between $0.27$ and $0.54$. On these short ladders two pairs repel each other and a third hole does not join a pair. These are numbers, not a theorem, and on a short ladder part of the repulsion is the lack of room.
+
+\section{Outlook}
+The method subtracts the energy of the magnet exactly and leaves local problems near the holes, so its reach is set by the size of the matrices. Three steps seem natural. Weaker rungs, $\Jr<\Jl$, as in the real ladder compounds, need larger windows, since the magnetic correlations are longer there. Four holes, that is a proof that the pairs do not clump, need a lower bound with two holes in one window; the losses of the present window bound are then larger than the interaction of two distant pairs, so that we can only expect a bound of the form $E(4)+E(0)-2E(2)\ge-\text{const}$ with a small constant. On the square lattice the reflections still work, because they do not need a gap and never touch a hole, but the error of the constant then decreases only like the inverse side length of the block, and the blocks are much larger. At $J/t=0.4$ this is out of reach of our programs.
+
+\section*{Programs and data}
+The programs, the certificates and the outputs of the runs are in the folder of this paper, \PaperDataLink. The proofs, the programs and this text were made by AI systems; no human specialist has checked them.
+
+\begin{thebibliography}{99}
+\bibitem{And} P. W. Anderson, The resonating valence bond state in La$_2$CuO$_4$ and superconductivity, Science \textbf{235} (1987) 1196--1198.
+\bibitem{And51} P. W. Anderson, Limits on the energy of the antiferromagnetic ground state, Phys. Rev. \textbf{83} (1951) 1260.
+\bibitem{BG} I. Bose, S. Gayen, Exact ground and excited states of a $t$-$J$ ladder doped with two holes, J. Phys.: Condens. Matter (1999); arXiv:cond-mat/9812140.
+\bibitem{DRS} E. Dagotto, J. Riera, D. Scalapino, Superconductivity in ladders and coupled planes, Phys. Rev. B \textbf{45} (1992) 5744--5747.
+\bibitem{DLS} F. J. Dyson, E. H. Lieb, B. Simon, Phase transitions in quantum spin systems with isotropic and nonisotropic interactions, J. Stat. Phys. \textbf{18} (1978) 335--383.
+\bibitem{Ecc} R. S. Eccleston, M. Uehara, J. Akimitsu, H. Eisaki, N. Motoyama, S. Uchida, The spin dynamics of the spin ladder, dimer chain material Sr$_{14}$Cu$_{24}$O$_{41}$, arXiv:cond-mat/9711053 (1997).
+\bibitem{FILS} J. Fr\"ohlich, R. Israel, E. H. Lieb, B. Simon, Phase transitions and reflection positivity. I. General theory and long range lattice models, Commun. Math. Phys. \textbf{62} (1978) 1--34.
+\bibitem{GoelTwo} D. Goel, Two holes bind and magnetic phases coexist in the repulsive Hubbard model, doi:10.5281/zenodo.25442552 (20 December 2026; sixth version 23 December 2026).
+\bibitem{GoelStrong} D. Goel, Strong exchange separates electrons and holes in the $t$-$J$ model into two phases at every density, doi:10.5281/zenodo.25589225 (24 December 2026); second version doi:10.5281/zenodo.25643705 (26 December 2026).
+\bibitem{GoelWeak} D. Goel, Emery--Kivelson--Lin (1990) phase separation holds in the lightly doped square-lattice \mbox{$t$-$J$} model at fixed weak exchange, doi:10.5281/zenodo.25595403 (24 December 2026); third version doi:10.5281/zenodo.25747102 (29 December 2026).
+\bibitem{GoelThree} D. Goel, Light doping splits the 3D $t$-$J$ model into hole-free and hole-rich phases at every fixed weak exchange, doi:10.5281/zenodo.25595349 (24 December 2026; third version 30 December 2026).
+\bibitem{Goz} A. Gozar, G. Blumberg, B. S. Dennis, B. S. Shastry, N. Motoyama, H. Eisaki, S. Uchida, Spin dynamics of Sr$_{14}$Cu$_{24}$O$_{41}$ two-leg ladder studied by Raman spectroscopy, arXiv:cond-mat/0108507 (2001).
+\bibitem{Hir} S. Hirthe et al., Magnetically mediated hole pairing in fermionic ladders of ultracold atoms, Nature \textbf{613} (2023) 463--467; arXiv:2203.10027.
+\bibitem{JD} JD AI Research Labs, Complete phase separation for the square-lattice $t$-$J$ model at $J/t\ge4000/627$, 23 December 2026, \url{https://github.com/JD-AI-Research-Labs/physics-commons-pc90682}.
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, IEEE Trans. Comput. \textbf{66} (2017) 1281--1292.
+\bibitem{Kre} C. Kremer, Certified two-hole binding on an infinite repulsive Hubbard strip, doi:10.5281/zenodo.25124466 (12 December 2026).
+\bibitem{KLS} T. Kennedy, E. H. Lieb, B. S. Shastry, Existence of N\'eel order in some spin-$\frac12$ Heisenberg antiferromagnets, J. Stat. Phys. \textbf{53} (1988) 1019--1030.
+\bibitem{Kme} T. Kmecl, A uniform spectral gap for the two-leg spin-$\frac12$ Heisenberg ladder from the isotropic point to strong rung coupling: paper, code and certificates, doi:10.5281/zenodo.24870932 (5 December 2026; version 2.0.1 of 11 December 2026).
+\bibitem{Nie} K. K. Nielsen, Exact dynamics of two holes in two-leg antiferromagnetic ladders, Phys. Rev. B \textbf{108} (2023) 085125; arXiv:2303.17381.
+\bibitem{Qian} Q. Qian, Complete phase separation for $J/t$ at least eight via a finite-volume perimeter inequality, 23 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/5559}.
+\bibitem{TH2} \PaperAuthor, Binding of two holes in the $t$-$J_z$ model on the square lattice: a computer-assisted proof for $J_z/t\ge0.3$, uniform in the volume, 23 December 2026, folder \file{two-holes-binding} of the same collection as this paper.
+\bibitem{THfk} \PaperAuthor, Two holes bind in the Falicov--Kimball limit of the Hubbard model on the square lattice: a computer-assisted proof for $7\le U\le50$, 24 December 2026, folder \file{two-holes-falicov-kimball} of the same collection.
+\bibitem{THflip} \PaperAuthor, Two holes bind in the anisotropic $t$-$J$ model on the square lattice with weak quantum spin flips: a computer-assisted proof, uniform in the volume, 24 December 2026, folder \file{two-holes-spin-flips} of the same collection.
+\bibitem{TTR} M. Troyer, H. Tsunetsugu, T. M. Rice, Properties of lightly doped $t$-$J$ two-leg ladders, Phys. Rev. B \textbf{53} (1996) 251--267; arXiv:cond-mat/9510150.
+\bibitem{Ueh} M. Uehara, T. Nagata, J. Akimitsu, H. Takahashi, N. M\^ori, K. Kinoshita, Superconductivity in the ladder material Sr$_{0.4}$Ca$_{13.6}$Cu$_{24}$O$_{41.84}$, J. Phys. Soc. Jpn. \textbf{65} (1996) 2764--2767.
+\end{thebibliography}
+\end{document}
