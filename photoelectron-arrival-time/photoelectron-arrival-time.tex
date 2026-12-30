@@ -1,0 +1,537 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\vf}{\varphi}
+\newcommand{\om}{\omega}
+\newcommand{\la}{\lambda}
+\newcommand{\ka}{\kappa}
+\newcommand{\Ga}{\Gamma}
+\newcommand{\tq}[1]{\mathsf t_{#1}}
+\newcommand{\TR}{\mathcal T_R}
+\newcommand{\Hel}{H_{\mathrm{el}}}
+\newcommand{\Img}{\operatorname{Im}}
+\newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\cc}[1]{\overline{#1}}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\pE}{\partial_E}
+\newcommand{\as}{\,\mathrm{as}}
+\newcommand{\Icm}{\,\mathrm{W/cm^2}}
+
+\title[The mean arrival time of a photoelectron]{The mean arrival time of a photoelectron: a proof of the Eisenbud--Wigner--Smith formula with the Coulomb logarithm, with explicit error bounds for one weak pulse on hydrogen}
+\author{\PaperAuthor}
+\date{30 December 2026}
+\subjclass[2020]{Primary 81V45; Secondary 81U30, 81Q10, 35P25, 65G30}
+\keywords{Photoionisation, time delay, Eisenbud--Wigner--Smith delay, arrival time, Coulomb logarithm, attosecond physics, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+A weak light pulse ionises an atom, and the electron crosses a distant sphere of radius $R$. A formula known in physics gives the mean time of the crossing: the time of the pulse, plus $R/k-Q k^{-3}(\ln 2kR-1)$ for an electron of momentum $k$ that leaves an ion of charge $Q$, plus the energy derivative of the phase of the ionisation amplitude (the Eisenbud--Wigner--Smith delay), which is a few attoseconds. We prove this formula, with error bounds, in three situations. These are theorems on the Schr\"odinger equation with a classical pulse in the dipole approximation, and the arrival is defined by the probability outside the sphere, not by the clicks of a detector. They are not a proposal for a measurement: at ten centimetres the flight lasts $26$ nanoseconds, and the energy distribution of the electrons would have to be known to about four parts in $10^{11}$ for one attosecond, which is out of reach today. The pulse must be weak: the main result allows a peak intensity of at most $10^9$~W/cm$^2$. There the electrons also pass an energy filter, so that slow electrons and about $40$ per cent of the one-photon electrons are not counted. The experiments of attosecond physics (streaking, RABBITT), which use a second light field, are not covered.
+
+The main result has explicit constants. For hydrogen, one pulse of $250$ attoseconds at the photon energy $54.4$~eV, and electrons behind a filter from $24.5$ to $57.1$~eV, the mean arrival time and the formula, averaged with the true energy distribution of the same electrons, differ by at most $0.002$ attoseconds at $R=10$~cm and $0.016$ attoseconds at $R=1$~m, if the peak intensity is $10^{8}$~W/cm$^2$; the phase term is $2.27$ attoseconds at $40.8$~eV. At $10^{9}$~W/cm$^2$ and one metre the bound is $1.5$ attoseconds and says nothing useful. For hydrogen-like atoms and pulses of any shape whose spectrum lies above the threshold of ionisation we prove the formula to first order in the light, with the first correction in $1/R$. For atoms with $N$ electrons we prove it, to first order in the light, as long as only the lowest level of the ion can be reached (helium: photon energies from $24.59$ to $65.40$~eV) and no bound state with the symmetry of the ionised wave lies at these energies; if the level of the ion is of $S$ type, the phase term is half of the delay in the scattering of the electron on the ion. In these two results the constants in the error terms are not computed.
+
+The formula is in print (Pazourek, Nagele and Burgd\"orfer 2015; Serov, Derbov and Sergeeva 2013; for the Coulomb phase already Clark 1979), and so are the reading as half of a scattering process (in the review of 2015) and the origin of the phase (Elghazawy and Greene 2023). New, as far as an incomplete search shows, is the proof with error bounds.
+
+The proofs, the programs and the text were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{The result and its limits}\label{sec:intro}
+
+\subsection{The question}
+Light takes an electron out of an atom, and far away a detector notes when the electron arrives. How does the mean arrival time depend on the atom? Wigner \cite{Wigner}, following Eisenbud, read the energy derivative of a scattering phase as a delay, and Smith \cite{Smith} made a matrix of it. In photoionisation the phase of the ionisation amplitude takes the place of the scattering phase. Since 2010 experiments have found delays between two shells of one atom; the first number was $21\pm5$ attoseconds for neon \cite{Schultze} ($1\as=10^{-18}$~s). Calculations gave smaller values, and a measurement of 2017 \cite{Isinger} points to shake-up, the excitation of a second electron, as the reason (review: \cite{Kheifets}). These experiments use a second light field as a clock \cite{Schultze,Klunder,Isinger}, and this field has its own effect on the number (Section~\ref{subsec:limits}). Here we treat the simpler question without a second field, and we ask for a proof with an error bound.
+
+\subsection{The formula}\label{subsec:formula}
+We use atomic units; the unit of time is $24.1888\as$, the unit of length $a_0=5.29177\times10^{-11}$~m. An electron of energy $E=k^2/2$ leaves an ion of charge $Q\ge0$. Its radial wave at large $r$ has the phase $\theta_Q(r,E)=kr+(Q/k)\ln(2kr)$ plus a part that does not depend on $r$. We call
+\begin{equation}\label{eq:tQ}
+\tq Q(R,E)=\pE\theta_Q(R,E)=\frac Rk-\frac Q{k^3}\bigl(\ln(2kR)-1\bigr)
+\end{equation}
+the \emph{reference time}: the free flight and the Coulomb logarithm. The formula says that the mean arrival time at the radius $R$ is the time of the pulse, plus the mean of $\tq Q(R,E)$, plus the mean of the energy derivative of the phase of the ionisation amplitude. For an electron from the $1s$ state of a hydrogen-like atom with nuclear charge $Z=Q$ this last term is
+\begin{equation}\label{eq:tau}
+\tau_Z(E)=\frac{\mathrm d}{\mathrm dE}\arg\Ga\Bigl(2-\frac{iZ}k\Bigr)=\frac Z{k^3}\Rea\psi\Bigl(2+\frac{iZ}k\Bigr),\qquad\psi=\Ga'/\Ga .
+\end{equation}
+The size of ``the delay'' depends on the reference. At $20$~eV hydrogen has $7.40\as$ with $\ln(2kR)$ in \eqref{eq:tQ} and $10.02\as$ against the classical flight from the nucleus, while the logarithmic term alone is $-61\as$ at $R=100$. None of these numbers is the duration of the emission.
+
+\subsection{Hydrogen with explicit constants}\label{subsec:thm1}
+Let $H=p^2/2-1/r$ and let $\Psi$ solve the full time-dependent equation
+\begin{equation}\label{eq:tdse}
+i\partial_t\Psi=\bigl(H+\la g(t)\cos(\om t)\,p_z\bigr)\Psi ,\qquad \Psi=1s\ \text{before the pulse}.
+\end{equation}
+This is the dipole approximation; the square of the vector potential $\la g\cos\om t$ gives only a phase. The pulse is
+\[
+g(t)=\cos^{30}(\pi t/T)\ \text{ for }\ab t\le T/2,\qquad g=0\ \text{ otherwise},\qquad T=107.011,\qquad \om=2 ,
+\]
+that is, $54.4$~eV and a full width at half maximum of the intensity of $250\as$. Its centre passes the nucleus at $t=0$. The peak intensity, averaged over a period of the light, is $I=(\om\la)^2\cdot3.50945\times10^{16}\Icm$; we write $I_8=I/(10^8\Icm)$.
+
+\emph{Filter.} Before they are counted the electrons pass an energy filter. After the pulse the energy is conserved, and electrons of energy $E$ are counted with the probability $v(E)^2$,
+\[
+v(E)=\cos^{10}\bigl(\pi(E-1.5)/1.2\bigr)\ \text{ on } J=[0.9,2.1]=[24.5~\mathrm{eV},57.1~\mathrm{eV}],\qquad v=0\ \text{ outside } J .
+\]
+The filter is an operator $v(H)$ with a real amplitude and adds no delay of its own; a real spectrometer would. It is narrower than the one-photon line: about $59$ per cent of the one-photon electrons are counted. Slow electrons, for which $R/k$ has no bound, and electrons that took two photons are not counted.
+
+\emph{Mean arrival time.} Let $P=\nm{v(H)\Psi}^2$ after the pulse, and let $N_R(t)=\nm{\one(r>R)v(H)\Psi(t)}^2$ be the counted part outside the sphere at time $t$. With $k_-=\sqrt{1.8}$, $k_+=\sqrt{4.2}$, $s_1=0.98R/k_+$ and $s_2=1.02R/k_-$ put
+\begin{equation}\label{eq:TR1}
+\TR=s_1+\int_{s_1}^{s_2}\Bigl(1-\frac{N_R(t)}P\Bigr)\dd t .
+\end{equation}
+This is the mean of $t$ with the weight $\mathrm dN_R/P$, where arrivals before $s_1$ count as $s_1$ and arrivals after $s_2$ as $s_2$. Since $N_R$ may also decrease for short times, this weight is signed, and we do not claim that $\TR$ is the mean of the clicks of a particular detector. No operator of time is needed. Let $\rho$ be the true energy distribution of the counted electrons, that is, the spectral distribution of $v(H)\Psi$ divided by $P$, in all orders of $\la$.
+
+\begin{theorem}\label{thm:main}
+For $1~\mathrm{cm}\le R\le1~\mathrm m$ and $0<I\le10^9\Icm$,
+\begin{equation}\label{eq:main}
+\Bigl|\TR-\int\rho(E)\bigl[\tq1(R,E)+\tau_1(E)\bigr]\dd E\Bigr|\le 0.0002\,I_8+0.015\,I_8^2\,\frac R{1~\mathrm m}+0.0001\quad\text{attoseconds}.
+\end{equation}
+\end{theorem}
+
+The delay $\tau_1$ is $5.25\as$, $2.27\as$ and $1.32\as$ at $24.5$, $40.8$ and $57.1$~eV. At $10^8\Icm$ the right side of \eqref{eq:main} is below $0.002$ at $10$~cm and below $0.016$ at $1$~m; at $10^9\Icm$ it is $0.152$ and $1.50$, and in the last case it is of the size of the delay. At $10^8\Icm$ only about one atom in $4.5\times10^9$ gives a counted electron; $\TR$ is the mean over these. The proof is by hand up to the values of a few constants, which a program encloses in ball arithmetic (Section~\ref{subsec:constants}). For $R>1$~m the proof gives the same with $0.0145\,(I_8+0.0032\,I_8^{1/2})^2R/(1~\mathrm m)$ as the second term. For other pulses and filters see the general inequality \eqref{eq:general}.
+
+Three remarks. (a) The two times in \eqref{eq:main} are between about $3\times10^9$ and $3\times10^{11}$ attoseconds. They are never estimated separately: their difference is one quadratic form in the same vector $v(H)\Psi$, and the flight time cancels before any norm is taken. (b) The term with $R$ is a weakness of the bound and not an effect. It comes from the part of the wave of order $\la^3$, about whose arrival we use nothing: by \eqref{eq:TR1} it is counted somewhere between $s_1$ and $s_2$, and that is all. Our bound of this part is $262.5\la^3$, a direct computation gives $0.127\la^3$ (Section~\ref{sec:tests}). (c) With the first-order energy distribution in place of the true one there would be an error of order $\la^2R$, about $0.28\as$ at $10^8\Icm$ and $1$~m (floating point).
+
+\subsection{Hydrogen-like atoms, first order in the light}\label{subsec:thm2}
+Now $H=p^2/2-Z/r$ with any $Z>0$, ground state $\vf_0$ and $E_0=-Z^2/2$. The light at the nucleus is described by the part of its vector potential with positive frequencies,
+\begin{equation}\label{eq:light}
+c_t=\int e^{-i\nu t}h(\nu)\dd\nu,\qquad h\in C_0^\infty((0,\infty);\C^3),\qquad t_\gamma(\nu)=\frac{\Img(\cc h\cdot h')}{\ab h^2}(\nu),
+\end{equation}
+where $t_\gamma$ is the group delay of the light at the nucleus. To first order in the light the electron is described by
+\begin{equation}\label{eq:first}
+\vf(t)=-i\int_{-\infty}^te^{-iH(t-s)}e^{-iE_0s}\,c_s\cdot p\,\vf_0\dd s ;
+\end{equation}
+the negative frequencies are off the energy shell and leave no ionised part. We assume that $E_0+\supp h$ lies in the interior of a compact interval $J\subset(0,\infty)$; pulses whose spectrum reaches the threshold are not covered. Let $k_-\le k\le k_+$ on $J$, $s_1=R/(4k_+)$, $s_2=4R/k_-$, $N_R(t)=\nm{\one(r>R)\vf(t)}^2$ and
+\begin{equation}\label{eq:TR2}
+\TR=s_1+\int_{s_1}^{s_2}\Bigl(1-\frac{N_R(t)}{N_R(s_2)}\Bigr)\dd t .
+\end{equation}
+Up to $s_1N_R(s_1)/N_R(s_2)$ this is $\int t\dd N_R/\int\dd N_R$ over the window. It is the mean of a signed distribution, since the flux through a sphere may be negative for short times.
+
+\begin{theorem}\label{thm:hydrogenic}
+Let $F_1,G_1$ be the Coulomb functions with $l=1$ and parameter $-Z/k$, and $\Phi(R,E)=\arg(G_1+iF_1)(kR)$. Let $\rho$ be the probability density proportional to $\ab{h(E-E_0)}^2k\,c(E)^2$ with $c(E)=\frac2k\int_0^\infty F_1(kr)\,r\vf_0(r)\dd r>0$; this is the energy distribution of the electrons. Then for all $R\ge1$ and all $m$
+\begin{equation}\label{eq:thm2}
+\TR=\int\rho(E)\bigl[t_\gamma(E-E_0)+\pE\Phi(R,E)+q_R(E)\bigr]\dd E+O(R^{-m}),
+\end{equation}
+where $q_R=Z/(2k^5R^2)+O(R^{-3})$ and
+\begin{equation}\label{eq:thm2b}
+\pE\Phi(R,E)=\tq Z(R,E)+\tau_Z(E)-\frac1R\Bigl(\frac1{k^3}+\frac{3Z^2}{2k^5}\Bigr)+O(R^{-2}).
+\end{equation}
+For light of fixed polarisation the same holds for the flux through every part of the sphere of positive area. Moreover, at every energy,
+\begin{equation}\label{eq:kepler}
+\tau_Z(E)-\frac Z{k^3}\ln\frac Zk>0 .
+\end{equation}
+\end{theorem}
+
+The left side of \eqref{eq:kepler} is the limit $R\to\infty$ of $\tq Z(R,E)+\tau_Z(E)-\int_0^R(k^2+2Z/r)^{-1/2}\dd r$. So the mean arrival is later than that of a classical electron with angular momentum zero that starts at the nucleus with the light. This was seen on plots before \cite{Serov,RMP}; against classical orbits with angular momentum $l+\frac12$ the two times nearly agree \cite[Fig.~3]{RMP}. Table~\ref{tab:tau} and Figure~\ref{fig:one} give numbers.
+
+\begin{table}[ht]
+\begin{tabular}{lccccccc}\toprule
+kinetic energy (eV)&10&20&30&40&60&80&100\\\midrule
+$\tau_1$, reference \eqref{eq:tQ} (as)&24.77&7.40&3.75&2.34&1.22&0.77&0.55\\
+against the classical flight, \eqref{eq:kepler} (as)&18.86&10.02&6.67&4.93&3.16&2.28&1.76\\\bottomrule
+\end{tabular}
+\medskip
+\caption{The phase term for hydrogen $1s$. The numbers are those of a known formula.}\label{tab:tau}
+\end{table}
+
+\begin{figure}[t]
+\includegraphics[width=\textwidth]{figure.pdf}
+\caption{Left: the phase term $\tau_1(E)$ of hydrogen with the two references; the energies counted in Theorem~\ref{thm:main} are shaded. Right: the right side of \eqref{eq:main} for three intensities (lines), the sums of the proved terms (points), and the size of the delay (dotted).}\label{fig:one}
+\end{figure}
+
+\subsection{Atoms with $N$ electrons, first order in the light}\label{subsec:thm3}
+Let $\Hel=\sum_jp_j^2/2-\sum_jZ/\ab{x_j}+\sum_{i<j}1/\ab{x_i-x_j}$ on antisymmetric functions with spin, with a fixed nucleus; $E^{(n)}$ is the ground state energy with $n$ electrons, $E^{(0)}=0$, and $P=\sum_jp_j$. We assume:
+\begin{enumerate}[label=(A\arabic*),leftmargin=3em]
+\item\label{A1} $E_0=E^{(N)}<\Sigma_0=E^{(N-1)}$, and $E_0$ is a simple eigenvalue once the total spin $(S,M_S)$ is fixed. Everything happens in this spin sector. So the ground state $\vf_0$, which we take real, has $L=0$ and a parity.
+\item\label{A2} The ground level $\Sigma_0$ of the ion has a finite real orthonormal basis $\phi_1,\dots,\phi_d$, all of the same parity. Let $\Sigma_1$ be the infimum of the rest of the spectrum of the ion.
+\item\label{A3} $E_0+\supp h$ lies in the interior of a compact interval $J\subset(\Sigma_0,\Sigma_1)$ that contains no eigenvalue of $\Hel$ in the sector of the ionised wave ($S$, $M_S$, $L=1$, parity opposite to $\vf_0$).
+\end{enumerate}
+Helium has eigenvalues of other symmetry inside its continuous spectrum; they do no harm. For the sector $^1P^{\mathrm o}$ of helium itself \ref{A3} is an assumption. Let $Q=Z-N+1$ and $k=\sqrt{2(E-\Sigma_0)}$. The wave $\vf(t)$ is \eqref{eq:first} with $\Hel$ and $P$ in place of $H$ and $p$, and $\TR$ is \eqref{eq:TR2} with $N_R(t)=\ip{\vf(t)}{\sum_j\one(\ab{x_j}>R)\vf(t)}$, the expected number of electrons outside.
+
+\begin{theorem}\label{thm:many}
+\textup{(i)} There is a function $A$ on $J$ with values in $L^2(S^2;\C^d\otimes\C^2)$, a finite sum of spherical harmonics whose coefficients are continuously differentiable in $E$, such that the component of the stationary wave $(\Hel-E-i0)^{-1}h(E-E_0)\cdot P\vf_0$ with the ion in $\phi_\mu$ is $r^{-1}e^{i\theta_Q(r,E)}(A_\mu(E,x/r)+O(r^{-1}))$. If $\int k\nm{A}^2\dd E>0$, then with the density $\rho$ proportional to $k\nm{A(E)}^2$ and for every $\eps>0$
+\begin{equation}\label{eq:many}
+\TR=\int\rho\,\tq Q(R,E)\dd E+\frac{\int k\Img\ip A{\pE A}\dd E}{\int k\nm A^2\dd E}+O(R^{-1+\eps}).
+\end{equation}
+\textup{(ii)} If the ion level has $L=0$, then only the wave $l=1$ is open, and $A=\mathrm{const}\cdot(h\cdot x)\,b(E)e^{i\delta(E)}$ with $b$ real, where $S=e^{2i\delta}$ is the scattering matrix element of the electron on the ion in this channel. So, again if $\int k\nm A^2\dd E>0$,
+\begin{equation}\label{eq:half}
+\TR=\int\rho\bigl[t_\gamma+\tq Q(R,E)+\delta'(E)\bigr]\dd E+O(R^{-1+\eps}),\qquad \delta'=\tfrac12\bigl(-i\,\cc S\,\pE S\bigr).
+\end{equation}
+\textup{(iii)} For a detector on a part of the sphere with bounded weight $w(x/r)\ge0$, $\iint w\,k\ab A^2\dd E\dd x>0$, that counts the radial flux of $\vf$, the mean arrival time is
+\[
+\frac{\iint w\,\bigl[j_R\,\tq Q(R,E)+k\,\Img\ip A{\pE A}\bigr]\dd E\dd x}{\iint w\,j_R\dd E\dd x}+O(R^{-1+\eps}),
+\]
+where $j_R(E,x)$ is the energy distribution of the electrons counted by this detector at $R$, in the units in which it tends to $k\ab A^2$, and the scalar products are those of $\C^d\otimes\C^2$.
+\end{theorem}
+
+In (ii) $S$ is defined by the asymptotic form $Se^{i(\theta_Q-\pi/2)}-e^{-i(\theta_Q-\pi/2)}$ of the radial wave, so the scattering delay $2\delta'$, too, is relative to the Coulomb reference \eqref{eq:tQ}. All correlations are included, and resonances (doubly excited states that decay) inside $J$ as well. For an ion level with $L\ge1$, \eqref{eq:many} is a weighted mean over several channels. In (iii) $j_R$ may not be replaced by its limit: the difference is of order $1/R$, and times $R/k$ it is of the order of the delay.
+
+\subsection{Weak pulses, and the order of the limits}\label{subsec:limitsorder}
+\begin{proposition}\label{prop:finite}
+In the situation of Theorem~\ref{thm:many} let $\Psi_\la$ solve $i\partial_t\Psi_\la=(\Hel+2\la\Rea c_t\cdot P)\Psi_\la$ with $\Psi_\la=e^{-iE_0t}\vf_0$ in the distant past, and let $\TR^\la$ be the mean arrival time of $\Psi_\la$. There are $C$, $c$, $\la_0$ and for each $m$ a $C_m$ with $\ab{\TR^\la-\TR}\le C\la^2R+C_mR^{-m}$ for $\la\le\la_0$ and $R\ge c\ln(1/\la)$.
+\end{proposition}
+The factor $R$ is real here, because the energy distribution changes by $O(\la^2)$. Theorem~\ref{thm:main} removes this term for hydrogen by using the true distribution.
+
+\begin{corollary}\label{cor:limits}
+\textup{(i)} For a fixed pulse of any shape, $\TR-\int\rho\,\tq Q(R,E)\dd E$ converges for $R\to\infty$ to the mean of $t_\gamma+\delta'$ (in the situation of Theorem~\ref{thm:many}(i), to the second term of \eqref{eq:many}).
+
+\textup{(ii)} If $Q>0$, then without the logarithm there is no limit: $\TR-\int\rho R/k\dd E\to-\infty$ like $-(\ln R)\int\rho\,Q/k^3\dd E$.
+
+\textup{(iii)} Take two atoms, or two levels, with the same $Q$, in the situation of \eqref{eq:half}, and pulses with $h(\nu)=D^{-1/2}h_0((\nu-\nu_0)/D)$, $h_0$ real, around the same electron energy $E$, $D\to0$, $RD\to\infty$. Let $m_1,m_2$ be the cross-section weights ($\rho_i\propto\ab h^2m_i$). If the amplitudes have two bounded derivatives in $E$, as for $N=1$, the difference of the mean arrival times is
+\[
+\delta_1'(E)-\delta_2'(E)-\frac R{k^3}\Var(E)\frac{\mathrm d}{\mathrm dE}\ln\frac{m_1}{m_2}+O\Bigl(D+\frac1{RD}+RD^3+D^2\ln R+R^{-1+\eps}\Bigr),
+\]
+where $\Var(E)=O(D^2)$ is the variance of the energy with the weight $\ab h^2$. With one derivative, which is what Theorem~\ref{thm:many} gives, $O(D)$ and $O(RD^3)$ are replaced by $o(1)$ and $o(RD^2)$.
+
+\textup{(iv)} For two narrow pulses as in (iii) around the electron energies $E_1$, $E_2$ (same $h_0$, same $D$; $E_i$ is the mean energy with the weight $\ab h^2$) the difference of the mean arrival times is
+\[
+\int\rho_1\tq Q\dd E-\int\rho_2\tq Q\dd E+\delta'(E_1)-\delta'(E_2)+O\Bigl(D+\frac1{RD}+R^{-1+\eps}\Bigr),
+\]
+with the same remark on derivatives. If the integrals are replaced by $\tq Q(R,E_1)-\tq Q(R,E_2)$, each replacement costs an error $R\Var(E)\bigl[3/(2k_i^5)-k_i^{-3}(\ln m)'(E_i)\bigr]$ up to smaller terms, which is of order $RD^2$. The logarithm does not cancel.
+\end{corollary}
+So the raw difference of two mean arrival times gives the difference of the delays only if $RD^2\to0$ while $RD\to\infty$. For an attosecond pulse and a macroscopic $R$ it is dominated by the different weights. If the pulse has a chirp, a further term $\Cov(t_\gamma,E)\frac{\mathrm d}{\mathrm dE}\ln(m_1/m_2)$ appears in (iii); it does not vanish for $D\to0$ if the pulse is longer than its shortest form by a fixed factor.
+
+\subsection{Limits}\label{subsec:limits}
+\begin{enumerate}[leftmargin=2em]
+\item \emph{No measurement.} The number in attoseconds cannot be measured in practice. At $10$~cm the flight lasts $26$~ns and single arrivals are spread by $0.6$~ns; the mean of $1/k$ over the energy distribution of the counted electrons would have to be known to about $4$ parts in $10^{11}$ for one attosecond ($4$ parts in $10^{12}$ at $1$~m). Relativistic kinematics alone changes the flight time over $1$~m by about $1.6\times10^7\as$. This and everything else that is left out (motion of the nucleus, photon momentum, magnetic field of the light, spin, radiation of the electron) enters the reference time and the energy distribution.
+\item \emph{Not the attosecond experiments.} Streaking and RABBITT use a second light field, which has its own effect on the time \cite{RMP,Dahlstrom}. The review \cite{RMP} itself says of the neon result that this timing information is unrelated to a difference of arrival times at a macroscopic detector. The $21$ attoseconds between the shells $2s$ and $2p$ of neon \cite{Schultze} concern two levels of the ion and energies above the threshold of double ionisation, and are not covered.
+\item \emph{Theorem~\ref{thm:main}} concerns one pulse shape, hydrogen $1s$, the dipole approximation, a fixed nucleus, a filter and a full sphere. The limit $10^9\Icm$ comes from our crude bound of the third order.
+\item \emph{Theorems~\ref{thm:hydrogenic} and \ref{thm:many}} are of first order in the light, and the constants in $O(\cdot)$ depend on the pulse and are not computed.
+\item \emph{Many electrons.} Only energies below the first excitation of the ion are covered; for helium these are photon energies between $24.59$ and $65.40$~eV. Between different open levels of the ion the coupling is of order $r^{-2}$, and our bound for the derivative of the amplitude just fails, by a logarithm. No numerical test with a real atom of two or more electrons was made.
+\item The quantised light field is not treated. For probabilities of ionisation see \cite{GriesemerZenk,CompanionPhoto}.
+\end{enumerate}
+
+\subsection{Earlier work}\label{subsec:earlier}
+We say what was read by the AI systems that worked on this paper: (t) the text, in the parts concerned; (a) the abstract or the summary printed with the work; (q) known only through reviews, quotations and bibliographic data. The works named in the introduction are \cite{Schultze,Isinger} (a) and \cite{Wigner,Smith,Klunder} (q). Of the two sources used in the proof of Theorem~\ref{thm:many}, \cite{JMP} is (t) and \cite{PSS} (q). The bibliographic data were compared with the registers Crossref and DataCite or with the page of the work (for \cite{JMP} in the library Numdam); volume and pages of \cite{AmreinCibils,JSM} are taken from the reference list of \cite{RichardTiedra}.
+
+\emph{The formula.} Clark \cite{Clark} (a) compared the energy derivative of the Coulomb phase with the classical time delay. Pazourek, Nagele and Burgd\"orfer \cite{RMP} (t) give the form \eqref{eq:tau} with the digamma function (their eq.~(3.13)), the logarithm ((3.6) to (3.8)), the comparison with the Kepler orbit ((3.11) to (3.15)), the reading as half of a scattering process ((2.26) to (2.28)) and simulations of wave packets. Serov, Derbov and Sergeeva \cite{Serov} (t) derive the arrival time at a distant point by stationary phase, their eqs.~(11) and (16). Introductions are \cite{Dahlstrom} (t) and \cite{Kheifets,Kheifets25} (a). That the total Coulomb delay grows without bound with the distance is well known; see also \cite{Su} (t) and \cite{SaalmannRost} (q). The definition of an arrival time through the flux is standard \cite{MugaLeavens} (q).
+
+\emph{Whether the phase is seen at all.} Feti\'c, Becker and Milo\v sevi\'c \cite{Fetic22} (t) stated that the photoelectron carries no imprint of the scattering phase. Elghazawy and Greene \cite{Elghazawy} (t) answered with a one-dimensional short-range model: the phase enters through the dipole matrix element, the delay is half of the scattering delay, and for packets of any bandwidth the mean position contains the average of $\delta'$ over the spectrum. Deshmukh, Banerjee and Manson \cite{Deshmukh} (a) argued that the delay can be measured. Our theorems agree with these answers for the arrival time in the situation described above. They say nothing about the momentum distributions and the strong-field results of \cite{Fetic22}. A later paper of its authors, \cite{Fetic24} (q), was not available to us. A recent numerical study of the question for negative ions is \cite{Dvorak} (a); on low energies see \cite{Grafstrom} (a).
+
+\emph{Theorems on time delay.} For scattering, the equality of the time delay defined by sojourn times with the expression of Eisenbud and Wigner is a theorem in many settings \cite{JSM,Martin,AmreinCibils} (q), \cite{RichardTiedra} (t); long-range forces were treated by Boll\'e, Gesztesy and Grosse \cite{Bolle} (a). There the time spent in a large ball is compared with that of a free particle. The flux through a distant surface, integrated over time, is the subject of the flux-across-surfaces theorems \cite{Daumer} (a), \cite{AmreinPearson} (q), the second also for long-range potentials; they give the probabilities of the directions and not the mean time. We know of no such theorem for the arrival of an electron after ionisation. For the probability of ionisation see \cite{GriesemerZenk} (t).
+
+\emph{What appears to be new.} New is the proof, not the formula: error terms for hydrogen-like atoms, a numerical error bound for one hydrogen pulse of finite strength at $1$~cm to $1$~m, and $N$ electrons with one open level of the ion as a theorem. We have found no such proof by others, but the search, which was made by AI systems and ended on 30 December 2026, is not complete. The registers DataCite (which contains arXiv and Zenodo) and Crossref were asked with 25 lists of words, once for works since 2024 and once for works since 1960 (one of the hundred requests failed); titles were read, and the abstracts of the closest hits. Repositories and issues on GitHub and the web were searched with fewer words. Of 28 queries prepared for the register OpenAlex only 7 were answered before it refused further requests, and the lists of works that cite the closest papers were not read; \cite{Martin}, \cite{Bolle} and \cite{Clark} were not seen in full.
+
+\subsection{Idea of the proof}\label{subsec:idea}
+Far out the wave of energy $E$ is $a(E)e^{i\Phi(R,E)}$ with a real amplitude $a$, up to a constant. A factor $t$ in front of $e^{-iEt}$ is an energy derivative, so the mean time is the mean of $\pE\Phi$. This is an identity (Plancherel's formula in $t$), not stationary phase; so the spreading of the packet does no harm. For Theorem~\ref{thm:main} we split the counted wave into its first-order part $\chi_1$, which is explicit, and a remainder $b$. The arrival time of $\chi_1+b$ is a quadratic form, and the energy derivative can always be put on the explicit part: the cross term costs $\nm b(\nm{a'}+\dots)$ without a factor $R$. Only the term with $b$ twice costs the length of the window, $\nm b^2R$. The filter makes the second order of the light non-resonant: it enters $\nm b$ only with the factor $2.2\times10^{-5}$, and the rest of $b$ is of third order.
+
+\section{Coulomb waves}\label{sec:coulomb}
+Let $H=p^2/2-Z/r$ and consider $l=1$; $\eta=-Z/k$. The Coulomb functions $F=F_1(\eta,kr)$, $G=G_1(\eta,kr)$ satisfy $GF'-FG'=k$, where $'$ is the derivative in $r$. Let $H_1=G+iF$. By \cite[\S\S33.2, 13.4]{DLMF},
+\begin{equation}\label{eq:H1}
+\begin{aligned}
+H_1&=e^{i(\theta_Z(r,E)-\pi/2+\sigma(E))}\beta(r,E),\qquad\sigma=\arg\Ga(2+i\eta),\\
+\beta&=\frac1{\Ga(2+i\eta)}\int_0^\infty e^{-y}y^{1+i\eta}\Bigl(1+\frac{iy}{2kr}\Bigr)^{1-i\eta}\dd y .
+\end{aligned}
+\end{equation}
+So $\sigma'(E)=\tau_Z(E)$, which is \eqref{eq:tau}: with $y=Z/k$ one has $\mathrm dy/\mathrm dE=-Z/k^3$ and $\frac{\mathrm d}{\mathrm dy}\Img\ln\Ga(2-iy)=-\Rea\psi(2+iy)$. The function $\beta$ is analytic in $E$ near the positive axis and
+\begin{equation}\label{eq:beta}
+\beta=1+\frac{\eta+i(2+\eta^2)}{2kr}+O(r^{-2}),
+\end{equation}
+uniformly on compact sets of energies, also after derivatives in $r$ and $E$ (Cauchy's formula). With $\Phi=\arg H_1$ this gives \eqref{eq:thm2b}, since $\pE\frac{2+Z^2/k^2}{2kR}=-\frac1R(\frac1{k^3}+\frac{3Z^2}{2k^5})$. For real $E$ the conservation of the flux says
+\begin{equation}\label{eq:flux}
+\ab{H_1}^2\,\Phi'=k .
+\end{equation}
+
+\emph{The amplitude.} The ground state is $\vf_0\propto e^{-Zr}$, so $p\vf_0=iZ(x/r)\vf_0$. We have $F_1=C_1(kr)^2e^{-ikr}M(2+iZ/k,4,2ikr)$ with $C_1>0$, $C_1^2=\frac{1+Z^2/k^2}9\cdot\frac{2\pi Z/k}{1-e^{-2\pi Z/k}}$. From $\int_0^\infty r^3e^{-(Z+ik)r}M(a,4,2ikr)\dd r=6(Z+ik)^{-4}\bigl(\frac{Z-ik}{Z+ik}\bigr)^{-a}$ follows
+\begin{equation}\label{eq:matrix}
+\int_0^\infty F_1(kr)\,re^{-Zr}\dd r=\frac{6C_1k^2}{(Z^2+k^2)^2}\exp\Bigl(-\frac{2Z}k\arctan\frac kZ\Bigr)>0 .
+\end{equation}
+
+\emph{The energy representation.} Put $w_E=(H-E-i0)^{-1}h(E-E_0)\cdot p\vf_0$. Since $-i\one(s>0)e^{-iHs}=-\frac1{2\pi}\int e^{-iEs}(H-E-i0)^{-1}\dd E$, the wave \eqref{eq:first} is
+\begin{equation}\label{eq:rep}
+\vf(t)=-\int_Je^{-iEt}w_E\dd E\qquad\text{for all }t,\text{ also during the pulse}.
+\end{equation}
+
+\section{Proof of Theorem~\ref{thm:hydrogenic}}\label{sec:thm2}
+\subsection{The flux}
+We have $w_E=iZ\,(h\cdot x/r)\,y_E(r)/r$, where $y=y_E$ is the outgoing solution of $(-\frac12\partial_r^2+\frac1{r^2}-\frac Zr-E)y=r\vf_0$:
+\begin{equation}\label{eq:green}
+y(r)=\frac2k\Bigl[H_1(r)\int_0^rF_1s\vf_0\dd s+F_1(r)\int_r^\infty H_1s\vf_0\dd s\Bigr]=c(E)H_1(r)+O(r^me^{-Zr}),
+\end{equation}
+for some $m$, also after derivatives in $r$ and $E$; here $c(E)>0$ by \eqref{eq:matrix}. Let $J_R(t)=R^2\int_{S^2}\Img\cc{\vf}\,\partial_r\vf\dd x$ be the flux through the sphere. For fixed $R$ the function $w_E(Rx)$ is smooth in $E$ with compact support, so $J_R$ is a Schwartz function of $t$. By \eqref{eq:rep} the function $t\vf$ belongs to $i\pE w_E$. Write $y=\ab ye^{i\Upsilon}$. Plancherel's formula in $t$ gives
+\begin{equation}\label{eq:P0}
+\int J_R\dd t=\tfrac{8\pi^2}3Z^2\int\ab h^2\,\Img(\cc yy')\dd E,
+\end{equation}
+\begin{multline}\label{eq:P1}
+\int tJ_R\dd t=\tfrac{8\pi^2}3Z^2\int\Bigl\{\ab h^2\bigl[\ab y^2\Upsilon'\,\pE\Upsilon+\tfrac12\bigl(\pE\ab y\,\ab y'-\ab y\,\pE\ab y'\bigr)\bigr]\\
++\Img(\cc h\cdot h_E)\,\Img(\cc yy')\Bigr\}\dd E.
+\end{multline}
+(For \eqref{eq:P1} insert $y'=(\ab y'+i\ab y\Upsilon')e^{i\Upsilon}$ and $y_E=(\ab y_E+i\ab y\Upsilon_E)e^{i\Upsilon}$ into $\frac12\{\Img[\cc w\,(-iw_E)']+\Img[\cc{(-iw_E)}\,w']\}$, $w=hy$.) Up to errors $O(R^me^{-ZR})$ we may put $y=cH_1$. Then $\Img(\cc yy')=c^2k$ by \eqref{eq:flux}, $\pE\Upsilon=\pE\Phi$, the terms with $c_E$ cancel in the second bracket, and this bracket is $c^2k\,q_R$ with $q_R=(\pE\ab{H_1}\ab{H_1}'-\ab{H_1}\pE\ab{H_1}')/(2k)$; by \eqref{eq:beta} $\ab{H_1}=1-Z/(2k^2r)+O(r^{-2})$, hence $q_R=Z/(2k^5R^2)+O(R^{-3})$. So $\int tJ_R/\int J_R$ is the integral in \eqref{eq:thm2}. For a part of the sphere the angular factor $\ab{e\cdot x}^2$ drops out.
+
+\subsection{From the flux to the mean arrival time}
+At $r=R$ the wave is $\int e^{i(\theta_Z(R,E)-Et)}f(E)\dd E$, with $f$ smooth, supported in $J$, and with all derivatives bounded uniformly in $R$. For $t\le s_1$ and for $t\ge s_2$ the derivative $\tq Z(R,E)-t$ of the phase is at least $c(R+\ab t)$ in absolute value, and its derivatives in $E$ are $O(R)$. Integration by parts gives $\vf,\partial_r\vf=O((R+\ab t)^{-m})$ at $r=R$ outside the window, and for $t\le s_1$ also at all larger radii. So $N_R(s_1)=O(R^{-m})$ and the integral of $\ab{tJ_R}$ outside the window is $O(R^{-m})$. The derivative of $N_R$ is $J_R$ plus the contribution of the source $c_t\cdot p\vf_0$ at $r>R$, which is $O(e^{-ZR/2}(1+\ab t)^{-m})$. An integration by parts in \eqref{eq:TR2} gives $\TR=\int tJ_R/\int J_R+O(R^{-m})$ and \eqref{eq:thm2}.
+
+\subsection{Positivity}
+$\Rea\psi(2+iy)-\psi(2)=\sum_{n\ge2}y^2/(n(n^2+y^2))\ge0$ and $\psi(2)=1-0.5772\ldots>0$, so $\tau_Z>0$. For \eqref{eq:kepler} let $y=Z/k$. From $\psi(z)=\int_0^\infty(\frac{e^{-s}}s-\frac{e^{-zs}}{1-e^{-s}})\dd s$ and $\ln z=\int_0^\infty(e^{-s}-e^{-zs})\frac{\mathrm ds}s$, the latter also in the limit $z\to iy$,
+\[
+\Rea\psi(2+iy)-\ln y=\int_0^\infty\cos(ys)\,m(s)\dd s,\qquad m(s)=\Bigl[\frac1s-\frac1{e^s-1}\Bigr]+e^{-s}.
+\]
+The second derivative of the bracket is $\frac1{4x^3}-\frac{\cosh x}{4\sinh^3x}$ with $x=s/2$. It is not negative, because $\sinh^3x\ge x^3\cosh x$: compare the coefficients of $x^{2n+1}$, $n\ge1$; the claim is $(3^{2n+1}-3)/4\ge(2n+1)2n(2n-1)$, with equality for $n=1$ and $n=2$, and for larger $n$ the left side grows faster. So $m$ is strictly convex and tends to $0$, hence it is decreasing, and $\int_0^\infty\cos(ys)m\dd s=\frac1y\int_0^\infty\sin(ys)(-m'(s))\dd s>0$, since $-m'$ is positive and strictly decreasing. The statement on the classical flight follows from $\int_0^R(k^2+2Z/r)^{-1/2}\dd r=\frac Rk-\frac Z{k^3}(\ln\frac{2k^2R}Z-1)+O(\frac1R)$. This completes the proof of Theorem~\ref{thm:hydrogenic}.\qed
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:thm1}
+Here $Z=1$, $H=p^2/2-1/r$, $E_0=-\frac12$, $J=[E_-,E_+]=[0.9,2.1]$ and $E_c=\om+E_0=1.5$. Let $u_E=\sqrt{2/(\pi k)}\,F_1(kr)$ be the radial functions with $l=1$, normalised by $\int u_Eu_{E'}\dd r=\delta(E-E')$, and let $M(E)=\frac2{\sqrt3}\int_0^\infty re^{-r}u_E\dd r$. Up to a constant phase this is the matrix element of $p_z$ between $\vf_0$ and the wave of energy $E$ with $l=1$, $m=0$; \eqref{eq:matrix} gives it in closed form.
+
+\subsection{Splitting}\label{subsec:split}
+Let $\alpha(t)=\la g(t)\cos\om t$ and $\Psi=e^{-iE_0t}\vf_0+\psi_1+\psi_2+\rho_3$ with $i\dot\psi_1=H\psi_1+\alpha p_ze^{-iE_0t}\vf_0$, $i\dot\psi_2=H\psi_2+\alpha p_z\psi_1$ and
+\begin{equation}\label{eq:rho3}
+i\dot\rho_3=(H+\alpha p_z)\rho_3+\alpha p_z\psi_2 ,
+\end{equation}
+all zero before the pulse. For $t\ge T/2$ the vector $\chi=e^{iHt}v(H)\Psi(t)$ does not depend on $t$. Since $v(H)\vf_0=0$, we have $\chi=\chi_1+b$ with $\chi_1$ from $\psi_1$ and $b=e^{iHt}v(H)(\psi_2+\rho_3)$. The vector $\chi_1$ has $l=1$, $m=0$, and its amplitude in the basis $u_E$ is, up to a constant phase, the real function
+\begin{equation}\label{eq:a}
+a(E)=\tfrac\la2\,v(E)M(E)\bigl[\hat g(E-E_c)+\hat g(E-E_c+2\om)\bigr],\qquad \hat g(x)=\int g(t)\cos(xt)\dd t ,
+\end{equation}
+because $g$ is even. Thus $\nm{\chi_1}=\nm a$, the norm in $L^2(J)$. Let $U_t=\one(r<R)e^{-iHt}$. Since $P=\nm\chi^2=N_R(t)+\nm{U_t\chi}^2$,
+\begin{equation}\label{eq:TRin}
+\TR=s_1+\frac1P\int_{s_1}^{s_2}\nm{U_t\chi}^2\dd t .
+\end{equation}
+
+\subsection{The energy derivative falls on the known part}\label{subsec:identity}
+Let $V=\int_{s_1}^{s_2}U_t^*U_t\chi_1\dd t$. We compute its amplitude $V(E')$, $E'\in J$, in the basis $u_{E'}$; the constant phase of $\chi_1$ is left out.
+
+\begin{lemma}\label{lem:V}
+Let $s(E)=\tq1(R,E)+\tau_1(E)-s_1$ and $o(E)=\frac i{2k^2}e^{2i\Phi(R,E)}$. Then
+\begin{equation}\label{eq:V}
+V(E')=s(E')\,a(E')-ia'(E')+o(E')\,a(E')+\delta_R(E'),
+\end{equation}
+and $\nm{\delta_R}\le10^{-7}\la$ for $R\ge1$~cm.
+\end{lemma}
+\begin{proof}
+Let $\psi(r,t)=\int_Je^{-iEt}a(E)u_E(r)\dd E$ and $q(t)=e^{iE't}\int_0^Ru_{E'}\psi\dd r$. Then $V(E')=\int_{s_1}^{s_2}q\dd t=s_2q(s_2)-s_1q(s_1)-\int_{s_1}^{s_2}t\dot q\dd t$, and Green's formula gives
+\[
+\dot q=\tfrac i2e^{iE't}\bigl[u_{E'}\,\partial_r\psi-u_{E'}'\,\psi\bigr]_{r=R}.
+\]
+In $L^2(J)$ we have $\nm{q(s_2)}\le\nm{\one(r<R)\psi(s_2)}$ and $\nm{q(s_1)-a}\le\nm{\one(r>R)\psi(s_1)}$. Write $u_E=(y-\cc y)/(2i)$ with $y=\sqrt{2/(\pi k)}\,H_1$. At $r=R$ the outgoing half $\zeta(t)=\int e^{-iEt}\frac{ay}{2i}\dd E$ of $\psi$ is concentrated in the window, and the incoming half is small there. If we keep only $\zeta$ and integrate over all $t$, then $\int te^{iE't}\zeta\dd t=-2\pi i\,\partial_{E'}(\frac{ay}{2i})$, and
+\[
+-\int t\dot q\dd t=\frac\pi4\Bigl\{a'\bigl[(y-\cc y)y_r-(y_r-\cc y_r)y\bigr]+a\bigl[(y-\cc y)y_{rE}-(y_r-\cc y_r)y_E\bigr]\Bigr\};
+\]
+subscripts are derivatives. By \eqref{eq:flux} $\ab y^2\Phi_r=2/\pi$. So the first bracket is $\cc y_ry-\cc yy_r=-4i/\pi$ and gives $-ia'$. In the second one $y=\ab ye^{i\Phi}$ yields
+\[
+-(\cc yy_{rE}-\cc y_ry_E)=2\ab y^2\Phi_r\Phi_E+\bigl(\ab y_r\ab y_E-\ab y\ab y_{rE}\bigr)-i\,\pE(\ab y^2\Phi_r),
+\]
+where the first term is $\frac4\pi\Phi_E$ and the last one is $0$. The rest of the second bracket is $yy_{rE}-y_ry_E=y^2\pE(y_r/y)$. By \eqref{eq:H1} $y_r/y=i(k+\frac1{kR})+\beta_r/\beta$ and $y^2=\frac2{\pi k}\ab\beta^2e^{2i\Phi}$, so $\frac\pi4y^2\pE(y_r/y)=o(E)$ up to terms with a factor $1/R$. Finally $\Phi_E=\tq1+\tau_1+\pE\arg\beta$. This is \eqref{eq:V}, and $\delta_R$ consists of (a) $s_2q(s_2)$ and $s_1(q(s_1)-a)$; (b) the outgoing half outside the window and the incoming half inside; (c) the small terms just met: $\pE\arg\beta$ in $\Phi_E$; the bracket $\ab y_r\ab y_E-\ab y\ab y_{rE}=-\ab y^2\,\pE\Rea(\beta_r/\beta)$, which is of order $R^{-2}$; and in $\frac\pi4y^2\pE(y_r/y)$ the terms with $\pE(\beta_r/\beta)$, $\ab\beta^2-1$ and $1/(kR)$.
+
+For (a) and (b) we use Lemma~\ref{lem:tails} below with $m=10$ and $\ka=0.004$. The function $a$ is analytic near $J$ and vanishes of order $10$ at its ends. The phases are $\pm(\theta_1+\sigma)(r,E)-Et$, and the other factor is $a\sqrt{2/(\pi k)}\,\beta/2$, or its derivative in $r$. On the $\ka$-neighbourhood of $J$ the derivative of the phase is at least the margin of two per cent between $s_1$, $s_2$ and the flight times $R/k$, that is a number of order $10^{-2}R$, minus $O(\ln R)$; for the incoming half it is at least $t$. For $r\ge R$ and $t=s_1$ it grows like $r/R$. For $r\le1$ we use the phase $-Et$ and $\ab{u_E}\le200$, which follows from $\ab{M(c,4,z)}\le e^{\ab z}$ for $\ab c\le4$. For (c) note that in \eqref{eq:H1}, for $r\ge1$ and $E$ in the rectangle $[0.8,2.2]+i[-0.1,0.1]$,
+\[
+\ab{\beta-1}\le\frac{\ab{1-i\eta}}{2\ab kr\,\ab{\Ga(2+i\eta)}}\int_0^\infty e^{-y}y^{2-\Img\eta}\Bigl(1+\frac y{2\ab kr}\Bigr)^{\ab{\Img\eta}}\frac{\dd y}{(\cos\arg k)^{\ab{\Img\eta}}}\le\frac{2.9}r,
+\]
+because $\Rea\eta<0$ and the argument of $1+iy/(2kr)$ is positive; the same bound divided by $r$ holds for $\beta_r$, and Cauchy's formula on discs of radius $0.1$ bounds the derivatives in $E$. The program evaluates these bounds at $R=1$~cm: the parts (a) and (b) are below $10^{-14}\la$ and (c) is below $10^{-7}\la$. All of them decrease when $R$ grows.
+\end{proof}
+
+\begin{lemma}\label{lem:tails}
+Let $f$ and $\phi'$ be analytic in the $\ka$-neighbourhood of the interval $J$ with $\ab f\le f_0$, $\ab{\phi'}\ge d$ there, and let $f$ vanish at least of order $m$ at both ends of $J$. Then $\bigl|\int_Je^{i\phi}f\dd E\bigr|\le\ab Jf_0\,m!\,(2/(d\ka))^m$.
+\end{lemma}
+\begin{proof}
+Integrate by parts $m$ times; there are no boundary terms. The integrand becomes $e^{i\phi}L^mf$ up to a sign, with $Lf=i(f/\phi')'$. At a point of $J$, in the variable $x=(E-E')/\ka$, the Taylor coefficients of $f$ and $1/\phi'$ are bounded by those of $f_0(1-x)^{-1}$ and $d^{-1}(1-x)^{-1}$. So those of $Lf$ are bounded by those of $\frac{2f_0}{d\ka}(1-x)^{-3}$, those of $L^2f$ by $\frac{2\cdot4f_0}{(d\ka)^2}(1-x)^{-5}$, and so on, and $\ab{L^mf}\le f_0(d\ka)^{-m}2\cdot4\cdots(2m)$.
+\end{proof}
+
+\subsection{The inequality}\label{subsec:general}
+Expand \eqref{eq:TRin} with $\chi=\chi_1+b$:
+\[
+\int_{s_1}^{s_2}\nm{U_t\chi}^2\dd t=\ip{\chi_1}V+2\Rea\ip bV+\int_{s_1}^{s_2}\nm{U_tb}^2\dd t .
+\]
+On the other hand let $s(H)$ be the function \eqref{eq:V} of the energy, acting on all partial waves; by the definition of $\rho$ we have $\ip\chi{s(H)\chi}/P=\int\rho\,(\tq1+\tau_1)\dd E-s_1$, and $\ip\chi{s(H)\chi}=\ip{\chi_1}{s\chi_1}+2\Rea\ip b{s\chi_1}+\ip b{sb}$. Since $b$ lies in the spectral subspace of $J$, only $V(E')$ with $E'\in J$ enters. The left side of the first line is real, and $\ip a{-ia'}=-\frac i2\int(a^2)'\dd E=0$. We subtract and use \eqref{eq:V} and $\ab{o(E)}=1/(4E)$. On $J$ we have $0\le s\le s_2-s_1$, because the margins of two per cent in $s_1$ and $s_2$ are much larger than the logarithm at $R\ge1$~cm. So $\int\nm{U_tb}^2\dd t-\ip b{sb}$ lies between $\pm(s_2-s_1)\nm b^2$. The result is
+\begin{multline}\label{eq:general}
+\Bigl|\TR-\int\rho\,(\tq1+\tau_1)\dd E\Bigr|\le\frac1P\Bigl\{2\nm b\Bigl(\nm{a'}+\frac{\nm a}{4E_-}+\nm{\delta_R}\Bigr)+(s_2-s_1)\nm b^2\\
++\nm a\nm{\delta_R}+\ab{\ip a{oa}}\Bigr\},\qquad P\ge(\nm a-\nm b)^2 .
+\end{multline}
+No derivative of $b$ occurs. The last term is $O(1/R)$ by one integration by parts, since $\pE\Phi\ge0.97R/k_+$; it is below $10^{-8}\la^2$ at $1$~cm. The inequality holds in the same way, for large $R$, for every even pulse envelope of compact support and every real acceptance $v$, $\ab v\le1$, that is smooth on $J$ and vanishes at least of second order at both ends, with the corresponding $\delta_R=O(1/R)$.
+
+\subsection{The remainder $b$}\label{subsec:b}
+\emph{Slowly varying parts.} Write $\psi_1=\sum_\pm e^{-i(E_0\pm\om)t}u_\pm$ with $i\dot u_\pm=(H-E_0\mp\om)u_\pm+\frac\la2g\,p_z\vf_0$. We use three facts on solutions of $i\dot u=(H-\eps)u+f$ that vanish before the pulse, for $j=0,1,\dots$
+
+\emph{First,} $\nm{u^{(j)}(t)}\le\int_{-\infty}^t\nm{f^{(j)}}$, and $(H-\eps)u^{(j)}=h_j$ with $h_j=iu^{(j+1)}-f^{(j)}$.
+
+\emph{Second,} let $c=1$, or $c=\frac12$ if $u$ contains only $l\ge1$. If $(H-\eps)u=h$, then
+\begin{equation}\label{eq:mom}
+\nm{pu}\le c\nm u+\bigl(c^2\nm u^2+2\eps\nm u^2+2\nm u\nm h\bigr)^{1/2}.
+\end{equation}
+Indeed $\nm{pu}^2=2\ip u{Hu}+2\ip u{r^{-1}u}$, and $\ip u{r^{-1}u}\le c\nm u\nm{pu}$ because the infimum of $p^2/2-Z'/r$ is $-c^2Z'^2/2$ for every $Z'>0$. If only an upper bound of $\nm u$ is known, we take the supremum of the right side over all smaller values; this matters if $c^2+2\eps<0$.
+
+\emph{Third,} $\nm{p_zu}\le(3/5)^{1/2}\nm{pu}$ for $l=1$, $m=0$, and $\nm{p_zu}\le0.74156^{1/2}\nm{pu}$ if $u$ contains only $l=0$ and $l=2$ with $m=0$; the numbers are the largest eigenvalues of $\cos^2\vartheta$ on the spherical harmonics, the second one is $\frac37+(\frac4{441}+\frac4{45})^{1/2}$. Moreover $\nm{p_z\vf_0}=3^{-1/2}$.
+
+For $u_+$ we also use the spectral measure $\mu$ of $p_z\vf_0$: since $g$ has one maximum, of height one, $\bigl|\int_{-\infty}^tge^{ixs}\dd s\bigr|\le\min(\int_{-\infty}^tg,2/\ab x)$ and
+\[
+\nm{u_+(t)}^2\le\frac{\la^2}4\int\mu(\mathrm dE)\min\Bigl(\int_{-\infty}^tg,\frac2{\ab{E-E_c}}\Bigr)^2 .
+\]
+On the continuous spectrum $\mu(\mathrm dE)=M(E)^2\dd E$; the bound states, with $E\le-\frac18$, carry the rest of the total mass $\frac13$. For $u_-$ we have $H-E_0+\om\ge\om+\frac38$ on $l=1$.
+
+\emph{Second order.} The source $\alpha p_z\psi_1$ has four carriers: $E_0+2\om$ and $E_0$ from $u_+$, $E_0$ and $E_0-2\om$ from $u_-$. Their distances from $J$ are $1.4$, $1.4$, $1.4$ and $5.4$. The amplitude of $e^{iHt}\psi_2$ at $E\in J$ is an integral over $e^{i(E-\eps)t}\frac\la2g\,p_zu_\pm$. The pulse vanishes of order $30$ at its ends, so we may integrate by parts $18$ times without boundary terms:
+\begin{equation}\label{eq:eps2}
+\nm{v(H)\psi_2}\le\frac\la2\sum_{\text{carriers}}\mathrm{dist}^{-18}\sum_{j=0}^{18}\binom{18}j\int\ab{g^{(18-j)}}\,\nm{p_zu_\pm^{(j)}}\dd t=:\eps_2\la^2 .
+\end{equation}
+
+\emph{Third order.} The propagator of \eqref{eq:rho3} is unitary, so $\nm{\rho_3}\le\int\ab\alpha\nm{p_z\psi_2}\dd t=:c_3\la^3$, where $\nm{p_z\psi_2}$ is bounded by the sum over the four carriers, with \eqref{eq:mom} for the source $f=\frac\la2g\,p_zu_\pm$ and $c=1$; for the carrier $E_0-2\om$ we also use $H-E_0+2\om\ge2\om$. Together
+\begin{equation}\label{eq:b}
+\nm b\le\eps_2\la^2+c_3\la^3 .
+\end{equation}
+
+\subsection{The constants}\label{subsec:constants}
+The program \texttt{a3\_constants.py} works with balls (python-flint) and outward rounding throughout. Integrals over the energy are enclosed by the integrator of the library, with the closed forms of $M$ and of $\hat g$ (a quotient of Gamma functions). Integrals over $t$ are sums over $12000$ cells of the product of suprema. It finds
+\begin{equation}\label{eq:constants}
+\nm a=0.559467\ldots\la,\qquad\nm{a'}\le4.11636\,\la,\qquad\eps_2\le2.20\times10^{-5},\qquad c_3\le262.5 .
+\end{equation}
+With $s_2-s_1=R(1.02/k_--0.98/k_+)$ and $\la=\om^{-1}(I/3.50945\times10^{16}\Icm)^{1/2}$ the sum in \eqref{eq:general} is, for $I_8=1$, at most $1.24\times10^{-4}\as$ from the first term, $0.0145\as$ times $R/1~\mathrm m$ from the second and $5\times10^{-6}\as$ from the rest; altogether at most $0.0016\as$ at $10$~cm and $0.0147\as$ at $1$~m, and for $I_8=10$ at most $0.146\as$ and $1.45\as$. Both sides of \eqref{eq:main} are affine in $R$ if the rest is bounded by its value at $1$~cm. The program compares them at $R=1$~cm and $R=1$~m on $4000$ intervals that cover $0\le I_8^{1/2}\le\sqrt{10}$, again with balls; the inequality holds on all of them. It also follows from \eqref{eq:constants} by hand. With $x=I_8^{1/2}\le\sqrt{10}$ and $\mathsf r=R/1~\mathrm m\le1$ the sum is at most $4\times10^{-7}x+1.24\times10^{-4}x^2+\mathsf r\,(1.5\times10^{-7}x^2+9.1\times10^{-5}x^3+0.01441\,x^4)+6\times10^{-6}$. The right side of \eqref{eq:main} minus this is at least $\mathsf r\,x^2(5.9\times10^{-4}x^2-9.1\times10^{-5}x+3.7\times10^{-5})+(3.8\times10^{-5}x^2-4\times10^{-7}x+9.4\times10^{-5})$, and neither quadratic polynomial has a real zero. This proves Theorem~\ref{thm:main}. A second program, written from the text with ordinary quadrature instead of suprema, gives $0.55947$, $4.1163$, $2.156\times10^{-5}$ and $255.1$: slightly below \eqref{eq:constants}, as it must be.\qed
+
+\section{Proof of Theorem~\ref{thm:many}}\label{sec:thm3}
+\subsection{Input from the literature}\label{subsec:input}
+The only input is the smoothness of the resolvent. Let $\Lambda=(X\cdot P+P\cdot X)/2$, where $X$ stands for all coordinates and $P$ here for all momenta. The potential $W$ in $\Hel$ is homogeneous of degree $-1$, so the $j$-fold commutator of $\Hel$ with $i\Lambda$ is $2^jP^2/2+W$, bounded relative to $\Hel$ for every $j$. There is no threshold in $(\Sigma_0,\Sigma_1)$. By the Mourre inequality for $N$-body operators \cite{PSS} the eigenvalues there are discrete, and by \cite[Theorem~2.2 with $n=2$]{JMP} the boundary values $E\mapsto(\Hel-E\mp i0)^{-1}$ are, away from eigenvalues, continuously differentiable with weights $(1+\Lambda^2)^{-s/2}$, $s>\frac32$, and continuous for $s>\frac12$. Because $(1+\Lambda^2)^{s/2}(\Hel+C)^{-1}\av X^{-s}$ is bounded for $s\le2$, and
+\[
+(\Hel-z)^{-1}=(\Hel+C)^{-1}+(z+C)(\Hel+C)^{-2}+(z+C)^2(\Hel+C)^{-1}(\Hel-z)^{-1}(\Hel+C)^{-1},
+\]
+the same holds from $L^2_s$ to $L^2_{-s}$, where $L^2_s$ is the space with the weight $\av X^s$. All operators below commute with rotations and with parity, so this is used inside the sector of \ref{A3}.
+
+Let $g_E=h(E-E_0)\cdot P\vf_0$; it decays exponentially and is $C_0^\infty$ in $E$. Hence $w_E=(\Hel-E-i0)^{-1}g_E$ lies in $L^2_{-s}$ for $s>\frac12$ and $\pE w_E$ for $s>\frac32$, with two derivatives in $X$ by elliptic regularity. The representation \eqref{eq:rep} holds as before.
+
+\subsection{Only one electron is far away}\label{subsec:onefar}
+Let $m_2$ be the second largest of the $\ab{x_j}$. For large $r_0$ and $K$ the operator $H_K=\Hel+K\one(m_2<r_0)$ is bounded below by a number larger than $\sup J$, since two far electrons cost at least $E^{(N-2)}\ge\Sigma_1$ (localisation formula). From $w_E=(H_K-E)^{-1}(g_E+K\one(m_2<r_0)w_E)$ and the boundedness of $(H_K-E)^{-1}$ with the weights $e^{\beta m_2}\av X^{-s}$, $\beta$ small, we see that $e^{\beta m_2}w_E$ and $e^{\beta m_2}\pE w_E$, with first derivatives in $X$, lie in the same spaces as $w_E$ and $\pE w_E$. In the same way $e^{\beta m_2}\tilde v(\Hel)$ is bounded for $\tilde v\in C_0^\infty((-\infty,\Sigma_1))$.
+
+Write $x=x_N$, $r=\ab x$, and $X'$ for the other electrons. Let $\xi$ be a smooth rotation invariant function supported in $\{r\ge r_0,\ \max_{j<N}\ab{x_j}\le r/2\}$ and equal to $1$ where $r\ge2r_0$ and $\max_{j<N}\ab{x_j}\le r/4$. Then $(\Hel-E)\xi w_E=\xi g_E+[-\frac12\Delta,\xi]w_E=:g_E^\xi$, and $g_E^\xi$, $\pE g_E^\xi$ decay exponentially in $L^2$, because on the support of $\nabla\xi$ either $r\le2r_0$ or $m_2\ge r/4$. By antisymmetry the $N$ choices of the far electron give equal contributions.
+
+\subsection{Closed levels of the ion}\label{subsec:closed}
+We have $\Hel=H^{(N-1)}-\frac12\Delta_x-\frac Qr+I$ with $I=\sum_{j<N}(\ab{x-x_j}^{-1}-r^{-1})$. Let $\Pi$ be the projection on the ground level of the ion in $X'$, and $\Pi'=1-\Pi$. On $r>r_0$ with Dirichlet condition the form
+\[
+\Pi'\bigl(H^{(N-1)}-\tfrac12\Delta_x-\tfrac Qr+I\bigr)\Pi'\ge\Sigma_1-\frac Z{r_0}>\sup J+\mathrm{const},
+\]
+since $-\frac Qr+I=-\frac Zr+\sum_{j<N}\ab{x-x_j}^{-1}\ge-\frac Zr$. The function $\omega_E=\Pi'\xi w_E$ solves the equation of this form at energy $E$ with the source $\Pi'g_E^\xi-\Pi'I\Pi\xi w_E$, and $\nm{I\phi_\mu}_{L^2(X')}=O(r^{-2})$. Powers of $r$ may be commuted through the operator if $r_0$ is large. So $\omega_E\in r^{-2}L^2_{-s}$ for $s>\frac12$ and $\pE\omega_E\in r^{-2}L^2_{-s}$ for $s>\frac32$, with two derivatives in $x$ on unit shells.
+
+\subsection{The open level}\label{subsec:open}
+Let $f_\mu(x)=\sqrt N\ip{\phi_\mu}{\xi w_E}_{X'}$. Then
+\[
+\Bigl(-\tfrac12\Delta-\tfrac Qr-\tfrac{k^2}2\Bigr)f_\mu=\sqrt N\ip{\phi_\mu}{g_E^\xi}-\sum_\nu\ip{\phi_\mu}{I\phi_\nu}f_\nu-\sqrt N\ip{\phi_\mu}{I\omega_E}=:q_\mu .
+\]
+Here $\ip{\phi_\mu}{I\phi_\nu}=O(r^{-3})$, because the term of order $r^{-2}$ is a dipole moment between states of equal parity. So $q\in L^2_{5/2-\eps}$ and $\pE q\in L^2_{3/2-\eps}$. The function $f$ is the outgoing solution; this is clear at the energy $E+i\gamma$, and all terms converge for $\gamma\to0$. Only finitely many $l$ occur, because $L=1$ and the angular momentum of the ion is fixed. Let $F_l$, $H_l=e^{i(\theta_Q-l\pi/2+\sigma_l)}(1+O(1/r))$ be the Coulomb functions with the charge $Q$, $\sigma_l=\arg\Ga(l+1-iQ/k)$. For the radial parts $\mathsf y$ of $rf$ and $\mathsf q$ of $rq$, as in \eqref{eq:green},
+\begin{equation}\label{eq:open}
+\mathsf y=\frac2k\Bigl[H_l\int_0^rF_l\mathsf q\dd s+F_l\int_r^\infty H_l\mathsf q\dd s\Bigr]=c_l(E)H_l(r)+\mathsf e(r),\qquad c_l(E)=\frac2k\int_0^\infty F_l\mathsf q\dd s .
+\end{equation}
+Since $\pE F_l=O(r)$ and $\int(r\ab{\mathsf q}+\ab{\pE\mathsf q})\dd r<\infty$, $c_l$ is continuously differentiable, $\mathsf e,\mathsf e'=O(r^{-2+\eps})$ and $\pE\mathsf e,\pE\mathsf e'=O(r^{-1+\eps})$. Up to the factor $\sqrt N$, which drops out of all quotients, the amplitude $A$ of Theorem~\ref{thm:many} has the coefficients $c_le^{i(\sigma_l-l\pi/2)}$, for every $\mu$, spin and $m$.
+
+\subsection{Tails in time}\label{subsec:tails}
+\begin{lemma}\label{lem:time}
+Let $\mathsf D(E)=\tq Q(R,E)\in[d_-,d_+]$ on $J$, let $B\in H^1_0(J)$ have values in a Hilbert space, and let $w(t)=\int_Je^{i(\theta_Q(R,E)-Et)}B(E)\dd E$. Let $t_c=\frac12(s_1+s_2)$ and $\Theta=\frac12(s_2-s_1)-\max\ab{d_\pm-t_c}>0$. Then on the complement of $[s_1,s_2]$
+\[
+\nm w\le\sqrt{2\pi}\Bigl[\frac{\nm{B'}}\Theta+\frac{\nm{\mathsf D'B}}{\Theta^2}\Bigr],\qquad
+\nm{tw}\le\sqrt{2\pi}\Bigl[\Bigl(1+\frac{d_+}\Theta\Bigr)\nm{B'}+\Bigl(\frac1\Theta+\frac{d_+}{\Theta^2}\Bigr)\nm{\mathsf D'B}\Bigr],
+\]
+with the norms of $L^2(\mathrm dt)$ on the left and of $L^2(\mathrm dE)$ on the right.
+\end{lemma}
+\begin{proof}
+One integration by parts gives $w=i\int e^{i(\theta_Q-Et)}\bigl[\frac{B'}{\mathsf D-t}-\frac{\mathsf D'B}{(\mathsf D-t)^2}\bigr]\dd E$. Outside the window expand $(\mathsf D-t)^{-1}=-\sum_n(\mathsf D-t_c)^n(t-t_c)^{-n-1}$ and $(\mathsf D-t)^{-2}=\sum_n(n+1)(\mathsf D-t_c)^n(t-t_c)^{-n-2}$, use Plancherel's formula in $t$ for every $n$, and sum. For $tw$ write $t/(\mathsf D-t)=\mathsf D/(\mathsf D-t)-1$ and $t/(\mathsf D-t)^2=\mathsf D/(\mathsf D-t)^2-1/(\mathsf D-t)$.
+\end{proof}
+With $s_1=R/(4k_+)$ and $s_2=4R/k_-$ we have $\Theta\ge cR$ and $\mathsf D'=O(R)$, so for bounded $\nm B_{H^1}$ the two norms are $O(1/R)$ and $O(1)$. One derivative of $B$ is enough.
+
+Let $J^\xi(t)=N\,\Img\int\cc{\xi\vf}\,\partial_r(\xi\vf)$, integrated over $X'$ and the sphere $r=R$. By \eqref{eq:rep} $R\,\xi\vf$ at $r=R$ is $-\int e^{-iEt}R\,\xi w_E\dd E$. Its component with the ion in the ground level has the form $e^{i\theta_Q}B(E)$, where by \eqref{eq:open} $\nm B_{H^1}$ is bounded uniformly in $R$ (the part with $\mathsf e$ is $O(R^{-1+\eps})$ in $H^1$), and the same holds for the derivative in $r$. The component $R\,\omega_E$ has norm $O(R^{-3/2+\eps})$, and its derivative in $E$ has norm $O(R^{-1/2+\eps})$ (traces on the sphere, Section~\ref{subsec:closed}). The two components are orthogonal in $X'$. So
+\[
+\int_{t\notin[s_1,s_2]}\ab t\,\ab{J^\xi}\dd t=O(R^{-1}),\qquad\int_{t\notin[s_1,s_2]}\ab{J^\xi}\dd t=O(R^{-2+2\eps}).
+\]
+Next, $N_R(t)=N\nm{\one(r>R)\xi\vf(t)}^2$ up to an error that is $O(R^{-m})$ for $0\le t\le s_2$ and $O(R^{-m}(1+\ab t)^{-m})$ for $t\le0$: write $\vf=\tilde v(\Hel)\vf+(1-\tilde v(\Hel))\vf$ with $\tilde v=1$ near $J$; the first part is treated with Section~\ref{subsec:onefar} (two far electrons), the second one is $-\int e^{-iEt}(1-\tilde v(\Hel))(\Hel-E)^{-1}g_E\dd E$ and decreases rapidly in $t$ and in $X$. The same bounds hold for the flux through the side of the support of $\xi$, where $m_2\ge R/4$, and the source $c_t\cdot P\vf_0$ at $\ab{x_j}>R$ contributes $O(e^{-\beta R})$ times a rapidly decreasing function of $t$. Therefore $N_R(s_1)=O(R^{-2+2\eps})$, $N_R(s_2)=\int J^\xi\dd t+O(R^{-2+2\eps})$, and an integration by parts in \eqref{eq:TR2} gives
+\begin{equation}\label{eq:TRflux}
+\TR=\frac{\int tJ^\xi\dd t}{\int J^\xi\dd t}+O(R^{-1+2\eps}),
+\end{equation}
+with integrals over all $t$.
+
+\subsection{End of the proof of (i) and (iii)}
+Apply Plancherel's formula in $t$ as in Section~\ref{sec:thm2}. For the part $c_lH_l$ the identity \eqref{eq:P1} is exact; the cross terms with $\mathsf e$ are bounded by $R\ab{\mathsf e}+\ab{\pE\mathsf e}=O(R^{-1+\eps})$ and the closed levels by $O(R^{-3/2+\eps}R^{-1/2+\eps})$. With $\Phi_l=\arg H_l$ and $\pE\Phi_l=\tq Q+\sigma_l'+O(1/R)$,
+\begin{align*}
+\int J^\xi\dd t&=2\pi\int\Bigl[k\sum\ab{c_l}^2+O(R^{-2+\eps})\Bigr]\dd E,\\
+\int tJ^\xi\dd t&=2\pi\int\Bigl[k\sum\bigl(\Img(\cc{c_l}\pE c_l)+\ab{c_l}^2\pE\Phi_l\bigr)+O(R^{-1+\eps})\Bigr]\dd E ,
+\end{align*}
+and $\sum(\Img\cc{c_l}\pE c_l+\ab{c_l}^2\sigma_l')=\Img\ip A{\pE A}$. In the first line the correction of order $1/R$ vanishes by the conservation of the flux \eqref{eq:flux}; it would be multiplied by $R/k$ in the quotient. This is (i). For (iii) keep the integral over the angles and write the wave at $r=R$ as $R^{-1}e^{i\theta_Q(R,E)}B(E,x)$. In $-i\pE(e^{i\theta_Q}B)=e^{i\theta_Q}(\tq Q(R,E)\,B-i\pE B)$ the first term contributes exactly $j_R\,\tq Q(R,E)$ to the density of $\int tJ^\xi\dd t$, and the second one $k\,\Img\ip B{\pE B}+O(R^{-1+\eps})$. In the open level $B=A+O(R^{-1})$ and $\pE B=\pE A+O(R^{-1+\eps})$; the closed levels give $O(R^{-2+2\eps})$. No division by $\ab A$, which may vanish, is needed. Only the radial flux is meant; the number of electrons in a cone beyond $R$ differs by the angular drift, which changes the mean time by $O(1)$.
+
+\subsection{Half scattering: (ii)}
+If the ion level has $L=0$, only $l=1$ is possible, with one way to couple the spins to $S$. For fixed polarisation $w_E=(\Hel-E-i0)^{-1}s$ up to a constant, where $s=-iP\vf_0$ is real. The complex conjugate of $(\Hel-E-i0)^{-1}s$ is $(\Hel-E+i0)^{-1}s$, so $\Img(\Hel-E-i0)^{-1}s$ solves the homogeneous equation and behaves like $r^{-1}\ab{A}\sin(\theta_Q+\arg A)$ times the ion function. Compare with the definition of $S$: $S=e^{2i(\arg A+\pi/2)}$ wherever $A\ne0$. The solution is unique up to a factor. Indeed, a combination without outgoing wave has no incoming wave either, by the conservation of the flux, so it is square integrable by Section~\ref{subsec:open} and an eigenfunction, which \ref{A3} excludes. So $\arg A=\delta-\pi/2$ modulo $\pi$.
+
+It remains to see that $S$ is continuously differentiable also where $A=0$; then $b=Ae^{-i\delta}$, up to a constant phase, is real and differentiable, and $\Img(\cc A\pE A)=\ab A^2\delta'$. For $E\in J$ we need a real $s$ with compact support in the sector and $A_s(E)\ne0$. For $\gamma>0$ let $y_\gamma$ be the function $H_1$ at the energy $E+i\gamma$, which decays, let $u_\gamma$ be $\xi\,\phi\,y_\gamma(r)r^{-1}Y_1$, coupled to the sector and antisymmetrised, and $s_\gamma=(\Hel-E-i\gamma)u_\gamma$. Since $\nm{I\phi}=O(r^{-2})$, $s_\gamma$ is $O(r^{-3})$ up to exponentially decreasing terms, and converges in $L^2_\varsigma$ for $\varsigma<\frac32$ to some $s_0$. Now $u_\gamma=(\Hel-E-i\gamma)^{-1}s_\gamma$ and
+\[
+\Img\ip{s_\gamma}{(\Hel-E-i\gamma)^{-1}s_\gamma}=\gamma\nm{u_\gamma}^2\longrightarrow\mathrm{const}\cdot\frac k2>0,
+\]
+because $\ab{y_\gamma}^2\approx e^{-2\gamma r/k}$. The form $s\mapsto\Img\ip s{(\Hel-E-i0)^{-1}s}$ is continuous on $L^2_\varsigma$, $\varsigma>\frac12$, and for $s$ with compact support it is a constant times $k\ab{A_s(E)}^2$. So $A_s(E)\ne0$ for an $s$ with compact support close to $s_0$, and, since $A_s$ is linear in $s$, for its real or its imaginary part. This completes the proof of Theorem~\ref{thm:many}.\qed
+
+\section{Weak pulses and narrow lines}\label{sec:weak}
+\subsection{Proof of Proposition~\ref{prop:finite}}
+Let $\alpha_t=2\Rea c_t$; it decreases rapidly in $t$. Write $\Psi_\la=e^{-iE_0t}\vf_0+\la\psi_1+\la^2\psi_2+\varrho$. In the frame of $E_0$ we have $(\Hel-E_0)\psi_1=i\dot\psi_1-\alpha_t\cdot P\vf_0$ and $\nm{\dot\psi_1}\le\int\ab{\dot\alpha_t}\nm{P\vf_0}\dd t$, so $\psi_1$ is bounded in $H^2$ uniformly in $t$; in the same way $\psi_2$ is bounded in $H^1$. The remainder solves the full equation with the source $\la^3\alpha_t\cdot P\psi_2$, so $\nm\varrho\le C\la^3$. The operator $B_R=\sum_j\one(\ab{x_j}>R)$ is even under parity, $\vf_0$ and $\psi_2$ have the same parity and $\psi_1$ the opposite one; hence $\ip{\vf_0}{B_R\psi_1}=\ip{\psi_1}{B_R\psi_2}=0$. Terms with $\vf_0$ contain a factor $e^{-\beta R}$. So the expected number of electrons outside, divided by $\la^2$, is $\ip{\psi_1}{B_R\psi_1}+O(\la^2+e^{-\beta R}+\la^{-2}e^{-2\beta R})$. The last term is at most $e^{-\beta R}$ for $R\ge(2/\beta)\ln(1/\la)$. In $\psi_1$ the negative frequencies contribute $O(\ab t^{-m})$ for large $t$. Divide by the value at $s_2$, which stays away from $0$, and integrate over the window, whose length is $O(R)$.\qed
+
+\subsection{Proof of Corollary~\ref{cor:limits}}
+(i) and (ii) are read off from \eqref{eq:many}, \eqref{eq:half} and \eqref{eq:tQ}. For (iii) the errors must be followed for $D\to0$. Let $f(t)=\int e^{i(\theta_Q(R,E)-Et)}h_D\dd E$, where $h_D$ is the profile of the pulse. The wave at $r=R$ is the convolution of $f$ with the Fourier transform of a function that is differentiable in $E$ with bounds independent of $D$ and $R$, cut off outside $J$. From $\nm{(t-\tq Q)f}\le C(D^{-1}+RD)$ and $\nm f=O(1)$ in $L^2$ one gets $\nm f_{L^1}\le C(D^{-1}+RD)^{1/2}$ and $\nm{(t-\tq Q)f}_{L^1}\le C(D^{-1}+RD)^{3/2}$ ($\tq Q$ at the middle energy), and at distances larger than a fixed multiple of $R$ from the arrival time $f$ is $O((DR)^{-m})$. So outside the window $\nm w\le C(D^{-1}+RD)^{1/2}/R$ and $\nm{tw}\le C(D^{-1}+RD)^{1/2}$, up to such terms, and the product, which bounds the loss in \eqref{eq:TRflux}, is $O(\frac1{RD}+D)$. The rest is a Taylor expansion: with $f_0=\tq Q+\delta'$ and densities $\rho_i\propto\ab{h_D}^2m_i$,
+\[
+\int f_0(\rho_1-\rho_2)\dd E=f_0'(E)\Var(E)\frac{\mathrm d}{\mathrm dE}\ln\frac{m_1}{m_2}+O(RD^3),\qquad f_0'=-\frac R{k^3}+O(\ln R),
+\]
+if $m_1$, $m_2$ have two bounded derivatives; with one derivative the error is $o(RD^2)$. The means of $\delta_i'$ are $\delta_i'(E)+O(D)$, respectively $+o(1)$. In (iv) nothing cancels between the two energies, and the integrals must be kept; the same Taylor expansion gives $\int\rho_i\tq Q\dd E-\tq Q(R,E_i)=R\Var(E)\bigl[\frac3{2k_i^5}-\frac{(\ln m)'(E_i)}{k_i^3}\bigr]$ up to smaller terms.\qed
+
+\section{Numerical tests}\label{sec:tests}
+The programs are in the folder \PaperDataLink{}. Only \texttt{a3\_constants.py} is part of a proof (Section~\ref{subsec:constants}). The others are tests in ordinary floating point arithmetic; the proofs do not use them. Atomic units are used below.
+
+\emph{Wave packets, one electron} (\texttt{a2\_packet.py}). The time-dependent equation to first order in the light is solved on a grid, and the mean arrival time is computed from the flux. The formula is evaluated separately from Coulomb functions. The potential is $-1/r+Be^{-(r-3)^2}$, so the last two rows also test \eqref{eq:half} for one electron with a core that has a resonance ($B=1$) or attracts ($B=-1$).
+\begin{center}
+\begin{tabular}{lcccccc}\toprule
+case&$R$&packet&flight&Coulomb logarithm&$\tau_1$&core, half scattering\\\midrule
+$B=0$, $40$~eV&30&17.3589&18.0607&$-0.8133$&0.1110&0\\
+$B=0$, $40$~eV&60&35.2702&36.1214&$-0.9628$&0.1110&0\\
+$B=1$, $20.4$~eV&40&46.023&37.579&$-2.945$&0.492&10.893\\
+$B=-1$, $20.4$~eV&40&31.671&34.127&$-2.346$&0.380&$-0.501$\\\bottomrule
+\end{tabular}
+\end{center}
+The sums of the last four columns are $17.3584$, $35.2696$, $46.019$ and $31.659$. The small rest is not $q_R$, which is of the order of $10^{-4}$ or less here. It comes from the evaluation of the sums, which interpolates linearly in the energy and in the last two rows leaves out the electrons below $3.3$~eV; the packets contain them. A finer evaluation by the third system mentioned at the end of this section, down to $0.4$~eV, gives $35.2702$, $46.022$ and $31.669$ for the last three rows.
+
+\emph{Two correlated electrons in a model} (\texttt{a7\_two\_electrons.py}). In helium reduced to $s$ waves, with the repulsion $1/\max(r_1,r_2)$, one program uses only the eigenvalues of boxes with radii near $R=24$: a level lies where the total phase is a multiple of $\pi$, so the predicted mean time is $\pi$ times the density of levels. The other program follows the packet in time. Packet: $19.1737$. Boxes: $19.0407$ (Coulomb part) $+0.1326$ (half scattering) $+0.0005$ ($q_R$) $=19.1738$. Both use the same grid, so this is a test of the statement and not a result on helium.
+
+\emph{The full equation} (\texttt{a6\_full\_equation.py}). For the pulse of Theorem~\ref{thm:main} the equation \eqref{eq:tdse} was solved without perturbation theory, with $l\le4$, for $\la=0.05$, $0.1$ and $0.2$, that is, intensities far above the range of the theorem, at $R=120$ and $200$. The remainder is $\nm b=0.127\la^3$. The left side of \eqref{eq:main}, after subtraction of its value at small $\la$, is $-0.46\la^2$ and $-0.50\la^2$ at the two radii, while \eqref{eq:general} with the true $\nm b$ allows about $3.5\la^2$. The mean of the reference time itself moves by $-8.6\times10^{-4}\la^2R$, because the energy distribution changes; this is the effect mentioned in remark~(c) of Section~\ref{subsec:thm1}. At $10^8\Icm$ the shift $-0.5\la^2$ is $10^{-8}\as$.
+
+\emph{The identity \eqref{eq:V}} (\texttt{a5\_identity.py}). For a test amplitude and a wider window the root mean square over energies of $V-(sa-ia'+oa)$, with the full derivative $\pE\Phi$ in place of $\tq1+\tau_1$ in $s$, is $1.5\times10^{-4}$ and $3.8\times10^{-5}$ at $R=400$ and $1600$, while $oa$ alone has $0.0910$; with the opposite sign of $o$ the rest is $0.182$.
+
+\emph{Closed formulas} (\texttt{a1\_formulas.py}): Table~\ref{tab:tau}, \eqref{eq:matrix}, the integral for $\Rea\psi(2+iy)-\ln y$, the classical flight, $q_R$ and the term of order $1/R$ in \eqref{eq:thm2b}, for $Z=1$, $2$ and two momenta; and the numbers of Sections~\ref{subsec:thm1} and \ref{subsec:limits}.
+
+Two other AI systems that checked the statements wrote their own programs, which are not in the folder. One found agreement of packets and formula to $10^{-3}$ up to $R=500$, and disagreement, as it must be, when the Coulomb logarithm was left in for a potential of short range. It also compared two printed numbers of the literature: $6.6\as$ for a Yukawa potential \cite[Section~II.C]{RMP} against $6.68\as$, and $-1.0370$ for a one-dimensional model \cite{Su} against $-1.0341$ (a time spent in a region against a phase derivative). The program \texttt{a3\_constants.py} is an edited version of the program with which the other one checked our constants. A third AI system, which read the finished text, computed the constants again by other means (upper sums in ordinary arithmetic: $0.5594674$, $4.11635$, $2.16\times10^{-5}$, $256.0$) and evaluated $V$ directly at $R=150$ and $300$: with all terms of the list (c) in the proof of Lemma~\ref{lem:V} the rest is below $10^{-10}$. No numerical test was made for Theorem~\ref{thm:many} with a real atom of two or more electrons.
+
+\begin{thebibliography}{99}
+\bibitem{AmreinCibils} W.~O. Amrein, M.~B. Cibils, \emph{Global and Eisenbud--Wigner time delay in scattering theory}, Helv. Phys. Acta \textbf{60} (1987), 481--500.
+\bibitem{AmreinPearson} W.~O. Amrein, D.~B. Pearson, \emph{Flux and scattering into cones for long range and singular potentials}, J. Phys. A \textbf{30} (1997), 5361--5379.
+\bibitem{Bolle} D.~Boll\'e, F.~Gesztesy, H.~Grosse, \emph{Time delay for long-range interactions}, J. Math. Phys. \textbf{24} (1983), 1529--1541.
+\bibitem{Clark} C.~W. Clark, \emph{Coulomb phase shift}, Am. J. Phys. \textbf{47} (1979), 683--684.
+\bibitem{CompanionPhoto} \PaperAuthor, \emph{The photoelectric effect for atoms with $N$ electrons in non-relativistic quantum electrodynamics, in the limit of a small fine-structure constant}, December 2026, \url{https://github.com/arhancanli/physics-papers/tree/main/photoelectric-n-electrons}.
+\bibitem{Dahlstrom} J.~M. Dahlstr\"om, A.~L'Huillier, A.~Maquet, \emph{Introduction to attosecond delays in photoionization}, J. Phys. B \textbf{45} (2012), 183001; arXiv:1205.6624.
+\bibitem{Daumer} M.~Daumer, D.~D\"urr, S.~Goldstein, N.~Zangh\`\i, \emph{On the flux-across-surfaces theorem}, Lett. Math. Phys. \textbf{38} (1996), 103--116.
+\bibitem{Deshmukh} P.~C. Deshmukh, S.~Banerjee, S.~T. Manson, \emph{Measurability of Wigner time delay in a photoionization experiment}, Can. J. Phys. \textbf{103} (2025), 42--50.
+\bibitem{DLMF} \emph{NIST Digital Library of Mathematical Functions}, chapters 13 and 33, \url{https://dlmf.nist.gov}.
+\bibitem{Dvorak} J.~Dvo\v r\'ak, J.~Benda, T.~N. Rescigno, C.~S. Trevisan, R.~R. Lucchese, C.~W. McCurdy, \emph{On the measurability of Wigner time delays at shape resonances in photodetachment of polyatomic anions}, arXiv:2607.10397 (2026).
+\bibitem{Elghazawy} K.~I. Elghazawy, C.~H. Greene, \emph{Wigner time delay in photoionization: a 1D model study}, J. Phys. B \textbf{56} (2023), 175201; arXiv:2305.07215.
+\bibitem{Fetic22} B.~Feti\'c, W.~Becker, D.~B. Milo\v sevi\'c, \emph{Can we measure the Wigner time delay in a photoionization experiment?}, arXiv:2210.05219 (2022).
+\bibitem{Fetic24} B.~Feti\'c, W.~Becker, D.~B. Milo\v sevi\'c, \emph{Wigner time delay revisited}, Ann. Phys. \textbf{465} (2024), 169666.
+\bibitem{Grafstrom} B.~Grafstrom, A.~S. Landsman, \emph{Characterizing the low energy breakdown in interpreting photoionization delays}, New J. Phys. \textbf{28} (2026), 072001.
+\bibitem{GriesemerZenk} M.~Griesemer, H.~Zenk, \emph{On the atomic photoeffect in non-relativistic QED}, Commun. Math. Phys. \textbf{300} (2010), 615--639; arXiv:0910.1809.
+\bibitem{Isinger} M.~Isinger, R.~J. Squibb, D.~Busto, et al., \emph{Photoionization in the time and frequency domain}, Science \textbf{358} (2017), 893--896.
+\bibitem{JSM} J.~M. Jauch, K.~B. Sinha, B.~N. Misra, \emph{Time-delay in scattering processes}, Helv. Phys. Acta \textbf{45} (1972), 398--426.
+\bibitem{JMP} A.~Jensen, E.~Mourre, P.~Perry, \emph{Multiple commutator estimates and resolvent smoothness in quantum scattering theory}, Ann. Inst. H. Poincar\'e Phys. Th\'eor. \textbf{41} (1984), 207--225.
+\bibitem{Kheifets} A.~S. Kheifets, \emph{Wigner time delay in atomic photoionization}, J. Phys. B \textbf{56} (2023), 022001.
+\bibitem{Kheifets25} A.~S. Kheifets, \emph{Resonant photoionization and time delay}, J. Phys. B \textbf{58} (2025), 072001.
+\bibitem{Klunder} K.~Kl\"under, J.~M. Dahlstr\"om, M.~Gisselbrecht, et al., \emph{Probing single-photon ionization on the attosecond time scale}, Phys. Rev. Lett. \textbf{106} (2011), 143002.
+\bibitem{Martin} Ph.~A. Martin, \emph{Time delay of quantum scattering processes}, in: New Developments in Mathematical Physics, Acta Phys. Austriaca Suppl. \textbf{23}, Springer, 1981, 157--208.
+\bibitem{MugaLeavens} J.~G. Muga, C.~R. Leavens, \emph{Arrival time in quantum mechanics}, Phys. Rep. \textbf{338} (2000), 353--438.
+\bibitem{RMP} R.~Pazourek, S.~Nagele, J.~Burgd\"orfer, \emph{Attosecond chronoscopy of photoemission}, Rev. Mod. Phys. \textbf{87} (2015), 765--802.
+\bibitem{PSS} P.~Perry, I.~M. Sigal, B.~Simon, \emph{Spectral analysis of $N$-body Schr\"odinger operators}, Ann. of Math. \textbf{114} (1981), 519--567.
+\bibitem{RichardTiedra} S.~Richard, R.~Tiedra de Aldecoa, \emph{Time delay is a common feature of quantum scattering theory}, J. Math. Anal. Appl. \textbf{387} (2012), 618--630; arXiv:1008.3433.
+\bibitem{SaalmannRost} U.~Saalmann, J.~M. Rost, \emph{Proper time delays measured by optical streaking}, Phys. Rev. Lett. \textbf{125} (2020), 113202.
+\bibitem{Schultze} M.~Schultze, M.~Fie\ss, N.~Karpowicz, et al., \emph{Delay in photoemission}, Science \textbf{328} (2010), 1658--1662.
+\bibitem{Serov} V.~V. Serov, V.~L. Derbov, T.~A. Sergeeva, \emph{Interpretation of time delay in the ionization of two-center systems}, Phys. Rev. A \textbf{87} (2013), 063414; arXiv:1304.2686.
+\bibitem{Smith} F.~T. Smith, \emph{Lifetime matrix in collision theory}, Phys. Rev. \textbf{118} (1960), 349--356.
+\bibitem{Su} J.~Su, H.~Ni, A.~Becker, A.~Jaro\'n-Becker, \emph{Numerical simulation of time delays in light-induced ionization}, Phys. Rev. A \textbf{87} (2013), 033420; arXiv:1211.6476.
+\bibitem{Wigner} E.~P. Wigner, \emph{Lower limit for the energy derivative of the scattering phase shift}, Phys. Rev. \textbf{98} (1955), 145--147.
+\end{thebibliography}
+\end{document}
