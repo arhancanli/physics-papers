@@ -170,6 +170,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Antibunching and the Mollow spectrum of a laser-driven atom from the quantised field, in the limit of small coupling | `antibunching-from-the-quantised-field/` | complete |
 | The light of an excited atom in a magnetic field: Zeeman lines and the Hanle effect from the quantised field, in the limit of small coupling | `zeeman-and-hanle-light/` | complete |
 | One atom and one photon in a closed perfect cavity: the Jaynes--Cummings model from the quantised field, in the limit of small coupling | `jaynes-cummings-from-the-quantised-field/` | complete |
+| Ideal optical molasses of weak light in two and three dimensions has no stationary state: the Doppler temperature is metastable | `doppler-metastable/` | complete |
 
 More papers are added when their last checks are done.
 
