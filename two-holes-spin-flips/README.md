@@ -1,6 +1,6 @@
 # Two holes bind in the anisotropic t-J model on the square lattice with weak quantum spin flips: a computer-assisted proof, uniform in the volume
 
-Arhan Canli. Version 1, 24 December 2026. Paper, programs and data: https://github.com/arhancanli/physics-papers
+Arhan Canli. Version 2, 30 December 2026: references added, no theorem changed. Version 1: 24 December 2026. Paper, programs and data: https://github.com/arhancanli/physics-papers
 
 | file | content |
 |---|---|
