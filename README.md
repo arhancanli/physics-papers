@@ -195,6 +195,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Non-Abelian exchange of fluxes in a designed chiral spin model: proof, error bounds and stability | `exchange-of-fluxes/` | complete |
 | Repulsion turns the semimetal of the honeycomb Hubbard model into an insulator: zero conductivity at strong coupling | `semimetal-to-insulator/` | complete |
 | Two holes bind in the two-leg t-J ladder: a computer-assisted proof for every even length L >= 12 | `holes-pair-on-a-ladder/` | complete |
+| Two-sided linear bounds for the shift of the critical density in the classical field theory of the Bose gas | `bose-gas-critical-shift/` | complete |
 
 More papers are added when their last checks are done.
 
