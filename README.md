@@ -187,6 +187,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Ramsey's separated fields for a flying hydrogen atom: the centre of the fringe with an explicit error | `ramsey-fringe-hydrogen/` | complete |
 | Two holes bind and four holes form two separate pairs in an antiferromagnet with strong Ising exchange and a 1/r repulsion between the holes | `separate-hole-pairs/` | complete |
 | An inequality for the mean conductance of coherent magnetic multilayers with equal or random spacers | `mean-conductance-multilayers/` | complete |
+| Which open shells are deformed? Mean-field shapes and rotational levels of a model nucleus with one pair attraction | `deformed-nuclei-from-one-attraction/` | complete |
 
 More papers are added when their last checks are done.
 
