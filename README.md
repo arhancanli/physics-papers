@@ -177,6 +177,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A focused laser beam holds a hydrogen atom for one second: a proof with explicit constants in the classical field | `atom-held-by-a-laser-beam/` | complete |
 | The mean arrival time of a photoelectron: a proof of the Eisenbud-Wigner-Smith formula with the Coulomb logarithm, with explicit error bounds for one weak pulse on hydrogen | `photoelectron-arrival-time/` | complete |
 | Stern-Gerlach splitting of a beam of hydrogen atoms by an explicit current loop, with proved error bounds | `stern-gerlach-current-loop/` | complete |
+| A density wave forces off-diagonal order: an inequality for hard-core bosons with repulsion up to twice the hopping | `density-wave-forces-pair-order/` | complete |
 
 More papers are added when their last checks are done.
 
