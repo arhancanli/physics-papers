@@ -1,6 +1,6 @@
 # No charge-4e, triplet or d-wave order without on-site pair order in the attractive Hubbard model with equal spin populations
 
-Paper: `no-charged-order-without-pair-order.pdf` (source `no-charged-order-without-pair-order.tex`), 30 December 2026.
+Paper: `no-charged-order-without-pair-order.pdf` (source `no-charged-order-without-pair-order.tex`), version 2, 31 December 2026. New in version 2: proofs in Lean 4 (folder `lean`, Section 7 of the paper); no theorem was changed. Version 1: 30 December 2026.
 
 **The question.** Electrons that attract each other on each lattice site form pairs. Could such a system order in groups of four electrons (charge-4e superconductivity), or in triplet or d-wave pairs, while the simple on-site pairs do not order?
 
@@ -30,7 +30,9 @@ So long-range order of any charged local operator implies long-range order of on
 
 **Each condition is needed.** In small systems with a field on the spins, a flux, a repulsion, or an attraction between neighbours the inequalities fail (Table 1 of the paper; programs below).
 
-**Status.** The proofs, the programs and the text were made by AI systems; no human specialist has checked them. Nothing is verified in a proof assistant. The programs test the theorems in floating point; the proofs are in the paper.
+**Checked in Lean 4** (folder `lean`, begin with `lean/README.md`): Theorems 2.1 to 2.3, Corollaries 2.4 and 2.5, the inequalities (1.2) to (1.4) and (2.2), for every finite set of sites, at every positive temperature and for the ground states with fixed equal numbers of up and down electrons; also that these ground states exist. The electron operators are concrete matrices, and their anticommutation relations are proved. **Not in Lean:** Corollary 2.6 (repulsive model at half filling), the uniqueness of the ground state, that the factor two for single electrons cannot be lowered, the remarks, Table 1 and the figure.
+
+**Status.** The proofs, on paper and in Lean, the programs and the text were made by AI systems. Lean checks the proofs; that its statements say the same as the paper was read by AI systems only. No human specialist has read the paper or the Lean statements. The programs test the theorems in floating point.
 
 ## How to run the programs
 
@@ -49,4 +51,4 @@ The last line must be `RESULT ALL PASSED`. Tested with Python 3.12, numpy 2.5.4,
 
 The controls must violate the inequalities; the script fails if they do not.
 
-Licence: CC BY 4.0 (see `LICENSE`). Checksums: `shasum -a 256 -c SHA256SUMS`.
+Licence: CC BY 4.0 (see `LICENSE`); the folder `lean` is under the Apache License 2.0 (see `lean/LICENSE`). Checksums: `shasum -a 256 -c SHA256SUMS`.

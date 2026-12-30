@@ -29,16 +29,18 @@
 \DeclareMathOperator{\diag}{diag}
 \newcommand{\PP}{\mathbb P}
 \newcommand{\com}[2]{[#1,#2]}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\FarmResult}{On 31 December 2026 the 25 files of \file{NoChargedOrder} were rebuilt from an empty folder on a second computer; the build had no error, \file{leanchecker}, which comes with Lean and replays all declarations, accepted all 25 files, and \file{nanoda}, a second proof checker written independently in Rust, checked 70\,177 declarations without a type error. \file{Instances.lean} was compiled on the first computer only.}
 
 \title[No charged order without on-site pair order]{No charge-$4e$, triplet or $d$-wave order without on-site pair order in the attractive Hubbard model with equal spin populations}
 \author{\PaperAuthor}
-\date{30 December 2026}
+\date{Version 2, 31 December 2026: proofs in Lean 4 added (Section~\ref{sec:lean}), no theorem changed. Version 1: 30 December 2026}
 \subjclass[2020]{Primary 82B10, 82D55; Secondary 81V74, 82B20, 26C10}
 \keywords{Attractive Hubbard model, charge-$4e$ superconductivity, off-diagonal long-range order, Lee-Yang zeros, spin reflection positivity}
 
 \begin{document}
 \begin{abstract}
-Electrons with an attraction on each lattice site form pairs. Could such a system order in groups of four electrons, or in triplet or $d$-wave pairs, while the simple pairs on one site do not order? We prove that it cannot, for the Hubbard model with on-site attraction on any lattice, at any filling and any temperature, also with disorder, if up and down electrons have the same chemical potential, no magnetic flux acts on the orbits, and electrons on different sites do not interact. The state is the grand canonical one, or a ground state with a fixed equal number of up and down electrons; order means that the volume average of the two-point function of a local operator does not tend to zero. Every correlation between two disjoint regions that removes $p$ up and $q$ down electrons in one region and restores them in the other is at most a constant times the power $\frac12(\ab p+\ab q)$ of the largest correlation $\av{b^*_yb_x}$ of on-site pairs $b_x=c_{x\dn}c_{x\up}$ between the regions. For $k$ pairs the bound is explicit: at most $k^k/k!$ times the value for independent pairs. So where the on-site pairs do not order, no other local operator that carries charge does. For pairs of opposite spins a closely related theorem is due to Yue Ma (29 December 2026). The proof combines the known Lee--Yang zeros of the model in a pair field with spin reflection positivity. Each of the conditions is needed: a field on the spins, a flux, a repulsion, or an attraction between neighbours breaks the inequalities already for four or six sites. We do not prove that pairs order or that the model is a superconductor, and nothing is said about the repulsive model away from half filling or about a material. The proofs, the programs and the text were made by AI systems; no human specialist has checked them.
+Electrons with an attraction on each lattice site form pairs. Could such a system order in groups of four electrons, or in triplet or $d$-wave pairs, while the simple pairs on one site do not order? We prove that it cannot, for the Hubbard model with on-site attraction on any lattice, at any filling and any temperature, also with disorder, if up and down electrons have the same chemical potential, no magnetic flux acts on the orbits, and electrons on different sites do not interact. The state is the grand canonical one, or a ground state with a fixed equal number of up and down electrons; order means that the volume average of the two-point function of a local operator does not tend to zero. Every correlation between two disjoint regions that removes $p$ up and $q$ down electrons in one region and restores them in the other is at most a constant times the power $\frac12(\ab p+\ab q)$ of the largest correlation $\av{b^*_yb_x}$ of on-site pairs $b_x=c_{x\dn}c_{x\up}$ between the regions. For $k$ pairs the bound is explicit: at most $k^k/k!$ times the value for independent pairs. So where the on-site pairs do not order, no other local operator that carries charge does. For pairs of opposite spins a closely related theorem is due to Yue Ma (29 December 2026). The proof combines the known Lee--Yang zeros of the model in a pair field with spin reflection positivity. Each of the conditions is needed: a field on the spins, a flux, a repulsion, or an attraction between neighbours breaks the inequalities already for four or six sites. We do not prove that pairs order or that the model is a superconductor, and nothing is said about the repulsive model away from half filling or about a material. The theorems for this model, in both kinds of states, have also been proved in the proof assistant Lean~4; the corollary on the repulsive model at half filling has not. Lean checks the proofs; that its statements say the same as this paper has been read by AI systems only. The proofs, the programs and the text were made by AI systems; no human specialist has read them.
 \end{abstract}
 \maketitle
 
@@ -272,7 +274,38 @@ is the probability that $0$ is occupied by an up electron. For $E=3$, $T=1$ the 
 \section{Programs}\label{sec:programs}
 The theorems are proved above; the programs test them in floating point. \file{fock.py} diagonalises the Hamiltonian on the whole Fock space for three and four sites with the signs of the electrons, random complex hopping, disorder, $J\ge0$ and imaginary times. \file{fields.py} is separate in method: it uses no Fock space, writes the attraction as a sum over Ising variables on a space-time lattice, and sums over all of them (up to $4096$) with free electrons; the discrete model satisfies the assumptions exactly. \file{ground.py} treats ground states with fixed numbers on up to twelve sites. In the runs of \file{verify.sh} all inequalities hold; the largest quotient of the left and right sides is $1.0000$ and is reached, for instance, in \eqref{one} without interaction. The controls, among them Table~\ref{tab:break}, must violate the inequalities, and they do.
 
-The proofs, the programs, the checks and this text were made by AI systems under the direction of the author. No human specialist has checked them. Nothing was verified in a proof assistant. The programs and their outputs are at \PaperDataLink.
+The proofs, on paper and in Lean, the programs, the checks and this text were made by AI systems under the direction of the author. No human specialist has read them. Section~\ref{sec:lean} says what has been verified in a proof assistant. The programs, their outputs and the Lean files are at \PaperDataLink.
+
+\section{What has been checked in Lean}\label{sec:lean}
+Version 2 adds proofs in Lean~4 with its library Mathlib (folder \file{lean}, about 6800 lines). They start from matrices: the state of the electrons is a pair of finite sets of sites, the operators $c_{x\sigma}$ are matrices with the signs of the electrons, and the anticommutation relations are proved (\lean{car}), not assumed. The Hamiltonian \eqref{H}, the trace on the whole Fock space, the states $e^{-TH}(B^*)^m\ket0$ and the numbers $N_\up,N_\dn$ are defined with these matrices. The statements are in one file, \file{NoChargedOrder/Main.lean}; Table~\ref{tab:lean} compares them with this paper.
+
+\begin{table}[ht]
+\caption{This paper and the theorems of \file{Main.lean}. All are proved for every finite set of sites, every Hermitian $A$, $U_x\ge0$, $J_{xy}=J_{yx}\ge0$, in the states \textup{(a)}, $0<\beta<\infty$, and \textup{(b)}, $1\le m\le V$.}\label{tab:lean}
+\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{>{\raggedright\arraybackslash}p{.44\textwidth}>{\raggedright\arraybackslash}p{.48\textwidth}}
+\toprule
+paper&Lean\\
+\midrule
+$G$ real, symmetric, $0\le G\le1$&\lean{pair\_correlation}\\
+\eqref{one}, \eqref{two}, \eqref{four}&\lean{hubbard\_one\_electron}, \lean{hubbard\_electron\_pair}, \lean{hubbard\_quartet}\\
+Theorem~\ref{thm:k}&\lean{hubbard\_groups}, \lean{hubbard\_groups\_ground} ($r$ with $m$), \lean{hubbard\_groups\_zeros}\\
+Theorem~\ref{thm:pure}, with Gurvits' inequality&\lean{hubbard\_products}, \lean{hubbard\_pairs}\\
+Theorem~\ref{thm:local}&\lean{hubbard\_local\_operators}, \lean{hubbard\_monomials}\\
+Corollary~\ref{cor:order}&\lean{hubbard\_order\_finite}, \lean{no\_charged\_order}\\
+the same for quartets, triplets, pairs of any shape&\lean{no\_quartet\_order}, \lean{no\_triplet\_order}, \lean{no\_shaped\_pair\_order}\\
+\eqref{form}; Corollary~\ref{cor:decay}, first sentence&\lean{hubbard\_form\_factor}; \lean{hubbard\_decay}\\
+Lemma~\ref{lem:mirror}(iii): $\Omega_m$ exists, has $m$ up and $m$ down electrons and the lowest energy for these numbers&\lean{ground\_state}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Differences in the statements.} The constant of Theorem~\ref{thm:local} is written out in Lean, $C=\bigl[16^r(1+16^r)^{2r}\bigr]^2(2r)^{2r}$ for regions with at most $r$ sites; it is far from the best one. In Theorem~\ref{thm:local} and Corollary~\ref{cor:decay} $\eps$ is any upper bound of $G$ between the regions, and $\ab{x-y}$ may be any function of two sites. Absence of order is stated for a sequence of systems with $V\to\infty$, each with its own $A$, $U$, $J$ and its own state: if $V^{-2}\sum G(y,x)\to0$, then $V^{-2}\sum\ab{\av{O^*_yO_x}}\to0$.
+
+\emph{Differences in the proofs.} The step from Lemma~\ref{lem:det} to $\Tr W\ne0$ does not use $\det(1+M)$: if $Wv=(Mv)W$ for all linear combinations $v$ of the operators and $1+M$ is onto, then $\Tr W=0$ would imply $\Tr(WX)=0$ for every even $X$, also for $X=W^{-1}$. Hurwitz' theorem is replaced by an estimate for polynomials without zeros in a half plane.
+
+\emph{Not in Lean:} Corollary~\ref{cor:rep} on the repulsive model; that the ground state is unique for real hopping on a connected graph, and that the others may violate the theorems in a degenerate level; the remark on real or complex weights after Theorem~\ref{thm:k}; the zero value for operators that remove different numbers of electrons; that in Corollary~\ref{cor:decay} the factor two cannot be lowered; the comparison of order with the largest eigenvalue in Section~\ref{sec:limits}; the remarks on imaginary time and on fixed numbers at positive temperature; Table~\ref{tab:break} and Figure~\ref{fig}. And, as before, it is not proved that pairs order.
+
+\emph{Checks.} The theorems depend on the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} only; there is no \lean{sorry} and no \lean{native\_decide}. The file \file{Instances.lean} applies every theorem to two sites with hopping, attraction and pair hopping, gives a sequence of systems that satisfies all hypotheses of \lean{no\_charged\_order}, and shows for one site with $\mu=0$ (hopping $0$, $\beta=1$) that \eqref{one} with $y=x$ holds exactly if $U\ge0$; so the sign of the attraction in the definition is the right one. \file{Check.lean} proves that \eqref{four} with $\frac12$ in the place of $2$, and \eqref{one} without the square, are false. An AI system that had not written the Lean files compared the definitions and statements with this paper and computed them with matrices of its own on two and three sites. \FarmResult{} No human specialist has read the statements or the proofs.
 
 \begin{thebibliography}{99}\footnotesize
 \bibitem{BFK} E.~Berg, E.~Fradkin, S.~A.~Kivelson, \emph{Theory of the striped superconductor}, Phys. Rev. B \textbf{79} (2009), 064515.

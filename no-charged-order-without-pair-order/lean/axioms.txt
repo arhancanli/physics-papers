@@ -1,0 +1,167 @@
+def NoChargedOrder.sg : {Λ : Type} → [LinearOrder Λ] → Λ → Finset Λ → ℂ :=
+fun {Λ} [LinearOrder Λ] u S => (-1) ^ {x ∈ S | x < u}.card
+def NoChargedOrder.fa : {Λ : Type} → [LinearOrder Λ] → Λ → Matrix (Finset Λ) (Finset Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] u => Matrix.of fun S T => if u ∈ T ∧ S = T.erase u then NoChargedOrder.sg u T else 0
+def NoChargedOrder.par : {Λ : Type} → [LinearOrder Λ] → Matrix (Finset Λ) (Finset Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] => Matrix.diagonal fun S => (-1) ^ S.card
+def NoChargedOrder.cE : {Λ : Type} →
+  [LinearOrder Λ] → Λ → NoChargedOrder.Spin → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] x x_1 =>
+  match x_1 with
+  | NoChargedOrder.Spin.up => Matrix.kroneckerMap (fun x1 x2 => x1 * x2) (NoChargedOrder.fa x) 1
+  | NoChargedOrder.Spin.dn => Matrix.kroneckerMap (fun x1 x2 => x1 * x2) NoChargedOrder.par (NoChargedOrder.fa x)
+def NoChargedOrder.b : {Λ : Type} →
+  [LinearOrder Λ] → [Fintype Λ] → Λ → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] x =>
+  NoChargedOrder.cE x NoChargedOrder.Spin.dn * NoChargedOrder.cE x NoChargedOrder.Spin.up
+def NoChargedOrder.num : {Λ : Type} →
+  [LinearOrder Λ] → [Fintype Λ] → Λ → NoChargedOrder.Spin → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] x s => (NoChargedOrder.cE x s).conjTranspose * NoChargedOrder.cE x s
+def NoChargedOrder.Ham : {Λ : Type} →
+  [LinearOrder Λ] →
+    [Fintype Λ] → Matrix Λ Λ ℂ → (Λ → ℝ) → (Λ → Λ → ℝ) → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] A U J =>
+  ∑ x,
+        ∑ y,
+          (A x y •
+              ((NoChargedOrder.cE x NoChargedOrder.Spin.up).conjTranspose *
+                NoChargedOrder.cE y NoChargedOrder.Spin.up) +
+            (starRingEnd ℂ) (A x y) •
+              ((NoChargedOrder.cE x NoChargedOrder.Spin.dn).conjTranspose *
+                NoChargedOrder.cE y NoChargedOrder.Spin.dn)) -
+      ∑ x, ↑(U x) • (NoChargedOrder.num x NoChargedOrder.Spin.up * NoChargedOrder.num x NoChargedOrder.Spin.dn) -
+    ∑ x, ∑ y, if x = y then 0 else ↑(J x y) • ((NoChargedOrder.b x).conjTranspose * NoChargedOrder.b y)
+def NoChargedOrder.rho : {Λ : Type} →
+  [LinearOrder Λ] →
+    [Fintype Λ] → ℝ → Matrix Λ Λ ℂ → (Λ → ℝ) → (Λ → Λ → ℝ) → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] β A U J => NormedSpace.exp (-(↑β • NoChargedOrder.Ham A U J))
+structure NoChargedOrder.Attractive {Λ : Type} (A : Matrix Λ Λ ℂ) (U : Λ → ℝ) (J : Λ → Λ → ℝ) : Prop
+number of parameters: 4
+fields:
+  NoChargedOrder.Attractive.herm : A.IsHermitian
+  NoChargedOrder.Attractive.U_nonneg : ∀ (x : Λ), 0 ≤ U x
+  NoChargedOrder.Attractive.J_nonneg : ∀ (x y : Λ), 0 ≤ J x y
+  NoChargedOrder.Attractive.J_symm : ∀ (x y : Λ), J x y = J y x
+constructor:
+  NoChargedOrder.Attractive.mk {Λ : Type} {A : Matrix Λ Λ ℂ} {U : Λ → ℝ} {J : Λ → Λ → ℝ} (herm : A.IsHermitian)
+    (U_nonneg : ∀ (x : Λ), 0 ≤ U x) (J_nonneg : ∀ (x y : Λ), 0 ≤ J x y) (J_symm : ∀ (x y : Λ), J x y = J y x) :
+    NoChargedOrder.Attractive A U J
+def NoChargedOrder.P0 : {Λ : Type} → [LinearOrder Λ] → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] => Matrix.diagonal fun S => if S = (∅, ∅) then 1 else 0
+def NoChargedOrder.gs : {Λ : Type} →
+  [LinearOrder Λ] →
+    [Fintype Λ] →
+      ℝ → ℕ → Matrix Λ Λ ℂ → (Λ → ℝ) → (Λ → Λ → ℝ) → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] T m A U J =>
+  NoChargedOrder.rho T A U J * (∑ x, NoChargedOrder.b x).conjTranspose ^ m * NoChargedOrder.P0 *
+      (∑ x, NoChargedOrder.b x) ^ m *
+    NoChargedOrder.rho T A U J
+def NoChargedOrder.gsN : {Λ : Type} →
+  [LinearOrder Λ] →
+    [Fintype Λ] →
+      ℝ → ℕ → Matrix Λ Λ ℂ → (Λ → ℝ) → (Λ → Λ → ℝ) → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] T m A U J => (NoChargedOrder.gs T m A U J).trace⁻¹ • NoChargedOrder.gs T m A U J
+inductive NoChargedOrder.IsState : {Λ : Type} →
+  [LinearOrder Λ] →
+    [Fintype Λ] → Matrix Λ Λ ℂ → (Λ → ℝ) → (Λ → Λ → ℝ) → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ → Prop
+number of parameters: 6
+constructors:
+NoChargedOrder.IsState.equilibrium : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {A : Matrix Λ Λ ℂ}
+  {U : Λ → ℝ} {J : Λ → Λ → ℝ} (β : ℝ), 0 < β → NoChargedOrder.IsState A U J (NoChargedOrder.rho β A U J)
+NoChargedOrder.IsState.ground : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {A : Matrix Λ Λ ℂ} {U : Λ → ℝ}
+  {J : Λ → Λ → ℝ} (m : ℕ),
+  1 ≤ m →
+    m ≤ Fintype.card Λ →
+      ∀ (ρ : Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ),
+        Filter.Tendsto (fun T => NoChargedOrder.gsN T m A U J) Filter.atTop (nhds ρ) → NoChargedOrder.IsState A U J ρ
+def NoChargedOrder.avg : {Λ : Type} →
+  [Fintype Λ] →
+    Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ →
+      Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ → ℂ :=
+fun {Λ} [Fintype Λ] ρ X => (ρ * X).trace / ρ.trace
+def NoChargedOrder.G : {Λ : Type} →
+  [LinearOrder Λ] → [Fintype Λ] → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ → Λ → Λ → ℝ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] ρ y x =>
+  (NoChargedOrder.avg ρ ((NoChargedOrder.b y).conjTranspose * NoChargedOrder.b x)).re
+def NoChargedOrder.perG : {Λ : Type} →
+  [LinearOrder Λ] →
+    [Fintype Λ] → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ → {p : ℕ} → (Fin p → Λ) → (Fin p → Λ) → ℝ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] ρ {p} Y X => ∑ σ, ∏ i, NoChargedOrder.G ρ (Y i) (X (σ i))
+def NoChargedOrder.LocalAlg : {Λ : Type} →
+  [inst : LinearOrder Λ] →
+    [inst_1 : Fintype Λ] → Finset Λ → Subalgebra ℂ (Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ) :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] R =>
+  Algebra.adjoin ℂ {Y | ∃ x ∈ R, ∃ s, Y = NoChargedOrder.cE x s ∨ Y = (NoChargedOrder.cE x s).conjTranspose}
+def NoChargedOrder.Nop : {Λ : Type} →
+  [LinearOrder Λ] → [Fintype Λ] → NoChargedOrder.Spin → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] s => ∑ x, NoChargedOrder.num x s
+def NoChargedOrder.HasType : {Λ : Type} →
+  [LinearOrder Λ] → [Fintype Λ] → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ → ℤ → ℤ → Prop :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] O p q =>
+  NoChargedOrder.Nop NoChargedOrder.Spin.up * O - O * NoChargedOrder.Nop NoChargedOrder.Spin.up = -↑p • O ∧
+    NoChargedOrder.Nop NoChargedOrder.Spin.dn * O - O * NoChargedOrder.Nop NoChargedOrder.Spin.dn = -↑q • O
+def NoChargedOrder.Cst : ℕ → ℝ :=
+fun r => (16 ^ r * (1 + 16 ^ r) ^ (2 * r)) ^ 2 * ↑(2 * r) ^ (2 * r)
+@NoChargedOrder.car : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ],
+  NoChargedOrder.CAR NoChargedOrder.cE NoChargedOrder.dE
+@NoChargedOrder.ground_state : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {A : Matrix Λ Λ ℂ} {U : Λ → ℝ}
+  {J : Λ → Λ → ℝ},
+  NoChargedOrder.Attractive A U J →
+    ∀ m ≤ Fintype.card Λ,
+      ∃ Ω E,
+        star Ω ⬝ᵥ Ω = 1 ∧
+          (NoChargedOrder.Ham A U J).mulVec Ω = ↑E • Ω ∧
+            (NoChargedOrder.Nop NoChargedOrder.Spin.up).mulVec Ω = ↑m • Ω ∧
+              (NoChargedOrder.Nop NoChargedOrder.Spin.dn).mulVec Ω = ↑m • Ω ∧
+                Filter.Tendsto (fun T => NoChargedOrder.gsN T m A U J) Filter.atTop
+                    (nhds (Matrix.vecMulVec Ω (star Ω))) ∧
+                  ∀ (ψ : NoChargedOrder.Conf Λ → ℂ) (E' : ℝ),
+                    ψ ≠ 0 →
+                      (NoChargedOrder.Nop NoChargedOrder.Spin.up).mulVec ψ = ↑m • ψ →
+                        (NoChargedOrder.Nop NoChargedOrder.Spin.dn).mulVec ψ = ↑m • ψ →
+                          (NoChargedOrder.Ham A U J).mulVec ψ = ↑E' • ψ → E ≤ E'
+NoChargedOrder.no_charged_order : ∀ (Λ : ℕ → Type) [inst : (n : ℕ) → LinearOrder (Λ n)]
+  [inst_1 : (n : ℕ) → Fintype (Λ n)] (A : (n : ℕ) → Matrix (Λ n) (Λ n) ℂ) (U : (n : ℕ) → Λ n → ℝ)
+  (J : (n : ℕ) → Λ n → Λ n → ℝ),
+  (∀ (n : ℕ), NoChargedOrder.Attractive (A n) (U n) (J n)) →
+    ∀ (ρ : (n : ℕ) → Matrix (NoChargedOrder.Conf (Λ n)) (NoChargedOrder.Conf (Λ n)) ℂ),
+      (∀ (n : ℕ), NoChargedOrder.IsState (A n) (U n) (J n) (ρ n)) →
+        Filter.Tendsto (fun n => Fintype.card (Λ n)) Filter.atTop Filter.atTop →
+          Filter.Tendsto (fun n => (∑ x, ∑ y, NoChargedOrder.G (ρ n) y x) / ↑(Fintype.card (Λ n)) ^ 2) Filter.atTop
+              (nhds 0) →
+            ∀ (r : ℕ) (p q : ℤ),
+              (p, q) ≠ (0, 0) →
+                ∀ (Reg : (n : ℕ) → Λ n → Finset (Λ n)),
+                  (∀ (n : ℕ) (x : Λ n), (Reg n x).card ≤ r) →
+                    (∀ (n : ℕ) (z : Λ n), {x | z ∈ Reg n x}.card ≤ r) →
+                      ∀ (O : (n : ℕ) → Λ n → Matrix (NoChargedOrder.Conf (Λ n)) (NoChargedOrder.Conf (Λ n)) ℂ),
+                        (∀ (n : ℕ) (x : Λ n), O n x ∈ NoChargedOrder.LocalAlg (Reg n x)) →
+                          (∀ (n : ℕ) (x : Λ n), NoChargedOrder.HasType (O n x) p q) →
+                            (∀ (n : ℕ) (x : Λ n), ‖O n x‖ ≤ 1) →
+                              Filter.Tendsto
+                                (fun n =>
+                                  (∑ x, ∑ y, ‖NoChargedOrder.avg (ρ n) ((O n y).conjTranspose * O n x)‖) /
+                                    ↑(Fintype.card (Λ n)) ^ 2)
+                                Filter.atTop (nhds 0)
+'NoChargedOrder.car' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.pair_correlation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.hubbard_one_electron' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.hubbard_electron_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.hubbard_quartet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.hubbard_groups' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.hubbard_products' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.hubbard_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.hubbard_local_operators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.hubbard_groups_ground' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.hubbard_groups_zeros' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.hubbard_monomials' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.hubbard_order_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.hubbard_form_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.hubbard_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.no_charged_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.no_quartet_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.no_triplet_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.no_shaped_pair_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.ground_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.wrong_quartet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'NoChargedOrder.wrong_one_electron' depends on axioms: [propext, Classical.choice, Quot.sound]
