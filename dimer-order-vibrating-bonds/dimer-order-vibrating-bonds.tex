@@ -1,0 +1,795 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{theorem}{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\renewcommand{\P}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ka}{\kappa}
+\newcommand{\La}{\Lambda}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\Hel}{h_{\mathrm{el}}}
+\newcommand{\Eel}{E_{\mathrm{el}}}
+\newcommand{\ein}{e_\infty}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\bab}[1]{\bigl\lvert #1\bigr\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\Str}{\mathsf S}
+\newcommand{\Wk}{\mathsf W}
+\newcommand{\Fr}{\mathsf F}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\erfc}{\operatorname{erfc}}
+\renewcommand{\Re}{\operatorname{Re}}
+
+% The numbers and tables between %BEGIN and %END are written by programs/make_tables.py from the stored outputs.
+%BEGIN NUMBERS
+\newcommand{\BoxList}{without repulsion for $0\le a\le0.88$, with $\nu_0$ falling from $0.091$ at small $a$ to $0.0106$ at the largest $a$; with repulsion in 5 boxes, among them $0.89\le a\le0.91$, $3.95\le u\le4.05$ with $\nu_0=0.0154$}
+\newcommand{\SSHdistance}{no box contains this $a$; $\nu$ is $6.1$ to $9.7$ times the $\nu_0=0.0106$ of the nearest box $0.84\le a\le0.88$}
+\newcommand{\NumberRuns}{$233$}
+\newcommand{\NumberSmall}{$246$}
+\newcommand{\NumberBoxes}{$27$}
+\newcommand{\NumberFloat}{$161$}
+%END NUMBERS
+
+\title[Dimer order in a half-filled chain with vibrating bonds]{Dimer order in a half-filled Hubbard chain\\ with quantum vibrations of the bonds}
+\author{\PaperAuthor}
+\date{30 December 2026}
+\subjclass[2020]{Primary 82B10; Secondary 82B26, 82D60, 81V74, 65G30}
+\keywords{Peierls instability, polyacetylene, Su--Schrieffer--Heeger model, Hubbard model, quantum phonons, dimerisation, reflection positivity, contours, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+Polyacetylene, the plastic whose doped films conduct electricity (Nobel Prize in Chemistry 2000), is a chain of carbon atoms in which short and long bonds alternate. The usual explanation, due to Peierls, treats the atoms as classical particles at rest and the electrons as independent of each other: a chain with one mobile electron per atom lowers its energy when its bonds alternate. But atoms vibrate even at zero temperature, and electrons repel each other. Does the alternation survive both?
+
+We study a standard simplified model, the Su--Schrieffer--Heeger model with independent bond vibrations: a chain with one electron per site, repulsion $U$ between two electrons on one site, and one quantum oscillator of frequency $\omega$ on every bond. Stretching a bond lowers the amplitude with which electrons hop across it, in proportion to the stretching. In units of the energy $J=2\alpha^2/K$ ($\alpha$ the coupling, $K$ the spring constant) the parameters are $a=t/J$ ($t$ the hopping amplitude of an unstretched bond), $u=U/J$ and $\nu=\hbar\omega/J$. We prove that at zero temperature strong and weak bonds alternate along the whole infinite chain (dimer order; strong means a hopping amplitude that is large in absolute value), with two different states of lowest energy per site, exchanged by a shift by one site, for \emph{all} vibrational energies $0<\nu\le\nu_0$ in explicit boxes of $(a,u)$: \BoxList.
+We also prove: whenever the chain with classical atoms alternates, the quantum chain alternates if the atoms are heavy enough; how heavy depends on $a$ and $u$, but not on the length of the chain. For $U=0$ this covers every coupling. For $U=0$ and much smaller $a$ and $\nu$ dimer order was proved before, by Yu and Qian (19 December 2026) and by Kuang (23 December 2026). The proof combines mirror symmetries in space and time, a reduction of the infinite chain to two bonds that keeps the zero-point energy, and a contour argument. It is computer-assisted: finitely many inequalities are checked by \emph{one} program with interval arithmetic. A second program, in ordinary floating point, was applied to \NumberFloat{} of the \NumberRuns{} runs; there all its values lie below the certified ones.
+
+\emph{Limits.} The real material lies outside everything that is proved here. For the parameters of Su, Schrieffer and Heeger, fitted without repulsion, the vibrational energy is too large for our bounds (\SSHdistance); a published set with repulsion is outside in $a$, $u$ and $\nu$.
+The oscillators of different bonds are independent of each other (optical phonons); real chains have acoustic phonons, neighbours, and a temperature, and none of these is covered. Nothing is said about conduction. The proofs, the programs and the text were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{The question, the result and its limits}\label{sec:intro}
+
+\subsection{The question}
+A chain of equal atoms with one mobile electron per atom should be a metal. Peierls \cite{Peierls} pointed out that it is not: if the bonds become alternately shorter and longer, the electrons gain more energy than the springs cost. Polyacetylene, $(\mathrm{CH})_x$, is the best known example. Its bonds alternate in length by somewhat less than a tenth of an \AA ngstr\"om ($0.073\,\text{\AA}$ in the fit of \cite{SSH80}), the undoped material is a semiconductor, and the domain walls between the two possible alternations play a leading role in the theory of its conductivity after doping (Su, Schrieffer and Heeger \cite{SSH79,SSH80}; review \cite{HKSS}; discovery of the conductivity \cite{Shirakawa}; Nobel Prize in Chemistry 2000 for Heeger, MacDiarmid and Shirakawa).
+
+For classical atoms at rest and electrons that do not interact, the alternation was proved by Kennedy and Lieb \cite{KL}. Two objections remain. One is that atoms are quantum particles. In the units used below the zero-point spread of one bond of the model is $\sqrt\nu/2\approx 0.13$ to $0.16$ for the parameters of \cite{SSH80}, against a difference of about $0.4$ between the two kinds of bonds. The other is that electrons repel each other, in polyacetylene with an energy larger than the hopping ($U=2.5\,t$ in the fit of \cite{Jeckelmann}). The question of this paper is whether the alternation, as a property of the infinite chain at zero temperature, survives zero-point motion and repulsion.
+
+\subsection{The model}\label{sec:model}
+Consider a chain with sites $i$ and bonds $j=(j,j+1)$, electrons $c_{i,s}$ of spin $s$, and one oscillator with coordinate $q_j$ and momentum $p_j$ on every bond:
+\begin{equation}\label{H}
+\begin{gathered}
+H=\sum_j\Bigl[\frac{p_j^2}{2M}+\frac{Kq_j^2}{2}-(t-\alpha q_j)B_j\Bigr]+U\sum_i\bigl(n_{i\uparrow}-\tfrac12\bigr)\bigl(n_{i\downarrow}-\tfrac12\bigr),\\B_j=\sum_s\bigl(c^*_{j+1,s}c_{j,s}+c^*_{j,s}c_{j+1,s}\bigr),\end{gathered}
+\end{equation}
+with $t\ge0$, $\alpha\ne0$, $K,M>0$, $U\ge0$. The number of electrons is that of the sites (half filling); by symmetry under exchange of particles and holes no chemical potential is needed. Put
+\begin{equation}\label{units}
+J=\frac{2\alpha^2}{K},\qquad x_j=\frac{t-\alpha q_j}{J},\qquad a=\frac tJ,\qquad u=\frac UJ,\qquad \omega=\sqrt{K/M},\qquad \nu=\frac{\hbar\omega}J .
+\end{equation}
+Then $H$ minus the zero-point energy of the oscillators is $J\,h$ with
+\begin{equation}\label{h}
+h=\sum_j\Bigl[-\frac{\nu^2}4\frac{\partial^2}{\partial x_j^2}+(x_j-a)^2-\frac\nu2-x_jB_j\Bigr]+u\sum_i\bigl(n_{i\uparrow}-\tfrac12\bigr)\bigl(n_{i\downarrow}-\tfrac12\bigr).
+\end{equation}
+The quantum variable $x_j$ is the hopping amplitude of bond $j$ in units of $J$: a short bond has a large $x_j$. Heavy atoms correspond to small $\nu$. For a wall $c>0$ call bond $j$ \emph{strong} if $\ab{x_j}>c$ and \emph{weak} if $\ab{x_j}\le c$.
+
+A \emph{ground state} of the infinite chain means here a state that is invariant under translations by two sites and whose energy per site is the smallest possible, $\ein$ (Section~\ref{sec:infinite}; for chains with oscillators we do not discuss whether this agrees with other definitions).
+
+\subsection{Main result}
+\begin{theorem}\label{thm:main}
+Let $(a,u)$ lie in a box of Table~\ref{tab:main} and let $0<\nu\le\nu_0$, with $\nu_0$ from the same line. Then the infinite chain \eqref{h} at zero temperature has at least two ground states $\omega_+\neq\omega_-$ with one electron per site. They have period two and are exchanged by the translation by one site, and there is a wall $c>0$ such that
+\[
+\omega_\pm(\text{bond }0\text{ is strong})-\omega_\pm(\text{bond }1\text{ is strong})=\pm m,\qquad m\ge m_0>0,
+\]
+with $m_0$ from the table. Moreover, let $\eta_j=(-1)^j$ if bond $j$ is strong and $\eta_j=-(-1)^j$ if it is weak. On rings of $L$ sites, $L$ even, the average $\av{\,\cdot\,}_L$ over the ground states (spin form, Section~\ref{sec:spin}) satisfies $\liminf_{L\to\infty}\min_{i,j}\av{\eta_i\eta_j}_L\ge m_0^2$: the order does not decay with the distance.
+\end{theorem}
+
+%BEGIN MAINTABLE
+\begin{table}[ht]
+\caption{Boxes in which dimer order at zero temperature is proved for \emph{all} $0<\nu\le\nu_0$, $\nu=\hbar\omega/J$. $m_0$: lower bound of the order in Theorem~\ref{thm:main}, valid for all these $\nu$. The last column is the number of certified computations that cover $(0,\nu_0]$ without a gap. $\nu_0$ and $m_0$ are rounded down.}\label{tab:main}
+\centering\small
+\begin{tabular}[t]{@{}llccc@{}}
+\toprule
+$a=t/J$ & $u=U/J$ & $\nu_0$ & $m_0$ & checks \\
+\midrule
+$0.00$ to $0.04$ & $0$ & $0.0912$ & $0.58$ & 11 \\
+$0.04$ to $0.08$ & $0$ & $0.0840$ & $0.58$ & 11 \\
+$0.08$ to $0.12$ & $0$ & $0.0775$ & $0.58$ & 11 \\
+$0.12$ to $0.16$ & $0$ & $0.0710$ & $0.63$ & 10 \\
+$0.16$ to $0.20$ & $0$ & $0.0655$ & $0.58$ & 9 \\
+$0.20$ to $0.24$ & $0$ & $0.0605$ & $0.58$ & 11 \\
+$0.24$ to $0.28$ & $0$ & $0.0533$ & $0.48$ & 8 \\
+$0.28$ to $0.32$ & $0$ & $0.0499$ & $0.65$ & 12 \\
+$0.32$ to $0.36$ & $0$ & $0.0441$ & $0.47$ & 9 \\
+$0.36$ to $0.40$ & $0$ & $0.0402$ & $0.57$ & 10 \\
+$0.40$ to $0.44$ & $0$ & $0.0363$ & $0.47$ & 9 \\
+$0.44$ to $0.48$ & $0$ & $0.0329$ & $0.58$ & 10 \\
+$0.48$ to $0.52$ & $0$ & $0.0295$ & $0.58$ & 9 \\
+$0.52$ to $0.56$ & $0$ & $0.0263$ & $0.58$ & 8 \\
+\bottomrule
+\end{tabular}\hfill
+\begin{tabular}[t]{@{}llccc@{}}
+\toprule
+$a=t/J$ & $u=U/J$ & $\nu_0$ & $m_0$ & checks \\
+\midrule
+$0.56$ to $0.60$ & $0$ & $0.0240$ & $0.61$ & 13 \\
+$0.60$ to $0.64$ & $0$ & $0.0209$ & $0.58$ & 7 \\
+$0.64$ to $0.68$ & $0$ & $0.0188$ & $0.58$ & 8 \\
+$0.68$ to $0.72$ & $0$ & $0.0172$ & $0.58$ & 10 \\
+$0.72$ to $0.76$ & $0$ & $0.0154$ & $0.58$ & 9 \\
+$0.76$ to $0.80$ & $0$ & $0.0133$ & $0.58$ & 7 \\
+$0.80$ to $0.84$ & $0$ & $0.0123$ & $0.58$ & 10 \\
+$0.84$ to $0.88$ & $0$ & $0.0106$ & $0.50$ & 8 \\
+$0.12$ to $0.16$ & $0.95$ to $1.05$ & $0.0600$ & $0.51$ & 6 \\
+$0.28$ to $0.32$ & $0.95$ to $1.05$ & $0.0450$ & $0.48$ & 8 \\
+$0.28$ to $0.32$ & $1.95$ to $2.05$ & $0.0340$ & $0.49$ & 5 \\
+$0.56$ to $0.60$ & $1.95$ to $2.05$ & $0.0212$ & $0.56$ & 16 \\
+$0.89$ to $0.91$ & $3.95$ to $4.05$ & $0.0154$ & $0.62$ & 15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+%END MAINTABLE
+
+The table is produced by a computation with error bounds (Sections~\ref{sec:six} to \ref{sec:cert}). It is an application of the following criterion, which reduces the infinite chain with infinitely many oscillators to a Schr\"odinger operator in \emph{two} variables. Let $\eps(x,y)=\eps_u(x,y)$ be the ground state energy per site of the infinite chain of electrons with fixed hoppings $x,y,x,y,\dots$ Let $E\ge\ein(a,u,\nu)$, let $V$ be continuous, even in $x$ and in $y$, symmetric, with $V\ge\frac14(x^2+y^2)-\mathrm{const}$ and
+\begin{equation}\label{V}
+\begin{gathered}
+V(x,y)\le(\ab x-a)^2+(\ab y-a)^2+2\eps_u(\ab x,\ab y)-2E,\\H_2=-\frac{\nu^2}4(\partial_x^2+\partial_y^2)-\nu+V\ \text{ on }L^2(\R^2).\end{gathered}
+\end{equation}
+For $T>0$, a wall $c$ and classes $P,Q\in\{\Str,\Wk,\Fr\}^2$ (strong, weak, free) let $\La(P,Q)$ be the spectral radius of $\chi_Pe^{-TH_2}\chi_Qe^{-TH_2}\chi_P$, $\chi_P$ being the indicator of the class. From the six numbers
+\begin{equation}\label{six}
+\begin{gathered}
+V_s=\La(\Str\Str,\Str\Str)^{1/4},\qquad V_w=\La(\Wk\Wk,\Wk\Wk)^{1/4},\qquad h_0=\La(\Str\Wk,\Wk\Str)^{1/4},\\
+C_s=\La(\Str\Str,\Fr\Wk)^{1/4},\qquad C_w=\La(\Wk\Wk,\Fr\Str)^{1/4},\qquad X_0=\La(\Str\Str,\Wk\Wk)^{1/4}
+\end{gathered}
+\end{equation}
+one computes a sum $\cS$ over closed walks on the square lattice (Section~\ref{sec:contours}, \eqref{S}).
+
+\begin{theorem}\label{thm:crit}
+Let $a\ge0$, $u\ge0$, $\nu>0$. If for some $c>0$, $T>0$ the growth rate $\varrho$ of all the walks is less than $1$ and $\cS<\frac12$, then the conclusions of Theorem~\ref{thm:main} hold with $m_0=(1-2\cS)^{1/2}$.
+\end{theorem}
+
+The third result needs no computer. Let $e(x,y)=\frac12[(x-a)^2+(y-a)^2]+\eps_u(x,y)$ be the energy per site of the chain with \emph{classical} atoms and alternating hoppings, and $e_*$ its minimum over $x,y\ge0$. We say that \emph{the static chain dimerises} if there is $c>0$ such that every minimiser has one coordinate $>c$ and the other one $<c$.
+
+\begin{theorem}\label{thm:heavy}
+If the static chain with parameters $a,u\ge0$ dimerises, there is a number $\nu_1(a,u)>0$, determined by the function $e$ alone (Proposition~\ref{prop:small}), such that the conclusions of Theorem~\ref{thm:main} hold for all $0<\nu\le\nu_1$, and $m_0\to1$ as $\nu\to0$. The static chain dimerises for $u=0$ and every $a\ge0$, and for every $a\ge0$ if $0\le u<u_1(a)$ with some $u_1(a)>0$.
+\end{theorem}
+
+So for $U=0$ and arbitrary $t,\alpha,K$, however weak the coupling, the quantum chain dimerises if the atoms are heavy enough. The number $\nu_1$ does not depend on the length of the chain, but it is not uniform in $(a,u)$: the proof gives only values below $2\min_xe(x,x)-2e_*$, twice the energy per site that the classical chain gains by dimerising. For $U=0$ this gain is $0.095$ at $a=0$, $0.0089$ at $a=0.9$ and $0.0001$ at $a=2.5$ (in units of $J$). Certified values of $\nu_1$ are in Table~\ref{tab:heavy}.
+
+%BEGIN HEAVYTABLE
+\begin{table}[ht]
+\caption{Heavy atoms, with repulsion: certified values of $10^3\nu_1$. For all $(a,u)$ in the box and \emph{all} $0<\nu\le\nu_1$ the conclusions of Theorem~\ref{thm:main} hold with $m_0\ge0.08$. Dash: not certified for the whole box. Each entry is the smaller one of the values for two boxes of width $0.05$ in $a$.}\label{tab:heavy}
+\centering\small
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+$u\ \backslash\ a$ & $0.0$--$0.1$ & $0.1$--$0.2$ & $0.2$--$0.3$ & $0.3$--$0.4$ & $0.4$--$0.5$ & $0.5$--$0.6$ & $0.6$--$0.7$ & $0.7$--$0.8$ & $0.8$--$0.9$ \\
+\midrule
+$0.0$ to $0.2$ & $8.5$ & $6.1$ & $4.5$ & $2.4$ & $0.7$ & -- & -- & -- & -- \\
+$0.2$ to $0.4$ & $8.2$ & $6.5$ & $4.4$ & $2.6$ & $0.7$ & -- & -- & -- & -- \\
+$0.4$ to $0.6$ & $7.9$ & $6.5$ & $4.8$ & $2.3$ & $0.7$ & -- & -- & -- & -- \\
+$0.6$ to $0.8$ & $8.0$ & $5.9$ & $4.9$ & $2.8$ & $1.0$ & -- & -- & -- & -- \\
+$0.8$ to $1.0$ & $8.0$ & $6.5$ & $4.9$ & $2.8$ & $1.1$ & -- & -- & -- & -- \\
+$1.0$ to $1.2$ & $7.3$ & $5.9$ & $4.9$ & $3.0$ & $1.2$ & -- & -- & -- & -- \\
+$1.2$ to $1.4$ & $6.9$ & $5.7$ & $4.7$ & $2.9$ & $1.4$ & $0.1$ & -- & -- & -- \\
+$1.4$ to $1.6$ & $5.9$ & $5.4$ & $4.5$ & $3.3$ & $1.6$ & $0.3$ & -- & -- & -- \\
+$1.6$ to $1.8$ & $2.6$ & $4.8$ & $4.5$ & $3.4$ & $1.9$ & $0.5$ & -- & -- & -- \\
+$1.8$ to $2.0$ & $1.0$ & $1.0$ & $4.3$ & $3.0$ & $1.9$ & $0.6$ & -- & -- & -- \\
+$2.0$ to $2.2$ & -- & $0.4$ & $2.5$ & $3.1$ & $2.3$ & $0.9$ & -- & -- & -- \\
+$2.2$ to $2.4$ & -- & -- & $0.7$ & $3.6$ & $2.6$ & $1.2$ & -- & -- & -- \\
+$2.4$ to $2.6$ & -- & -- & $0.3$ & $3.6$ & $2.7$ & $1.3$ & $0.4$ & -- & -- \\
+$2.6$ to $2.8$ & -- & -- & -- & $3.2$ & $2.9$ & $1.8$ & $0.7$ & -- & -- \\
+$2.8$ to $3.0$ & -- & -- & -- & $1.8$ & $2.6$ & $1.8$ & $1.0$ & -- & -- \\
+$3.0$ to $3.2$ & -- & -- & -- & $0.9$ & $2.9$ & $2.1$ & $1.3$ & $0.5$ & -- \\
+$3.2$ to $3.4$ & -- & -- & -- & $1.0$ & $2.6$ & $2.3$ & $1.3$ & $0.6$ & -- \\
+$3.4$ to $3.6$ & -- & -- & -- & $0.6$ & $2.5$ & $2.2$ & $1.7$ & $0.7$ & -- \\
+$3.6$ to $3.8$ & -- & -- & -- & -- & $2.3$ & $2.3$ & $1.7$ & $0.9$ & $0.2$ \\
+$3.8$ to $4.0$ & -- & -- & -- & -- & $2.0$ & $2.0$ & $1.6$ & $0.8$ & $0.2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+%END HEAVYTABLE
+
+\subsection{What is not proved}\label{sec:limits}
+\begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt]
+\item \emph{The real chain of polyacetylene lies outside every proved region}: no box contains its values of $a$, $u$ and $\nu$ together. See Section~\ref{sec:where} and Figure~\ref{fig:map}.
+\item The phonons are independent oscillators, one per bond (optical phonons with one frequency). In a real chain the bond lengths are differences of positions of atoms; neighbouring bonds then share a kinetic energy (acoustic phonons), and our mirror argument in space fails.
+\item Temperature zero. A single chain is expected to have no dimer order at any positive temperature (known for one-dimensional systems with interactions of short range; we do not prove it here); order at positive temperature needs the coupling between chains, which is absent from the model.
+\item The order concerns the \emph{moduli} $\ab{x_j}$ of the hopping amplitudes. For $a>0$ the electronic bond energies are tied to the means $\av{x_j}$ by the balance of forces; what follows for them is in Remark~\ref{rem:bond}, without certified numbers. For $a=0$ the bond energies do not alternate, because $x_j\to-x_j$ is a symmetry.
+\item We do not prove that there are exactly two ground states, that there is an energy gap, or anything about domain walls. Repulsion between neighbours is not included.
+\item Nothing here is a statement on electrical conduction, neither of the undoped nor of the doped material.
+\item Theorem~\ref{thm:main} rests on a computer calculation. \emph{One} program, with interval arithmetic, certifies the finitely many inequalities. The second program works in floating point, was applied to \NumberFloat{} of the \NumberRuns{} runs only, and is a test, not a second certificate.
+\end{enumerate}
+
+\subsection{Where the real chain sits}\label{sec:where}
+The parameters of polyacetylene are fits of models to measured gaps and vibrations, and the published sets disagree with each other. Two of them, converted to \eqref{units} in Section~\ref{sec:real}, are:
+
+\begin{center}\small
+\begin{tabular}{@{}p{4.9cm}ccp{5.6cm}@{}}
+\toprule
+set & $(a,u)$ & $\nu$ & distance to the proved region\\
+\midrule
+Su, Schrieffer, Heeger 1980 \cite{SSH80}, fitted without repulsion & $(0.95,\,0)$ & $0.065$ to $0.10$ & \SSHdistance \\[2pt]
+Jeckelmann 1998 \cite{Jeckelmann}, $U=2.5\,t$, neighbour repulsion $U/4$ & $(2.6,\,8)$ & $0.12$ to $0.27$ & outside in $a$, $u$ and $\nu$; the neighbour repulsion is not in our model\\
+\bottomrule
+\end{tabular}
+\end{center}
+The range of $\nu$ in each line comes from the two ways of replacing the acoustic chain by independent bonds. Since $\nu$ is proportional to $M^{-1/2}$, a factor $f$ in $\nu$ is a factor $f^2$ in the mass of the atoms.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figure.pdf}
+\caption{Proved regions and the real material. Left: chain without repulsion, $u=0$; under the dark steps order is proved for all smaller $\nu$; the bar marks the parameters of \cite{SSH80}. Right: the plane of $a$ and $u$; dark: boxes of Table~\ref{tab:main}; light: order is proved for heavy atoms only (boxes of width $0.05$ in $a$; Table~\ref{tab:heavy} shows them in pairs, the single ones are in \texttt{programs/logs/u\_heavy.log}); the symbols mark the two parameter sets. The scale of $\nu$ is logarithmic.}
+\label{fig:map}
+\end{figure}
+
+\subsection{Earlier work}\label{sec:earlier}
+\emph{Classical atoms.} Kennedy and Lieb \cite{KL} proved the dimerisation of the ring with $U=0$. Lieb and Nachtergaele \cite{LN} showed that with repulsion nothing worse than period two can occur; whether the chain is really dimerised for every $U>0$ is, as far as we know, open. Two of their questions concern rings of $4k$ atoms at rest: for large rings with $U=0$ and general elastic energies a proof checked in Lean was published on 24 December 2026, and the case $U>0$ was posed at the same place on the same day as an open problem; on 28 and 29 December reductions of it and a proof of one part were added there, and on 30 December we found no complete proof \cite{OMA}. The reflection argument of \cite{LN} is the source of our Lemma~\ref{lem:static}. Macris and Nachtergaele \cite{MN} bring half-filled lattice electrons with repulsion into reflection positive form, for fixed hoppings. The statements of \cite{KL,LN,MN} concern atoms at rest; none of them contains quantum vibrations, so none of them implies Theorem~\ref{thm:heavy}. Static chains at positive temperature: Gontier, Kouande and S\'er\'e \cite{GKS}; kinks of static chains: Garcia Arroyo and S\'er\'e \cite{GAS}, Gontier, Kouande and S\'er\'e \cite{GKS2}. Distortions of graphene with repulsion: Frank and Lieb \cite{FrankLieb}.
+
+\emph{Quantum bond phonons, $U=0$.} The problem of proving dimer order for \eqref{H} with $U=0$ was posed in the public forum \cite{PC2864} on 18 December 2026. It was answered there before the present work: by Yu and Qian \cite{PC3648} on 19 December 2026 for $a\le2^{-26}$, $\nu/a\le2^{-23}$, and by Kuang \cite{PC5493} on 23 December 2026 for $\nu\le2^{-40}$, $2^{20}\nu^2\le a$, $a^2\le2^{-36}\nu$. Both regions are explicit, and both papers prove more there than we do: order of the bond energy itself, at least $2/3$. Both regions lie inside our box $a\le0.04$ at $u=0$. The idea of reflections in space and time with a chessboard estimate for this model is theirs, and contours for the moduli of the bond variables are used in \cite{PC5493}. What is added here: the reduction to two bonds, which keeps the zero-point energy; for $u=0$ regions of ordinary size; electron repulsion; Theorem~\ref{thm:heavy}. In the searches of 26 and 30 December 2026 listed in the file \texttt{README.md}, which also names the places that were not searched, we found no other proof of dimer order for this chain with quantum vibrations, and none with repulsion. This is the result of a search, not a guarantee.
+
+\emph{Other results on electrons with quantum phonons.} Freericks and Lieb \cite{FL}: finite systems of a general class have a ground state that is a spin singlet. Miyao \cite{Miyao}: the ground state of the finite Su--Schrieffer--Heeger model with quantum phonons and repulsion is unique, under conditions stated there. Neither is a statement on order. Macris and Piguet \cite{MP}: charge order in two and three dimensions for a modified Holstein model with quantum phonons, by reflection positivity. Miyao, Okida and Tominaga \cite{MOT}: charge order in a chain with long-range repulsion. For the half-filled Holstein chain with spin (vibrations of the sites, attraction) charge order was proved in the public forum on 23 December 2026: by Kuang \cite{PC5603} at strong coupling, and in \cite{PC5996} for heavy atoms at every coupling, the counterpart of our Theorem~\ref{thm:heavy} at $U=0$. Quantum phonons can also destroy the order of the static model: for the spinless Holstein chain at weak coupling this was proved by Benfatto, Gallavotti and Lebowitz \cite{BGL}.
+
+\emph{Simulations of this model.} Fradkin and Hirsch \cite{FH} found order at every coupling for electrons with spin and $U=0$ (as reported in \cite{SSC}); Sengupta, Sandvik and Campbell \cite{SSC} found for $U>0$ a critical coupling below which the chain is not dimerised, and a renormalisation group calculation of Bakrim and Bourbonnais \cite{BB} also gives a boundary between the two phases; Weber, Assaad and Hohenadler \cite{WAH} compared acoustic and independent bond phonons and found matching results. The last point suggests that limitation (2) is one of the method, not of the physics.
+
+\emph{Tools.} Reflection positivity and chessboard estimates: Dyson, Lieb and Simon \cite{DLS}, Fr\"ohlich and Lieb \cite{FrL}, Fr\"ohlich, Israel, Lieb and Simon \cite{FILS}. Uniform Hubbard chain: Lieb and Wu \cite{LW,LW03}, with the existence proof completed by Goldbaum \cite{Goldbaum}.
+
+\emph{What was read.} The papers \cite{SSH80,Jeckelmann,SSC} and the forum contributions \cite{PC2864,PC3648,PC5493} were read in the parts used; of \cite{LN,MP,MOT,BGL,WAH,BB,GKS2,PC5603,PC5996,OMA} the abstract or summary and the passages quoted; of \cite{Miyao} only the abstract. The other works are cited from general knowledge. Volumes and pages of the journal articles were compared with bibliographic indexes on 26 December 2026.
+
+\subsection{How the proof works}\label{sec:idea}
+A path integral turns the chain into a classical statistical system in space and time: columns are bonds, rows are times. If the pattern strong--weak is broken somewhere, a closed contour separates the two phases. Reflections in space and time bound the probability of a contour by a product of numbers, one per unit of length, each of them the free energy of a pattern repeated over the whole space-time. Such a repeated pattern has only two different columns; the electrons enter through the static energy $\eps_u(x,y)$, and a trace inequality leaves the two-particle operator $H_2$. The energy scale to beat is the static gain by dimerisation, about $0.1J$ per site at $a=0$ and $0.01J$ near $a=0.9$; a rough estimate would lose the zero-point energy $\nu/2$ per bond. In $H_2$ the kinetic energy is kept, so that only the difference between the ground state energies of $H_2$ and of the chain is lost. That is why $\nu_0$ is of the order of the static gain. The hypothesis $u\ge0$ enters in Lemma~\ref{lem:pos}, $a\ge0$ in Lemmas~\ref{lem:density} and \ref{lem:space}, and that phonons on different bonds are independent in Lemma~\ref{lem:space}.
+
+\section{Spin form, path integral, energy per site}\label{sec:setup}
+
+\subsection{Spin form}\label{sec:spin}
+Let every site $i$ carry two species $s=1,2$ of two-state systems, $S^+=\bigl(\begin{smallmatrix}0&0\\1&0\end{smallmatrix}\bigr)$ in the basis (empty, full), $S^-=(S^+)^T$, $\sigma=2n-1$, and put
+\[
+C_j=\sum_{s=1,2}\bigl(S^+_{j+1,s}S^-_{j,s}+S^+_{j,s}S^-_{j+1,s}\bigr).
+\]
+For even $L$ the ring in spin form is
+\begin{equation}\label{hL}
+h_L=\sum_{j=1}^L\Bigl[-\frac{\nu^2}4\partial_j^2+(x_j-a)^2-\frac\nu2-x_jC_j\Bigr]+\frac u4\sum_{i=1}^L\sigma_{i,1}\sigma_{i,2}
+\qquad\text{on }(\C^4)^{\otimes L}\otimes L^2(\R^L),
+\end{equation}
+bonds and sites numbered modulo $L$, bond $j$ between the sites $j$ and $j+1$. By the Jordan--Wigner transformation an open chain in spin form is unitarily equivalent to the electron chain \eqref{h}. On a ring the hop across the seam differs by the sign $(-1)^{N_s-1}$ for a species with $N_s$ particles; so the sector $N_1=N_2=L/2$ of \eqref{hL} is the half-filled electron ring with periodic closing for $L\in4\Z+2$ and antiperiodic closing for $L\in4\Z$. For the infinite chain the algebra generated by the local operators that conserve the number of each species is the same in both languages ($c^*_{i,s}c_{j,s}$ is $S^+_{i,s}S^-_{j,s}$ times $\pm\sigma$'s in between), so statements on states of this algebra need no distinction. All matrices are real.
+
+Since $\nm{C_j}\le2$ and $\ab x\le\delta x^2+1/(4\delta)$, the hopping is infinitesimally small relative to the oscillators; $h_L$ is self-adjoint and bounded below, has compact resolvent, and $e^{-\beta h_L}$ is trace class. The same holds for open chains.
+
+For a real vector $x$ let $\Hel(x)=-\sum_jx_jC_j+\frac u4\sum_i\sigma_{i,1}\sigma_{i,2}$, and $\Eel(x)$ its lowest eigenvalue on $(\C^4)^{\otimes L}$.
+
+\subsection{Path integral}
+For one coordinate let $\dd P_\beta$ be the measure on continuous loops $x:[0,\beta]\to\R$ belonging to $-\frac{\nu^2}4\partial^2$: starting point with Lebesgue measure times $1/(\nu\sqrt{\pi\beta})$, then a Brownian bridge with variance $\nu^2/2$ per unit of time. By the Feynman--Kac formula
+\begin{equation}\label{FK}
+Z=\Tr e^{-\beta h_L}=e^{\nu\beta L/2}\int\prod_j\dd P_\beta(x_j)\,\exp\Bigl(-\int_0^\beta\sum_j(x_j-a)^2\dd s\Bigr)\Tr V_\beta(x),
+\end{equation}
+where $V_\beta(x)$ is the time-ordered exponential of $-\Hel(x(s))$ over $[0,\beta]$.
+
+\begin{lemma}\label{lem:pos}
+Let $u\ge0$. For all real continuous paths $\Tr V_\beta(x)\ge0$. For the lowest energies $E(N_1,N_2)$ of $h_L$, or of $\Hel(x)$ with fixed real $x$, in the sectors of given particle numbers,
+\begin{equation}\label{sectors}
+E(N_1,N_2)\ge\tfrac12\bigl[E(N_1,L-N_1)+E(L-N_2,N_2)\bigr].
+\end{equation}
+In particular the lowest energy of all sectors is taken with $N_1+N_2=L$.
+\end{lemma}
+\begin{proof}
+Exchange empty and full for species $2$ ($S^+_{i,2}\leftrightarrow S^-_{i,2}$). This leaves $C_j$ unchanged and turns the interaction into $-\frac u4\sum\sigma_{i,1}\sigma_{i,2}$; the sector $(N_1,N_2)$ becomes $(n,m)=(N_1,L-N_2)$. By Trotter's formula $V_\beta(x)$ is a limit of products of $e^{\delta\sum x_jC_j}$ and $e^{\delta(u/4)\sigma_{i,1}\sigma_{i,2}}=A\sum_{\varphi=\pm1}e^{l\varphi(\sigma_{i,1}+\sigma_{i,2})}$ with $A>0$ and $\cosh2l=e^{\delta u/2}$, solvable because $u\ge0$. For fixed $x$ and fixed signs $\varphi$ both species have the \emph{same} real evolution $v_\varphi$. So the trace over the sector $(n,m)$ is $Z_{nm}=\sum_\varphi A_\varphi\Tr_n v_\varphi\,\Tr_mv_\varphi$ with $A_\varphi>0$ (in the limit $\delta\to0$). Summing over $n,m$ gives a sum of squares. By Schwarz' inequality $Z_{nm}^2\le Z_{nn}Z_{mm}$; the same holds after integration over the oscillator paths. Take $-\frac1\beta\log$ and $\beta\to\infty$; the sectors $(n,n)$ and $(m,m)$ are $(N_1,L-N_1)$ and $(L-N_2,N_2)$ in the old language.
+\end{proof}
+
+So \eqref{FK} defines a probability measure $\P$ with expectation $\E$ on the paths; it is invariant under translations and mirror images of the ring and under shifts and reversal of time ($\Hel$ is real symmetric, so reversal transposes $V_\beta$).
+
+\subsection{Hop lists and the energy per site}\label{sec:hops}
+Expand $V_\beta(x)$ in powers of the hopping. Bond $j$ carries a \emph{hop list} $\gamma_j$: a finite set of times $s_k\in[0,\beta]$, each with a species and one of the two directions. The operators are products over sites, so the trace factorises:
+\begin{equation}\label{hop}
+\Tr V_\beta(x)=\int\prod_j\Bigl(\dd\gamma_j\prod_{k}x_j(s_k)\Bigr)\prod_iQ(\gamma_{i-1},\gamma_i),
+\end{equation}
+$\dd\gamma$ meaning the sum over lists and the integral over their times. $Q(\gamma,\gamma')$ is a trace over the four states of one site with $S^\mp$ inserted at the times of $\gamma$ and $S^\pm$ at those of $\gamma'$, and the evolution by $\frac u4\sigma_1\sigma_2$ in between. It is real, the same function at every site, bounded by $4e^{\beta u/4}$, and \emph{symmetric}: exchanging empty and full for both species at this site exchanges the roles of $\gamma$ and $\gamma'$.
+
+Let $E_\ell^{\mathrm{op}}$ be the lowest energy of the open block with $\ell$ sites and the $\ell$ bonds to the right of them, the last oscillator being uncoupled. Products of ground states with fixed particle numbers are trial states in which the hops between blocks have mean zero; so $E^{\mathrm{op}}_{\ell+\ell'}\le E^{\mathrm{op}}_\ell+E^{\mathrm{op}}_{\ell'}$, and $E_L\le E^{\mathrm{op}}_L$ for the lowest energy $E_L$ of the ring. Completing the square, $(x-a)^2-xC=(x-a-\frac C2)^2-aC-\frac{C^2}4$ for each bond, and $-\frac{\nu^2}4\partial^2+(x-a-\frac C2)^2\ge\frac\nu2$ since $C$ commutes with $x$; hence $E_L\ge E_L^{\mathrm{op}}-2a-1$. Therefore
+\begin{equation}\label{einf}
+\ein=\ein(a,u,\nu)=\lim_{L\to\infty}\frac{E_L}L=\inf_\ell\frac{E_\ell^{\mathrm{op}}}\ell
+\end{equation}
+exists. Upper bounds of $\ein$ come from blocks: \emph{for every density matrix $\varrho$ of the open block, real in our basis, $\ein\le\Tr(\varrho h^{\mathrm{op}}_\ell)/\ell$.} In a product of $m$ copies, $m$ even, each hop between neighbouring blocks has the same mean value $w$; multiplying $S^\pm$ by $-1$ in every second block changes the sign of $w$; so one of the two choices has $w\le0$.
+
+\begin{lemma}\label{lem:density}
+Let $a\ge0$ and $L$ even. Then $E_L\le L\,\ein$. For $x,y\ge0$ the energy per site $\eps_L(x,y)=\Eel(x,y,x,y,\dots)/L$ of the static ring satisfies $\eps_L(x,y)\le\eps(x,y):=\lim_{L'}\eps_{L'}(x,y)$.
+\end{lemma}
+\begin{proof}
+Insert \eqref{hop} into \eqref{FK} and integrate over the oscillators. Bond $j$ gets the weight $m(\gamma)=e^{\nu\beta/2}\int\dd P_\beta(x)e^{-\int(x-a)^2}\prod_kx(s_k)$. The measure is Gaussian with mean $a\ge0$ and positive covariance, so $m(\gamma)\ge0$. Hence $Z_L=\Tr R^L$ with the real symmetric operator $R(\gamma,\gamma')=m(\gamma)^{1/2}Q(\gamma,\gamma')m(\gamma')^{1/2}$, which is Hilbert--Schmidt because $\int m(\gamma)\dd\gamma\le e^{\nu\beta/2}\int\dd P_\beta e^{-\int[(x-a)^2-4\ab x]}<\infty$. For even $L$, $Z_L\ge\nm R^L$, and $\frac1{L'}\log Z_{L'}\to\log\nm R$ along even $L'$. Since $Z_{L'}\ge e^{-\beta E_{L'}}$,
+\[
+-\frac1\beta\log Z_L\le-\frac L\beta\log\nm R=\lim_{L'}-\frac L{L'}\,\frac1\beta\log Z_{L'}\le\lim_{L'}\frac{L}{L'}E_{L'}=L\,\ein .
+\]
+Let $\beta\to\infty$. For the static ring the weights are $x^{\#\gamma}$ and $y^{\#\gamma}$ on even and odd bonds, $Z_L=\Tr(RR^T)^{L/2}$ with $R(\gamma,\gamma')=x^{\#\gamma/2}Q(\gamma,\gamma')y^{\#\gamma'/2}$, and the same argument applies. (The limit $\eps(x,y)$ exists by the argument for \eqref{einf}.)
+\end{proof}
+
+\section{The static chain}\label{sec:static}
+
+\begin{lemma}\label{lem:static}
+Let $u\ge0$ and $L\ge4$ even.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item For every real $x\in\R^L$: $\Eel(x)\ge\sum_i\eps_L(\ab{x_{i-1}},\ab{x_i})$.
+\item For $x,y\ge0$: $\eps(x,y)-\frac2L\min(x,y)\le\eps_L(x,y)\le\eps(x,y)$.
+\item $\eps_u(x,y)$ is symmetric and jointly concave in $(x,y,u)\in[0,\infty)^3$, homogeneous of degree one, $\ab{\partial_x\eps}\le1$, and $-\ab x-\ab y-\frac u4\le\eps_u(x,y)$, $\ \eps_0-\frac u4\le\eps_u\le\eps_0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) \emph{Signs.} Conjugation with $\prod\sigma_{i,1}\sigma_{i,2}$ over the sites between two bonds $b,b'$ changes the signs of $C_b$ and $C_{b'}$ only. So the signs of any two $x_j$ can be changed together, and we may assume that at most one $x_j$ is negative.
+
+\emph{Mirror.} Cut the ring at the bonds $b$ and $b'=b+L/2$ into two halves of $L/2$ sites. The mirror image that exchanges the halves, combined with the exchange of empty and full for both species, maps $S^\pm$ of the end sites of one half to $S^\mp$ of the other; it leaves the inner $C_j$ and the interaction unchanged. In this identification
+\[
+\Hel(x)=A_1\otimes1+1\otimes A_2-\sum_\iota\xi_\iota\,X_\iota\otimes X_\iota,\qquad\xi_\iota\in\{x_b,x_{b'}\},
+\]
+with real matrices, $A_1,A_2$ symmetric. Write a real normalised ground state as a matrix $\Psi$ and use its singular values, $\Psi=\sum_ks_ke_kf_k^T$. Then $\ip\Psi{(X\otimes X)\Psi}=\sum_{kl}s_ks_l(e_k\cdot Xe_l)(f_k\cdot Xf_l)$, and its modulus is at most half the sum of the same expressions with $(e,e)$ and $(f,f)$ in place of $(e,f)$, that is, for the states $\ab{\Psi^T}=\sum s_ke_ke_k^T$ and $\ab\Psi=\sum s_kf_kf_k^T$. Both have norm one, and $\ab{\Psi^T}$ gives $A_1$ on both factors the same mean value as $\Psi$ gives to $A_1$. Hence
+\begin{equation}\label{reflect}
+\Eel(x)\ge\tfrac12\bigl[\Eel(x^{(1)})+\Eel(x^{(2)})\bigr],
+\end{equation}
+where $x^{(1)}$ consists of one half, its mirror image, and $\ab{x_b},\ab{x_{b'}}$ at the cuts, and $x^{(2)}$ of the other half in the same way. A negative inner $x_j$ appears twice in the new ring and can be removed by a conjugation. So both rings may be taken with all hoppings $\ge0$, the moduli of the old ones.
+
+\emph{Minimiser.} For $x\in[0,\infty)^L$ put $F(x)=\Eel(x)-\sum_i\eps_L(x_{i-1},x_i)$. The sum splits at the cuts and $\eps_L$ is symmetric, so $F(x)\ge\frac12[F(x^{(1)})+F(x^{(2)})]$. Consider the finite set of rings with entries in $\{\ab{x_1},\dots,\ab{x_L}\}$. If $x$ minimises $F$ on it, both reflected rings are minimisers. Among the minimisers choose one with the smallest number $N$ of bonds $b$ with $x_{b-1}\ne x_{b+1}$. If $N>0$, cut at such a bond $b$ and at $b+L/2$; the reflected rings have equality at the cuts and together at most $2(N-1)$ unequal places, so one of them has fewer than $N$, a contradiction. So $x_{b-1}=x_{b+1}$ for all $b$, the ring alternates and $F(x)=0$. Thus $F\ge0$ for all non-negative hoppings. For an arbitrary real $x$ one application of \eqref{reflect} leads to two rings with non-negative hoppings, the moduli of the old ones, and (a) follows.
+
+(b) The right side is Lemma~\ref{lem:density}. For the left side remove from the ring one bond with the smaller hopping: this raises the energy by at most $2\min(x,y)$. The open chain so obtained begins and ends with the stronger bond, and products of its ground states (with fixed particle numbers), joined by the weaker bonds, are trial states of longer alternating chains, the joining hops having mean zero.
+
+(c) $\Hel$ is linear in the parameters and energies are minima of linear functions; the slope in $x$ is minus half the mean of a $C_j$, and in $u$ it is the mean of $\sigma_1\sigma_2/4\in[-\frac14,\frac14]$. For $\eps_u\le\eps_0$ use the ground state at $u=0$ with both species half filled, in which this mean is $0$. The bound from below is $\nm{C_j}\le2$.
+\end{proof}
+
+\begin{lemma}\label{lem:free}
+Let $u=0$. With the complete elliptic integral $\mathsf E(m)=\int_0^{\pi/2}(1-m\sin^2\theta)^{1/2}\dd\theta$,
+\begin{equation}\label{eps0}
+\eps_0(x,y)=-\frac2\pi(x+y)\,\mathsf E\Bigl(\frac{4xy}{(x+y)^2}\Bigr)\qquad(x,y\ge0).
+\end{equation}
+For every $a\ge0$ the minimisers of $e(x,y)$ over $x,y\ge0$ are exactly two points $(X,Y)$ and $(Y,X)$ with $X>Y\ge0$. For every $a\ge0$ there is $u_1(a)>0$ such that the static chain dimerises for $0\le u<u_1(a)$.
+\end{lemma}
+\begin{proof}
+The one-particle energies of the alternating chain are $\pm\ab{x+ye^{ik}}$; filling the lower band with both species gives \eqref{eps0}. Put $S=x+y$, $w=(x-y)^2/S^2\in[0,1]$, $g(w)=\mathsf E(1-w)$, and let $\mathsf K$ be the complete elliptic integral of the other kind, $\mathsf K(m)=\int_0^{\pi/2}(1-m\sin^2\theta)^{-1/2}\dd\theta$. Then $e=\frac14S^2(1+w)-aS+a^2-\frac2\pi Sg(w)$, and the minimum over $S$ is $a^2-R(w)$ with $R(w)=(a+\frac2\pi g(w))^2/(1+w)$. The sign of $R'(w)$ is that of
+\[
+\phi(w)=\frac4\pi g'(w)(1+w)-a-\frac2\pi g(w),\qquad\phi'(w)=\frac2\pi\bigl[2(1+w)g''(w)+g'(w)\bigr].
+\]
+With $m=1-w$: $g'=(\mathsf K-\mathsf E)(m)/(2m)=\sum_{k\ge0}b_km^k$, $b_k>0$, $b_{k+1}/b_k=\frac{(2k+3)(2k+1)}{4(k+2)(k+1)}$, and $g''=-\sum_kkb_km^{k-1}$. The coefficient of $m^k$ in $2(2-m)g''+g'$ is $(2k+1)b_k-4(k+1)b_{k+1}=(2k+1)b_k\bigl[1-\frac{2k+3}{k+2}\bigr]<0$. So $\phi$ is strictly decreasing on $(0,1)$. Moreover $\phi(0+)=+\infty$, and $\phi(1)=\frac4\pi\cdot\frac\pi8\cdot2-a-1=-a$. If $a>0$, $R$ has exactly one maximum, and it lies in $(0,1)$; if $a=0$, $R$ increases and the maximum is at $w=1$, that is $(X,Y)=(1,0)$. In both cases the minimisers are $(X,Y)$, $(Y,X)$ with $X>Y$.
+
+Let $c=(X+Y)/2$ and let $G>0$ be the minimum of $2e_0(x,y)-2e_{*,0}$ over the closed set where both coordinates are $\ge c$ or both are $\le c$ (attained, since $e_0\to\infty$ at infinity). By Lemma~\ref{lem:static}(c), $2e_u-2e_{*,u}\ge2e_0-\frac u2-2e_{*,0}\ge G-\frac u2$ there, which is positive for $u<2G$.
+\end{proof}
+
+\section{Mirrors in space and time}\label{sec:mirrors}
+
+The class (strong or weak) of a bond may be observed on the mirror itself. This is what allows patterns with only two columns.
+
+\begin{lemma}[mirrors in space]\label{lem:space}
+Let $a\ge0$. Let $\Theta$ be the mirror image of the ring that fixes the bonds $b$ and $b'=b+L/2$. Let $F$ be a bounded real function of the values $x_j(t)$ at finitely many times, for the bonds $j\in\{b,b+1,\dots,b'\}$ of a closed half, which depends on $x_b$ and $x_{b'}$ only through $\ab{x_b(t)}$, $\ab{x_{b'}(t)}$. Then $\E[F\,\Theta F]\ge0$.
+\end{lemma}
+\begin{proof}
+Expand $V_\beta(x)$ in the hops over the two bonds $b,b'$ only, with hop lists $\gamma,\gamma'$. The trace factorises into the two halves. As in Lemma~\ref{lem:static}, mirror image together with exchange of empty and full maps the hop operators on one side of a cut bond to those on the other side, and keeps the inner $C_j$ and the interaction. So for given $\gamma,\gamma'$ the trace is $\mathcal A_{\gamma,\gamma'}(x_{\mathrm{in}})\,\mathcal A_{\gamma,\gamma'}(\Theta x_{\mathrm{out}})$ with one real functional $\mathcal A$ of the paths of the inner bonds of a half. Integrate over the inner bonds, then over the others: with a constant $C>0$
+\[
+\E[F\,\Theta F]=C\int\dd\gamma\dd\gamma'\int\dd\mu(x_b)\dd\mu(x_{b'})\prod_kx_b(s_k)\prod_kx_{b'}(s'_k)\ \mathcal I_{\gamma,\gamma'}(\ab{x_b},\ab{x_{b'}})^2,
+\]
+where $\dd\mu=e^{-\int(x-a)^2}\dd P_\beta$. Only finitely many times of $x_b$ matter: those of the hops and those of the observation. At times $t_1<\dots<t_N$ the density of $\mu$ is a product of kernels of $e^{-t(-\frac{\nu^2}4\partial^2+(x-a)^2)}$, that is, of
+\[
+\mathrm{const}\cdot\exp\bigl\{-A\,[\,((x-a)^2+(y-a)^2)\cosh\theta-2(x-a)(y-a)]\bigr\},\qquad A,\theta>0,
+\]
+in which the products $xy$ and the linear terms $x+y$ have the coefficients $2A>0$ and $2aA(\cosh\theta-1)\ge0$. So for given moduli the signs of $x_b(t_1),\dots,x_b(t_N)$ are Ising spins on a ring with ferromagnetic couplings and fields $\ge0$, and the mean of any product of them is $\ge0$ (expand the exponentials). Since $\mathcal I^2$ depends on the moduli only, the integral is $\ge0$. All sums converge absolutely because $\nm{V_\beta(x)}\le\exp(\int2\sum\ab{x_j}+\beta Lu/4)$ and the oscillators have Gaussian weights.
+\end{proof}
+
+\begin{lemma}[mirrors in time]\label{lem:time}
+Let $\Theta'$ be the reversal of time that fixes the times $t_0$ and $t_0+\beta/2$, and let $F$ be a bounded real function of the paths during $[t_0,t_0+\beta/2]$. Then $\E[F\,\Theta'F]\ge0$.
+\end{lemma}
+\begin{proof}
+Fix $x(t_0)$ and $x(t_0+\beta/2)$. The evolution along a reversed path is the transpose. So the integral over the paths inside the two halves is $\Tr(M^TM)\ge0$, where $M$ is the integral of $F$ times the evolution over one half.
+\end{proof}
+
+Both forms $(F,G)\mapsto\E[F\,\Theta G]$ are symmetric and positive, so Schwarz' inequality $\E[F\,\Theta G]^2\le\E[F\,\Theta F]\,\E[G\,\Theta G]$ holds.
+
+\subsection{Chessboard estimate}
+Let $T>0$, $\beta=nT$, $L$ and $n$ even. The \emph{tile} $(j,k)$ has the four corners (bond $j$ or $j+1$, time $kT$ or $(k+1)T$). Let $P=(P_1,P_2)$, $Q=(Q_1,Q_2)$ be pairs of classes in $\{\Str,\Wk,\Fr\}$ and let $f=f_{P,Q}$ be the indicator that the bonds $j,j+1$ have the classes $P_1,P_2$ at the lower time and $Q_1,Q_2$ at the upper time ($\Fr$: no condition). Mirrors in space through a bond and mirrors in time through a multiple of $T$ run through the corners of tiles. Reflecting $f$ again and again gives a pattern on the whole space-time torus: rows $P_1P_2P_1P_2\cdots$ at even times and $Q_1Q_2Q_1Q_2\cdots$ at odd times. Let
+\begin{equation}\label{z}
+z_{L,n}(P,Q)=\P(\text{this pattern})^{1/(Ln)} .
+\end{equation}
+It is positive, because each class contains positive hoppings and $\Tr V_\beta(x)>0$ for positive paths.
+
+\begin{lemma}\label{lem:chess}
+For every choice of functions $f_\tau=f_{P^\tau,Q^\tau}$ for the $Ln$ tiles, $\ \E\bigl[\prod_\tau f_\tau\bigr]\le\prod_\tau z_{L,n}(P^\tau,Q^\tau)$.
+\end{lemma}
+\begin{proof}
+A corner belongs to four tiles; the functions of tiles on the two sides of a mirror depend on the bonds on a mirror in space through the moduli only, so Lemmas~\ref{lem:space} and \ref{lem:time} apply to products of tile functions. Let $\rho$ be the left side divided by the right side. $z$ is the same for $f$ and its mirror images, by translation invariance. By Schwarz' inequality, if $\rho$ is maximal for a choice $(f_\tau)$ among the finitely many choices, it is maximal for both choices obtained by reflecting one side onto the other. Take a maximiser with the smallest number $N$ of pairs of neighbouring columns that are not mirror images of each other. If $N>0$, reflecting at such a pair (and at the opposite bond) gives two maximisers with together at most $2(N-1)$ such pairs, so one of them has fewer than $N$, a contradiction. Hence $N=0$. Then do the same with rows; reflections in time keep the property of the columns. What remains is one function reflected everywhere, for which $\rho=1$.
+\end{proof}
+
+\section{Reduction to two bonds}\label{sec:two}
+
+\begin{proposition}\label{prop:two}
+Let $a,u\ge0$, $\nu,T,c>0$, and let $E\ge\ein$, $V$ and $H_2$ be as in \eqref{V}. Then for all $P,Q\in\{\Str,\Wk,\Fr\}^2$
+\[
+\limsup_{L\to\infty}\ \limsup_{n\to\infty}\ z_{L,n}(P,Q)\le\La(P,Q)^{1/4}\qquad(L,n\text{ even}).
+\]
+\end{proposition}
+\begin{proof}
+\emph{Below.} By Lemma~\ref{lem:density}, $Z\ge e^{-\beta E_L}\ge e^{-\beta LE}$.
+
+\emph{Above.} For fixed paths $\Tr V_\beta(x)\le4^L\exp(-\int_0^\beta\Eel(x(s))\dd s)$. By Lemma~\ref{lem:static}(a),(b), $\Eel(x)\ge\sum_i\eps(\ab{x_{i-1}},\ab{x_i})-\frac2L\sum_j\ab{x_j}$. Also $(x-a)^2\ge(\ab x-a)^2$ since $a\ge0$. So the part of $Z$ from the paths with the given pattern is at most
+\[
+4^Le^{\nu\beta L/2}\int_{\text{pattern}}\prod_j\dd P_\beta(x_j)\exp\Bigl(-\int_0^\beta\sum_i\bigl[(\ab{x_i}-a)^2+\eps(\ab{x_{i-1}},\ab{x_i})-\tfrac2L\ab{x_i}\bigr]\dd s\Bigr).
+\]
+The pattern prescribes one condition for even and one for odd bonds. So this integral is $\Tr(\mathcal R\mathcal R^T)^{L/2}$ with
+\[
+\mathcal R(w,w')=m_1(w)^{1/2}\exp\Bigl(-\int_0^\beta\eps(\ab w,\ab{w'})\dd s\Bigr)m_2(w')^{1/2}
+\]
+on loops, $m_1,m_2\ge0$ containing the conditions, the oscillator weights and the term $\frac2L\ab x$; $\mathcal R$ is Hilbert--Schmidt because of the Gaussian weights. For a trace class operator $\mathcal K\ge0$ and an integer $p\ge1$, $\Tr\mathcal K^p\le(\Tr\mathcal K)^p$. With $\mathcal K=\mathcal R\mathcal R^T$ and $p=L/2$ the ring of $L$ bonds is reduced to a ring of \emph{two} bonds, each of which is the neighbour of the other twice; reading the path integral backwards and including $e^{\beta LE}=(e^{2\beta E})^{L/2}$ we get
+\[
+\P(\text{pattern})\le4^L\Bigl\{\Tr\bigl(\chi_Pe^{-TH_2^{(L)}}\chi_Qe^{-TH_2^{(L)}}\bigr)^{n/2}\Bigr\}^{L/2},\qquad H_2^{(L)}=H_2-\tfrac2L(\ab x+\ab y);
+\]
+we have replaced the potential by the smaller $V$, which makes the kernels larger. The operator in the bracket has the same non-zero spectrum as $\chi_Pe^{-TH_2^{(L)}}\chi_Qe^{-TH_2^{(L)}}\chi_P\ge0$, which is of trace class; let $\La_L$ be its largest eigenvalue. Taking the power $1/(Ln)$ and $n\to\infty$ gives $\limsup_nz_{L,n}\le\La_L^{1/4}$. The kernels of $e^{-TH_2^{(L)}}$ decrease to that of $e^{-TH_2}$ as $L$ grows and are square integrable for $L\ge L_0$ by the growth of $V$; so the operators converge in Hilbert--Schmidt norm and $\La_L\to\La(P,Q)$.
+\end{proof}
+
+No size error of the electrons is left: $\eps$ is the energy of the infinite chain. What is lost is the difference between $2\ein$ and the ground state energy of the two-bond operator.
+
+\section{Contours}\label{sec:contours}
+
+\subsection{The contour sum}\label{sec:sum}
+Let the point $(x,y)\in\Z^2$ stand for the centre of the tile between the bonds $x-1$, $x$ and the times $(y-1)T$, $yT$. A \emph{walk} is a sequence of steps $\rightarrow,\uparrow,\leftarrow,\downarrow$ between neighbouring points in which no step is followed by its reverse. A vertical step in column $x$ separates the bond $x-1$ from the bond $x$. It carries a letter:
+\begin{equation}\label{letters}
+\begin{aligned}&\uparrow\text{ in column }x:\ \ s\text{ if }x-1\text{ is even, }w\text{ if odd};\\&\downarrow\text{ in column }x:\ \ s\text{ if }x\text{ is even, }w\text{ if odd}.\end{aligned}
+\end{equation}
+So \emph{in the same column the two directions have opposite letters}. The letter is the class of the two bonds that the step separates, if the bond on its left hand has $\eta=+1$: this bond is $x-1$ for $\uparrow$ and $x$ for $\downarrow$. When the walk passes a point, it pays
+\begin{equation}\label{pay}
+V_s\text{ or }V_w\ \text{(straight, vertical)},\qquad h_0\ \text{(straight, horizontal)},\qquad C_s\text{ or }C_w\ \text{(turn)},
+\end{equation}
+with the letter of the vertical step or steps involved. Before that, $C_s$ and $C_w$ are increased, if necessary, so that $X_0\le C_sC_w$ (the program multiplies both by the same factor). Let $\varrho$ be the spectral radius of the non-negative $8\times8$ matrix, indexed by the direction of a step and the parity of the column, whose entries are the payments for one passage; $\varrho$ is the growth rate of the total weight of walks with their length. Let
+\begin{equation}\label{S}
+\cS=\sum_{p=0,1}\ \sum_{W}\,(\text{number of steps}\uparrow\text{ in }W)\cdot(\text{product of the payments of }W),
+\end{equation}
+where $W$ runs over the closed walks that start with a given step $\rightarrow$ ending in a column of parity $p$ (the passage from the last step to this one is paid for as well).
+
+\subsection{Order on the ring}
+
+\begin{proposition}\label{prop:ring}
+If $\varrho<1$, then for all bonds $i,j$ of the ring and equal times
+\[
+\P(\eta_i\ne\eta_j)\le\cS+r_{L,n},\qquad\lim_{L\to\infty}\limsup_{n\to\infty}\sup_{i,j}r_{L,n}=0\qquad(L,n\text{ even}).
+\]
+Consequently $\liminf_{L\to\infty}\min_{i,j}\av{\eta_i\eta_j}_L\ge1-2\cS$.
+\end{proposition}
+\begin{proof}
+Write $\eta_j(k)$ for the sign $\eta$ of bond $j$ at time $kT$ and call $(j,k)$ a site of the space-time torus. Two neighbours $j,j+1$ at one time have different $\eta$ exactly if their classes are \emph{equal}; one bond at the times $kT,(k+1)T$ has different $\eta$ exactly if its class changes.
+
+\emph{Curves.} Let $o=(i,0)$, $v=(j,0)$ and $\eta_o\ne\eta_v$. Let $C$ be the connected cluster of $o$ in the set where $\eta=\eta_o$, and $D$ the connected component of the complement of $C$ that contains $v$. On the sites of $D$ next to $C$ we have $\eta=-\eta_o$. Let $\partial$ be the set of dual edges that separate a site of $C$ from a site of $D$. Going round the four sites of a tile, a run of sites outside $C$ lies in a single component of the complement; so each tile is met by $0$, $2$ or $4$ edges of $\partial$. If there are four, the sites alternate between $C$ and $D$, and we join the edges in pairs by rounding the corners. So $\partial$ becomes a set of disjoint closed curves with sites of $C$ along one side and sites of $D$ along the other. A path from $o$ to $v$ along the row passes from $C$ to $D$ or back an odd number of times, because different components of the complement are not neighbours. Hence some curve $\Gamma$ is crossed an odd number of times.
+
+\emph{Weight of a curve.} Orient $\Gamma$; the sign $\sigma$ of $\eta$ along its left side is constant. The bond on the left of a vertical edge has $\eta=\sigma$, and the two bonds that it separates have the same class: strong for $\uparrow$ in column $x$ if and only if $(-1)^{x-1}=\sigma$, for $\downarrow$ if and only if $(-1)^x=\sigma$. For $\sigma=+1$ this is \eqref{letters}; for $\sigma=-1$ all letters are exchanged, which is the same as a shift by one column. So $\Gamma$ and $\sigma$ determine the classes at both ends of all crossed edges:
+\begin{itemize}[leftmargin=*]
+\item straight vertical passage of a tile: both rows are $\Str\Str$, or both are $\Wk\Wk$, according to the letter;
+\item straight horizontal passage: the rows are $\Str\Wk$ and $\Wk\Str$, in some order;
+\item turn: three corners are fixed. The vertical edge separates two bonds of the class of its letter, one of these bonds has the other class at the next (or last) time, and the fourth corner is free: the pattern $(\Str\Str,\Fr\Wk)$ or $(\Wk\Wk,\Fr\Str)$ up to mirror images;
+\item a tile passed twice has the rows $\Str\Str$ and $\Wk\Wk$, and the curve makes one turn there with each letter.
+\end{itemize}
+Let $f_\tau$ be the indicator of these conditions for the tiles on $\Gamma$ and $1$ for all others. By Lemma~\ref{lem:chess} the probability that $\Gamma$ occurs with the sign $\sigma$ is at most $\prod_{\tau\in\Gamma}z_{L,n}$. Given $\epsilon>0$, Proposition~\ref{prop:two} shows that for large $L$ and $n\ge n_0(L)$ this is at most $(1+\epsilon)^{\ab\Gamma}w(\Gamma,\sigma)$, where $w(\Gamma,\sigma)$ is the product of the payments \eqref{pay} along $\Gamma$ with the letters belonging to $\sigma$; for a tile passed twice we used $X_0\le C_sC_w$.
+
+\emph{Contractible curves.} Lift $\Gamma$ to the plane and orient it counterclockwise, so that the inside is on the left. Exactly one of $o$, $v$ is inside. Let $U$ be the number of steps $\uparrow$ and $R$ the number of steps $\rightarrow$ of $\Gamma$. The number of sites inside is at most $UR$, because every row that meets the inside contains a step $\uparrow$ and every column a step $\rightarrow$. Translates of $\Gamma$ that enclose $o$ are in one-to-one correspondence with a subset of the sites inside; and if $w_+,w_-$ are the weights of $\Gamma$ with $\sigma=\pm1$, every translate has the same pair of weights, possibly exchanged. So the sum over all translates enclosing $o$ and both signs is at most
+\begin{equation}\label{shape}
+UR\,(w_++w_-).
+\end{equation}
+Now look at \eqref{S}. The shape $\Gamma$, traversed counterclockwise, occurs in the sum over $W$ for a given $p$ once for each of its $R$ steps $\rightarrow$, with the factor $U$; the two parities $p$ give the two weights $w_+$, $w_-$. This is \eqref{shape}. The same shape traversed clockwise occurs again $R$ times for each $p$, with the factor $U$; the bonds on the left hand are now outside, so the letters are those of the other sign, and the two parities again give $w_++w_-$. So $\cS$ contains \eqref{shape} twice for every shape (and other walks, which are not simple curves, in addition). Therefore the sum of $w(\Gamma,\sigma)$ over all curves around $o$ and both signs is at most $\frac12\cS$; the same holds for $v$. With the factors $(1+\epsilon)^{\ab\Gamma}$ the sum is a continuous function of $\epsilon$ near $0$, because $\varrho<1$.
+
+\emph{Curves that wind around the torus.} They have at least $\min(L,n)$ edges and cross the row between $o$ and $v$ in one of at most $L$ vertical edges. Since the growth rate of all walks is $\varrho$, their total weight is at most $\mathrm{const}\cdot L\sum_{\ell\ge\min(L,n)}((1+\epsilon)\varrho')^\ell$ with $\varrho<\varrho'<1$, which tends to $0$ as $n\to\infty$ and then $L\to\infty$.
+
+This proves the inequality for $\P$. For $n\to\infty$, that is $\beta\to\infty$ at fixed $T$, the distribution of the bonds at one time tends to that of the average over the ground states, and $\av{\eta_i\eta_j}_L=1-2\lim_n\P(\eta_i\ne\eta_j)$.
+\end{proof}
+
+\begin{remark}[a test of the rule]\label{rem:enum}
+The letters \eqref{letters} are easy to get wrong: if the letter is made to depend on the column only, the sum becomes too small and the ``proof'' would accept false values of $\nu_0$. The smallest example is a weak bond that is strong at one single time. Then this bond and its two neighbours are strong at that time, and the curve consists of four turns with the letter $s$ and weight $C_s^4$, while the wrong rule gives $C_s^2C_w^2$. An enumeration of all $7464$ connected clusters without holes in a $4\times4$ window, with both signs and both parities ($29\,856$ cases), in which the classes are read off from the definition of $\eta$ and no rule is put in, agrees with \eqref{letters} in every case; the wrong rule fails in $26\,736$ of them. This is a test of the text, not a part of the proof.
+\end{remark}
+
+\section{The infinite chain}\label{sec:infinite}
+
+Let $\mathcal A$ be the algebra of all bounded operators on finitely many sites and bonds of the infinite chain (spin form). States on $\mathcal A$ are assumed to be given by density matrices on every finite interval. Let
+\[
+k_j=-\frac{\nu^2}4\partial_j^2+(x_j-a)^2-\frac\nu2-x_jC_j+\frac u4\sigma_{j,1}\sigma_{j,2},
+\]
+which is bounded below. The energy per site of a state $\omega$ of period two is $e(\omega)=\frac12\omega(k_0+k_1)\in(-\infty,\infty]$. For every such state $e(\omega)\ge\ein$: take the restriction to $\ell$ sites and the $\ell-1$ bonds between them, add one uncoupled oscillator in its ground state, and use \eqref{einf}; the result is $\ell\,\ein\le E^{\mathrm{op}}_\ell\le(\ell-1)e(\omega)+\mathrm{const}$. A \emph{ground state} is a state of period two with $e(\omega)=\ein$.
+
+\begin{proposition}\label{prop:infinite}
+Suppose that for the averages $\av{\,\cdot\,}_L$ over the ground states of the rings $\ \liminf_{L}\min_{i,j}\av{\eta_i\eta_j}_L\ge q>0$. Then there are two ground states $\omega_\pm$ of the infinite chain with one electron per site, exchanged by the translation by one site, with $\omega_\pm(\text{bond }0\text{ strong})-\omega_\pm(\text{bond }1\text{ strong})=\pm m$ and $m\ge\sqrt q$.
+\end{proposition}
+\begin{proof}
+\emph{A limit state.} The projection on the ground space of $h_L$ commutes with translations and with the exchange $\mathcal N$ of empty and full for both species. From $x_jC_j\le2\ab{x_j}\le\frac12(x_j-a)^2+\mathrm{const}$ and $E_L\le L\ein$ the mean of $-\partial_j^2+x_j^2$ in $\av{\,\cdot\,}_L$ is bounded uniformly in $L$ and $j$. Since $-\partial^2+x^2$ has compact resolvent, the density matrices of $\av{\,\cdot\,}_L$ on each interval are precompact in trace norm. Let $\omega$ be a limit along a subsequence. It is invariant under translations and under $\mathcal N$, hence has one electron per site; $\omega(\eta_i\eta_j)\ge q$ for all $i,j$; and $\omega(k_0)\le\liminf\av{k_0}_L=\lim E_L/L=\ein$, because $k_0$ is an increasing limit of bounded operators. So $\omega$ is a ground state.
+
+\emph{Order at infinity.} In the representation of $\mathcal A$ belonging to $\omega$, with cyclic vector $\Omega$, let $\mathcal U$ be the unitary operator of the translation by one site. It maps $\eta_j$ to $-\eta_{j+1}$, because the class of bond $j$ goes to bond $j+1$. Let $M_l=\frac1l\sum_{j=0}^{l-1}\eta_j$, $-1\le M_l\le1$. By von Neumann's ergodic theorem for $\mathcal U^2$, $M_l\Omega$ converges. For a local operator $A$, $\nm{[M_l,A]}\to0$, so $M_lA\Omega$ converges too, and $M_l$ converges strongly to an operator $M$ that commutes with $\mathcal A$. We have $\mathcal UM\mathcal U^*=-M$, $\mathcal NM\mathcal N^{-1}=M$ and $\ip\Omega{M^2\Omega}=\lim_ll^{-2}\sum_{i,j<l}\omega(\eta_i\eta_j)\ge q$.
+
+\emph{Splitting.} By the last inequality the spectral projection of $M$ for $\ab M\ge\sqrt q$ does not annihilate $\Omega$. Let $\Pi$ be the spectral projection for $M\ge\sqrt q$. By the symmetry $\mathcal U$, $\Pi\Omega$ and $(\mathcal U\Pi\mathcal U^*)\Omega$, which belong to $M\ge\sqrt q$ and $M\le-\sqrt q$, have the same norm squared $p>0$. Put $\omega_+(A)=\ip\Omega{\Pi A\Omega}/p$ and let $\omega_-$ be its translate by one site. Since $\Pi$ commutes with $\mathcal A$, with $\mathcal U^2$ and with $\mathcal N$, these are states of period two with one electron per site, and $p\,\omega_\pm\le\omega$, so that they are given by density matrices on intervals. $\omega$ is the convex combination of $\omega_+$, $\omega_-$ with weights $p$ and, if $2p<1$, a third state of period two. The energy per site is affine and $\ge\ein$ for each of them, and equal to $\ein$ for $\omega$. So $\omega_\pm$ are ground states. Finally $\frac12(\eta_0+\eta_1)$ is the indicator of ``bond $0$ strong'' minus that of ``bond $1$ strong'', and by periodicity $\omega_+(\frac12(\eta_0+\eta_1))=\omega_+(M_l)$ for even $l$, which tends to $\ip\Omega{\Pi M\Omega}/p\ge\sqrt q$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:crit}]
+Propositions~\ref{prop:ring} and \ref{prop:infinite} with $q=1-2\cS$.
+\end{proof}
+
+\section{All small vibrational energies at once; proof of Theorem~\ref{thm:heavy}}\label{sec:small}
+
+As $\nu\to0$ numerical bounds become expensive. Here is an analytic bound that covers a whole interval $(0,\nu_1]$. Let $A=\{\ab x>c,\ \ab y\le c\}$ and $B=\{\ab x\le c,\ \ab y>c\}$ be the two regions of the $(x,y)$-plane in which one bond is strong and the other weak.
+
+\begin{proposition}\label{prop:small}
+Let $V$ be as in \eqref{V}, $V\ge-e$ with $e\ge0$, and let $\ka_1>\ka_2>0$ be such that $\{V<\ka_1\}\subset A\cup B$. Let $\varphi\ge0$ be a Lipschitz function, zero outside $A$, even in $x$ and $y$, with $\ab{\nabla\varphi}^2\le\max(V,\ka_1)-\ka_2$ almost everywhere, and $S=\inf\{\varphi(z):z\in A,\ V(z)<\ka_1\}$. Put $g=2S/\nu$ and $k=\ka_1+e$. Then for every $T>0$
+\begin{align}
+V_s,V_w,X_0&\le\Bigl\{e^{(\nu+e)T}\Bigl[e^{-\ka_1T}+\Bigl(kTe^{-\ka_2T}+\frac{k^2}{\ka_2^2}\Bigr)e^{-2g}\Bigr]\Bigr\}^{1/2},\label{small1}\\
+C_s,C_w&\le\Bigl\{e^{(\nu+e)T}\Bigl[e^{-\ka_1T}+\frac k{\ka_2}e^{-g}\Bigr]\Bigr\}^{1/2},\label{small2}\\
+h_0&\le\Bigl\{e^{(\nu+e)T}\Bigl[e^{-\ka_1T}+2kTe^{-\ka_2T-g}+\frac{k^2}{\ka_2^2}\bigl(2e^{-g}+e^{-2g}+e^{-4g}\bigr)\Bigr]\Bigr\}^{1/2}.\label{small3}
+\end{align}
+For fixed $V$, $T$, $\ka_1$, $\ka_2$, $\varphi$ all right sides increase with $\nu$. So if the criterion of Theorem~\ref{thm:crit} holds for these bounds at $\nu=\nu_1$, it holds for all $0<\nu\le\nu_1$.
+\end{proposition}
+\begin{proof}
+Let $G=H_2+\nu=-\frac{\nu^2}4\Delta+V$, $H'=-\frac{\nu^2}4\Delta+\max(V,\ka_1)$ and $b=(\ka_1-V)_+$. Then $G=H'-b$, $0\le b\le k$, and $b$ vanishes outside $\mathcal V=\{V<\ka_1\}$. Duhamel's formula, once at each end, gives
+\begin{equation}\label{duh}
+e^{-TG}=e^{-TH'}+\int_0^Te^{-sH'}b\,e^{-(T-s)H'}\dd s+\iint_{s+s'\le T}e^{-sH'}b\,e^{-(T-s-s')G}\,b\,e^{-s'H'}\dd s\dd s'.
+\end{equation}
+\emph{Decay.} Let $q$ be bounded and Lipschitz with $\frac{\nu^2}4\ab{\nabla q}^2\le\max(V,\ka_1)-\ka_2$. The real part of the quadratic form of $e^qH'e^{-q}$ is that of $H'-\frac{\nu^2}4\ab{\nabla q}^2\ge\ka_2$, so $\nm{e^qe^{-sH'}e^{-q}}\le e^{-\ka_2s}$ and
+\begin{equation}\label{agmon}
+\nm{\chi e^{-sH'}\chi'}\le e^{-\ka_2s}\exp\bigl(-\inf_{\operatorname{supp}\chi}q+\sup_{\operatorname{supp}\chi'}q\bigr).
+\end{equation}
+If $\nabla q=0$ on $\mathcal V$, the same argument gives $\nm{e^qe^{-sG}e^{-q}}\le e^{es}$, because the form of $G-\frac{\nu^2}4\ab{\nabla q}^2$ is $\ge V\ge-e$ on $\mathcal V$ and $\ge\ka_2$ outside.
+
+\emph{Distances.} Let $\varphi_A=\min(\varphi,S)$ and let $\varphi_B$ be its image under $x\leftrightarrow y$. On $\mathcal V\cap A$ we have $\varphi_A=S$, on $\mathcal V\cap B$ we have $\varphi_B=S$, and the two functions have disjoint supports. With $q=\pm\frac2\nu(\varphi_A+\varphi_B)$, $\pm\frac2\nu\varphi_A$, $\pm\frac2\nu\varphi_B$ in \eqref{agmon}, a passage by $e^{-sH'}$ between $\mathcal V$ and $\Str\Str$ or $\Wk\Wk$, between $\mathcal V\cap A$ and $B$, or between $\mathcal V\cap B$ and $A$ costs a factor $e^{-g}$. With $q=\frac2\nu(\varphi_A-\varphi_B)$ the passage by $e^{-sG}$ between $\mathcal V\cap A$ and $\mathcal V\cap B$ costs $e^{-2g}$.
+
+\emph{The six numbers.} $\La(P,Q)\le\nm{\chi_Pe^{-TH_2}\chi_Q}^2=e^{2\nu T}\nm{\chi_Pe^{-TG}\chi_Q}^2$. If $P,Q\in\{\Str\Str,\Wk\Wk\}$, the three terms of \eqref{duh} are at most $e^{-\ka_1T}$, $kTe^{-\ka_2T}e^{-2g}$ and $e^{eT}(k/\ka_2)^2e^{-2g}$. This is \eqref{small1}. For $C_s$, $C_w$ use Duhamel's formula at the end $\Str\Str$ (or $\Wk\Wk$) only: $e^{-TG}=e^{-TH'}+\int e^{-sH'}b\,e^{-(T-s)G}\dd s$, which gives $e^{-\ka_1T}+e^{eT}\frac k{\ka_2}e^{-g}$. For $h_0$ the ends are $A$ and $B$. In the second term $b$ sits in $A$ or in $B$, and one of the two passages costs $e^{-g}$: together $2kTe^{-\ka_2T-g}$. In the third term the two factors $b$ sit in $(A,A)$, $(A,B)$, $(B,A)$, $(B,B)$ with the costs $e^{-g}$, $e^{-2g}$, $e^{-4g}$, $e^{-g}$. The factors $e^{eT}$ are taken out in front. Monotony in $\nu$ is obvious, since $g=2S/\nu$; and $\cS$, $\varrho$ increase with the six numbers.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:heavy}]
+Let $(X,Y)$ be a minimiser of $e$. Take as trial state the oscillators in their ground states, displaced to the means $X$ and $Y$ on alternate bonds, times the ground state of the static open chain of length $\ell$ with these hoppings. The kinetic and potential energy of the oscillators cancel the zero-point term, and for $\ell\to\infty$ the energy per site tends to $e(X,Y)=e_*$. So $\ein\le e_*$ for all $\nu$, and we may take $E=e_*$ and $V(x,y)=2e(\ab x,\ab y)-2e_*\ge0$, which does not depend on $\nu$; $e=0$ in Proposition~\ref{prop:small}. The growth condition on $V$ holds because $2\eps\ge-2\ab x-2\ab y-\frac u2$.
+
+Let $c$ be the wall in the definition of static dimerisation. The set of minimisers is compact and lies in the open set $\{\ab x>c>\ab y\}\cup\{\ab y>c>\ab x\}$. So there is $\ka_1>0$ such that $\{V\le\ka_1\}$ is a compact subset of this open set. Let $\ka_2=\ka_1/2$ and $\varphi(z)=(\ka_1/2)^{1/2}\dist(z,\R^2\setminus A)$; then $S>0$. Let $\zeta=\frac1{10}$ and $T=(2\log200)/\ka_1$, so that $e^{-\ka_1T/2}=\zeta^2/2$. As $\nu\to0$, $e^{\nu T}\to1$ and $g\to\infty$, and all bounds \eqref{small1}--\eqref{small3} tend to $\zeta^2/2$; so for small $\nu$ all six numbers are at most $\zeta^2$. Increase $C_s$ and $C_w$ to $\zeta$; then $X_0\le C_sC_w$, all payments are at most $\zeta$, $\varrho\le3\zeta$, and counting at most $3^{l-1}$ closed walks of length $l$ with at most $l/2$ steps upwards gives
+\[
+\cS\le2\sum_{l=4,6,\dots}\frac l2\,3^{l-1}\zeta^l=\frac13\sum_{l=4,6,\dots}l\,(3\zeta)^l<0.02 .
+\]
+So there is $\nu_1>0$, explicit in terms of $V$, for which Theorem~\ref{thm:crit} applies to all $0<\nu\le\nu_1$; the length of the chain does not enter. (Always $\nu_1<\ka_1\le\min_xV(x,x)=2\min_xe(x,x)-2e_*$: the points $(x,x)$ do not lie in $A\cup B$, and for $\nu\ge\ka_1$ the bound \eqref{small1} is not below $1$.) The same with smaller $\zeta$ gives $\cS\to0$, so $m_0\to1$, as $\nu\to0$. The statements on $u=0$ and small $u$ are Lemma~\ref{lem:free}.
+\end{proof}
+
+\section{Upper bounds of the six numbers}\label{sec:six}
+
+This section turns the six spectral radii into finitely many sums of positive numbers. Let $D=\nu^2/4$, $m\ge1$ an integer, $\delta=T/(m+1)$, $\tau=\delta/2$. Around every observation time put a window of length $\delta$; what remains of a period $T$ is cut into $m$ intervals of length $\delta$. Let
+\[
+d=\nu\,(\delta/4.8)^{1/2},\qquad\text{so that }D\tau=0.6\,d^2,\qquad v_0=0.55\,d^2,\qquad\mathbb G=\bigl(d(\Z+\tfrac12)\bigr)^2 .
+\]
+$n_v$ is the centred Gaussian density with variance $v$. By Poisson's summation formula, for all $\xi$,
+\begin{equation}\label{poisson}
+\begin{gathered}
+\Bigl|\,d\sum_{g\in d(\Z+1/2)}n_v(\xi-g)-1\Bigr|\le\theta(v):=2\sum_{k\ge1}e^{-2\pi^2k^2v/d^2};\\\theta(v_0)<4\cdot10^{-5},\qquad\theta(D\tau)<2\cdot10^{-5}.\end{gathered}
+\end{equation}
+
+\subsection{One interval}
+\begin{lemma}\label{lem:interval}
+For every $g\in\mathbb G$ let $\alpha_g\in\R$, $b_g\in\R^2$, $k_g\ge0$ be such that on the whole plane
+\begin{equation}\label{minorant}
+V(z)\ge\alpha_g+b_g\cdot(z-g)-\tfrac12k_g\ab{z-g}^2 .
+\end{equation}
+Then the kernel of $e^{-\delta(-D\Delta+V)}$ satisfies
+\[
+e^{-\delta(-D\Delta+V)}(y,y')\le(1-\theta(v_0))^{-2}\sum_{g\in\mathbb G}d^2e^{-\delta\alpha_g}\prod_{i=1,2}K(y_i-g_i,\,y_i'-g_i;\,b_{g,i},k_g),
+\]
+where $K(y,y';b,k)=\int p(y,w)\,n_{v_0}(w)\,p(w,y')\dd w$ and $p$ is the kernel of $\exp\{-\tau(-D\partial_w^2+bw-\frac k2w^2)\}$. For $k=0$,
+\begin{equation}\label{K0}
+\begin{gathered}
+K=\frac1{4\pi D\tau\sqrt{v_0P}}\exp\Bigl\{-\frac{y^2+y'^2}{4D\tau}-\frac{b\tau(y+y')}2+\frac{D b^2\tau^3}6+\frac{\ell^2}{2P}\Bigr\},\\P=\frac1{D\tau}+\frac1{v_0},\qquad\ell=\frac{y+y'}{2D\tau}-b\tau ;\end{gathered}
+\end{equation}
+for $k>0$ and $\Omega\tau\le1$, with $\Omega=(2Dk)^{1/2}$, $w_0=b/k$, $A=\Omega/(4D\sin\Omega\tau)$,
+\begin{equation}\label{Kk}
+\begin{gathered}
+K=\frac A{\pi\sqrt{v_0P}}\exp\Bigl\{\frac{\ell^2}{2P}-A\cos(\Omega\tau)\bigl[(y-w_0)^2+(y'-w_0)^2\bigr]-\frac{w_0^2}{2v_0}-\frac{\tau b^2}k\Bigr\},\\
+P=4A\cos\Omega\tau+\frac1{v_0},\qquad\ell=2A(y+y'-2w_0)-\frac{w_0}{v_0}.
+\end{gathered}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $w$ be the position of the path at the middle of the interval. By \eqref{poisson}, $1\le(1-\theta(v_0))^{-2}\sum_gd^2n_{v_0}(w_1-g_1)n_{v_0}(w_2-g_2)$. Insert this in the Feynman--Kac formula and in the term $g$ replace $V$ by its minorant, which separates into the two coordinates. For $k=0$, $p(z,z')=(4\pi D\tau)^{-1/2}\exp\{-\frac{(z-z')^2}{4D\tau}-\frac{b\tau(z+z')}2+\frac{Db^2\tau^3}{12}\}$. For $k>0$, $bw-\frac k2w^2=-\frac k2(w-w_0)^2+\frac{b^2}{2k}$, and Mehler's formula for the inverted oscillator gives
+\[
+p(z,z')=\sqrt{\frac A\pi}\exp\Bigl\{-A\bigl[((z-w_0)^2+(z'-w_0)^2)\cos\Omega\tau-2(z-w_0)(z'-w_0)\bigr]-\frac{\tau b^2}{2k}\Bigr\}.
+\]
+The integral over $w$ is Gaussian.
+\end{proof}
+
+\subsection{From integrals to lattice sums}
+In a window replace $V$ by $V_{\min}=\min(0,\inf V)$, at the price $e^{-\delta V_{\min}}$. What is left there is the kernel of $e^{D\tau\Delta}\chi_Pe^{D\tau\Delta}$; by the properties of the Brownian bridge it is a product of two factors of the form
+\begin{equation}\label{window}
+n_{4D\tau}(y-y')\cdot\Pr\bigl(\tfrac{y+y'}2+\sqrt{D\tau}\,\xi\in\text{class}\bigr),\qquad\xi\text{ standard normal},
+\end{equation}
+which are given by $\erfc$. When the kernels of successive windows and intervals are composed, one integrates over a point $y\in\R^2$ between them. For fixed positions $w$, $w'$ in the middle of the two neighbouring pieces the integrand is, in each coordinate, a Gaussian function of $y$ whose variance is at least $D\tau$: each piece contributes at most $\frac1{4D\tau}$ to the coefficient of $y^2$, since $A\cos\Omega\tau=\frac{\Omega}{4D}\cot\Omega\tau\le\frac1{4D\tau}$. By \eqref{poisson} the integral over $y$ is at most $(1-\theta(D\tau))^{-2}$ times $d^2\sum_{y\in\mathbb G}$. So define non-negative matrices on $\mathbb G$:
+\[
+\mathsf M(y,y')=\frac{d^4\sum_ge^{-\delta\alpha_g}\prod_iK(y_i-g_i,y'_i-g_i;b_{g,i},k_g)}{(1-\theta(v_0))^2(1-\theta(D\tau))^2},\qquad
+\mathsf Q_P(y,y')=\frac{d^2\,\bigl[e^{D\tau\Delta}\chi_Pe^{D\tau\Delta}\bigr](y,y')}{(1-\theta(D\tau))^2}.
+\]
+
+\begin{lemma}\label{lem:radius}
+Let $\mathbf p:\mathbb G\to(0,\infty)$ be bounded and bounded away from $0$, and $\mathsf Q_P\mathsf M^m\mathsf Q_Q\mathsf M^m\mathbf p\le\lambda\mathbf p$. Then $\La(P,Q)\le\lambda\,e^{2\nu T-2\delta V_{\min}}$. If $P=Q$ and $\mathsf Q_P\mathsf M^m\mathbf p\le\lambda'\mathbf p$, then $\La(P,P)\le\lambda'^2e^{2\nu T-2\delta V_{\min}}$.
+\end{lemma}
+\begin{proof}
+$\mathcal K=\chi_Pe^{-TH_2}\chi_Qe^{-TH_2}\chi_P$ is a positive trace class operator with non-negative kernel; it has an eigenfunction $\psi\ge0$ for its largest eigenvalue $\La$. Choose a continuous function $f\ge0$ of compact support with $\ip f\psi>0$. Then $\ip f{\mathcal K^Nf}\ge\La^N\ip f\psi^2$. On the other hand, put $\mathsf K=\mathsf Q_P\mathsf M^m\mathsf Q_Q\mathsf M^m$. By the preceding steps,
+\[
+\ip f{\mathcal K^Nf}\le\mathrm{const}\cdot e^{N(2\nu T-2\delta V_{\min})}\sum_{y,y'\in\mathbb G}f_1(y)\,\bigl[\mathsf M^m\mathsf Q_Q\mathsf M^m\,\mathsf K^{N-1}\bigr](y,y')\,f_1(y')
+\]
+with $f_1=\mathrm{const}\cdot e^{D\tau\Delta}f$, which decays like a Gaussian; so $f_1\le\mathrm{const}\cdot\mathbf p$ and $\sum_yf_1(y)<\infty$. Since $\mathsf K^{N-1}\mathbf p\le\lambda^{N-1}\mathbf p$ and $\mathsf M$, $\mathsf Q_Q$ map bounded vectors to bounded vectors, the sum is at most $\mathrm{const}\cdot\lambda^{N-1}$. Take the $N$-th root. The second statement is proved in the same way, with $\mathcal K=\mathcal K_1^2$, $\mathcal K_1=\chi_Pe^{-TH_2}\chi_P\ge0$.
+\end{proof}
+
+\subsection{Finite matrices}\label{sec:finite}
+$V$ is even in $x$ and in $y$, and the minorants are chosen symmetric; so all sums are folded to positive coordinates. Let $N_1$ be an integer, $h_x=N_1d$.
+
+\emph{Outside.} Lattice points $g$ with a coordinate above $h_x$ get an affine minorant $V(z)\ge V_o+s_o(\ab{z_i}-h_x)$ in one coordinate $i$, with one pair $(V_o,s_o)$, $s_o>0$. The vector $\mathbf p$ is a computed vector for $y$ up to $N_1+W_2$ lattice steps in each coordinate and one single number outside. For the inequality in the outer region one needs the largest row sum of $\mathsf M$ there. A row of $\mathsf M$ with one coordinate beyond the computed region has a sum not larger than that of the last computed row in this coordinate, because only outer minorants contribute, and these increase with $\ab{z_i}$ or do not depend on it.
+
+\emph{Range of the kernels.} In $K(y-g,y'-g)$ only offsets with $\ab{y-g},\ab{y'-g}\le W_1d$, $\ab{y-y'}\le W_2d$ are kept, $W_1\in\{6,7\}$, $W_2\in\{8,10\}$. The rest is bounded as follows. Among all $\ab b\le b_{\max}$, $0\le k\le10$, and for each offset, $K(y,y';b,k)$ is at most the larger one of $K(y,y';\pm b_{\max},10)$, since it is increasing in $k$ and convex in $b$. So the sum over $g$ and $y'$ of the neglected terms in one row is at most
+\begin{equation}\label{tail}
+8\,\Bigl(d^2\sum K(\cdot,\cdot;-b_{\max},10)\Bigr)\Bigl(d^2\sum_{\text{neglected}}K(\cdot,\cdot;-b_{\max},10)\Bigr)\frac{e^{-\delta\min_g\alpha_g}}{(1-\theta(v_0))^2(1-\theta(D\tau))^2};
+\end{equation}
+the factor $8$ is $2$ for the two coordinates times $2\cdot2$ for the two signs of $b$ in both factors. This number, multiplied by the maximum of $\mathbf p$ in the neighbourhood that can be reached, is added to every row. (The program uses $8.2$ instead of $8$ to cover offsets beyond five times $W_1$, whose weight is below $10^{-30}$, and adds $10^{-30}\max\mathbf p$.)
+
+\emph{The vector.} $\mathbf p$ is found by iteration. Any positive vector gives a valid bound, namely the largest quotient $(\mathsf Q\mathsf M^m\cdots\mathbf p)/\mathbf p$.
+
+\subsection{Minorants from finitely many values}\label{sec:minorants}
+\begin{lemma}\label{lem:cell}
+Let $f(z)=\ka\ab z^2+f_1(z)$ on a rectangle with sides $h_1,h_2$, $\ka\ge0$, $f_1$ concave. Then $f\ge\min_{\mathrm{corners}}f-\frac\ka4(h_1^2+h_2^2)$.
+\end{lemma}
+\begin{proof}
+Write $z$ as the mean of the corners with the product weights of linear interpolation. The concave part is at least the mean of its corner values, and $\ab z^2$ is the mean of its corner values minus the variance, which is at most $\frac14(h_1^2+h_2^2)$.
+\end{proof}
+We use for $V$ the minimum over finitely many functions $(\ab x-a)^2+(\ab y-a)^2+2\eps_u(\ab x,\ab y)-2E$ (Section~\ref{sec:boxes}). In each quadrant every one of them is $\ab z^2$ plus a concave function. So \eqref{minorant} follows from the values of $V-b_g\cdot(z-g)+\frac12k_g\ab{z-g}^2$ at the vertices of a mesh, with Lemma~\ref{lem:cell} for $\ka=1+k_g/2$; the minimum over the vertices of a mesh of $[-14,14]^2$ gives $\alpha_g$. The slopes $b_g$ are difference quotients of $V$ at $g$, and $k_g$ is the best of $0.05$, $0.5$, $1.2$, $2.5$, $5$, $10$. Outside the square the bound $2\eps\ge-2\ab x-2\ab y-\frac u2$ is compared with the affine majorant $\alpha_g+\ab{b_g}\ab{z-g}$ of the right side of \eqref{minorant}.
+
+\subsection{From one value of $\nu$ to an interval}
+\begin{lemma}\label{lem:range}
+Let $\nu_2>0$, $r\ge1$, let $V$ be the potential for $\nu_2$ with the energy $E(\nu_2)$, and let $w$ be one of the six numbers for $\nu_2$ and $T$. For $\nu\in[\nu_2/r,\nu_2]$ let $V_\nu=V+2E(\nu_2)-2E(\nu)$. Then the corresponding number for $\nu$ and the time $T(\nu_2/\nu)^2$ is at most
+\begin{equation}\label{grow}
+w\cdot\exp\Bigl\{\frac T2\Bigl[(r-1)\nu_2+(r^2-1)\ab{V_{\min}}+2r^2\max_{\nu}\bigl(E(\nu)-E(\nu_2)\bigr)_+\Bigr]\Bigr\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $r'=\nu_2/\nu\in[1,r]$. Then $Tr'^2H_2(\nu)=T\{-\frac{\nu_2^2}4\Delta-r'\nu_2+r'^2V_\nu\}$, and
+\[
+\{-r'\nu_2+r'^2V_\nu\}-\{-\nu_2+V\}\ge-(r-1)\nu_2-(r^2-1)\ab{V_{\min}}-2r^2\bigl(E(\nu)-E(\nu_2)\bigr)_+ .
+\]
+So the kernel of $e^{-Tr'^2H_2(\nu)}$ is at most that of $e^{-TH_2(\nu_2)}$ times $e^{T[\dots]}$. There are two such factors in $\La$, and $w=\La^{1/4}$.
+\end{proof}
+So one calculation at $\nu_2$ covers the whole interval $[\nu_2/r,\nu_2]$; no grid of values of $\nu$ is left between the runs.
+
+\subsection{Boxes in $a$ and $u$}\label{sec:boxes}
+Let $E(a,u,\nu)$ be the mean energy per site of a fixed trial state (Section~\ref{sec:above}). It is affine in $u$ and, apart from the term $a^2$, affine in $a$. For fixed $x,y\ge0$ the function $(x-a)^2+(y-a)^2+2\eps_u(x,y)-2E(a,u,\nu)$ is therefore affine in $a$ (the terms $a^2$ cancel) and concave in $u$. On a box its minimum is attained at one of the four corners. So $V$, defined as the minimum of the four corner functions, is a common lower bound for all $(a,u)$ in the box, and the six numbers calculated from it hold for all of them.
+
+\section{Energies}\label{sec:energy}
+
+\subsection{The static chain from below}\label{sec:below}
+For $u=0$ formula \eqref{eps0} is evaluated with the arithmetic--geometric mean. For $u>0$ put $t(m,s)=\eps_s(1-s,(1-s)m)$, $0\le m,s\le1$. By homogeneity $\eps_u(x,y)=(x+u)\,t(\frac yx,\frac u{x+u})$ for $x\ge y\ge0$. By Lemma~\ref{lem:static}(c) $t$ is concave in $m$ and in $s$, so bilinear interpolation of lower bounds of $t$ at the nodes of a grid is a lower bound of $t$. The nodes:
+\begin{itemize}[leftmargin=*]
+\item $s=1$: $t=-\frac14$.
+\item $m=1$, the uniform Hubbard chain (Lieb and Wu \cite{LW,LW03,Goldbaum}):
+\[
+\eps_u(z,z)=-4z\int_0^\infty\frac{J_0(\xi)J_1(\xi)}{\xi\,(1+e^{\xi u/(2z)})}\dd\xi-\frac u4,
+\]
+with Bessel functions, evaluated in ball arithmetic.
+\item $m<1$: rings of $12$ and $14$ sites, which give lower bounds by Lemma~\ref{lem:density}. After the exchange of empty and full for species $2$ all off-diagonal elements of $\Hel(x,y,\dots)$ are $\le0$; so for every vector $\psi>0$ in a sector the lowest eigenvalue is at least $\min_i(\Hel\psi)_i/\psi_i$. By Lemma~\ref{lem:pos} only the sectors $N_1+N_2=L$ are needed.
+\end{itemize}
+Between the ring nodes and the exact value at $m=1$ chords in $m$ are lower bounds too, by concavity, and the larger one of the two is taken. No extrapolation in the size of the ring is made.
+
+\subsection{The quantum chain from above}\label{sec:above}
+For $u=0$ the trial state of the proof of Theorem~\ref{thm:heavy} is used at one point $(X,Y)$ near the minimum of $e$ for the middle of the box; then $E=\frac12[(X-a)^2+(Y-a)^2]+\eps_0(X,Y)$ does not depend on $\nu$. For $u>0$, in the runs at fixed $\nu$, the trial state is a matrix product state of an open block of $6000$ sites and bonds, with matrices of size at most $40$ and at most two quanta in each oscillator above a displaced vacuum with means $X$, $Y$. In Table~\ref{tab:heavy}, and wherever Proposition~\ref{prop:small} is used for $u>0$, the oscillators are in their displaced ground states.
+
+Let $A^{(k)}_s$ be the matrices, $\sum_sA_s^{(k)T}A_s^{(k)}=1$ up to a small defect that is computed. The block has a unit vector on the right and the identity on the left, which means a mixture of block states; that is allowed by Section~\ref{sec:hops}. A contraction from the right, $R\mapsto\sum_sA_sRA_s^T$, preserves the trace and does not increase the trace norm. So the mean of a local operator is a trace taken directly after the operator has been inserted, and rounding errors made earlier add up without being amplified. With the standard error bound for matrix products every mean value is known up to $4\cdot10^{-7}$; this error, multiplied by the coefficients in the energy, is added to $E$. The result has the form $E(\nu)=c_1+c_2\nu+c_3\sqrt\nu$, with $c_2\ge0$; so on an interval $E(\nu)-E(\nu_2)$ takes its maximum at an end.
+
+\section{The certificate}\label{sec:cert}
+
+\subsection{What is computed}\label{sec:cover}
+For each box of Table~\ref{tab:main} there is a list of runs $(\nu_2,r,T,m,c,\dots)$. A run computes upper bounds of the six numbers at $\nu_2$, multiplies them by the factor \eqref{grow}, and checks $\varrho<0.97$ and $\cS<\frac12$ for the results. By Lemma~\ref{lem:range} this proves the hypothesis of Theorem~\ref{thm:crit} for all $\nu\in[\nu_2/r,\nu_2]$. The intervals of successive runs overlap (the upper end of each run is not below the lower end of the run above it), and below the last of them Proposition~\ref{prop:small} takes over with a value $\nu_1$ that lies above its lower end. The function $\varphi$ is computed there as a distance on a mesh; its gradient condition is checked afterwards on every cell of the bilinear interpolation, with the lower bound of $V$ from Lemma~\ref{lem:cell}, and $\varphi$ is scaled down accordingly. So the union of the intervals is $(0,\nu_0]$ without a gap, and the number $m_0$ of the table is $(1-2\cS)^{1/2}$ for the largest $\cS$ in the list, rounded down.
+
+%BEGIN RUNTABLE
+\begin{table}[ht]
+\caption{The runs for the box $0.89\le a\le0.91$, $3.95\le u\le4.05$. Each line holds for all $\nu$ between $\nu_2/r$ and $\nu_2$; the six numbers and $\cS$ include the factor \eqref{grow} and are rounded up.}\label{tab:runs}
+\centering\footnotesize\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}cccccccccccccc@{}}
+\toprule
+$\nu_2$ & $\nu_2/r$ & $T$ & $m$ & $c$ & $V_s$ & $V_w$ & $h_0$ & $C_s$ & $C_w$ & $X_0$ & $\varrho$ & $\cS$ \\
+\midrule
+$0.01543$ & $0.01465$ & $134$ & $31$ & $1.455$ & $0.222$ & $0.170$ & $0.154$ & $0.389$ & $0.326$ & $0.127$ & $0.895$ & $0.183$ \\
+$0.01466$ & $0.01398$ & $140$ & $31$ & $1.455$ & $0.207$ & $0.156$ & $0.138$ & $0.372$ & $0.307$ & $0.114$ & $0.845$ & $0.111$ \\
+$0.01398$ & $0.01299$ & $145$ & $31$ & $1.455$ & $0.202$ & $0.150$ & $0.132$ & $0.366$ & $0.297$ & $0.109$ & $0.823$ & $0.093$ \\
+$0.01299$ & $0.01158$ & $155$ & $30$ & $1.455$ & $0.197$ & $0.142$ & $0.122$ & $0.363$ & $0.288$ & $0.101$ & $0.805$ & $0.081$ \\
+$0.01158$ & $0.01060$ & $171$ & $11$ & $1.455$ & $0.204$ & $0.146$ & $0.116$ & $0.365$ & $0.281$ & $0.100$ & $0.802$ & $0.080$ \\
+$0.01060$ & $0.00910$ & $142$ & $16$ & $1.455$ & $0.219$ & $0.159$ & $0.103$ & $0.345$ & $0.261$ & $0.090$ & $0.763$ & $0.057$ \\
+$0.00910$ & $0.00810$ & $162$ & $6$ & $1.455$ & $0.231$ & $0.168$ & $0.099$ & $0.349$ & $0.258$ & $0.090$ & $0.770$ & $0.060$ \\
+$0.00810$ & $0.00674$ & $179$ & $6$ & $1.455$ & $0.222$ & $0.152$ & $0.084$ & $0.348$ & $0.245$ & $0.077$ & $0.747$ & $0.053$ \\
+$0.00674$ & $0.00555$ & $123$ & $6$ & $1.455$ & $0.289$ & $0.218$ & $0.089$ & $0.333$ & $0.253$ & $0.084$ & $0.774$ & $0.054$ \\
+$0.00555$ & $0.00440$ & $116$ & $6$ & $1.455$ & $0.313$ & $0.236$ & $0.083$ & $0.327$ & $0.249$ & $0.080$ & $0.774$ & $0.051$ \\
+$0.00440$ & $0.00348$ & $106$ & $6$ & $1.455$ & $0.347$ & $0.262$ & $0.081$ & $0.321$ & $0.247$ & $0.079$ & $0.785$ & $0.052$ \\
+$0.00348$ & $0.00238$ & $129$ & $6$ & $1.455$ & $0.340$ & $0.239$ & $0.065$ & $0.322$ & $0.232$ & $0.063$ & $0.761$ & $0.045$ \\
+$0.00238$ & $0.00148$ & $178$ & $6$ & $1.455$ & $0.292$ & $0.179$ & $0.036$ & $0.285$ & $0.180$ & $0.035$ & $0.641$ & $0.020$ \\
+$0.00148$ & $0.00082$ & $268$ & $6$ & $1.455$ & $0.241$ & $0.116$ & $0.022$ & $0.246$ & $0.123$ & $0.013$ & $0.523$ & $0.009$ \\
+\multicolumn{13}{@{}l}{all $\nu\le0.000822$: Proposition~\ref{prop:small}, $\cS\le0.306$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+%END RUNTABLE
+
+In the sum \eqref{S} closed walks up to a length $\ell_0\le600$ are summed exactly; the remainder is at most $\sum_{\ell>\ell_0}\ell\,\varrho^\ell$ times the quotient of the largest and the smallest entry of a positive approximate eigenvector of the $8\times8$ matrix.
+
+\subsection{Which program certifies what}
+\emph{The certifying program} (\texttt{certify.cpp}, about $800$ lines). All kernels \eqref{K0}, \eqref{Kk}, \eqref{window}, the factors \eqref{poisson}, \eqref{grow}, the elliptic integral and the exponential, error, sine and cosine functions are computed in interval arithmetic with series of their own. The matrices contain upper ends of intervals; from there on only sums of products of non-negative numbers occur, and each sum is multiplied by a factor that covers its rounding errors. In the potential a reserve of $10^{-9}$ to $10^{-11}$ is subtracted, far above the rounding errors of the few operations that lead to it. Library functions (exponential and logarithm) are used only for the remainder of \eqref{S}, with the factor $1.001$, and for the choice of starting values.
+
+\emph{Energies.} The nodes of Section~\ref{sec:below} come from \texttt{ring\_bound.cpp} (positive vectors, rounding margin in every row) and, for the uniform chain, from ball arithmetic. The bound of Section~\ref{sec:above} comes from \texttt{trial\_state.py}, in double precision with a proved bound of the accumulated error.
+
+\emph{What one has to trust}: that the processor and the compiler carry out $+,-,\times,/,\surd$ according to the standard IEEE~754 for double precision, that matrix products are formed in the usual way (not by a fast algorithm of Strassen type), and that the programs do what this paper says.
+
+\emph{The second program} (\texttt{check\_float.py}) shares no code with the certifying program; it uses the same reduction, the same nodes of the static chain and the same trial energies. It discretises $H_2$ on a grid with a cosine transform and split time steps, iterates the operators \eqref{six}, and evaluates \eqref{S} by a formula in momentum space. It works in ordinary floating point without error bounds. It was applied to \NumberFloat{} of the \NumberRuns{} runs of Table~\ref{tab:main} (files \texttt{logs/float\_*.log}), at both ends of each interval: all its values of the six numbers and of $\cS$ lie below the certified ones. It is a test against blunders; it is \emph{not} a second certificate.
+
+\emph{Controls.} The special functions of the certifying program are compared with the library. The letters of Section~\ref{sec:sum} are tested by the enumeration of Remark~\ref{rem:enum}; the same test with the wrong rule must fail, and the script reports an error if it does not.
+
+\section{Real polyacetylene}\label{sec:real}
+
+\subsection{Parameters}\label{sec:param}
+\emph{Strong coupling, no repulsion.} Su, Schrieffer and Heeger \cite[Section III]{SSH80} use $K=21\,\mathrm{eV/\text{\AA}^2}$, a band width $4t_0=10\,\mathrm{eV}$ and a gap of $1.4\,\mathrm{eV}$, from which they get $\alpha=4.1\,\mathrm{eV/\text{\AA}}$, displacements of the atoms by $0.04\,\text{\AA}$ and a change of the bond length by $0.073\,\text{\AA}$. They remark that their approach does not apply if the Coulomb interaction is strong. The mass of a CH unit is $1349\,\mathrm{eV\,fs^2/\text{\AA}^2}$. This gives $J=2\alpha^2/K=1.60\,\mathrm{eV}$ and $t_0/J=1.56$. Here $t_0$ is the hopping at the actual mean length of the bonds, so by the balance of forces $a=t_0/J-\frac12\av B$ with the mean bond energy $\av B$; this is $a\approx0.95$, with $u=0$.
+
+\emph{Weaker coupling with repulsion.} Jeckelmann \cite{Jeckelmann} proposes $\lambda=0.1$, $U=2.5\,t$, neighbour repulsion $U/4$ and $t=2.7\,\mathrm{eV}$. In this normalisation $J=\pi\lambda t=0.85\,\mathrm{eV}$, so $t/J=3.2$, $u=8$, neighbour repulsion $2J$, and $a\approx2.6$.
+
+Both sets are fits of models with classical atoms. They differ by a factor of two in $J$.
+
+\emph{Vibrational energy.} In the acoustic chain with atoms at positions $\mathsf u_n$ the bond coordinates are $q_j=\mathsf u_{j+1}-\mathsf u_j$, with the kinetic energy $\sum_j(\pi_{j-1}-\pi_j)^2/2M$ in terms of the momenta $\pi_j$ conjugate to $q_j$, and the frequencies $2(K/M)^{1/2}\ab{\sin(k/2)}$. Two ways of replacing it by independent bonds suggest themselves. If the frequency at the zone boundary (the wave number of the alternation) is matched, $\hbar\omega=2\hbar(K/M)^{1/2}=0.164\,\mathrm{eV}$ and $\nu=0.103$ for the set without repulsion. Since $(\pi-\pi')^2\le2\pi^2+2\pi'^2$, this model has a kinetic energy that is at least that of the acoustic chain. If instead the zero-point spread of a single bond is matched, $\nu$ is smaller by $2/\pi$: $\nu=0.065$. For the set with repulsion the same two rules, with the published ranges of $K$ and $\omega$, give $0.12$ to $0.27$.
+
+No theorem says that the acoustic chain is ordered when a chain with independent bonds and more kinetic energy is ordered. In simulations the two kinds of phonons gave matching results \cite{WAH}.
+
+\subsection{How far away}\label{sec:far}
+For the set without repulsion the distance is this: \SSHdistance. Recall that $\nu\propto M^{-1/2}$. The bound $\nu_0$ is a property of the method; it is not an estimate of the value of $\nu$ at which the order is really lost, and simulations \cite{FH,SSC,WAH} indicate order for $U=0$ at every $\nu$.
+
+The set with repulsion is outside in every respect, and it contains a repulsion between neighbours that the model lacks. For a proof at the values of either set the comparison with nearest neighbours in Lemma~\ref{lem:static}(a) is too crude: a domain wall in polyacetylene is spread over about a dozen bonds, while the contours here have the width of one bond. Rough floating point estimates, which are not part of this paper, suggest that the comparison operator with the nearest-neighbour potential $\eps(\ab{x_{i-1}},\ab{x_i})$ no longer has a positive energy of domain walls at $\nu\approx0.1$, $a\approx1$, although the full model does. Blocks of many bonds with a better treatment of the electrons would be needed.
+
+\begin{remark}[the electrons]\label{rem:bond}
+What does the order of the $\ab{x_j}$ mean for the bond energies $B_j$ of the electrons? Let $\omega$ be a ground state in the sense of Section~\ref{sec:infinite}. Shifting the coordinates of all even (or all odd) bonds by a small amount gives another state of period two; since the energy per site is minimal, its derivative vanishes, which gives the balance of forces $\omega(B_j)=2\omega(x_j)-2a$. Suppose $\omega(\text{bond 0 strong})-\omega(\text{bond 1 strong})=m$. For the joint distribution of the $x_j$ the electronic energy is at least the mean of $\Eel(x)$, so with Lemma~\ref{lem:static} the mean of $\widetilde H_2=H_2+(x-a)^2-(\ab x-a)^2+(y-a)^2-(\ab y-a)^2$, taken over the two pairs of bonds $(0,1)$ and $(2,1)$, is at most $2\ein-2E\le0$. Hence for all $\lambda\ge0$ and $\mu\in\R$
+\[
+\omega(x_0)-\omega(x_1)\ge\mu m+\inf\operatorname{spec}\bigl[\lambda\widetilde H_2+(x-y)-\mu(\one_{\ab x>c}-\one_{\ab y>c})\bigr].
+\]
+The lowest eigenvalue, computed on a grid in floating point and optimised over $\lambda$ and $\mu$, gives $\omega(B_0)-\omega(B_1)\ge0.35$ at $(a,u,\nu)=(0.02,0,0.091)$ with $m=0.58$, $0.55$ at $(0.3,0,0.0499)$ and $0.29$ at $(0.9,4,0.0154)$, both with $m=0.6$ (program \texttt{bond\_energy.py}). \emph{These three numbers are not certified, and no theorem of this paper uses them.} At $a=0$ the bound is $0$, as it must be.
+\end{remark}
+
+\subsection{Open problems}
+(1) The values of $\nu$ of the real material, by contours of the width of a domain wall. (2) Acoustic phonons: a substitute for the mirrors in space. (3) Exactly two ground states and a gap for the excitations. (4) Dimerisation of the static chain for every $U>0$, which by Theorem~\ref{thm:heavy} would give dimer order for heavy atoms at every $U$. (5) Chains coupled to each other at positive temperature.
+
+\subsection*{Programs and data} \PaperDataLink{} (folder \texttt{programs}): the certifying program, all input lines and outputs, the second program, the tests, and a script that repeats them.
+
+\begin{thebibliography}{99}
+\bibitem{BB} H.~Bakrim, C.~Bourbonnais, \emph{Nature of ground states in one-dimensional electron-phonon Hubbard models at half filling}, Phys. Rev. B \textbf{91} (2015), 085114, arXiv:1502.01981.
+\bibitem{BGL} G.~Benfatto, G.~Gallavotti, J.~L.~Lebowitz, \emph{Disorder in the 1D spinless Holstein model}, Helv. Phys. Acta \textbf{68} (1995), 312--327, arXiv:chao-dyn/9505010.
+\bibitem{DLS} F.~J.~Dyson, E.~H.~Lieb, B.~Simon, \emph{Phase transitions in quantum spin systems with isotropic and nonisotropic interactions}, J. Stat. Phys. \textbf{18} (1978), 335--383.
+\bibitem{FH} E.~Fradkin, J.~E.~Hirsch, \emph{Phase diagram of one-dimensional electron-phonon systems. I. The Su--Schrieffer--Heeger model}, Phys. Rev. B \textbf{27} (1983), 1680--1697.
+\bibitem{FrankLieb} R.~L.~Frank, E.~H.~Lieb, \emph{Possible lattice distortions in the Hubbard model for graphene}, Phys. Rev. Lett. \textbf{107} (2011), 066801.
+\bibitem{FL} J.~K.~Freericks, E.~H.~Lieb, \emph{Ground state of a general electron-phonon Hamiltonian is a spin singlet}, Phys. Rev. B \textbf{51} (1995), 2812--2821.
+\bibitem{FILS} J.~Fr\"ohlich, R.~Israel, E.~H.~Lieb, B.~Simon, \emph{Phase transitions and reflection positivity. I. General theory and long range lattice models}, Comm. Math. Phys. \textbf{62} (1978), 1--34.
+\bibitem{FrL} J.~Fr\"ohlich, E.~H.~Lieb, \emph{Phase transitions in anisotropic lattice spin systems}, Comm. Math. Phys. \textbf{60} (1978), 233--267.
+\bibitem{GAS} M.~Garcia Arroyo, E.~S\'er\'e, \emph{Existence of kink solutions in a discrete model of the polyacetylene molecule}, preprint (2012), hal-00769075.
+\bibitem{Goldbaum} P.~S.~Goldbaum, \emph{Existence of solutions to the Bethe Ansatz equations for the 1D Hubbard model: finite lattice and thermodynamic limit}, Comm. Math. Phys. \textbf{258} (2005), 317--337.
+\bibitem{GKS} D.~Gontier, A.~E.~K.~Kouande, E.~S\'er\'e, \emph{Phase transition in the Peierls model for polyacetylene}, Ann. Henri Poincar\'e \textbf{24} (2023), 3945--3966, arXiv:2211.09588.
+\bibitem{GKS2} D.~Gontier, A.~E.~K.~Kouande, E.~S\'er\'e, \emph{Exponential decay of the critical points in a discrete model of polyacetylene}, Nonlinearity \textbf{38} (2025), 015002 (online 2024), arXiv:2308.00145.
+\bibitem{HKSS} A.~J.~Heeger, S.~Kivelson, J.~R.~Schrieffer, W.-P.~Su, \emph{Solitons in conducting polymers}, Rev. Mod. Phys. \textbf{60} (1988), 781--850.
+\bibitem{Jeckelmann} E.~Jeckelmann, \emph{Mott--Peierls transition in the extended Peierls--Hubbard model}, Phys. Rev. B \textbf{57} (1998), 11838--11841, arXiv:cond-mat/9711266.
+\bibitem{KL} T.~Kennedy, E.~H.~Lieb, \emph{Proof of the Peierls instability in one dimension}, Phys. Rev. Lett. \textbf{59} (1987), 1309--1312.
+\bibitem{PC5493} F.-Y.~Kuang, \emph{Thermodynamic SSH dimer order for every fixed positive phonon-to-hopping ratio at strong coupling}, 23 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/5493}.
+\bibitem{PC5603} F.-Y.~Kuang, \emph{Staggered charge order and both gaps on a finite-parameter Holstein region}, 23 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/5603}.
+\bibitem{OMA} Left to Solve, repository open-math-agents, pull requests 354647 (proof, rings with $U=0$) and 354013 (problem, rings with $U>0$), 24 December 2026; 395724, 396906, 402944 and 405033 (reductions and one part for $U>0$), 28 and 29 December 2026; \url{https://github.com/lefttosolve2/open-math-agents/pull/354647}, \url{https://github.com/lefttosolve2/open-math-agents/pull/354013}.
+\bibitem{LN} E.~H.~Lieb, B.~Nachtergaele, \emph{Stability of the Peierls instability for ring-shaped molecules}, Phys. Rev. B \textbf{51} (1995), 4777--4791, arXiv:cond-mat/9410100.
+\bibitem{LW} E.~H.~Lieb, F.~Y.~Wu, \emph{Absence of Mott transition in an exact solution of the short-range, one-band model in one dimension}, Phys. Rev. Lett. \textbf{20} (1968), 1445--1448.
+\bibitem{LW03} E.~H.~Lieb, F.~Y.~Wu, \emph{The one-dimensional Hubbard model: a reminiscence}, Physica A \textbf{321} (2003), 1--27.
+\bibitem{MN} N.~Macris, B.~Nachtergaele, \emph{On the flux phase conjecture at half-filling: an improved proof}, J. Stat. Phys. \textbf{85} (1996), 745--761, arXiv:cond-mat/9604043.
+\bibitem{MP} N.~Macris, C.-A.~Piguet, \emph{Charge-density wave and quantum fluctuations in a molecular crystal}, Phys. Rev. B \textbf{60} (1999), 13484--13491, arXiv:cond-mat/9906008.
+\bibitem{Miyao} T.~Miyao, \emph{Ground state properties of the SSH model}, J. Stat. Phys. \textbf{149} (2012), 519--550.
+\bibitem{MOT} T.~Miyao, S.~Okida, H.~Tominaga, \emph{Ground state of one-dimensional fermion--phonon systems}, Infin. Dimens. Anal. Quantum Probab. Relat. Top. \textbf{28}, 2450016 (online 2024), arXiv:2104.03530.
+\bibitem{Peierls} R.~E.~Peierls, \emph{Quantum theory of solids}, Clarendon Press, Oxford, 1955.
+\bibitem{PC5996} Physics Commons, issue 5996 (user misterjac), \emph{Adiabatic charge order at every fixed coupling in the half-filled Holstein chain}, 23 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/5996}.
+\bibitem{PC2864} Physics Commons, issue 2864, \emph{Rigorous Peierls dimerization in a half-filled SSH chain with quantum bond phonons} (problem), 18 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/2864}.
+\bibitem{SSC} P.~Sengupta, A.~W.~Sandvik, D.~K.~Campbell, \emph{Peierls transition in the presence of finite-frequency phonons in the one-dimensional extended Peierls--Hubbard model at half-filling}, Phys. Rev. B \textbf{67} (2003), 245103, arXiv:cond-mat/0302220.
+\bibitem{Shirakawa} H.~Shirakawa, E.~J.~Louis, A.~G.~MacDiarmid, C.~K.~Chiang, A.~J.~Heeger, \emph{Synthesis of electrically conducting organic polymers: halogen derivatives of polyacetylene, $(\mathrm{CH})_x$}, J. Chem. Soc. Chem. Commun. (1977), 578--580.
+\bibitem{SSH79} W.~P.~Su, J.~R.~Schrieffer, A.~J.~Heeger, \emph{Solitons in polyacetylene}, Phys. Rev. Lett. \textbf{42} (1979), 1698--1701.
+\bibitem{SSH80} W.~P.~Su, J.~R.~Schrieffer, A.~J.~Heeger, \emph{Soliton excitations in polyacetylene}, Phys. Rev. B \textbf{22} (1980), 2099--2111; erratum \textbf{28} (1983), 1138.
+\bibitem{WAH} M.~Weber, F.~F.~Assaad, M.~Hohenadler, \emph{Excitation spectra and correlation functions of quantum Su--Schrieffer--Heeger models}, Phys. Rev. B \textbf{91} (2015), 245147, arXiv:1504.05207.
+\bibitem{PC3648} H.-M.~Yu, Q.~Qian, \emph{Rigorous thermodynamic Peierls dimer long-range order ($\ge2/3$) in the half-filled quantum SSH chain}, 19 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/3648}.
+\end{thebibliography}
+\end{document}
