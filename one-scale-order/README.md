@@ -2,7 +2,7 @@
 
 | file | content |
 |---|---|
-| `one-scale.pdf`, `one-scale.tex` | the paper (version 1) and its source |
+| `one-scale.pdf`, `one-scale.tex` | the paper (version 2, 30 December 2026) and its source |
 | `programs/` | four programs, `requirements.txt`, `verify_all.sh` |
 | `logs/` | reference logs of a complete run |
 | `LICENSE` | CC BY 4.0 |
@@ -25,8 +25,11 @@ Ground states of hard-core bosons, or of on-site pairs of electrons, on periodic
 
 ## Limits
 
-- The power-law tail and the value of V_1 are put in by hand. This is not the attractive Hubbard model. Long-range order of that model away from
-  half filling remains open.
+- The power-law tail and the value of V_1 are put in by hand. This is not the attractive Hubbard model. For that model, with
+  nearest-neighbour hopping in three dimensions and away from half filling, K. Misaki published a proof of pair order at low density, large finite
+  U/t and low positive temperature on 29 December 2026, after version 1 of this paper (24 December 2026):
+  https://github.com/takkyu2/attractive-hubbard-pairing-lean, doi:10.5281/zenodo.25771615. We have not checked it. At intermediate densities
+  we know of no proof, as of 30 December 2026.
 - The parameters are astronomically small: if every constant that is not computed were 1, t/U would have to be about 10^(-85) at alpha = 6;
   the true constants are larger, and the true range is smaller still.
 - Temperature zero, ground states with a fixed number of particles. Nothing on currents or magnetic fields.
@@ -35,6 +38,10 @@ Ground states of hard-core bosons, or of on-site pairs of electrons, on periodic
   Campbell (Phys. Rev. B 53 (1996), 5153; arXiv:cond-mat/9502027), on bipartite lattices.
 - Section 6 of the paper contains a conditional statement. Its hypotheses are not proved.
 - The work has not been reviewed by a human specialist.
+
+## Changes
+
+- Version 2, 30 December 2026: references added, no theorem changed. Version 1: 24 December 2026.
 
 ## How to verify
 
