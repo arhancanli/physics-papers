@@ -180,6 +180,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A density wave forces off-diagonal order: an inequality for hard-core bosons with repulsion up to twice the hopping | `density-wave-forces-pair-order/` | complete |
 | Two, three or four neutrons do not bind through the Argonne v18 two-body force: a computer-assisted proof | `four-neutrons-no-bound-state/` | complete |
 | Dimer order in a half-filled Hubbard chain with quantum vibrations of the bonds | `dimer-order-vibrating-bonds/` | complete |
+| Long-range order of d-wave electron pairs in simple three-dimensional arrays of repulsive Hubbard plaquettes, in the limit of vanishing coupling | `dwave-order-simple-plaquettes/` | complete |
 
 More papers are added when their last checks are done.
 

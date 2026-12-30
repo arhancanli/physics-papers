@@ -1,0 +1,383 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,graphicx,array}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\up}{\uparrow}
+\newcommand{\dn}{\downarrow}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\la}{\lambda}
+\newcommand{\half}{\tfrac12}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\tp}{t'}
+\newcommand{\file}[1]{\texttt{#1}}
+\DeclareMathOperator{\sgn}{sgn}
+
+\title[$d$-wave pair order in weakly coupled plaquettes]{Long-range order of $d$-wave electron pairs in simple three-dimensional arrays of repulsive Hubbard plaquettes, in the limit of vanishing coupling}
+\author{\PaperAuthor}
+\date{30 December 2026}
+\subjclass[2020]{Primary 82B10, 82D55; Secondary 81V70, 82B20, 65G20}
+\keywords{Hubbard model, plaquettes, off-diagonal long-range order, $d$-wave pairing, XXZ model, infrared bounds, computer-assisted proof}
+
+\begin{document}
+\begin{abstract}
+Two holes on a small square of four sites with on-site repulsion $U$ bind into a pair of $d$-wave symmetry if $U$ is below about $4.58$ times the hopping. If many such squares are weakly coupled, the pairs hop from square to square and repel each other on neighbouring squares. We compute the ratio $D(U)$ of this repulsion to twice the hopping with rigorous error bounds and prove, for simple three-dimensional arrays, that the pairs order. The squares sit at the points of a cubic lattice and equal sites of neighbouring squares are joined by one weak hopping $\tp$; or they form stacked checkerboard planes with weak hopping $\tp$ in the planes and $s\,\tp$ between them, $\frac14\le s\le\frac78$. There is no other term in the Hamiltonian. With three quarters of an electron per site the ground state has long-range order of $d$-wave singlet pairs for all $0.1\le U\le4.58$ (first array) and $0.1\le U\le2.6$ (second array). The limit $\tp\to0$ is taken before the size of the system goes to infinity. At a fixed small $\tp$ nothing is shown for the model itself; there we prove order only if a pair field of size $C\tp^4$ is added by hand, a term that favours the pairs but is much weaker than their energy $\tp^2$. The reason for the order is that $D(U)$ lies slightly below one; we explain why it is so close to one. Nothing is shown for equal hopping on all bonds, and the result does not describe a material. The proofs, the programs and the text were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}
+\subsection{The question and the result}
+Can electrons that only repel each other form pairs, and can the pairs order over long distances? A square of four sites, a \emph{plaquette}, answers the first part in the simplest way. Let electrons hop around the square with amplitude $1$ and repel each other with energy $U$ when they meet on a site. For $0<U<4.58$ two electrons missing on one square cost less energy than one electron missing on each of two squares, and the bound pair changes sign when the square is turned by ninety degrees \cite{ST}. Tsai, Kivelson and Yao \cite{TK,YTK} coupled such squares weakly, derived a model of hard-core pairs and described its phases, among them a $d$-wave superconductor.
+
+This paper proves long-range order of the pairs for two simple arrays in three dimensions (Figure \ref{fig:arrays}), at three quarters of an electron per site, in the limit in which the coupling between the squares goes to zero before the size of the system goes to infinity. To leading order the pairs are a quantum magnet of spins $\frac12$: hopping of pairs is the coupling in a plane, repulsion of pairs is $D(U)$ times this coupling along the third axis. Three quarters of an electron per site is zero field. In three dimensions such a magnet orders in the plane if $0\le D\le1$; this is classical \cite{DLS,KLS,KK,ONT}. So the matter hangs on one number: \emph{is $D(U)$ below one?} For the links used here it is within two per cent of one, on one side or on the other, and no link made of bonds of one strength brings it far below one. We compute it with proven error bounds, for whole intervals of $U$.
+
+\emph{What is new, in one sentence:} for simple three-dimensional links of one strength (or two, in the stacked planes) between single squares, with $\frac34$ electrons per site and in the limit $\tp\to0$ taken first, the pairs order for the whole range of $U$ given above, because $D(U)<1$ with certified error bounds. The method is that of our earlier papers \cite{Doped,Tree}, and most ingredients are due to others (Section \ref{sec:earlier}).
+
+\begin{figure}[t]
+\includegraphics[width=.98\textwidth]{figure1.pdf}
+\caption{The two arrays. Thick lines: hopping $1$. (A) Squares at the points of $\Z^3$; every site is joined to the same site of the six neighbouring squares by the weak hopping $\tp$. (B) Checkerboard planes: in each plane the bonds between squares have the weak hopping $\tp$, the bonds between planes $s\,\tp$. In (B) all bonds join nearest neighbours of the cubic lattice.}\label{fig:arrays}
+\end{figure}
+
+\subsection{What the result does not say}\label{sec:not}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{The coupling vanishes first.} For each size $L$ the weak hopping $\tp$ goes to zero, and then $L\to\infty$ (or $\tp\le L^{-12}$ in array (A)). In this range the electrons are, up to an error that vanishes with $L$, a finite magnet of pairs. No thermodynamic phase of the electrons is established. At fixed $\tp$, uniformly in the size, we have to add a weak pair field by hand (Theorem \ref{thm:field}); this is not spontaneous order.
+\item \emph{One density.} Three quarters of an electron per site, or a quarter of the electrons removed. For array (A) there is an interval of densities around it, whose width we do not know (Corollary \ref{cor:near}). All densities are reached only with a designed link (Corollary \ref{cor:all}).
+\item \emph{Equal weak bonds in (B)}, that is $s=1$, are not covered: our bound fails there by a small amount.
+\item The squares are built into the lattice. The model is not the Hubbard model with equal hopping on all bonds, and we do not suggest that it describes a material. The binding energy of a pair is at most about $0.039$ in units of the hopping, and $\tp$ must be far below that. The order of the pairs lives at temperatures of order $\tp^2$.
+\item Order is meant in the sense of Yang \cite{Yang}. No Meissner effect, stiffness, or uniqueness of a phase is proved.
+\end{itemize}
+
+\subsection{Earlier work}\label{sec:earlier}
+\emph{Physics.} Pairing on a square and its symmetry: \cite{ST}. The model of pairs on weakly coupled squares, the function $D(U)$, the value $U\approx2.7$ where $D=1$ in a plane, the end of binding near $4.6$ and the expected phases: \cite{TK,YTK}.
+
+\emph{Certified numbers.} X.~Huang \cite{Huang} (27 December 2026) gives certified enclosures of $D(U)$ for the planar link on $0<U\le4.55$ and of its point $D=1$ at $U=2.63470397\ldots$; similar data are in \cite{Prometheus}. Nine values follow from Table 1 of our paper \cite{Doped} (22 December 2026) and two values for the vertical link in \cite{Tree}. For the planar link our numbers confirm these; for the four parallel bonds we know of no certified values besides our own.
+
+\emph{Order for vanishing coupling.} In two dimensions, for the checkerboard plane at one value of $U$ next to $D=1$, the OpenRSI Foundation \cite{OpenRSI} has a formal proof with the same order of limits. At this $U$ and at fixed coupling it has order up to distances of order $\tp^{-a}$, $a<2$; the submission \cite{Kuang} (29 December 2026) goes on from there to ordered states of low energy on large lattices and leaves the exact ground states open. In three dimensions our paper \cite{Doped} has order at $\frac34$ electrons per site, for blocks of three squares with two weak scales. Theorem \ref{thm:order} replaces the blocks by single squares; this is a simpler model, and the proof is a step of the old one with new values of $D$. Array (B) with $s=\frac12$ and $U=\frac12,1$, with a weak pair field at fixed coupling, is the subject of the last part of \cite{Tree}.
+
+\emph{Order at fixed coupling.} These results are stronger in the order of limits, for other models. O.~Moriarty \cite{Moriarty} (27 December 2026, formal proof): two dimensions, $\frac34$ electrons per site, $U=2$, a link tuned such that $D=0$, for every fixed small coupling, mean over the ground space. K.~Misaki \cite{MisakiPlaq} (29 December 2026, formal proof): designed arrays with many squares per cell, repulsion only; at half filling long-range $d$-wave order in two and three dimensions, at low temperature in three; in two dimensions a phase of Berezinskii--Kosterlitz--Thouless type at fillings between $0.56$ and $0.94$ of an electron per site, at $\frac34$ also with one weak hopping of one sign. S.~Cao \cite{Cao} (21 December 2026) and D.~Goel \cite{Goel} (26 to 29 December 2026): crystals with alternating site energies and flux $\pi$, order, stiffness, Meissner response. Our papers \cite{Plaq,Dwave,Explicit} have order at fixed coupling at half filling, with alternating potentials and flux or with localised electrons. We have not checked the formal proofs and preprints of others; of \cite{Cao,Goel} we read the abstracts.
+
+\emph{The magnet.} Order for $0\le D\le1$ in three dimensions at zero field: \cite{DLS,KLS,KK,ONT}. In two dimensions: for small $D$ \cite{KK,ONT}, for single values of $D$ up to $1$ and beyond Chadha et al.\ \cite{Chadha} (2 November 2026), for all $0\le D<1$ Misaki \cite{MisakiXXZ} (24 December 2026).
+
+We found no earlier statement on the arrays (A) and (B) in three dimensions at $\frac34$ electrons per site, except \cite{Tree}. Our search of 30 December 2026 covered GitHub (repositories, issues, code), DataCite, Crossref (incomplete, the service stopped answering) and the problem pages of the OpenRSI Foundation, with about forty lists of words. It does not show that no such work exists.
+
+\section{Models and theorems}\label{sec:model}
+\subsection{One square, one link}
+A square $R$ has the sites $0,1,2,3$ in cyclic order. With electrons $c_{i\sigma}$ and indices mod $4$,
+\begin{equation}\label{hR}
+h_R=-\sum_{i,\sigma}(c^*_{i\sigma}c_{i+1,\sigma}+\text{h.c.})+U\sum_in_{i\up}n_{i\dn},\qquad
+D_R=\sum_{i}(-1)^i\big(c_{i+1,\dn}c_{i\up}+c_{i\dn}c_{i+1,\up}\big).
+\end{equation}
+$D_R$ annihilates a singlet pair on the edges; the quarter turn $i\mapsto i+1$ changes its sign. Let $E_n$ be the lowest energy with $n$ electrons, $\ket4,\ket2$ normalised real ground vectors with $4$ and $2$ electrons, $\mu_0=\half(E_4-E_2)$ and $k_R=h_R-\mu_0N_R-(E_4-4\mu_0)$, so that $k_R$ vanishes on $\ket4$ and $\ket2$. The \emph{pair binding energy} is $2g=2E_3-E_4-E_2$.
+
+A \emph{link} between $R$ and $R'$ is the operator $T=-\sum_{ij\sigma}\theta_{ij}(c^*_{i\sigma}c'_{j\sigma}+\text{h.c.})$. Two links are used. The \emph{parallel link} joins equal sites, $\theta_{ij}=\delta_{ij}$ (four bonds). The \emph{planar link} joins two facing edges: $1$ to $0'$ and $2$ to $3'$, and in the other direction its quarter turn.
+
+Let $n$ count the hole pairs of a square: $n=0$ on $\ket4$, $n=1$ on $\ket2$, and $b=\ket4\langle2|$. One link changes the parity of the electron number on both squares. So on the space of the four states $\ket{4}\ket{4'},\dots,\ket2\ket{2'}$, with projection $P$, the first order vanishes and the second order is
+\begin{equation}\label{second}
+-PT(k_R+k_{R'})^{-1}TP=e_{44}(1-n)(1-n')+e_{22}nn'+e_{24}\big(n(1-n')+(1-n)n'\big)+X(b^*b'+b'^*b).
+\end{equation}
+The \emph{repulsion} of two hole pairs on neighbouring squares is $V=e_{44}+e_{22}-2e_{24}$, and
+\begin{equation}\label{D}
+D=\frac V{2\ab X} .
+\end{equation}
+
+\begin{theorem}[two squares; computer-assisted]\label{thm:two}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item For all $\frac1{20}\le U\le4.583$ the pairs bind, $g>0$, and $\ket4$, $\ket2$ are the only states with $k_R\le0$. Both are singlets. $\ket2$ is invariant under the symmetries of the square; $\ket4$ changes sign under the quarter turn and under the reflections through corners, not under the reflections through edges. The binding energy changes sign between $4.5839993815$ and $4.5839993816$.
+\item For the parallel link $X<0$ and $0<D(U)<1$ for all $\frac1{10}\le U\le4.58$. For the planar link the same holds for all $\frac1{10}\le U\le2.6$. At equal strength the parallel link has exactly four times the $\ab X$ of the planar link.
+\item $w:=\langle2|D_R|4\rangle\ne0$, and $w^2\ge5.8$, for all $\frac1{10}\le U\le4.58$.
+\item The values of Table \ref{tab:D} are correct to the digits shown.
+\item Join two squares by any nonempty set of the sixteen possible bonds, all of the same strength. At the $17$ values $U=\frac12,\frac34,\dots,\frac92$: if $X\ne0$, then $D\ge0.9835$. (For a link without a mirror, $2e_{24}$ in $V$ stands for the sum of the two values with one hole pair.)
+\end{enumerate}
+\end{theorem}
+Part (i) and the planar link in (ii) and (iv) confirm \cite{Huang}. In floating point the smallest $D$ of all links in (v) is $0.98352$, at $U=1.38$.
+
+\begin{table}[t]\small
+\begin{tabular}{@{}ccrccccccc@{}}
+\toprule
+&&\multicolumn{4}{c}{four parallel bonds}&\multicolumn{3}{c}{planar link}&\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-9}
+$U$&$2g$&$\ab X$&$\alpha$&$\beta$&$D$&$\alpha$&$\beta$&$D$&$\ab w$\\
+\midrule
+$0.1$&0.00030&6730&0.0029&0.0000&\textbf{0.99708}&0.0032&0.0003&\textbf{0.99708}&2.828\\
+$0.5$&0.00601&331.2&0.0111&0.0000&\textbf{0.98891}&0.0169&0.0061&\textbf{0.98914}&2.819\\
+$1$&0.01800&108.9&0.0159&0.0002&\textbf{0.98433}&0.0327&0.0186&\textbf{0.98591}&2.795\\
+$1.5$&0.02954&64.9&0.0171&0.0007&\textbf{0.98362}&0.0436&0.0315&\textbf{0.98790}&2.763\\
+$2$&0.03714&50.2&0.0162&0.0013&\textbf{0.98515}&0.0485&0.0414&\textbf{0.99282}&2.726\\
+$2.5$&0.03942&45.9&0.0141&0.0019&\textbf{0.98784}&0.0475&0.0461&\textbf{0.99855}&2.687\\
+$2.6$&0.03921&45.8&0.0136&0.0020&\textbf{0.98846}&0.0467&0.0463&\textbf{0.99964}&2.679\\
+$3$&0.03633&48.1&0.0113&0.0023&\textbf{0.99101}&0.0414&0.0448&\textbf{1.00334}&2.647\\
+$3.5$&0.02854&59.1&0.0080&0.0022&\textbf{0.99420}&0.0313&0.0371&\textbf{1.00588}&2.607\\
+$4$&0.01698&95.8&0.0044&0.0016&\textbf{0.99713}&0.0181&0.0234&\textbf{1.00529}&2.569\\
+$4.5$&0.00262&598.1&0.0007&0.0003&\textbf{0.99963}&0.0027&0.0038&\textbf{1.00108}&2.532\\
+$4.58$&0.00013&12374&0.0000&0.0000&\textbf{0.99998}&0.0001&0.0002&\textbf{1.00005}&2.526\\
+\bottomrule
+\end{tabular}
+\caption{Pair binding energy $2g$, pair hopping $\ab X$ (units $\tp^2$; the planar link has $\ab X/4$), and $D=1-\alpha+\beta$ with $\alpha=(\ab{e_{44}}+\ab{e_{22}})/2\ab X$, $\beta=(\ab{e_{24}}-\ab X)/\ab X$; see Section \ref{sec:why}. All numbers are rounded.}\label{tab:D}
+\end{table}
+
+\begin{figure}[t]
+\includegraphics[width=.98\textwidth]{figure2.pdf}
+\caption{Left: $D(U)$ for the two links. Right: the energy that binds two holes on one square. Floating point.}\label{fig:D}
+\end{figure}
+
+\subsection{The arrays}
+Let $\Lambda=(\Z/L)^3$, $L\ge4$ even, $M=L^3$ squares, $4M$ sites.
+\begin{itemize}[leftmargin=2.4em,itemsep=1pt]
+\item[(A)] Every pair of neighbouring squares is joined by the parallel link of strength $\tp$. The lattice of sites is the product of $\Z^3$ and a ring of four sites.
+\item[(B)] In two directions neighbouring squares are joined by planar links of strength $\tp$, in the third by parallel links of strength $s\,\tp$. The sites form a cubic lattice with nearest-neighbour hopping (stacked checkerboard planes).
+\end{itemize}
+With $T_{\mathrm{tot}}$ the sum of the links, taken with the factor $s$ in the third direction of (B),
+\begin{equation}\label{H}
+H_{\tp}=\sum_Rh_R+\tp\,T_{\mathrm{tot}} .
+\end{equation}
+All hopping amplitudes have one sign, $U$ is the same on every site, and there is no other term. Put $\cD=\sum_RD_R$ and, for a state $\omega$, $\cP(\omega)=M^{-2}\,\omega(\cD^*\cD)$. If $\cP$ stays above a positive constant as $L\to\infty$, the pair correlation $\omega(D_R^*D_{R'})$ does not decay on average: off-diagonal long-range order \cite{Yang}. In (B) the simultaneous quarter turn of all squares is a rotation of the lattice (about the centre of a square). In (A) it is a symmetry that acts inside the squares; there ``$d$-wave'' refers to this symmetry.
+
+\begin{theorem}[order for vanishing coupling]\label{thm:order}
+Let the number of electrons be $3M$, that is $\frac34$ per site. For fixed $L$ and small $\tp$ the ground state $\Psi_{\tp,L}$ is unique up to a factor.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item In array \textup{(A)}, for all $\frac1{10}\le U\le4.58$,\quad
+$\displaystyle\liminf_{L\to\infty}\ \lim_{\tp\to0}\ \cP(\Psi_{\tp,L})\ \ge\ 0.037\,w^2\ \ge\ 0.2 .$
+\item In array \textup{(B)}, for all $\frac1{10}\le U\le2.6$ and $\frac14\le s\le\frac78$, the same with $0.002\,w^2\ge0.011$. For $s=\frac12$ the bound is $0.037\,w^2$.
+\item \emph{Temperature.} In \textup{(A)}, and in \textup{(B)} with $s=\frac12$, let $\omega$ be the Gibbs state of $H_{\tp}-\mu(\tp)N_{\mathrm{el}}$, $\mu(\tp)$ from \eqref{mu}, at the temperature $2\ab X\tp^2\tau$ with $0<\tau\le\frac1{20}$, $X$ from \eqref{second} for the parallel link in \textup{(A)} and for the planar link in \textup{(B)}. Then $\lim_{\tp\to0}\omega(N_{\mathrm{el}})=3M$, and $\liminf_{L}\lim_{\tp\to0}\cP(\omega)\ge0.022\,w^2$.
+\item In \textup{(A)} the bound of \textup{(a)} holds for every choice of ground states with $3M$ electrons if $0<\tp\le L^{-12}$.
+\end{enumerate}
+\end{theorem}
+Here
+\begin{equation}\label{mu}
+\mu(\tp)=\mu_0+\tp^2\mu_2,\qquad\mu_2=\half\sum_{a=1}^3(e_{44}^a-e_{22}^a),
+\end{equation}
+where $e^a$ belongs to the link in direction $a$ (with the factor $s^2$ in the third direction of (B)).
+
+At a fixed coupling, uniformly in the size, we have a weaker statement. Let $Q_R=\pm(D_R+D_R^*)$ with the sign of $w$.
+\begin{theorem}[fixed coupling, weak pair field]\label{thm:field}
+Consider \textup{(A)} with $\frac1{10}\le U\le4.58$, or \textup{(B)} with $\frac1{10}\le U\le2.6$, $\frac14\le s\le\frac78$. There are $t_0,C>0$, depending on $U$ and $s$, such that for $0<\tp\le t_0$, all even $L$ with $M\ge C/\tp$ and all $\eta\ge C\tp^4$, every ground state $\omega$ of $H_{\tp}-\mu(\tp)N_{\mathrm{el}}-\eta\sum_RQ_R$ satisfies
+\[\frac1M\sum_R\omega(Q_R)\ \ge\ \kappa_0\ab w,\qquad\kappa_0=\tfrac15\ \text{ in \textup{(A)} and for $s=\half$ in \textup{(B)}},\quad\kappa_0=0.04\ \text{ otherwise.}\]
+\end{theorem}
+The field is put in by hand. It does not conserve the number of electrons and it favours the pairs. So the theorem does not show spontaneous order: at fixed $\tp$ nothing is proved for $\eta\to0$, neither before nor after $L\to\infty$. What it shows is a strong response. The energy of the pairs is of order $\tp^2$, the field may be weaker by a factor $\tp^2$, and still the answer is of order one. If the pairs had an energy gap of order $\tp^2$ and no collective order, the answer to such a field would only be of order $\tp^2$. For (B) with $s=\half$ and $U=\half,1$ it is in \cite{Tree}.
+
+\subsection{Consequences of other theorems}\label{sec:cons}
+The following corollaries combine Theorem \ref{thm:two} with theorems from elsewhere.
+\begin{corollary}[densities near $\frac34$]\label{cor:near}
+In \textup{(A)} let $\frac1{10}\le U\le4.58$. There are $\delta,\la_0,L_0>0$, the same for all these $U$, such that for $\ab\nu\le\delta$, even $L\ge L_0$ and $L^{-3}\le\la\le\la_0$ the ground state of
+\[H_{\tp}-\mu(\tp)N_{\mathrm{el}}+\tp^2\ab X\Big(\frac\nu2N_{\mathrm{el}}-\frac\la{\ab w}\sum_RQ_R\Big)\]
+has $\lim_{\tp\to0}M^{-1}\sum_R\av{Q_R}\ge0.04\,\ab w$. In the magnet of pairs \eqref{XXZ} on $\Z^3$ with $D=D(U)$, after $L\to\infty$ and then $\la\to0$, there is $c>0$ such that every density $\rho$ of hole pairs with $\ab{\rho-\half}\le c$ occurs in a ground state with $\av{b_R^*b_{R'}}\ge4\cdot10^{-4}$ for all $R\ne R'$.
+\end{corollary}
+A pair state with density $\rho$ of hole pairs has $1-\rho/2$ electrons per site. The corollary uses our theorem on small fields \cite{Small}; $\delta$ and $c$ are not explicit.
+
+\begin{corollary}[a single plane]\label{cor:plane}
+Consider one checkerboard plane: squares at the points of $(\Z/L)^2$, joined by planar links of strength $\tp$ in both directions, with $3L^2$ electrons, that is $\frac34$ per site. Let $\frac1{10}\le U\le2.6$. If Theorems \textup{\texttt{uniform\_transition}} and \textup{\texttt{magnetization\_limit}} of \cite{MisakiXXZ} hold, then
+\[\liminf_{L\to\infty,\ L\text{ even}}\ \lim_{\tp\to0}\ \cP(\Psi_{\tp,L})\ \ge\ \frac{w^2}{2000}\ >\ 0 .\]
+\end{corollary}
+This is the model of \cite{YTK} itself. The two theorems are due to K.~Misaki, with formal proofs. We compared our model with the text of these two statements, but we have not checked the proofs. The essential step is his, and nothing else in this paper depends on it. With the certified numbers of \cite{Huang} the range is $0<U<2.6347$. For one value of $U$ at the end of this range the statement is the theorem of \cite{OpenRSI}.
+
+\begin{corollary}[every density, designed link]\label{cor:all}
+Let $U\in\{\half,\frac34,1,\frac54,\frac32,\frac74,2\}$. Join neighbouring squares on $(\Z/L)^3$ by Moriarty's link \cite{Moriarty}, $\theta_{ij}=\frac14+\frac r{\sqrt8}(\delta_{j,i+2}-\delta_{ji})$, of strength $\tp$, with the value $r=r_*(U)$ of Table \ref{tab:r}. There $D=0$. Let $0<\rho<1$ and let the number of electrons be $4M-2N$ with $N/M\to\rho$. Then
+\[\liminf_{L\to\infty}\ \lim_{\tp\to0}\ \cP(\Psi_{\tp,L})\ \ge\ \frac{w^2}{200}\min(\rho,1-\rho) .\]
+This covers every density strictly between $\half$ and $1$ electron per site.
+\end{corollary}
+The order of the bosons at every density is Theorem 4.1 of \cite{Doped}. There the same densities were not reached: \cite{Doped} has blocks of three squares, three scales and densities between $\frac23$ and $\frac56$. The price of the designed link is a pair hopping of only $8\cdot10^{-6}\tp^2$ to $4\cdot10^{-5}\tp^2$.
+
+\begin{table}[t]\small
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$U$&$\frac12$&$\frac34$&$1$&$\frac54$&$\frac32$&$\frac74$&$2$\\
+\midrule
+$10^3r_*$&0.22070899&0.47540273&0.74907249&0.98077586&1.11913307&1.11732862&0.90682904\\
+\bottomrule
+\end{tabular}
+\caption{The parameter of the designed link with $D=0$, rounded. The value at $U=2$ agrees with \cite{Moriarty}.}\label{tab:r}
+\end{table}
+
+\begin{remark}[other densities, conditional]\label{rem:cond}
+For the simple array (A) the reduction of Section \ref{sec:red} holds at every density. \emph{If} the ground states of the magnet \eqref{XXZ} on $(\Z/L)^3$ with $D=D(U)\in(0.98,1)$ and $N=\rho M$ hole pairs have order that is uniform in $L$, then (A) has order, for $\tp\to0$ first, at $1-\rho/2$ electrons per site. For instance $\rho=\frac14$ and $\frac34$ would give $\frac78$ and $\frac58$ electrons per site. This hypothesis is open. It is the question whether the antiferromagnet orders in a field in which it has half of its full magnetisation. For $D>1$, that is for the plane beyond $U=2.6347$, it would say nothing. For small $\rho$, order of such a magnet is stated in \cite{MiSe}.
+\end{remark}
+
+\section{Two squares: why \texorpdfstring{$D$}{D} is close to one}\label{sec:why}
+\subsection{Formulas}
+Use the orbitals of the ring: $a=0$, $\pi$ with energies $\mp2$ and components $\half(1,1,1,1)$, $\half(1,-1,1,-1)$, and $\mathsf u=(1,0,-1,0)/\sqrt2$, $\mathsf v=(0,1,0,-1)/\sqrt2$ with energy $0$. Then $h_R$ is a matrix with rational entries. The exchange of the sites $0,2$ changes the sign of $\mathsf u$ only, that of $1,3$ the sign of $\mathsf v$ only. So $h_R$ conserves the parities of the numbers $N_{\mathsf u}$, $N_{\mathsf v}$ of electrons in these orbitals. The quarter turn maps $\mathsf u\mapsto\mathsf v\mapsto-\mathsf u$ and multiplies the orbitals $0,\pi$ by $1,-1$. By the certificate the two levels are simple and $N_{\mathsf u},N_{\mathsf v}$ are odd in $\ket4$ and even in $\ket2$. In the basis of the sites $\ket2$ is positive (Perron and Frobenius), so it is a singlet and invariant. $D_R$ is a singlet operator and changes sign under the quarter turn; so $w\ne0$ shows that $\ket4$ is a singlet and changes sign. Spin and signs do not depend on $U$, since the levels stay simple. This gives the symmetries in Theorem \ref{thm:two}(i).
+
+Let $\theta_{ab}$ be the link in these orbitals, $a$ on $R$ and $b$ on $R'$, and for vectors $x,y$ of one square
+\[F(x,y)=\big\langle x\otimes y,(k_R+k_{R'})^{-1}x\otimes y\big\rangle .\]
+Put $4^-_a=c_{a\up}\ket4$, $4^+_a=c^*_{a\up}\ket4$, and the same for $2$. For different $a$ these vectors are orthogonal, also with functions of $k_R$ between them: the parities separate $\mathsf u$, $\mathsf v$ and $\{0,\pi\}$, and the quarter turn of one square separates $0$ from $\pi$. Hence, with a factor $2$ for the spins,
+\begin{gather}\label{forms}
+\ab{e_{44}}=2\sum_{ab}\theta_{ab}^2\big[F(4^-_a,4^+_b)+F(4^+_a,4^-_b)\big],\qquad \ab{e_{22}}=2\sum_{ab}\theta_{ab}^2\big[F(2^-_a,2^+_b)+F(2^+_a,2^-_b)\big],\\
+\ab{e_{24}}=2\sum_{ab}\theta_{ab}^2\big[F(4^-_a,2^+_b)+F(4^+_a,2^-_b)\big]\notag
+\end{gather}
+for links with a mirror (for others $\ab{e_{24}}$ is replaced by the mean of the values for $24$ and $42$ in $V$). To carry a pair, a link must be used twice, once for each electron; the pair of $\ket4$ and $\ket2$ consists of one electron in $\mathsf u$ and one in $\mathsf v$. Let $x=c_{\mathsf u\up}\ket4$ and $y=c^*_{\mathsf v\dn}\ket2$, two vectors with three electrons in the same symmetry class, $x_m,y_m$ their components in the eigenvectors of $k_R$ with eigenvalues $\eps_m$. Then
+\begin{equation}\label{X}
+X=-2q\,P,\qquad q=\sum_{a,b\in\{\mathsf u,\mathsf v\}}\theta_{ab}\theta_{\bar a\bar b},\qquad P=\sum_{m,n}\frac{x_my_m\,x_ny_n}{\eps_m+\eps_n}\ge0,
+\end{equation}
+$\bar{\mathsf u}=\mathsf v$, $\bar{\mathsf v}=\mathsf u$. The sign comes from exchanging two electrons, and the singlet symmetry makes all terms equal. $P\ge0$, since it is $\int_0^\infty(\sum_mx_my_me^{-\tau\eps_m})^2d\tau$, and $P>0$ because $\sum_mx_my_m=\langle2|c_{\mathsf v\dn}c_{\mathsf u\up}|4\rangle=\pm w/4\ne0$. The parallel link has $\theta_{\mathsf u\mathsf u}=\theta_{\mathsf v\mathsf v}=1$, $q=2$; the planar link has $\theta_{\mathsf u\mathsf v}=\theta_{\mathsf v\mathsf u}=\half$ up to signs, $q=\half$. This is the factor four.
+
+\subsection{One virtual state}
+Table \ref{tab:D} shows that $D$ differs from $1$ by less than two per cent. The reason is one virtual state. When one electron has crossed the link, both squares have three electrons. In the lowest level of three electrons this costs only $2\eps_0=2g\le0.04$, all other virtual states cost more than $0.5$ if $U\ge1$. Hence $\ab X$ is large, and more than $99.98$ per cent of it comes from this one state (floating point, for the values of $U$ in Table \ref{tab:D}). From this state the electron can go back or the other electron can follow. Both have the same amplitude:
+\begin{equation}\label{pole}
+F(x,y)-P=\frac12\sum_{m,n}\frac{(x_my_n-x_ny_m)^2}{\eps_m+\eps_n},
+\end{equation}
+where the term $m=n=0$ is absent. If this state were alone, one would have $e_{44}=e_{22}=0$, $e_{24}=X$, so $V=2\ab X$ and $D=1$ exactly: the pairs would be the isotropic Heisenberg antiferromagnet. (For a general link this state alone gives $D=S/\ab q$ with $S=\sum_{a,b\in\{\mathsf u,\mathsf v\}}\theta_{ab}^2\ge\ab q$. This is $1$ for our two links and up to about $3.5$ for others. So bonds of one strength can easily make the repulsion larger, but not much smaller.) This is what happens for the attractive Hubbard model at strong coupling, where a broken pair is the only virtual state. For the squares it is an approximate symmetry of the two states $\ket4,\ket2$, which becomes exact when $g\to0$. It is not the known symmetry of the Hubbard model at half filling.
+
+For the exact numbers, \eqref{D} gives
+\begin{equation}\label{alphabeta}
+D=1-\alpha+\beta,\qquad\alpha=\frac{\ab{e_{44}}+\ab{e_{22}}}{2\ab X},\qquad\beta=\frac{\ab{e_{24}}-\ab X}{\ab X}\ge0 .
+\end{equation}
+Two equal neighbours gain energy from states in which an electron has crossed ($5+3$ or $3+1$ electrons); this lowers the repulsion, $\alpha>0$. Unequal neighbours gain energy also from higher states that do not help the hopping; this raises it, $\beta>0$. Near the end of binding both are of the size $g$, because $\ab X$ is of the size $1/g$; for small $U$ the numerators grow like $1/U$ and $\ab X$ like $1/U^2$. So $D\to1$ at both ends. $D<1$ means $\alpha>\beta$. For the parallel link this is so in the whole range of $U$; for the planar link the two terms cross at $U=2.6347$. No symmetry forbids $D>1$. In order to make $D$ small one has to weaken the lowest state by interference and to use a much larger amplitude in another channel. This is the idea of Moriarty's link: $\theta_{00}=1$ and $\theta_{\mathsf u\mathsf u}=\theta_{\mathsf v\mathsf v}=-r/\sqrt2$, with $V=V_{00}+r^2V_{\mathsf u\mathsf u}$, $V_{00}<0$ for $U\le2$. Here $V_{ab}$ is the repulsion of the link with $\theta_{ab}=1$ alone, for $a\ne b$ the mean of the links $ab$ and $ba$.
+
+\subsection{Proof of Theorem \ref{thm:two}}\label{sec:prooftwo}
+\emph{One square.} $E_n(U)$ and the sums of the lowest levels of a symmetry class are concave in $U$. So chords between two values of $U$ are lower bounds between them, and the energy of a fixed vector is linear in $U$ and an upper bound. With these bounds the programs show on finitely many intervals of $U$ that every level of $k_R$ other than $\ket4$, $\ket2$ is positive, for all charges $0$ to $8$. The change of sign of $g$ is certified by the signs at two rational values.
+
+\emph{Whole intervals of $U$ for a link.} By \eqref{forms}, \eqref{X} and \eqref{pole}, with the $S$ defined above, $S=q$ for both links,
+\begin{equation}\label{f}
+2\ab X-V=\ab{e_{44}}+\ab{e_{22}}-2\Big[2S\big(F(x,y)-P\big)+2\sum_{ab}\theta_{ab}^2F(4^+_a,2^-_b)+2\sum_{\{a,b\}\not\subset\{\mathsf u,\mathsf v\}}\theta_{ab}^2F(4^-_a,2^+_b)\Big].
+\end{equation}
+The small denominator $2g$ has cancelled. For a box $\ab{U-U_0}\le h$ the ground vectors are enclosed by the residual of the vectors at $U_0$ divided by the distance to the next level, and every $F$ by $2\langle G,Y\rangle-\langle Y,KY\rangle\le\langle G,K^{-1}G\rangle\le2\langle G,Y\rangle-\langle Y,KY\rangle+\nm{G-KY}^2/\kappa$, where $K\ge\kappa$ on an invariant space that contains $G$ and $Y$. For $F(x,y)-P$ this space consists of antisymmetric tensors, where $K\ge\eps_0+\eps_1$. The programs find $2\ab X-V>0$ and $V>0$ in every box. (iii) follows from the same boxes, (iv) from boxes of width zero.
+
+\emph{Links of one strength.} $V=\sum\theta_{ab}^2V_{ab}$. At the $17$ values all $V_{ab}$ with $(a,b)\ne(0,0)$ are positive, and $V_{\mathsf u\mathsf u}=V_{\mathsf v\mathsf v}=V_{\mathsf u\mathsf v}$ by the quarter turn. If $X\ne0$, some product $\theta_{ab}\theta_{\bar a\bar b}$ is not zero; for bonds of strength $1$ these $\theta_{ab}$ are multiples of $\half$, so $S\ge\half$. Also $\ab X\le2PS$ and $\theta_{00}^2\le16$. So $D\ge(V_{\mathsf u\mathsf u}-32\max(0,-V_{00}))/4P$, which the program evaluates. \qed
+
+\section{The magnet of pairs}\label{sec:magnet}
+Let $S^1,S^2,S^3$ be spin-$\half$ operators at the points of $\Lambda=(\Z/L)^3$, $L\ge4$ even, and
+\begin{equation}\label{XXZ}
+\cH=-\sum_{a=1}^3J_a\sum_{\av{RR'}\parallel a}\big(S^1_RS^1_{R'}+S^2_RS^2_{R'}-D_aS^3_RS^3_{R'}\big),\qquad J_a>0,\quad0<D_a<1 .
+\end{equation}
+For equal $J_a$ and $D_a$ this section repeats known arguments \cite{DLS,KLS,KK}; we need the dependence on the direction, and numbers.
+
+\begin{lemma}[domination]\label{lem:GD} Replace in $\cH$, for the first component and up to a constant, $-S^1_RS^1_{R'}$ by $\half(S^1_R-S^1_{R'}-\zeta_R+\zeta_{R'})^2$ with a real function $\zeta$ on $\Lambda$; or $D_aS^3_RS^3_{R'}$ by $\half D_a(S^3_R+S^3_{R'}-\zeta_R+\zeta_{R'})^2$, where $R$ is the even site of the bond. The lowest energy is not below that for $\zeta=0$.\end{lemma}
+\begin{proof} Turn the spins on the odd sites by $\pi$ about the first axis. Then $\cH=-\sum J_a(S^1S^{1\prime}-S^2S^{2\prime}+D_aS^3S^{3\prime})$, where $S^1$, $iS^2$, $S^3$ are real matrices and all three terms have the sign that is needed for reflections in planes between the sites, orthogonal to an axis. All bonds that are cut have the same $J_a$, $D_a$. This is the situation of \cite{DLS,KLS}; a short proof for ground states is Lemma 3.2 of \cite{Doped}.\end{proof}
+
+\begin{lemma}\label{lem:unique} The ground state of $\cH$ is unique and has $\sum_RS^3_R=0$.\end{lemma}
+\begin{proof} Take $\zeta=\pm\zeta_0$ on even and odd sites in the second form. It changes $\cH$ by $-4\zeta_0\bar k\sum_RS^3_R+2\zeta_0^2\bar kM$ with $\bar k=\sum_aJ_aD_a>0$. With $\zeta_0=S/M$ one finds that states with $\sum S^3_R=S$ have energy at least $E_0+2\bar kS^2/M$. For $S=0$ the matrix of $-\cH$ in the basis of the $S^3_R$ has non-negative entries off the diagonal and connects all configurations; use the theorem of Perron and Frobenius.\end{proof}
+
+\begin{lemma}[loops; known \cite{AN,Ue}]\label{lem:loops} For every finite graph with couplings $J_b\ge0$ and $\ab{D_b}\le1$ that may differ from bond to bond, at every temperature and for the mean over the ground states, $\ab{\av{S^3_RS^3_{R'}}}\le\av{S^1_RS^1_{R'}}$ for all $R,R'$.\end{lemma}
+\begin{proof} Take a basis of $\mathbb C^2$ in which $S^1,S^2$ are real symmetric and $S^3$ is imaginary and antisymmetric. Let $\mathsf T$ be the exchange of two spins and $\mathsf Q=\sum_{\alpha,\beta}\ket{\alpha\alpha}\langle\beta\beta|$ in this basis. Then $\mathsf T=2\sum_{i\le3}S^iS^{i\prime}+\half$, and since $\mathsf Q$ is the transpose of $\mathsf T$ in one factor, $\mathsf Q=2(S^1S^{1\prime}+S^2S^{2\prime}-S^3S^{3\prime})+\half$. So
+\[S^1S^{1\prime}+S^2S^{2\prime}-DS^3S^{3\prime}=\tfrac{1+D}4\mathsf Q+\tfrac{1-D}4\mathsf T-\tfrac14 .\]
+Expand $e^{-\cH/T}$ in products of $\mathsf Q$ and $\mathsf T$, with non-negative weights. The trace of a product is $2^\ell$, $\ell$ the number of loops into which the bonds connect the spins. If two spin matrices are inserted, the result is $0$ if they are on different loops, since their traces vanish. On the same loop it is $\frac14$ of the weight for $S^1$, and $\pm\frac14$ for $S^3$, where a passage in the opposite direction transposes the matrix. The ground states follow for $T\to0$.\end{proof}
+
+\begin{proposition}\label{prop:IR} Let $\omega$ be the ground state of $\cH$, averaged over the reflections of the torus, $r_a=\omega(S^1_RS^1_{R+a})$, $E_p=\sum_a2J_a(1-\cos p_a)$, $\mathsf K(c)=\max\{2(1+c),1-c\}$ and $m^2=M^{-2}\omega\big((\sum S^1_R)^2+(\sum S^2_R)^2\big)$. For all $\sigma_0,\sigma_1,\sigma_2,\sigma_3\ge0$, as $L\to\infty$,
+\begin{equation}\label{IR}
+\tfrac12\Big(\sum_{i}\sigma_i\Big)m^2\ \ge\ \frac{\sigma_0}4+\sum_a\sigma_ar_a-\int\Big(\sigma_0+\sum_a\sigma_a\cos p_a\Big)_+\frac12\Big(\frac{\sum_a2J_ar_a\mathsf K(\cos p_a)}{E_p}\Big)^{1/2}\frac{d^3p}{(2\pi)^3}-o(1),
+\end{equation}
+with $0\le r_a\le\frac14$ and $\sum_aJ_ar_a\ge\frac1{12}\sum_aJ_a$.
+\end{proposition}
+\begin{proof} Let $S_p=M^{-1/2}\sum_Re^{-ipR}S^1_R$ and $g_p=\omega(S_pS_{-p})$. Lemma \ref{lem:GD} for plane waves gives $g_p^2\le c_p/(4E_p)$ for $p\ne0$, where $c_p=\omega([S_{-p},[\cH,S_p]])$; for equal $J_a,D_a$ this is Proposition 3.3 of \cite{Doped}, and the proof is the same. With $r^3_a=\omega(S^3_RS^3_{R+a})$,
+\begin{align*}c_p&=\sum_a2J_a\big[(1+D_a\cos p_a)r_a-(D_a+\cos p_a)r^3_a\big]\\&\le\sum_a2J_ar_a\max\{(1+D_a)(1+\cos p_a),(1-D_a)(1-\cos p_a)\},\end{align*}
+by Lemma \ref{lem:loops}. The maximum is at most $\mathsf K(\cos p_a)$. Now $M^{-1}\sum_pg_p=\frac14$ and $M^{-1}\sum_pg_p\cos p_a=r_a$. So $\frac{\sigma_0}4+\sum\sigma_ar_a$ is the mean of $(\sigma_0+\sum\sigma_a\cos p_a)g_p$; the term $p=0$ is $(\sum\sigma_i)g_0/M=(\sum\sigma_i)m^2/2$, and in the others the bracket may be replaced by its positive part. The sums converge to the integral, since the integrand is at most $C/\ab p$. Finally, all spins along the first axis have the energy $-\frac M4\sum J_a$, and $\ab{r^3_a}\le r_a$, so $\sum_aJ_a(2+D_a)r_a\ge\frac14\sum J_a$.\end{proof}
+
+\begin{proposition}[computer-assisted]\label{prop:numbers}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item If $J_1=J_2=J_3$, then $\liminf_Lm^2\ge0.037$ for the ground state, and $\liminf_Lm^2\ge0.022$ for the Gibbs state of $\cH$ at temperatures $T=\tau J_1$ with $0<\tau\le\frac1{20}$.
+\item If $J_1=J_2=1$ and $\frac14\le J_3\le\frac{49}{16}$, then $\liminf_Lm^2\ge0.002$ for the ground state.
+\end{enumerate}
+Both hold for all $0<D_a<1$, which may depend on the direction; in \textup{(ii)} we assume $D_1=D_2$.
+\end{proposition}
+\begin{proof} (i) Take $\sigma_a=1$, $\sigma_0=\frac{27}{20}$. The integral is concave in $(r_1,r_2,r_3)$ and its other ingredients are symmetric under permutations of the axes; so it is at most its value at the mean $\bar r$ of the $r_a$, which is $3\sqrt{\bar r}\,I$ with
+\[I=\int\big(\tfrac9{20}+\gamma\big)_+\half\Big(\frac{\frac13\sum_a\mathsf K(\cos p_a)}{1-\gamma}\Big)^{1/2}\frac{d^3p}{(2\pi)^3}\le0.5845,\qquad\gamma=\tfrac13\sum_a\cos p_a .\]
+Hence $m^2\ge\frac2{1.45}\big[\frac9{80}+\min_{\bar r\ge1/12}(\bar r-\sqrt{\bar r}I)\big]-o(1)\ge0.037$. At positive temperature Gaussian domination for the partition function \cite{DLS} and the inequality of Falk and Bruch \cite{FB} give $g_p\le\half(c_p/E_p)^{1/2}+T/E_p$; Lemma \ref{lem:loops} holds; and comparison of free energies gives $\bar r\ge\frac13(\frac14-\frac13\tau\log2)$. With $W=\int(\frac9{20}+\gamma)_+(6(1-\gamma))^{-1}\le0.2124$ the new term is $-\tau W$ in the bracket.
+
+(ii) By $\sqrt{AB}\le\half(A/\kappa+B\kappa)$ with a positive function $\kappa(p)$ the right side of \eqref{IR} is bounded below by a linear function of $(r_1,r_3)$; here $r_1=r_2$, since the first two directions are equivalent. Its minimum on the polygon $0\le r_a\le\frac14$, $2r_1+J_3r_3\ge\frac1{12}(2+J_3)$ is at a corner. The programs cover the range of $J_3$ by $136$ intervals, each with its own $\sigma$ and $\kappa$, and bound the integrals by upper sums; the cell at $p=0$ is estimated by hand.\end{proof}
+The method is not sharp but robust for equal couplings. For $J_3=4$ the best bound of this kind is negative, about $-0.016$, and still about $-0.013$ with better values of the energy (floating point). In (B) the coupling between planes is four times that in the planes if all weak bonds are equal; therefore $s=1$ is not covered.
+
+\section{From electrons to the magnet, for vanishing coupling}\label{sec:red}
+Two neighbouring squares of $\Lambda$ share one link, there are no triangles since $L\ge4$, and every square has two links in each direction.
+\begin{lemma}\label{lem:red} Fix $U$ (and $s$) as in Theorem \ref{thm:order}. There are $C,c>0$ that do not depend on $L$ with the following property. Let $M\tp\le c$. There is a unitary $\mathcal U$, $\nm{\mathcal U-1}\le CM\tp$, which conserves the number of electrons, such that $H_{\tp}-\mu_0N_{\mathrm{el}}$ leaves $\mathcal U\mathcal L$ invariant, where $\mathcal L$ is spanned by the products of $\ket4$'s and $\ket2$'s, and
+\[\mathcal U^*(H_{\tp}-\mu_0N_{\mathrm{el}})\,\mathcal U\big|_{\mathcal L}=\mathrm{const}+\tp^2\Big(\sum_ch_c+\mathcal R\Big),\qquad\nm{\mathcal R}\le CM^4\tp^2,\]
+with $h_c$ the operator \eqref{second} of the link $c$. All other eigenvalues are higher by at least $g_1/2$, where $g_1>0$ is the lowest level of $k_R$ other than $\ket4,\ket2$ (in floating point $g_1=g$).\end{lemma}
+\begin{proof} By Theorem \ref{thm:two}(i) the kernel of $\sum_Rk_R$ is $\mathcal L$, and the gap above it is $g_1>0$. Kato's reduction gives a series whose $n$-th term has norm at most $C^n(M\tp)^n$. A product of links has an expectation in $\mathcal L$ only if every square occurs an even number of times. For $n=1$ and $n=3$ this is impossible: three links would have to form a triangle. For $n=2$ both links are the same, and the result is $\sum_ch_c$, because the squares that are not on the link have $k_R=0$.\end{proof}
+In particular, to order $\tp^2$ there is no hop beyond neighbouring squares and no term with three squares. With $b_R=S^1_R-iS^2_R$ and $n_R=\half+S^3_R$ the operator \eqref{second} is
+\[2\ab X\big[-S^1S^{1\prime}-S^2S^{2\prime}+DS^3S^{3\prime}\big]+\half(e_{22}-e_{44})(S^3+S^{3\prime})+\mathrm{const}.\]
+In (A) the sum over the links is $2\ab X\cH$ with $J_a=1$ and equal $D_a$, plus a term linear in $\sum_RS^3_R$. In (B), with the planar $X$, it is $2\ab X\cH$ with $J_1=J_2=1$, $J_3=4s^2$ and $D_1=D_2$ from the planar, $D_3$ from the parallel link. The linear term is constant if the number of electrons $4M-2\sum_Rn_R=3M-2\sum_RS^3_R$ is fixed, and it is cancelled by $-\tp^2\mu_2N_{\mathrm{el}}$, see \eqref{mu}.
+
+\emph{The pair operator.} $D_R$ maps $\ket4$ to $w\ket2$ plus a vector orthogonal to $\ket4,\ket2$. So for $\Phi\in\mathcal L$ with $\sum S^3_R=0$, $\cP(\Phi)\ge w^2M^{-2}\nm{\sum_Rb_R^*\Phi}^2=w^2m^2$, with $m^2$ as in Proposition \ref{prop:IR}.
+
+\begin{proof}[Proof of Theorem \ref{thm:order}] By Theorem \ref{thm:two}, $X<0$ and all $D_a$ are in $(0,1)$. (a), (b): $3M$ electrons mean $\sum S^3_R=0$. By Lemma \ref{lem:unique} the ground state $\Phi_L$ of $\cH$ is unique and in this sector. At fixed $L$ it has a gap, so for small $\tp$ the ground state of the electrons is unique and tends to $\Phi_L$. Then $\lim\cP(\Psi_{\tp,L})=\cP(\Phi_L)\ge w^2m^2$. Use Proposition \ref{prop:numbers}; $\frac14\le s\le\frac78$ is $\frac14\le J_3\le\frac{49}{16}$, and $s=\half$ is $J_3=1$. (c): at fixed $L$ and $\tp\to0$ only the states of $\mathcal L$ matter, and on them $H_{\tp}-\mu(\tp)N_{\mathrm{el}}$ is $\tp^2(2\ab X\cH+o(1))$ up to a constant, for all values of $\sum S^3_R$. The Gibbs state tends to that of $\cH$ at temperature $\tau$, in which $\sum S^3_R$ has mean zero by symmetry. (d): let $\varphi=\mathcal U^*\Psi$ be the rotated ground state. Its energy in $\cH$ exceeds the lowest one by at most $\eta_L=CL^{12}\tp^2$, and $\eta_LL^{11}\le CL^{-1}\to0$. Under this condition Proposition 3.3 of \cite{Doped} gives the infrared bound for approximate ground states with $\sum S^3_R=0$, for equal $J_a=1$ and equal $D_a<1$, with $\ab{r^3}\le r+o(1)$ from a comparison of energies. The rest is as in (a), and $\ab{\cP(\Psi)-\cP(\varphi)}\le CM\tp\to0$.\end{proof}
+
+\section{Fixed coupling with a weak pair field}\label{sec:field}
+\begin{proof}[Proof of Theorem \ref{thm:field}] The argument is that of Section 11 of \cite{Tree}. For $0\le h\le1$ let $E(h)$ be the lowest energy of $H_{\tp}-\mu(\tp)N_{\mathrm{el}}-\tp^2h\sum_RQ_R$, up to the constant that makes $k_R$ out of $h_R$, and $F(h)$ that of $2\ab X\cH-h\ab w\,O$ with $O=\sum_R(b_R+b_R^*)$, up to the constant from \eqref{second}.
+
+\emph{Reduction.} There are $t_0,C$ with $\ab{E(h)-\tp^2F(h)}\le C\tp^4M$ for $\tp\le t_0$ and all even $L\ge4$. This is Proposition 11.2 of \cite{Tree}. Its proof is a local rotation, carried to fourth order. Of the squares and links it uses only that $k_R\ge g_1>0$ off $\ket4,\ket2$, with $g_1$ from Lemma \ref{lem:red}; that a link changes the parity on both squares; that two squares share at most one link; that there are no triangles; and that every square has a bounded number of links. All this holds here.
+
+\emph{The magnet.} Let $f$ be the ground state of $\cH$. The trial vector $2^{-1/2}(f+Of/\nm{Of})$ has $\av O=\nm{Of}=\sqrt2\,mM$, because $O$ changes $\sum S^3_R$ by $\pm1$ and $O^2=4(\sum S^1_R)^2$. Its energy in $2\ab X\cH$ exceeds the lowest one by $\av{f,[O,[2\ab X\cH,O]]f}/4\nm{Of}^2\le C/M$. So $F(0)-F(h)\ge\sqrt2\,h\ab w\,mM-C/M$.
+
+\emph{Conclusion.} Let $\omega$ be a ground state for the field $h$. It is a trial state for the field $0$: $E(0)\le E(h)+\tp^2h\,\omega(\sum_RQ_R)$. Hence
+\[\frac1M\sum_R\omega(Q_R)\ \ge\ \sqrt2\,\ab w\,m-\frac{2C\tp^2}h-\frac C{hM^2} .\]
+$E$ is concave in $h\ge0$, so the left side does not decrease with $h$, and it suffices to take $h=C'\tp^2$, that is $\eta=C'\tp^4$. For large $L$, $\sqrt2\,m\ge0.27$ in (A) and for $s=\half$, and $\sqrt2\,m\ge0.063$ otherwise, by Proposition \ref{prop:numbers}. If $C'$ is large, and then $M\ge C''/\tp$ with $C''$ large, the last two terms are together below $0.02\,\ab w$.\end{proof}
+
+\section{Proofs of the corollaries}\label{sec:proofcor}
+\begin{proof}[Proof of Corollary \ref{cor:near}] As in Theorem \ref{thm:order}(c), for fixed $L$ and $\tp\to0$ the ground state tends to that of $\ab X\big(2\cH-\nu\sum_RS^3_R-\la\sum_R(b_R+b_R^*)\big)$, up to a constant. This is the operator of \cite{Small}, whose Theorems 2.1(a) and 2.2(iv) hold with one $\delta$ for all $0\le D\le1$ and with $\av{b_R+b_R^*}\ge0.04$. The field term is of second order in $\tp$ and even, so it does not mix with the links to this order.\end{proof}
+\begin{proof}[Proof of Corollary \ref{cor:plane}] Lemmas \ref{lem:GD} to \ref{lem:red} hold for the square lattice $(\Z/L)^2$ as well. So for fixed $L$ the limit $\tp\to0$ gives $\cP\ge w^2m_L^2$, where $m_L^2=L^{-4}\av{(\sum S^1_R)^2+(\sum S^2_R)^2}$ in the ground state of the two-dimensional magnet with $J_a=1$, $D=D(U)\in(0,1)$. Turn the odd sites by $\pi$ about the third axis: this is the antiferromagnet of \cite{MisakiXXZ} with $g=J_2/J_1=0$, $\eta=D$, and $m_L^2$ is the sum of his normalised squared staggered spin averages in the directions $x$ and $y$ on the even torus. Choose a sequence of sizes along which $m_L^2$ tends to its lower limit and all local correlations converge. By \texttt{magnetization\_limit} the limiting state $\omega$ is a ground state in the sense of that paper, and the two averages tend to the Bragg weights $b_X(\omega)$, $b_Y(\omega)$. By \texttt{uniform\_transition}, $b_X(\omega)+b_Y(\omega)\ge\frac1{2000}$ for all $0\le\eta<1$, at $g=0$.\end{proof}
+\begin{proof}[Proof of Corollary \ref{cor:all}] For the link given, $\theta_{00}=1$, $\theta_{\mathsf u\mathsf u}=\theta_{\mathsf v\mathsf v}=-r/\sqrt2$, all others vanish, so $V=V_{00}+r^2V_{\mathsf u\mathsf u}$, and the program finds $V_{00}<0<V_{\mathsf u\mathsf u}$. At $r_*=(-V_{00}/V_{\mathsf u\mathsf u})^{1/2}$ we have $D=0$ and $X=-2r_*^2P<0$. Lemma \ref{lem:red} holds with this link. The limit $\tp\to0$ at fixed $L$ gives hard-core bosons with nearest-neighbour hopping, whose ground state has a condensate of density at least $\frac1{200}\min(\rho,1-\rho)$ in the limit $L\to\infty$ (Theorem 4.1 of \cite{Doped}). For $\rho>\half$ exchange $\ket2$ and $\ket4$.\end{proof}
+
+\section{Computer-assisted steps}\label{sec:computer}
+\begin{table}[t]\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+\toprule
+statement&program 1&program 2\\
+\midrule
+Theorem \ref{thm:two}(i), levels of one square for all $U$ in the interval&\file{square\_a.py p1}: rational matrices, ball arithmetic&\file{binding.py}: exact characteristic polynomials, root balls; also the point where the binding ends\\[2pt]
+(ii), (iii) for all $U$&\file{square\_a.py cover}: \eqref{f} in balls, $4603$ and $4169$ boxes&\file{square\_b.py}: both squares with all electrons, site basis, double precision with pads, $1611$ and $1549$ boxes\\[2pt]
+(iv)&\file{square\_a.py table}: enclosures&\file{square\_b.py}, $H=0$, at the same values of $U$ (\file{compare.py}: equal to $2\cdot10^{-7}$); \file{test\_two\_squares.py}: double precision\\[2pt]
+(v)&\file{square\_a.py links}&\file{links\_scan.py}: all $65535$ sets, double precision\\[2pt]
+Proposition \ref{prop:numbers}&\file{infrared\_a.py}: double precision with a pad&\file{infrared\_b.py}: integers, directed rounding, with the weights that program 1 has found\\[2pt]
+Table \ref{tab:r}&\file{square\_a.py root}: enclosures&\cite{Moriarty} for $U=2$\\
+\bottomrule
+\end{tabular}
+\caption{The computer-assisted steps. The two programs in a row share no code.}\label{tab:prog}
+\end{table}
+Table \ref{tab:prog} lists the steps. \file{square\_a.py} works in the orbitals of Section \ref{sec:why} with python-flint; the number of levels below a value is counted by an $LDL^T$ decomposition in balls. \file{square\_b.py} does not use the formulas \eqref{forms}, \eqref{X}; it applies the link to the product states and solves in the space of both squares. It uses from Section \ref{sec:why} only that the antisymmetric combination $(\ket4\ket{2'}-\ket2\ket{4'})/\sqrt2$, after one hop, has no component in the lowest level of $3+3$ electrons. Its rounding errors are covered by pads of $10^{-9}$, not by interval arithmetic. The controls are inputs that must be refused: the planar link beyond $U=2.6347$, $U$ beyond the end of binding, the layers with $J_3=4$, and a damaged and an incomplete table of weights. A random test of Lemma \ref{lem:loops} finds violations only for $D>1$. The script \file{verify.sh} repeats everything in about six minutes. The programs check finite statements; that these imply the theorems is proved in the text.
+
+\section{What is open}
+(1) \emph{Fixed $\tp$ without a field} in three dimensions, for (A) or (B). The corrections to the magnet are of order $\tp^4$ per square and add up to a multiple of the volume, while the order is not protected by a gap. In two dimensions Moriarty \cite{Moriarty} has shown, for another link, how to overcome this. (2) \emph{Densities other than $\frac34$ with a simple link}: the magnet with $D$ slightly below one in a field, Remark \ref{rem:cond}. (3) \emph{Equal weak bonds}, $s=1$ in (B): a better bound for the magnet with $J_3=4$. (4) Squares that are not weakly coupled: nothing here applies.
+
+\section*{Use of AI tools}
+The proofs, the programs, the checks and this text were made by AI systems under the direction of the author. No human specialist has checked them. The programs and their outputs are at \PaperDataLink.
+
+\begin{thebibliography}{99}
+\bibitem{AN} M. Aizenman, B. Nachtergaele, \emph{Geometric aspects of quantum spin states}, Commun. Math. Phys. \textbf{164} (1994), 17--63.
+\bibitem{Cao} S. Cao, \emph{Rigorous $d$-wave superconductivity in repulsive Hubbard models}, in: Buchou Quantum Research Archive, 21 December 2026, doi:10.5281/zenodo.25488484.
+\bibitem{Chadha} N. Chadha, T. Wang, P. A. Nosov, M. G. Scheer, E. Khalaf, \emph{Establishing N\'eel order in the square-lattice antiferromagnetic Heisenberg model: a bootstrap proof}, preprint, 2 November 2026, arXiv:2611.03241.
+\bibitem{Doped} \PaperAuthor, \emph{Pair order from repulsion away from half filling: a scaling-limit theorem for coupled plaquettes}, preprint, first version 22 December 2026, version 1.3, folder \texttt{pair-order-doped} of \url{https://github.com/arhancanli/physics-papers}.
+\bibitem{Dwave} \PaperAuthor, \emph{Long-range $d$-wave pair order for repulsive electrons on weakly coupled plaquettes with one localised electron each}, preprint, 23 December 2026, folder \texttt{dwave-pair-order}, ibid.
+\bibitem{DLS} F. J. Dyson, E. H. Lieb, B. Simon, \emph{Phase transitions in quantum spin systems with isotropic and nonisotropic interactions}, J. Stat. Phys. \textbf{18} (1978), 335--383.
+\bibitem{Explicit} \PaperAuthor, \emph{Long-range order of $d$-wave electron pairs at explicit couplings in a designed, finely tuned lattice of plaquettes with localised electrons}, preprint, 23 December 2026, folder \texttt{explicit-dwave-order}, ibid.
+\bibitem{FB} H. Falk, L. W. Bruch, \emph{Susceptibility and fluctuation}, Phys. Rev. \textbf{180} (1969), 442--444.
+\bibitem{Goel} D. Goel, \emph{Purely repulsive electrons show the Meissner effect and flux quantization in weakly coupled Hubbard cells}, preprint, December 2026, doi:10.5281/zenodo.25650132 and (29 December 2026) doi:10.5281/zenodo.25747378.
+\bibitem{Huang} X. Huang (GitHub user xiaohuang-6), \emph{Pair order from weakly linked plaquettes} (certified enclosures for the plaquette Hubbard phase diagram), 27 December 2026, \url{https://github.com/xiaohuang-6/hubbard-2d-h5-continuum-xxz-plaquette-order}.
+\bibitem{KLS} T. Kennedy, E. H. Lieb, B. S. Shastry, \emph{Existence of N\'eel order in some spin-$1/2$ Heisenberg antiferromagnets}, J. Stat. Phys. \textbf{53} (1988), 1019--1030.
+\bibitem{KK} K. Kubo, T. Kishi, \emph{Existence of long-range order in the $XXZ$ model}, Phys. Rev. Lett. \textbf{61} (1988), 2585--2587.
+\bibitem{Kuang} GitHub user fykuang02, \emph{H5 $d$-wave pair spectral weight and ordered low-energy states on weakly linked plaquettes}, 29 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/13515}.
+\bibitem{MisakiXXZ} K. Misaki, \emph{N\'eel order and the first-order anisotropy transition in the square-lattice spin-$1/2$ $J_1$--$J_2$ $XXZ$ model} (Lean 4 formalization), 24 and 25 December 2026, doi:10.5281/zenodo.25614150, \url{https://github.com/takkyu2/frustrated-xxz-lean}.
+\bibitem{MisakiPlaq} K. Misaki, \emph{$d$-wave Berezinskii--Kosterlitz--Thouless order and superfluid stiffness in purely repulsive plaquette Hubbard models} (Lean 4 formalization), 29 December 2026, doi:10.5281/zenodo.25771067, \url{https://github.com/takkyu2/plaquette-dwave-bkt-lean}.
+\bibitem{MiSe} A. Mishra, A. Senthilkumar, \emph{Bose--Einstein condensation away from half filling}, preprint, 16 December 2026, doi:10.5281/zenodo.25267559.
+\bibitem{Moriarty} O. Moriarty, \emph{Ground-state pair order in an array of weakly linked repulsive Hubbard plaquettes} (paper and Lean 4 proof), 27 December 2026, \url{https://github.com/OisinMoriarty/plaquette-pair-order}.
+\bibitem{OpenRSI} OpenRSI Foundation, \emph{hubbard-2d-lean}, notes \texttt{H05-plaquette-coherence}, \texttt{H05-plaquette-iterated-order}, \texttt{H05-plaquette-order-to-range}, December 2026, \url{https://github.com/OpenRSI-Foundation/hubbard-2d-lean}.
+\bibitem{ONT} Y. Ozeki, H. Nishimori, Y. Tomita, \emph{Long-range order in antiferromagnetic quantum spin systems}, J. Phys. Soc. Jpn. \textbf{58} (1989), 82--90.
+\bibitem{Plaq} \PaperAuthor, \emph{Pair order in plaquette Hubbard models with an alternating block potential, and N\'eel order at flux $\pi$}, preprint, December 2026, folder \texttt{pair-order-plaquettes} of the collection in \cite{Doped}.
+\bibitem{Prometheus} concorde-blade (GitHub user), \emph{PROMETHEUS, 2D repulsive Hubbard model}, working archive, 21 December 2026, \url{https://github.com/concorde-blade/PROMETHEUS-2D-Repulsive-Hubbard}.
+\bibitem{ST} D. J. Scalapino, S. A. Trugman, \emph{Local antiferromagnetic correlations and $d_{x^2-y^2}$ pairing}, Philos. Mag. B \textbf{74} (1996), 607--610.
+\bibitem{Small} \PaperAuthor, \emph{Order orthogonal to the field in the Heisenberg antiferromagnet on the cubic lattice, in sufficiently small uniform fields at zero temperature}, preprint, 24 December 2026, folder \texttt{order-in-a-small-field} of the collection in \cite{Doped}.
+\bibitem{Tree} \PaperAuthor, \emph{Zero-temperature long-range order of $d$-wave electron pairs away from half filling in a designed Hubbard lattice with hierarchical hopping}, preprint, 24 December 2026, folder \texttt{pair-order-repulsion-tree} of the collection in \cite{Doped}.
+\bibitem{TK} W.-F. Tsai, S. A. Kivelson, \emph{Superconductivity in inhomogeneous Hubbard models}, Phys. Rev. B \textbf{73} (2006), 214510; erratum \textbf{76} (2007), 139902(E).
+\bibitem{Ue} D. Ueltschi, \emph{Random loop representations for quantum spin systems}, J. Math. Phys. \textbf{54} (2013), 083301; arXiv:1301.0811.
+\bibitem{Yang} C. N. Yang, \emph{Concept of off-diagonal long-range order and the quantum phases of liquid He and of superconductors}, Rev. Mod. Phys. \textbf{34} (1962), 694--704.
+\bibitem{YTK} H. Yao, W.-F. Tsai, S. A. Kivelson, \emph{Myriad phases of the checkerboard Hubbard model}, Phys. Rev. B \textbf{76} (2007), 161104(R); arXiv:0706.0761.
+\end{thebibliography}
+\end{document}
