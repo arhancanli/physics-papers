@@ -176,6 +176,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Auger electron or X-ray photon: the decay of a lithium-like ion with a K-shell hole in non-relativistic quantum electrodynamics, for large nuclear charge | `auger-or-x-ray/` | complete |
 | A focused laser beam holds a hydrogen atom for one second: a proof with explicit constants in the classical field | `atom-held-by-a-laser-beam/` | complete |
 | The mean arrival time of a photoelectron: a proof of the Eisenbud-Wigner-Smith formula with the Coulomb logarithm, with explicit error bounds for one weak pulse on hydrogen | `photoelectron-arrival-time/` | complete |
+| Stern-Gerlach splitting of a beam of hydrogen atoms by an explicit current loop, with proved error bounds | `stern-gerlach-current-loop/` | complete |
 
 More papers are added when their last checks are done.
 
