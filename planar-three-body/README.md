@@ -1,6 +1,6 @@
 # Five billion years without collision in a planar model of Sun, Jupiter and Saturn, started from their projected positions of 1 January 2000: a computer-assisted proof
 
-Arhan Canli. Version 2, December 2026.
+Arhan Canli. Version 3, December 2026.
 
 A model: three point masses in one plane. The projection into this plane moves Jupiter by 4.7 million km and Saturn by 21.1 million km out of their real places.
 It is not shown that the solar system is stable. The proofs and programs were made by AI systems; no human specialist has checked them.
@@ -29,6 +29,11 @@ During this time the motion stays within 2600 km (Jupiter) and 11 900 km (Saturn
 relative to the centre of mass. Printed limits: distances from the central body 4.88 to 5.53 au and 8.71 to 10.38 au, distance of the two planets at least
 3.64 au, semi-major axes 5.19 to 5.22 au and 9.48 to 9.62 au, eccentricities 0.022 to 0.064 and 0.005 to 0.092.
 
+## Changes since version 2
+
+Statements, proofs, programs and data are the same. The controls `phi1`, `phi2`, `phi3`, `phi3b`, which version 2 listed as not yet run, have been run and are refused
+(`logs/chain1_controls.log`), and every part of the stage `full` of `verify.sh` has been run.
+
 ## Changes since version 1
 
 Version 1 is about another torus and two slightly different mass ratios. Its theorem remains true; version 2 does not extend it, it proves a new theorem with
@@ -53,11 +58,9 @@ the same method. Text, programs, data and logs of version 1 are in the history o
 - The 2600 and 11 900 km are the size of a bound, not a drift that was observed; the position on the orbit after 5 billion years is not controlled.
 - 7 km uses about 95 per cent of what these data allow: 7.3 km passes in both chains, 7.4 km in none.
 - The two chains share the input, the equations and the text of the paper, but no code.
-- The long computations (C0 to C4, C6 and C7 by both chains, C8) were run part by part with the programs of this folder; the files in `logs/` come from these runs. The stage
-  `full` of `verify.sh` has not been carried out as one single run.
-- Four controls of the stage `full` have not been run at all: the wrong families `phi1`, `phi2`, `phi3`, `phi3b`, which change one coefficient of Phi_1, Phi_2 or Phi_3 at a
-  monomial I_1^n (new in version 2). For them the verdict FAIL in `verify.sh` is what we expect, not what we have seen. The controls `freq`, `mass`, `coef`, `theta1`, `n1x2` and
-  the two refusals of C7 have been run (`logs/chain1_controls.log`).
+- The long computations (C0 to C4, C6 and C7 by both chains, C8) were run part by part with the programs of this folder; the files in `logs/` come from these runs. Afterwards every part
+  of the stage `full` of `verify.sh` was run, all parts passed, and all wrong families were refused (`logs/chain1_controls.log`). The parts were run separately, not as one single run
+  (the scripts used there differ from these only in the name of one shell variable, in the list of balls of the control job and in one printed line).
 
 ## Data
 
@@ -85,7 +88,7 @@ Python 3.9 or newer, a C++17 compiler with 128-bit integers (gcc or clang, 64 bi
 
     python3 -m pip install -r programs/requirements.txt
     sh programs/verify.sh python3 quick out          # 10 to 20 minutes, 1.5 GB; last line: ALL VERIFIED (quick)
-    sh programs/verify.sh python3 full out           # several hours, 10 GB; not yet run as a whole, see Limits; last line should be: ALL VERIFIED (full)
+    sh programs/verify.sh python3 full out           # several hours, 10 GB; last line: ALL VERIFIED (full)
 
 What the stages check:
 
@@ -123,7 +126,7 @@ and so on, see the end of `verify.sh`.
 | `chain1_points.py`, `test_small_family.py`, `test_integrate.cpp`, `test_normal_form.py` | tests that try to refute the bounds; they prove nothing |
 
 `unpack.py` can also write families that are wrong on purpose (freq, mass, coef, theta1, phi1, phi2, phi3, phi3b, n1x2, collide). `verify.sh`
-runs them in the stage `full` and expects the verdict FAIL (`phi1` to `phi3b`: not run yet, see Limits). `logs/four_actions_chain1.log` and `logs/four_actions_chain2.log` are outputs of the last step of version 1
+runs them in the stage `full` and expects the verdict FAIL. `logs/four_actions_chain1.log` and `logs/four_actions_chain2.log` are outputs of the last step of version 1
 (four actions, no scaling) on the present bounds: 3 km passes, 3.5 km does not.
 
 ## Use of AI tools
