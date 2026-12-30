@@ -1,6 +1,6 @@
 # An inequality for the mean conductance of coherent magnetic multilayers with equal or random spacers
 
-Paper: `mean-conductance-multilayers.pdf` (source `mean-conductance-multilayers.tex`), 30 December 2026.
+Paper: `mean-conductance-multilayers.pdf` (source `mean-conductance-multilayers.tex`), version 2, 30 December 2026. Version 2 adds a proof in Lean 4 of a part of the results (folder `lean`, Section 7 of the paper); theorems, proofs, programs and numbers are those of version 1.
 
 **The question.** A stack of thin magnetic layers separated by a normal metal usually conducts better when all layers are magnetised in the same direction than when the directions alternate (giant magnetoresistance). The usual argument adds resistances for each spin. Electrons that stay coherent through the whole stack do not add resistances. Does the order survive?
 
@@ -20,7 +20,14 @@ Paper: `mean-conductance-multilayers.pdf` (source `mean-conductance-multilayers.
 
 **Earlier work.** The positive weights behind the second result are those of K. Frahm (Phys. Rev. Lett. 74, 4706, 1995). Closed averages for N equal joints are announced in the abstract of R. S. Langley (J. Acoust. Soc. Am. 100, 304, 1996; formulas not read); the formula for like layers is therefore counted as known. The exponential growth with random thicknesses was found by J. Mathon (1996, 1997). Read in the relevant parts were Frahm, Wang and Wolfs (arXiv:2610.27532) and the review of Bass; all other works, among them Bauer (1992) and Mathon (1996, 1997), are cited from abstracts, excerpts or secondary sources. We found no earlier comparison of this kind (searches of 30 December 2026).
 
-**Status.** The proofs, the programs and the text were made by AI systems; no human specialist has checked them. Nothing is verified in a proof assistant.
+**Checked in Lean 4** (folder `lean`, with a README of its own):
+- Theorem 1 completely: both closed formulas, the formula for the difference, the strict inequality, the limits for many layers.
+- Theorem 2 for one channel, with fixed or with independent random layers, and Proposition 5 (three layers).
+- Theorem 3, (a) and (b): three dimensions, thick spacers, no average.
+
+**Not checked in Lean:** Theorem 2 and Proposition 4 for two or more channels; Propositions 6 and 7; the examples of Section 5 with reversed order (the Lean folder has two simpler ones); all numbers for real materials.
+
+**Status.** The proofs, the programs, the Lean files and the text were made by AI systems; no human specialist has checked them.
 
 ## How to run the programs (this does not verify the parts proved by hand)
 
@@ -37,4 +44,6 @@ The last line must be `RESULT ALL PASSED`. Four controls inside the script must 
 | `verify.sh` | runs everything, with controls |
 | `logs` | outputs of a complete run |
 
-Licence: CC BY 4.0 (see `LICENSE`). Checksums: `shasum -a 256 -c SHA256SUMS`.
+The Lean files are independent of these programs; `lean/README.md` says how to compile them.
+
+Licence: CC BY 4.0 (see `LICENSE`) for everything except `lean`; the Lean files: Apache 2.0 (see `lean/LICENSE`). Checksums: `shasum -a 256 -c SHA256SUMS`.

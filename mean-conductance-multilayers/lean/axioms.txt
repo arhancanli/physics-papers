@@ -1,0 +1,436 @@
+structure GMR.Scatterer : Type
+number of parameters: 0
+fields:
+  GMR.Scatterer.r : ℂ
+  GMR.Scatterer.t : ℂ
+  GMR.Scatterer.r' : ℂ
+  GMR.Scatterer.t' : ℂ
+constructor:
+  GMR.Scatterer.mk (r t r' t' : ℂ) : GMR.Scatterer
+def GMR.Scatterer.Unitary : GMR.Scatterer → Prop :=
+fun S => !![S.r, S.t'; S.t, S.r'] ∈ Matrix.unitaryGroup (Fin 2) ℂ
+def GMR.Scatterer.Mirror : GMR.Scatterer → Prop :=
+fun S => S.r' = S.r ∧ S.t' = S.t
+def GMR.Scatterer.transmission : GMR.Scatterer → ℝ :=
+fun S => ‖S.t‖ ^ 2
+def GMR.comp : GMR.Scatterer → ℂ → GMR.Scatterer → GMR.Scatterer :=
+fun S₁ u S₂ =>
+  { r := S₁.r + S₁.t' * u ^ 2 * S₂.r * S₁.t / (1 - u ^ 2 * S₁.r' * S₂.r),
+    t := S₂.t * u * S₁.t / (1 - u ^ 2 * S₁.r' * S₂.r),
+    r' := S₂.r' + S₂.t * u ^ 2 * S₁.r' * S₂.t' / (1 - u ^ 2 * S₁.r' * S₂.r),
+    t' := S₁.t' * u * S₂.t' / (1 - u ^ 2 * S₁.r' * S₂.r) }
+def GMR.stack : (ℕ → GMR.Scatterer) → (ℕ → ℂ) → ℕ → GMR.Scatterer :=
+fun S u x => Nat.brecOn x (GMR.stack._f S u)
+def GMR.stackT : (ℕ → GMR.Scatterer) → (ℕ → ℂ) → ℕ → ℝ :=
+fun S u N => (GMR.stack S u (N - 1)).transmission
+def GMR.seen : GMR.Scatterer → GMR.Scatterer → (ℕ → Bool) → Bool → ℕ → GMR.Scatterer :=
+fun A B m s j => if s = m j then A else B
+def GMR.parallel : ℕ → Bool :=
+fun x => true
+def GMR.alternating : ℕ → Bool :=
+fun j => decide (Even j)
+@[reducible] def GMR.phase : MeasureTheory.Measure UnitAddCircle :=
+AddCircle.haarAddCircle
+def GMR.factor : UnitAddCircle → ℂ :=
+fun x => ↑(AddCircle.toCircle x)
+def GMR.factors : {n : ℕ} → (Fin n → UnitAddCircle) → ℕ → ℂ :=
+fun {n} x j => if h : j < n then GMR.factor (x ⟨j, h⟩) else 1
+def GMR.meanTEqual : (ℕ → GMR.Scatterer) → ℕ → ℝ :=
+fun S N => ∫ (x : UnitAddCircle), GMR.stackT S (fun x_1 => GMR.factor x) N ∂GMR.phase
+def GMR.meanTIndep : (ℕ → GMR.Scatterer) → ℕ → ℝ :=
+fun S N =>
+  ∫ (x : Fin (N - 1) → UnitAddCircle), GMR.stackT S (GMR.factors x) N ∂MeasureTheory.Measure.pi fun x => GMR.phase
+def GMR.conductanceEqual : GMR.Scatterer → GMR.Scatterer → (ℕ → Bool) → ℕ → ℝ :=
+fun A B m N => ∑ s, GMR.meanTEqual (GMR.seen A B m s) N
+def GMR.conductanceIndep : GMR.Scatterer → GMR.Scatterer → (ℕ → Bool) → ℕ → ℝ :=
+fun A B m N => ∑ s, GMR.meanTIndep (GMR.seen A B m s) N
+def GMR.flipped : (ℕ → Bool) → ℕ → ℕ :=
+fun m N => Nat.count (fun j => m j = false) N
+def GMR.sampleStack : {Ω : Type} →
+  {N : ℕ} → (Ω → GMR.Scatterer) → (Ω → GMR.Scatterer) → (ℕ → Bool) → Bool → (Fin N → Ω) → ℕ → GMR.Scatterer :=
+fun {Ω} {N} A B m s ω j =>
+  if h : j < N then GMR.seen (A (ω ⟨j, h⟩)) (B (ω ⟨j, h⟩)) m s j else { r := 0, t := 1, r' := 0, t' := 1 }
+def GMR.conductanceRandom : {Ω : Type} →
+  [inst : MeasurableSpace Ω] →
+    MeasureTheory.Measure Ω → (Ω → GMR.Scatterer) → (Ω → GMR.Scatterer) → (ℕ → Bool) → ℕ → ℝ :=
+fun {Ω} [MeasurableSpace Ω] ℙ A B m N =>
+  ∑ s, ∫ (ω : Fin N → Ω), GMR.meanTIndep (GMR.sampleStack A B m s ω) N ∂MeasureTheory.Measure.pi fun x => ℙ
+def GMR.kz : ℝ → ℝ × ℝ → ℝ :=
+fun kF k => √(kF ^ 2 - (k.1 ^ 2 + k.2 ^ 2))
+def GMR.fermiDisc : ℝ → Set (ℝ × ℝ) :=
+fun kF => {k | k.1 ^ 2 + k.2 ^ 2 < kF ^ 2}
+def GMR.conductance3D : ℝ → (ℝ × ℝ → GMR.Scatterer) → (ℝ × ℝ → GMR.Scatterer) → (ℕ → Bool) → (ℕ → ℝ) → ℕ → ℝ :=
+fun kF A B m d N =>
+  ∑ s,
+    (∫ (k : ℝ × ℝ) in GMR.fermiDisc kF,
+        GMR.stackT (GMR.seen (A k) (B k) m s) (fun j => Complex.exp (Complex.I * ↑(GMR.kz kF k * d j))) N) /
+      (2 * Real.pi) ^ 2
+structure GMR.MeasurableLayer (A : ℝ × ℝ → GMR.Scatterer) : Prop
+number of parameters: 1
+fields:
+  GMR.MeasurableLayer.r : Measurable fun k => (A k).r
+  GMR.MeasurableLayer.t : Measurable fun k => (A k).t
+  GMR.MeasurableLayer.r' : Measurable fun k => (A k).r'
+  GMR.MeasurableLayer.t' : Measurable fun k => (A k).t'
+constructor:
+  GMR.MeasurableLayer.mk {A : ℝ × ℝ → GMR.Scatterer} (r : Measurable fun k => (A k).r) (t : Measurable fun k => (A k).t)
+    (r' : Measurable fun k => (A k).r') (t' : Measurable fun k => (A k).t') : GMR.MeasurableLayer A
+def GMR.demo : GMR.Scatterer :=
+{ r := 3 / 5, t := 4 / 5 * Complex.I, r' := 3 / 5, t' := 4 / 5 * Complex.I }
+def GMR.demo2 : GMR.Scatterer :=
+{ r := 4 / 5, t := 3 / 5 * Complex.I, r' := 4 / 5, t' := 3 / 5 * Complex.I }
+def GMR.oneSided : GMR.Scatterer :=
+{ r := 4 / 5, t := 3 / 5, r' := -(4 / 5), t' := 3 / 5 }
+def GMR.demoI : GMR.Scatterer :=
+{ r := 3 / 5 * Complex.I, t := 4 / 5, r' := 3 / 5 * Complex.I, t' := 4 / 5 }
+def GMR.nothing : GMR.Scatterer :=
+{ r := 0, t := 1, r' := 0, t' := 1 }
+def GMR.delta : ℝ → GMR.Scatterer :=
+fun κ =>
+  { r := -(Complex.I * ↑κ) / (1 + Complex.I * ↑κ), t := 1 / (1 + Complex.I * ↑κ),
+    r' := -(Complex.I * ↑κ) / (1 + Complex.I * ↑κ), t' := 1 / (1 + Complex.I * ↑κ) }
+def GMR.barrier : ℝ → ℝ × ℝ → GMR.Scatterer :=
+fun u k => GMR.delta (u / (2 * GMR.kz 1 k))
+def GMR.coin : MeasureTheory.Measure Bool :=
+2⁻¹ • (MeasureTheory.Measure.dirac true + MeasureTheory.Measure.dirac false)
+GMR.comp_waves : ∀ (S₁ S₂ : GMR.Scatterer) (u a b c d e f d₂ : ℂ),
+  1 - u ^ 2 * S₁.r' * S₂.r ≠ 0 →
+    b = S₁.r * a + S₁.t' * d →
+      c = S₁.t * a + S₁.r' * d →
+        d₂ = S₂.r * (u * c) + S₂.t' * e →
+          d = u * d₂ →
+            f = S₂.t * (u * c) + S₂.r' * e →
+              b = (GMR.comp S₁ u S₂).r * a + (GMR.comp S₁ u S₂).t' * e ∧
+                f = (GMR.comp S₁ u S₂).t * a + (GMR.comp S₁ u S₂).r' * e
+@GMR.theorem_one : ∀ {A B : GMR.Scatterer},
+  A.Unitary →
+    B.Unitary →
+      A.Mirror →
+        B.Mirror →
+          A.t ≠ 0 →
+            B.t ≠ 0 →
+              have a := ‖A.r‖;
+              have b := ‖B.r‖;
+              have α := Real.artanh a;
+              have β := Real.artanh b;
+              have s := α + β;
+              have d := α - β;
+              (∀ (N : ℕ),
+                  2 ≤ N →
+                    have n := N / 2;
+                    have m := N - n;
+                    have c₁ := if Even N then 1 else Real.cosh d;
+                    have c₂ := if Even N then 1 else Real.cosh s;
+                    GMR.meanTEqual (fun x => A) N = 1 - a * Real.tanh (↑N * α) ∧
+                      GMR.meanTEqual (fun j => if Even j then A else B) N =
+                          1 - ((a + b) * Real.tanh (↑m * α + ↑n * β) + (a - b) * Real.tanh (↑m * α - ↑n * β)) / 2 ∧
+                        GMR.conductanceEqual A B GMR.parallel N - GMR.conductanceEqual A B GMR.alternating N =
+                            (a + b) * Real.sinh (↑N * s) *
+                                (1 / (Real.cosh (↑N * s) + c₁) - 1 / (Real.cosh (↑N * s) + Real.cosh (↑N * d))) +
+                              (a - b) * Real.sinh (↑N * d) *
+                                (1 / (Real.cosh (↑N * d) + c₂) - 1 / (Real.cosh (↑N * s) + Real.cosh (↑N * d))) ∧
+                          (a ≠ b →
+                            GMR.conductanceEqual A B GMR.alternating N < GMR.conductanceEqual A B GMR.parallel N)) ∧
+                Filter.Tendsto (GMR.conductanceEqual A B GMR.parallel) Filter.atTop (nhds (2 - a - b)) ∧
+                  Filter.Tendsto (GMR.conductanceEqual A B GMR.alternating) Filter.atTop (nhds (2 - 2 * max a b)) ∧
+                    Filter.Tendsto
+                      (fun N => GMR.conductanceEqual A B GMR.parallel N - GMR.conductanceEqual A B GMR.alternating N)
+                      Filter.atTop (nhds |a - b|)
+@GMR.independent_spacers : ∀ {A B : GMR.Scatterer},
+  A.Unitary →
+    B.Unitary →
+      A.t ≠ 0 →
+        B.t ≠ 0 →
+          ∀ (m : ℕ → Bool) {N : ℕ},
+            1 ≤ N →
+              Even N →
+                have a := GMR.meanTIndep (fun x => A) N;
+                have b := GMR.meanTIndep (fun x => B) N;
+                have ϑ := ↑(GMR.flipped m N) / ↑N;
+                GMR.conductanceIndep A B m N ≤ a ^ (1 - ϑ) * b ^ ϑ + a ^ ϑ * b ^ (1 - ϑ) ∧
+                  a ^ (1 - ϑ) * b ^ ϑ + a ^ ϑ * b ^ (1 - ϑ) ≤ a + b ∧ GMR.conductanceIndep A B GMR.parallel N = a + b
+@GMR.independent_spacers_strict : ∀ {A B : GMR.Scatterer},
+  A.Unitary →
+    B.Unitary →
+      A.t ≠ 0 →
+        B.t ≠ 0 →
+          A.transmission ≠ B.transmission →
+            ∀ (m : ℕ → Bool) {N : ℕ},
+              Even N →
+                0 < GMR.flipped m N →
+                  GMR.flipped m N < N → GMR.conductanceIndep A B m N < GMR.conductanceIndep A B GMR.parallel N
+@GMR.alternating_bound : ∀ {A B : GMR.Scatterer},
+  A.Unitary →
+    B.Unitary →
+      A.t ≠ 0 →
+        B.t ≠ 0 →
+          ∀ {n : ℕ},
+            1 ≤ n →
+              GMR.conductanceIndep A B GMR.alternating (2 * n) ≤
+                2 * √(GMR.meanTIndep (fun x => A) (2 * n) * GMR.meanTIndep (fun x => B) (2 * n))
+@GMR.polarisation_form : ∀ {a b : ℝ}, 0 < a → 0 < b → 2 * √(a * b) = (a + b) * √(1 - ((a - b) / (a + b)) ^ 2)
+@GMR.random_layers : ∀ {Ω : Type} [inst : MeasurableSpace Ω] {ℙ : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure ℙ] {A B : Ω → GMR.Scatterer},
+  (∀ (ω : Ω), (A ω).Unitary) →
+    (∀ (ω : Ω), (B ω).Unitary) →
+      (∀ (ω : Ω), (A ω).t ≠ 0) →
+        (∀ (ω : Ω), (B ω).t ≠ 0) →
+          (Measurable fun ω => (A ω).t) →
+            (Measurable fun ω => (B ω).t) →
+              ∀ (m : ℕ → Bool) {N : ℕ},
+                1 ≤ N →
+                  Even N →
+                    have a := GMR.conductanceRandom ℙ A A GMR.parallel N / 2;
+                    have b := GMR.conductanceRandom ℙ B B GMR.parallel N / 2;
+                    have ϑ := ↑(GMR.flipped m N) / ↑N;
+                    GMR.conductanceRandom ℙ A B m N ≤ a ^ (1 - ϑ) * b ^ ϑ + a ^ ϑ * b ^ (1 - ϑ) ∧
+                      a ^ (1 - ϑ) * b ^ ϑ + a ^ ϑ * b ^ (1 - ϑ) ≤ a + b ∧
+                        GMR.conductanceRandom ℙ A B GMR.parallel N = a + b
+@GMR.random_layers_strict : ∀ {Ω : Type} [inst : MeasurableSpace Ω] {ℙ : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure ℙ] {A B : Ω → GMR.Scatterer},
+  (∀ (ω : Ω), (A ω).Unitary) →
+    (∀ (ω : Ω), (B ω).Unitary) →
+      (∀ (ω : Ω), (A ω).t ≠ 0) →
+        (∀ (ω : Ω), (B ω).t ≠ 0) →
+          (Measurable fun ω => (A ω).t) →
+            (Measurable fun ω => (B ω).t) →
+              MeasureTheory.Measure.map (fun ω => (A ω).transmission) ℙ ≠
+                  MeasureTheory.Measure.map (fun ω => (B ω).transmission) ℙ →
+                ∀ (m : ℕ → Bool) {N : ℕ},
+                  Even N →
+                    0 < GMR.flipped m N →
+                      GMR.flipped m N < N → GMR.conductanceRandom ℙ A B m N < GMR.conductanceRandom ℙ A B GMR.parallel N
+@GMR.spin_up_parallel : ∀ {Ω : Type} [inst : MeasurableSpace Ω] (ℙ : MeasureTheory.Measure Ω) (A B : Ω → GMR.Scatterer)
+  (N : ℕ),
+  (∫ (ω : Fin N → Ω), GMR.meanTIndep (GMR.sampleStack A B GMR.parallel true ω) N ∂MeasureTheory.Measure.pi fun x => ℙ) =
+    GMR.conductanceRandom ℙ A A GMR.parallel N / 2
+@GMR.spin_down_parallel : ∀ {Ω : Type} [inst : MeasurableSpace Ω] (ℙ : MeasureTheory.Measure Ω)
+  (A B : Ω → GMR.Scatterer) (N : ℕ),
+  (∫ (ω : Fin N → Ω),
+      GMR.meanTIndep (GMR.sampleStack A B GMR.parallel false ω) N ∂MeasureTheory.Measure.pi fun x => ℙ) =
+    GMR.conductanceRandom ℙ B B GMR.parallel N / 2
+@GMR.three_layers : ∀ {A B : GMR.Scatterer},
+  A.Unitary →
+    B.Unitary →
+      A.t ≠ 0 →
+        B.t ≠ 0 →
+          A.transmission ≠ B.transmission →
+            ∀ (m : ℕ → Bool),
+              0 < GMR.flipped m 3 →
+                GMR.flipped m 3 < 3 → GMR.conductanceIndep A B m 3 < GMR.conductanceIndep A B GMR.parallel 3
+@GMR.three_layers_bound : ∀ {A B : GMR.Scatterer},
+  A.Unitary →
+    B.Unitary →
+      A.t ≠ 0 →
+        B.t ≠ 0 →
+          ∀ (m : ℕ → Bool),
+            have a := GMR.meanTIndep (fun x => A) 3;
+            have b := GMR.meanTIndep (fun x => B) 3;
+            have ϑ := ↑(GMR.flipped m 3) / 3;
+            GMR.conductanceIndep A B m 3 ≤ a ^ (1 - ϑ) * b ^ ϑ + a ^ ϑ * b ^ (1 - ϑ) ∧
+              a ^ (1 - ϑ) * b ^ ϑ + a ^ ϑ * b ^ (1 - ϑ) ≤ a + b ∧ GMR.conductanceIndep A B GMR.parallel 3 = a + b
+@GMR.tendsto_equal : ∀ {kF : ℝ} {A B : ℝ × ℝ → GMR.Scatterer},
+  GMR.MeasurableLayer A →
+    GMR.MeasurableLayer B →
+      (∀ k ∈ GMR.fermiDisc kF, (A k).Unitary) →
+        (∀ k ∈ GMR.fermiDisc kF, (B k).Unitary) →
+          ∀ (m : ℕ → Bool) (N : ℕ),
+            Filter.Tendsto (fun D => GMR.conductance3D kF A B m (fun x => D) N) Filter.atTop
+              (nhds ((∫ (k : ℝ × ℝ) in GMR.fermiDisc kF, GMR.conductanceEqual (A k) (B k) m N) / (2 * Real.pi) ^ 2))
+@GMR.theorem_three_limits : ∀ {kF : ℝ} {A B : ℝ × ℝ → GMR.Scatterer},
+  GMR.MeasurableLayer A →
+    GMR.MeasurableLayer B →
+      (∀ k ∈ GMR.fermiDisc kF, (A k).Unitary) →
+        (∀ k ∈ GMR.fermiDisc kF, (B k).Unitary) →
+          (∀ k ∈ GMR.fermiDisc kF, (A k).Mirror) →
+            (∀ k ∈ GMR.fermiDisc kF, (B k).Mirror) →
+              (∀ k ∈ GMR.fermiDisc kF, (A k).t ≠ 0) →
+                (∀ k ∈ GMR.fermiDisc kF, (B k).t ≠ 0) →
+                  ∀ {N : ℕ},
+                    1 ≤ N →
+                      have a := fun k => ‖(A k).r‖;
+                      have b := fun k => ‖(B k).r‖;
+                      have like := fun x => 1 - x * Real.tanh (↑N * Real.artanh x);
+                      have mixed := fun x y =>
+                        1 -
+                          ((x + y) * Real.tanh (↑(N - N / 2) * Real.artanh x + ↑(N / 2) * Real.artanh y) +
+                              (x - y) * Real.tanh (↑(N - N / 2) * Real.artanh x - ↑(N / 2) * Real.artanh y)) /
+                            2;
+                      Filter.Tendsto (fun D => GMR.conductance3D kF A B GMR.parallel (fun x => D) N) Filter.atTop
+                          (nhds ((∫ (k : ℝ × ℝ) in GMR.fermiDisc kF, like (a k) + like (b k)) / (2 * Real.pi) ^ 2)) ∧
+                        Filter.Tendsto (fun D => GMR.conductance3D kF A B GMR.alternating (fun x => D) N) Filter.atTop
+                          (nhds
+                            ((∫ (k : ℝ × ℝ) in GMR.fermiDisc kF, mixed (a k) (b k) + mixed (b k) (a k)) /
+                              (2 * Real.pi) ^ 2))
+@GMR.tendsto_generic : ∀ {kF : ℝ} {A B : ℝ × ℝ → GMR.Scatterer},
+  GMR.MeasurableLayer A →
+    GMR.MeasurableLayer B →
+      (∀ k ∈ GMR.fermiDisc kF, (A k).Unitary) →
+        (∀ k ∈ GMR.fermiDisc kF, (B k).Unitary) →
+          ∀ (m : ℕ → Bool) {N : ℕ},
+            2 ≤ N →
+              ∀ {d : ℕ → ℝ},
+                (LinearIndependent ℚ fun j => d ↑j) →
+                  Filter.Tendsto (fun D => GMR.conductance3D kF A B m (fun j => D * d j) N) Filter.atTop
+                    (nhds
+                      ((∫ (k : ℝ × ℝ) in GMR.fermiDisc kF, GMR.conductanceIndep (A k) (B k) m N) / (2 * Real.pi) ^ 2))
+@GMR.giant_magnetoresistance_equal : ∀ {kF : ℝ} {A B : ℝ × ℝ → GMR.Scatterer},
+  GMR.MeasurableLayer A →
+    GMR.MeasurableLayer B →
+      (∀ k ∈ GMR.fermiDisc kF, (A k).Unitary) →
+        (∀ k ∈ GMR.fermiDisc kF, (B k).Unitary) →
+          (∀ k ∈ GMR.fermiDisc kF, (A k).Mirror) →
+            (∀ k ∈ GMR.fermiDisc kF, (B k).Mirror) →
+              MeasureTheory.volume {k | k ∈ GMR.fermiDisc kF ∧ (A k).transmission ≠ (B k).transmission} ≠ 0 →
+                ∀ {N : ℕ},
+                  2 ≤ N →
+                    ∃ D₀,
+                      ∀ D > D₀,
+                        GMR.conductance3D kF A B GMR.alternating (fun x => D) N <
+                          GMR.conductance3D kF A B GMR.parallel (fun x => D) N
+@GMR.giant_magnetoresistance_generic : ∀ {kF : ℝ} {A B : ℝ × ℝ → GMR.Scatterer},
+  GMR.MeasurableLayer A →
+    GMR.MeasurableLayer B →
+      (∀ k ∈ GMR.fermiDisc kF, (A k).Unitary) →
+        (∀ k ∈ GMR.fermiDisc kF, (B k).Unitary) →
+          MeasureTheory.volume {k | k ∈ GMR.fermiDisc kF ∧ (A k).transmission ≠ (B k).transmission} ≠ 0 →
+            ∀ {N : ℕ},
+              2 ≤ N →
+                Even N ∨ N = 3 →
+                  ∀ {d : ℕ → ℝ},
+                    (LinearIndependent ℚ fun j => d ↑j) →
+                      ∃ D₀,
+                        ∀ D > D₀,
+                          GMR.conductance3D kF A B GMR.alternating (fun j => D * d j) N <
+                            GMR.conductance3D kF A B GMR.parallel (fun j => D * d j) N
+@GMR.two_layers_agree : ∀ {A B : GMR.Scatterer},
+  A.Unitary →
+    B.Unitary →
+      A.Mirror →
+        B.Mirror →
+          A.t ≠ 0 →
+            B.t ≠ 0 →
+              1 -
+                  ((‖A.r‖ + ‖B.r‖) * Real.tanh (Real.artanh ‖A.r‖ + Real.artanh ‖B.r‖) +
+                      (‖A.r‖ - ‖B.r‖) * Real.tanh (Real.artanh ‖A.r‖ - Real.artanh ‖B.r‖)) /
+                    2 =
+                1 / (1 + GMR.res A + GMR.res B)
+GMR.one_layer : ∀ (A B : GMR.Scatterer),
+  GMR.conductanceEqual A B GMR.parallel 1 = A.transmission + B.transmission ∧
+    GMR.conductanceEqual A B GMR.alternating 1 = A.transmission + B.transmission
+GMR.no_difference : ∀ (A : GMR.Scatterer) (N : ℕ),
+  GMR.conductanceEqual A A GMR.alternating N = GMR.conductanceEqual A A GMR.parallel N
+GMR.instance_one : (∀ (N : ℕ),
+    2 ≤ N →
+      GMR.conductanceEqual GMR.demo GMR.demo2 GMR.alternating N <
+        GMR.conductanceEqual GMR.demo GMR.demo2 GMR.parallel N) ∧
+  Filter.Tendsto (GMR.conductanceEqual GMR.demo GMR.demo2 GMR.parallel) Filter.atTop (nhds (3 / 5)) ∧
+    Filter.Tendsto (GMR.conductanceEqual GMR.demo GMR.demo2 GMR.alternating) Filter.atTop (nhds (2 / 5))
+GMR.numbers_two : GMR.conductanceEqual GMR.demo GMR.demo2 GMR.parallel 2 = 481 / 697 ∧
+  GMR.conductanceEqual GMR.demo GMR.demo2 GMR.alternating 2 = 288 / 481
+GMR.instance_two : GMR.conductanceIndep GMR.demo GMR.oneSided (fun j => decide (j ≠ 1)) 4 <
+  GMR.conductanceIndep GMR.demo GMR.oneSided GMR.parallel 4
+GMR.instance_two_random : GMR.conductanceRandom GMR.coin (fun ω => if ω = true then GMR.demo else GMR.nothing)
+    (fun x => GMR.demo) GMR.alternating 6 <
+  GMR.conductanceRandom GMR.coin (fun ω => if ω = true then GMR.demo else GMR.nothing) (fun x => GMR.demo) GMR.parallel
+    6
+GMR.instance_five : GMR.conductanceIndep GMR.demo GMR.oneSided GMR.alternating 3 <
+  GMR.conductanceIndep GMR.demo GMR.oneSided GMR.parallel 3
+@GMR.instance_three_equal : ∀ {N : ℕ},
+  2 ≤ N →
+    ∃ D₀,
+      ∀ D > D₀,
+        GMR.conductance3D 1 (GMR.barrier (1 / 20)) (GMR.barrier (1 / 5)) GMR.alternating (fun x => D) N <
+          GMR.conductance3D 1 (GMR.barrier (1 / 20)) (GMR.barrier (1 / 5)) GMR.parallel (fun x => D) N
+GMR.instance_three_generic : ∃ D₀,
+  ∀ D > D₀,
+    GMR.conductance3D 1 (GMR.barrier (1 / 20)) (GMR.barrier (1 / 5)) GMR.alternating
+        (fun j => D * if j = 0 then 1 else √2) 3 <
+      GMR.conductance3D 1 (GMR.barrier (1 / 20)) (GMR.barrier (1 / 5)) GMR.parallel
+        (fun j => D * if j = 0 then 1 else √2) 3
+@GMR.integrable_equal : ∀ {S : ℕ → GMR.Scatterer},
+  (∀ (j : ℕ), (S j).Unitary) →
+    ∀ (N : ℕ), MeasureTheory.Integrable (fun x => GMR.stackT S (fun x_1 => GMR.factor x) N) GMR.phase
+@GMR.integrable_indep : ∀ {S : ℕ → GMR.Scatterer},
+  (∀ (j : ℕ), (S j).Unitary) →
+    ∀ (N : ℕ),
+      MeasureTheory.Integrable (fun x => GMR.stackT S (GMR.factors x) N) (MeasureTheory.Measure.pi fun x => GMR.phase)
+@GMR.integrable_random : ∀ {Ω : Type} [inst : MeasurableSpace Ω] {ℙ : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure ℙ] {A B : Ω → GMR.Scatterer},
+  (∀ (ω : Ω), (A ω).Unitary) →
+    (∀ (ω : Ω), (B ω).Unitary) →
+      (∀ (ω : Ω), (A ω).t ≠ 0) →
+        (∀ (ω : Ω), (B ω).t ≠ 0) →
+          (Measurable fun ω => (A ω).t) →
+            (Measurable fun ω => (B ω).t) →
+              ∀ (m : ℕ → Bool) (s : Bool) (n : ℕ),
+                MeasureTheory.Integrable (fun ω => GMR.meanTIndep (GMR.sampleStack A B m s ω) (n + 1))
+                  (MeasureTheory.Measure.pi fun x => ℙ)
+@GMR.integrable_3D : ∀ {kF : ℝ} {A B : ℝ × ℝ → GMR.Scatterer},
+  GMR.MeasurableLayer A →
+    GMR.MeasurableLayer B →
+      (∀ k ∈ GMR.fermiDisc kF, (A k).Unitary) →
+        (∀ k ∈ GMR.fermiDisc kF, (B k).Unitary) →
+          ∀ (m : ℕ → Bool) (s : Bool) (d : ℕ → ℝ) (N : ℕ),
+            MeasureTheory.IntegrableOn
+              (fun k =>
+                GMR.stackT (GMR.seen (A k) (B k) m s) (fun j => Complex.exp (Complex.I * ↑(GMR.kz kF k * d j))) N)
+              (GMR.fermiDisc kF) MeasureTheory.volume
+@GMR.conductanceIndep_pos : ∀ {A B : GMR.Scatterer},
+  A.Unitary → B.Unitary → A.t ≠ 0 → B.t ≠ 0 → ∀ (m : ℕ → Bool) {N : ℕ}, 1 ≤ N → 0 < GMR.conductanceIndep A B m N
+@GMR.conductanceRandom_pos : ∀ {Ω : Type} [inst : MeasurableSpace Ω] {ℙ : MeasureTheory.Measure Ω}
+  [MeasureTheory.IsProbabilityMeasure ℙ] {A B : Ω → GMR.Scatterer},
+  (∀ (ω : Ω), (A ω).Unitary) →
+    (∀ (ω : Ω), (B ω).Unitary) →
+      (∀ (ω : Ω), (A ω).t ≠ 0) →
+        (∀ (ω : Ω), (B ω).t ≠ 0) →
+          (Measurable fun ω => (A ω).t) →
+            (Measurable fun ω => (B ω).t) → ∀ (m : ℕ → Bool) {N : ℕ}, 1 ≤ N → 0 < GMR.conductanceRandom ℙ A B m N
+GMR.fixed_phase_fails : ∑ s, GMR.stackT (GMR.seen GMR.nothing GMR.demo GMR.parallel s) (fun x => Complex.I) 2 <
+  ∑ s, GMR.stackT (GMR.seen GMR.nothing GMR.demo GMR.alternating s) (fun x => Complex.I) 2
+GMR.reversed_fails : ¬∀ (A B : GMR.Scatterer),
+    A.Unitary →
+      B.Unitary →
+        A.Mirror →
+          B.Mirror →
+            A.t ≠ 0 →
+              B.t ≠ 0 →
+                ‖A.r‖ ≠ ‖B.r‖ → GMR.conductanceEqual A B GMR.parallel 2 ≤ GMR.conductanceEqual A B GMR.alternating 2
+GMR.thin_spacers_fail : GMR.conductance3D 1 (fun x => GMR.nothing) (fun x => GMR.demoI) GMR.parallel (fun x => 0) 2 <
+  GMR.conductance3D 1 (fun x => GMR.nothing) (fun x => GMR.demoI) GMR.alternating (fun x => 0) 2
+'GMR.comp_waves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.independent_spacers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.independent_spacers_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.alternating_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.polarisation_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.random_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.random_layers_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.spin_up_parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.spin_down_parallel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.three_layers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.three_layers_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.tendsto_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.theorem_three_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.tendsto_generic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.giant_magnetoresistance_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.giant_magnetoresistance_generic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.two_layers_agree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.one_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.no_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.instance_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.numbers_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.instance_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.instance_two_random' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.instance_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.instance_three_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.instance_three_generic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.integrable_equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.integrable_indep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.integrable_random' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.integrable_3D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.conductanceIndep_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.conductanceRandom_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.fixed_phase_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.reversed_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GMR.thin_spacers_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
