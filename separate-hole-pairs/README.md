@@ -39,3 +39,5 @@ The last line must be `RESULT ALL PASSED`. Four controls inside the script must 
 | `logs` | outputs of a complete run; `energies.log` (Table 2) and `section7_other.log` belong to Section 7 |
 
 Licence: CC BY 4.0 (see `LICENSE`). Checksums: `shasum -a 256 -c SHA256SUMS`.
+
+Change of 30 December 2026: one missing line `#include <string>` added in `programs/minima_a.cpp`, which some compilers need; paper, theorems, tables and results unchanged.
