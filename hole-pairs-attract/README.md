@@ -2,7 +2,7 @@
 
 | file | content |
 |---|---|
-| `four-holes-tjz.pdf`, `four-holes-tjz.tex` | the paper (version 1) and its source |
+| `four-holes-tjz.pdf`, `four-holes-tjz.tex` | the paper (version 2, 30 December 2026) and its source |
 | `programs/` | programs, trial states (`states/`), logs of complete runs (`logs/`), `verify_all.sh` |
 | `LICENSE` | CC BY 4.0 |
 | `SHA256SUMS` | checksums of all other files in this folder |
@@ -23,7 +23,9 @@ give zero. The theorem excludes zero in the stated range.
 
 ## Limits
 
-- It is not proved that four holes stay together as one cluster: E(3) + E(1) is not compared. Nothing is proved here about three holes.
+- It is not proved here that four holes stay together as one cluster: E(3) + E(1) is not compared, and nothing is proved here about three holes.
+  Both were done a few hours after version 1, on 24 December 2026, in the folder `hole-clusters`: one cluster of four for g = 1, J >= 1.65, and
+  for 0 <= g <= 1, 2 <= J <= 13.
 - Nothing is proved about phase separation, which concerns a number of holes proportional to the volume.
 - Nothing is said about J/t between 0.3 and 0.4, the range usually given for copper oxides. For the isotropic model on 32 sites at J/t = 0.3
   the exact diagonalisation of Leung (Phys. Rev. B 73 (2006), 014502; arXiv:cond-mat/0511568) finds unbound holes in the ground state, and
@@ -41,6 +43,10 @@ the Hubbard model and in the isotropic t-J model with J = 4 t^2/U, on all suffic
 k and is not computed. That is the range of very small J/t; there all holes lie in one connected ferromagnetic region. Here the exchange has only its
 z part, J_z/t >= 0.9, the ranges and constants are explicit, and only four holes are compared with two pairs. Neither result contains the other. We
 have read the abstract and the statements of the theorems, not the proofs.
+
+## Changes
+
+- Version 2, 30 December 2026: references added, no theorem changed. Version 1: 24 December 2026.
 
 ## How to verify
 
