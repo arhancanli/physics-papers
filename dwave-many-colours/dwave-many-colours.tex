@@ -1,0 +1,626 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+% The certified intervals of doping. The rigorous program gives these; the second program confirms the smaller ones.
+\newcommand{\CertifiedIntervalA}{[0.174,\,0.346]}   % J/t = 0.3, interval arithmetic
+\newcommand{\CertifiedIntervalB}{[0.25,\,0.333]}    % J/t = 0.4, interval arithmetic
+\newcommand{\CertifiedInterval}{[0.19,\,0.32]}      % J/t = 0.3, both programs
+\newcommand{\CertifiedIntervalBoth}{[0.28,\,0.32]}  % J/t = 0.4, both programs
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{patterns}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,pdftitle={Uniform d-wave superconductivity in a t-J model with many colours and a term that suppresses uneven doping},pdfauthor={Arhan Canli}]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\si}{\sigma}
+\newcommand{\de}{\delta}
+\newcommand{\ka}{\kappa}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\tht}{\theta}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\pa}{\partial}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\up}{\uparrow}
+\newcommand{\dn}{\downarrow}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\arsinh}{\operatorname{arsinh}}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title[Uniform d-wave superconductivity in a t-J model with many colours]{Uniform d-wave superconductivity in a t-J model with many colours and a term that suppresses uneven doping}
+\author{\PaperAuthor}
+\date{31 December 2026}
+\subjclass[2020]{Primary 82B10, 82D55; Secondary 81V70, 65G30}
+\keywords{t-J model, d-wave superconductivity, large $N$, symplectic symmetry, BCS functional, superfluid stiffness, phase separation, computer-assisted proof}
+
+\begin{document}
+\begin{abstract}
+The t-J model describes electrons that hop on a square lattice, may not occupy a site twice, and have an exchange interaction $J$ between neighbours. It is a standard model for the d-wave superconductivity of the copper oxides, and whether it has this property is open. We study a family of models in which the electrons have $N$ colours and the symmetry is $\mathrm{Sp}(2N)$; for $N=1$ it is exactly the t-J model. We let $N\to\infty$ at a fixed size of the lattice and a fixed temperature, and then let the size grow.
+
+Two choices are made. The exchange is kept in the form of singlet pairs, the choice of Read and Sachdev; bond order and flux then have no exchange energy, and they are excluded only within this choice. A term $W(n-\text{mean})^2$ on every site keeps the doping even. For $N=1$ it is only a shift of the chemical potential, so the t-J model is not changed. In the limit it is needed: we show, at temperature $0.01\,t$ and with computations in double precision, that without it a state divided into an undoped part and a doped part has a lower free energy than the uniform state. Its physical meaning is that of the Coulomb repulsion between the electrons.
+
+The result: let $W>8t^2/J$, which is $26.7\,t$ for $J/t=0.3$; we have no proof for smaller values, and at doping $0.19$ and temperature $0.01\,t$ the statement is false below $1.25\,t$. For $J/t=0.3$ and doping between $0.174$ and $0.346$, and for $J/t=0.4$ and doping between $0.25$ and $0.333$, there is one transition temperature. Below it uniform d-wave superconductivity is the only equilibrium state, above it the normal state. The transition temperature falls with the doping, while the superfluid stiffness is positive and at most $2t$ times the doping, so there are two different energy scales; the energy gap has four nodes. The proof is computer-assisted: the main inequality is certified by interval arithmetic; the single transition temperature by one program, and the need for $W$ by two programs, in double precision with bounds for the errors of the method and a margin far above the rounding error. That uniform d-wave pairing is the ground state of such a limit at larger doping was found numerically by Vojta, Zhang and Sachdev in 2000, with a $1/r$ repulsion and up to doping $0.25$; new is the proof.
+
+The limit removes a great deal. Antiferromagnetic order has no energy of order $N$, so it cannot compete; one colour may occupy a site twice; and phase fluctuations are absent, even one bond condenses. So nothing follows about the true transition temperature, and the limit has no dome. For finite $N$, and so for the copper oxides, the question stays open. The proofs in this paper were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+\subsection{The question.}
+In the copper oxides electrons repel each other strongly, and yet they form pairs. The pairs have d-wave symmetry: their amplitude changes sign when the crystal is turned by a right angle. Anderson proposed in 1987 that the repulsion itself, through the exchange interaction that it causes between neighbouring spins, is the origin of the pairs \cite{A87}. The t-J model contains just this: hopping $t$, no double occupancy, exchange $J$. Mean-field theories with auxiliary bosons gave d-wave pairs from the exchange \cite{BZA87,KL88}. The approximation in these theories becomes exact, as is generally expected, when the number of spin components grows \cite{AM88,RS91}. What remained was to show, inside such a limit, which state wins. The candidates are many: s-wave pairs, mixtures of s and d, dimers, stripes, flux phases, waves of the pair density, regions with more and with fewer holes. Numerical minimisation \cite{VS99,VZS00} looks at periodic patterns of limited size.
+
+This paper gives a proof for the limit problem: a region of parameters in which uniform d-wave superconductivity is the only equilibrium state among all states of the limit, periodic or not. It says exactly what had to be assumed for it.
+
+\subsection{The model.}\label{s:model}
+Let $L\ge4$ be even. The sites are $x\in(\Z/L\Z)^2$; $V=L^2$. There are $2V$ bonds $b=\av{xy}$ between neighbours; we put $\ep_b=1$ on horizontal and $\ep_b=-1$ on vertical bonds. There are fermions $f_{xsa}$ with spin $s\in\{\up,\dn\}$ and colour $a=1,\dots,N$, and \emph{one} boson $b_x$ on each site, which stands for the holes. With $n_x=\sum_{s,a}f^*_{xsa}f_{xsa}$ the physical space is given by
+\begin{equation}\label{constraint}
+ n_x+b_x^*b_x=N\qquad\text{for every site }x .
+\end{equation}
+Let
+\begin{equation}\label{S}
+ S_b=\tfrac1{\sqrt2}\sum_a\bigl(f_{y\dn a}f_{x\up a}-f_{y\up a}f_{x\dn a}\bigr),\qquad t,J,W>0,\quad 0<\de<1 .
+\end{equation}
+The Hamiltonian is
+\begin{equation}\label{H}
+\begin{aligned}
+ H_N=&-\frac tN\sum_{\av{xy},s,a}\bigl(f^*_{xsa}b_xb_y^*f_{ysa}+\text{h.c.}\bigr)-\frac JN\sum_bS_b^*S_b\\
+ &+\frac WN\sum_x\bigl(n_x-(1-\de)N\bigr)^2-\mu'\sum_xn_x .
+\end{aligned}
+\end{equation}
+The electron is $c_{xsa}=N^{-1/2}b_x^*f_{xsa}$; it does not change when $f_{xsa}$ and $b_x$ are multiplied by the same local phase. A pair of electrons on the bond $b$ is annihilated by $P_b=N^{-1}b^*_xb^*_yS_b$. The operator $S_b$ is invariant under the group $\mathrm{Sp}(2N)$ that acts on the $2N$ values of $(s,a)$; so is $H_N$. The doping is $1-n_x/N$.
+
+\emph{One colour.} For $N=1$ a site is empty or carries one electron. Then $-S_b^*S_b=\mathbf S_x\cdot\mathbf S_y-\tfrac14n_xn_y$, so $H_1$ is the t-J model with its usual density term. Since $n_x^2=n_x$, the third sum is $W(2\de-1)\sum_xn_x$ plus a constant: a shift of the chemical potential, nothing for a fixed number of electrons. For every $W$ the family \eqref{H} therefore contains the same t-J model as its member $N=1$ (whose doping is fixed by $\mu'$ and need not be $\de$). No attraction was added to it: $J$ is the exchange that arises from a strong repulsion $U$, with $J=4t^2/U$ \cite{CSO77}.
+
+\emph{More colours.} For $N\ge2$ the family is a choice, and the reader should know which.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item For $N=1$ the exchange can be written with singlet pairs, as above, or with bond operators $K_b=\sum_{s,a}f^*_{xsa}f_{ysa}$. For large $N$ these forms differ. We keep the pairs, as Read and Sachdev do \cite{RS91}. A term $-(J'/2N)\sum_bK_b^*K_b$ would give bond order and flux an exchange energy of order $N$. Here $J'=0$: flux phases are excluded in our theorems \emph{only within this choice}. Section~\ref{s:bond} has a theorem for $0<J'<J$, but there we have computed no region.
+\item The constraint \eqref{constraint} bounds the sum over the colours. One colour may occupy a site twice.
+\item The term with $W$ is no longer trivial. It costs an energy of order $N$ when the doping is uneven.
+\end{enumerate}
+
+\subsection{Results.}\label{s:results}
+A state of \emph{one} colour is a density matrix $\si$ on the Fock space of the $2V$ modes $f_{xs}$. Write $S^1_b$, $n^1_x$ for the one-colour terms of $S_b$ and $n_x$, let $\ka_b(\si)=\si(\sum_sf^*_{xs}f_{ys})$, $r_x=1-\si(n^1_x)$, and let $S(\si)=-\tr\si\log\si$. On the set of states with $r_x\ge0$ for all $x$ define
+\begin{equation}\label{F}
+ \cF(\si)=-t\sum_b\sqrt{r_xr_y}\;2\re\ka_b(\si)-J\sum_b\ab{\si(S_b^1)}^2+W\sum_x(r_x-\de)^2-\mu'\sum_x(1-r_x)-T\,S(\si).
+\end{equation}
+No symmetry is assumed of $\si$, and it need not be quasi-free.
+
+\begin{theorem}[the limit]\label{T1}
+Fix $L$, $T>0$ and the parameters of \eqref{H}, with $W\ge0$. For $N\to\infty$,
+\[ -\frac TN\log\tr\ee^{-H_N/T}\;\longrightarrow\;\min_\si\cF(\si), \]
+and each limit point of the Gibbs states, restricted to any finite set of colours, is an average $\int m(\dd\si)\,\si\otimes\si\otimes\cdots$ over minimisers $\si$ of $\cF$.
+\end{theorem}
+
+The next theorem uses the state that mean-field theory proposes. For $k\in(-\pi,\pi]^2$ write $c_i=\cos k_i$. Let $\si_\varphi$ be the quasi-free state with one-particle energy and pair field
+\begin{equation}\label{xiD}
+ \xi=-2t\de\,(c_1+c_2)-\mu,\qquad \ee^{\ii\varphi}D,\quad D=2d\,(c_1-c_2),\qquad E=\sqrt{\xi^2+D^2},
+\end{equation}
+where $(\mu,d)$, $d\ge0$, is the solution of the two equations \eqref{G1}, \eqref{G2} below: the mean doping is $\de$, and the pair field reproduces itself. We show that there is exactly one solution (Proposition~\ref{P:saddle}). If $d=0$ this is the normal state $\si_0$. If $d>0$, the pair field is $+d$ on horizontal and $-d$ on vertical bonds (Figure~\ref{fig:signs}).
+
+In plain words the theorem says: \emph{in this model, for these values of the doping, nothing else than uniform d-wave pairing occurs below $T_c$.}
+
+\begin{theorem}[uniform d-wave superconductivity]\label{T2}
+Let $W>8t^2/J$, and let
+\[ J/t=0.3,\ \de\in\CertifiedIntervalA\qquad\text{or}\qquad J/t=0.4,\ \de\in\CertifiedIntervalB. \]
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item There is exactly one $T_c=T_c(\de)$ such that the solution for the infinite lattice has $d>0$ for $T<T_c$ and $d=0$ for $T\ge T_c$. It satisfies $0<T_c\le J/4$, and $T_c$ falls strictly when $\de$ grows in the interval.
+\item For every $T>0$ there is $L_0(\de,T)$ such that for all even $L\ge L_0$ and a suitable $\mu'$ the minimisers of $\cF$ are exactly the states $\si_\varphi$, $0\le\varphi<2\pi$, of the torus of size $L$; for $T<T_c$ they have $d>0$, for $T>T_c$ there is only $\si_0$.
+\item In both cases, for $N\to\infty$, the Gibbs states converge on every finite set of colours to $\int_0^{2\pi}\frac{\dd\varphi}{2\pi}\,\si_\varphi\otimes\si_\varphi\otimes\cdots$. The doping tends to $\de$ on every site, and for all bonds $b,b'$, at every distance,
+\begin{equation}\label{pairs}
+ \frac1{N^2}\,\av{P_b^*P_{b'}}\;\longrightarrow\;\frac{2\de^2d^2}{J^2}\;\ep_b\ep_{b'} .
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+So every rival is excluded together with every mixture: dimers, stripes, waves of the pair density, s-wave pairs, $d+\ii s$, uneven doping, spin order. The last word needs care, and so do ``flux'' and ``uneven doping''; see Section~\ref{s:changes}. Parts of the proof are done by computer: see Table~\ref{tab:cert}.
+
+Let electrons see a vector potential $A$ in direction 1: the hopping from $x$ to $x+e_1$ gets the factor $\ee^{\ii A}$. Theorem~\ref{T1} holds for each $A$; let $f_L(A)$ be the limit of the free energy per colour and site. The second derivative at $A=0$ is the superfluid stiffness per colour.
+
+\begin{theorem}[two scales and nodes]\label{T3}
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item For all $L,T,J,W,\de$: if a minimiser of $\cF$ has the mean doping $\bar\de$, then $f_L(A)-f_L(0)\le t\bar\de A^2$. The stiffness is at most $2t\bar\de$.
+\item In the setting of Theorem~\ref{T2} with $T\ne T_c$, $f_L$ is smooth at $0$ and $f_L''(0)\to\rho$ for $L\to\infty$, where $\rho=0$ for $T>T_c$ and, for $T<T_c$, with $g(E)=\tanh(E/2T)/E$,
+\begin{equation}\label{rho}
+ \rho=\int\frac{\dd^2k}{(2\pi)^2}\,4t\de\,d^2(c_1-c_2)^2\bigl[4t\de(1+c_1c_2)+\mu(c_1+c_2)\bigr]\frac{-g'(E)}{E},\qquad 0<\rho\le\frac{8}{\pi^2}\,t\de .
+\end{equation}
+\item There, for $T<T_c$, $E$ vanishes at exactly four points $k$, those with $c_1=c_2=-\mu/4t\de$. For $T\to0$, with the limits $\rho(0)>0$ and $d(0)>0$,
+\begin{equation}\label{linear}
+ \rho(T)=\rho(0)-\frac{2\ln2}{\pi}\,\frac{t\de}{d(0)}\,T+O(T^2).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+The pair scale $T_c$ falls with the doping; the stiffness is bounded by a multiple of the doping and so vanishes with it (Figure~\ref{fig:scales}). At $N=\infty$ this does \emph{not} give a dome: $T_c$ is the pair scale, and it is largest near doping zero.
+
+\begin{theorem}[the term with $W$ is needed]\label{T4}
+Let $T=0.01\,t$ and $W=0$, and let $J/t=0.3$, $\de\in[0.174,0.30]$ or $J/t=0.4$, $\de\in[0.25,0.333]$. Then for all large $L$ the uniform states $\si_\varphi$ do not minimise $\cF$, for any $\mu'$: a state with the same number of particles, which consists of a strip covered by undoped dimers and a doped strip, has a lower value. For $J/t=0.3$ and $\de=0.19$ this holds for every $W<1.25\,t$.
+\end{theorem}
+
+The last step of the proof is a computation in double precision with a margin, by two programs, not in interval arithmetic (Table~\ref{tab:cert}).
+
+Theorem~\ref{T2} assumes much more, $W>26.7\,t$ for $J/t=0.3$ and $W>20\,t$ for $J/t=0.4$. What happens between $1.25\,t$ and $26.7\,t$ is not decided here.
+
+\subsection{What the limit changes, and the order of the limits.}\label{s:changes}
+Table~\ref{tab:changes} compares the member $N=1$ with the limit. The order of the limits is part of each theorem: (1) $N\to\infty$, at fixed $L$, $T$ and $A$; (2) $A\to0$, only for the stiffness; (3) $L\to\infty$ at fixed $T$, where $L_0$ depends on $T$ and $\de$; (4) $T\to0$, only in \eqref{linear}. We exchange none of them. In \eqref{pairs} the colours play the role that the volume usually has: even a single bond ``condenses'' for $N\to\infty$. At finite $N$ a plane has no long-range order at $T>0$ \cite{H67}. So \eqref{pairs} is not a statement about a large plane at any finite $N$, and $T_c$ is the temperature at which pairs form, not the true transition temperature.
+
+\begin{table}[h]\centering\small
+\caption{The t-J model and the limit.}\label{tab:changes}
+\begin{tabular}{p{3.3cm}p{5.2cm}p{6.1cm}}
+\toprule
+ & $N=1$ (t-J model) & limit $N\to\infty$ of this paper\\
+\midrule
+double occupancy & forbidden & only the sum over colours is bounded; in $\si_\varphi$ a given colour has a site doubly occupied with probability $((1-\de)/2)^2$\\
+term with $W$ & shift of the chemical potential & cost of order $N$ for uneven doping; needed (Theorem~\ref{T4})\\
+antiferromagnetic order & exchange energy $-J/2$ per bond in the N\'eel state, the largest term at small doping & no exchange energy of order $N$; cannot compete\\
+bond order, flux & exchange can be written with pairs or with bonds & no exchange energy, because we keep the pairs only\\
+phase fluctuations & present & absent\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Spin order.} The minimum of $\cF$ is over all states of one colour, also those with N\'eel order, and these lose. But they lose for a simple reason: the one-colour N\'eel state has $\si(S^1_b)=0$, so its exchange energy per colour is zero in the limit. This is a property of the family with many colours. It is no evidence about $N=1$, where antiferromagnetism is the main rival at small doping.
+
+\emph{Uneven doping.} Since the term with $W$ does nothing for $N=1$, there is not one limit but a family of them, and they disagree: uniform pairing for large $W$, separation for $W=0$. For $N=1$ Emery, Kivelson and Lin argued in 1990 that the holes separate \cite{EKL90}. Goel announced in December 2026 a proof that in the square-lattice t-J model at $T=0$ they do so at light doping for each fixed sufficiently small $J/t$ \cite{G26}. That theorem concerns a doping that tends to zero with $J/t$, ours a doping above $0.17$; but it shows that the large-$N$ limit with large $W$ must not be read as a picture of the t-J model at light doping. In a material the Coulomb repulsion, which the t-J model leaves out, keeps the density even. This is the reading that we propose for $W$.
+
+\subsection{Earlier work.}
+The idea that the exchange binds the pairs is Anderson's \cite{A87}; the mean-field theory with auxiliary bosons is due to Baskaran, Zou and Anderson \cite{BZA87}; Kotliar and Liu found its d-wave solution in 1988 \cite{KL88}. Affleck and Marston introduced large numbers of colours for these models \cite{AM88}, Read and Sachdev the symplectic form with singlet pairs \cite{RS91,SR91}. Vojta and Sachdev \cite{VS99} and Vojta, Zhang and Sachdev \cite{VZS00} studied the doped model in this limit by numerical minimisation at $T=0$ over patterns with up to 32 sites. Besides uniform d-wave pairing they found stripes, dimers and mixed states. Without a long-range repulsion the holes separate; with a $1/r$ repulsion there are stripes at small doping and uniform d-wave pairs at larger doping. Their Figure~7 is a phase diagram for $J/t=0.4$, $T=0$ and doping up to $0.25$. Uniform d-wave pairing begins there at a doping of about $0.14$ if the strength $V$ of the repulsion is $t$, and of about $0.25$ if it is $0.1\,t$; for $V$ above about $2.5\,t$ the charges form a crystal. So uniform d-wave pairing at larger doping, and the separation without a repulsion, were known numerically. Our theorems agree with this picture and prove a part of it, with a repulsion on the site instead of the $1/r$ law; in our intervals no crystal appears with it, however strong it is. Flint and Coleman \cite{FC12} treated the t-J model with a symplectic group and a constraint that also excludes pairs on one site; for d-wave pairs they recover the earlier mean-field solutions.
+
+On the mathematical side, Bach, Lieb and Solovej determined all minimisers of the generalised Hartree--Fock functional of the Hubbard model, which contains the BCS functional, in several cases, among them the half-filled band \cite{BLS94}. Convexity in the square of the one-particle matrix, which we use in Lemma~\ref{L:klein}, is the tool of Kennedy and Lieb \cite{KL87}. Deuchert, Geisinger, Hainzl and Loss proved for the two-dimensional BCS functional with a radial interaction that translation symmetry is not broken in an interval of temperature below the critical one \cite{DGHL18}. For one colour, preprints of December 2026 announce proofs of algebraic d-wave pair order in repulsive Hubbard models that are built from weakly coupled small clusters \cite{Mi26}, of algebraic order of pairs with the symmetry $d_{xy}$ in the Hubbard model on the square lattice at weak repulsion and far from half filling \cite{Ca26}, and of the absence of superconductivity at half filling in the t-J model with an added repulsion $U$ \cite{Fa26}. They concern other models or doping zero, and no limit of many colours. The linear law \eqref{linear} is known from d-wave theory \cite{LW97}; the proportionality of stiffness and doping is known from experiment \cite{U89}. The method of the limit $N\to\infty$ is taken from our paper \cite{C26}.
+
+\subsection{What is new, and where we searched.}
+New, as far as we found, is the proof that in the limit no other state has the same or a lower free energy, at all temperatures and in an explicit region of the doping, together with the proof, in double precision, that the term with $W$ cannot be dropped. The physics (d-wave pairing at this doping in this kind of limit) has been expected since 1988.
+
+We searched on 31 December 2026: DataCite, which lists Zenodo and arXiv records, for the time since 30 October 2026 (nine groups of words on d-wave, t-J, large $N$, colours, symplectic symmetry, slave bosons, separation of holes, uniqueness of minimisers; 128 titles, filtered by the words of the theorems); repositories, issues and pull requests on GitHub and two public forums of open problems (eight and five groups of words, titles); the arXiv listings of November and December 2026 in three categories (titles); DataCite and Crossref since 2024 (12 queries, the most relevant records); the web (three queries); and the reference lists of \cite{G26} (25 entries) and \cite{Mi26} (64 entries), none of them on many colours. The archive HAL was not searched. We opened the abstracts of \cite{FC12,VS99,VZS00,DGHL18,BLS94,G26,Ca26,Mi26,Fa26} and the text and figures of \cite{VZS00}; the older papers are cited from general knowledge, with their bibliographic data checked.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[scale=.92]
+\foreach \x in {0,1,2,3} \foreach \y in {0,1,2,3} { \draw[very thick,blue!70!black] (\x-.5,\y)--(\x+.5,\y); \draw[very thick,red!75!black,densely dashed] (\x,\y-.5)--(\x,\y+.5); }
+\foreach \x in {0,1,2,3} \foreach \y in {0,1,2,3} \fill (\x,\y) circle (2pt);
+\node[blue!70!black] at (1.5,-.95) {\small $+d$ on horizontal bonds,}; \node[red!75!black] at (1.5,-1.4) {\small $-d$ on vertical bonds};
+\begin{scope}[shift={(8,1.5)},scale=.72]
+\fill[red!12] (-3.1416,-3.1416) rectangle (3.1416,3.1416);
+\fill[blue!14] (-3.1416,-3.1416)--(0,0)--(3.1416,-3.1416)--cycle; \fill[blue!14] (-3.1416,3.1416)--(0,0)--(3.1416,3.1416)--cycle;
+\draw (-3.1416,-3.1416) rectangle (3.1416,3.1416); \draw[gray] (-3.1416,-3.1416)--(3.1416,3.1416) (-3.1416,3.1416)--(3.1416,-3.1416);
+\foreach \sx in {1,-1} \foreach \sy in {1,-1} { \draw[thick,domain=0:2.4137,samples=70,smooth,variable=\s] plot ({\sx*\s},{\sy*rad(acos(.253-cos(deg(\s))))}); \fill (\sx*1.4439,\sy*1.4439) circle (3pt); }
+\node at (0,2.78) {$+$}; \node at (0,-2.78) {$+$}; \node at (2.78,0) {$-$}; \node at (-2.78,0) {$-$}; \node at (0,0) [fill=white,inner sep=1pt] {\small $\xi<0$};
+\node[below] at (0,-3.2) {\small $k_1$}; \node[left] at (-3.2,0) {\small $k_2$};
+\end{scope}
+\end{tikzpicture}
+\caption{The d-wave state. Left: the pair field on the bonds. Right: the Brillouin zone with the line $\xi=0$ (thick, for $J/t=0.3$, $\de=0.20$, $T=0$) and the signs $+$, $-$ of $D=2d(\cos k_1-\cos k_2)$. The energy $E$ vanishes at the four marked points.}\label{fig:signs}
+\end{figure}
+
+\section{The limit of many colours}\label{s:limit}
+\subsection{The space.}\label{s:space}
+By \eqref{constraint} the number of bosons on $x$ is $N-n_x$. So the physical space is the subspace $n_x\le N$ (all $x$) of the Fermi space of $N$ colours; let $\Pi$ be its projection. There
+\begin{equation}\label{hop}
+ f^*_{xsa}b_xb_y^*f_{ysa}=f^*_{xsa}f_{ysa}\,\bigl[(N-n_x)(N-n_y+1)\bigr]^{1/2},
+\end{equation}
+where $n$ is read before the hop. The root vanishes at $n_x=N$, so the hop does not leave the subspace. There is one state of the bosons for each $n_x$: the bosons contribute no entropy, and their amplitude is a function of $n_x$. That is why they become classical; no condensation of bosons is assumed. Put $\hat r_x=1-n_x/N$. The difference of $(N-n_y+1)^{1/2}$ and $(N-n_y)^{1/2}$ is at most $1$, and $\nm{\sum_{s,a}f^*_{xsa}f_{ysa}}\le2N$. Hence on the range of $\Pi$
+\begin{equation}\label{HN}
+ \frac{H_N}N=-t\sum_{\av{xy}}\Bigl(\frac1N\sum_{s,a}f^*_{xsa}f_{ysa}\sqrt{\hat r_x\hat r_y}+\text{h.c.}\Bigr)-J\sum_b\frac{S_b^*}N\frac{S_b}N+W\sum_x(\hat r_x-\de)^2-\mu'\sum_x\frac{n_x}N+O(N^{-1/2})
+\end{equation}
+in norm. Let $P_a=(-1)^{\text{number of fermions of colour }a}$ and $f_{xsa}=P_1\cdots P_{a-1}\tilde f_{xsa}$. The $\tilde f$ of different colours commute, so the Fermi space becomes $(\C^{4^V})^{\otimes N}$, and products of an even number of operators of one colour do not change their form. All sums in \eqref{HN} are sums over $a$ of such one-colour operators.
+
+\subsection{Lower bound.}
+Let $\rho_N$ be the Gibbs state on the range of $\Pi$, regarded as a density matrix of $N$ colours. It is invariant under permutations of the colours, and even in each colour because $P_a$ commutes with $H_N$ and $\Pi$. By the theorem of de Finetti--St\o rmer \cite{S69} the restrictions to finite sets of colours converge, along a subsequence, to $\int m(\dd\si)\si^{\otimes\infty}$ with a probability measure $m$ on one-colour states.
+
+\emph{Energy.} The spectrum of $\hat r_x$ in $\rho_N$ lies in $[0,1]$, and the moments of $\hat r_x$ converge to those of $r_x(\si)$ under $m$. So $r_x(\si)\in[0,1]$ for $m$-almost all $\si$. Approximate $\sqrt{uv}$ on $[0,1]^2$ by a polynomial $p(u,v)$ up to $\eta$. In a product of finitely many colour averages, terms with equal colours contribute $O(1/N)$. Hence the mean of the first sum in \eqref{HN}, with $p$ in place of the root, tends to $\int m(\dd\si)\,2\re\ka_b(\si)p(r_x,r_y)$, and the two replacements cost $O(\eta)$. In the same way $N^{-2}\av{S_b^*S_b}\to\int m(\dd\si)\ab{\si(S_b^1)}^2$. So the energy per colour converges to $\int m\,(\cF+TS)$.
+
+\emph{Entropy.} By subadditivity $\limsup S(\rho_N)/N\le S(\rho^{(k)})/k$ for each $k$, where $\rho^{(k)}=\int m(\dd\si)\si^{\otimes k}$. Cut the compact space of states into finitely many parts $Q_j$ of small diameter, and let $\bar\si_j$ be the barycentre of $m$ in $Q_j$. Then $S(\rho^{(k)})\le\sum_jm(Q_j)\,k\,S(\bar\si_j)+\log\#\{Q_j\}$. Let $k\to\infty$ and refine the parts: $\limsup S(\rho_N)/N\le\int m(\dd\si)S(\si)$.
+
+Since $-T\log\tr\ee^{-H_N/T}=\tr\rho_NH_N-TS(\rho_N)$, both together give
+\begin{equation}\label{lower}
+ \liminf_N\Bigl(-\frac TN\log\tr\ee^{-H_N/T}\Bigr)\ge\int m(\dd\si)\cF(\si)\ge\min\cF .
+\end{equation}
+
+\subsection{Upper bound.}
+$\cF$ is continuous on a compact set. Mixing a state with the vacuum makes all $r_x>0$ at a small cost, so let $\si$ have all $r_x>0$. We may take $\si$ even: the average with its image under $P$ changes no energy and does not lower the entropy. Let $\rho=\si^{\otimes N}$. The law of $n_x$ in $\rho$ is that of a sum of $N$ independent bounded variables with mean $1-r_x<1$; so by Hoeffding's inequality $p:=\tr\rho\Pi\ge1-V\ee^{-cN}$ with $c>0$. Let $\rho_\Pi=\Pi\rho\Pi/p$.
+
+\emph{Entropy.} Pinching does not lower the entropy, so $NS(\si)\le S(\Pi\rho\Pi+\Pi^\perp\rho\Pi^\perp)\le\log2+S(\rho_\Pi)+(1-p)NV\log4$.
+
+\emph{Energy.} Extend \eqref{hop} to the whole space by $[(N-n_x)_+(N-n_y+1)_+]^{1/2}$. The hops $N\to N+1$ and $N+1\to N$ then have the amplitude zero, so the extended operator $\hat H$ commutes with $\Pi$; the other terms conserve every $n_x$. Since $\nm{\hat H}\le CN$, the mean of $\hat H$ in $\rho_\Pi$ differs from that in $\rho$ by at most $2CN(1-p)/p$. In $\rho$ the law of large numbers holds for all colour averages, so $\tr\rho\hat H/N\to\cF(\si)+TS(\si)$.
+
+By the Gibbs variational principle $-T\log\tr\ee^{-H_N/T}\le\tr\rho_\Pi H_N-TS(\rho_\Pi)\le N\cF(\si)+o(N)$. With \eqref{lower} the limit is $\min\cF$, and $m$ is carried by minimisers. This proves Theorem~\ref{T1}.\qed
+
+\begin{remark}\label{R:phase}
+$\rho_N$ commutes with $\sum_xn_x$. So $m$ is invariant under $f\mapsto\ee^{\ii\alpha}f$. If the minimisers are the circle $\{\si_\varphi\}$, then $m$ is the uniform measure on it. With a vector potential, \eqref{HN} has $\ee^{\pm\ii A}$ in the hopping, and the proof is the same.
+\end{remark}
+
+\section{The uniform solution}\label{s:uniform}
+Write $\tau=t\de$, $\av{\cdot}$ for the mean over $k\in\frac{2\pi}L\Z^2$ (torus) or over $(-\pi,\pi]^2$ (infinite lattice), and
+\begin{equation}\label{theta}
+ \tht=\frac{\tanh(E/2T)}E\quad\Bigl(\tfrac1{2T}\text{ if }E=0\Bigr),\qquad \Lam=\av{\tht\,(c_1-c_2)^2}.
+\end{equation}
+The state $\si_\varphi$ has the doping $\av{\xi\tht}$, and on a bond $\ka_b=\ka$ and $\si_\varphi(S_b^1)=-\ep_b\ee^{\ii\varphi}d\,\Lam/\sqrt2$ with
+\begin{equation}\label{kappa}
+ \ka=-\tfrac12\av{\xi\tht\,(c_1+c_2)} .
+\end{equation}
+The gap equations are
+\begin{align}
+ &\av{\xi\tht}=\de,\label{G1}\\
+ &d>0\ \text{ and }\ \Lam=\frac2J,\qquad\text{or}\qquad d=0\ \text{ and }\ \Lam\le\frac2J .\label{G2}
+\end{align}
+
+\begin{proposition}\label{P:saddle}
+For all $\de\in(0,1)$, $T>0$ and $J,t>0$ there is exactly one solution $(\mu,d)$, $d\ge0$. It depends continuously on $(\de,T)$, and smoothly where $d>0$. The solutions of the torus converge to that of the infinite lattice when $L\to\infty$. We have $d>0$ if and only if $\Lam>2/J$ at $d=0$ and the $\mu$ that solves \eqref{G1} there. Always $\ka\ge0$, and $d=0$ if $T\ge J/4$.
+\end{proposition}
+\begin{proof}
+Let $s=d^2\ge0$ and
+\begin{equation}\label{G}
+ \cG(\mu,s)=-\mu\de-2T\av{\log2\cosh(E/2T)}+\frac{4s}J,\qquad E^2=\xi^2+4s(c_1-c_2)^2 .
+\end{equation}
+The function $v\mapsto\log2\cosh(\ab v/2T)$, $v\in\R^2$, is strictly convex, so $\cG$ is strictly concave in $\mu$. The function $z\mapsto-2T\log2\cosh(\sqrt z/2T)$ has the derivative $-\tht/2$, which increases strictly in $z$; so $\cG$ is strictly convex in $s$. Moreover
+\[ \pa_\mu\cG=\av{\xi\tht}-\de,\qquad \pa_s\cG=\frac4J-2\Lam . \]
+So \eqref{G1}, \eqref{G2} say: $\mu$ maximises $\cG(\cdot,s)$ and $s$ minimises $\cG(\mu,\cdot)$ on $[0,\infty)$; $(\mu,s)$ is a saddle point. Let $(\mu_1,s_1)$, $(\mu_2,s_2)$ be two of them with $s_1\ne s_2$. Then $\cG(\mu_1,s_1)\ge\cG(\mu_2,s_1)>\cG(\mu_2,s_2)$, and the same with $1$ and $2$ exchanged: a contradiction. For a given $s$ the maximiser $\mu$ is unique, since $\av{\xi\tht}$ decreases strictly in $\mu$.
+
+\emph{Existence.} For given $s$, $\xi\tht$ increases strictly in $\xi$ from $-1$ to $1$, so \eqref{G1} has a solution $\mu(s)$, continuous in $s$. If $\Lam\le2/J$ at $s=0$ we are done. Otherwise $\Lam$ at $(\mu(s),s)$ is larger than $2/J$ at $s=0$ and at most $\av{\ab{c_1-c_2}}/2d\to0$ for $s\to\infty$, since $\tht\le1/E\le1/\ab D$; so it takes the value $2/J$. This also gives the criterion for $d>0$. The solutions stay in a compact set when $(\de,T)$ does, and $\av\cdot$ on the torus converges to the integral uniformly on compact sets; by uniqueness each limit point is the solution. That gives both kinds of continuity. The Hessian of $\cG$ in $(\mu,s)$ has the determinant $\cG_{\mu\mu}\cG_{ss}-\cG_{\mu s}^2<0$, so for $d>0$ the solution is smooth.
+
+\emph{Sign of $\ka$.} The map $k\mapsto(\pi-k_2,\pi-k_1)$ keeps $c_1-c_2$ and changes the sign of $c_1+c_2$ ($L$ is even). At fixed $D$ the function $\xi\tht$ increases in $\xi$, that is, decreases in $c_1+c_2$. So $\av{(c_1+c_2)\xi\tht}\le0$. Finally $\tht<1/2T$ except at $E=0$, so $\Lam<\av{(c_1-c_2)^2}/2T=1/2T\le2/J$ for $T\ge J/4$.
+\end{proof}
+
+The condition on which everything rests is an inequality for two means:
+\begin{equation}\label{C}
+ B:=\av{\tht\,c_1c_2}<0\qquad\text{and}\qquad M:=\av{\tht\,(\cos2k_1-c_1c_2)}>0. \tag{C}
+\end{equation}
+
+\section{No other state has a lower free energy}\label{s:min}
+For a Hermitian matrix $h$ and a symmetric matrix $D$ over the sites (complex entries) let
+\begin{equation}\label{Gh}
+\begin{aligned}
+ G(h,D)&=\min_\si\Bigl\{\si\Bigl(\sum_{s,x,y}f^*_{xs}h_{xy}f_{ys}+\sum_{x,y}\bigl(D_{xy}f^*_{x\up}f^*_{y\dn}+\text{h.c.}\bigr)\Bigr)-TS(\si)\Bigr\}\\
+ &=\tr h-T\tr\log2\cosh\frac{H}{2T},\qquad H=\begin{pmatrix}h&D\\D^*&-h^{\mathsf T}\end{pmatrix}.
+\end{aligned}
+\end{equation}
+The minimiser is the Gibbs state of $(h,D)$, and only that. (Write the quadratic form with $(f_\up,f^*_\dn)$; then $H$ is the one-particle matrix, the constant is $\tr h$, and $\tr H=0$.)
+
+\begin{lemma}\label{L:klein}
+Let $h_*,D_*$ be the matrices of $\xi$ and $D$ in \eqref{xiD} on the torus, let $\Theta$ be the matrix of $\tht$, and let $h=h_*+\eta$ where $\eta$ is Hermitian with zero diagonal. Then for each symmetric $D$
+\begin{equation}\label{klein}
+ G(h,D)-G(h_*,D_*)\ge-\tr\Theta h_*\eta-\tfrac12\tr\eta\Theta\eta-\tfrac14\tr\Theta(DD^*+D^*D-2D_*^2),
+\end{equation}
+with equality only if $H^2=H_*^2$.
+\end{lemma}
+\begin{proof}
+$G(h,D)=\tr h+\tr f(H^2)$ with $f(z)=-T\log2\cosh(\sqrt z/2T)$, and $f'(z)=-\tanh(\sqrt z/2T)/(4\sqrt z)$ increases strictly: $f$ is strictly convex. By Klein's inequality $\tr f(X)-\tr f(X_*)\ge\tr f'(X_*)(X-X_*)$, with equality only for $X=X_*$. Now $h_*$ and $D_*$ are real, symmetric and commute, so $H_*^2$ is $h_*^2+D_*^2$ in both diagonal blocks and has no other blocks; $f'(H_*^2)=-\frac14\Theta$ in both blocks. The diagonal blocks of $H^2$ are $h^2+DD^*$ and $(h^2)^{\mathsf T}+D^*D$; the other blocks do not contribute to the trace. Since $\Theta$ is symmetric, $\tr\Theta(h^2)^{\mathsf T}=\tr\Theta h^2$, and $\tr\Theta(h^2-h_*^2)=2\tr\Theta h_*\eta+\tr\eta\Theta\eta$.
+\end{proof}
+
+\begin{lemma}\label{L:forms}
+Assume \eqref{C}. {\rm(a)} For each complex field $(D_b)$ on the bonds, regarded as a symmetric matrix, $\frac14\tr\Theta(DD^*+D^*D)\le\Lam\sum_b\ab{D_b}^2$, with equality only if $D_b=z\,\ep_b$ with a constant $z$. {\rm(b)} For each Hermitian $\eta$ on the bonds, $\frac12\tr\eta\Theta\eta\le\Lam\sum_b\ab{\eta_b}^2$.
+\end{lemma}
+\begin{proof}
+Let $A_0=\av\tht$ and $A_2=\av{\tht\cos2k_1}$. Since $\tht$ is even in $k_1$ and $k_2$ and symmetric, $\Lam=A_0+A_2-2B$, and $M=A_2-B$. The entries of $\Theta$ at the differences $0$, $2e_i$, $e_1\pm e_2$ are $A_0$, $A_2$, $B$.
+
+(a) Write $D_{x,x+e_i}=\sum_q\hat d_i(q)\ee^{\ii q\cdot(x+e_i/2)}$, $q\in\frac{2\pi}L\Z^2\cap(-\pi,\pi]^2$. The site $y$ has four neighbours, so
+\[ \tfrac14\tr\Theta(DD^*+D^*D)=\tfrac12\sum_y\sum_{x,x'\sim y}\Theta_{xx'}D_{x'y}\overline{D_{xy}}=V\sum_q\hat d(q)^*\,m_q\,\hat d(q), \]
+\[ m_q=\begin{pmatrix}A_0+A_2\cos q_1&2B\cos\frac{q_1}2\cos\frac{q_2}2\\2B\cos\frac{q_1}2\cos\frac{q_2}2&A_0+A_2\cos q_2\end{pmatrix}, \]
+and $\sum_b\ab{D_b}^2=V\sum_q\ab{\hat d(q)}^2$. Let $u=\cos^2(q_1/2)$, $v=\cos^2(q_2/2)$. The diagonal of $\Lam-m_q$ is $2(\ab B+A_2(1-u))$, $2(\ab B+A_2(1-v))$, and the other entry has the modulus $2\ab B\sqrt{uv}$. If $A_2\ge0$, the matrix is $\ge0$. If $A_2=-a<0$, let $c=\ab B-a=M>0$. Half the diagonal entries are $c+au$, $c+av>0$, and a quarter of the determinant is
+\begin{equation}\label{det}
+ (c+au)(c+av)-(a+c)^2uv=c^2(1-uv)+ca(u+v-2uv)\ge0,
+\end{equation}
+because $u+v\ge2\sqrt{uv}\ge2uv$. In both cases zero is an eigenvalue only if $uv=1$, that is $q=0$; there the zero vector of $\Lam-m_0$ is $(1,-1)$.
+
+(b) Here $\tr\eta\Theta\eta=\sum_y\sum_{x,x'\sim y}\overline{\eta_{xy}}\,\Theta_{xx'}\eta_{x'y}$. The matrix $\Theta$ between the four neighbours of $y$ has the eigenvalues $A_0+A_2+2B$, $A_0+A_2-2B=\Lam$ and, twice, $A_0-A_2$. The first is $\Lam+4B<\Lam$, the last $\Lam-2M<\Lam$. The sum over $y$ meets each bond twice.
+\end{proof}
+
+\begin{proposition}\label{P:min}
+Let $L\ge4$ be even, $(\mu,d)$ the solution of \eqref{G1}, \eqref{G2} on the torus, and $\mu'=\mu+4t\ka$. Assume \eqref{C} and $W>8t^2/J$; or, instead of \eqref{C}, $T>J/4$. Then $\cF(\si)\ge\cF(\si_0)$ for all $\si$, with equality exactly for the states $\si_\varphi$, $0\le\varphi<2\pi$.
+\end{proposition}
+\begin{proof}
+Let $\si$ be a state with $r_x\ge0$, $u_x=r_x-\de$. Put $D_b=-J\si(S^1_b)/\sqrt2$, and let $h$ have the entries $-t\sqrt{r_xr_y}$ on the bonds and $-\mu$ on the diagonal. Since $-J\ab z^2=\frac2J\ab{D}^2+2\sqrt2\re(\bar Dz)$ for $D=-Jz/\sqrt2$, and $\sqrt2S^1_b=f_{y\dn}f_{x\up}+f_{x\dn}f_{y\up}$,
+\begin{equation}\label{sq}
+ \cF(\si)\ge G(h,D)+\frac2J\sum_b\ab{D_b}^2+W\sum_xu_x^2+(\mu-\mu')\sum_x(1-r_x),
+\end{equation}
+with equality iff $\si$ is the Gibbs state of $(h,D)$. For $\si=\si_\varphi$ the same expression with $h_*$, $\ee^{\ii\varphi}D_*$, $u=0$ is $\cF(\si_\varphi)$: \eqref{G1} gives the density, \eqref{G2} gives $D_b=\ee^{\ii\varphi}d\ep_b$. Let $\eta=h-h_*$, so $\eta_b=-t(\sqrt{r_xr_y}-\de)$.
+
+\emph{Linear terms.} On a bond $(\Theta h_*)_b=\av{\xi\tht c_1}=-\ka$, so $-\tr\Theta h_*\eta=2\ka\sum_b\eta_b$. As $\ka\ge0$ and $\sqrt{r_xr_y}\le(r_x+r_y)/2$, this is at least $-2t\ka\sum_b\frac{u_x+u_y}2=-4t\ka\sum_xu_x$. The last term of \eqref{sq} contributes $-(\mu-\mu')\sum u_x=4t\ka\sum u_x$ to the difference. Together they are $\ge0$.
+
+\emph{Quadratic terms.} The terms with $D_*$ give $\frac12\tr\Theta D_*^2-\frac2J2Vd^2=2Vd^2(\Lam-\frac2J)=0$ by \eqref{G2}. By Lemma~\ref{L:klein}, Lemma~\ref{L:forms} and $\Lam\le2/J$
+\begin{equation}\label{diff}
+ \cF(\si)-\cF(\si_\varphi)\ge\Bigl[\frac2J\sum_b\ab{D_b}^2-\tfrac14\tr\Theta(DD^*+D^*D)\Bigr]-\frac2J\sum_b\eta_b^2+W\sum_xu_x^2 .
+\end{equation}
+The bracket is $\ge0$. The geometric mean lies between its factors, so $\eta_b^2\le t^2\max(u_x^2,u_y^2)\le t^2(u_x^2+u_y^2)$, and each site is on four bonds: $\frac2J\sum_b\eta_b^2\le\frac{8t^2}J\sum_xu_x^2$. So \eqref{diff} is at least $(W-8t^2/J)\sum_xu_x^2\ge0$.
+
+\emph{Equality} forces $u=0$, so $h=h_*$, and equality in Lemma~\ref{L:klein}: $DD^*=D_*^2$. If $d=0$ then $D=0$. If $d>0$ then $\Lam=2/J$, the bracket vanishes, $D_b=z\ep_b$ by Lemma~\ref{L:forms}, and $\ab z=d$. Finally $\si$ is the Gibbs state of $(h_*,\ee^{\ii\varphi}D_*)$.
+
+If $T>J/4$, then $d=0$, and $\Theta\le1/2T<2/J$ replaces Lemma~\ref{L:forms}: $\frac14\tr\Theta(DD^*+D^*D)\le\frac1{2T}\sum_b\ab{D_b}^2$ and $\frac12\tr\eta\Theta\eta\le\frac1{2T}\sum_b\eta_b^2$.
+\end{proof}
+
+\begin{corollary}[no spin order of order $N$]\label{C:spin}
+Under the assumptions of Proposition~\ref{P:min} let $\rho_N$ be \emph{any} states of the physical space, not assumed symmetric, with $N^{-1}(\tr\rho_NH_N-TS(\rho_N))\to\min\cF$. Let $X_N$ be an image under $\mathrm{Sp}(2N)$ of $\sum_aw_a(n_{x\up a}-n_{x\dn a})$ with $\ab{w_a}\le1$. Then $N^{-1}\tr\rho_NX_N\to0$.
+\end{corollary}
+\begin{proof}
+Rotate $X_N$ to the diagonal form; $H_N$ does not change. Order the colours by $w_a$ and cut them into $q$ blocks of $N/q$ colours (up to a rest of $q$ colours); replace $w$ by its mean $\bar w_i$ in the block $i$. The error of $N^{-1}\tr\rho_NX_N$ is at most $4/q$. Average $\rho_N$ over the permutations inside the blocks and over the parities $P_a$: energy and mean of $X_N$ stay, the entropy does not fall. Group the colours into $N/q$ cells with one colour of each block and apply Section~\ref{s:limit} to cells. A limit point is $\int m(\dd\omega)\omega^{\otimes\infty}$ with states $\omega$ of one cell, whose one-colour marginals we call $\omega_1,\dots,\omega_q$. With $\bar\omega=\frac1q\sum\omega_i$ the energy per colour is that of $\bar\omega$, and $\frac1qS(\omega)\le\frac1q\sum S(\omega_i)\le S(\bar\omega)$. So $\min\cF\ge\int m\,\cF(\bar\omega)$. Hence $\bar\omega=\si_\varphi$ and, by strict concavity of the entropy, $\omega_i=\si_\varphi$ for all $i$, $m$-almost surely. This state is a spin singlet, so the limit of $N^{-1}\tr\rho_NX_N$ is at most $4/q$ in modulus; $q$ is arbitrary.
+\end{proof}
+
+\section{The certificates}\label{s:cert}
+Proposition~\ref{P:min} reduces Theorem~\ref{T2}(b) to condition \eqref{C} on a three-dimensional set of $(\de,T,\text{solution})$. This is done by computer.
+
+\subsection{The box.}\label{s:box}
+Choose units with $\tau=t\de=1$ and put $m=-\mu/\tau$, $y=d/\tau$, $j=J/t$, and $T$ for $T/\tau$. So $\xi=m-2(c_1+c_2)$, $D=2y(c_1-c_2)$. Let $a(m,y,T)=\av{\xi\tht}$ and $K(m,y,T)=\av{\tht(c_1-c_2)^2}$. The gap equations are
+\begin{equation}\label{units}
+ a=\de,\qquad K=2\de/j\ (y>0)\quad\text{or}\quad K\le2\de/j\ (y=0).
+\end{equation}
+
+\begin{lemma}\label{L:box}
+{\rm(a)} $a$ is odd in $m$ and increases in $m$; so solutions have $m>0$, and $m<m_1$ if $a(m_1,\cdot,\cdot)>\de$. {\rm(b)} Solutions have $y\le\frac2{\pi^2}\frac j\de$, and $T\le\frac j{4\de}$ if $T\le J/4$ in the old units. {\rm(c)} $\tht$ decreases in $E$ and in $T$; $\xi\tht$ increases in $\xi$, and its modulus decreases in $\ab D$ and $T$.
+\end{lemma}
+\begin{proof}
+(a) $k\mapsto(\pi-k_1,\pi-k_2)$ and (c). (b) $\tht\le1/\ab D$ gives $K\le\av{\ab{c_1-c_2}}/2y=\frac4{\pi^2y}$. (c) $\tanh(x)/x$ decreases, and $\pa_\xi(\xi\tht)=\tht\,(1-\xi^2/E^2)+(\xi^2/E^2)\sech^2(E/2T)/2T\ge0$.
+\end{proof}
+
+Both programs cover the whole box $[0,m_1]\times[0,y_1]\times[0,T_1]$ by smaller boxes. No equation is solved. A small box is \emph{excluded} if the bounds of $a$ and $K$ on it contradict \eqref{units} for all $\de$ in the interval, and \emph{certified} if $M>0$ and $B<0$ on it; otherwise it is divided. Boxes with $T=0$ in them are included: there $\tht=1/E$.
+
+\subsection{Program 1: interval arithmetic (\file{second/boxes.cpp}).}\label{s:P1}
+Let $u=(k_1+k_2)/2$, $v=(k_1-k_2)/2$, $C=\cos u\cos v$, $S=\sin u\sin v$. Then $c_1+c_2=2C$, $c_1-c_2=-2S$, $z:=E^2=(m-4C)^2+16y^2S^2$. The integrands are $\tht$ times $\xi$, $4S^2$, $C^2+3S^2-1$ (for $M$) and $C^2-S^2$ (for $B$). The mean over the zone is the mean over $(u,v)\in[0,\pi/2]^2$ and over the two signs of $C$. The square is divided into cells adaptively.
+
+\begin{lemma}\label{L:P1}
+{\rm(a)} $\tht=4T\sum_{n\ge0}(w_n^2+z)^{-1}$ with $w_n=(2n+1)\pi T$. So $\tht$, $-\tht_z$ and $\tht_{zz}$ are positive, decreasing and convex in $z$, and at $z=0$ they are $\frac1{2T}$, $\frac1{24T^3}$, $\frac1{120T^5}$. They decrease in $T$. {\rm(b)} On a square cell $Q$ with side $2h$ the mean of a smooth $\phi$ is $\phi(\text{centre})+\frac{h^2}6(\phi_{uu}(p)+\phi_{vv}(q))$ with two points $p,q\in Q$ (up to an average over $p$). {\rm(c)} On a cell with $v<u$, let $a_1,a_2$ be the lengths of the ranges of $\xi$ and $D=4yS$. Then
+\begin{equation}\label{node}
+ \int_Q\tht\,\dd u\,\dd v\le\int_Q\frac{\dd u\,\dd v}E\le\frac{2\bigl(a_1\arsinh(a_2/a_1)+a_2\arsinh(a_1/a_2)\bigr)}{\min_Q16y(\sin^2u-\sin^2v)} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+(a) The series is the partial fraction expansion of $\tanh$. With $x=E/2T$, $-\tht_z=(\tanh x-x\sech^2x)/2E^3$ and $\tht_{zz}=(3\tanh x-3x\sech^2x-2x^2\sech^2x\tanh x)/4E^5$. At fixed $E$ the numerators increase in $x$: their derivatives are $2x\sech^2x\tanh x$ and $2x\sech^2x\,(\tanh x-x\sech^2x+2x\tanh^2x)$. (b) Use the midpoint rule with remainder in $u$, then in $v$. (c) The map $(u,v)\mapsto(\xi,D)$ is injective for $v<u$, because $C\pm S=\cos(u\mp v)$; its Jacobian is $16y(\sin^2u-\sin^2v)$. The image lies in a rectangle $a_1\times a_2$, and $\int1/r$ over such a rectangle is largest if it is centred at $0$; there it is the numerator.
+\end{proof}
+The second derivatives in (b) are bounded with (a) and the chain rule; the formulas are in \file{second/METHOD.md}. Every operation is rounded outward by at least one unit in the last place; $\sin$, $\cos$ and $\exp$ are computed by series with a bound for the remainder. The program writes the tree of all boxes with their bounds. A second script reads the tree, checks in exact rational arithmetic that the boxes cover the whole box, and decides each verdict again.
+
+\subsection{Program 2: double precision, other quadrature (\file{cert.cpp}).}\label{s:P2}
+\begin{lemma}\label{L:strip}
+{\rm(a)} Let $\sinh\alpha=\pi T/(2\sqrt2\sqrt{1+y^2})$. If one of $k_1,k_2$ is given an imaginary part of modulus at most $\alpha$, then $\re E^2\ge-(\pi T)^2/2$ and $\ab\tht\le1/T$. If an integrand is bounded there by $8/T$, the midpoint rule with $2n$ points in each direction has an error of at most $2\cdot2\cdot\frac8T(\ee^{2n\alpha}-1)^{-1}$. {\rm(b)} For $0\le T\le T_u$, $0\le\tht_T-\tht_{T_u}\le2/(E(\ee^{E/T_u}+1))$; and $\int_Q\dd^2k/E\le2\sqrt{\pi\ab{Q'}}/\min_Q(8y\ab{\sin k_1\sin k_2})$, where $\ab{Q'}$ is the area of the image of $Q$ under $(\xi,D)$.
+\end{lemma}
+\begin{proof}
+(a) For $k_1=p+\ii\alpha'$ the imaginary parts of $\xi$ and $D$ are $2\sin p\sinh\alpha'$ and $-2y\sin p\sinh\alpha'$, so $\re E^2\ge-4(1+y^2)\sinh^2\alpha$. In the series of Lemma~\ref{L:P1}(a) then $\ab{w_n^2+E^2}\ge\frac12w_n^2$. The error bound for periodic analytic functions is standard \cite{TW14}. (b) $\tht_0-\tht_{T_u}=(1-\tanh(E/2T_u))/E$; the Jacobian of $(\xi,D)$ is $8y\sin k_1\sin k_2$, and among sets of equal area a disc maximises $\int1/r$.
+\end{proof}
+At each point of the grid the integrands are bounded over the box by Lemma~\ref{L:box}(c). Sums are taken row by row, so with at most $n\le10^5$ points in a row the rounding error is below $10^{-9}$; the smallest $T$ of a grid is $6\cdot10^{-4}$, and there an error of $10^{-15}$ in $E$ changes $\tht$ by less than $10^{-9}$. All sums are widened by $10^{-6}$. The two programs share no code and no quadrature.
+
+\subsection{One transition temperature.}\label{s:Tc}
+In the normal state put $x=\xi/2T$, $p=\sech^2x$, $w=(x\,p-\tanh x)/x^2=\frac{\dd}{\dd x}\frac{\tanh x}x$, and let $\Gamma=(c_1-c_2)^2$. Then $a=\av{\tanh x}$ and $K=\av{\Gamma\tanh(x)/x}/2T$ at $y=0$.
+\begin{lemma}\label{L:Tc}
+Suppose that at each $(m,T)$ with $a(m,0,T)=\de$, $K(m,0,T)=2\de/j$ and $\de\in[\de_0,\de_1]$ we have
+\begin{align}
+ &\av{\Gamma p}\av p-\av{\Gamma w}\av{x\,p}>0,\label{T1c}\\
+ &\av p\Bigl\langle\Gamma\Bigl(\frac{\tanh x}x-p\Bigr)\Bigr\rangle-\av{\Gamma w}\av{\tanh x-x\,p}>0.\label{T2c}
+\end{align}
+Then for each $\de\in[\de_0,\de_1]$ there is exactly one $T_c$ as in Theorem~\ref{T2}(a), and $T_c/t$ falls strictly in $\de$.
+\end{lemma}
+\begin{proof}
+At fixed $\de$ let $m(T)$ solve $a=\de$ and $K_\de(T)=K(m(T),0,T)$. By Proposition~\ref{P:saddle}, $d>0$ iff $K_\de(T)>2\de/j$. For $T\to\infty$, $K_\de\le1/2T\to0$. For $T\to0$, $m(T)$ tends to the solution of $\av{\operatorname{sgn}\xi}=\de$, which lies in $(0,4)$; the line $\xi=0$ is then a curve on which $\Gamma>0$ except at four points, so $\int\Gamma\tht$ grows like $\log(1/T)$. So $K_\de$ takes the value $2\de/j$. We have $a_m=\av p/2T$, $a_T=-\av{xp}/T$, $K_m=\av{\Gamma w}/4T^2$, $K_T=-\av{\Gamma p}/2T^2$. The derivative of $K_\de$ is $K_T-K_ma_T/a_m$, which is negative iff $K_Ta_m-K_ma_T<0$, and that is \eqref{T1c}. A differentiable function whose derivative is negative wherever it takes a given value takes it only once.
+
+In units of $t$ the transition temperature is $\de T$. Differentiating $a=\de$, $K=2\de/j$ along the curve gives $T'=(K_m-\frac2ja_m)/(K_ma_T-K_Ta_m)$. The denominator is positive, and with $2\de/j=K$ the inequality $(\de T)'<0$ reads $a_m(K+TK_T)>K_m(a+Ta_T)$, which is \eqref{T2c}.
+\end{proof}
+The program \file{onetc.cpp} covers the rectangle of $(m,T)$ in the same way. That $m<1.6$ is part of the certificate of Section~\ref{s:P1}, which contains $a(1.6,y,T)>\de$ for all $y$ and $T$ of the box. For $\sinh\alpha=\pi T/4$ the imaginary part of $x$ is at most $\pi/4$; there $\ab p\le2$, $\ab{\tanh x}\le1$, $\ab{\tanh(x)/x}\le2$, $\ab w\le2$, $\ab{xp}\le2$, because $\tanh(x)/x=\int_0^1\sech^2(\lambda x)\dd\lambda$, and all integrands are at most $17$. Over a box they are bounded with their monotonicity and with $\ab{w'}\le\frac23$, $\ab w\le\min(0.385,x^{-2})$, $\ab{(xp)'}\le1$, $\ab{(\tanh(x)/x-p)'}\le1.16$ on the real line. For the boxes with $T=0$ we use $\ab{a(m,0,T)-a(m,0,T_u)}\le\av p$ at $T_u$. This program works in double precision, with all means widened by $10^{-7}$.
+
+\subsection{Results.}
+\begin{table}[h]\centering\footnotesize
+\caption{What is certified, and by what. ``Rigorous'' means interval arithmetic with a check of the coverage in exact arithmetic. ``Double'' means double precision with bounds for all errors of the method and a margin far above the rounding error.}\label{tab:cert}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{llll}
+\toprule
+statement & $J/t=0.3$ & $J/t=0.4$ & program\\
+\midrule
+\eqref{C}, every $T$, rigorous & $\CertifiedIntervalA$ & $\CertifiedIntervalB$ & \file{second/boxes.cpp}\\
+\eqref{C}, every $T$, double & $\CertifiedInterval$ & $\CertifiedIntervalBoth$ & \file{cert.cpp}\\
+\eqref{C}, \emph{both programs} & $\CertifiedInterval$ & $\CertifiedIntervalBoth$ & \\
+one $T_c$, falling; double & $\CertifiedIntervalA$ & $\CertifiedIntervalB$ & \file{onetc.cpp}\\
+Theorem~\ref{T4}; double, \emph{both programs} & $[0.174,\,0.30]$ & $[0.25,\,0.333]$ & \file{separation.py},\\
+ & & & \file{separation2.py}\\
+\midrule
+\eqref{C} false at $T=0$, floating point & $\de=0.15$: $tM=-0.198$ & $\de=0.24$: $tM=-0.023$ & \file{second/boxes.cpp}\\
+ & & $\de=0.35$: $tM=-0.047$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the certified boxes of the rigorous program $\tau M\ge7\cdot10^{-7}$ and $\tau B\le-0.07$. The last lines of Table~\ref{tab:cert} show that condition \eqref{C} fails not far outside the intervals; so the intervals are close to what this method can give. This does not mean that another state wins there.
+
+\begin{proof}[Proof of Theorem~\ref{T2}]
+(a) is Lemma~\ref{L:Tc} with the certificate, and $T_c\le J/4$ is in Proposition~\ref{P:saddle}. (b) If $T>J/4$, use Proposition~\ref{P:min} without \eqref{C}. If $T\le J/4$, the solution of the infinite lattice satisfies \eqref{C}. By Proposition~\ref{P:saddle} the solutions of the torus converge to it, and the means are continuous for $T>0$; so for $L\ge L_0$ they satisfy \eqref{C}, and $d>0$ if $T<T_c$. For $T>T_c$ the criterion for $d=0$ is a strict inequality, so it also holds for large $L$. Proposition~\ref{P:min} then gives the minimisers. (c) follows from Theorem~\ref{T1} and Remark~\ref{R:phase}: $\si_\varphi(S_b^1)=-\sqrt2\,d\,\ee^{\ii\varphi}\ep_b/J$ by \eqref{G2}, and $b_x^*b_y^*b_{x'}b_{y'}/N^2\to\de^2$.
+\end{proof}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[width=12.6cm,height=7.2cm,xmin=0,xmax=0.38,ymin=0,ymax=0.105,xlabel={doping $\de$},ylabel={$T/t$},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},scaled y ticks=false,xticklabel style={/pgf/number format/fixed},legend style={font=\footnotesize,at={(0.99,0.98)},anchor=north east,draw=none}]
+\fill[blue!13] (axis cs:0.174,0) rectangle (axis cs:0.346,0.105);
+\fill[pattern=north east lines,pattern color=red!45] (axis cs:0.25,0) rectangle (axis cs:0.333,0.105);
+\addplot[thick,blue!70!black] coordinates {(.05,.0724)(.08,.0688)(.10,.0659)(.12,.0626)(.14,.0590)(.16,.0550)(.18,.0505)(.19,.0481)(.20,.0456)(.22,.0399)(.24,.0335)(.25,.0299)(.26,.0263)(.28,.0192)(.30,.0130)(.31,.0104)(.32,.0082)(.34,.0047)};
+\addplot[thick,red!75!black,densely dashed] coordinates {(.05,.0979)(.08,.0949)(.10,.0923)(.12,.0892)(.14,.0858)(.16,.0819)(.18,.0776)(.20,.0728)(.22,.0674)(.24,.0612)(.26,.0541)(.28,.0460)(.29,.0416)(.30,.0370)(.31,.0324)(.32,.0279)(.34,.0195)};
+\node[blue!70!black,font=\footnotesize] at (axis cs:0.212,0.012) {d-wave}; \node[font=\footnotesize] at (axis cs:0.212,0.098) {normal};
+\legend{$T_c$ for $J/t=0.3$,$T_c$ for $J/t=0.4$}
+\end{axis}
+\end{tikzpicture}
+\caption{The certified region. The full blue strip belongs to $J/t=0.3$, the hatched strip to $J/t=0.4$; in them the theorem holds at every temperature $T>0$: d-wave below the curve of the same colour, normal above it. Outside the strips the curves show where the uniform solution of the gap equations has $d>0$; there we do not claim that it is the equilibrium state. The curves are drawn in floating point. $T_c$ is the temperature of pair formation in the limit $N\to\infty$, not the true transition temperature at finite $N$.}\label{fig:region}
+\end{figure}
+
+\section{Stiffness and nodes}\label{s:stiff}
+\begin{proof}[Proof of Theorem~\ref{T3}(a)]
+Let $\cF_A$ be \eqref{F} with $\ee^{\ii A}\ka_b$ in place of $\ka_b$ on the horizontal bonds. Let $\si$ minimise $\cF_0$, and let $\bar\si$ be its complex conjugate, which has the same $r$, the same $\cF_0$ and $\ka_b(\bar\si)=\overline{\ka_b(\si)}$. The average of $\cF_A(\si)$ and $\cF_A(\bar\si)$ is
+\[ \cF_0(\si)+t(1-\cos A)\sum_{b\text{ horizontal}}\sqrt{r_xr_y}\,2\re\ka_b(\si). \]
+We have $\ab{\ka_b}\le\sum_s\si(n_{xs})^{1/2}\si(n_{ys})^{1/2}\le\frac12(2-r_x-r_y)\le1$ and $\sum_{b\text{ hor.}}\sqrt{r_xr_y}\le\sum_xr_x=V\bar\de$. So $\min\cF_A\le\min\cF_0+t\bar\de VA^2$.
+\end{proof}
+
+\subsection{The second derivative.}
+Let $T\ne T_c$ and $L$ be large. Consider $r$ and $D$ as free variables and define $\Phi_A(r,D)$ as the minimum over states $\si$ with $1-\si(n^1_x)=r_x$ of the expression in which the hopping has the amplitudes $-t\sqrt{r_xr_y}\,\ee^{\pm\ii A}$ and $-J\ab{\si(S^1_b)}^2$ is replaced by $\frac2J\ab{D_b}^2+2\sqrt2\re(\bar D_b\si(S_b^1))$. Then $\min\cF_A=\min_{r,D}\Phi_A$. By duality for the linear constraints
+\[ \Phi_A(r,D)=\frac2J\sum\ab{D_b}^2+W\sum u_x^2-\mu'\sum(1-r_x)+\max_\lambda\Bigl\{G(h_A(r)-\operatorname{diag}\lambda,D)+\sum\lambda_x(1-r_x)\Bigr\}. \]
+The function in braces is strictly concave in $\lambda$. Its Hessian is $-1/T$ times the matrix of the Kubo (Duhamel) covariances of the $n_x$ in the Gibbs state; this is negative definite, because no combination $\sum c_xn_x$ with $c\ne0$ is a constant. So $\Phi_A$ is smooth in $(A,r,D)$ near the minimisers $u=0$, $D=\ee^{\ii\varphi}D_*$ of $\Phi_0$.
+
+There the minimum is nondegenerate up to the phase: we claim $\Phi_0-\min\Phi_0\ge c\,\mathrm{dist}^2$, where dist is the distance of $(r,D)$ from the circle and $c>0$ depends on $L$. Taking $\lambda=\mu$, the proof of Proposition~\ref{P:min} gives $(W-8t^2/J)\sum u_x^2$, the bracket in \eqref{diff}, and the loss in Klein's inequality, which is at least $c'\nm{H^2-H_*^2}^2$ on bounded sets because $f''>0$. If $d>0$, the bracket controls the part of $D$ that is orthogonal to $\ep$, by the strictness in Lemma~\ref{L:forms}(a) for the finitely many $q$; the change of the amplitude $\ab z-d$ is controlled by the loss. If $d=0$ and $T>T_c$, then $\Lam<2/J$ and the bracket controls $D$.
+
+So for small $A$ there is, up to the phase, one minimiser, and $\min\Phi_A=Vf_L(A)$ is smooth. Its second derivative is $\pa_A^2\Phi_A$ at the fixed point $(\de,D_*,\lambda=\mu)$, minus a quadratic form in the mixed derivatives $\pa_A\pa_{(r,D,\lambda)}\Phi$. These vanish: the vector of the mixed derivatives is invariant under translations, so only the uniform directions matter, and the reflection $x_1\mapsto-x_1$ keeps uniform fields and changes $A$ to $-A$. Hence $f_L''(0)=V^{-1}\pa_A^2G(h_A,D_*)$. For each $k$ the matrix $H$ has the eigenvalues $\xi_o\pm(\xi_e^2+D^2)^{1/2}$, where $\xi_e,\xi_o$ are the parts of $\xi(k_1+A,k_2)$ that are even and odd in $k$. With $\xi_1=\pa_{k_1}\xi$ and $\xi_{11}=\pa^2_{k_1}\xi$ the expansion to the order $A^2$ gives
+\begin{equation}\label{second}
+ f_L''(0)=-\av{\xi_{11}\,\xi\tht}-\Bigl\langle\xi_1^2\,\frac{\sech^2(E/2T)}{2T}\Bigr\rangle .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{T3}(b)]
+For $L\to\infty$ the means become integrals at the limit solution. We have $\tht=g(E)$ and $\sech^2(E/2T)/2T=g+Eg'$. Integrate the first term by parts, with $D_1=\pa_{k_1}D$:
+\[ \rho=\int\Bigl[\xi_1^2g+\xi\xi_1\frac{g'}E(\xi\xi_1+DD_1)-\xi_1^2(g+Eg')\Bigr]=\int\frac{-g'}E\,D\,\xi_1\,(D\xi_1-\xi D_1). \]
+With $\tau=t\de$, $D\xi_1(D\xi_1-\xi D_1)=-8\tau d^2\sin^2k_1\,(c_1-c_2)(4\tau c_2+\mu)$. The mean of this and its image under $k_1\leftrightarrow k_2$ is the integrand of \eqref{rho}, since $c_1\sin^2k_2-c_2\sin^2k_1=(c_1-c_2)(1+c_1c_2)$. If $d=0$ it vanishes. If $d>0$: $g'<0$, $\ab\mu<4\tau$ because $0<m<4$ in the region, and $4\tau(1+c_1c_2)+\mu(c_1+c_2)>4\tau(1-\ab{c_1})(1-\ab{c_2})\ge0$ for $c_1+c_2\neq0$; so $\rho>0$. For the upper bound drop the second term of \eqref{second}: $\rho\le-\int2\tau c_1\xi\tht=2\tau\ka$, and $\ka\le\frac12\int\ab{c_1+c_2}=4/\pi^2$.
+\end{proof}
+
+\begin{proposition}\label{P:nodes}
+Let $T=0$ be included with $\tht=1/E$. Then Proposition~\ref{P:saddle} holds at $T=0$, with $d(0)>0$ for all $\de\in(0,1)$. If $\ab\mu<4\tau$ at $T=0$, then $E$ vanishes at the four points $c_1=c_2=c=-\mu/4\tau$ only, the density of states per site and spin is $\omega/(4\pi\tau d\,s^2)+O(\omega^3)$ with $s^2=1-c^2$, and \eqref{linear} holds with $\rho(0)=2\tau\ka(0)$.
+\end{proposition}
+\begin{proof}
+At $T=0$ the function \eqref{G} is $-\mu\de-\av E+4s/J$ with integrals; it is strictly concave in $\mu$ and strictly convex in $s$, and $\Lam=\infty$ at $d=0$, because the normal state has $\ab\mu<4\tau$ for $\de<1$. So $d(0)>0$.
+
+$E=0$ means $c_1=c_2$ and $\xi=0$. Near such a point $\xi$ and $D$ are analytic coordinates; the gradients $2\tau(\sin k_1,\sin k_2)$ and $2d(-\sin k_1,\sin k_2)$ are orthogonal with lengths $2\sqrt2\tau s$, $2\sqrt2ds$. So $\dd^2k=\dd\xi\,\dd D/J(\xi,D)$ with $J$ smooth, $J(0)=8\tau ds^2$, and $E=(\xi^2+D^2)^{1/2}$ exactly. In polar coordinates the terms of $1/J$ linear in $(\xi,D)$ average to zero, and the four points give the density of states.
+
+The difference $\tht_T-\tht_0=-2/(E(\ee^{E/T}+1))$ is concentrated on $E\lesssim T$. In \eqref{G1} its weight $\xi$, in \eqref{G2} its weight $(c_1-c_2)^2$, and in the first term of \eqref{second} the weight $\xi_{11}\xi$ vanish at the nodes, the odd parts drop out, and all three changes are $O(T^3)$. The Hessian of \eqref{G} at the saddle point is not singular at $T=0$ either; its entries $\av{D^2/E^3}$, $\av{\xi D^2/dE^3}$, $\av{(c_1-c_2)^4/E^3}$ are finite, because the integrands are $O(1/E)$. So $\mu$ and $d$ change by $O(T^3)$. The second term of \eqref{second} is, up to $O(T^2)$,
+\[ -\int_0^\infty\frac{\omega\,\dd\omega}{4\pi\tau ds^2}\,4\tau^2s^2\,\frac{\sech^2(\omega/2T)}{2T}=-\frac{\tau}{\pi d}\,2T\int_0^\infty x\sech^2x\,\dd x=-\frac{2\ln2}\pi\,\frac\tau d\,T .\qedhere \]
+\end{proof}
+In the region of Theorem~\ref{T2} we have $0<m<1.6$, also at $T=0$, so Theorem~\ref{T3}(c) follows. The largest gap is $4d$, at $k=(\pi,0)$ and $(0,\pi)$.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[width=12.6cm,height=6.8cm,xmin=0,xmax=0.36,ymin=0,ymax=0.3,xlabel={doping $\de$},ylabel={energy$/t$},xticklabel style={/pgf/number format/fixed},yticklabel style={/pgf/number format/fixed},legend style={font=\footnotesize,at={(0.02,0.98)},anchor=north west,draw=none,fill=none}]
+\fill[blue!10] (axis cs:0.174,0) rectangle (axis cs:0.346,0.3);
+\addplot[gray,densely dotted,thick] coordinates {(0,0)(.36,.2918)};
+\addplot[thick,green!45!black] coordinates {(.05,.0337)(.08,.0580)(.10,.0744)(.12,.0908)(.14,.1071)(.16,.1232)(.18,.1392)(.20,.1550)(.22,.1705)(.24,.1857)(.26,.2005)(.28,.2148)(.30,.2285)(.32,.2416)(.34,.2540)};
+\addplot[thick,blue!70!black,densely dashed] coordinates {(.05,.2035)(.08,.1816)(.10,.1682)(.12,.1553)(.14,.1428)(.16,.1303)(.18,.1175)(.20,.1042)(.22,.0902)(.24,.0756)(.26,.0605)(.28,.0458)(.30,.0322)(.32,.0210)(.34,.0126)};
+\addplot[thick,blue!70!black] coordinates {(.05,.0724)(.08,.0688)(.10,.0659)(.12,.0626)(.14,.0590)(.16,.0550)(.18,.0505)(.20,.0456)(.22,.0399)(.24,.0335)(.26,.0263)(.28,.0192)(.30,.0130)(.32,.0082)(.34,.0047)};
+\legend{bound $8\de/\pi^2$ for the stiffness,stiffness $\rho(0)/t$ per colour,largest gap $4d(0)/t$,$T_c/t$}
+\end{axis}
+\end{tikzpicture}
+\caption{Two scales for $J/t=0.3$, floating point (Table~\ref{tab:numbers}). In the shaded interval the uniform state is proved to be the equilibrium state; outside, the curves describe the uniform solution only. The pair scale falls with the doping and the stiffness rises. In the limit the pair scale alone decides about $T_c$, so there is no dome.}\label{fig:scales}
+\end{figure}
+
+\section{Why the term with \texorpdfstring{$W$}{W} is needed}\label{s:W}
+\subsection{The divided state.}
+Let $T>0$ be fixed. An undoped dimer covering: on each dimer take the pure one-colour state $\prod(\frac1{\sqrt2}+\frac1{\sqrt2}f^*_{x\up}f^*_{y\dn})(\frac1{\sqrt2}+\frac1{\sqrt2}f^*_{y\up}f^*_{x\dn})\ab0\rangle$. It has $r=0$ and $\ab{\si(S_b^1)}^2=\frac12$, so the exchange energy is $-J/4$ per site. The hopping to and from a site with $r=0$ vanishes. For the doped part take any $\de'>\de$ and the uniform state with doping $\de'$; let $\phi(\de')$ be its free energy per site on the infinite lattice without the terms with $W$ and $\mu'$:
+\[ \phi=-4t\de'\ka'-J\,d'^2\Lam'^2-2T\bigl\langle\log2\cosh\tfrac{E'}{2T}-\tfrac{E'}{2T}\tanh\tfrac{E'}{2T}\bigr\rangle . \]
+Give the doped part the fraction $\de/\de'$ of the plane, so the mean doping is $\de$. Then the free energy per site, without the term with $\mu'$, is up to $O(1/L)$ at most
+\begin{equation}\label{sep}
+ e_{\rm div}(\de)=-\frac J4+\frac{\de}{\de'}\Bigl(\phi(\de')+\frac J4\Bigr)+W\de(\de'-\de).
+\end{equation}
+Indeed, take two strips of the torus; the bonds between them and at the seams change the energy by $O(L)$; the restriction of a translation-invariant state to a rectangle $R$ has at least the entropy $\ab R$ times the entropy per site, by subadditivity; and a change of the widths by one row is compensated by a small change of $\de'$.
+
+\subsection{The uniform state.}
+By \eqref{G} the uniform state has $e(\de)=\min_{s\ge0}\max_\mu\cG(\mu,s)+O(1/L)$, again without $\mu'$. So for \emph{each} $\mu$
+\begin{equation}\label{low}
+ e(\de)\ge\min_{s\ge0}\cG(\mu,s).
+\end{equation}
+Here and below $e(\de)$ stands for the value on the infinite lattice, and we write $\cG(\mu,s;\de)$ to show the doping. $\cG$ is convex in $s$; at fixed $(\mu,s)$ it is concave in $\de$, because $\xi$ is affine in $\de$; and \eqref{sep} is affine in $\de$ for $W=0$.
+
+\begin{lemma}\label{L:bracket}
+Fix $\mu$, an interval $I=[\de_a,\de_b]$ and an affine function $\ell$ on $I$.
+
+{\rm(a)} Let $0\le s_a<s_b$, and \emph{assume} for all $\de\in I$
+\begin{equation}\label{bracket}
+ \pa_s\cG(\mu,s_a;\de)\le0\le\pa_s\cG(\mu,s_b;\de).
+\end{equation}
+Let $p\ge0$ and $-\pa_s\cG(\mu,s_a;\de)\le p$ on $I$. Then for all $\de\in I$
+\[ e(\de)-\ell(\de)\ge\min_{\de'\in\{\de_a,\de_b\}}\bigl[\cG(\mu,s_a;\de')-\ell(\de')\bigr]-p\,(s_b-s_a). \]
+{\rm(b)} For all $\de\in I$ we have $\displaystyle e(\de)-\ell(\de)\ge\min_{\de'\in\{\de_a,\de_b\}}\,\min_{s\ge0}\bigl[\cG(\mu,s;\de')-\ell(\de')\bigr]$.
+\end{lemma}
+\begin{proof}
+(a) Fix $\de\in I$. By \eqref{bracket} and convexity $\cG(\mu,\cdot\,;\de)$ falls on $[0,s_a]$ and grows on $[s_b,\infty)$ (both weakly), so its minimum over $s\ge0$ is taken in $[s_a,s_b]$. There it lies above its tangent at $s_a$, so it is at least $\cG(\mu,s_a;\de)-p(s_b-s_a)$. With \eqref{low}, $e(\de)-\ell(\de)\ge\cG(\mu,s_a;\de)-\ell(\de)-p(s_b-s_a)$, and the right side is concave in $\de$, so on $I$ it is at least its smaller value at the two ends. (b) By \eqref{low} the left side is at least the minimum over $s$ of $\cG(\mu,s;\de)-\ell(\de)$, and for each $s$ this function is concave in $\de$, so it is at least its smaller value at the two ends.
+\end{proof}
+The left half of \eqref{bracket} cannot be left out: if $s_a>0$ and $\pa_s\cG(\mu,s_a;\de)>0$, the minimum lies below $s_a$ and is smaller than $\cG(\mu,s_a;\de)$.
+
+\begin{lemma}\label{L:quad}
+In the strip of Lemma~\ref{L:strip}, $2T\log2\cosh(E/2T)$ is analytic and bounded by $2T\log2+\ab{E^2}/2T$.
+\end{lemma}
+\begin{proof}
+Its derivative in $z=E^2$ is $\tht/2$, and $\ab\tht\le1/T$ for $\re z\ge-(\pi T)^2/2$, a convex set that contains $0$.
+\end{proof}
+So with $2n\ge1120$ points per direction all quadrature errors at $T=0.01\,t$ are below $10^{-11}t$, for the midpoint rule and for the trapezoidal rule. Two programs evaluate \eqref{sep} with one trial state for each $J$ and the bounds of Lemma~\ref{L:bracket}, and widen each value by $10^{-9}t$. The rounding errors are not enclosed by interval arithmetic; for sums of this size they are far below $10^{-9}t$.
+
+The program \file{separation.py} uses part (a) on $700$ intervals for $J/t=0.3$ and $500$ for $J/t=0.4$. On \emph{every} one of them it tests \eqref{bracket}, with bounds of $\Lam$ that hold for all $\de$ in the interval. The largest upper bound of $\pa_s\cG$ at $s_a$ is $-0.032/t$ and $-0.061/t$; the smallest lower bound at $s_b$ is $0.031/t$ and $0.059/t$. An interval on which a sign is not verified is refused, and two controls with a wrong sign are refused.
+
+The program \file{separation2.py} was written by another AI agent without use of the code of the first. It uses part (b) on $252$ and $166$ intervals and the trapezoidal rule. At each end it tests the two signs and takes the better one of the two tangents.
+
+Both find $e(\de)-e_{\rm div}(\de)>0$ for $W=0$ on both intervals of Theorem~\ref{T4}, by at least $1.9\cdot10^{-4}t$ and $2.6\cdot10^{-5}t$, and at $\de=0.19$ for all $W<1.25\,t$. The other numbers here are from the first program. For $J/t=0.3$ the difference is at least $0.0131\,t$ at $\de=0.19$ and $0.0040\,t$ at $\de=0.25$. With $W$, and with $\de'$ close to $\de$, the divided state still wins for $W/t<1.251$, $0.833$, $0.513$, $0.245$ at $\de=0.19$, $0.22$, $0.25$, $0.28$. Since the two states have the same number of particles, the term with $\mu'$ does not matter. This proves Theorem~\ref{T4}, in double precision with the margins given above.\qed
+
+We do not know the minimisers for $W=0$; the divided state is only a better trial state. In floating point the divided state wins at $T=0.004\,t$ for all doping below $0.312$ ($J/t=0.3$) and $0.338$ ($J/t=0.4$).
+
+\section{If bond order gets an exchange energy too}\label{s:bond}
+Let $0<J'<J$ and add $-(J'/2N)\sum_bK_b^*K_b$ to \eqref{H}. For $N=1$, $-\frac12K_b^*K_b=\mathbf S_x\cdot\mathbf S_y+\frac14n_xn_y-\frac12n_y$, so $H_1$ is again a t-J model, with exchange $J+J'$ and another density term. Theorem~\ref{T1} holds with the additional term $-\frac{J'}2\sum_b\ab{\ka_b(\si)}^2$ in $\cF$, by the same proof. Now flux and bond order can gain energy.
+
+\begin{proposition}\label{P:bond}
+Let $\tau>0$ and let $\mu$, $d\ge0$ satisfy \eqref{G1}, \eqref{G2} with $\xi=-2\tau(c_1+c_2)-\mu$ and $\tau=t\de+\frac12J'\ka$. Assume \eqref{C} and $W>8t^2/(J-J')$, and let $\mu'=\mu+4t\ka$. Then the conclusion of Proposition~\ref{P:min} holds.
+\end{proposition}
+\begin{proof}
+Let $g_b=-\frac{J'}2\overline{\ka_b(\si)}$ and add $g_b$ to the entry of $h$ on the bond. Completing the square adds $\frac2{J'}\sum\ab{g_b}^2$ to \eqref{sq}. The uniform value is $g_*=-\frac{J'}2\ka$. Now $\eta_b=-t\zeta_b+\gamma_b$ with $\zeta_b=\sqrt{r_xr_y}-\de$, $\gamma=g-g_*$. The linear terms in $\gamma$, namely $2\ka\re\gamma_b$ and $\frac4{J'}g_*\re\gamma_b$, cancel, and those in $\zeta$ are treated as before. There remains, for each bond,
+\[ \frac2{J'}\ab{\gamma_b}^2-\frac2J\ab{\gamma_b-t\zeta_b}^2\ge-\frac{2t^2}{J-J'}\,\zeta_b^2, \]
+the minimum over $\gamma_b$. The rest is the proof of Proposition~\ref{P:min} with $8t^2/(J-J')$ in place of $8t^2/J$; equality forces $u=0$ and then $\gamma=0$.
+\end{proof}
+We have computed no region of parameters for $J'>0$.
+
+\section{Numbers and tests}\label{s:numbers}
+\begin{table}[h]\centering\small
+\caption{Numbers in the certified intervals, floating point, per colour, for $L=\infty$. $4d(0)$ is the largest gap at $T=0$.}\label{tab:numbers}
+\begin{tabular}{ccccccccccccc}
+\toprule
+ & \multicolumn{7}{c}{$J/t=0.3$} & & \multicolumn{4}{c}{$J/t=0.4$}\\
+$\de$ & .18 & .20 & .22 & .25 & .28 & .30 & .32 & & .26 & .28 & .30 & .32\\
+\midrule
+$T_c/t$ & .0505 & .0456 & .0399 & .0299 & .0192 & .0130 & .0082 & & .0541 & .0460 & .0370 & .0279\\
+$4d(0)/t$ & .1175 & .1042 & .0902 & .0681 & .0458 & .0322 & .0210 & & .1245 & .1062 & .0872 & .0681\\
+$\rho(0)/t$ & .1392 & .1550 & .1705 & .1932 & .2148 & .2285 & .2416 & & .1981 & .2127 & .2269 & .2405\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The limit on one bond} (\file{limit.py}). For two sites the free energy of $N$ colours can be computed exactly with the representations of SU(2), for the hopping alone ($J=0$) and for the pairs alone ($t=0$), here with uneven targets $0.1$ and $0.55$ for the doping, $T=0.2$ and up to $N=48$. For the hopping $N(F_N/N-\min\cF)$ is $0.5157$, $0.5093$, $0.5064$, $0.5054$ for $N=8,16,32,48$, and the extrapolation to $N=\infty$ agrees with $\min\cF=-0.907304$ up to $1.3\cdot10^{-6}$. For the pairs, with the term $-\frac T2\log N/N$ of one phase mode, the difference is $2.7\cdot10^{-6}$. Two false limit functionals, with the arithmetic in place of the geometric mean, and without pairs, are refused.
+
+\emph{Single steps} (\file{checks.py}). The identities for $N=1$; Lemma~\ref{L:forms} at five points of the region and its failure where \eqref{C} is false; the inequality of Proposition~\ref{P:min} for 150 random fields on a $6\times6$ torus; \eqref{rho} against a second difference of the free energy ($0.085519$ and $0.085516$ at $J/t=0.3$, $\de=0.20$, $T=0.02\,t$); the slope in \eqref{linear} ($-3.388$ and $-3.388$ at $\de=0.20$); five controls that must fail.
+
+\section{What stays open}
+\begin{itemize}[leftmargin=2em]
+\item $N=1$, and every finite $N$: we have no bound for the size of the corrections, and so no statement about the t-J model itself or about the copper oxides.
+\item The values of $W$ between $1.25\,t$ and $8t^2/J$. The constant $8$ comes from estimates that are not sharp: Lemma~\ref{L:forms}(b) charges the slow changes of the doping with $\Lam$, although their eigenvalue is $\Lam+4B$.
+\item Small doping. At $T=0$ condition \eqref{C} fails below the intervals. In a separate numerical minimisation, which is not part of the programs here, states with dimers were lower than the uniform one at $\de=0.05$, $J/t=0.3$, for $W=26.7\,t$.
+\item The true transition temperature and its dome. In the limit there are no phase fluctuations. For $N$ colours one may read $N\rho$ as the stiffness and compare it with $T$; this is not a theorem.
+\item Bond order and flux with an exchange energy (Section~\ref{s:bond}), hopping to second neighbours, and coupled planes.
+\end{itemize}
+
+\section*{Programs and status}
+The folder with the programs and their logs is at \PaperDataLink, folder \file{dwave-many-colours}. The script \file{programs/verify.sh} runs all of them; its last line must be \file{RESULT ALL PASSED}. It checks the stored trees of the rigorous program completely and computes some parts again; with \file{FULL=1} it computes everything again. The proofs in this paper were made by AI systems; no human specialist has checked them. The programs, the figures and the text were made by AI systems too. The error bounds of \file{second/boxes.cpp} were read line by line by two other AI agents than the one that wrote them. An error in the proof of Theorem~\ref{T4} (a hypothesis of Lemma~\ref{L:bracket}(a) that was neither stated nor tested) was found in this way and repaired; the numbers did not change. Nothing is verified in a proof assistant.
+
+\begin{thebibliography}{99}\small
+\bibitem{AM88} I. Affleck, J. B. Marston, \emph{Large-n limit of the Heisenberg--Hubbard model: implications for high-$T_c$ superconductors}, Phys. Rev. B \textbf{37} (1988), 3774--3777.
+\bibitem{A87} P. W. Anderson, \emph{The resonating valence bond state in La$_2$CuO$_4$ and superconductivity}, Science \textbf{235} (1987), 1196--1198.
+\bibitem{BLS94} V. Bach, E. H. Lieb, J. P. Solovej, \emph{Generalized Hartree--Fock theory and the Hubbard model}, J. Stat. Phys. \textbf{76} (1994), 3--89, arXiv:cond-mat/9312044.
+\bibitem{BZA87} G. Baskaran, Z. Zou, P. W. Anderson, \emph{The resonating valence bond state and high-$T_c$ superconductivity -- a mean field theory}, Solid State Commun. \textbf{63} (1987), 973--976.
+\bibitem{C26} A. Canli, \emph{The slave-rotor limit of the SU($N$) Hubbard model: ideal conductor and Mott insulator at positive temperature}, 31 December 2026, folder \file{conductor-and-mott-insulator} of \PaperDataLink.
+\bibitem{Ca26} F. Caragiulo, \emph{Low-temperature superconductivity in the repulsive two-dimensional Hubbard model}, preprint, 29 December 2026, hexagonmath.org/2612.10661.
+\bibitem{CSO77} K. A. Chao, J. Spa\l ek, A. M. Ole\'s, \emph{Kinetic exchange interaction in a narrow S-band}, J. Phys. C \textbf{10} (1977), L271--L276.
+\bibitem{DGHL18} A. Deuchert, A. Geisinger, C. Hainzl, M. Loss, \emph{Persistence of translational symmetry in the BCS model with radial pair interaction}, Ann. Henri Poincar\'e \textbf{19} (2018), 1507--1527, arXiv:1612.03303.
+\bibitem{EKL90} V. J. Emery, S. A. Kivelson, H. Q. Lin, \emph{Phase separation in the t-J model}, Phys. Rev. Lett. \textbf{64} (1990), 475--478.
+\bibitem{Fa26} B. Fauseweh, \emph{Absence of superconductivity in the half-filled t-J-U model}, preprint, 31 December 2026, arXiv:2612.48203.
+\bibitem{FC12} R. Flint, P. Coleman, \emph{The symplectic-N t-J model and $s_\pm$ superconductors}, Phys. Rev. B \textbf{86} (2012), 184508, arXiv:1204.2302.
+\bibitem{G26} D. Goel, \emph{Emery--Kivelson--Lin (1990) phase separation holds in the lightly doped square-lattice t-J model at fixed weak exchange}, preprint, Zenodo, 29 December 2026, doi:10.5281/zenodo.25747102.
+\bibitem{H67} P. C. Hohenberg, \emph{Existence of long-range order in one and two dimensions}, Phys. Rev. \textbf{158} (1967), 383--386.
+\bibitem{KL87} T. Kennedy, E. H. Lieb, \emph{Proof of the Peierls instability in one dimension}, Phys. Rev. Lett. \textbf{59} (1987), 1309--1312.
+\bibitem{KL88} G. Kotliar, J. Liu, \emph{Superexchange mechanism and d-wave superconductivity}, Phys. Rev. B \textbf{38} (1988), 5142--5145.
+\bibitem{LW97} P. A. Lee, X.-G. Wen, \emph{Unusual superconducting state of underdoped cuprates}, Phys. Rev. Lett. \textbf{78} (1997), 4111--4114.
+\bibitem{Mi26} K. Misaki, \emph{d-Wave Berezinskii--Kosterlitz--Thouless order and superfluid stiffness in purely repulsive plaquette Hubbard models}, preprint, 29 December 2026, hexagonmath.org/2612.11615.
+\bibitem{RS91} N. Read, S. Sachdev, \emph{Large-$N$ expansion for frustrated quantum antiferromagnets}, Phys. Rev. Lett. \textbf{66} (1991), 1773--1776.
+\bibitem{SR91} S. Sachdev, N. Read, \emph{Large $N$ expansion for frustrated and doped quantum antiferromagnets}, Int. J. Mod. Phys. B \textbf{5} (1991), 219--249.
+\bibitem{S69} E. St\o rmer, \emph{Symmetric states of infinite tensor products of C*-algebras}, J. Funct. Anal. \textbf{3} (1969), 48--68.
+\bibitem{TW14} L. N. Trefethen, J. A. C. Weideman, \emph{The exponentially convergent trapezoidal rule}, SIAM Rev. \textbf{56} (2014), 385--458.
+\bibitem{U89} Y. J. Uemura et al., \emph{Universal correlations between $T_c$ and $n_s/m^*$ in high-$T_c$ cuprate superconductors}, Phys. Rev. Lett. \textbf{62} (1989), 2317--2320.
+\bibitem{VS99} M. Vojta, S. Sachdev, \emph{Charge order, superconductivity, and a global phase diagram of doped antiferromagnets}, Phys. Rev. Lett. \textbf{83} (1999), 3916--3919, arXiv:cond-mat/9906104.
+\bibitem{VZS00} M. Vojta, Y. Zhang, S. Sachdev, \emph{Competing orders and quantum criticality in doped antiferromagnets}, Phys. Rev. B \textbf{62} (2000), 6721--6744, arXiv:cond-mat/0003163.
+\end{thebibliography}
+\end{document}
