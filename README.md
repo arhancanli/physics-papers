@@ -202,6 +202,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Linear stability of a rotating spiral wave of the Barkley model in the whole plane: a computer-assisted proof in a weighted space | `spiral-wave-linear-stability/` | complete |
 | Linear-in-temperature resistivity as T -> 0 in a lattice fermion Hamiltonian without random couplings, in an iterated limit of many colours and many bath levels | `linear-resistivity-many-colours/` | complete |
 | The slave-rotor limit of the SU(N) Hubbard model: ideal conductor and Mott insulator at positive temperature | `conductor-and-mott-insulator/` | complete |
+| Many-body localisation in strongly disordered spin chains with random interactions of all ranges, without an assumption on level statistics: a conditional theorem | `localisation-without-level-statistics/` | complete |
 
 More papers are added when their last checks are done.
 
