@@ -197,6 +197,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Two holes bind in the two-leg t-J ladder: a computer-assisted proof for every even length L >= 12 | `holes-pair-on-a-ladder/` | complete |
 | Two-sided linear bounds for the shift of the critical density in the classical field theory of the Bose gas | `bose-gas-critical-shift/` | complete |
 | Occupation numbers and the averaged edge propagator of the Laughlin state: the exponent m | `laughlin-edge-exponent/` | complete |
+| Gaussian scaling limits of the four-dimensional plane rotator, uniformly up to the critical point from below | `rotator-gaussian-limits/` | complete |
 
 More papers are added when their last checks are done.
 
