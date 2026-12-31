@@ -1,0 +1,443 @@
+@zero_conductivity : ∀ {t U : ℝ} (e : ℝ),
+  0 < t →
+    6 * (1 + √2) * t < U →
+      ∀ ε > 0,
+        ∃ p0 > 0,
+          ∀ (p : ℝ),
+            0 < p →
+              p < p0 →
+                ∃ β0,
+                  ∀ β ≥ β0,
+                    (∃ j, p * β = 2 * Real.pi * ↑j) →
+                      ∃ L0, ∀ L ≥ L0, ∀ [inst : NeZero L] (l m : Fin 2), ‖sigma L e t U β p l m‖ ≤ ε
+@zero_conductivity_limits : ∀ {t U : ℝ} (e : ℝ),
+  0 < t →
+    6 * (1 + √2) * t < U →
+      ∀ (l m : Fin 2) {s1 : ℝ → ℝ → ℂ} {s2 : ℝ → ℂ} {s : ℂ},
+        (∀ p > 0,
+            ∀ β > 0,
+              (∃ j, p * β = 2 * Real.pi * ↑j) → Tendsto (fun n => sigma (n + 1) e t U β p l m) atTop (𝓝 (s1 p β))) →
+          (∀ p > 0, Tendsto (s1 p) (atTop ⊓ 𝓟 {β | ∃ j, p * β = 2 * Real.pi * ↑j}) (𝓝 (s2 p))) →
+            Tendsto s2 (𝓝[>] 0) (𝓝 s) → s = 0
+kubo_with_traces : ∀ (L : ℕ) [inst : NeZero L] (e t U β p : ℝ) (l m : Fin 2),
+  sigma L e t U β p l m =
+    -↑(2 / (3 * √3)) * (1 / ↑p) *
+      ((1 / ↑L ^ 2 *
+          ∫ (τ : ℝ) in 0..β,
+            Complex.exp (Complex.I * ↑p * ↑τ) *
+              ((NormedSpace.exp ((β - τ) • -ham L t U) * curJ L e t l * NormedSpace.exp (τ • -ham L t U) *
+                    curJ L e t m).trace /
+                (NormedSpace.exp (β • -ham L t U)).trace)) -
+        ↑e ^ 2 * ↑t / ↑L ^ 2 *
+          ∑ x,
+            ∑ k,
+              ↑(del k l * del k m) *
+                ((NormedSpace.exp (β • -ham L t U) * bondD cE dE (aS x) (nb x k)).trace /
+                  (NormedSpace.exp (β • -ham L t U)).trace))
+@absorption_threshold : ∀ {L : ℕ} [inst : NeZero L],
+  2 ≤ L →
+    ∀ {e t U : ℝ},
+      0 < t →
+        6 * (1 + √2) * t < U →
+          ∀ (l : Fin 2) {Ω ψ : Conf (Site L) → ℂ} {E0 E : ℝ},
+            ham L t U *ᵥ Ω = ↑E0 • Ω →
+              (∀ (φ : Conf (Site L) → ℂ) (E' : ℝ), φ ≠ 0 → ham L t U *ᵥ φ = ↑E' • φ → E0 ≤ E') →
+                ham L t U *ᵥ ψ = ↑E • ψ →
+                  star ψ ⬝ᵥ curJ L e t l *ᵥ Ω ≠ 0 → E0 + 2 * √((U / 2 - 3 * t) ^ 2 - 2 * (3 * t) ^ 2) ≤ E
+@theorem_two : ∀ {t U : ℝ} (e : ℝ),
+  0 < t →
+    6 * (1 + √2) * t < U →
+      (∀ (L : ℕ) [inst : NeZero L],
+          2 ≤ L →
+            ∀ β > 0,
+              ∀ p > 0,
+                (∃ j, p * β = 2 * Real.pi * ↑j) →
+                  ∀ κ ≥ 0,
+                    κ < Real.log (U / (6 * (1 + √2) * t)) →
+                      ∀ (l m : Fin 2),
+                        ‖sigma L e t U β p l m‖ ≤
+                          e ^ 2 / (1 - Real.exp (-Dl U (3 * t * Real.exp κ) * β)) ^ 2 *
+                            (8 * √3 * (t ^ 2 * Cw U (3 * t) ^ 2 / Dl U (3 * t) ^ 3) * p +
+                              24 * √3 * (t ^ 2 * Cw U (3 * t * Real.exp κ) ^ 2 / Dl U (3 * t * Real.exp κ)) *
+                                (↑L * Real.exp (-(2 * κ * (↑L - 1))) / p))) ∧
+        (∀ (l m : Fin 2),
+            Tendsto
+              (fun p => limsup (fun β => limsup (fun n => ‖sigma (n + 1) e t U β p l m‖ₑ) atTop) (atTop ⊓ 𝓟 (Mats p)))
+              (𝓝[>] 0) (𝓝 0)) ∧
+          (∀ (L : ℕ) [inst : NeZero L],
+              2 ≤ L →
+                ∀ (l : Fin 2) (Ω ψ : Conf (Site L) → ℂ) (E0 E : ℝ),
+                  ham L t U *ᵥ Ω = ↑E0 • Ω →
+                    (∀ (φ : Conf (Site L) → ℂ) (E' : ℝ), φ ≠ 0 → ham L t U *ᵥ φ = ↑E' • φ → E0 ≤ E') →
+                      ham L t U *ᵥ ψ = ↑E • ψ → star ψ ⬝ᵥ curJ L e t l *ᵥ Ω ≠ 0 → E0 + 2 * Dl U (3 * t) ≤ E) ∧
+            (∀ (l : Fin 2),
+                ∀ ε < 2 * Dl U (3 * t),
+                  ∀ η > 0, ∃ β0, ∀ β ≥ β0, ∃ L0, ∀ L ≥ L0, ∀ [inst : NeZero L], wgt L e t U β l ε ≤ η) ∧
+              ∀ (l : Fin 2) (ε β : ℝ),
+                β > 0 →
+                  ∀ η > 0,
+                    ∃ L0,
+                      ∀ L ≥ L0,
+                        ∀ [inst : NeZero L],
+                          wgt L e t U β l ε ≤
+                            2 * Real.pi / (3 * √3) *
+                                (288 * e ^ 2 * t ^ 2 * Cw U (3 * t) ^ 2 *
+                                    (β * Real.exp (-(β * (Dl U (3 * t) - ε / 2)))) /
+                                  (1 - Real.exp (-Dl U (3 * t) * β)) ^ 2) +
+                              η
+@sigma_bound : ∀ {L : ℕ} [inst : NeZero L] {e t U κ β p : ℝ},
+  2 ≤ L →
+    0 < t →
+      0 ≤ κ →
+        0 < β →
+          0 < p →
+            (∃ j, p * β = 2 * Real.pi * ↑j) →
+              (1 + √2) * (3 * t * Real.exp κ) < U / 2 →
+                ∀ (l m : Fin 2),
+                  ‖sigma L e t U β p l m‖ ≤
+                    e ^ 2 / (1 - Real.exp (-Dl U (3 * t * Real.exp κ) * β)) ^ 2 *
+                      (8 * √3 * (t ^ 2 * Cw U (3 * t) ^ 2 / Dl U (3 * t) ^ 3) * p +
+                        24 * √3 * (t ^ 2 * Cw U (3 * t * Real.exp κ) ^ 2 / Dl U (3 * t * Real.exp κ)) *
+                          (↑L * Real.exp (-(2 * κ * (↑L - 1))) / p))
+@conductivity_eps : ∀ {t U : ℝ} (e : ℝ),
+  0 < t →
+    6 * (1 + √2) * t < U →
+      ∀ ε > 0,
+        ∃ p0 > 0,
+          ∀ (p : ℝ),
+            0 < p →
+              p < p0 →
+                ∃ β0,
+                  ∀ β ≥ β0, β ∈ Mats p → ∃ L0, ∀ L ≥ L0, ∀ [inst : NeZero L] (l m : Fin 2), ‖sigma L e t U β p l m‖ ≤ ε
+@conductivity_zero : ∀ {t U : ℝ} (e : ℝ),
+  0 < t →
+    6 * (1 + √2) * t < U →
+      ∀ (l m : Fin 2),
+        Tendsto (fun p => limsup (fun β => limsup (fun n => ‖sigma (n + 1) e t U β p l m‖ₑ) atTop) (atTop ⊓ 𝓟 (Mats p)))
+          (𝓝[>] 0) (𝓝 0)
+@conductivity_limits : ∀ {t U : ℝ} (e : ℝ),
+  0 < t →
+    6 * (1 + √2) * t < U →
+      ∀ (l m : Fin 2) {s1 : ℝ → ℝ → ℂ} {s2 : ℝ → ℂ} {s : ℂ},
+        (∀ p > 0, ∀ β > 0, β ∈ Mats p → Tendsto (fun n => sigma (n + 1) e t U β p l m) atTop (𝓝 (s1 p β))) →
+          (∀ p > 0, Tendsto (s1 p) (atTop ⊓ 𝓟 (Mats p)) (𝓝 (s2 p))) → Tendsto s2 (𝓝[>] 0) (𝓝 s) → s = 0
+@no_absorption : ∀ {L : ℕ} [inst : NeZero L],
+  2 ≤ L →
+    ∀ {e t U : ℝ},
+      0 < t →
+        6 * (1 + √2) * t < U →
+          ∀ (l : Fin 2) {Ω ψ : Conf (Site L) → ℂ} {E0 E : ℝ},
+            ham L t U *ᵥ Ω = ↑E0 • Ω →
+              (∀ (φ : Conf (Site L) → ℂ) (E' : ℝ), φ ≠ 0 → ham L t U *ᵥ φ = ↑E' • φ → E0 ≤ E') →
+                ham L t U *ᵥ ψ = ↑E • ψ → star ψ ⬝ᵥ curJ L e t l *ᵥ Ω ≠ 0 → E0 + 2 * Dl U (3 * t) ≤ E
+@no_weight : ∀ {e t U ε : ℝ},
+  0 < t →
+    6 * (1 + √2) * t < U →
+      ε < 2 * Dl U (3 * t) →
+        ∀ (l : Fin 2), ∀ η > 0, ∃ β0, ∀ β ≥ β0, ∃ L0, ∀ L ≥ L0, ∀ [inst : NeZero L], wgt L e t U β l ε ≤ η
+@weight_bound : ∀ {L : ℕ} [inst : NeZero L],
+  2 ≤ L →
+    ∀ {e t U κ β ε : ℝ},
+      0 < t →
+        0 ≤ κ →
+          0 < β →
+            (1 + √2) * (3 * t * Real.exp κ) < U / 2 →
+              ∀ (l : Fin 2),
+                wgt L e t U β l ε ≤
+                  2 * Real.pi / (3 * √3) *
+                    (108 * e ^ 2 * t ^ 2 * Cw U (3 * t * Real.exp κ) ^ 2 * (↑L * Real.exp (-(2 * κ * (↑L - 1)))) /
+                        (Dl U (3 * t * Real.exp κ) * (1 - Real.exp (-Dl U (3 * t * Real.exp κ) * β)) ^ 2) +
+                      288 * e ^ 2 * t ^ 2 * Cw U (3 * t) ^ 2 * (β * Real.exp (-(β * (Dl U (3 * t) - ε / 2)))) /
+                        (1 - Real.exp (-Dl U (3 * t) * β)) ^ 2)
+@weight_volume : ∀ {e t U β ε : ℝ},
+  0 < t →
+    6 * (1 + √2) * t < U →
+      0 < β →
+        ∀ (l : Fin 2),
+          ∀ η > 0,
+            ∃ L0,
+              ∀ L ≥ L0,
+                ∀ [inst : NeZero L],
+                  wgt L e t U β l ε ≤
+                    2 * Real.pi / (3 * √3) *
+                        (288 * e ^ 2 * t ^ 2 * Cw U (3 * t) ^ 2 * (β * Real.exp (-(β * (Dl U (3 * t) - ε / 2)))) /
+                          (1 - Real.exp (-Dl U (3 * t) * β)) ^ 2) +
+                      η
+@kubo_real : ∀ {L : ℕ} [inst : NeZero L] (e t U : ℝ) {β p : ℝ} (l : Fin 2),
+  0 < p →
+    (∃ j, p * β = 2 * Real.pi * ↑j) →
+      sigma L e t U β p l l = 1 / ↑Real.pi * reSig L e t U β l fun ω => ↑(p / (ω ^ 2 + p ^ 2))
+@selection_rule : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {A : Finset Λ} {t : Λ → Λ → ℝ} {U : Λ → ℝ}
+  {Ω : Conf Λ → ℂ},
+  IsState (hubbard A t U) (Fintype.card Λ) (lowest (hubbard A t U) (Fintype.card Λ)) Ω →
+    lowest (hubbard A t U) (Fintype.card Λ) < lowest (hubbard A t U) (Fintype.card Λ + 2) →
+      (etaP dE (sgnA A) *ᵥ Ω = 0 ∧ etaM cE (sgnA A) *ᵥ Ω = 0 ∧ (∑ z, (num cE dE z - 1)) *ᵥ Ω = 0) ∧
+        (∀ (w : Λ → Λ → ℂ) (f : Λ → ℂ) (E : ℝ) (φ : Conf Λ → ℂ),
+            IsState (hubbard A t U) (Fintype.card Λ) E φ →
+              E < lowest (hubbard A t U) (Fintype.card Λ + 2) → star φ ⬝ᵥ obs A w f *ᵥ Ω = 0) ∧
+          (star Ω ⬝ᵥ Ω = 1 →
+            ∀ (f : Λ → ℂ),
+              (star Ω ⬝ᵥ ((obs A 0 f)ᴴ * obs A 0 f) *ᵥ Ω).re ≤
+                1 / (lowest (hubbard A t U) (Fintype.card Λ + 2) - lowest (hubbard A t U) (Fintype.card Λ)) *
+                  ∑ x ∈ A, ∑ y ∈ Aᶜ, |t x y| * ‖f x - f y‖ ^ 2)
+@corr_bound : ∀ {L : ℕ} [inst : NeZero L],
+  2 ≤ L →
+    ∀ {e t U β τ : ℝ},
+      0 < t →
+        0 < β →
+          τ ∈ Set.Icc 0 β →
+            (1 + √2) * (3 * t) < U / 2 →
+              ∀ (l m : Fin 2),
+                ‖corr (ham L t U) β τ (curJ L e t l) (curJ L e t m)‖ ≤
+                  24 * e ^ 2 * t ^ 2 * ↑L ^ 2 * (Cw U (3 * t) * gw (Dl U (3 * t)) β τ) ^ 2
+@pair_bound : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {U T κ β τ D : ℝ} {K : Λ → Λ → ℝ} {φ ψ : Λ → ℝ},
+  0 < T →
+    0 ≤ κ →
+      0 < τ →
+        τ < β →
+          (1 + √2) * (T * Real.exp κ) < U / 2 →
+            (∀ (x : Λ), K x x = 0) →
+              (∀ (x y : Λ), 0 ≤ K x y) →
+                (∀ (x y : Λ), K x y = K y x) →
+                  (∀ (x : Λ), ∑ y, K x y ≤ T) →
+                    (∀ (x y : Λ), K x y ≠ 0 → φ y - φ x ≤ 1) →
+                      (∀ (x y : Λ), K x y ≠ 0 → ψ y - ψ x ≤ 1) →
+                        ∀ {x0 y0 : Λ},
+                          x0 ≠ y0 →
+                            ∀ (B : Finset (Λ × Λ)),
+                              (∀ p ∈ B, p.1 ≠ p.2) →
+                                (∀ p ∈ B, D ≤ φ p.1 - φ x0 + (ψ p.2 - ψ y0)) →
+                                  (∀ p ∈ B, D ≤ φ p.2 - φ x0 + (ψ p.1 - ψ y0)) →
+                                    ∑ p ∈ B,
+                                        ‖(NormedSpace.exp ((β - τ) • -HK K U) * prs cE p.1 p.2 *
+                                                NormedSpace.exp (τ • -HK K U) *
+                                              pr dE x0 y0).trace‖ ≤
+                                      4 * (NormedSpace.exp (β • -HK K U)).trace.re *
+                                        (Real.exp (-(κ * D)) *
+                                          (Cw U (T * Real.exp κ) * gw (Dl U (T * Real.exp κ)) β τ) ^ 2)
+@static_bound : ∀ {L : ℕ} [inst : NeZero L] {t U κ β : ℝ},
+  2 ≤ L →
+    0 < t →
+      0 ≤ κ →
+        0 < β →
+          (1 + √2) * (3 * t * Real.exp κ) < U / 2 →
+            ∀ (l m : Fin 2),
+              ‖Q t U β (fun b => ↑(del b.2 l)) fun b => ↑(del b.2 m)‖ ≤
+                60 * t ^ 2 * ↑L ^ 3 * Real.exp (-(2 * κ * (↑L - 1))) * Cw U (3 * t * Real.exp κ) ^ 2 /
+                  (Dl U (3 * t * Real.exp κ) * (1 - Real.exp (-Dl U (3 * t * Real.exp κ) * β)) ^ 2)
+@car : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ], CAR cE dE
+@density_one : ∀ {L : ℕ} [inst : NeZero L] (t U β : ℝ) (z : Site L), mean (ham L t U) β (num cE dE z) = 1
+@current_zero : ∀ {L : ℕ} [inst : NeZero L] (e t U β : ℝ) (l : Fin 2), mean (ham L t U) β (curJ L e t l) = 0
+@charge_conservation : ∀ {L : ℕ} [inst : NeZero L] (t U : ℝ) (θ : Site L → ℂ),
+  Complex.I • (ham L t U * ∑ z, θ z • num cE dE z - (∑ z, θ z • num cE dE z) * ham L t U) =
+    ↑t • ∑ p, ∑ k, (θ (aS p) - θ (nb p k)) • Complex.I • (hop cE dE (aS p) (nb p k) - hop cE dE (nb p k) (aS p))
+threshold_15 : 6 * (1 + √2) * 1 < 15
+gap_15 : 2 * Dl 15 (3 * 1) = 3
+zero_at_15 : ∀ ε > 0,
+  ∃ p0 > 0,
+    ∀ (p : ℝ),
+      0 < p →
+        p < p0 →
+          ∃ β0, ∀ β ≥ β0, β ∈ Mats p → ∃ L0, ∀ L ≥ L0, ∀ [inst : NeZero L] (l m : Fin 2), ‖sigma L 1 1 15 β p l m‖ ≤ ε
+small_torus : ∀ (l m : Fin 2),
+  ‖sigma 2 1 1 15 (2 * Real.pi) 1 l m‖ ≤
+    1 ^ 2 / (1 - Real.exp (-Dl 15 (3 * 1 * Real.exp 0) * (2 * Real.pi))) ^ 2 *
+      (8 * √3 * (1 ^ 2 * Cw 15 (3 * 1) ^ 2 / Dl 15 (3 * 1) ^ 3) * 1 +
+        24 * √3 * (1 ^ 2 * Cw 15 (3 * 1 * Real.exp 0) ^ 2 / Dl 15 (3 * 1 * Real.exp 0)) *
+          (↑2 * Real.exp (-(2 * 0 * (↑2 - 1))) / 1))
+@matsubara : ∀ {p : ℝ}, 0 < p → ∀ (b : ℝ), ∃ β ≥ b, β ∈ Mats p
+two_sites : ∀ (s : ℝ) {u : ℝ},
+  0 < u →
+    (∃ Ω, IsState (H2 s u) (Fintype.card (Fin 2)) (lowest (H2 s u) (Fintype.card (Fin 2))) Ω) ∧
+      lowest (H2 s u) (Fintype.card (Fin 2)) < lowest (H2 s u) (Fintype.card (Fin 2) + 2)
+two_sites_rule : ∀ (s : ℝ) {u : ℝ},
+  0 < u →
+    ∃ Ω,
+      IsState (H2 s u) 2 (lowest (H2 s u) 2) Ω ∧
+        ∀ (E : ℝ) (φ : Conf (Fin 2) → ℂ),
+          IsState (H2 s u) 2 E φ → E < lowest (H2 s u) 4 → star φ ⬝ᵥ cur cE dE 0 1 *ᵥ Ω = 0
+inductive ZeroConductivity.Spin : Type
+number of parameters: 0
+constructors:
+ZeroConductivity.Spin.up : Spin
+ZeroConductivity.Spin.dn : Spin
+structure ZeroConductivity.CAR {Λ : Type} [DecidableEq Λ] {n : Type} [Fintype n] [DecidableEq n]
+  (c d : Λ → Spin → Matrix n n ℂ) : Prop
+number of parameters: 7
+fields:
+  ZeroConductivity.CAR.cc : ∀ (x : Λ) (s : Spin) (y : Λ) (t : Spin), c x s * c y t + c y t * c x s = 0
+  ZeroConductivity.CAR.dd : ∀ (x : Λ) (s : Spin) (y : Λ) (t : Spin), d x s * d y t + d y t * d x s = 0
+  ZeroConductivity.CAR.cd : ∀ (x : Λ) (s : Spin) (y : Λ) (t : Spin),
+      c x s * d y t + d y t * c x s = if x = y ∧ s = t then 1 else 0
+constructor:
+  ZeroConductivity.CAR.mk {Λ : Type} [DecidableEq Λ] {n : Type} [Fintype n] [DecidableEq n]
+    {c d : Λ → Spin → Matrix n n ℂ} (cc : ∀ (x : Λ) (s : Spin) (y : Λ) (t : Spin), c x s * c y t + c y t * c x s = 0)
+    (dd : ∀ (x : Λ) (s : Spin) (y : Λ) (t : Spin), d x s * d y t + d y t * d x s = 0)
+    (cd : ∀ (x : Λ) (s : Spin) (y : Λ) (t : Spin), c x s * d y t + d y t * c x s = if x = y ∧ s = t then 1 else 0) :
+    CAR c d
+def ZeroConductivity.sg : {Λ : Type} → [LinearOrder Λ] → Λ → Finset Λ → ℂ :=
+fun {Λ} [LinearOrder Λ] u S => (-1) ^ #({x ∈ S | x < u})
+def ZeroConductivity.fa : {Λ : Type} → [LinearOrder Λ] → Λ → Matrix (Finset Λ) (Finset Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] u => of fun S T => if u ∈ T ∧ S = T.erase u then sg u T else 0
+def ZeroConductivity.fc : {Λ : Type} → [LinearOrder Λ] → Λ → Matrix (Finset Λ) (Finset Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] u => of fun S T => if u ∉ T ∧ S = insert u T then sg u T else 0
+def ZeroConductivity.par : {Λ : Type} → [LinearOrder Λ] → Matrix (Finset Λ) (Finset Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] => diagonal fun S => (-1) ^ #S
+@[reducible] def ZeroConductivity.Conf : Type → Type :=
+fun Λ => Finset Λ × Finset Λ
+def ZeroConductivity.cE : {Λ : Type} → [LinearOrder Λ] → Λ → Spin → Matrix (Conf Λ) (Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] x x_1 =>
+  match x_1 with
+  | Spin.up => kroneckerMap (fun x1 x2 => x1 * x2) (fa x) 1
+  | Spin.dn => kroneckerMap (fun x1 x2 => x1 * x2) par (fa x)
+def ZeroConductivity.dE : {Λ : Type} → [LinearOrder Λ] → Λ → Spin → Matrix (Conf Λ) (Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] x s => (cE x s)ᴴ
+def ZeroConductivity.hop : {Λ n : Type} →
+  [Fintype n] → (Λ → Spin → Matrix n n ℂ) → (Λ → Spin → Matrix n n ℂ) → Λ → Λ → Matrix n n ℂ :=
+fun {Λ n} [Fintype n] c d x y => d x Spin.up * c y Spin.up + d x Spin.dn * c y Spin.dn
+def ZeroConductivity.num : {Λ n : Type} →
+  [Fintype n] → (Λ → Spin → Matrix n n ℂ) → (Λ → Spin → Matrix n n ℂ) → Λ → Matrix n n ℂ :=
+fun {Λ n} [Fintype n] c d z => hop c d z z
+def ZeroConductivity.bondD : {Λ n : Type} →
+  [Fintype n] → (Λ → Spin → Matrix n n ℂ) → (Λ → Spin → Matrix n n ℂ) → Λ → Λ → Matrix n n ℂ :=
+fun {Λ n} [Fintype n] c d x y => hop c d x y + hop c d y x
+def ZeroConductivity.cur : {Λ n : Type} →
+  [Fintype n] → (Λ → Spin → Matrix n n ℂ) → (Λ → Spin → Matrix n n ℂ) → Λ → Λ → Matrix n n ℂ :=
+fun {Λ n} [Fintype n] c d x y => Complex.I • (hop c d x y - hop c d y x)
+structure ZeroConductivity.Site (L : ℕ) : Type
+number of parameters: 1
+fields:
+  ZeroConductivity.Site.sub : Bool
+  ZeroConductivity.Site.i : ZMod L
+  ZeroConductivity.Site.j : ZMod L
+constructor:
+  ZeroConductivity.Site.mk {L : ℕ} (sub : Bool) (i j : ZMod L) : Site L
+def ZeroConductivity.siteEquiv : (L : ℕ) → Bool × ZMod L × ZMod L ≃ Site L :=
+fun L =>
+  { toFun := fun p => { sub := p.1, i := p.2.1, j := p.2.2 }, invFun := fun s => (s.sub, s.i, s.j), left_inv := ⋯,
+    right_inv := ⋯ }
+def ZeroConductivity.aS : {L : ℕ} → ZMod L × ZMod L → Site L :=
+fun {L} p => { sub := true, i := p.1, j := p.2 }
+def ZeroConductivity.nb : {L : ℕ} → ZMod L × ZMod L → Fin 3 → Site L :=
+fun {L} p x =>
+  match x with
+  | 0 => { sub := false, i := p.1, j := p.2 }
+  | 1 => { sub := false, i := p.1, j := p.2 - 1 }
+  | 2 => { sub := false, i := p.1 - 1, j := p.2 }
+def ZeroConductivity.del : Fin 3 → Fin 2 → ℝ :=
+fun x =>
+  match (motive := Fin 3 → Fin 2 → ℝ) x with
+  | 0 => ![1, 0]
+  | 1 => ![-1 / 2, √3 / 2]
+  | 2 => ![-1 / 2, -√3 / 2]
+@[reducible] def ZeroConductivity.Op : (L : ℕ) → [NeZero L] → Type :=
+fun L [NeZero L] => Matrix (Conf (Site L)) (Conf (Site L)) ℂ
+def ZeroConductivity.ham : (L : ℕ) → [inst : NeZero L] → ℝ → ℝ → Op L :=
+fun L [NeZero L] t U =>
+  -(↑t • ∑ p, ∑ k, bondD cE dE (aS p) (nb p k)) + ↑(U / 2) • ∑ z, (num cE dE z - 1) * (num cE dE z - 1)
+def ZeroConductivity.curJ : (L : ℕ) → [inst : NeZero L] → ℝ → ℝ → Fin 2 → Op L :=
+fun L [NeZero L] e t l =>
+  (Complex.I * ↑e * ↑t) • ∑ p, ∑ k, ↑(del k l) • (hop cE dE (aS p) (nb p k) - hop cE dE (nb p k) (aS p))
+def ZeroConductivity.mean : {n : Type} → [Fintype n] → [DecidableEq n] → Matrix n n ℂ → ℝ → Matrix n n ℂ → ℂ :=
+fun {n} [Fintype n] [DecidableEq n] H β X => (NormedSpace.exp (β • -H) * X).trace / (NormedSpace.exp (β • -H)).trace
+def ZeroConductivity.corr : {n : Type} →
+  [Fintype n] → [DecidableEq n] → Matrix n n ℂ → ℝ → ℝ → Matrix n n ℂ → Matrix n n ℂ → ℂ :=
+fun {n} [Fintype n] [DecidableEq n] H β τ X Y =>
+  (NormedSpace.exp ((β - τ) • -H) * X * NormedSpace.exp (τ • -H) * Y).trace / (NormedSpace.exp (β • -H)).trace
+def ZeroConductivity.kub : (L : ℕ) → [NeZero L] → ℝ → ℝ → ℝ → ℝ → ℝ → Fin 2 → Fin 2 → ℂ :=
+fun L [NeZero L] e t U β p l m =>
+  1 / ↑L ^ 2 * ∫ (τ : ℝ) in 0..β, Complex.exp (Complex.I * ↑p * ↑τ) * corr (ham L t U) β τ (curJ L e t l) (curJ L e t m)
+def ZeroConductivity.sigma : (L : ℕ) → [NeZero L] → ℝ → ℝ → ℝ → ℝ → ℝ → Fin 2 → Fin 2 → ℂ :=
+fun L [NeZero L] e t U β p l m =>
+  -↑(2 / (3 * √3)) * (1 / ↑p) *
+    (kub L e t U β p l m -
+      ↑e ^ 2 * ↑t / ↑L ^ 2 * ∑ q, ∑ k, ↑(del k l * del k m) * mean (ham L t U) β (bondD cE dE (aS q) (nb q k)))
+def ZeroConductivity.Mats : ℝ → Set ℝ :=
+fun p => {β | ∃ j, p * β = 2 * Real.pi * ↑j}
+def ZeroConductivity.Dl : ℝ → ℝ → ℝ :=
+fun U w => √((U / 2 - w) ^ 2 - 2 * w ^ 2)
+def ZeroConductivity.Cw : ℝ → ℝ → ℝ :=
+fun U w => (U / 2 + (√2 - 1) * w) / Dl U w
+def ZeroConductivity.gw : ℝ → ℝ → ℝ → ℝ :=
+fun D β τ => (Real.exp (-D * τ) + Real.exp (-D * (β - τ))) / (1 - Real.exp (-D * β))
+def ZeroConductivity.en : (L : ℕ) → [NeZero L] → ℝ → ℝ → Conf (Site L) → ℝ :=
+fun L [NeZero L] t U => ⋯.eigenvalues
+def Matrix.vec.{u_1, u_2, u_3} : {m : Type u_1} → {n : Type u_2} → {R : Type u_3} → Matrix m n R → n × m → R :=
+fun {m} {n} {R} A ij => A ij.2 ij.1
+def ZeroConductivity.vec : (L : ℕ) → [inst : NeZero L] → ℝ → ℝ → Op L :=
+fun L [NeZero L] t U => ↑⋯.eigenvectorUnitary
+def ZeroConductivity.quo : ℝ → ℝ → ℝ :=
+fun β ω => if ω = 0 then β else (1 - Real.exp (-(β * ω))) / ω
+def ZeroConductivity.amp : (L : ℕ) → [NeZero L] → ℝ → ℝ → ℝ → Fin 2 → Conf (Site L) → Conf (Site L) → ℝ :=
+fun L [NeZero L] e t U l i j => ‖((ZeroConductivity.vec L t U)ᴴ * curJ L e t l * ZeroConductivity.vec L t U) i j‖ ^ 2
+def ZeroConductivity.Zs : (L : ℕ) → [NeZero L] → ℝ → ℝ → ℝ → ℝ :=
+fun L [NeZero L] t U β => ∑ k, Real.exp (-(β * en L t U k))
+def ZeroConductivity.muw : (L : ℕ) → [NeZero L] → ℝ → ℝ → ℝ → ℝ → Fin 2 → Conf (Site L) → Conf (Site L) → ℝ :=
+fun L [NeZero L] e t U β l i j => Real.exp (-(β * en L t U i)) * amp L e t U l i j / (↑L ^ 2 * Zs L t U β)
+def ZeroConductivity.stat : (L : ℕ) → [NeZero L] → ℝ → ℝ → ℝ → ℝ → Fin 2 → ℂ :=
+fun L [NeZero L] e t U β l =>
+  kub L e t U β 0 l l -
+    ↑e ^ 2 * ↑t / ↑L ^ 2 * ∑ q, ∑ k, ↑(del k l * del k l) * mean (ham L t U) β (bondD cE dE (aS q) (nb q k))
+def ZeroConductivity.reSig : (L : ℕ) → [NeZero L] → ℝ → ℝ → ℝ → ℝ → Fin 2 → (ℝ → ℂ) → ℂ :=
+fun L [NeZero L] e t U β l F =>
+  ↑(2 * Real.pi / (3 * √3)) *
+    (-stat L e t U β l * F 0 +
+      ∑ i, ∑ j, ↑(quo β (en L t U j - en L t U i) * muw L e t U β l i j) * F (en L t U j - en L t U i))
+def ZeroConductivity.wgt : (L : ℕ) → [NeZero L] → ℝ → ℝ → ℝ → ℝ → Fin 2 → ℝ → ℝ :=
+fun L [NeZero L] e t U β l ε =>
+  2 * Real.pi / (3 * √3) *
+    (‖stat L e t U β l‖ +
+      ∑ i, ∑ j, if |en L t U j - en L t U i| ≤ ε then quo β (en L t U j - en L t U i) * muw L e t U β l i j else 0)
+def ZeroConductivity.hubbard : {Λ : Type} →
+  [LinearOrder Λ] → [Fintype Λ] → Finset Λ → (Λ → Λ → ℝ) → (Λ → ℝ) → Matrix (Conf Λ) (Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] A t U =>
+  ∑ z, ↑(U z / 2) • ((num cE dE z - 1) * (num cE dE z - 1)) - ∑ x ∈ A, ∑ y ∈ Aᶜ, ↑(t x y) • bondD cE dE x y
+def ZeroConductivity.Ntot : {Λ : Type} → [LinearOrder Λ] → [Fintype Λ] → Matrix (Conf Λ) (Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] => ∑ z, num cE dE z
+def ZeroConductivity.IsState : {Λ : Type} →
+  [LinearOrder Λ] → [Fintype Λ] → Matrix (Conf Λ) (Conf Λ) ℂ → ℕ → ℝ → (Conf Λ → ℂ) → Prop :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] H N E ψ => ψ ≠ 0 ∧ Ntot *ᵥ ψ = ↑N • ψ ∧ H *ᵥ ψ = ↑E • ψ
+def ZeroConductivity.lowest : {Λ : Type} → [LinearOrder Λ] → [Fintype Λ] → Matrix (Conf Λ) (Conf Λ) ℂ → ℕ → ℝ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] H N => sInf {E | ∃ ψ, IsState H N E ψ}
+def ZeroConductivity.sgnA : {Λ : Type} → [LinearOrder Λ] → Finset Λ → Λ → ℂ :=
+fun {Λ} [LinearOrder Λ] A z => if z ∈ A then 1 else -1
+def ZeroConductivity.etaP : {Λ n : Type} →
+  [Fintype n] → (Λ → Spin → Matrix n n ℂ) → [Fintype Λ] → (Λ → ℂ) → Matrix n n ℂ :=
+fun {Λ n} [Fintype n] d [Fintype Λ] ε => ∑ z, ε z • (d z Spin.up * d z Spin.dn)
+def ZeroConductivity.etaM : {Λ n : Type} →
+  [Fintype n] → (Λ → Spin → Matrix n n ℂ) → [Fintype Λ] → (Λ → ℂ) → Matrix n n ℂ :=
+fun {Λ n} [Fintype n] c [Fintype Λ] ε => ∑ z, ε z • (c z Spin.dn * c z Spin.up)
+def ZeroConductivity.obs : {Λ : Type} →
+  [LinearOrder Λ] → [Fintype Λ] → Finset Λ → (Λ → Λ → ℂ) → (Λ → ℂ) → Matrix (Conf Λ) (Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] A w f => ∑ x ∈ A, ∑ y ∈ Aᶜ, w x y • cur cE dE x y + ∑ z, f z • (num cE dE z - 1)
+@[reducible] def ZeroConductivity.H2 : ℝ → ℝ → Matrix (Conf (Fin 2)) (Conf (Fin 2)) ℂ :=
+fun s u => hubbard {0} (fun x x_1 => s) fun x => u
+'zero_conductivity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'zero_conductivity_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'kubo_with_traces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'absorption_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.theorem_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.sigma_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.conductivity_eps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.conductivity_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.conductivity_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.no_absorption' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.no_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.weight_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.weight_volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.kubo_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.selection_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.corr_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.pair_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.static_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.car' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.density_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.current_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.charge_conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.threshold_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.gap_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.zero_at_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.small_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.matsubara' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.two_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroConductivity.two_sites_rule' depends on axioms: [propext, Classical.choice, Quot.sound]

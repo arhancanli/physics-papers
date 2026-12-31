@@ -1,6 +1,6 @@
 # Repulsion turns the semimetal of the honeycomb Hubbard model into an insulator: zero conductivity at strong coupling
 
-Paper: `semimetal-to-insulator.pdf` (source `semimetal-to-insulator.tex`), 30 December 2026.
+Paper: `semimetal-to-insulator.pdf` (source `semimetal-to-insulator.tex`), version 2, 31 December 2026. New in version 2: proofs in Lean 4 (folder `lean`, Section 7 of the paper); no theorem was changed. Version 1: 30 December 2026.
 
 **The question.** Can the repulsion between electrons alone turn a conductor into an insulator? Mott argued in 1949 that it can. We look at one model with one parameter: electrons on the honeycomb lattice (the lattice of graphene), one electron per site on average, hopping t between neighbours, repulsion U between two electrons on the same site.
 
@@ -21,9 +21,11 @@ For large U, at zero temperature and in linear response, no light is absorbed be
 
 **How it is proved.** A pseudospin rotation turns the correlation of two currents into the correlation of two operators that add and remove a pair of electrons. The two added electrons are followed through space and imaginary time as two curves; everything else sums up to a partition function that cancels. The curves pay U/2 per unit of time, so the correlations decay exponentially, whatever the spins do. The part of the Kubo formula that is a response to a constant vector potential is moved by gauge invariance to two distant cuts of the torus, where it is exponentially small.
 
-**Status.** The proofs, the programs and the text were made by AI systems; no human specialist has checked them. Nothing is verified in a proof assistant.
+**Checked in Lean 4** (folder `lean`, begin with `lean/README.md`): the whole result for large U, Theorem 2 (a) to (d), and the selection rule, Theorem 3; in (b) the bound is uniform for beta >= beta0 with a number beta0 that is not computed. The electron operators are concrete matrices, their anticommutation relations are proved, and the Kubo formula is written out with traces over all electron numbers. **Not in Lean:** the conducting side at small U (Theorem 1, by Giuliani, Mastropietro and Porta, quoted), Grover's bound for the charge gap (Proposition 3.3, not needed for Theorem 2), Table 1, the remarks and the numerical tests. The proofs in Lean give somewhat better constants (24 in place of 36 in the bound for the current correlations); the theorem was not changed.
 
-## How to run the programs (this does not verify the proofs, which are done by hand)
+**Status.** The proofs, on paper and in Lean, the programs and the text were made by AI systems. Lean checks the proofs; that its statements say the same as the paper was read by AI systems only. No human specialist has read the paper or the Lean statements.
+
+## How to run the programs (this does not verify the proofs, which are on paper and in Lean)
 
     bash programs/verify.sh python3 OUTFOLDER
 
@@ -38,4 +40,4 @@ A few minutes, one thread, about 300 MB; numpy, scipy and python-flint are neede
 | `verify.sh` | runs everything and checks the controls |
 | `logs` | outputs of a complete run (30 December 2026) |
 
-Licence: CC BY 4.0 (see `LICENSE`). Checksums: `shasum -a 256 -c SHA256SUMS`.
+Licence: CC BY 4.0 (see `LICENSE`); the folder `lean` is under the Apache License 2.0 (see `lean/LICENSE`). Checksums: `shasum -a 256 -c SHA256SUMS`.

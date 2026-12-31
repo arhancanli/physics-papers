@@ -5,7 +5,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage[margin=2.5cm]{geometry}
-\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,tikz}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,array,tikz}
 \usetikzlibrary{arrows.meta}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \numberwithin{equation}{section}
@@ -29,16 +29,18 @@
 \newcommand{\av}[1]{\langle #1\rangle}
 \newcommand{\Tr}{\operatorname{Tr}}
 \newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\FarmResult}{On 31 December 2026 the whole folder was built again from an empty project on a second computer (Linux), with the same files up to the name in the copyright line: all modules compile, the axioms are the same, and the two further checkers \file{leanchecker} and \file{nanoda} accept the theorems of the modules.}
 
 \title[Zero conductivity of the honeycomb Hubbard model at strong coupling]{Repulsion turns the semimetal of the honeycomb Hubbard model into an insulator: zero conductivity at strong coupling}
 \author{\PaperAuthor}
-\date{30 December 2026}
+\date{Version 2, 31 December 2026: proofs in Lean 4 added (Section~\ref{sec:lean}), no theorem changed. Version 1: 30 December 2026}
 \subjclass[2020]{Primary 82D37, 82B10; Secondary 81V74, 82B20}
 \keywords{Hubbard model, honeycomb lattice, conductivity, Mott insulator, semimetal, pseudospin, charge gap}
 
 \begin{document}
 \begin{abstract}
-Consider the Hubbard model on the honeycomb lattice at density one, with nearest-neighbour hopping $t$ and on-site repulsion $U$. Giuliani, Mastropietro and Porta proved that for small $U$ its zero-temperature conductivity, defined by the Kubo formula with the limits taken in the order volume, temperature, frequency, is $\frac\pi2\frac{e^2}h$, the value of the free semimetal. We prove that for $U>6(1+\sqrt2)\,t\approx14.49\,t$ the same quantity is exactly zero. So the repulsion alone turns this semimetal into an insulator. The new step is a bound on the current correlations of the infinite system: they decay exponentially in imaginary time, uniformly in the volume, also at positive temperature, whatever the spins do. It follows that at zero temperature, in linear response, no light is absorbed below a frequency $2\Delta(U)>0$, and that at positive temperature the weight at low frequency is exponentially small in the inverse temperature. The proof combines two known facts, the pseudospin selection rule for the current at density one and the expansion by which Grover recently proved a charge gap on every graph; the threshold for $U$ is Grover's. The limits: the conducting phase is a semimetal and not a metal with a Fermi line; the threshold is about four times larger than the transition seen in simulations, near $3.8\,t$; nothing is shown about the transition itself. The proofs in this paper were made by AI systems; no human specialist has checked them.
+Consider the Hubbard model on the honeycomb lattice at density one, with nearest-neighbour hopping $t$ and on-site repulsion $U$. Giuliani, Mastropietro and Porta proved that for small $U$ its zero-temperature conductivity, defined by the Kubo formula with the limits taken in the order volume, temperature, frequency, is $\frac\pi2\frac{e^2}h$, the value of the free semimetal. We prove that for $U>6(1+\sqrt2)\,t\approx14.49\,t$ the same quantity is exactly zero. So the repulsion alone turns this semimetal into an insulator. The new step is a bound on the current correlations of the infinite system: they decay exponentially in imaginary time, uniformly in the volume, also at positive temperature, whatever the spins do. It follows that at zero temperature, in linear response, no light is absorbed below a frequency $2\Delta(U)>0$, and that at positive temperature the weight at low frequency is exponentially small in the inverse temperature. The proof combines two known facts, the pseudospin selection rule for the current at density one and the expansion by which Grover recently proved a charge gap on every graph; the threshold for $U$ is Grover's. The limits: the conducting phase is a semimetal and not a metal with a Fermi line; the threshold is about four times larger than the transition seen in simulations, near $3.8\,t$; nothing is shown about the transition itself. Version 2 adds a formal proof of the results for large $U$ in Lean 4. The proofs, on paper and in Lean, were made by AI systems; no human specialist has checked them.
 \end{abstract}
 \maketitle
 
@@ -55,7 +57,7 @@ on the space of all particle numbers. This is the Hamiltonian of \cite{GMP} up t
 \[
 \av{X(\tau)Y}_{\beta,L}=\Tr\bigl(e^{-(\beta-\tau)H}Xe^{-\tau H}Y\bigr)\big/\Tr e^{-\beta H},\qquad 0\le\tau\le\beta .
 \]
-We copy the definition of the conductivity from \cite[(1.10)--(1.24)]{GMP}, with $\hbar=1$ and charge $e$. The current and the diamagnetic term are
+We copy the definition of the conductivity from \cite[(1.10)--(1.24)]{GMP}, with $\hbar=1$; $e>0$ is the elementary charge, an electron has the charge $-e$. The current and the diamagnetic term are
 \[
 J_l=iet\sum_{x,j,s}(\delta_j)_l\bigl(\cd_{x,s}c_{x+\delta_j,s}-\cd_{x+\delta_j,s}c_{x,s}\bigr),\qquad
 D_{x,j}=\sum_s\bigl(\cd_{x,s}c_{x+\delta_j,s}+\text{h.c.}\bigr),
@@ -334,7 +336,42 @@ On finite clusters the bound of Theorem \ref{rule} can be attained: for the ring
 \end{remark}
 
 \section{Programs}
-The proofs above do not use a computer. The folder of this paper, \PaperDataLink, contains tests in floating point and the program for Table \ref{tab}. \file{spectra.py} diagonalises clusters of up to 10 sites. In 12 of 12 cases at density one, with $U$ from $0.5\,t$ to $15\,t$, the absorption begins at or above $E(V+2)-E(V)$; in the five controls, where the theorem does not apply (odd cycles, a flux through a hexagon, other densities), it begins below. The program also checks \eqref{jj} and Lemma \ref{two} at positive temperature on the ring of 6 sites, inequality \eqref{fsum}, and that \eqref{kubo} gives $e^2/4$ for free electrons, within $0.2$ per cent at the smallest frequency. \file{curves.py}, written separately, follows the proof of Lemma \ref{two} step by step: on three small graphs it lists all histories with a given number of time steps and finds, in exact integers, that each has exactly two open curves and that for each pair of curves the sum over the rest is the restricted trace; it tests the step with H\"older's inequality for random pairs of curves and the sum over one curve. \file{response.py} checks $M\,d\theta=0$, \eqref{cuts}, \eqref{corr}, \eqref{freq} and \eqref{S} on the honeycomb torus with 8 sites, and \eqref{cuts} and \eqref{mu} at positive temperature on the ring of 6 sites; in the test of \eqref{corr} relative spectral weights below $10^{-20}$, which are rounding errors, are dropped. No violation was found. Nothing is verified in a proof assistant; Theorem \ref{rule}, which is algebra in finite dimension, would be the natural first candidate.
+The proofs above do not use a computer. The folder of this paper, \PaperDataLink, contains tests in floating point and the program for Table \ref{tab}. \file{spectra.py} diagonalises clusters of up to 10 sites. In 12 of 12 cases at density one, with $U$ from $0.5\,t$ to $15\,t$, the absorption begins at or above $E(V+2)-E(V)$; in the five controls, where the theorem does not apply (odd cycles, a flux through a hexagon, other densities), it begins below. The program also checks \eqref{jj} and Lemma \ref{two} at positive temperature on the ring of 6 sites, inequality \eqref{fsum}, and that \eqref{kubo} gives $e^2/4$ for free electrons, within $0.2$ per cent at the smallest frequency. \file{curves.py}, written separately, follows the proof of Lemma \ref{two} step by step: on three small graphs it lists all histories with a given number of time steps and finds, in exact integers, that each has exactly two open curves and that for each pair of curves the sum over the rest is the restricted trace; it tests the step with H\"older's inequality for random pairs of curves and the sum over one curve. \file{response.py} checks $M\,d\theta=0$, \eqref{cuts}, \eqref{corr}, \eqref{freq} and \eqref{S} on the honeycomb torus with 8 sites, and \eqref{cuts} and \eqref{mu} at positive temperature on the ring of 6 sites; in the test of \eqref{corr} relative spectral weights below $10^{-20}$, which are rounding errors, are dropped. No violation was found. The programs verify no proof; for the proofs in Lean see Section~\ref{sec:lean}.
+
+\section{What has been checked in Lean}\label{sec:lean}
+Version 2 adds proofs in Lean~4 with its library Mathlib (folder \file{lean}, 29 files, about 6500 lines). They start from matrices: the state of the electrons is a pair of finite sets of sites, the operators $c_{z,s}$ are matrices with the signs of the electrons, and the anticommutation relations are proved (\lean{car}), not assumed. The torus, $H$, $J_l$, $D_{x,j}$, the trace on the space of all particle numbers and formula \eqref{kubo} are written with these matrices as in Section~\ref{model}; \file{Statements.lean} explains every definition in words. Theorem~\ref{main} is one statement, \lean{theorem\_two}. Table~\ref{tab:lean} compares Lean with this paper.
+
+\begin{table}[ht]
+\caption{This paper and the theorems in Lean.}\label{tab:lean}
+\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{>{\raggedright\arraybackslash}p{.50\textwidth}>{\raggedright\arraybackslash}p{.42\textwidth}}
+\toprule
+paper&Lean\\
+\midrule
+density one at every site for all $L,\beta,U$; $\av{J_l}=0$&\lean{density\_one}; \lean{current\_zero}\\
+Theorem~\ref{main}(a)&\lean{sigma\_bound}\\
+Theorem~\ref{main}(b): with $\varepsilon$; upper limits; limits, if they exist&\lean{conductivity\_eps}; \lean{conductivity\_zero}; \lean{conductivity\_limits}\\
+Theorem~\ref{main}(c), torus; infinite system&\lean{no\_absorption}; \lean{no\_weight}\\
+Theorem~\ref{main}(d) and \eqref{weight}&\lean{weight\_volume}; \lean{weight\_bound}\\
+the formula that expresses $\si^{\beta,L}_{ll}(p_0)$ by the measure $\mathcal A$&\lean{kubo\_real}\\
+Theorem~\ref{rule}, all three statements&\lean{selection\_rule}\\
+Lemmas~\ref{two} and \ref{space}, summed over $b'$&\lean{pair\_bound}\\
+\eqref{corr}; the bound \eqref{S} of the static part&\lean{corr\_bound}; \lean{static\_bound}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Differences in the statements.} In (b) Lean proves the limits in the order volume, temperature, frequency, and nothing about another order; the bound of the upper limit by a constant times $p_0$ is uniform for $\beta\ge\beta_0$ with a number $\beta_0$ that is not computed (\lean{sigma\_limsup}). The statement (c) on the infinite system reads: for $\varepsilon<2\De$ the sum of the absolute weights of $\mathcal A$ in $[-\varepsilon,\varepsilon]$, on the torus (at least $|\mathcal A|([-\varepsilon,\varepsilon])$), tends to zero if first $L\to\infty$ and then $\beta\to\infty$. Lemma~\ref{two} is proved with the largest row sum of $K$ in the place of the norm $W$; on the honeycomb torus both are $3t$, on other graphs the row sum can be larger.
+
+\emph{Differences in the proofs.} Time is cut into $2^m$ steps, so that the histories form a finite set and H\"older's inequality is needed only for equal exponents; $m\to\infty$ is taken at the end. The sum over one curve is not carried out: an explicit supersolution of its recursion, made of two exponentials, replaces the series and the Laplace transform. The static part is treated for all $l,m$ with one cut for each of the three directions of the bonds, without the rotation by $120$ degrees.
+
+\begin{remark}
+These proofs give smaller numbers: $24$ in the place of $36$ in \eqref{corr}, $60$ in the place of $108$ in \eqref{S}, $96$ in the place of $288$ in \eqref{weight}; and \eqref{mainbound} holds with $8/\sqrt3$ and $40/\sqrt3$ in the place of $8\sqrt3$ and $24\sqrt3$ (\lean{sigma\_sharp}). The threshold and the limit do not change.
+\end{remark}
+
+\emph{Not in Lean:} the conducting side, Theorem~\ref{small}, which is quoted; Proposition~\ref{grover}; Lemma~\ref{two} with the norm $W$ and for hopping amplitudes of both signs; Table~\ref{tab}; the remarks on the function $U\mapsto\si(U)$ and on finite clusters; the numerical tests.
+
+\emph{Checks.} The theorems depend on the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} only; there is no \lean{sorry} and no \lean{native\_decide}. The file \file{Instances.lean} shows that the hypotheses can be met: $U=15\,t$ is above the threshold, there $2\De=3\,t$ exactly; (a) is applied to the torus with 8 sites; for two sites joined by a bond, with any hopping and any $U>0$, the hypotheses of Theorem~\ref{rule} hold. In \file{Control.lean} two theorems are repeated with one thing changed (threshold $4t$ or $12t$, the other order of the limits, frequencies that do not belong to the temperature, $3\De$ in the place of $2\De$, a state that is not a ground state); the compiler refuses all six. The statements in Lean were compared with this paper, line by line, by an AI system that also wrote a part of the Lean files, and by a second AI system that had not worked on them; the second one also recomputed formula \eqref{kubo} from the definitions in Lean on the torus with 8 sites, in floating point. \FarmResult{} No human specialist has read the paper or the statements in Lean.
 
 \begin{thebibliography}{99}
 \bibitem{AH} F. F. Assaad, I. F. Herbut, Pinning the order: the nature of quantum criticality in the Hubbard model on honeycomb lattice, Phys. Rev. X \textbf{3} (2013) 031010.
