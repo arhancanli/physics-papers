@@ -1,0 +1,266 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,pdftitle={Certified constants in Maxwell's law for the viscosity of a dilute hard-sphere gas},pdfauthor={Arhan Canli}]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\de}{\delta}
+\newcommand{\ka}{\kappa}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\Gb}{\overline G}
+\newcommand{\kB}{k_{\mathrm B}}
+\newcommand{\vT}{v_T}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title[Certified constants for a dilute hard-sphere gas]{Certified constants in Maxwell's law for the viscosity\\ of a dilute hard-sphere gas}
+\author{\PaperAuthor}
+\date{31 December 2026}
+\subjclass[2020]{Primary 82C40; Secondary 76P05, 65G20, 82C22}
+\keywords{viscosity of gases, heat conductivity, hard spheres, Boltzmann equation, Chapman--Enskog theory, spectral gap, computer-assisted proof}
+
+\begin{document}
+\begin{abstract}
+Thinning a gas does not make it less viscous: half as many particles each carry their momentum twice as far. Maxwell derived this in 1860 and found it very startling. For a dilute gas of hard spheres of diameter $a$ and mass $m$ at temperature $T$ the viscosity is $\eta=c\,(m\kB T)^{1/2}/a^2$ and the heat conductivity $\lambda=\ka\,\kB(\kB T/m)^{1/2}/a^2$, with two pure numbers that belong to the linearised Boltzmann equation. We prove $0.17913617700414<c<0.17913617700417$ and $0.67783290402185<\ka<0.67783290402293$. More digits than these were known from computations without a proven error; new are the proven bounds, which rest on a short explicit bound for the spectral gap in the two sectors that matter.
+
+The hard analysis that leads from Newton's laws to the fluid equations is by others: Bodineau, Gallagher, Saint-Raymond and Simonella for the gas in equilibrium (published in a journal) and Deng, Hani and Ma for a flow that is put in (a preprint). We state what their theorems say about densities. Take a periodic box whose side is a fixed, large number of mean free paths, so that it grows as the gas gets thinner. Then shear waves decay, up to any prescribed error, at the rate given by one and the same $\eta$ for all densities below a threshold, which depends on this number and on the error. For a flow that is put in, this rests on the preprint. For the gas in equilibrium, where we state it also for heat waves and $\lambda$, it needs the published theorem for a fixed collision rate other than the printed one, that is, for a box of another side; we name this as a hypothesis. The limits: a dilute gas, hard spheres, no walls, and no threshold of practical size.
+\end{abstract}
+\maketitle
+
+\section{Introduction and results}
+Thinning a gas does not make it less viscous. If half of the particles are taken away, each of the others flies twice as far between two collisions, so half as many carriers bring their momentum twice as far, and the friction between two layers of the gas stays the same. Maxwell drew this conclusion in 1860 \cite{Max60}. He called it ``very startling'' and added that the only experiment known to him did not seem to confirm it (quoted in \cite{Vis}, page 15). A few years later he measured the viscosity of gases himself and found it constant over a large range of pressure \cite{Max66,Vis}. The hard analysis that leads from Newton's laws to this law is by others \cite{BGSS,DHM}; this paper adds proven bounds for the two numbers in it.
+
+A proof that starts from Newton's laws for the particles has two parts. The hard part, from the particles to the Boltzmann equation for long times and from there to the equations of fluids, \emph{is by others}. Bodineau, Gallagher, Saint-Raymond and Simonella \cite{BGSS} treat small fluctuations of a hard-sphere gas in equilibrium; their theorem is published in a journal. Deng, Hani and Ma \cite{DHM} treat a flow that is put in, up to the incompressible Navier--Stokes--Fourier equations; their paper is a preprint, and on 31 December 2026 its arXiv page showed one version and no journal. The other part is a number: the viscosity is a quadratic form of the inverse of the linearised Boltzmann operator, and we know of no closed form. New in this paper are proven two-sided bounds for this number and for the one that belongs to the heat conductivity (Theorem \ref{thm:1}), and the statement about densities with its order of limits (Theorems \ref{thm:2} and \ref{thm:3}), which is a corollary of the cited work. The proofs in this paper were made by AI systems; no human specialist has checked them.
+
+\subsection*{The two constants}
+Let $M(v)=(2\pi)^{-3/2}\ee^{-\ab v^2/2}$ on $\mathbb R^3$ and $\av{f,g}=\int fgM\dd v$. The linearised collision operator of hard spheres is
+\begin{equation}\label{eq:L}
+(\LL g)(v)=\int_{\mathbb R^3}\int_{S^2}\bigl((v-w)\cdot\omega\bigr)_+M(w)\,\bigl[g(v)+g(w)-g(v')-g(w')\bigr]\dd\omega\dd w ,
+\end{equation}
+where $v'=v-((v-w)\cdot\omega)\omega$ and $w'=w+((v-w)\cdot\omega)\omega$ are the velocities after the collision. It is self-adjoint and nonnegative, its kernel is spanned by $1,v_1,v_2,v_3,\ab v^2$, and it has a bounded inverse on the orthogonal complement of the kernel \cite{Gra,BM}. Put
+\begin{equation}\label{eq:ck}
+c=\av{v_1v_2,\LL^{-1}(v_1v_2)},\qquad \ka=\av{B,\LL^{-1}B},\quad B=\tfrac12v_1(\ab v^2-5).
+\end{equation}
+Chapman--Enskog theory \cite{CC} gives for spheres of diameter $a$ and mass $m$ at temperature $T$
+\begin{equation}\label{eq:eta}
+\eta=c\,\frac{(m\kB T)^{1/2}}{a^2},\qquad \lambda=\ka\,\frac{\kB}{a^2}\Bigl(\frac{\kB T}m\Bigr)^{1/2}.
+\end{equation}
+
+\begin{theorem}[computer-assisted]\label{thm:1}
+\[
+0.17913617700414<c<0.17913617700417,\qquad 0.67783290402185<\ka<0.67783290402293 .
+\]
+Hence $2.52259822799<\lambda/(\eta c_v)<2.52259822801$, where $c_v=3\kB/(2m)$ is the heat capacity per mass. This number contains neither diameter nor mass, temperature or density.
+\end{theorem}
+
+This theorem uses no result about particles. The leading approximations of Chapman and Enskog are $5/(16\sqrt\pi)$ and $75/(64\sqrt\pi)$; the exact values are larger by factors $1.01603394166$ and $1.0252181683$ (rounded). Pekeris and Alterman \cite{PA} computed $1.016034$ and $1.025218$ (as quoted in \cite{Tip}). Loyalka, Tipton and Tompson \cite{LTT} used $150$ polynomials; Tipton's thesis \cite[(2.100) and (2.101)]{Tip} prints the factors $1.016033941655962253954579$ and $1.025218168323452315275525$ and calls them believed to be precise to at least $25$ digits. Both lie inside the intervals of Theorem \ref{thm:1}. So more digits than ours have been printed, and only the proof is new: we found no earlier enclosure.
+
+\subsection*{What independence of the density means}
+It is more than a matter of units. From $a,m,T$ and the density $n$ one can form the pure number $na^3$, and with the size $L$ of the box also $na^2L$. Dimensions alone therefore give only $\eta=(m\kB T)^{1/2}a^{-2}F(na^3,na^2L)$ with an unknown function $F$. The statement is that $F$ tends to a finite positive number, namely $c$, when $na^3\to0$ and after that $na^2L\to\infty$: few collisions of three spheres at once, but a mean free path that is short compared with the box. (The factor $T^{1/2}$, in contrast, is a matter of units for hard spheres at every density.)
+
+We use a periodic cubic box of side $L$, the thermal velocity $\vT=(\kB T/m)^{1/2}$, the wave number $k=2\pi/L$, and
+\[
+\de=\frac1{na^2L},\qquad\text{the mean free path being }\frac{\de L}{\sqrt2\,\pi}.
+\]
+
+\emph{The gas in equilibrium.} Take the grand canonical equilibrium of hard spheres in the box with activity $n$; the density divided by $n$ tends to $1$ as $na^3\to0$. A shear wave and a heat wave arise spontaneously:
+\[
+J(t)=\sum_j\sqrt2\,\sin(kx_{j,2})\,\frac{v_{j,1}}{\vT},\qquad
+Q(t)=\sum_j\sqrt2\,\sin(kx_{j,2})\,\frac{\ab{v_j}^2/\vT^2-5}{\sqrt{10}},
+\]
+and $C_X(t)=\operatorname{Cov}(X(0),X(t))/\operatorname{Var}X(0)$ measures how such a wave forgets itself.
+
+\smallskip\noindent\textbf{Hypothesis (H).} \emph{Theorem 1.1 of \cite{BGSS}, printed for spheres of diameter $\ep$ in the unit box with activity $\ep^{-2}$, holds for every fixed $\alpha>0$ also with activity $\alpha\ep^{-2}$, the collision operator being multiplied by $\alpha$.}
+\smallskip
+
+\begin{theorem}\label{thm:2}
+Assume (H). For all $\tau>0$ and $\theta>0$ there is $\de_0>0$, and for every $\de\le\de_0$ there is $x_0>0$, such that for every hard-sphere gas with $na^3\le x_0$ in the box of side $L=1/(\de na^2)$, at the time $t=\tau L/(\de\vT)$,
+\[
+\Bigl|C_J(t)-\exp\Bigl(-\frac{\eta k^2t}{mn}\Bigr)\Bigr|<\theta,\qquad
+\Bigl|C_Q(t)-\exp\Bigl(-\frac{2\lambda k^2t}{5n\kB}\Bigr)\Bigr|<\theta .
+\]
+\end{theorem}
+For a fixed $\de$ the range of densities is $0<n\le x_0/a^3$, with one $\eta$ and one $\lambda$; the number $x_0$ depends on $\de$, $\tau$ and $\theta$, and the box grows like $1/n$ as the gas gets thinner. In the \emph{same} box two densities $n$ and $Rn$ with a fixed ratio $R$ can be compared: they belong to $\de$ and $\de/R$, and both are admitted when $\de$ and then $a/L$ are small enough. All densities in one box are not covered: in a fixed box a gas that is thin enough has a mean free path longer than the box. The two exponents are the decay rates of the linear fluid equations; $\frac52\kB$ is the heat capacity per particle at constant pressure.
+
+\emph{Why (H) is needed.} A change of units turns the activity $\alpha\ep^{-2}$ in the unit box into the activity $\ep^{-2}$ in a box of side $\alpha$. So (H) is the printed theorem for a larger box. It is not a consequence of the printed statement, and we have not gone through its proof line by line. The authors remark that the time in their theorem may diverge slowly ``and thus the hydrodynamical limit holds true'', with reference to their work on disks \cite{BGS}; this asserts more than (H), without details. Without (H), for $na^2L=1$, the printed theorem still says that $C_J$ and $C_Q$ tend, as $na^3\to0$, to functions of $t\vT/L$ that are the same for every such gas, but these are not yet exponentials of a fluid.
+
+\begin{theorem}\label{thm:3}
+Let the gas start in the state (1.21) of \cite{DHM} with $\rho_0=0$: up to terms of order $\de^2$, a gas of uniform density and temperature with a mean velocity $U_0\sin(kx_2)$ in the direction $1$, where $U_0=\de\vT u_0$ and $u_0$ is fixed. Then Theorem 2 of \cite{DHM}, a preprint, implies, with the order of $\tau,\theta,\de_0,x_0$ of Theorem \ref{thm:2}: at the time $t=\tau L/(\de\vT)$ the amplitude of the wave, $\frac2N\sum_j\sin(kx_{j,2})v_{j,1}(t)$ with the cut-off of \cite{DHM} for very fast particles, divided by $U_0$, differs from $\exp(-\eta k^2t/(mn))$ by less than $\theta$ with probability at least $1-\theta$.
+\end{theorem}
+In one box, at one temperature and with the same $U_0$, let the density be $n$ or $Rn$. The denser gas has $R$ times the momentum in the wave, and the wave decays $R$ times more slowly; the momentum lost per volume and second at the start, $\eta k^2U_0$, is the same. This is what surprised Maxwell.
+
+\begin{table}[ht]\small
+\caption{What rests on what.}\label{tab:who}
+\begin{tabular}{lll}
+\toprule
+step & source & status\\
+\midrule
+bounds for $c$ and $\ka$ & Theorem \ref{thm:1} & new; proof and programs\\
+gas in equilibrium to linearised Boltzmann & \cite{BGSS}, Theorem 1.1 & journal; for $\alpha\ne1$: (H)\\
+linearised Boltzmann to fluid, two waves & Lemma \ref{lem:modes} & known method, proved here\\
+flow put in, to Navier--Stokes--Fourier & \cite{DHM}, Theorem 2 & preprint\\
+range of densities & Theorems \ref{thm:2}, \ref{thm:3} & corollaries\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A recent preprint of Goel \cite{Goe} on the passage from the Boltzmann equation to fluids in one space variable also notes that the two coefficients depend on the temperature only.
+
+\section{The two constants}\label{sec:constants}
+\subsection{A bound for the gap in two sectors}
+The operator $\LL$ commutes with rotations. So it maps functions of the form $p(\ab v^2)v_1v_2$ (sector $l=2$) and $p(\ab v^2)v_1$ (sector $l=1$) into functions of the same form.
+
+\begin{lemma}\label{lem:gap}
+In the sector $l=2$, $\av{g,\LL g}\ge\gamma_2\nm g^2$ with $\gamma_2=\frac\pi8\sqrt{\pi/2}>0.4921$. In the sector $l=1$, for $g$ orthogonal to $v_1$, $\av{g,\LL g}\ge\gamma_1\nm g^2$ with $\gamma_1=\frac\pi{18}\sqrt{\pi/2}>0.2187$.
+\end{lemma}
+\begin{proof}
+Let $v,w$ be independent with density $M$, $V=(v+w)/2$, $r=v-w$, $G=g(v)+g(w)$, and let $\Gb$ be the mean of $G$ over the direction of $r$ at fixed $V$ and $\ab r$.
+
+(i) Hard spheres in three dimensions scatter isotropically, and $\int(r\cdot\omega)_+\dd\omega=\pi\ab r$. So $(\LL g)(v)=\pi\,\EE_w\ab r(G-\Gb)$. By the symmetry of $v$ and $w$, and since $\Gb$ is a conditional mean of $G$,
+\begin{equation}\label{eq:form}
+\av{g,\LL g}=\frac\pi2\,\EE\,\ab r(G-\Gb)^2 .
+\end{equation}
+
+(ii) \emph{Constant collision rate.} We show $\EE(G-\Gb)^2\ge A\nm g^2$ with $A=1$ for $l=2$ and $A=\frac23$ for $l=1$. As $g$ has mean zero, $\EE G^2=2\nm g^2$, and $\EE G\Gb=4\av{g,Pg}$, where $(Pg)(v)$ is the mean of $g(V+\frac12\ab rs)$ over $w$ and over the unit vector $s$. For $h_p(v)=\exp(p\cdot v-\frac12\ab p^2)$ one has $\av{h_p,h_q}=\ee^{p\cdot q}$, and since $V$ and $r$ are independent Gaussians,
+\[
+\av{h_p,Ph_q}=\text{mean over }s\text{ of }\exp(p\cdot q_s),\qquad q_s=\tfrac12(q+\ab qs).
+\]
+Here $\ab{q_s}^2=u\ab q^2$ with $u$ uniform on $[0,1]$, and the angle between $q_s$ and $q$ has the cosine $\sqrt u$. Expand in powers and Legendre polynomials $P_l$: on the Hermite function of degree $2k+l$ in the sector $l$, the operator $P$ is the number $\int_0^1u^{k+l/2}P_l(\sqrt u)\dd u$. Twice this number is $\frac{2k+3}{(k+2)(k+3)}\le\frac12$ for $l=2$ and $\frac2{k+2}$ for $l=1$, which is $1$ for $k=0$ (the function $v_1$) and at most $\frac23$ for $k\ge1$. Now $\EE(G-\Gb)^2=2\nm g^2-4\av{g,Pg}$.
+
+(iii) \emph{Slow pairs.} $\EE(G-\Gb)^2/\ab r\le\EE G^2/\ab r\le4\,\EE\,g(v)^2\,\EE_w\ab{v-w}^{-1}\le4\sqrt{2/\pi}\,\nm g^2$, because the potential of a Gaussian charge is largest at its centre, where it is $\sqrt{2/\pi}$.
+
+(iv) For every $s>0$, $\ab r\ge s-s^2/(4\ab r)$. With (ii) and (iii), $\EE\ab r(G-\Gb)^2\ge(As-\sqrt{2/\pi}\,s^2)\nm g^2$. The choice $s=\frac A2\sqrt{\pi/2}$ gives $\frac{A^2}4\sqrt{\pi/2}$, and \eqref{eq:form} the claim.
+\end{proof}
+
+Baranger and Mouhot \cite{BM} gave an explicit bound for the gap on the whole space, also by comparison with a constant collision rate. Here two sectors are enough, which allows a short proof and constants of order one. They are not sharp: in the spaces of polynomials used below the smallest eigenvalues are about $4.8$ and $3.5$ (floating point).
+
+\begin{lemma}\label{lem:two}
+Let $S=v_1v_2$ or $S=B$, let $\varphi$ be a polynomial in the sector of $S$, and $\rho=S-\LL\varphi$. With the constant $\gamma$ of Lemma \ref{lem:gap},
+\begin{equation}\label{eq:two}
+2\av{S,\varphi}-\av{\varphi,\LL\varphi}\ \le\ \av{S,\LL^{-1}S}\ \le\ 2\av{S,\varphi}-\av{\varphi,\LL\varphi}+\nm\rho^2/\gamma .
+\end{equation}
+\end{lemma}
+\begin{proof}
+$S$ and $\LL\varphi$ are orthogonal to the kernel of $\LL$, so $\rho$ is. Insert $S=\LL\varphi+\rho$: $\av{S,\LL^{-1}S}=2\av{S,\varphi}-\av{\varphi,\LL\varphi}+\av{\rho,\LL^{-1}\rho}$. The last term lies between $0$ and $\nm\rho^2/\gamma$, as $\LL^{-1}\rho$ stays in the sector and is orthogonal to the kernel.
+\end{proof}
+
+\subsection{Evaluation}
+We take $\varphi=\sum_kx_kg_k$ with $g_k=\ab v^{2k}v_1v_2$, $0\le k\le31$, or $g_k=\ab v^{2k}v_1$, $1\le k\le32$, and for $x$ the solution of the linear system $\sum_k\av{g_j,\LL g_k}x_k=\av{g_j,S}$, which makes the left side of \eqref{eq:two} largest. Everything can be computed exactly.
+
+\emph{Matrix.} The numbers $\av{g_j,\LL g_k}/\sqrt\pi$ are rational. One way to see this is the generating function: with the functions $h_p$ above, $P=\ab p^2$, $Q=\ab q^2$ and $F(z)={}_1F_1(2;\frac32;z)$,
+\begin{multline}\label{eq:gen}
+\av{h_p,\LL h_q}=4\sqrt\pi\,\ee^{-(P+Q)/4+p\cdot q/2}\Bigl[F\bigl(\tfrac14\ab{p+q}^2\bigr)+F\bigl(\tfrac14\ab{p-q}^2\bigr)\\
+-2\sum_{i,j\ge0}\frac{(i+j+1)!}{(2i+1)!\,(2j+1)!}P^iQ^j\Bigr].
+\end{multline}
+(Write $(\LL h_q)(v)=\pi\EE_w\ab r(G-\Gb)$, integrate over $V$ and $r$ separately, and use $\EE\ab r=4/\sqrt\pi$.)
+
+\emph{The function $\LL g_k$.} For a function $f$ of $r=v-w$ one has $\EE_w[r_if(r)]=(v_i+\partial_i)\EE_wf(r)$. Start from
+\[
+\EE_w\ab r=\sqrt{\tfrac2\pi}\,\Bigl[\Bigl(\ab v+\frac1{\ab v}\Bigr)e(\ab v)+\ee^{-\ab v^2/2}\Bigr],\qquad e(x)=\int_0^x\ee^{-s^2/2}\dd s .
+\]
+After the mean over the direction of $r$ is taken, $\LL g_k$ is a sum of terms polynomial in $v$ and $r$, times $\ab r$. So $\LL g_k$ is $\sqrt{2\pi}\,[A_k(\ab v)\,e(\ab v)+B_k(\ab v)\,\ee^{-\ab v^2/2}]$ times $v_1v_2$ or $v_1$, where $A_k$ and $B_k$ have rational coefficients and finitely many powers, some of them negative. Integration by parts then gives $\nm{\LL\varphi}^2$ as a rational combination of $\pi$, $\sqrt3$ and one series, whose coefficient was zero for $N=32$ in both sectors.
+
+\emph{Programs.} \file{bounds\_exact.py} works in rational arithmetic, computes the matrix by two formulas (all entries agree), derives $A_k,B_k$ by the recursion above and encloses $\pi$ and $\sqrt3$ between rational numbers. \file{bounds\_arb.py} computes the matrix from Carleman's form of the kernel, determines $A_k,B_k$ from exact moments (it takes the form of $\LL g_k$ from the text above and confirms it with at least three spare moments), and integrates $\nm\rho^2$ in ball arithmetic \cite{Arb}. Both give the bounds of Theorem \ref{thm:1}; Table \ref{tab:N} and Figure \ref{fig:N} show the progress. Both use Lemmas \ref{lem:gap} and \ref{lem:two}, so an error there would not be seen by comparing them. \file{third.py} is a control of the rest: it uses only \eqref{eq:gen} and obtains the residual from Parseval's identity, $\nm\rho^2=\sum_s\av{e_s,\rho}^2$ with the normalised Hermite functions $e_s$ of the sector, without the function $\LL\varphi$. For seven values of $N$ up to $12$ it reproduces the lower bounds and the residuals of the other programs. This proves Theorem \ref{thm:1}. \qed
+
+\begin{table}[ht]\small
+\caption{Proven bounds with $N$ trial functions (lower bounds rounded down, upper bounds up).}\label{tab:N}
+\begin{tabular}{rcccc}
+\toprule
+$N$ & $c>$ & $c<$ & $\ka>$ & $\ka<$\\
+\midrule
+$1$ & $0.17630924485867$ & $0.21285243399738$ & $0.66115966822002$ & $1.07379424251438$\\
+$2$ & $0.17892769899023$ & $0.18195573105092$ & $0.67618602431593$ & $0.72545158700558$\\
+$4$ & $0.17913123631242$ & $0.17921514178314$ & $0.67777755690495$ & $0.67980582982037$\\
+$8$ & $0.17913615065038$ & $0.17913667901363$ & $0.67783249279885$ & $0.67785070671018$\\
+$16$ & $0.17913617698578$ & $0.17913617741432$ & $0.67783290364953$ & $0.67783292304297$\\
+$24$ & $0.17913617700407$ & $0.17913617700595$ & $0.67783290402018$ & $0.67783290411600$\\
+$32$ & $0.17913617700414$ & $0.17913617700417$ & $0.67783290402185$ & $0.67783290402293$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=.74\textwidth,height=6.2cm,xlabel={number $N$ of trial functions},ylabel={upper minus lower bound},xmin=0,xmax=33,ymin=1e-15,ymax=10,grid=major,grid style={gray!25},legend pos=north east,legend cell align=left,legend style={font=\small}]
+\addplot[only marks,mark=*,mark size=1.5pt,blue!60!black] coordinates {(1,3.654e-02) (2,3.028e-03) (3,4.337e-04) (4,8.391e-05) (5,1.975e-05) (6,5.348e-06) (7,1.611e-06) (8,5.284e-07) (9,1.857e-07) (10,6.914e-08) (11,2.705e-08) (12,1.104e-08) (13,4.679e-09) (14,2.050e-09) (15,9.249e-10) (16,4.285e-10) (17,2.034e-10) (18,9.869e-11) (19,4.886e-11) (20,2.464e-11) (21,1.264e-11) (22,6.590e-12) (23,3.487e-12) (24,1.871e-12) (25,1.017e-12) (26,5.594e-13) (27,3.113e-13) (28,1.752e-13) (29,9.958e-14) (30,5.717e-14) (31,3.313e-14) (32,1.937e-14)};\addlegendentry{$c$ (viscosity)}
+\addplot[only marks,mark=square*,mark size=1.5pt,orange!85!black] coordinates {(1,4.126e-01) (2,4.927e-02) (3,8.903e-03) (4,2.028e-03) (5,5.392e-04) (6,1.605e-04) (7,5.218e-05) (8,1.821e-05) (9,6.744e-06) (10,2.626e-06) (11,1.068e-06) (12,4.509e-07) (13,1.969e-07) (14,8.859e-08) (15,4.095e-08) (16,1.939e-08) (17,9.391e-09) (18,4.641e-09) (19,2.337e-09) (20,1.197e-09) (21,6.232e-10) (22,3.293e-10) (23,1.765e-10) (24,9.581e-11) (25,5.266e-11) (26,2.928e-11) (27,1.646e-11) (28,9.350e-12) (29,5.363e-12) (30,3.105e-12) (31,1.814e-12) (32,1.068e-12)};\addlegendentry{$\ka$ (heat conductivity)}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Width of the proven interval for the two constants. Data: \file{programs/logs/exact\_2.log} and \file{exact\_1.log}.}\label{fig:N}
+\end{figure}
+
+\section{Densities}\label{sec:densities}
+Measure lengths in $L$, velocities in $\vT$ and times in $L/\vT$. The gas becomes a gas of spheres of diameter $\ep=a/L$ in the unit box with activity $nL^3=\de^{-1}\ep^{-2}$, and $na^3=\ep/\de$. The linearised Boltzmann equation is
+\begin{equation}\label{eq:LB}
+\partial_tg+v\cdot\nabla_xg+\de^{-1}\LL g=0 .
+\end{equation}
+
+\begin{lemma}\label{lem:modes}
+Let $k=2\pi$, and let $h_0=v_1$, $\Lambda=ck^2$ or $h_0=(\ab v^2-5)/\sqrt{10}$, $\Lambda=\frac25\ka k^2$. The solution of \eqref{eq:LB} with $g(0)=h_0\ee^{\ii kx_2}$ satisfies $\nm{g(t)-\ee^{-\Lambda\de t}g(0)}\le C\de$ for $0\le t\le\tau/\de$ and $\de\le1$, with a constant $C$ that depends on $\tau$ only.
+\end{lemma}
+\begin{proof}
+Try $\ee^{-\Lambda\de t}\ee^{\ii kx_2}(h_0+\de h_1+\de^2h_2)$. The orders $\de^{-1},1,\de$ of \eqref{eq:LB} are
+\[
+\LL h_0=0,\qquad\LL h_1=-\ii kv_2h_0,\qquad\LL h_2=\Lambda h_0-\ii kv_2h_1 .
+\]
+Each right side must be orthogonal to the kernel of $\LL$. \emph{Shear.} $h_1=-\ii k\LL^{-1}(v_1v_2)$. The right side of the last equation is odd in $v_1$ and even in $v_2$ and $v_3$, so only the product with $v_1$ matters; it is $\Lambda-k^2c=0$. \emph{Heat.} With $B_2=\frac12v_2(\ab v^2-5)$ we have $h_1=-\frac{2\ii k}{\sqrt{10}}\LL^{-1}B_2+bv_2$ with a free number $b$. The product of the right side with $1$ is $-2\Lambda/\sqrt{10}-\ii kb$, which fixes $b$. The product with $\ab v^2-5$ is $\sqrt{10}\,\Lambda-\frac{4k^2}{\sqrt{10}}\ka=0$; here $b$ drops out, since $\av{v_2^2,\ab v^2-5}=0$. The products with $v_1,v_2,v_3$ vanish by parity.
+
+By Grad \cite{Gra}, $\LL=\nu-K$ with $K$ bounded and $\nu(v)\ge\text{const}\,(1+\ab v)$, so $\LL h\in L^2(M)$ implies $\ab vh\in L^2(M)$. Hence $h_1,h_2,v_2h_1,v_2h_2$ are in $L^2(M)$, and the ansatz solves \eqref{eq:LB} up to a remainder of norm at most $C\de^2$. As $\LL\ge0$ and $v\cdot\nabla_x$ is antisymmetric, the norm of the error grows at most by the integral of the remainder, $C\de^2\cdot\tau/\de$, and at time $0$ it is at most $C\de$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:2}]
+In the new units $J$ and $Q$ are the sums over all particles of $h=\sqrt2\sin(2\pi x_2)h_0(v)$, a function of norm $1$ in $L^2(M\dd v\dd x)$. By (H) with $\alpha=1/\de$, at fixed $\de$ and fixed time and for $\ep\to0$, the covariance divided by the variance tends to $\av{g(t),h}$, where $g$ solves \eqref{eq:LB} with $g(0)=h$. By Lemma \ref{lem:modes} (imaginary part) this differs from $\ee^{-\Lambda\de t}$ by at most $C\de$ for $t\le\tau/\de$. Choose $\de_0$ with $C\de_0<\theta/2$; for $\de\le\de_0$ the hypothesis gives $\ep_0$, and we put $x_0=\ep_0/\de$. Since all quantities depend on $\ep$ and $\de$ only, this covers every gas with $na^3=\ep/\de\le x_0$. At the time $\tau/\de$ in the new units the exponents are $4\pi^2c\tau$ and $\frac25\cdot4\pi^2\ka\tau$; by \eqref{eq:eta} these are $\eta k^2t/(mn)$ and $\frac25\lambda k^2t/(n\kB)$ in the old ones.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:3}]
+The flow $u(\tau,x)=u_0\sin(2\pi x_2)\ee^{-4\pi^2\mu_1\tau}$ in the direction $1$, with constant pressure and temperature, solves the incompressible Navier--Stokes--Fourier equations (1.19) of \cite{DHM} exactly for every $u_0$. The number $\mu_1$ is taken there from Gallagher and Tristani \cite{GT}; for the operator \eqref{eq:L} it is $\frac1{10}\sum_{i,j}\av{A_{ij},\LL^{-1}A_{ij}}$ with $A_{ij}=v_iv_j-\frac13\ab v^2\de_{ij}$, which is $c$ by rotation invariance. Theorem 2 of \cite{DHM} with the test function $2\sin(2\pi x_2)$ gives the convergence of the amplitude divided by $\de$ to $u_0\ee^{-4\pi^2c\tau}$, in probability, when $\ep,\de\to0$ in such a way that $\de^{-2}\max(\de,\tau)$ is small compared with $(\log\ab{\log\ep})^{1/2}$. If the claim were false, there would be $\de_i\to0$ and $\ep_i$ as small as we like, depending on $\de_i$, that contradict this convergence.
+\end{proof}
+
+\section{Programs and checks}\label{sec:programs}
+The folder of this paper at \PaperDataLink{} contains the source, the programs and their outputs. The command \file{bash programs/verify.sh PYTHON OUTFOLDER} runs everything on one thread in less than 280 MB. It checks that the two programs give bounds inside the intervals of Theorem \ref{thm:1} and agree with each other, that \file{third.py} reproduces lower bounds and residuals, that the published factors of \cite{Tip} lie inside the intervals, and that false input is refused: a damaged matrix entry in each program and each sector, and the intervals of Theorem \ref{thm:1} moved by their own width. The smallest eigenvalues quoted after Lemma \ref{lem:gap} are floating point and prove nothing. Nothing is verified in a proof assistant.
+
+\section{What is not shown}\label{sec:limits}
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \emph{A dilute gas only.} The limits are $na^3\to0$ at a fixed ratio of the mean free path to the box, then a small ratio. Dense gases and liquids are not covered; there the viscosity does depend on the density.
+\item \emph{Hard spheres only.} Real molecules attract each other and are not hard. Real gases follow the law roughly, and with another dependence on the temperature. We have made no comparison with measured gases.
+\item \emph{No walls.} The box is periodic. In a very thin gas between walls the particles hit the walls more often than each other, and the law ends.
+\item \emph{No practical size.} The thresholds are not explicit. In \cite{DHM} the scale is $(\log\ab{\log\ep})^{1/2}$; for $a=3.7\cdot10^{-10}$ m and $L=1$ m this is $1.75$, which cannot be large compared with $\de^{-1}$ for a small $\de$. No laboratory gas is covered with numbers.
+\item \emph{Hypotheses.} Theorem \ref{thm:2} needs (H), and Theorem \ref{thm:3} a preprint. Theorem \ref{thm:1} needs neither.
+\end{itemize}
+
+\begin{thebibliography}{99}\small
+\bibitem{BM} C. Baranger and C. Mouhot, Explicit spectral gap estimates for the linearized Boltzmann and Landau operators with hard potentials, Rev. Mat. Iberoamericana \textbf{21} (2005) 819--841.
+\bibitem{BGS} T. Bodineau, I. Gallagher and L. Saint-Raymond, From hard sphere dynamics to the Stokes--Fourier equations: an $L^2$ analysis of the Boltzmann--Grad limit, Ann. PDE \textbf{3} (2017), 2.
+\bibitem{BGSS} T. Bodineau, I. Gallagher, L. Saint-Raymond and S. Simonella, Long-time correlations for a hard-sphere gas at equilibrium, Comm. Pure Appl. Math. \textbf{76} (2023), doi:10.1002/cpa.22120; read as arXiv:2012.03813.
+\bibitem{CC} S. Chapman and T. G. Cowling, The mathematical theory of non-uniform gases, 3rd edition, Cambridge University Press, 1970.
+\bibitem{DHM} Y. Deng, Z. Hani and X. Ma, Hilbert's sixth problem: derivation of fluid equations via Boltzmann's kinetic theory, arXiv:2503.01800, version 1, 2025.
+\bibitem{GT} I. Gallagher and I. Tristani, On the convergence of smooth solutions from Boltzmann to Navier--Stokes, Ann. H. Lebesgue \textbf{3} (2020) 561--614.
+\bibitem{Goe} D. Goel, Hilbert's (1912) Boltzmann expansion holds to every order until the first shock for planar hard-sphere gases, Zenodo, 2026, doi:10.5281/zenodo.25797173.
+\bibitem{Gra} H. Grad, Asymptotic theory of the Boltzmann equation II, in: Rarefied Gas Dynamics I, Academic Press, 1963, 26--59.
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, IEEE Trans. Comput. \textbf{66} (2017) 1281--1292.
+\bibitem{LTT} S. K. Loyalka, E. L. Tipton and R. V. Tompson, Chapman--Enskog solutions to arbitrary order in Sonine polynomials I: simple, rigid-sphere gas, Physica A \textbf{379} (2007) 417--435.
+\bibitem{Max60} J. C. Maxwell, Illustrations of the dynamical theory of gases, Philos. Mag. \textbf{19} (1860) 19--32.
+\bibitem{Max66} J. C. Maxwell, On the viscosity or internal friction of air and other gases, Philos. Trans. R. Soc. London \textbf{156} (1866) 249--268.
+\bibitem{PA} C. L. Pekeris and Z. Alterman, Solution of the Boltzmann--Hilbert integral equation II. The coefficients of viscosity and heat conduction, Proc. Natl. Acad. Sci. USA \textbf{43} (1957) 998--1007.
+\bibitem{Tip} E. L. Tipton, Chapman--Enskog solutions to arbitrary order in Sonine polynomials, PhD thesis, University of Missouri--Columbia, 2008, \url{https://mospace.umsystem.edu/items/420597d1-483f-48f2-8062-08437020de58}.
+\bibitem{Vis} S. Viscardy, Viscosity from Newton to modern non-equilibrium statistical mechanics, arXiv:cond-mat/0601210, version 2, 2010.
+\end{thebibliography}
+\end{document}

@@ -207,6 +207,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Exchange integrals and the thermal Woodward-Hoffmann ordering in ring models of interacting pi electrons | `reaction-rules-exchange/` | complete |
 | Sound waves and the heat of a dilute Bose gas: Landau's T^3 law from the many-body Schrödinger equation | `landau-heat-of-a-dilute-bose-gas/` | complete |
 | Uniform d-wave superconductivity in a t-J model with many colours and a term that suppresses uneven doping | `dwave-many-colours/` | complete |
+| Certified constants in Maxwell's law for the viscosity of a dilute hard-sphere gas | `maxwell-gas-viscosity/` | complete |
 
 More papers are added when their last checks are done.
 
