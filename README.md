@@ -220,6 +220,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Three inequalities for clean weak-coupling superconductors that a laboratory can test | `superconductor-inequalities/` | complete |
 | The minimal conductivity of long clean graphene strips is a maximum over fixed contacts that keep the valleys apart | `graphene-contact-ceiling/` | complete |
 | Exact omnigenity on an irrational surface of a smooth plasma equilibrium forces quasisymmetry | `omnigenity-forces-quasisymmetry/` | complete |
+| The Prandtl number of a dilute monatomic gas is at most 2/3 | `prandtl-ceiling/` | complete |
 
 More papers are added when their last checks are done.
 
