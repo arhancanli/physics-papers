@@ -1,0 +1,683 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,pdftitle={Linear-in-temperature resistivity as T -> 0 in a lattice fermion Hamiltonian without random couplings, in an iterated limit of many colours and many bath levels},pdfauthor={Arhan Canli}]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\ga}{\gamma}
+\newcommand{\Ga}{\Gamma}
+\newcommand{\be}{\beta}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\Om}{\Omega}
+\newcommand{\si}{\sigma}
+\newcommand{\Si}{\Sigma}
+\newcommand{\ka}{\kappa}
+\newcommand{\de}{\delta}
+\newcommand{\al}{\alpha}
+\newcommand{\la}{\lambda}
+\newcommand{\La}{\Lambda}
+\newcommand{\Th}{\Theta}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\Dy}{\mathsf D}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\pv}{\operatorname{p.v.}}
+\newcommand{\TC}{\mathrm T_{\cC}}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\LT}{L_T}
+
+\title[Linear resistivity without random couplings]{Linear-in-temperature resistivity as $T\to0$ in a lattice fermion Hamiltonian without random couplings, in an iterated limit of many colours and many bath levels}
+\author{\PaperAuthor}
+\date{31 December 2026}
+\subjclass[2020]{Primary 82D35, 82B10; Secondary 81V74, 82C70, 46L54}
+\keywords{resistivity linear in temperature, Kubo formula, Sachdev--Ye--Kitaev equation, large-N limit, marginal Fermi liquid, Dyson equation}
+
+\begin{document}
+\begin{abstract}
+In an ordinary metal the part of the electrical resistivity that depends on the temperature $T$ vanishes faster than $T$ as $T\to0$. We write down a Hamiltonian of electrons on the cubic lattice and prove that, in an iterated limit of many colours, its resistivity itself is proportional to $T$ as $T\to0$. All coupling constants are fixed numbers, up to the usual factors with the numbers of colours, and equal at all sites; none is random.
+
+The construction is artificial. At every site the electrons meet a bath of immobile fermions, which are arranged in levels. The lowest level scatters the electrons, and each level feels only the levels above it, all with equal weight. The numbers of colours tend to infinity one after the other, from the top level down to the electrons; then the volume, then the number of levels tends to infinity, and only then $T\to0$. In this limit the electrons do not act back on the bath. The lowest level obeys the equation $\Si=J^2G^3$ of Sachdev and Ye (1993), known from the Sachdev--Ye--Kitaev model. That its solution tends to the conformal law as $T\to0$ is announced in a preprint of Shmalo (24 December 2026); we give an independent proof. That electrons scattered by such a bath have a linear resistivity is known physics (Parcollet and Georges 1999; Patel, McGreevy, Arovas and Sachdev 2018; Chowdhury, Werman, Berg and Senthil 2018, all with random couplings). New is a proof, for a translation-invariant Hamiltonian without random couplings, that $\rho(T)/T$ tends to an explicit positive constant, the same along the three axes. Here $1/\rho(T)$ is the conductivity per species of electrons, averaged over the frequencies $\ab\om\le d(T)$, where $d(T)\log(J/T)/T\to0$ and $d(T)\ge J\,e^{-c_0/T}$ with a certain constant $c_0>0$. For wider windows, $T/\log(J/T)\ll d(T)\ll T$, the statement is false.
+
+Limitations. A free top level acts on the next level like a static random matrix, but the limit does not depend on the top level. With a free top level the bath has the entropy $\frac12\log2$ per bath fermion down to $T=0$, against the third law of thermodynamics. The band of the electrons is half filled. Nothing is proved for a fixed number of colours as $T\to0$. The result does not explain the linear resistivity of the cuprates. The proofs in this paper were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+\subsection{The question}
+In several families of metals, the copper-oxide superconductors among them, the resistivity is proportional to the temperature over a wide range, in some of them down to the lowest temperatures. They are called strange metals. This behaviour is not that of a Fermi liquid, where collisions between electrons give a rate of the order $T^2$. It is the motivation of this paper, but not its subject: we do not explain any material. We ask a smaller question. Is there a Hamiltonian of fermions on a lattice, with fixed and uniform couplings, for which one can \emph{prove} that the resistivity is proportional to $T$ as $T\to0$?
+
+Solvable models with this property are known in physics. Sachdev and Ye \cite{SY} found, for a quantum magnet with random exchange couplings and many colours, a local Green function that decays like $\tau^{-1/2}$. Parcollet and Georges \cite{PG} obtained a linear resistivity from it in a doped model. Patel, McGreevy, Arovas and Sachdev \cite{PMAS} coupled itinerant electrons by random couplings to islands with the Sachdev--Ye--Kitaev (SYK) interaction and found a marginal Fermi liquid: a scattering rate of the order $\max(\ab\ep,T)$ at the energy $\ep$. This is the mechanism that we use. Chowdhury, Werman, Berg and Senthil \cite{CWBS} made the model translation-invariant, with couplings that are drawn at random but are the same at every site. We construct a Hamiltonian without any random number and prove the linear law for it, in a precise order of limits.
+
+\subsection{The construction in words}
+Figure \ref{fig:tower} shows it. The basic building block is an exchange coupling between two sets of fermions that carry colours $1,\dots,n$ and $(1,a),\dots,(n,a)$, $a=1,\dots,M$, with the same coupling constant for all pairs of colours. If $M\to\infty$ first, the second set acts on the first like a Gaussian field with the correlation $4G^2$, $G$ being the Green function of the second set, and there is no back-action. If then $n\to\infty$, the first set obeys a closed equation $\Si=J^2G_{\rm above}^2G$. We stack this. Level $0$ is free. Level $j$ feels the levels $0,\dots,j-1$ with equal weight. So
+\begin{equation}\label{intro}
+G_j\ \text{solves}\ \Si_j=J^2A_jG_j,\qquad A_j=\frac1j\sum_{i=0}^{j-1}G_i^2 .
+\end{equation}
+Each of these equations is linear in the self-energy, and this is why the limit of many colours can be controlled at all temperatures. As $j\to\infty$ the average $A_j$ and $G_j^2$ approach each other, and $G_j$ tends to the solution of the SYK equation $\Si=J^2G^3$ (Section \ref{sec:tower}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.9cm,y=1cm,every node/.style={font=\small}]
+\foreach \x/\s in {0/x-e_\mu,4.9/x,9.8/x+e_\mu}{
+ \foreach \y/\l in {0/{level $K$},1/{level $K-1$},2.45/{level 1},3.45/{level 0 (free)}} {\draw[fill=blue!6] (\x-1.12,\y-.27) rectangle (\x+1.12,\y+.27); \node at (\x,\y) {\l};}
+ \node at (\x,1.75) {$\vdots$};
+ \draw[->,thick] (\x-1.05,1) .. controls (\x-1.4,.9) and (\x-1.4,.1) .. (\x-1.05,0);
+ \draw[->,thick] (\x-1.05,2.45) .. controls (\x-1.85,2.2) and (\x-1.85,.2) .. (\x-1.05,-.05);
+ \draw[->,thick] (\x+1.05,3.45) .. controls (\x+1.95,3.0) and (\x+1.95,.3) .. (\x+1.05,0);
+ \draw[->,thick] (\x+1.05,3.45) .. controls (\x+1.4,3.3) and (\x+1.4,2.6) .. (\x+1.05,2.45);
+ \draw[->,very thick,red!60!black] (\x,-.27) -- (\x,-.98);
+ \draw[fill=red!12] (\x,-1.25) circle (.27); \node at (\x,-1.25) {$c$}; \node at (\x,-1.8) {$\s$};}
+\draw[<->,thick] (.35,-1.25)--(4.55,-1.25); \draw[<->,thick] (5.25,-1.25)--(9.45,-1.25); \draw[<-,thick] (-1.4,-1.25)--(-.35,-1.25); \draw[->,thick] (10.15,-1.25)--(11.2,-1.25);
+\node at (2.6,-1.0) {$t$}; \node at (7.5,-1.0) {$t$};
+\end{tikzpicture}
+\caption{The model at three neighbouring sites of the cubic lattice. Only the electrons $c$ move. An arrow means ``is felt by, in the limit of many colours''; the coupling itself is an ordinary term of the Hamiltonian. All towers are equal, and each level feels all levels above it.}\label{fig:tower}
+\end{figure}
+
+\subsection{What is proved, and how the limits are ordered}
+The statement is Theorem \ref{main}. Table \ref{tab:limits} lists all limits in their order. They cannot be exchanged by our proof. For a finite number $K$ of levels the resistivity is close to the limit function on every compact interval of temperatures if $K$ is large (Corollary \ref{finiteK}). About $T\to0$ at fixed $K$ we prove nothing; for $K=1$ our computation shows no linear law. In our computations about $J/T$ levels are needed for an accuracy of two per cent in $G_K$.
+
+\begin{table}[t]
+\caption{The limits, in the order in which they are taken. Everything is at a fixed temperature $T>0$ until the last line.}\label{tab:limits}
+\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+& limit & what happens\\
+\midrule
+1 & $M_1\to\infty$, \dots, then $M_K\to\infty$ & colours of the bath, from the top level down\\
+2 & $M_c\to\infty$ & the bath becomes a Gaussian matrix field for the electrons\\
+3 & $N\to\infty$ & colours of the electrons: closed Dyson equation\\
+4 & $\ell\to\infty$ & volume $\ell^3$, $\ell$ divisible by $4$\\
+5 & $K\to\infty$ & number of levels: the lowest obeys $\Si=J^2G^3$\\
+6 & $T\to0$ & window $d(T)$ with $d\log(J/T)/T\to0$, $d\ge J\,e^{-c_0/T}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Relation to earlier work}\label{sec:prior}
+\emph{Physics.} The mechanism is not new; see above. A linear law down to $T=0$ at many flavours is also found in lattice models with random interactions by Patel and Sachdev \cite{PS} and, for two-dimensional metals with spatially random interactions, by Patel, Guo, Esterlis and Sachdev \cite{PGES}. Without random couplings, Wu, Chen, Jian, You and Xu \cite{WCJYX} find a linear law in a finite window of temperatures. Werman, Kivelson and Berg \cite{WKB} consider $N$ electron bands coupled to $N^2$ phonons with uniform couplings; the limit $N\to\infty$ of the electrons has there the same matrix structure as here. Classen, Zaliznyak and Tsvelik \cite{CZT} derive a nearly linear law for electrons coupled to critical chains; the example in Section \ref{sec:chains} belongs to this circle of ideas. Else and Senthil \cite{ES} argue that in a clean metal with a conductivity $T^{-1}S(\om/T)$ some susceptibility must diverge, unless one of several exceptions applies. Our model falls under the exceptions: the bath is local, the filling is fixed, and the charge conjugation $\ga_{2j}\to-\ga_{2j}$ (with the bath) makes the current odd and the momentum even, so that the conservation of momentum cannot protect a current.
+
+\emph{SYK without disorder.} Tensor models have the same limit as the SYK model without random couplings: Witten \cite{Wi}, Gurau \cite{Gu}, Klebanov and Tarnopolsky \cite{KT}. This is established diagram by diagram. Ozaki and Katsura \cite{OK} study integrable variants of the SYK model without disorder. We use a tower of matrix couplings instead because its limit can be proved without an expansion.
+
+\emph{Proofs on the SYK equation.} He \cite{He} determines the free energy of the SYK model at every fixed temperature. The monotonicity in our Lemma \ref{mono}, which gives uniqueness, is contained there: in version 4 it is used in the proof of Lemma 3.6, from which the uniqueness in Lemma 2.4 follows. Li, Tan and Yao \cite{LTY1,LTY2} announce the expansion of the pressure at low temperature and the conformal law at $T=0$ with its first corrections. Shmalo \cite{Sh} announces, for all even $q\ge4$ and with the help of \cite{LTY2}, the convergence of the two-point function to the conformal solution as $T\to0$ and an upper bound of the order $r^{2/q}$ for the spectral mass of windows of the half-width $r$, $cT\le r\le1$ in units of the coupling. So the statement of our Proposition \ref{conformal}, and the upper bound in Lemma \ref{power}, are not new. Our proofs are independent of these papers, short, and are given in full. Of \cite{LTY1,LTY2,Sh}, which are not peer-reviewed as far as we know, we have read the abstracts only. The same is true of the papers in physics, except that of \cite{WKB,CWBS} we have read parts.
+
+\emph{What is new}, as far as we could find out: a lattice Hamiltonian with fixed uniform couplings for which the law $\rho(T)/T\to A>0$ as $T\to0$ is proved, with the constant. Three steps may be of use elsewhere: the tower and its convergence (Lemma \ref{tower}); the bound of Lemma \ref{L2}, which replaces any knowledge on the regularity of the spectrum of the bath; and the uniqueness proof of Section \ref{sec:conf}.
+
+\emph{Searches.} On 31 December 2026 we searched DataCite for records registered since 28 October 2026 (words on resistivity, conductivity and SYK, combined with words such as theorem and proof: 714 records, of which 678 were retrieved and filtered by words), titles in public repositories and in a public forum on GitHub, and the web. For the records registered from 20 to 31 December 2026 we repeated this with other words, and we filtered by words the titles in the arXiv listings math-ph, cond-mat.str-el and cond-mat.stat-mech of 24 to 31 December. We saw no theorem of this kind. Earlier daily listings of arXiv were not checked, and HAL was not searched.
+
+\subsection{Level of the result}
+A chain of baths with ordered sizes is not a model of a material. The bath is a reservoir which takes up momentum and energy without ever changing, and this is put in by the order of limits. The number of species grows without bound. The coefficient $A$ depends on the couplings; no universal rate comes out. What the paper shows is that the linear law is compatible with a fixed Hamiltonian and with mathematical rigour, not why it occurs in nature.
+
+\section{Model and theorem}
+\subsection{Bath}
+All fermions of the model, except in Section \ref{sec:chains}, are self-adjoint operators with $\{\chi_I,\chi_{I'}\}=2\de_{II'}$. For two of them put $S_{II'}=\frac i2\chi_I\chi_{I'}$; for fixed index set these operators generate the rotations of the colours. Let $J>0$.
+
+For a finite index set $\cI$ with $n$ elements we define the systems $\cT_0(\cI),\cT_1(\cI),\dots$ recursively. $\cT_0(\cI)$ consists of $n$ fermions $\chi^0_I$, with $H=0$. For $j\ge1$, $\cT_j(\cI)$ consists of $n$ fermions $\chi^j_I$ (level $j$, its lowest level) and, for each $i<j$, of an own copy of $\cT_i(\cI\times\{1,\dots,M_j\})$, and
+\begin{equation}\label{HT}
+H[\cT_j(\cI)]=\sum_{i<j}H[\cT_i(\cI\times\{1..M_j\})]+\frac J2\,\frac1{\sqrt{n\,jM_j}}\sum_{I<I'}S_{II'}\sum_{i<j}\sum_{a=1}^{M_j}i\,\chi^i_{(I,a)}\chi^i_{(I',a)}
+\end{equation}
+with $S_{II'}=\tfrac i2\chi^j_I\chi^j_{I'}$.
+
+\subsection{Lattice}
+Let $\La=(\Z/\ell\Z)^3$, $4\mid\ell$, and let $\ga_{x,i}$, $x\in\La$, $i=1,\dots,N$, $N$ even, be the electrons, written with self-adjoint operators. With unit vectors $e_\mu$ and $t>0$,
+\begin{equation}\label{Hc}
+H_c=\frac{it}2\sum_{x,i}\sum_{\mu=1}^3\ga_{x,i}\ga_{x+e_\mu,i}=\sum_{j=1}^{N/2}\sum_k\ep(k)\,c^*_{k,j}c_{k,j},\qquad \ep(k)=-2t\sum_\mu\sin k_\mu ,
+\end{equation}
+where $c_{x,j}=\frac12(\ga_{x,2j-1}+i\ga_{x,2j})$. The substitution $c_x\to i^{x_1+x_2+x_3}c_x$ turns this into the ordinary nearest-neighbour hopping, at half filling. Each site $x$ carries an own copy of $\cT_K(\{1..N\}\times\{1..M_c\})$, whose lowest level we write $\chi_{x,(i,a)}$, and
+\begin{equation}\label{H}
+H=H_c+\sum_{x\in\La}\Bigl\{H[\cT_K]_x+\frac{J_c}{\sqrt{NM_c}}\sum_{i<j}\tfrac i2\ga_{x,i}\ga_{x,j}\sum_{a=1}^{M_c}i\,\chi_{x,(i,a)}\chi_{x,(j,a)}\Bigr\},\qquad J_c>0 .
+\end{equation}
+All terms except the hopping of the electrons act at one site, and they are the same at all sites. There is no random number in $H$.
+
+\subsection{Charge and current}
+Every coupling is a contraction over colours. So $H$ commutes with the simultaneous rotations of all fermions in the colour planes $(1,2),(3,4),\dots$, where a bath fermion is rotated according to the first entry of its label. Their generator $\sum\frac i2\ga_{x,2j-1}\ga_{x,2j}+(\text{the same for the bath})$ is the electric charge: on the electrons it is $\sum_jc_j^*c_j$ up to a constant. The charge of the bath does not move, because all terms with bath fermions act at one site. Hence the \emph{total} current is the current of the electrons, $J_\mu=\sum_{j}J_\mu^{(j)}$,
+\begin{equation}\label{J}
+J_\mu^{(j)}=-\frac{it}2\sum_x\bigl(\ga_{x,2j-1}\ga_{x+e_\mu,2j}+\ga_{x+e_\mu,2j-1}\ga_{x,2j}\bigr)=\sum_kv_\mu(k)c^*_{k,j}c_{k,j},\qquad v_\mu=\partial_{k_\mu}\ep .
+\end{equation}
+
+\subsection{Conductivity}
+Units: $\hbar=k_B=e=a=1$. At the temperature $T=1/\be$ let $S_\mu$ be the positive measure with
+\[
+\frac{\av{J_\mu(-i\tau)J_\mu(0)}}{\ab\La N/2}=\int e^{-\tau\om}S_\mu(d\om)\quad(0\le\tau\le\be),\qquad \si_\mu(d\om)=\pi\,\frac{1-e^{-\be\om}}\om\,S_\mu(d\om).
+\]
+$\si_\mu$ is the real part of the conductivity along $\mu$ per species of electrons, as a measure in the frequency; the total conductivity is $N/2$ times as large. The Kubo formula may contain in addition a multiple of $\de(\om)$ from the diamagnetic term; it vanishes in the limit (Remark \ref{dia}). The off-diagonal elements vanish: the reflection of the axis $\nu$ together with $\ga_x\to(-1)^{x_\nu}\ga_x$ is a symmetry that changes the sign of $J_\nu$ and leaves $J_\mu$, $\mu\ne\nu$, unchanged. For $d>0$ let $\si_{\mu,d}=\si_\mu([-d,d])/2d$ be the average over the frequencies $\ab\om\le d$. We need
+\[
+N_0(e)=\int\frac{d^3k}{(2\pi)^3}\de(e-\ep(k)),\qquad \Phi(e)=\int\frac{d^3k}{(2\pi)^3}v_\mu(k)^2\de(e-\ep(k)) ,
+\]
+which are bounded, continuous, even, supported in $[-6t,6t]$, and positive at $0$; $\Phi$ does not depend on $\mu$.
+
+\subsection{Theorem}
+For a function $\Si$ on $[0,\be]$ with $\Si(\be-\tau)=\Si(\tau)$ let $\Dy(\Si)$ be the function $G$ of the same symmetry with
+\begin{equation}\label{D}
+\int_0^\be G\sin(w_n\tau)\,d\tau=\Bigl(w_n+\int_0^\be\Si\sin(w_n\tau)\,d\tau\Bigr)^{-1},\qquad w_n=(2n+1)\pi T,\ n\ge0;
+\end{equation}
+see Lemma \ref{Dyson}. By Lemma \ref{mono} the equation $G=\Dy(J^2G^3)$ has exactly one solution $G_f$ in the class $\cG$ of Section \ref{sec:dyson} (Green functions with a positive even spectral measure). Let $f_0(x)=1/(1+e^x)$, $\LT=\log(J/T)$ and
+\[
+\ka=\frac{2\sqrt\pi J_c^2N_0(0)}J,\qquad I_0=\frac18\int_{-\infty}^\infty\frac{\tanh u}{u\cosh^2u}\,du=\frac{7\zeta(3)}{4\pi^2}=0.21313\ldots
+\]
+\begin{theorem}\label{main}
+Let $t,J,J_c>0$. All limits are taken in the order of Table \ref{tab:limits}.
+
+\textup{(A)} For every $T>0$ the measures $\si_\mu$ converge weakly to $\si(\om,T)\,d\om$, the same for $\mu=1,2,3$, with
+\begin{equation}\label{bubble}
+\si(\om,T)=\pi\int d\ep\,\frac{f_0(\ep/T)-f_0((\ep+\om)/T)}\om\int de\,\Phi(e)A(e,\ep)A(e,\ep+\om),
+\end{equation}
+$A(e,\ep)=-\frac1\pi\im(\ep+i0-e-\Si_c(\ep+i0))^{-1}$, where $\Si_c$ is given by $\Si_c(\tau)=4J_c^2G_f(\tau)^2G_c(\tau)$ and $G_c=\int\!\frac{d^3k}{(2\pi)^3}(\,\cdot-\ep(k)-\Si_c)^{-1}$. The average $\si_d(T)$ of $\si(\cdot,T)$ over $\ab\om\le d$ lies in $(0,\infty)$ for all $d,T>0$.
+
+\textup{(B)} There is an energy $c_0>0$ with the following property. If $d(T)\log(J/T)/T\to0$ as $T\to0$ and $d(T)\ge J\,e^{-c_0/T}$, then $\rho(T)=1/\si_{d(T)}(T)$ satisfies
+\begin{equation}\label{law}
+\lim_{T\to0}\frac{\rho(T)}T=\frac\ka{I_0\Phi(0)}=\frac{8\pi^{5/2}}{7\zeta(3)}\,\frac{J_c^2N_0(0)}{J\,\Phi(0)}=:A .
+\end{equation}
+
+\textup{(C)} The scattering rate $\Ga(\ep)=-\im\Si_c(\ep+i0)$ satisfies $\Ga(Tx)/T\to\ka x\coth(x/2)$ locally uniformly in $x$. There are $c,\de_1,T_0>0$ and $C<\infty$ such that for $T\le T_0$
+\begin{align*}
+\Ga(\ep)&\le C(\ab\ep+T)&&\text{for all }\ep,\\
+\Ga(\ep)&\ge c\max(\ab\ep,T)&&\text{for }\ab\ep\le c\sqrt{JT},\\
+\Ga(\ep)&\ge cT&&\text{for }\ab\ep\le\de_1/\LT .
+\end{align*}
+\end{theorem}
+In the form $1/\rho=\Phi(0)\tau_{\rm tr}$ the law reads $\hbar/\tau_{\rm tr}=\al k_BT$ with $\al=\ka/I_0=16.63\,J_c^2N_0(0)/J$. It depends on the couplings. The value of the density $\si(\om,T)$ at $\om=0$ exactly is not covered: we do not exclude sharp resonances of the electrons at energies that stay away from $0$ as $T\to0$, which carry the thermal weight $e^{-c/T}$ and are removed by the average. The restriction on the wide side is necessary:
+\begin{proposition}\label{window}
+If $d(T)/T\to0$ but $d(T)\log(J/T)/T\to\infty$, then $\rho(T)/T\to\infty$.
+\end{proposition}
+The reason is the logarithm in the real part of $\Si_c$, as in every marginal Fermi liquid: the peak of $\si(\om,T)$ at $\om=0$ has a width of the order $T/\log(J/T)$. So the measurement has to last longer than $\log(J/T)/T$.
+\begin{corollary}\label{finiteK}
+Let $d(T)$ be continuous, let $0<T_1<T_2$ and $\eta>0$. If the number $K$ of levels is large enough, then the resistivity after the limits \textup{1--4} at this $K$ differs from $\rho(T)$ by at most $\eta$ for all $T\in[T_1,T_2]$.
+\end{corollary}
+So a tower with finitely many levels has, to any accuracy, a linear resistivity on any interval $[T_1,T_2]$ on which $\rho$ is linear to this accuracy.
+
+\section{Dyson equations}\label{sec:dyson}
+Fix $T=1/\be>0$. For $f$ on $[0,\be]$ symmetric about $\be/2$ write $f_n=\int_0^\be f\sin(w_n\tau)d\tau$. The functions $\sin(w_n\tau)$, $n\ge0$, are an orthogonal basis of the symmetric functions, and $\int fg=2T\sum_nf_ng_n$. For an even finite positive measure $s$ on $\R$ put
+\begin{equation}\label{spec}
+[s](\tau)=\int s(dE)\,\frac{\cosh(E(\be/2-\tau))}{2\cosh(\be E/2)},\qquad [s]_n=\int s(dE)\,\frac{w_n}{w_n^2+E^2},\qquad 2[s](0)=s(\R).
+\end{equation}
+Let $\cG$ be the set of all $[\rho]$ with an even probability measure $\rho$. If $K(\tau)=\int m(d\Om)\cosh(\Om(\be/2-\tau))$ with an even finite positive $m$ and $G=[\rho]$, then $KG=[s]$ with $s/(2\cosh(\be E/2))=m*(\rho/(2\cosh(\be E/2)))$; in particular $s\ge0$.
+
+\begin{lemma}\label{Dyson}
+For $\Si=[s]$ there is exactly one $G=\Dy(\Si)$, and it lies in $\cG$. Its measure $\rho$ has the second moment $s(\R)=2\Si(0)$. The function $G(z)=\int\rho(dE)/(z-E)$ equals $(z-\Si(z))^{-1}$, $\Si(z)=\int s(dE)/(z-E)$.
+\end{lemma}
+\begin{proof}
+$(z-\Si(z))^{-1}$ maps the upper half plane to the lower one and is $1/z+s(\R)/z^3+o(z^{-3})$ along the imaginary axis; so it is the transform of a probability measure $\rho$ with this second moment, even since $s$ is even. At $z=iw_n$ the two sides are $-iG_n$ and $-i/(w_n+\Si_n)$. The numbers $G_n$ determine $G$.
+\end{proof}
+
+\begin{lemma}\label{mono}
+\textup{(i)} If $G=\Dy(\Si)$ and $G'=\Dy(\Si')$, then $\int_0^\be(G-G')(\Si-\Si')d\tau\le0$. \textup{(ii)} $G=\Dy(J^2G^3)$ has exactly one solution in $\cG$.
+\end{lemma}
+\begin{proof}
+(i) The integral is $2T\sum(G_n-G_n')(\Si_n-\Si_n')=-2T\sum(\Si_n-\Si_n')^2G_nG_n'$, and $G_n,G_n'>0$. (ii) Uniqueness: by (i) $\int(G-G')(G^3-G'^3)\le0$, and the integrand is $\ge0$. Existence: let $\cG_1\subset\cG$ be the set with second moment at most $J^2/4$. It is convex and compact in $C([0,\be])$. If $G\in\cG_1$, then $J^2G^3=[s]$ with $s(\R)=2J^2G(0)^3=J^2/4$, so $\Dy(J^2G^3)\in\cG_1$. The map is continuous, and Schauder's theorem gives a fixed point.
+\end{proof}
+The argument for uniqueness is that of He \cite{He}. The next lemma treats the electrons; the unknown may depend on the site, so that density waves are excluded as well.
+\begin{lemma}\label{uni}
+Let $X$ be finite or $X=\Z^3$, $A$ a bounded real antisymmetric matrix on $\ell^2(X)$ with $\sup_x\sum_yA_{xy}^2<\infty$, $g>0$, and $K$ as above. There is at most one family of bounded real matrices $q(w_n)$, $n\ge0$, with $q_{xx}(w_n)>0$ and
+\begin{equation}\label{matrix}
+q(w_n)=(w_n+s(w_n)-A)^{-1},\qquad s_x(w_n)=g^2T\sum_{m\ge0}\bigl[\hat K(w_n-w_m)-\hat K(w_n+w_m)\bigr]q_{xx}(w_m),
+\end{equation}
+where $s$ is diagonal and $\hat K(\nu)=\int_0^\be K\cos(\nu\tau)d\tau$. If $(G_{xx})_m=q_{xx}(w_m)$ for all $m$, then $s_x(w_n)$ is the coefficient $(g^2KG_{xx})_n$ of the function $g^2KG_{xx}$.
+\end{lemma}
+\begin{proof}
+For $\nu\in2\pi T\Z$ we have $\hat K(\nu)=\int m(d\Om)\,2\Om\sinh(\be\Om/2)/(\Om^2+\nu^2)$, which is $\ge0$ and does not increase with $\ab\nu$. So all brackets in \eqref{matrix} are $\ge0$, and $s_x\ge0$. Since $q^{-1}+(q^{-1})^T=2(w+s)$,
+\begin{equation}\label{qq}
+q_{xx}=\sum_y\ab{q_{yx}}^2(w+s_y)=\sum_y\ab{q_{xy}}^2(w+s_y).
+\end{equation}
+Hence $q_{xx}\ge w\,q_{xx}^2$, so $q_{xx}\le1/w$ and $s$ is bounded. From $1=((w+s-A)q)_{xx}$ and the inequality of Cauchy and Schwarz $\sum_y\ab{q_{yx}}^2\ge((w+s_x)^2+\sum_yA_{xy}^2)^{-1}\ge c/w^2$, $w\ge\pi T$, and the same for the rows. So $w\sum_y\ab{q_{xy}}^2\ge c\,q_{xx}$ and $q_{xx}\ge c/w$, with some $c\in(0,1)$.
+
+Let $q,q'$ be two solutions, $\Delta_x=\ab{q_{xx}-q'_{xx}}$ and $\theta=\sup_{x,n}\Delta_x/(q_{xx}q'_{xx})^{1/2}$, which is finite. By \eqref{matrix} and Cauchy--Schwarz $\ab{s_y-s'_y}\le\theta(s_ys_y')^{1/2}$. From $q-q'=q(s'-s)q'$ and \eqref{qq}
+\[
+\Delta_x\le\theta\sum_y\ab{q_{xy}}s_y^{1/2}\ab{q'_{yx}}s_y'^{1/2}\le\theta\Bigl(q_{xx}-w\sum_y\ab{q_{xy}}^2\Bigr)^{1/2}\Bigl(q'_{xx}-w\sum_y\ab{q'_{yx}}^2\Bigr)^{1/2}\le\theta(1-c)(q_{xx}q_{xx}')^{1/2}.
+\]
+So $\theta\le(1-c)\theta$, that is $\theta=0$. Then $s=s'$ and $q=q'$.
+\end{proof}
+Uniqueness could also be taken from the fixed-point theorem of Helton, Rashidi Far and Speicher \cite{HRS} for operator-valued semicircular equations. For $X$ a point and $A=0$ the lemma says that $G=\Dy(g^2KG)$ has one solution in $\cG$. The solution depends continuously on $K$ in the sup norm: solutions for $K_i\to K$ have limit points by \eqref{qq}, and these solve the limit equation.
+
+\section{The limit of many colours}\label{sec:colours}
+\subsection{Setting}
+Let $X$ be a finite set, $A$ a real antisymmetric matrix on $\ell^2(X)$, $g>0$. For $n,M\ge1$ let $\ga_{x,i}$, $x\in X$, $i\le n$, be self-adjoint fermions as above and
+\begin{equation}\label{gen}
+H=\frac i4\sum_{x,y,i}A_{xy}\ga_{x,i}\ga_{y,i}+H_b+\frac g{\sqrt{nM}}\sum_x\sum_{i<j}S_{ij}(x)\sum_{a=1}^MF^a_{ij}(x),\qquad S_{ij}(x)=\tfrac i2\ga_{x,i}\ga_{x,j}.
+\end{equation}
+$H_b$ and the $F^a_{ij}(x)=-F^a_{ji}(x)$ are even self-adjoint operators of a finite bath, $\nm{F^a_{ij}(x)}\le b$. Bath expectations are taken in the Gibbs state of $H_b$. We assume:
+\begin{itemize}[leftmargin=3.2em]
+\item[(B1)] For each $i$ and $a$ there is an automorphism of the algebra of the bath that leaves $H_b$ invariant, changes the sign of $F^a_{ij}(x)$ for all $x$ and all $j\ne i$, and leaves $F^{a'}_{kl}(x)$ unchanged for $a'\ne a$.
+\item[(B2)] Contour-ordered bath expectations of $\prod_{r=1}^RF^{a_r}_{i_rj_r}(x_r,p_r)F^{a_r}_{k_rl_r}(y_r,p'_r)$, averaged over distinct $a_1,\dots,a_R$, converge as $M\to\infty$ to $\prod_r\de_{x_ry_r}(\de_{i_rk_r}\de_{j_rl_r}-\de_{i_rl_r}\de_{j_rk_r})K_\cC(p_r,p_r')$, with a function $K(\tau)=\int m(d\Om)\cosh(\Om(\be/2-\tau))$, $m\ge0$ even and finite.
+\end{itemize}
+A \emph{contour} $\cC$ starts at the time $0$, runs finitely many times back and forth on the real axis within $[-R,R]$, returns to $0$ and goes straight to $-i\be$. Operators at points $p$ of $\cC$, with the time $z_p$, are $B(p)=e^{iz_pH}Be^{-iz_pH}$. $\TC$ orders them, later points to the left, with the sign of the permutation of the fermions. $K_\cC(p,q)=K(i(z_p-z_q))$ for $p$ later than $q$, by analytic continuation, and symmetric. A contour-ordered expectation of operators of norm $\le1$ is at most $1$ in modulus, by H\"older's inequality for traces.
+
+\begin{proposition}\label{many}
+Assume \textup{(B1)} and \textup{(B2)}. Let first $M\to\infty$ and then $n\to\infty$. For all contours, contour-ordered expectations of finitely many $\ga_{x,i}$ converge to those of independent quasi-free fermions of the different colours, each with $\frac12\av{\ga_{x,i}(-i\tau)\ga_{y,i}(0)}=G_{xy}(\tau)$, where $q(w_n)=-i\int_0^\be e^{iw_n\tau}G(\tau)d\tau$ is the unique solution of \eqref{matrix}.
+\end{proposition}
+The proof takes the rest of this subsection and the next ones.
+
+\subsection{$M\to\infty$}\label{sec:M}
+Expand in the coupling $V$, the last term of \eqref{gen}. The $R$-th term of the Dyson series of $Z\av{\TC\,\cdot}/Z_0$ is an integral over $R$ points of $\cC$ of free expectations of products of $R$ factors $V$. By (B1) a product of $R$ factors $F^{a_r}$ has expectation $0$ if some value $a$ occurs exactly once. The number of maps $\{1..R\}\to\{1..M\}$ which take each value at least twice or never is at most $C^RR^{R/2}M^{R/2}$: for $R\ge M$ it is at most $M^R\le M^{R/2}R^{R/2}$; for $R<M$ it is $R!$ times the coefficient of $z^R$ in $(e^z-z)^M$, and with $z=(R/M)^{1/2}\le1$, $e^z-z\le1+z^2$, it is at most $R!\,z^{-R}e^{R}$. So the $R$-th term is at most $C^RR^{R/2}/R!$ uniformly in $M$, with $C$ depending on $n,X,\cC,b,g$. Hence limits can be taken term by term. Maps for which some value occurs at least three times contribute $O(M^{-1/2})$, and pairings contribute by (B2) what a Gaussian field with covariance $K_\cC$ would give. Finally $Z/Z_0\ge1$, since $\av V_0=0$ by (B1) and by convexity. If the bath itself is a limit of finite baths, the same bounds allow us to take these limits term by term before $M\to\infty$. So all contour-ordered expectations converge as $M\to\infty$, also with factors $F_{ij}(x)=M^{-1/2}\sum_aF^a_{ij}(x)$ inserted. An inserted $F_{ij}(x,p)$ is paired with a factor $V$ or with another inserted one; without other insertions
+\begin{equation}\label{ibp}
+\av{\TC F_{ij}(x,p)Y}=-\frac{ig}{\sqrt n}\int_\cC dz_q\,K_\cC(p,q)\av{\TC S_{ij}(x,q)Y}.
+\end{equation}
+
+\subsection{Equation of motion}
+From $[S_{ij},\ga_i]=-i\ga_j$ the time derivative is $\frac{d}{dz}\ga_{x,i}=\sum_yA_{xy}\ga_{y,i}+gn^{-1/2}\sum_{j\ne i}F_{ij}(x)\ga_{x,j}$. Insert \eqref{ibp} and use $S_{ij}(q)\ga_j(p)=\frac i2\ga_i(q)\ga_j(q)\ga_j(p)$. For a word $Y$ of fermions, and $p$ different from its points,
+\begin{multline}\label{SD}
+\frac{d}{dz_p}\av{\TC\ga_{x,i}(p)Y}=\sum_yA_{xy}\av{\TC\ga_{y,i}(p)Y}\\
+-g^2\int_\cC dz_qK_\cC(p,q)\frac1n\sum_{j\ne i}\av{\TC\tfrac12\ga_{x,j}(p)\ga_{x,j}(q)\,\ga_{x,i}(q)Y},
+\end{multline}
+with the jumps given by the anticommutators at the points of $Y$. This holds for $M=\infty$ and each $n$. All expectations are at most $1$. So all contour-ordered expectations are Lipschitz continuous in each time, uniformly in $n$. Take a subsequence $n\to\infty$ along which all of them converge. The colours are equivalent, so in the limit the average over $j$ may be replaced by one \emph{new} colour $k$, which does not occur in the word; the colours of the word cost $O(1/n)$. Denote the limit by $\av\cdot$ again.
+
+\subsection{Different colours anticommute at all times}\label{sec:anti}
+Let $j\ne i$ and $D_{ji}(t,u)=\{\ga_{x,j}(t),\ga_{y,i}(u)\}$, $t,u\in[-R,R]$. \emph{Claim:} $\av{PD_{ji}(t,u)P'}=0$ in the limit, for all contour-ordered products $P,P'$ of letters on the parts of a contour after and before a loop $t\to u\to t$. We have $D_{ji}(u,u)=0$. In the two terms of $D_{ji}(t,u)$ the letter $\ga_j(t)$ stands at the end and at the beginning of the loop. Differentiate in $t$ with \eqref{SD}. If $q$ lies outside the loop, $K_\cC(p,q)$ is the same for both positions, and the two terms combine to a word with $D_{ki}(t,u)$ and the two additional letters $\ga_k(q),\ga_j(q)$. If $q$ lies in the loop, at the time $s$, it is passed twice, with opposite signs of $dz_q$. The terms combine to words with $\ga_{k}(t)$ and
+\[
+[\ga_k(s)\ga_j(s),\ga_i(u)]=\ga_k(s)D_{ji}(s,u)-D_{ki}(s,u)\ga_j(s),\qquad\ab{s-u}\le\ab{t-u}.
+\]
+Let $\de_m(r)$ be the supremum of $\ab{\av{PD_{ji}(t,u)P'}}$ over all sites, over $i\ne j$, over $\ab{t-u}\le r$ and over $P,P'$ with together at most $m$ letters, on contours of length $\le2R(m+4)+\be$. Then $\de_m\le2$ and $\de_m(r)\le C(m+1)\int_0^r\de_{m+2}(r')dr'$, $C$ depending on $R$ but not on $m$. After $p$ steps $\de_m(r)\le2\prod_{l<p}C(m+2l+1)\,r^p/p!$, which tends to $0$ as $p\to\infty$ if $r<r_0=1/(2C)$. If $\de_m(r_1)=0$ for all $m$, the same estimate, started at $\ab{t-u}=r_1$, gives $\de_m(r)=0$ for $r<r_1+r_0$. So $\de_m=0$ on $[0,2R]$.
+
+\subsection{The bilinears are central}\label{sec:centre}
+Consider words with real times. The limit is a state on the $*$-algebra generated by the letters $\ga_{x,i}(t)$; it is invariant under time shifts and finite permutations of the colours. It satisfies the KMS condition at $\be$: for words $B,B'$ the functions $t\mapsto\av{BB'(t)}$ at finite $n,M$ extend to the strip $0\le\im t\le\be$, are bounded there by $1$, and have equicontinuous boundary values, so the property passes to the limit. Let $\cM$ be the von Neumann algebra and $\Xi$ the cyclic vector of the GNS construction; by KMS $\Xi$ is separating \cite[Section 5.3]{BR}. (One could also use ultraproducts of the finite systems, for which Ando and Haagerup \cite{AH} proved that the modular evolution survives.)
+
+The matrix elements $\av{B^*\frac12\ga_{x,j}(t)\ga_{x,j}(s)B'}$ do not depend on $j$ once $j$ is new. So $Q_x(t,s)=\text{w-}\lim_{j\to\infty}\frac12\ga_{x,j}(t)\ga_{x,j}(s)$ exists in $\cM$. By Section \ref{sec:anti} it commutes with every $\ga_{y,i}(u)$. It lies therefore in the centre of $\cM$. For central $Z$ and any $B\in\cM$ the function $t\mapsto\av{ZB(t)}$ extends to a bounded function with period $i\be$, hence is constant; since $\Xi$ is separating, the evolution leaves $Z$ fixed. So $Q_x(t,s)=Q_x(t-s)$.
+
+Let $\cZ$ be the abelian algebra generated by all $Q_x(t)$, $\cZ\cong L^\infty(\Xi_0,\mu)$. Its elements are limits of polynomials in new colours, so for a projection $e\in\cZ$ the state $\av{e\,\cdot}/\av e$ is again KMS and invariant under finite permutations of colours. By permutation invariance $\av{e\frac12\ga_{x,i}(t)\ga_{x,i}(0)}=\av{eQ_x(t)}$ for every $i$. Disintegrating, we get for almost every $\xi$ matrix functions $G^\xi(\tau)$, $0\le\tau\le\be$, with $\av{e\frac12\ga_{x,i}(-i\tau)\ga_{y,i}(0)}=\int_eG^\xi_{xy}(\tau)d\mu$ and $G^\xi_{xx}(\tau)=Q^\xi_x(-i\tau)$ (it is enough to do this for rational times, by continuity). Each is given by a positive matrix-valued measure $\nu^\xi$ with $\nu^\xi(-E)=\nu^\xi(E)^T$, because the $\ga$ are self-adjoint. So $G^\xi_{xx}$ is symmetric about $\be/2$ and $q^\xi(w)=\int\nu^\xi(dE)(w-iE)/(w^2+E^2)$ is a real matrix with positive diagonal.
+
+Insert $e$ into \eqref{SD} with $Y=\ga_{y,i}(0)$ and let the new colour $k$ go to infinity. (Approximate $e$ by words in other colours, on folds at the beginning of the contour. Even words commute with letters of other colours by Section \ref{sec:anti}, so the two passages of $q$ through a fold cancel, and only the imaginary part of the contour is left.) At real times $\frac12\ga_k(p)\ga_k(q)$ becomes $Q_x(p,q)$, after the two letters have been moved next to each other by Section \ref{sec:anti}. At imaginary times the same follows, because both sides are boundary values of functions that are analytic in the times, in the tube $\be\ge\tau_1\ge\tau_2\ge\dots\ge0$, and agree on the real boundary. With $z=-i\tau$, \eqref{SD} becomes, for almost every $\xi$,
+\[
+\partial_\tau G^\xi_{xy}(\tau)=\de(\tau)\de_{xy}-i\sum_vA_{xv}G^\xi_{vy}(\tau)+g^2\int_0^\be K(\tau-\si)G_{xx}^\xi(\tau-\si)G^\xi_{xy}(\si)d\si ,
+\]
+where $K$ and $G^\xi$ are extended to $[-\be,\be]$ as a periodic and an antiperiodic function. In Fourier components this is \eqref{matrix} for $q^\xi$. By Lemma \ref{uni} $q^\xi=q$ does not depend on $\xi$ and not on the subsequence. So $Q_x(t)$ is a number. Equation \eqref{SD} is now linear, with $\frac12\ga_k(p)\ga_k(q)$ replaced by this number. At imaginary times it has exactly one solution for each $Y$, since $w_n+s-A$ is invertible, and the solution is the sum over the contractions of $\ga_{x,i}(p)$ with the letters of $Y$. By induction all expectations are given by Wick's rule, first at imaginary times and by analytic continuation at real times. This proves Proposition \ref{many}. \qed
+
+\subsection{The tower}
+\begin{corollary}\label{levels}
+Let $M_1\to\infty$, \dots, $M_j\to\infty$ in this order in $\cT_j(\cI)$ and then $n=\ab\cI\to\infty$. Contour-ordered expectations of finitely many fermions of the lowest level converge to those of independent fermions with the Green function $G_j$, where $G_0=\frac12$ and $G_j=\Dy(J^2A_jG_j)$, $A_j=\frac1j\sum_{i<j}G_i^2$.
+\end{corollary}
+\begin{proof}
+Induction. For $j=0$ there is nothing to prove. Let $j\ge1$. \eqref{HT} has the form \eqref{gen} with one site, $A=0$, $g=J/2$, $M=jM_j$, $a=(i,\al)$ with $i<j$, $\al\le M_j$, and $F^{(i,\al)}_{II'}=i\chi^i_{(I,\al)}\chi^i_{(I',\al)}$.
+(B1): change the sign of $\chi^i_{(I,\al)}$ and of all fermions above it whose label begins with $(I,\al)$. This leaves $H[\cT_i]$ invariant, because every coupling in $\cT_i$ is bilinear in a colour index and in the fermions that carry it as the beginning of their label; it changes the sign of $F^{(i,\al)}_{II'}$ for all $I'\neq I$. (B2): for distinct $\al_r$ the expectation contains $4R$ fermions of level $i$ in $\cT_i(\cI\times\{1..M_j\})$. After the limits inside, its limit as $M_j\to\infty$ is given by the statement for $i<j$ and Wick's rule. In $\av{i\chi_1\chi_2(\tau)\,i\chi_1\chi_2(0)}$ this gives $+(2G_i)^2$. Averaging over $i$ gives $K=\frac4j\sum_{i<j}G_i^2=4A_j$, so $g^2K=J^2A_j$. Since $G_i=[\rho_i]$, $G_i^2$ has the required form. Now apply Proposition \ref{many}.
+\end{proof}
+\begin{corollary}\label{electrons}
+In the limits \textup{1--3} of Table \ref{tab:limits} the electrons in \eqref{H} become independent quasi-free fermions of the different colours with the self-energy $\Si_c(\tau)=4J_c^2G_K(\tau)^2G_{c}(\tau)$, where $G_c(\tau)$ is the local Green function; both are the same at all sites. For $\ell\to\infty$ and then $K\to\infty$ this remains true, with $G_f$ in place of $G_K$ after the last limit. The measures $\si_\mu$ converge as stated in \textup{(A)}.
+\end{corollary}
+\begin{proof}
+\eqref{H} has the form \eqref{gen} with $X=\La$, $g=J_c$, $M=M_c$, $F_{ij}^a(x)=i\chi_{x,(i,a)}\chi_{x,(j,a)}$, $A_{x,x+e_\mu}=t=-A_{x+e_\mu,x}$. (B1) and (B2) follow as before; the baths at different sites are independent, and $K=4G_K^2$. The solution of \eqref{matrix} is unique, hence invariant under translations.
+
+\emph{Current.} Changing the sign of colour $2j-1$ of the electrons and of the bath fermions with this first label is a symmetry of $H$ under which $J^{(j)}_\mu$ is odd and the other $J^{(j')}_\mu$ are even. So $\av{J_\mu^{(j)}(z)J_\mu^{(j')}}=0$ for $j\ne j'$, exactly. By Proposition \ref{many} the correlation of $J_\mu^{(j)}$ with itself converges for $z=-i\tau$, $0\le\tau\le\be$, to the product of two Green functions. There are no vertex corrections. In momentum space it is
+\begin{equation}\label{CC}
+\int\!\frac{d^3k}{(2\pi)^3}v_\mu(k)^2\!\iint d\ep\,d\ep'A(\ep(k),\ep)A(\ep(k),\ep')f_0(\ep/T)(1-f_0(\ep'/T))e^{-\tau(\ep'-\ep)}
+\end{equation}
+with a sum over $k$ instead of the integral at finite $\ell$; $\sum_kv_\mu(k)\av{c^*_kc_k}=0$ since $\ep$ is invariant and $v_\mu$ odd under $k_\mu\to\pi-k_\mu$. Convergence for $0\le\tau\le\be$ implies weak convergence of the measures $S_\mu$, and $f_0(\frac\ep T)(1-f_0(\frac{\ep'}T))(1-e^{-(\ep'-\ep)/T})=f_0(\frac\ep T)-f_0(\frac{\ep'}T)$ gives \eqref{bubble}.
+
+\emph{$\ell\to\infty$ and $K\to\infty$.} At finite $\ell$ we have $q_{xx}(w)=\ell^{-3}\sum_k(w+s(w)+i\ep(k))^{-1}$, $0\le s\le C$. Limit points as $\ell\to\infty$ solve \eqref{matrix} on $\Z^3$, which has one solution. As $K\to\infty$, $G_K\to G_f$ uniformly by Lemma \ref{tower}, and the solution depends continuously on the kernel. That the limit measure has a density and that $0<\si_d<\infty$ is shown in Lemma \ref{fixedT}.
+\end{proof}
+\begin{remark}\label{dia}
+The weight of $\de(\om)$ in the Kubo formula that is not contained in $\si_\mu$ is $\pi$ times the difference of the diamagnetic term $\int\partial_{k_\mu}^2\ep(k)\av{c^*_kc_k}$ and of $\int_0^\be\av{J_\mu(-i\tau)J_\mu}d\tau$, per site and species. In the limit $\ell\to\infty$ they are equal: $\Si_c$ does not depend on $k$, so $\partial_{k_\mu}G(k,z)=v_\mu G(k,z)^2$, and an integration by parts turns the first into $-T\sum\int v_\mu^2G^2$, which is the second.
+\end{remark}
+
+\section{Many levels}\label{sec:tower}
+\begin{lemma}\label{tower}
+Let $G_j$ and $A_j$ be as in Corollary \ref{levels} and $0<T_1<T_2$. There are $c,C>0$ with $\int_0^\be(G_j-G_f)^2d\tau\le Cj^{-c}$ for all $j\ge1$ and $T\in[T_1,T_2]$, and $\sup_\tau\ab{G_j-G_f}\to0$ uniformly in $T\in[T_1,T_2]$.
+\end{lemma}
+\begin{proof}
+For $j\ge1$ we have $A_j(0)=\frac14$, so by Lemma \ref{Dyson} the measure of $G_j$ has the second moment $2J^2A_j(0)G_j(0)=J^2/4$. Hence it gives mass $\ge\frac34$ to $[-J,J]$, and $\frac38/\cosh(\be J/2)\le G_j\le\frac12$; the same holds for $G=G_f$. Therefore $\al_j=A_j/G^2$ and $a_j=G_j/G$ take values in a compact subset of $(0,\infty)$ that depends only on $JT_1^{-1}$. Put $v(\al)=\al-1-\log\al\ge0$ and $V_j=\int_0^\be v(\al_j)G^4d\tau$.
+
+From $A_{j+1}=A_j+\frac1{j+1}(G_j^2-A_j)$ and Taylor's formula
+\begin{equation}\label{V1}
+V_{j+1}\le V_j+\frac1{j+1}\int\Bigl(1-\frac1{\al_j}\Bigr)(a_j^2-\al_j)G^4d\tau+\frac C{(j+1)^2}.
+\end{equation}
+Lemma \ref{mono}(i) for $G_j=\Dy(J^2A_jG_j)$ and $G=\Dy(J^2G^3)$ says
+\begin{equation}\label{V2}
+\int(a_j-1)(a_j\al_j-1)G^4d\tau\le0.
+\end{equation}
+For all $a,\al>0$, with $L=\al-1+1/\al\ge1$,
+\[
+(a-1)(a\al-1)-\Bigl(1-\frac1\al\Bigr)(a^2-\al)=La^2-(1+\al)a+\al\ \ge\ \al-\frac{(1+\al)^2}{4L}=\frac{3(\al-1)^2}{4L}.
+\]
+The last step is the identity $4\al L-(1+\al)^2=3(\al-1)^2$. On compact sets of $\al$ the right-hand side is at least $c\,v(\al)$. So \eqref{V1} and \eqref{V2} give $V_{j+1}\le(1-\frac c{j+1})V_j+\frac C{(j+1)^2}$, and therefore $V_j\le C'j^{-c'}$ with $c'=\min(c,\frac12)$.
+
+On compact sets $v(\al)\ge c(\al-1)^2$, so $\int(A_j-G^2)^2\le Cj^{-c'}$. By Lemma \ref{mono}(i) once more, $0\ge\int(G_j-G)(A_jG_j-G^3)=\int A_j(G_j-G)^2+\int(G_j-G)G(A_j-G^2)$, hence $\int(G_j-G)^2\le C\int(A_j-G^2)^2$. Finally $\ab{G_j'}\le\frac12\int\ab E\rho_j(dE)\le J/4$, so convergence in $L^2$ implies uniform convergence.
+\end{proof}
+The first level $G_0$ enters only through constants. Any other positive $G_0$ would do, see Section \ref{sec:remarks}.
+
+\section{The bath at low temperature}\label{sec:bath}
+From here on $G_f=[\rho_f]$ is the solution of $G=\Dy(J^2G^3)$ and $G_f^3=[\si_f]$. We take $T\le T_0$ with a small $T_0$ depending on $t,J,J_c$. Constants $c,C>0$ do not depend on $T$ and may change from line to line. Put $\mu=\rho_f/(2\cosh(\be E/2))$, so that $G_f(\tau)=\int\mu(dE)e^{E(\be/2-\tau)}$ and $\si_f/(2\cosh(\be E/2))=\mu*\mu*\mu$, and
+\begin{equation}\label{m}
+4G_f(\tau)^2=\int m(d\Om)\cosh(\Om(\be/2-\tau)),\qquad m=4\,\mu*\mu .
+\end{equation}
+
+\subsection{Powers}
+\begin{lemma}\label{power}
+For $1/J\le\tau\le\be/2$: $c(J\tau)^{-1/2}\le G_f(\tau)\le C(J\tau)^{-1/2}$. Moreover $\ab{\partial_\tau^kG_f(\tau)}\le C_k\tau^{-k}(J\tau)^{-1/2}$ for $0<\tau\le\be/2$, $k\ge0$.
+\end{lemma}
+\begin{proof}
+Let $M(v)=\rho_f([-v,v])$, $g_n=(G_f)_n$ and $s_n=J^2(G_f^3)_n$. By \eqref{spec} $g_n\ge M(w_n)/(2w_n)$. The density of $\si_f$ with respect to $\rho_f^{\otimes3}$ at $E_1+E_2+E_3$ is $\cosh(\frac\be2\sum E_i)/(4\prod\cosh(\frac\be2E_i))$; its average over the signs of the $E_i$ is $\frac14$. As $\rho_f$ is even, $\si_f([-3v,3v])\ge\frac14M(v)^3$, so $s_n\ge J^2M(w_n/3)^3/(8w_n)$. Since $g_ns_n\le1$ and $M(w_n)\ge M(w_n/3)$, $M(w_n/3)\le2(w_n/J)^{1/2}$, and thus $M(v)\le C(v/J)^{1/2}$ for $v\ge\pi T/3$. For $0\le\tau\le\be/2$
+\begin{equation}\label{cosh}
+\tfrac14e^{-\ab E\tau}\le\frac{\cosh(E(\be/2-\tau))}{2\cosh(\be E/2)}\le e^{-\ab E\tau}.
+\end{equation}
+So $G_f(\tau)\le\int_0^\infty\tau e^{-v\tau}M(v)dv\le C(J\tau)^{-1/2}$; for $\tau\le1/J$ use $G_f\le\frac12$. The bound on derivatives follows from $\ab E^ke^{-\ab E\tau}\le C_k\tau^{-k}e^{-\ab E\tau/2}$.
+
+Lower bound. By \eqref{cosh}, $\si_f([-v,v])\le4e\,G_f(1/v)^3\le C(v/J)^{3/2}$ for $v\ge2T$. Summing over dyadic shells, $s_n\le C(Jw_n)^{1/2}$, so $g_n\ge c(Jw_n)^{-1/2}$ for $w_n\le J$. For $\la\ge1$, again with dyadic shells, $g_n\le M(\la w_n)/w_n+C\la^{-3/2}(Jw_n)^{-1/2}$. With a large fixed $\la$ this gives $M(v)\ge c(v/J)^{1/2}$ for $CT\le v\le J$, and $G_f(\tau)\ge\frac14e^{-v\tau}M(v)$ with $v=C/\tau$ gives the claim.
+\end{proof}
+
+\subsection{A bound on the real axis}
+\begin{lemma}\label{L2}
+$m$ has a density in $L^2(\R)$, and $\nm m_2^2\le16\,T/(\pi^2J^2)$.
+\end{lemma}
+\begin{proof}
+Let $z=E+i\eta$, $\eta>0$, and $G=(z-\Si)^{-1}$ as in Lemma \ref{Dyson}, $\im\Si\le0$. Then $-\im G=\ab G^2(\eta-\im\Si)\le(\eta-\im\Si)^{-1}$, so $(-\im G)(-\im\Si)\le1$. With the Poisson kernel $P_\eta$ this says $(P_\eta*\rho_f)(P_\eta*\si_f)\le(\pi J)^{-2}$ at every $E$. Multiply by $\frac14\cosh^{-2}(\be E/2)$, whose integral is $T$. Let $P_\eta^\circ$ be $P_\eta$ restricted to $\ab E<\eta^{1/2}$. Since $\cosh(\be E/2)\le e^{\be\sqrt\eta/2}\cosh(\be E'/2)$ for $\ab{E-E'}<\sqrt\eta$,
+\[
+\int(P^\circ_\eta*\mu)(P^\circ_\eta*\mu*\mu*\mu)\,dE\le e^{\be\sqrt\eta}\,T/(\pi J)^2 .
+\]
+The Fourier transforms of $P^\circ_\eta$ and of $\mu$ are real, so the left side is $\frac1{2\pi}\int\hat P^\circ_\eta(u)^2\hat\mu(u)^4du$ with a nonnegative integrand. As $\eta\to0$, $\hat P^\circ_\eta\to1$, and Fatou's lemma gives $\int(\mu*\mu)^2=\frac1{2\pi}\int\hat\mu^4\le T/(\pi J)^2$.
+\end{proof}
+\begin{lemma}\label{support}
+$m(I)>0$ for every open interval $I$.
+\end{lemma}
+\begin{proof}
+$\rho_f$ has no atom: an atom at $E$, and hence at $-E$, gives one of $\si_f$ at $E=E+E-E$, so $\im\Si(E+i\eta)\to-\infty$ and $G(E+i\eta)\to0$, whereas an atom at $E$ makes $G(E+i\eta)$ diverge. So $S=\operatorname{supp}\rho_f$ has no isolated point. On a component of $\R\setminus S$ the function $G$ is real analytic, and $\Si=z-1/G$ is analytic up to isolated poles; so $\operatorname{supp}\si_f=\overline{S+S+S}$ has at most isolated points there. But $\overline{S+S+S}$ has no isolated points. Hence $S+S+S\subset S$. As $S=-S$ and $S$ contains points at arbitrarily small distances $\eta$, $S+\eta\subset S$ and $S-\eta\subset S$ for arbitrarily small $\eta>0$; so $S=\R$, and $\operatorname{supp}m=\overline{S+S}=\R$.
+\end{proof}
+
+\subsection{The conformal limit}\label{sec:conf}
+\begin{proposition}\label{conformal}
+As $T\to0$, $T^{-1/2}G_f(x/T)\to h(x)=b\,(\pi/\sin\pi x)^{1/2}$, $b^4=1/(4\pi J^2)$, locally uniformly in $x\in(0,1)$.
+\end{proposition}
+As said in Section \ref{sec:prior}, such a statement is contained in \cite{Sh}, which uses \cite{LTY2}. Here is a direct proof. For $u$ on $(0,1)$, symmetric about $\frac12$, put $(u)_n=\int_0^1u\sin((2n+1)\pi x)dx$, also for functions of the order $x^{-3/2}$ at $0$.
+
+\emph{Limit points.} By Lemma \ref{power}, $h_T(x)=T^{-1/2}G_f(x/T)$ and its derivatives are bounded by $C_k(x(1-x))^{-1/2-k}$. So every sequence $T\to0$ has a subsequence along which $h_T\to h_1$ locally uniformly, and $h_1$ has the same bounds. Equation \eqref{D} reads $T^{1/2}w_n'(h_T)_n+J^2(h_T)_n(h_T^3)_n=1$, $w_n'=(2n+1)\pi$. By dominated convergence
+\begin{equation}\label{conf}
+J^2(h_1)_n(h_1^3)_n=1\qquad(n\ge0).
+\end{equation}
+\emph{Beta integrals.} For $-2<r<1$ let $c_r(n)=\int_0^1(\sin\pi x)^r\sin((2n+1)\pi x)dx$. The classical formula, continued analytically from $r>-1$, is
+\begin{equation}\label{beta}
+c_r(n)=\frac{2^{-r}\Ga(r+1)\cos(\pi r/2)}\pi\cdot\frac{\Ga(n+\frac{1-r}2)}{\Ga(n+\frac{3+r}2)}>0
+\end{equation}
+($\Ga$ is here the gamma function; for $r=-1$ take the limit). In particular $(h)_n=b\pi^{1/2}c_{-1/2}(n)$ and $(h^3)_n=b^3\pi^{3/2}c_{-3/2}(n)$ have the product $b^4\pi^2\cdot4/\pi=J^{-2}$: $h$ solves \eqref{conf}. We show that $h_1=h$. Write $n_+=n+1$. By \eqref{beta} $(h)_n$ and $(h^3)_n$ are of the exact orders $n_+^{-1/2}$ and $n_+^{1/2}$, and their quotients for $n$ and $n+1$ are $1+O(1/n_+)$.
+
+\emph{Ratios.} Let $R_n=(h_1^3)_n/(h^3)_n$. Then
+\begin{equation}\label{ratios}
+0<c\le R_n\le C,\qquad\ab{R_{n+1}-R_n}\le C/n_+,\qquad(h_1)_n=(h)_n/R_n .
+\end{equation}
+For a symmetric $u$ with $\ab u\le x^{-r}$, $\ab{u'}\le x^{-r-1}$ on $(0,\frac12]$, $0<r<2$, splitting the integral at $x=1/n_+$ and one partial integration give $\ab{(u)_n}\le Cn_+^{r-1}$. So $\ab{(h_1)_n}\le Cn_+^{-1/2}$ and $\ab{(h_1^3)_n}\le Cn_+^{1/2}$. All $(h_1)_n$ are $\ge0$, as limits of positive numbers. With \eqref{conf} this gives the first part of \eqref{ratios}. Also $(u)_{n+1}-(u)_n=2\int_0^1u\sin(\pi x)\cos((2n+2)\pi x)dx$, and the same splitting gives $O(n_+^{-1/2})$ for $u=h_1^3$. This is the second part.
+
+\emph{A matrix with negative off-diagonal elements.} Fix $a$ with $1<a<\frac32$ and $p(x)=(\sin\pi x)^a$. Let $\hat p(k)=\int_0^1p\cos(2\pi kx)dx$ and
+\begin{equation}\label{M}
+M_{nm}=4\int_0^1p\sin((2n+1)\pi x)\sin((2m+1)\pi x)dx=2\bigl[\hat p(n-m)-\hat p(n+m+1)\bigr].
+\end{equation}
+For $k\ge1$, $\hat p(k)=-C_a\Ga(k-\frac a2)/\Ga(k+1+\frac a2)$ with $C_a>0$, since $0<a<2$. So $\hat p$ is negative and increases for $k\ge1$; $M_{nm}<0$ for $n\ne m$, and
+\begin{equation}\label{Mbounds}
+\ab{M_{nm}}\le C\ab{n-m}^{-1-a}\ (n\ne m),\qquad\ab{M_{nm}}\le Cn_+m^{-2-a}\ (m\ge2n,\ m\ge1).
+\end{equation}
+For symmetric $u,v$ we have $\int puv=\sum_n(u)_n\sum_mM_{nm}(v)_m$ if $u=O(x^{-1/2})$, $v=O(x^{-3/2})$ have derivative bounds as above: the inner sum converges absolutely and equals $2(pv)_n$ (cut $v$ off near $0$ and $1$; the coefficients of the truncated functions are bounded by $Cm_+^{1/2}$ uniformly), $\ab{(pv)_n}\le Cn_+^{1/2-a}$, the outer sum converges absolutely because $a>1$, and Parseval's formula holds since $u\in L^{p_1}$, $pv\in L^{p_2}$ for some $1/p_1+1/p_2=1$. Put $W_{nm}=M_{nm}(h)_n(h^3)_m$. Taking $u$ or $v$ to be a sine function,
+\begin{equation}\label{rk}
+\begin{aligned}r_n&=\sum_mW_{nm}=2(h)_n\,b^3\pi^{3/2}c_{a-3/2}(n)>0,\\ k_n&=\sum_mW_{mn}=2(h^3)_n\,b\pi^{1/2}c_{a-1/2}(n)>0,\end{aligned}
+\end{equation}
+because $a-\frac32$ and $a-\frac12$ lie in $(-2,1)$. This is where $a<\frac32$ is used.
+
+\emph{The truncated inequality.} Let $\psi(R)=1-1/R$ and $\Psi(R)=R-1-\log R\ge0$; $\Psi$ is convex with $\Psi'=\psi$. For $N\ge1$ put
+\[
+\begin{gathered}X_N=\sum_{n,m\le N}W_{nm}\psi(R_n)(R_m-1),\\ r_n^N=\sum_{m\le N}W_{nm}=r_n+\sum_{m>N}\ab{W_{nm}},\qquad k_n^N=\sum_{m\le N}W_{mn}=k_n+\sum_{m>N}\ab{W_{mn}} .\end{gathered}
+\]
+By convexity $\psi(R_n)(R_n-R_m)\ge\Psi(R_n)-\Psi(R_m)$. As $-W_{nm}>0$ for $n\ne m$,
+\[
+X_N=\sum_{n\le N}r_n^N\psi(R_n)(R_n-1)-\sum_{n,m\le N}W_{nm}\psi(R_n)(R_n-R_m)\ge\sum_{n\le N}\bigl[r_n^N\Psi(1/R_n)+k_n^N\Psi(R_n)\bigr],
+\]
+where we used $\psi(R)(R-1)-\Psi(R)=\Psi(1/R)$. Hence
+\begin{equation}\label{lower}
+X_N\ge\sum_{n\le N}\bigl[r_n\Psi(1/R_n)+k_n\Psi(R_n)\bigr]+\sum_{n\le N<m}\bigl[\ab{W_{nm}}\Psi(1/R_n)+\ab{W_{mn}}\Psi(R_n)\bigr].
+\end{equation}
+\emph{The same quantity in position space.} By \eqref{ratios} $(h_1-h)_n=-(h)_n\psi(R_n)$ and $(h_1^3-h^3)_m=(h^3)_m(R_m-1)$. Let $P=\int_0^1p\,(h_1-h)(h_1^3-h^3)dx$; it is finite since $a>1$, and $P\ge0$. By the formula after \eqref{Mbounds}, with $u=h_1-h$ and $v=h_1^3-h^3$,
+\begin{equation}\label{upper}
+X_N=-\sum_{n,m\le N}M_{nm}(u)_n(v)_m=-P+o(1)+\sum_{n\le N<m}\ab{W_{nm}}\psi(R_n)(R_m-1),\qquad N\to\infty .
+\end{equation}
+\emph{The edge terms cancel.} Subtract. As $\Psi(R)+\Psi(1/R)=\psi(R)(R-1)$, \eqref{lower} and \eqref{upper} give
+\begin{multline*}
+P+\sum_{n\le N}\bigl[r_n\Psi(1/R_n)+k_n\Psi(R_n)\bigr]\\
+\le o(1)+\sum_{n\le N<m}\Bigl\{\ab{W_{nm}}\psi(R_n)(R_m-R_n)+(\ab{W_{nm}}-\ab{W_{mn}})\Psi(R_n)\Bigr\}.
+\end{multline*}
+If $n\ge N/2$ and $m\le2N$, put $k=m-n$. By \eqref{ratios} and \eqref{Mbounds} the bracket is at most $Ck^{-1-a}\cdot k/N$, and there are at most $k$ such pairs with given $k$; the sum over them is at most $CN^{-1}\sum_{k\le2N}k^{1-a}\le CN^{1-a}$. For the other pairs $m\ge2n$, and the bracket is at most $Cn_+m^{-2-a}(m/n_+)^{1/2}$; the sum over $n\le N<m$ is at most $CN^{1-a}$. So the right-hand side tends to $0$. Hence $P=0$, that is $h_1=h$. Every sequence has a subsequence with the limit $h$; this proves the proposition. \qed
+
+\section{The electrons at low temperature}\label{sec:electrons}
+From here on we choose units with $J=1$ in the proofs. Let $\Ga(\ep)=-\im\Si_c(\ep+i0)$ and $N_*(\ep)=-\frac1\pi\im G_c(\ep+i0)$ be the rate and the local density of states in the limit $K=\infty$. Both are even. $\Si_c(\tau)=J_c^2\cdot4G_f^2\cdot G_c$ and Section \ref{sec:dyson} give
+\begin{equation}\label{G}
+\Ga(\ep)=\pi J_c^2\int m(\Om)\,N_*(\ep-\Om)\,\vartheta(\ep,\Om)\,d\Om,\qquad\vartheta(\ep,\Om)=\frac{\cosh(\ep/2T)}{\cosh((\ep-\Om)/2T)} .
+\end{equation}
+We have $\Si_c(z)=\frac1\pi\int\Ga(w)(z-w)^{-1}dw$, $\int\Ga\le C$, and $N_*\le\sup N_0$, because $N_*$ is an average of $N_0$ with a Poisson kernel.
+
+\begin{lemma}\label{fixedT}
+Let $T>0$. $\Si_c$ is continuous up to the real axis, $\Ga>0$ on $\R$, and $0<\si_d(T)\le C_T/d$ for all $d>0$.
+\end{lemma}
+\begin{proof}
+$\Ga/\cosh(\ep/2T)$ is the convolution of two functions in $L^2$, by Lemma \ref{L2}. So its Fourier transform is integrable, it is continuous, and so is its Hilbert transform; multiplication by a smooth function of compact support changes the Hilbert transform by a smooth function, so $\re\Si_c$ is continuous as well. $U=\{\Ga>0\}$ is open. If $U$ were empty, then $\Si_c=0$ and $N_*=N_0>0$ on an interval, and by Lemma \ref{support} $\Ga>0$ somewhere. So $U\neq\emptyset$. On $U$, $N_*(\ep)=\int N_0(e)\frac1\pi\frac{\Ga}{(\ep-\re\Si_c-e)^2+\Ga^2}de>0$. So $N_*>0$ on an interval, and by \eqref{G} and Lemma \ref{support} $\Ga>0$ everywhere. So $A>0$, and \eqref{bubble} is positive for every $\om$. The first quotient in \eqref{bubble} is at most $1/4T$, and $\int A(e,\ep+\om)d\om=\int A(e,\ep)d\ep=1$; hence $\int\si(\om,T)d\om\le\frac\pi{4T}\int\Phi\,de$. This gives the bound on $\si_d$, and that \eqref{bubble} is the density of a finite measure.
+\end{proof}
+
+\subsection{Upper bounds}
+Let $n(d\Om)=e^{\ab\Om/2T}m(\Om)d\Om$ and $\cN(v)=n([-v,v])$. By \eqref{m}, for $0\le\tau\le\be/2$,
+\[
+\tfrac12\int e^{-\ab\Om\tau}n(d\Om)\le4G_f(\tau)^2\le\int e^{-\ab\Om\tau}n(d\Om).
+\]
+So Lemma \ref{power} gives $\cN(v)\le C\min(v+T,1)$ for all $v\ge0$, and, with a constant $\la_0$,
+\begin{equation}\label{nlow}
+\cN(v)\ge cv\qquad(\la_0T\le v\le1),
+\end{equation}
+by $c/\tau\le\int_0^\infty\tau e^{-v\tau}\cN(v)dv\le\cN(\la/\tau)+Ce^{-\la/2}/\tau$ for large $\la$. The total mass is $m(\R)=4G_f(\be/2)^2\le CT$.
+\begin{lemma}\label{up}
+$\Ga(\ep)\le C\min(\ab\ep+T,1)$ for all $\ep$.
+\end{lemma}
+\begin{proof}
+Let $\ep\ge0$. In \eqref{G}, $\vartheta\le2e^{(\ep-\ab{\ep-\Om})/2T}$. For $\ab\Om\le\ep$ this is at most $2e^{\ab\Om/2T}$, which contributes at most $C\cN(\ep)$. For $\Om<-\ep$ it is at most $2$; contribution at most $Cm(\R)$. For $\Om>\ep$ it is $2e^{\Om/2T}e^{-(\Om-\ep)/T}$; contribution at most $C\int_0^\infty T^{-1}e^{-v/T}\cN(\ep+v)dv$.
+\end{proof}
+
+\subsection{Energies of the order $T$}
+Put $m_T(y)=m(Ty)$, $q_T(y)=N_*(Ty)/\cosh(y/2)$ and $\ga_T(x)=\Ga(Tx)/T$. Then \eqref{G} reads
+\begin{equation}\label{gT}
+\ga_T(x)=\pi J_c^2\cosh(x/2)\,(m_T*q_T)(x),\qquad\nm{m_T}_2\le4/\pi,\quad\nm{m_T}_1\le C,\quad\nm{q_T}_2\le C .
+\end{equation}
+\begin{lemma}\label{small}
+Let $X>0$. For $\ab x,\ab{x'}\le X$, as $T\to0$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em]
+\item $\ab{\re\Si_c(Tx)}\le C_XT\LT$; hence $\Si_c(Tx)\to0$ and $N_*(Tx)\to N_0(0)$, uniformly.
+\item $\ab{\re\Si_c(Tx)-\re\Si_c(Tx')}\le T\,[\eta_X(\ab{x-x'})+C_X\ab{x-x'}\LT]$ with a function $\eta_X(r)\to0$ as $r\to0$ that does not depend on $T$.
+\item $\ga_T(x)\to\ka x\coth(x/2)$ uniformly.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $\chi$ be a smooth even function, $\chi=1$ on $[-2X,2X]$, $\chi=0$ outside $[-4X,4X]$, and $\varphi=\pi J_c^2\chi\cosh(\cdot/2)$. Then
+\begin{equation}\label{split}
+\begin{aligned}
+\frac{\pi\re\Si_c(Tx)}T=&\ \varphi(x)\,\pv\!\!\int\!\frac{(m_T*q_T)(w)}{x-w}dw+\int\frac{\varphi(w)-\varphi(x)}{x-w}(m_T*q_T)(w)dw\\&+\int\frac{(1-\chi(w))\ga_T(w)}{x-w}dw .
+\end{aligned}
+\end{equation}
+The first integral is $m_T*\mathcal Hq_T$, $\mathcal H$ being $\pi$ times the Hilbert transform. It is bounded by $\nm{m_T}_2\nm{\mathcal Hq_T}_2\le C$. The second is bounded, and Lipschitz in $x$, uniformly in $T$, because $m_T*q_T$ is bounded in $L^1$ and in $L^\infty$. In the third, $\ga_T$ is even, so it is at most $C_X\int_{2X}^\infty\ga_T(w)w^{-2}dw$, and its derivative is at most twice this. By Lemma \ref{up} $\ga_T(w)\le C\min(\ab w+1,1/T)$, which gives $C_X(1+\LT)$. This proves (i); with $\Ga(Tx)\le C_XT$ and the continuity of $N_0$ at $0$, $N_*(Tx)\to N_0(0)$.
+
+Hence $q_T\to q_0=N_0(0)/\cosh(\cdot/2)$ in $L^2$, by dominated convergence, and $\mathcal Hq_T\to\mathcal Hq_0$ in $L^2$. So translations act on the family $\{\mathcal Hq_T\}$ equicontinuously, and $m_T*\mathcal Hq_T$ is equicontinuous. This proves (ii).
+
+(iii) By Proposition \ref{conformal} and \eqref{m}, $\int m_T(y)\cosh(y(\frac12-x))dy=4G_f(x/T)^2/T\to4h(x)^2=\frac2{\sqrt\pi}\frac\pi{\sin\pi x}$ for $0<x<1$. As $\frac\pi{\sin\pi x}=\int\frac{\cosh(y(1/2-x))}{2\cosh(y/2)}dy$, the measures $m_T(y)dy$ converge weakly to $dy/(\sqrt\pi\cosh(y/2))$, and by \eqref{gT} also weakly in $L^2$. With the strong convergence of $q_T$ and its translates
+\[
+\ga_T(x)\to\pi J_c^2N_0(0)\frac1{\sqrt\pi}\int\frac{\cosh(x/2)}{\cosh(y/2)\cosh((x-y)/2)}dy=\sqrt\pi J_c^2N_0(0)\cdot2x\coth(x/2).
+\]
+The convergence is locally uniform since $m_T*q_T$ is equicontinuous. With $J$ restored the constant is $\ka$.
+\end{proof}
+
+\subsection{Lower bounds at higher energies}
+\begin{lemma}\label{exp}
+Let $f$ be supported in an interval $I$, $\ab f\le M$. Then $\ab{\{x\in I:\ab{\pv\!\int f(w)(x-w)^{-1}dw}>\la\}}\le C\ab I e^{-c\la/M}$.
+\end{lemma}
+\begin{proof}
+By M. Riesz the norm of the Hilbert transform on $L^p$ is at most $Cp$ for $p\ge2$. So $\int_I\ab{\mathcal Hf}^p\le(CpM)^p\ab I$; sum the exponential series.
+\end{proof}
+Let $\ab\ep\le1$, $T\le r\le1$, $I=[\ep-r,\ep]$, $I^*=[\ep-2r,\ep+r]$ and $a=\ab\ep+r$. For $E\in I$
+\begin{equation}\label{far}
+\Bigl|\int_{w\notin I^*}\frac{\Ga(w)}{E-w}dw\Bigr|\le C_1a\,(1+\log(1/r)).
+\end{equation}
+Indeed the part $\ab w\le4a$ is at most $Ca\log(6a/r)$ by Lemma \ref{up}. In the part $\ab w>4a$ the evenness of $\Ga$ gives $\int_{w>4a}\Ga(w)\frac{2E}{E^2-w^2}dw$, which is at most $Ca\int_{4a}^\infty\min(w+T,1)w^{-2}dw\le Ca(1+\log(1/a))$ if $a$ is small, and at most $C$ otherwise.
+\begin{lemma}\label{low}
+There are $c,\de,\de_1>0$ such that for small $T$
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.4em]
+\item $\Ga(\ep)\ge cT$ for $\ab\ep\le\de_1/\LT$;
+\item $\Ga(\ep)\ge c\max(\ab\ep,T)$ for $\ab\ep\le c\,T^{1/2}$;
+\item $\Ga(\ep)\ge cT^3e^{-\ab\ep/4T}$ for $\ab\ep\le\de$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $\ep\ge0$. Fix $\la\in(0,1]$ with $\min_{[-3\la,3\la]}N_0>0$. If $\ab E,\Ga(E),\ab{\re\Si_c(E)}\le\la$, then $N_*(E)\ge c$, since a Poisson kernel of the width $\Ga\le\la$ has at least half of its mass in $[-\la,\la]$.
+
+(a) Take $r=2\la_0T$. For small $\de_1$ and $T$ the right-hand side of \eqref{far} is at most $\la$. Let $B\subset I$ be the set where $\ab{\re\Si_c}>\la$. On $I\setminus B$ we have $N_*\ge c$. On $B$ the transform of $\Ga1_{I^*}$ exceeds $(\pi-1)\la$, and $\Ga1_{I^*}\le Ca$, so $\ab B\le CTe^{-c\la/a}=o(T)$ by Lemma \ref{exp}. For $0\le\Om\le r$ we have $\vartheta\ge e^{-\Om/2T}\ge e^{-\la_0}$. By \eqref{G}, \eqref{nlow} and Lemma \ref{L2}
+\[
+\Ga(\ep)\ge c\int_{[0,r]\setminus(\ep-B)}m(\Om)d\Om\ge c\bigl[\tfrac12e^{-\la_0}\cN(r)-\nm m_2\ab B^{1/2}\bigr]\ge c'T-o(T).
+\]
+(b) By (a) we may assume $\ep\ge2\la_0T$. Take $r=\ep$. \eqref{far} is $O(\ep\log(1/\ep))$. With $B$ as before, $\ab B\le C\ep e^{-c\la/\ep}$. For $0\le\Om\le\ep$ we have $\vartheta\ge\frac12e^{\Om/2T}$. So
+\[
+\Ga(\ep)\ge c\,n([0,\ep]\setminus(\ep-B))\ge c\bigl[\tfrac12\cN(\ep)-e^{\ep/2T}\nm m_2\ab B^{1/2}\bigr]\ge c\bigl[c\ep-CT^{1/2}\ep^{1/2}e^{\ep/2T-c\la/2\ep}\bigr].
+\]
+If $\ep^2\le c'T$ with small $c'$, the last exponent is at most $-c\la/4\ep$, and the second term is $o(\ep)$.
+
+(c) Let $\ep_0=\de_1/\LT\le\ep\le\de\le\frac12$ and $s=8A_0T\LT$, where the constant $A_0\ge1$ is such that $\cN(v)-\cN(v/A_0)\ge cv$ for $A_0(1+\la_0)T\le v\le1$; it exists by \eqref{nlow} and the upper bound on $\cN$. For small $T$, $s<\ep_0$. Take $r=s$. The right-hand side of \eqref{far} is at most $C\LT$. By Lemma \ref{exp}, $\ab{\re\Si_c}\le\Th\LT$ on $I$ outside a set $B$ with $\ab B\le CsT^{c\Th}$. The $n$-mass of $\ep-B$ is at most $e^{s/2T}\nm m_2\ab B^{1/2}\le CT^{-4A_0}(TsT^{c\Th})^{1/2}$, which is $o(s)$ if $\Th$ is large. At $E\in I\setminus B$, by the formula for $N_*$ in the proof of Lemma \ref{fixedT}, $N_*(E)\ge c\,\Ga(E)/\LT^2$. Since $\vartheta\ge\frac12e^{\Om/2T}$ for $0\le\Om\le\ep$,
+\[
+\Ga(\ep)\ge\frac c{\LT^2}\Bigl[\tfrac12(\cN(s)-\cN(s/A_0))-o(s)\Bigr]\inf_{[\ep-s,\ep-s/A_0]}\Ga\ \ge\ T^2\inf_{[0,\ep-s/A_0]}\Ga
+\]
+for small $T$. We iterate this until the energy is below $\ep_0$, where (a) holds. At most $A_0\ep/s+1$ steps are needed. So $\Ga(\ep)\ge cT\cdot T^{2A_0\ep/s+2}=cT^3e^{-2A_0\ep\LT/s}=cT^3e^{-\ep/4T}$.
+\end{proof}
+Lemmas \ref{up}, \ref{small}(iii) and \ref{low} prove part (C) of Theorem \ref{main}. With units restored the bound (c) is $cT(T/J)^2e^{-\ab\ep/4T}$.
+
+\subsection{Resistivity: proof of (B)}
+Let $\ab\om\le d(T)\le T$. In \eqref{bubble} the first quotient is then at most $CT^{-1}e^{-\ab\ep/T}$. Let $\ep_1=\de_1/2\LT$ and split the integral over $\ep$.
+
+\emph{$\ab\ep\ge\de/2$.} Average over $\ab\om\le d$. Since $\int A(e,\ep+\om)d\om=1$ and $\int\Phi(e)A(e,\ep)de\le\sup\Phi$, the contribution to $\si_d$ is at most $Cd^{-1}e^{-\de/2T}$. Multiplied by $T$ it tends to $0$ if $d\ge e^{-c_0/T}$ with $c_0<\de/2$.
+
+\emph{$\ep_1\le\ab\ep\le\de/2$.} We have $AA'\le\frac12(A^2+A'^2)$ and $\int A(e,\ep)^2de=1/(2\pi\Ga(\ep))$. By Lemma \ref{low}(c) the contribution is at most $CT^{-4}\int_{\ep_1}^\infty e^{-\ep/T+\ep/4T}d\ep\le CT^{-3}e^{-3\ep_1/4T}$, and $\ep_1/T=\de_1/(2T\LT)$ is larger than any multiple of $\LT$. So it tends to $0$.
+
+\emph{$\ab\ep\le\ep_1$.} By the same inequality and Lemma \ref{low}(a), $T$ times the integrand, in the variable $x=\ep/T$, is at most $Ce^{-\ab x}$. We compute the limit for fixed $x$, uniformly in $\ab\om\le d(T)$. The function $e\mapsto A(e,\ep)$ is a Lorentzian with the centre $\ep-\re\Si_c(\ep)$ and the width $\Ga(\ep)$. By Lemma \ref{small} both centres tend to $0$ and both widths are $T(\ka x\coth\frac x2+o(1))$. The distance of the centres is at most
+\[
+\ab\om+T\bigl[\eta_X(\ab\om/T)+C_X\tfrac{\ab\om}T\LT\bigr]=o(T),
+\]
+because $d(T)\LT/T\to0$. This is the place where the hypothesis on $d$ is used. Since $\Phi$ is continuous at $0$, $T\int\Phi A(e,\ep)A(e,\ep+\om)de\to\Phi(0)/(2\pi\ka x\coth\frac x2)$. By dominated convergence
+\[
+T\si_{d(T)}(T)\to\pi\int\bigl(-f_0'(x)\bigr)\frac{\Phi(0)}{2\pi\ka x\coth(x/2)}dx=\frac{\Phi(0)}{\ka}\cdot\frac18\int\frac{\tanh u}{u\cosh^2u}du=\frac{\Phi(0)I_0}\ka ,
+\]
+with $x=2u$, $-f_0'(x)=\frac14\cosh^{-2}u$. For $I_0$, integrate by parts and use $\int_0^\infty\tanh^2u\,u^{-2}du=14\zeta(3)/\pi^2$. This proves (B). \qed
+\begin{remark}
+Without Lemma \ref{low}(c) the region $\ab\ep\ge\ep_1$ can be treated by the average alone. This proves \eqref{law} for $d(T)\ge\exp(-c/(T\log(1/T)))$ in units with $J=1$.
+\end{remark}
+
+\subsection{Proof of Proposition \ref{window} and of Corollary \ref{finiteK}}
+Let $\ab x\le X$ and $0<\om\le d(T)$. The third term in \eqref{split} has the derivative $-\int(1-\chi)\ga_T(w)(x-w)^{-2}dw\le-c\LT$, by Lemma \ref{low}(b) on $4X\le\ab w\le cT^{-1/2}$. The other two terms are equicontinuous. So the distance of the centres of $A(\cdot,Tx)$ and $A(\cdot,Tx+\om)$, which is $D=\om+\re\Si_c(Tx)-\re\Si_c(Tx+\om)$, satisfies $D\ge c\,\om\LT-o(T)$, and for $\om<0$ correspondingly. Since the widths are at most $C_XT$,
+\[
+T\int\Phi A(e,Tx)A(e,Tx+\om)de\le\frac{C_XT^2}{D^2+cT^2} .
+\]
+For $\ab\om\ge RT/\LT$ this is at most $C_X/R^2$ for small $T$; the other $\om$ are a fraction $RT/(d\LT)\to0$ of the window. So the average over $\ab\om\le d$ tends to $0$. The part $\ab x>X$ contributes at most $Ce^{-X}+o(1)$, as in the proof of (B); here $d(T)\ge T/\LT$, so the condition $d\ge e^{-c_0/T}$ holds. Hence $T\si_d\to0$.
+
+For Corollary \ref{finiteK} let $K_i\to\infty$ and $T_i\to T\in[T_1,T_2]$. By Lemma \ref{tower}, by continuity of $G_f$ in $T$ and by Lemma \ref{uni}, the correlation functions converge uniformly, so the measures $\si$ at $(K_i,T_i)$ converge weakly to $\si(\om,T)d\om$, which has no atoms. So $\si_{d(T_i)}$ converges to $\si_{d(T)}(T)>0$. This is uniform convergence on $[T_1,T_2]$. \qed
+
+\section{A simpler bath, without a tower}\label{sec:chains}
+The method applies to other baths. Here is one that needs no levels and leaves no entropy, at the price of a linear law along one axis only and of a tuned chemical potential. Let $f_{x,(i,a)}$, $g_{x,(i,a)}$ be ordinary fermions, $i\le N$, $a\le M$, that hop only along $e_3$ and only along $e_1$, respectively, with the energies $t_f(1-\cos k_3)$ and $t_f(1-\cos k_1)$; the chemical potential $0$ is the lower edge of these bands. Let
+\[
+H=H_c+H_f+H_g+\frac{J_c}{\sqrt{NM}}\sum_x\sum_{i<j}\tfrac i2\ga_{x,i}\ga_{x,j}\sum_aF^a_{ij}(x),\quad F^a_{ij}=i(f^*_{ia}g_{ja}-f^*_{ja}g_{ia}+g^*_{ia}f_{ja}-g^*_{ja}f_{ia}).
+\]
+The charge is again the generator of the colour rotations. The chains do not move charge along $e_2$, so the total current along $e_2$ is that of the electrons. (Along the other two axes the chains, which are free in the limit, carry current without resistance.) Let
+\[
+\phi(x)=\frac14\int_{\R^2}\frac{\cosh(x/2)\;da\,db}{\cosh(a^2/2)\cosh(b^2/2)\cosh((x+a^2-b^2)/2)},\qquad I_1=\int\frac{-f_0'(x)}{2\phi(x)}dx=0.20883\ldots
+\]
+\begin{proposition}\label{chains}
+Let $M\to\infty$, $N\to\infty$, $\ell\to\infty$ in this order, and then $T\to0$ with $d(T)/T\to0$, $d(T)\ge t\,e^{-c_0/T}$ for a certain $c_0>0$. The resistivity along $e_2$ satisfies $\rho(T)/T\to\dfrac{2J_c^2N_0(0)}{\pi t_f\,\Phi(0)\,I_1}$.
+\end{proposition}
+\begin{proof}
+(B1): change the sign of $f_{\cdot,(i,a)}$ and $g_{\cdot,(i,a)}$. (B2): different $a$ are independent. In $\av{F^a_{12}(x,\tau)F^a_{12}(y,0)}$ an $f$ propagates from $y$ to $x$ along $e_3$ and a $g$ along $e_1$, so $x=y$, and $K(\tau)=4\av{f^*(\tau)f}\av{f(\tau)f^*}$ in one chain at one site. With the local density of states $\rho_1(e)=\frac1\pi(e(2t_f-e))^{-1/2}$ on $(0,2t_f)$ this is of the form in (B2) with
+\[
+m(\Om)=\int r(e)r(e+\Om)de,\qquad r(e)=\frac{\rho_1(e)}{\cosh(e/2T)} .
+\]
+Proposition \ref{many} and the proof of Corollary \ref{electrons} give \eqref{bubble}, with $\Si_c=J_c^2KG_c$, and \eqref{G} holds. Here $m>0$ on $(-2t_f,2t_f)$ only, and $m\in L^2$. This is enough for Lemma \ref{fixedT}: $U\ne\emptyset$ as before, $N_*>0$ on $U$, so $U+(-2t_f,2t_f)\subset U$ and $U=\R$. As $T\to0$, $\sqrt T\,r(Tu)\to(2\pi^2t_fu)^{-1/2}1_{u>0}/\cosh(u/2)$ in $L^{4/3}$. By Young's inequality $m_T(y)=m(Ty)$ converges in $L^2$, and in $L^1$, to $m_0(y)=\frac1{2\pi^2t_f}\int_{u,u+y>0}\frac{du}{\sqrt{u(u+y)}\cosh(u/2)\cosh((u+y)/2)}$. This replaces Lemma \ref{L2} and Proposition \ref{conformal}. Since $K(\tau)\le C(T/\tau)^{1/2}$ for $\tau\le\be/2$, we now have $\cN(v)\le C(T(v+T))^{1/2}$, and as in Lemma \ref{up} $\Ga(\ep)\le C\min((T(\ab\ep+T))^{1/2},1)$. So $\int\ga_T(w)w^{-2}dw$ over $\ab w>2X$ is bounded, and Lemma \ref{small} holds without the logarithms. Therefore $d(T)/T\to0$ suffices. The limit of $\ga_T(x)$ is $\pi J_c^2N_0(0)\int m_0(y)\vartheta\,dy=\frac{2J_c^2N_0(0)}{\pi t_f}\phi(x)$, with $u=a^2$, $u+y=b^2$ and the symmetry $\phi(-x)=\phi(x)$. For the lower bound take $r=T$ in Lemma \ref{low}(a). Now $\Ga\le CT^{1/2}$ on bounded sets, the far part is $O(T^{1/2}\LT)$, and the proof gives $\Ga\ge cT$ for all $\ab\ep\le\de$ with a fixed $\de$. The proof of (B) then applies with two regions.
+\end{proof}
+At $T=0$ the chains are empty and the electrons are free; for $\ab\ep\gg T$ the rate grows only like $(T\ab\ep)^{1/2}$. So this is not a marginal Fermi liquid. For $t=t_f=J_c=1$ the limit is $1.3017$.
+
+\section{Numbers}\label{sec:numbers}
+All numbers in this section are floating point. They illustrate the theorem and test its constants; the proofs do not use them. We take $t=J=1$, where $N_0(0)=0.14267$, $\Phi(0)=0.33414$, and $\rho$ at $\om=0$. Program A solves the equations of the limit $K=\infty$ on a uniform grid of frequencies by Fourier transformation. Program B uses a nonuniform grid, quadrature and a dispersion integral, and other formulas for $N_0$ and $\Phi$. Table \ref{tab:num} and Figure \ref{fig:rho} show the results. At the four temperatures where both programs were run, they agree to $8\cdot10^{-4}$.
+
+\begin{table}[t]
+\caption{$J_c=0.6$: resistivity and scattering rate. Limits: $\rho/T\to2.5566$, $\Ga(0)/T\to2\ka=0.3641$, $\Ga(6T)/T\to6\ka\coth3=1.0979$. Last column: $-\partial_\ep\re\Si_c$ at $\ep=0$.}\label{tab:num}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$T$ & $\rho/T$, program A & $\rho/T$, program B & $\Ga(0)/T$ & $\Ga(6T)/T$ & slope\\
+\midrule
+0.1 & 2.3638 & 2.3647 & 0.3400 & 0.8842 & 0.156\\
+0.03 & 2.5009 & 2.5014 & 0.3572 & 1.0387 & 0.293\\
+0.01 & 2.5380 & not run & 0.3619 & 1.0786 & 0.419\\
+0.003 & 2.5508 & 2.5515 & 0.3635 & 1.0921 & 0.558\\
+0.001 & 2.5545 & 2.5551 & 0.3639 & 1.0960 & 0.685\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{semilogxaxis}[width=.78\textwidth,height=6.6cm,xlabel={$T/J$},ylabel={$\rho(T)/(A\,T)$},ymin=.82,ymax=1.02,xmin=.0008,xmax=.25,legend pos=south west,legend cell align=left,legend style={font=\small},grid=major,grid style={gray!20}]
+\addplot[dashed,black,domain=.0008:.25,samples=2]{1}; \addlegendentry{limit of Theorem \ref{main}}
+\addplot[mark=square,blue!60!black,mark size=2.6pt] coordinates {(.2,.8478)(.1,.9302)(.05,.9667)(.03,.9803)(.02,.9869)(.01,.9934)(.006,.9961)(.003,.9980)(.0017,.9989)(.001,.9994)}; \addlegendentry{$J_c=0.3$, $A=0.6391$}
+\addplot[mark=o,red!70!black] coordinates {(.2,.8385)(.1,.9246)(.05,.9634)(.03,.9782)(.02,.9855)(.01,.9927)(.006,.9956)(.003,.9977)(.0017,.9986)(.001,.9992)}; \addlegendentry{$J_c=0.6$, $A=2.5566$}
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{$\rho(T)/T$ divided by its limit $A$ from \eqref{law}, for two couplings, as a function of the temperature (program A, floating point, $t=J=1$, limit of infinitely many levels).}\label{fig:rho}
+\end{figure}
+
+The slope of $\re\Si_c$ grows by $0.1159$ per unit of $\log(1/T)$ between $T=0.003$ and $0.001$; the marginal form gives $2\ka/\pi=0.1159$. The quantity $\nm m_2^2J^2/T$ of Lemma \ref{L2} is $1.272$ at $T=0.001$; the bound is $16/\pi^2=1.621$, and the conformal limit gives $4/\pi=1.273$.
+
+\emph{Levels.} With a free level $0$ and $J/T=10$, $100$, $1000$ the largest relative deviation of $G_j$ from $G_f$ is $1.8\cdot10^{-2}$ at $j=10$, $1.9\cdot10^{-2}$ at $j=100$ and $2.0\cdot10^{-2}$ at $j=1000$. So in these three cases about $J/T$ levels are needed for this accuracy. Lemma \ref{tower} gives only a power of $j$ with constants that depend on $T$. With one level above the free one ($K=1$) there is no linear law: $\rho/T$ falls from $0.886$ at $T=0.1$ to $0.094$ at $T=0.01$.
+
+\emph{Hamiltonian.} For $3$ sites, $N=4$ and three levels a program checks with exact algebra that $H$ is self-adjoint and conserves the total charge, that the total current is \eqref{J}, and the symmetries used in Section \ref{sec:colours}. Exact diagonalisation of small baths confirms the factor in $\Si_1=J^2A_1G_1$ to second order in $J$.
+
+\section{Remarks}\label{sec:remarks}
+\subsection{Hidden disorder at the top}
+Level $0$ with $H=0$ is static. In the limit $M_1\to\infty$ its bilinears act on level $1$ exactly like a static random antisymmetric matrix; $G_1$ is the Green function of a semicircle. So randomness enters through the state of the top level, although not through the Hamiltonian. The limit $K\to\infty$ does not depend on it. By the proof of Lemma \ref{tower} the free top can be replaced by any immobile bath with (B1), (B2) and a positive $G_0$.
+\subsection{Residual entropy}
+Fix all multiplicities except $M_1$. The coupling between the fermions of the levels $1$ and their level $0$ has the form \eqref{gen} with $M=M_1$. By Section \ref{sec:M} the quotient $Z/Z_0$ of the partition functions with and without this coupling is bounded uniformly in $M_1$. As $M_1\to\infty$ these free fermions outnumber all others. So the free energy per bath fermion tends to $-\frac T2\log2$, and, by convexity, the entropy to $\frac12\log2$, at every $T$: the bath violates the third law. This can be avoided. Let level $0$ consist of pairs $\chi_I,\chi_I'$ with the energy $\frac i2B\sum_I\chi_I\chi'_I$, $B>0$, where only the $\chi_I$ enter the coupling to other levels. (B1) holds, with both members of a pair changing sign, and $G_0(\tau)=\cosh(B(\be/2-\tau))/(2\cosh(\be B/2))>0$. Theorem \ref{main} remains true without change, and the entropy per bath fermion vanishes as $T\to0$. We make no statement on the entropy of level $K$ itself, which is a vanishing fraction of the bath; for the SYK equation a positive residual entropy is announced in \cite{LTY1,LTY2}.
+\subsection{A mobile top level}
+A top level whose fermions hop between sites would lead to the same $G_f$ but not to the same theorem: its fermions carry charge, and the total current would no longer be that of the electrons. All levels are therefore immobile.
+\subsection{Open}
+The value of $\si(\om,T)$ at $\om=0$ exactly; the number of levels that is needed as $T\to0$; a fixed number of colours; a bath on which the electrons act back; other fillings of the band. The construction breaks down if the levels are closed to a cycle, because the bath of a level must have many more colours than the level.
+
+\section{Origin of the text, programs}
+The proofs in this paper were made by AI systems; no human specialist has checked them. The programs and the text were made by AI systems too. Nothing is verified in a proof assistant. The programs, their outputs and a script that repeats all numbers, with controls that must fail, are at \PaperDataLink, folder \file{linear-resistivity-many-colours}.
+
+\begin{thebibliography}{99}\small
+\bibitem{AH} H. Ando and U. Haagerup, \emph{Ultraproducts of von Neumann algebras}, J. Funct. Anal. \textbf{266} (2014) 6842--6913; arXiv:1212.5457.
+\bibitem{BR} O. Bratteli and D. W. Robinson, \emph{Operator Algebras and Quantum Statistical Mechanics 2}, second edition, Springer, 1997.
+\bibitem{CWBS} D. Chowdhury, Y. Werman, E. Berg and T. Senthil, \emph{Translationally invariant non-Fermi-liquid metals with critical Fermi surfaces: solvable models}, Phys. Rev. X \textbf{8} (2018) 031024; arXiv:1801.06178.
+\bibitem{CZT} L. Classen, I. Zaliznyak and A. M. Tsvelik, \emph{Three-dimensional non-Fermi-liquid behavior from one-dimensional quantum critical local moments}, Phys. Rev. Lett. \textbf{120} (2018) 156404; arXiv:1712.01884.
+\bibitem{ES} D. V. Else and T. Senthil, \emph{Strange metals as ersatz Fermi liquids}, Phys. Rev. Lett. \textbf{127} (2021) 086601; arXiv:2010.10523.
+\bibitem{Gu} R. Gurau, \emph{The complete $1/N$ expansion of a SYK-like tensor model}, Nucl. Phys. B \textbf{916} (2017) 386--401; arXiv:1611.04032.
+\bibitem{He} Y. He, \emph{Free energy and spectral edge of the SYK model}, arXiv:2607.18998 (July 2026, version 4 of October 2026).
+\bibitem{HRS} J. W. Helton, R. Rashidi Far and R. Speicher, \emph{Operator-valued semicircular elements: solving a quadratic matrix equation with positivity constraints}, Int. Math. Res. Not. \textbf{2007}, rnm086; arXiv:math/0703510.
+\bibitem{KT} I. R. Klebanov and G. Tarnopolsky, \emph{Uncolored random tensors, melon diagrams, and the Sachdev--Ye--Kitaev models}, Phys. Rev. D \textbf{95} (2017) 046004; arXiv:1611.08915.
+\bibitem{LTY1} J. Li, H. Tan and D. Yao, \emph{Low-temperature pressure of the even-q Sachdev--Ye--Kitaev Schwinger--Dyson equation}, Zenodo 24382966 (20 November 2026).
+\bibitem{LTY2} J. Li, H. Tan and D. Yao, \emph{The spectral edge and low-temperature pressure of the even-q Sachdev--Ye--Kitaev model}, Zenodo 25228710 (15 December 2026).
+\bibitem{OK} S. Ozaki and H. Katsura, \emph{Disorder-free Sachdev--Ye--Kitaev models: integrability and a precursor of chaos}, arXiv:2402.13154.
+\bibitem{PG} O. Parcollet and A. Georges, \emph{Non-Fermi-liquid regime of a doped Mott insulator}, Phys. Rev. B \textbf{59} (1999) 5341; arXiv:cond-mat/9806119.
+\bibitem{PMAS} A. A. Patel, J. McGreevy, D. P. Arovas and S. Sachdev, \emph{Magnetotransport in a model of a disordered strange metal}, Phys. Rev. X \textbf{8} (2018) 021049; arXiv:1712.05026.
+\bibitem{PS} A. A. Patel and S. Sachdev, \emph{Theory of a Planckian metal}, Phys. Rev. Lett. \textbf{123} (2019) 066601; arXiv:1906.03265.
+\bibitem{PGES} A. A. Patel, H. Guo, I. Esterlis and S. Sachdev, \emph{Universal theory of strange metals from spatially random interactions}, Science \textbf{381} (2023) 790; arXiv:2203.04990.
+\bibitem{SY} S. Sachdev and J. Ye, \emph{Gapless spin-fluid ground state in a random quantum Heisenberg magnet}, Phys. Rev. Lett. \textbf{70} (1993) 3339; arXiv:cond-mat/9212030.
+\bibitem{Sh} Y. Shmalo, \emph{Bounds on the chaos exponent of the large-N Sachdev--Ye--Kitaev model}, Zenodo 25610701 and 25635218 (24 and 25 December 2026).
+\bibitem{WKB} Y. Werman, S. A. Kivelson and E. Berg, \emph{Non-quasiparticle transport and resistivity saturation: a view from the large-N limit}, npj Quantum Materials \textbf{2} (2017) 7; arXiv:1607.05725.
+\bibitem{Wi} E. Witten, \emph{An SYK-like model without disorder}, J. Phys. A \textbf{52} (2019) 474002; arXiv:1610.09758.
+\bibitem{WCJYX} X. Wu, X. Chen, C.-M. Jian, Y.-Z. You and C. Xu, \emph{Candidate theory for the strange metal phase at a finite-energy window}, Phys. Rev. B \textbf{98} (2018) 165117; arXiv:1802.04293.
+\end{thebibliography}
+\end{document}
