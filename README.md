@@ -203,6 +203,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Linear-in-temperature resistivity as T -> 0 in a lattice fermion Hamiltonian without random couplings, in an iterated limit of many colours and many bath levels | `linear-resistivity-many-colours/` | complete |
 | The slave-rotor limit of the SU(N) Hubbard model: ideal conductor and Mott insulator at positive temperature | `conductor-and-mott-insulator/` | complete |
 | Many-body localisation in strongly disordered spin chains with random interactions of all ranges, without an assumption on level statistics: a conditional theorem | `localisation-without-level-statistics/` | complete |
+| Mean-field flavour evolution of dense neutrinos from the full neutral-current contact interaction: error bounds for large volumes and G_F P^2 -> 0, uniform in the number of neutrinos | `dense-neutrinos-mean-field/` | complete |
 
 More papers are added when their last checks are done.
 
