@@ -1,0 +1,313 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.35cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,pdftitle={Hund's rules at large nuclear charge: true for up to 28 electrons, false for infinitely many ions},pdfauthor={Arhan Canli}]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}[section]
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\nn}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\Eup}{E_{\mathrm{up}}}
+\newcommand{\Elo}{E_{\mathrm{lo}}}
+\newcommand{\Ecl}{E_{\mathrm{cl}}}
+\newcommand{\EH}{E_{\mathrm{H}}}
+
+\title[Hund's rules at large nuclear charge]{Hund's rules at large nuclear charge: true for up to 28 electrons, false for infinitely many ions}
+\author{\PaperAuthor}
+\date{31 December 2026}
+\subjclass[2020]{Primary 81V45; Secondary 81V74, 81Q10}
+\keywords{Hund's rules, atoms, large nuclear charge, multiplets, Slater integrals, computer-assisted proof}
+
+\begin{document}
+\begin{abstract}
+Hund's rules say which state of an open electron shell has the lowest energy: the one with the largest total spin and, among these, the one with the largest orbital angular momentum. They date from 1925 and are taught in chemistry courses. A mathematically rigorous derivation from first principles ``has not been found, yet'', Fr\"ohlich and Ueltschi wrote in 2004. We test the two rules as theorems about the Schr\"odinger equation of an ion with $N$ electrons and a very large nuclear charge $Z$, by a method of Friesecke and Goddard, who treated $N\le10$. For $N=1$ to $28$ both rules hold: for every $Z\ge 5\cdot10^7$ the ground states form exactly one multiplet, the one that Hund's rules predict. For infinitely many electron numbers they fail. Let the shells $1$ to $n$ be full except for two electrons, and let $n\ge6$ ($N=180, 278, 406,\dots$). In the usual filling order the two are missing in the subshell with the largest $l$. Already inside this configuration a state with a smaller orbital angular momentum lies below the one that the second rule names, and for all large $Z$ the predicted multiplet is not the ground state. For $N=180$ the ground state has $L=7$, not $L=9$. For $N=108$ the rule survives by a margin of only $2.7\cdot10^{-6}Z$. In every ion whose ground state we determine, the rule about the spin is right.
+
+Limits. The nuclear charges in the proofs lie far above those of all nuclei. Relativity is left out, and it is relativity that decides in real superheavy ions. At large charge the $3d$ shell fills before $4s$, so the neutral atoms from potassium to nickel are not covered. The middle of the large shells is open; so $N=179$ and $N=180$ are exceptions, and we do not know whether there is a smaller one. For $n\ge12$ we prove that the predicted multiplet is not the ground state, but not which one is; that the two electrons are then missing in the subshell with the largest $l$ is the usual order, not a theorem. The proofs use exact arithmetic on a computer. The proofs in this paper were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+\subsection{The question}
+An atom with an open shell has many states whose energies would be equal if the electrons did not repel each other. The repulsion splits them into multiplets. A multiplet is labelled by the spin $S$, the orbital angular momentum $L$ and the parity, and it has $(2S+1)(2L+1)$ states. Hund \cite{Hund} read two rules off the measured spectra in 1925:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item the multiplet with the largest $S$ lies lowest;
+\item among the multiplets with this $S$, the one with the largest $L$ lies lowest.
+\end{enumerate}
+(A third rule, about the total angular momentum, belongs to the spin--orbit force and plays no role here.) The rules work well for free atoms, but they are rules of thumb. Fr\"ohlich and Ueltschi \cite{FU} remark ``that a mathematically rigorous derivation of Hund's rule in atomic physics from first principles has not been found, yet''.
+
+There is a limit in which the question becomes exact. Let
+\begin{equation}\label{H}
+H(N,Z)=\sum_{i=1}^N\Bigl(-\tfrac12\Delta_i-\frac Z{\ab{x_i}}\Bigr)+\sum_{i<j}\frac1{\ab{x_i-x_j}}
+\end{equation}
+act on antisymmetric functions of $N$ electrons with spin $\frac12$. For $Z\to\infty$ with $N$ fixed the repulsion becomes a small perturbation of a problem that is solved by hydrogen functions. Then the lowest eigenvalue is $Z^2E_0+ZE_1+O(1)$, where $E_1$ is the lowest eigenvalue of a finite matrix with explicit entries. This is the $1/Z$ expansion, used by Layzer \cite{Layzer} and others since the 1950s. Friesecke and Goddard \cite{FG} made it a rigorous method and determined the ground states for $N\le10$ at sufficiently large $Z$; they write that ``in principle, our methods apply to arbitrary atoms''. They also found that two excited states of carbon-like ions have an order that differs from Hund's picture and agrees with experiment.
+
+\subsection{Results}
+Hund's rules speak about a given configuration. We take the usual one: the shells are filled one after the other, and the subshells of a shell in the order $s,p,d,\dots$. \emph{Hund's multiplet} is the one that rules (1) and (2) give for the configuration filled in this way. With this definition the theorems contain no assumption about the order. That the order is the right one at large $Z$ is a separate question; see Remark~\ref{order}.
+
+\begin{theorem}\label{TA}
+For $N=1,2,\dots,28$ and every real $Z\ge5\cdot10^7$, the eigenspace of the lowest eigenvalue of $H(N,Z)$ is exactly one multiplet, and it is Hund's multiplet \textup(Table~\ref{t1}\textup).
+\end{theorem}
+
+\begin{theorem}\label{TB}
+Let $n\ge6$ and $N=\frac13n(n+1)(2n+1)-2$, so that two electrons are missing in the full shells $1$ to $n$: $N=180,278,406,568,768,1010,\dots$ In the usual order both are missing in the subshell $l=n-1$, and Hund's multiplet is $S=1$, $L=2n-3$, even. There are a number $Z_0(n)$ and an odd $L'<2n-3$ such that for every real $Z\ge Z_0(n)$ the lowest eigenvalue of $H(N,Z)$ among the states with $S=1$, orbital momentum $L'$ and even parity is strictly smaller than every eigenvalue that belongs to Hund's multiplet. In particular Hund's multiplet is not the ground state.
+\end{theorem}
+
+\begin{theorem}\label{TC}
+For the ions in Table~\ref{t2} with $4\le n\le11$ and two missing electrons, and for $N=107$ and $N=179$ with three missing electrons, the ground states for every real $Z\ge Z_0$ form exactly one multiplet, namely the one given in Table~\ref{t2} or in Section~\ref{three}. It is Hund's for $N=58,107,108$ and has a smaller $L$ than Hund's for $N=179,180,278,406,568,768,1010$. The spin is always the one of rule \textup{(1)}.
+\end{theorem}
+
+Figure~\ref{fig} shows how the second rule gives way along the ions with two missing electrons. What fails is rule~(2) itself, not the order of filling: already in the single configuration with both holes in the subshell $l=n-1$, for every $n\ge6$, a triplet with a smaller $L$ has a lower first-order energy than the triplet with the largest $L$. For $6\le n\le11$ the first-order ground state consists of this configuration up to a part of at most $10^{-5}$ (Table~\ref{t2}). The proof of Theorem~\ref{TB} is short. Hund's multiplet cannot mix with any other configuration of the shell, so only two holes in the subshell $l=n-1$ matter; and two such holes with the largest $L$ repel each other more than the average pair with parallel spins does. For $l\ge20$ this holds for \emph{every} radial function (Lemma~\ref{main}); for $5\le l\le19$ it is a finite list of rational numbers.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.52\textwidth,height=5.6cm,xlabel={$N$},ylabel={margin of Hund's multiplet, units of $Z$},ymin=0,ymax=.25,xmin=2,xmax=29,tick label style={font=\footnotesize},label style={font=\footnotesize},yticklabel style={/pgf/number format/fixed},title={\footnotesize $N=3$ to $27$}]
+\addplot[only marks,mark=*,mark size=1.5pt,blue!60!black] coordinates {(3,0.070721) (4,0.064870) (5,0.062018) (6,0.021094) (7,0.031641) (8,0.021094) (9,0.203533) (11,0.074468) (12,0.065842) (13,0.062129) (14,0.008391) (15,0.012516) (16,0.008312) (17,0.090956) (18,0.132033) (19,0.132900) (20,0.007137) (21,0.008376) (22,0.012100) (23,0.017649) (24,0.011980) (25,0.008603) (26,0.007181) (27,0.231311)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=.52\textwidth,height=5.6cm,xlabel={$N$ (two electrons missing in shells $1$ to $n$)},ylabel={margin, units of $10^{-3}Z$},symbolic x coords={58,108,180,278,406,568,768,1010},xtick=data,ymin=-1,ymax=2,tick label style={font=\footnotesize},label style={font=\footnotesize},title={\footnotesize $n=4$ to $11$}]
+\addplot[mark=*,mark size=1.7pt,red!65!black] coordinates {(58,1.6280) (108,0.0027) (180,-0.4381) (278,-0.5416) (406,-0.5374) (568,-0.5514) (768,-0.5489) (1010,-0.5214)};
+\draw[gray] ({rel axis cs:0,0}|-{axis cs:58,0})--({rel axis cs:1,0}|-{axis cs:58,0});
+\end{axis}
+\end{tikzpicture}
+\caption{The margin is the lowest first-order level of all other multiplets minus the level of Hund's multiplet; the second rule fails where it is negative. Left: $N=3$ to $27$, without $N=10$, where there is no other level. Right: the ions with two missing electrons. The same series begins with $N=8$ and $26$, which stand on the left. For $N=108$ the margin is positive but only $0.0027\cdot10^{-3}$. The points are rounded values; the bounds that are proved stand in Tables~\ref{t1} and~\ref{t2}.}\label{fig}
+\end{figure}
+
+\subsection{What is not said}
+\begin{itemize}[nosep]
+\item \emph{No real ion is covered.} The bounds need $Z\ge5\cdot10^7$ in Theorem~\ref{TA} and up to $3\cdot10^{16}$ in Theorem~\ref{TC}. We made no effort to lower them, but no improvement of the constants would make the limit physical: the spin--orbit energy grows like $Z^4$, the first-order repulsion only like $Z$.
+\item \emph{Potassium to nickel.} In the neutral atoms the $4s$ shell is filled before $3d$. At large $Z$ it is the other way round. Theorem~\ref{TA} says nothing about the neutral atoms.
+\item \emph{The middle of the shells.} For $29\le N\le57$, $59\le N\le106$, $109\le N\le178$ and most larger $N$ we prove nothing. So $N=179$ and $N=180$ are exceptions, and a smaller exception is neither shown nor excluded.
+\item \emph{Large shells.} For $n\ge12$ Theorem~\ref{TB} says that Hund's multiplet is not the ground state. It does not say which multiplet is, nor in which subshells the two electrons are then missing.
+\item \emph{The first rule.} We found no exception to it. This rests on exact arithmetic for the ions of Theorems~\ref{TA} and~\ref{TC}, and for two electrons in a single hydrogenic subshell $n=l+1$ with $l\le30$ (no other configurations). For the ions of Theorem~\ref{TB} with $n\ge12$ we do not know the spin of the ground state.
+\end{itemize}
+
+\subsection{Earlier work}
+The method, and the result for $N\le10$ at sufficiently large $Z$, are due to Friesecke and Goddard \cite{FG,FG2}; we prove these cases again because we need an explicit $Z$. For $11$ to $28$ electrons Godfredsen \cite{God} treated the term energies in 1966, according to a summary of the abstract by the $1/Z$ expansion. We could not open that paper. We assume that the terms of Table~\ref{t1} were known from it and from the work of Layzer and co-workers \cite{Layzer,Layzer2}, and claim nothing new about them; what we add is the proof, for the full operator, with an explicit $Z$. That the second rule has exceptions is not new: Kutzelnigg and Morgan \cite{MK,KM} studied pairs of electrons with orbital momenta $l_1$, $l_2$ and state that the largest $L$ lies lowest when $l_1$ and $l_2$ are small enough, with exceptions already for moderately large values. We know their papers only from summaries of the abstracts, so parts of Section~\ref{small} may be contained in them. What we add is the whole ion with the full mixing of its open shell, all $n\ge6$, a lemma that holds for all radial functions, and an explicit $Z$. For attempts to explain the first rule see \cite{KP}.
+
+We searched for earlier proofs in Crossref, DataCite, GitHub, the open web, the reference lists of three recent papers, and the monthly lists of hexagonmath.org from October to December 2026 (about 15200 titles, filtered by 14 words), and found none for $N>10$. HAL was not searched.
+
+\section{From the first order to the operator}
+\subsection{Scaling}\label{scal}
+Put $g=1/Z$. The substitution $x\to x/Z$ turns $H(N,Z)$ into $Z^2(h+gW)$ with
+\[h=\sum_i\Bigl(t_i-\frac1{\ab{x_i}}\Bigr),\qquad t=-\tfrac12\Delta,\qquad W=\sum_{i<j}\frac1{\ab{x_i-x_j}}\ge0.\]
+The hydrogen shell $q$ has the energy $-1/(2q^2)$ and $2q^2$ states. Let the shells $1,\dots,n-1$ be full and let shell $n$ contain $k$ electrons, $1\le k\le2n^2$. Then the lowest eigenvalue of $h$ is $E_0=-(n-1)-k/(2n^2)$. Let $V_0$ be its eigenspace, $P$ the projection onto $V_0$ and $Q=1-P$. The cheapest excitation takes one electron from shell $n$ to shell $n+1$, because an electron of a lower shell costs more to lift. So
+\begin{equation}\label{gap}
+h\ge E_0+c\quad\text{on }Q,\qquad c=\frac12\Bigl(\frac1{n^2}-\frac1{(n+1)^2}\Bigr).
+\end{equation}
+The first-order levels are the eigenvalues of $PWP$ on $V_0$. This operator commutes with spin, rotations and parity.
+
+\begin{lemma}\label{L1}
+$QWQ\le K\,Q(h-E_0)Q$ with $K=(N-1)\sqrt{N(1+\ab{E_0}/c)/c}$.
+\end{lemma}
+\begin{proof}
+Let $r=x-y$ and $R=(x+y)/2$. Then $t_x+t_y=-\Delta_r-\frac14\Delta_R\ge-\Delta_r$. The hydrogen problem gives $-\Delta_r-b/\ab r\ge-b^2/4$. So $1/\ab{x-y}\le(t_x+t_y)/b+b/4$ for every $b>0$, and with $T=\sum t_i$ the sum over all pairs is
+\[W\le\frac{N-1}b\,T+\frac{N(N-1)}8\,b.\]
+The operator $\frac12t-1/\ab x$ has the levels $-1/q^2$, twice those of $t-1/\ab x$. Hence $\sum_i(\frac12t_i-1/\ab{x_i})\ge2E_0$ on antisymmetric functions, and $T\le2(h-E_0)+2\ab{E_0}$. On $Q$ we have $1\le(h-E_0)/c$, so $T\le2(1+\ab{E_0}/c)(h-E_0)$. Insert this and take the best $b$.
+\end{proof}
+
+\begin{lemma}\label{L2}
+Let $0<\Eup<E^*$ and $Z>\Eup\bigl(\frac K{E^*-\Eup}+\frac1c\bigr)$. There is $\delta>0$ such that every $f$ in the form domain with $\ip{Pf}{WPf}\ge E^*\nn{Pf}^2$ satisfies
+\[\ip f{(h-E_0+gW)f}\ge(g\Eup+\delta)\nn f^2.\]
+\end{lemma}
+\begin{proof}
+Let $u=Pf$, $v=Qf$ and $0<d<1$. Since $W\ge0$, we have $2\ab{\ip u{Wv}}\le d\ip u{Wu}+\frac1d\ip v{Wv}$. So
+\[\ip f{Wf}\ge(1-d)\ip u{Wu}-\Bigl(\frac1d-1\Bigr)\ip v{Wv}.\]
+With Lemma~\ref{L1} and \eqref{gap} the left side of the claim is at least $g(1-d)E^*\nn u^2+c\,[1-gK(\frac1d-1)]\,\nn v^2$, provided that the bracket is positive. Let $d$ increase to $1-\Eup/E^*$. Then $(1-d)E^*$ decreases to $\Eup$, and $\frac1d-1$ decreases to $\Eup/(E^*-\Eup)$; the condition on $Z$ says that in the limit the bracket times $c$ is larger than $g\Eup$. So some $d$ below the limit makes both coefficients larger than $g\Eup$.
+\end{proof}
+
+\begin{lemma}\label{L3}
+Let $G\subset V_0$ be one multiplet $(S,L,p)$ on which $PWP$ has an eigenvalue at most $\Eup$, and suppose that $PWP\ge E^*>\Eup$ on the orthogonal complement of $G$ in $V_0$. If $Z$ is as in Lemma~\ref{L2}, then the eigenspace of the lowest eigenvalue of $H(N,Z)$ is exactly one multiplet $(S,L,p)$.
+\end{lemma}
+\begin{proof}
+Let $\tau=Z^2(E_0+g\Eup)$. By Lemma~\ref{L2} the form of $H$ is larger than $\tau$ on all $f\neq0$ with $Pf\perp G$. These $f$ form a space of codimension $\dim G$, so the spectral space $X$ of $H$ for $(-\infty,\tau]$ has at most the dimension $\dim G=(2S+1)(2L+1)$. On the other hand, each of the $\dim G$ sectors with quantum numbers $(S,M_S,L,M_L,p)$ reduces $H$ and contains a vector of $G$, whose energy is at most $\tau$. So $X$ contains a vector in each of these sectors, hence exactly one up to a factor. Therefore $X$ is the irreducible multiplet $(S,L,p)$, and $H$ has only one eigenvalue on it.
+\end{proof}
+
+\section{Up to 28 electrons}
+For $N=1$ the ion is hydrogen-like, with ground state ${}^2S$ for all $Z>0$. For $N=2$ the space $V_0$ is one-dimensional, and the proof of Lemma~\ref{L2} with $u=0$ needs only $Z>E_1/c=\frac58\cdot\frac83=\frac53$. For $N=3$ to $28$ we use Slater determinants of shell $n=2$ or $n=3$ with all inner shells full. All integrals with unnormalised orbitals are rational numbers. The normalisation brings square roots; the entries of the matrix are therefore rounded to multiples of $2^{-52}$, with a proved error of at most $400$ units.
+
+Let $(S,L,p)$ be Hund's term. Every multiplet of $V_0$ has, up to a factor, exactly one vector in the block $M_S\in\{0,\frac12\}$, $M_L=0$. For rational numbers $\Elo<\Eup<E^*$ the program \file{theorem\_a.py} proves:
+\begin{enumerate}[label=(C\arabic*),start=0,nosep]
+\item $PWP>\Elo$ in this block for parity $p$;
+\item in this block and parity $p$ at most one eigenvalue is $\le E^*$;
+\item in this block no eigenvalue of the other parity is $\le E^*$;
+\item a vector with $M_S=S$, $M_L=L$, parity $p$ has mean energy at most $\Eup$;
+\item no eigenvalue $\le E^*$ belongs to $M_S=S+1$, $M_L=0$, parity $p$;
+\item no eigenvalue $\le E^*$ belongs to $M_L=L+1$, $M_S\in\{0,\frac12\}$, parity $p$.
+\end{enumerate}
+By (C1) and (C2) at most one multiplet of $V_0$ has an energy $\le E^*$. By (C3) there is one, with spin at least $S$ and orbital momentum at least $L$. By (C4) and (C5) it has no larger spin and no larger orbital momentum. So it is $(S,L,p)$, all others lie above $E^*$, and Lemma~\ref{L3} applies.
+
+A matrix $B$ of integers is proved positive as follows. Floating-point Cholesky factorisation proposes an integer matrix $C$. The residual $R=B-CC^{\mathsf T}$ is computed exactly in integers, and we check that $R$ is diagonally dominant by more than all rounding errors together. For (C1) the matrix is $PWP+64ww^{\mathsf T}-E^*$ with an explicit vector $w$: if it is positive, at most one eigenvalue of $PWP$ is $\le E^*$. Every step in $64$-bit integers is guarded by an explicit bound that must stay below $2^{62}$; the largest value in this theorem is $2^{59.1}$. The largest $Z_0$ is $4.34\cdot10^{7}$, for $N=26$. This proves Theorem~\ref{TA}.
+
+\begin{table}[t]
+\footnotesize\centering
+\begin{tabular}{@{}rlrrr@{\hspace{2.2em}}rlrrr@{}}
+\toprule
+$N$&term&$E_1\le$&others $\ge$&$Z_0$&$N$&term&$E_1\le$&others $\ge$&$Z_0$\\
+\midrule
+1&${}^2S$&$0$&--&--&15&${}^4S^{\circ}$&13.945565&0.01221&$3.9\cdot10^{6}$\\
+2&${}^1S$&$5/8$&--&$5/3$&16&${}^3P$&15.223263&0.00800&$7.3\cdot10^{6}$\\
+3&${}^2S$&1.022806&0.07041&$8.1\cdot10^{2}$&17&${}^2P^{\circ}$&16.565871&0.09064&$7.8\cdot10^{5}$\\
+4&${}^1S$&1.559275&0.06456&$2.5\cdot10^{3}$&18&${}^1S$&17.973407&0.13172&$6.4\cdot10^{5}$\\
+5&${}^2P^{\circ}$&2.327527&0.06171&$5.9\cdot10^{3}$&19&${}^2D$&19.597379&0.13259&$7.6\cdot10^{5}$\\
+6&${}^3P$&3.258865&0.02078&$3.5\cdot10^{4}$&20&${}^3F$&21.299406&0.00683&$1.8\cdot10^{7}$\\
+7&${}^4S^{\circ}$&4.353533&0.03133&$4.2\cdot10^{4}$&21&${}^4F$&23.084497&0.00807&$1.8\cdot10^{7}$\\
+8&${}^3P$&5.661903&0.02078&$1.1\cdot10^{5}$&22&${}^5D$&24.952685&0.01179&$1.5\cdot10^{7}$\\
+9&${}^2P^{\circ}$&7.134335&0.20322&$1.8\cdot10^{4}$&23&${}^6S$&26.898945&0.01734&$1.2\cdot10^{7}$\\
+10&${}^1S$&8.77083&--&$1.4\cdot10^{4}$&24&${}^5D$&28.952056&0.01167&$2.0\cdot10^{7}$\\
+11&${}^2S$&9.635901&0.07415&$2.6\cdot10^{5}$&25&${}^4F$&31.083169&0.00830&$3.2\cdot10^{7}$\\
+12&${}^1S$&10.563805&0.06553&$3.7\cdot10^{5}$&26&${}^3F$&33.297454&0.00687&$4.4\cdot10^{7}$\\
+13&${}^2P^{\circ}$&11.626002&0.06182&$5.0\cdot10^{5}$&27&${}^2D$&35.594923&0.23100&$1.5\cdot10^{6}$\\
+14&${}^3P$&12.753252&0.00808&$4.8\cdot10^{6}$&28&${}^1S$&37.970418&--&$9.8\cdot10^{5}$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Theorem~\ref{TA}. The upper bound for $E_1$ is at most $2.1\cdot10^{-4}$ too large. ``Others'' is the distance from this upper bound to all other levels of $V_0$, rounded down. The mark ${}^\circ$ stands for odd parity. For $N=10$ and $28$ the shell is full and there is no other level.}\label{t1}
+\end{table}
+
+\section{Two electrons missing}
+\subsection{Holes}
+Let shells $1$ to $n$ be full except for two electrons, $n\ge2$. Let $\Ecl$ be the first-order energy of the closed shells $1$ to $n$, and let $e_l$ be the repulsion energy (direct minus exchange) of one electron of subshell $l$ of shell $n$ with all these closed shells. By rotation invariance it does not depend on the magnetic quantum numbers, and there are no matrix elements between different $l$.
+
+\begin{lemma}\label{hole}
+On $V_0$ the operator $PWP$ is unitarily equivalent to $\Ecl-e_{l_1}-e_{l_2}+1/\ab{x_1-x_2}$, compressed to the antisymmetric functions of two particles in shell $n$. The equivalence preserves $S$, $L$ and the parity, which is $(-1)^{l_1+l_2}$.
+\end{lemma}
+\begin{proof}
+Remove the orbitals $\alpha,\beta$ from the closed shells. The energy loses $e_\alpha+e_\beta$, in which the repulsion of the pair $\alpha,\beta$ is counted twice; so it is added once. The matrix elements between different pairs of holes are those of $1/\ab{x_1-x_2}$ with bra and ket exchanged. Time reversal is antiunitary, commutes with $1/\ab{x_1-x_2}$ and maps every subshell onto itself; it turns these elements into those of two particles. The closed shells are invariant under rotations and even.
+\end{proof}
+
+\begin{lemma}\label{alone}
+Hund's multiplet $S=1$, $L=2n-3$, even, occurs exactly once in $V_0$. It consists of two holes in the subshell $l=n-1$.
+\end{lemma}
+\begin{proof}
+Two holes $l_1\le l_2\le n-1$ with $L=2n-3$ need $l_1+l_2\ge2n-3$. Even parity needs $l_1+l_2$ even, so $l_1=l_2=n-1$. Two particles in one subshell with $S=1$ have every odd $L\le2l-1$ exactly once.
+\end{proof}
+
+For two particles in one subshell $l$ with the radial density $\rho$ let $E(L)$ be the repulsion energy of the triplet with orbital momentum $L$, and let
+\[F^k=\iint\frac{r_<^k}{r_>^{k+1}}\,\rho(r)\rho(r')\,\mathrm dr\,\mathrm dr'\]
+be the Slater integrals. Since $r_<\le r_>$, we have $F^k\ge F^{k+2}>0$. By Lemma~\ref{alone} the first-order energy of Hund's multiplet is \emph{exactly}
+\begin{equation}\label{EH}
+\EH=\Ecl-2e_{n-1}+E(2n-3),
+\end{equation}
+and for every other odd $L'<2n-3$ there is a trial state in $V_0$ with $S=1$, orbital momentum $L'$, even parity and energy $\Ecl-2e_{n-1}+E(L')$. Mixing with other configurations can only lower the lowest level of that symmetry. So the second rule fails as soon as $E(L')<E(2l-1)$ for some $L'$, where $l=n-1$.
+
+\subsection{Every radial function}
+\begin{lemma}\label{main}
+Let $l\ge20$. For every radial density, $E(2l-1)$ is strictly larger than the mean of $E(L)$ over all triplets of the subshell, weighted with $2L+1$. So the triplet with the largest $L$ is not the lowest one.
+\end{lemma}
+\begin{proof}
+(a) The triplet state with $L=M_L=2l-1$ is the determinant of the orbitals $m=l$ and $m=l-1$. Let $h_k$ be the mean of the Legendre polynomial $P_k(\cos\theta_{12})$ in this state. Then $E(2l-1)=\sum_kh_kF^k$ with $h_0=1$, and only even $k\le2l$ occur. Let $C^k_q$ be the normalised spherical harmonics and $c_k=\ip{Y_{ll}}{C^k_0Y_{ll}}$. The commutators of $C^k_q$ with the ladder operators give
+\[\ip{Y_{l,l-1}}{C^k_0Y_{l,l-1}}=c_k\Bigl(1-\frac{k(k+1)}{2l}\Bigr),\qquad\ab{\ip{Y_{ll}}{C^k_1Y_{l,l-1}}}^2=c_k^2\,\frac{k(k+1)}{2l}.\]
+The direct term minus the exchange term is therefore
+\begin{equation}\label{hk}
+h_k=c_k^2\Bigl(1-\frac{k(k+1)}l\Bigr).
+\end{equation}
+For $k=2$ we have $c_2=-l/(2l+3)$ and $h_2=l(l-6)/(2l+3)^2$.
+
+(b) The wave function vanishes when the two directions coincide, and $\sum_k\frac{2k+1}{4\pi}P_k(\cos\theta_{12})$ is the delta function of the two directions. So $\sum_{k\ge2}(2k+1)h_k=-1$.
+
+(c) Let $m$ be the smallest even number with $m(m+1)>l$. Since $l\ge20$, $m\ge6$. By \eqref{hk}, $h_k\ge0$ for $k<m$ and $h_k<0$ for $k\ge m$. The numbers $g_k=F^k/(2k+1)$ decrease in $k$. Hence $h_kg_k\ge h_kg_m$ for every $k\geq2$, and if we keep the term $k=2$ apart,
+\[\sum_{k\ge2}h_kF^k=\sum_{k\ge2}(2k+1)h_kg_k\ge-g_m+5h_2(g_2-g_m)\ge F^2\Bigl[h_2-\frac{1+5h_2}{2m+1}\Bigr],\]
+because $5g_2=F^2$ and $g_m\le F^2/(2m+1)$.
+
+(d) The bracket is positive if $(2m-4)h_2>1$. As $m\ge6$, it is enough that $8l(l-6)>(2l+3)^2$, that is $4l^2-60l-9>0$, which is true for $l\ge16$. So $E(2l-1)>F^0$.
+
+(e) Average the direct minus the exchange term over all pairs of different $m$. The direct terms with $k\ge2$ cancel in the sum over $m$, and the mean is
+\[F^0-\frac{2l+1}{2l}\sum_{k\ge2}\begin{pmatrix}l&k&l\\0&0&0\end{pmatrix}^{\!2}F^k<F^0.\qedhere\]
+\end{proof}
+
+\subsection{The remaining \texorpdfstring{$l$}{l}}\label{small}
+For $5\le l\le19$ we need the actual radial function of the subshell $l=n-1$, which is $r^le^{-r/n}$ up to a factor. Then the $F^k$ are rational, and so are all $E(L)$. Table~\ref{t3} gives the lowest triplet. For $l=5$ the difference is $E(9)-E(7)=\frac{15419453}{35502686208}$, for $l=4$ it is $E(7)-E(5)=-\frac{437}{31539200}$, so that the rule still holds. For $l\le4$ the largest $L$ is the lowest.
+
+\begin{table}[t]
+\footnotesize\centering
+\begin{tabular}{@{}l*{15}{r}@{}}
+\toprule
+$l$&5&6&7&8&9&10&11&12&13&14&15&16&17&18&19\\
+$2l-1$&9&11&13&15&17&19&21&23&25&27&29&31&33&35&37\\
+lowest $L$&7&9&11&11&13&15&15&17&19&21&21&23&25&25&27\\
+difference&4.34&5.40&5.37&5.51&5.49&5.21&4.91&4.72&4.45&4.17&3.96&3.74&3.53&3.33&3.16\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Two electrons in the subshell $l=n-1$ of hydrogen with parallel spins: the largest $L$, the $L$ of the lowest level, and $E(2l-1)-E(L_{\mathrm{lowest}})$ in units of $10^{-4}$. Exact rational numbers, rounded to three digits.}\label{t3}
+\end{table}
+
+\subsection{Proof of Theorem~\ref{TB}}
+Let $l=n-1\ge5$. By Lemma~\ref{main} for $l\ge20$ and by Table~\ref{t3} for $l\le19$ there is an odd $L'<2l-1$ with $E(L')<E(2l-1)$. Put $\Eup=\Ecl-2e_{n-1}+E(L')$, which is smaller than $\EH$. Let $Z_0(n)$ be any number larger than $\Eup(K/(\EH-\Eup)+1/c)$ and let $\tau=Z^2(E_0+g\Eup)$. If $f$ belongs to the sector $S=1$, $L=2n-3$, even, then so does $Pf$, and $\ip{Pf}{WPf}=\EH\nn{Pf}^2$ by Lemma~\ref{alone}. Lemma~\ref{L2} with $E^*=\EH$ shows that the spectrum of $H$ in this sector lies strictly above $\tau$. The trial state in the sector $S=1$, $L'$, even has energy at most $\tau$. Below $\tau$ the spectrum of $H$ consists of finitely many eigenvalues, since Lemma~\ref{L2} applies to all $f$ with $Pf=0$. So the lowest eigenvalue in the sector of $L'$ exists and is at most $\tau$.\qed
+
+\begin{remark}\label{order}
+Theorem~\ref{TB} is a statement about the multiplet $S=1$, $L=2n-3$, even, and its proof does not use the order of the subshells. The order enters only in calling this multiplet Hund's: the two missing electrons should be missing in $l=n-1$, which means that $e_l$ is largest for $l=n-1$. We checked $e_0<e_1<\dots<e_{n-1}$ in exact arithmetic for $4\le n\le11$ and in floating point for $2\le n\le14$. For larger $n$ this order is an assumption, the usual one. (Neutral atoms are another limit, since there $N$ grows with $Z$. For them it is proved that the distribution of the angular momenta deviates from Madelung's rule for the order of the subshells \cite{BFHS}.)
+\end{remark}
+
+\begin{remark}
+Why does it happen? The following picture is not part of the proof. Two electrons on circular orbits of the same radius repel each other most when the two orbits lie in one plane, and least when the planes are perpendicular. In the first case $L$ is close to $2l$ (or to $0$), in the second it is close to $\sqrt2\,l$. The numbers in Table~\ref{t3} follow $\sqrt2\,l$. The picture suggests where the lowest $L$ lies for large $l$; it does not explain why the rule holds for small $l$.
+\end{remark}
+
+\section{The ground states with two or three missing electrons}\label{three}
+Theorem~\ref{TB} says what the ground state is not. To find what it is we need all multiplets of $V_0$. For two holes, coupled to $S$ and $L$, the matrix of $PWP$ has at most $26$ rows for $n\le11$, one row for each pair $l_1\le l_2$. The square roots in its entries come from the normalisation and can be split off as a diagonal factor on both sides. By Sylvester's law of inertia the number of eigenvalues below a rational number is then the number of negative pivots of a rational matrix, which is computed without any rounding. The program \file{two\_holes.py} proves in this way for every $n$ in Table~\ref{t2}: the block of the ground multiplet has no eigenvalue below $\Elo$ and exactly one below $\Eup=\Elo+2\cdot10^{-8}$; this is the only eigenvalue of all blocks below $E^*$. With Lemma~\ref{L3} this proves the lines with two holes in Theorem~\ref{TC}.
+
+For three holes (matrices with up to $1060$ rows) we use determinants of the holes and conditions like (C0) to (C5), with the additional bound that Hund's level lies above $\Eup$. The results are:
+\begin{itemize}[nosep]
+\item $N=107$ ($n=5$): Hund's multiplet $S=\frac32$, $L=9$, even; $E_1\in[236.577521,236.577542]$, all other levels above $236.578218$; $Z_0=1.40\cdot10^{11}$.
+\item $N=179$ ($n=6$): $S=\frac32$, $L=9$, odd, while Hund's multiplet has $L=12$; $E_1\in[476.052537,476.052558]$, all other levels above $476.052904$, Hund's level above $476.052933$; $Z_0=2.17\cdot10^{12}$.
+\end{itemize}
+
+\begin{table}[t]
+\footnotesize\centering
+\begin{tabular}{@{}rrrrrllll@{}}
+\toprule
+$n$&$N$&Hund's $L$&$L$&$E_1\ge$&others $\ge$&Hund's level $\ge$&weight $\ge$&$Z_0$\\
+\midrule
+4&58&5&5&102.48771274&$1.62\cdot10^{-3}$&--&1&$4.83\cdot10^{9}$\\
+5&108&7&7&240.22557719&$2.65\cdot10^{-6}$&--&1&$3.67\cdot10^{13}$\\
+6&180&9&\textbf{7}&480.36332854&$4.38\cdot10^{-4}$&$4.38\cdot10^{-4}$&0.999991&$1.75\cdot10^{12}$\\
+7&278&11&\textbf{9}&863.55290265&$2.61\cdot10^{-4}$&$5.41\cdot10^{-4}$&0.999996&$1.69\cdot10^{13}$\\
+8&406&13&\textbf{11}&1437.23005198&$4.54\cdot10^{-5}$&$5.37\cdot10^{-4}$&0.999998&$4.45\cdot10^{14}$\\
+9&568&15&\textbf{11}&2255.61123207&$5.26\cdot10^{-5}$&$5.51\cdot10^{-4}$&0.999998&$1.49\cdot10^{15}$\\
+10&768&17&\textbf{13}&3379.69206366&$8.40\cdot10^{-5}$&$5.48\cdot10^{-4}$&0.999999&$3.12\cdot10^{15}$\\
+11&1010&19&\textbf{15}&4877.24644798&$2.63\cdot10^{-5}$&$5.21\cdot10^{-4}$&0.999999&$2.98\cdot10^{16}$\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Theorem~\ref{TC}, two electrons missing. All ground states have $S=1$ and even parity. $E_1$ is known to $2\cdot10^{-8}$. ``Others'' and ``Hund's level'' are distances from $E_1$. ``Weight'' is the part of the ground state of $PWP$ in which both holes are in the subshell $l=n-1$.}\label{t2}
+\end{table}
+
+The mixing with other configurations is weak, as the weights show, but it can matter. For $N=108$ the single configuration gives Hund's $L=7$ an advantage of $\frac{437}{31539200}=1.39\cdot10^{-5}$ over $L=5$. The level $L=7$ cannot mix (Lemma~\ref{alone}), while $L=5$ is lowered by the mixing. What remains is a margin of at least $2.65\cdot10^{-6}$, still in favour of the rule.
+
+\section{Programs and controls}
+The folder \file{programs} contains everything; \file{verify.sh} runs it in minutes, and with the word \file{full} it also runs $n=9,10,11$ and the longer floating-point checks.
+\begin{itemize}[nosep]
+\item \emph{Exact.} \file{theorem\_a.py} (Theorem~\ref{TA}), \file{two\_holes.py} and \file{three\_holes.py} (Theorem~\ref{TC}), \file{lemma\_1.py} and \file{lemma\_2.py} (Lemma~\ref{main} and Table~\ref{t3}, two independent programs). \file{lemma\_1.py} also checks \eqref{hk}, the sum rule (b), $h_2$ and the mean (e) as identities between rational numbers for $l\le30$, and that for two electrons in one subshell the lowest triplet lies below the lowest singlet.
+\item \emph{Floating point, written independently.} \file{theorem\_a\_float.py} finds the lowest levels for all $N=3$ to $28$, with $S$ and $L$ read off from the states. \file{holes\_float.py} finds all levels for two and three holes; for $n=4$ to $7$ it computes the lowest energies again with all $N$ electrons, without Lemma~\ref{hole}. \file{compare.py} compares: the terms agree and the energies lie in the proved intervals.
+\item \emph{Controls.} For every $N$ in Theorems~\ref{TA} and~\ref{TC} except $N=1,2$, a damaged certificate must be refused: a lower bound for $E_1$ that is too high, a wrong spin, a wrong orbital momentum. Further controls exchange two subshell energies, leave out the exchange terms or the mixing, claim Hund's multiplet where it is not the ground state, or make the integers too large for $64$ bits. All $185$ controls of the complete run were refused. In $29$ of them the wrong spin or orbital momentum does not occur in $V_0$ at all, so that the refusal is automatic; the other $156$ are real tests.
+\end{itemize}
+What the programs do not check is the text of Sections~2 to~4. Nothing has been verified in a proof assistant. The programs and the text were made by AI systems too. Programs, logs and this paper: \PaperDataLink, folder \file{hund-rules-large-charge}.
+
+\begin{thebibliography}{99}
+\bibitem{Hund} F.~Hund, \emph{Zur Deutung verwickelter Spektren, insbesondere der Elemente Scandium bis Nickel}, Z. Phys. \textbf{33} (1925), 345--371.
+\bibitem{FU} J.~Fr\"ohlich, D.~Ueltschi, \emph{Hund's rule and metallic ferromagnetism}, J. Stat. Phys. \textbf{118} (2005), 973--978; arXiv:cond-mat/0404483.
+\bibitem{FG} G.~Friesecke, B.~D.~Goddard, \emph{Explicit large nuclear charge limit of electronic ground states for Li, Be, B, C, N, O, F, Ne and basic aspects of the periodic table}, SIAM J. Math. Anal. \textbf{41} (2009), 631--664; arXiv:0807.0628.
+\bibitem{FG2} G.~Friesecke, B.~D.~Goddard, \emph{Atomic structure via highly charged ions and their exact quantum states}, Phys. Rev. A \textbf{81} (2010), 032516. (Abstract read.)
+\bibitem{God} E.~Godfredsen, \emph{Atomic term energies for atoms and ions with 11 to 28 electrons}, Astrophys. J. \textbf{145} (1966), 308--332. (Not read.)
+\bibitem{Layzer} D.~Layzer, \emph{On a screening theory of atomic spectra}, Ann. Phys. \textbf{8} (1959), 271--296. (Not read; known from \cite{FG}.)
+\bibitem{Layzer2} D.~Layzer, Z.~Hor\'ak, M.~N.~Lewis, D.~P.~Thompson, \emph{Second-order $Z$-dependent theory of many-electron atoms}, Ann. Phys. \textbf{29} (1964), 101--124. (Not read.)
+\bibitem{MK} J.~D.~Morgan III, W.~Kutzelnigg, \emph{Hund's rules, the alternating rule, and symmetry holes}, J. Phys. Chem. \textbf{97} (1993), 2425--2434. (Summary of the abstract.)
+\bibitem{KM} W.~Kutzelnigg, J.~D.~Morgan III, \emph{Hund's rules}, Z. Phys. D \textbf{36} (1996), 197--214. (Summary of the abstract.)
+\bibitem{BFHS} A.~Bjerg, S.~Fournais, P.~Hearnshaw, J.~P.~Solovej, \emph{The angular momentum distribution of electrons in large atoms and its deviation from Madelung's rule}, arXiv:2506.14227 (2025). (Summary read.)
+\bibitem{KP} J.~Katriel, R.~Pauncz, \emph{Theoretical interpretation of Hund's rule}, Adv. Quantum Chem. \textbf{10} (1977), 143--185. (Not read.)
+\end{thebibliography}
+\end{document}
