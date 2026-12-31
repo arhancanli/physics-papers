@@ -210,6 +210,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Certified constants in Maxwell's law for the viscosity of a dilute hard-sphere gas | `maxwell-gas-viscosity/` | complete |
 | Low-temperature states of an isotropic finite-range pair force in three dimensions: one fcc lattice on balls of radius exp(c/T), with long-range order left open | `one-lattice-balls/` | complete |
 | The plasmon of a jellium sphere: for many electrons the exact ground state absorbs light at the plasma frequency divided by the square root of three | `mie-plasmon-jellium-sphere/` | complete |
+| The triplet of helium repels itself more: a proof against the usual reason for Hund's first rule in the pair 1s2s | `helium-triplet-repulsion/` | complete |
 
 More papers are added when their last checks are done.
 

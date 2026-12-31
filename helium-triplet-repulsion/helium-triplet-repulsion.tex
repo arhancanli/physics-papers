@@ -1,0 +1,320 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,pdftitle={The triplet of helium repels itself more: a proof against the usual reason for Hund's first rule in the pair 1s2s},pdfauthor={Arhan Canli}]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\T}{\mathrm T}
+\newcommand{\Si}{\mathrm S}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\no}[1]{\lVert #1\rVert}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\file}[1]{\texttt{#1}}
+\DeclareMathOperator{\re}{Re}
+
+\title[The triplet of helium repels itself more]{The triplet of helium repels itself more: a proof against the usual reason for Hund's first rule in the pair $1s2s$}
+\author{\PaperAuthor}
+\date{31 December 2026}
+\subjclass[2020]{Primary 81V45; Secondary 81Q10, 65G40}
+\keywords{Helium, Hund's first rule, singlet and triplet, electron repulsion, helium-like ions, computer-assisted proof, lower bounds for eigenvalues}
+
+\begin{document}
+\begin{abstract}
+In helium the triplet state of the pair $1s2s$ lies below the singlet. The usual reason given is that electrons with parallel spins keep apart and so repel each other less. Quantum chemists have known from calculations since the 1960s that this reason is wrong for helium: the repulsion is \emph{larger} in the triplet. The effect is therefore not new; new here are a proof and a certified change of sign along the series of helium-like ions. For the non-relativistic Schr\"odinger operator with a fixed nucleus of charge $Z$ we prove, with computer-assisted error bounds, that the mean repulsion $\langle1/r_{12}\rangle$ of the triplet $2\,{}^3S$ exceeds that of the singlet $2\,{}^1S$ by at least $0.0179$ hartree at $Z=2$, although the triplet has the lower energy; what wins is its stronger attraction to the nucleus. At $Z=3$ the triplet repels less, by at least $0.0138$ hartree. For real $Z$ it repels more for $2\le Z\le2.5$ and less for all $Z\ge2.7$. Among the ions $Z=2,3,4,\dots$ helium is thus the only one whose triplet repels itself more. The limits: two electrons, the pair $1s2s$ only, no relativity, a fixed nucleus. We do not prove that the sign changes only once between $2.5$ and $2.7$, and we say nothing about Hund's rule in other atoms. The proofs in this paper were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+\subsection{The usual reason, and what was known}\label{s:known}
+Hund's first rule \cite{Hund} says that of the states of one electron configuration the one with the largest total spin lies lowest. The usual explanation is that a triplet wave function is antisymmetric in space, keeps the electrons apart and so lowers their repulsion. This is ``the plausible and frequently used explanation'', in the words of a teaching text \cite{Rioux} that then shows how it fails for helium. Quantum chemists have known this from calculations since the 1960s. Davidson \cite{Dav65} found in 1965, for the best one-configuration wave functions of 18 excited states of helium, that the repulsion is consistently larger for triplets than for singlets. Messmer and Birss \cite{MB} discussed the origin of the misconception in 1969; Katriel and Pauncz \cite{KP}, Colpa and Islip \cite{CI} and Boyd \cite{Boyd} continued the discussion. That the order of the two repulsions turns round at the low end of the helium series is also known from calculations, and Katriel and Themelis \cite{KT} give a heuristic argument, near the charge at which the outer electron becomes unbound, that this inversion is inevitable. Sarsa, Buend\'ia, G\'alvez and Katriel \cite{Sarsa} study the same reversal for atoms in a cavity. \textbf{So the effect is not new. New is that it is a theorem, with error bounds, and that the change between $Z=2$ and $Z=3$ is certified.} What wins instead of the repulsion is the attraction to the nucleus, which is stronger in the triplet.
+
+\subsection{The model}
+We use atomic units. Two electrons move around a fixed point nucleus of charge $Z$,
+\begin{equation}\label{HZ}
+H_Z=-\tfrac12\Delta_1-\tfrac12\Delta_2-\frac Z{r_1}-\frac Z{r_2}+\frac1{r_{12}}\qquad\text{on }L^2(\R^6),
+\end{equation}
+and we consider only states of total orbital angular momentum $0$. These are the functions of $r_1,r_2,r_{12}$; they are symmetric in $r_1,r_2$ for total spin $0$ (singlet) and antisymmetric for total spin $1$ (triplet). Let $E_\T$ be the lowest triplet level (the state $2\,{}^3S$ of the pair $1s2s$) and $E_\Si$ the second singlet level (the state $2\,{}^1S$ of the same pair). For both states let
+\[
+R=\Bigl\langle\frac1{r_{12}}\Bigr\rangle,\qquad A=\Bigl\langle\frac1{r_1}+\frac1{r_2}\Bigr\rangle,\qquad K=\bigl\langle-\tfrac12\Delta_1-\tfrac12\Delta_2\bigr\rangle
+\]
+be the repulsion, the mean inverse distances to the nucleus and the kinetic energy, so that $E=K-ZA+R$.
+
+\subsection{Results}
+All three theorems are computer-assisted. The numbers in them are proved by two different programs (Section \ref{s:prog}).
+\begin{theorem}[helium, $Z=2$]\label{T1}
+$R_\T\in[0.26812,\,0.26871]$ and $R_\Si\in[0.24961,\,0.25022]$, so
+\[
+R_\T-R_\Si\ \ge\ 0.0179 .
+\]
+Nevertheless $E_\T<E_\Si$. The triplet has the larger attraction to the nucleus, $A_\T-A_\Si\ge0.0381$, and the larger kinetic energy, $K_\T-K_\Si\ge0.0292$.
+\end{theorem}
+\begin{theorem}[the ion $\mathrm{Li}^+$, $Z=3$]\label{T2}
+$R_\T\in[0.46203,\,0.46219]$ and $R_\Si\in[0.47601,\,0.47678]$, so
+\[
+R_\T-R_\Si\ \le\ -0.0138 .
+\]
+Again $E_\T<E_\Si$ and $A_\T>A_\Si$.
+\end{theorem}
+\begin{theorem}[every real charge $Z\ge2$]\label{T3}
+\begin{enumerate}[label=(\alph*),leftmargin=2.4em,itemsep=1pt]
+\item $R_\T<R_\Si$ for all real $Z\ge2.7$, in particular for $Z=3,4,5,\dots$
+\item $R_\T>R_\Si$ for all real $Z$ with $2\le Z\le2.5$.
+\item $E_\T<E_\Si$ and $A_\T>A_\Si$ for all real $Z\ge2$.
+\end{enumerate}
+Hence $R_\T-R_\Si$ vanishes for at least one $Z$ between $2.5$ and $2.7$, and nowhere else in $[2,\infty)$.
+\end{theorem}
+Figure \ref{F1} shows the certified bounds, Table \ref{t:ions} the values for the real ions up to $Z=10$.
+
+\begin{figure}[ht]
+\begin{tikzpicture}
+\begin{axis}[width=13.4cm,height=7.2cm,xmin=1.5,xmax=8.1,ymin=-0.036,ymax=0.016,xlabel={nuclear charge $Z$},ylabel={$(R_\T-R_\Si)/Z$},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},scaled y ticks=false,xtick={2,3,4,5,6,7,8},axis on top,clip=true]
+\fill[orange!75] (axis cs:2.0000,0.00232) rectangle (axis cs:2.0551,0.01525);
+\fill[orange!75] (axis cs:2.0551,0.00209) rectangle (axis cs:2.1070,0.01363);
+\fill[orange!75] (axis cs:2.1070,0.00193) rectangle (axis cs:2.1552,0.01215);
+\fill[orange!75] (axis cs:2.1552,0.00173) rectangle (axis cs:2.1997,0.01084);
+\fill[orange!75] (axis cs:2.1997,0.00152) rectangle (axis cs:2.2411,0.00968);
+\fill[orange!75] (axis cs:2.2411,0.00136) rectangle (axis cs:2.2789,0.00859);
+\fill[orange!75] (axis cs:2.2789,0.00123) rectangle (axis cs:2.3127,0.00758);
+\fill[orange!75] (axis cs:2.3127,0.00112) rectangle (axis cs:2.3430,0.00673);
+\fill[orange!75] (axis cs:2.3430,0.00097) rectangle (axis cs:2.3708,0.00598);
+\fill[orange!75] (axis cs:2.3708,0.00086) rectangle (axis cs:2.3958,0.00531);
+\fill[orange!75] (axis cs:2.3958,0.00080) rectangle (axis cs:2.4178,0.00469);
+\fill[orange!75] (axis cs:2.4178,0.00078) rectangle (axis cs:2.4366,0.00412);
+\fill[orange!75] (axis cs:2.4366,0.00071) rectangle (axis cs:2.4534,0.00368);
+\fill[orange!75] (axis cs:2.4534,0.00067) rectangle (axis cs:2.4679,0.00327);
+\fill[orange!75] (axis cs:2.4679,0.00057) rectangle (axis cs:2.4814,0.00298);
+\fill[orange!75] (axis cs:2.4814,0.00058) rectangle (axis cs:2.4925,0.00262);
+\fill[orange!75] (axis cs:2.4925,0.00073) rectangle (axis cs:2.5000,0.00221);
+\fill[black!30] (axis cs:2.5000,-0.00379) rectangle (axis cs:2.5641,0.00576);
+\fill[black!30] (axis cs:2.5641,-0.00466) rectangle (axis cs:2.6316,0.00487);
+\fill[black!30] (axis cs:2.6316,-0.00537) rectangle (axis cs:2.7000,0.00379);
+\fill[blue!45] (axis cs:2.7000,-0.00227) rectangle (axis cs:2.7130,-0.00034);
+\fill[blue!45] (axis cs:2.7130,-0.00255) rectangle (axis cs:2.7278,-0.00041);
+\fill[blue!45] (axis cs:2.7278,-0.00294) rectangle (axis cs:2.7457,-0.00043);
+\fill[blue!45] (axis cs:2.7457,-0.00336) rectangle (axis cs:2.7670,-0.00049);
+\fill[blue!45] (axis cs:2.7670,-0.00382) rectangle (axis cs:2.7917,-0.00058);
+\fill[blue!45] (axis cs:2.7917,-0.00442) rectangle (axis cs:2.8217,-0.00064);
+\fill[blue!45] (axis cs:2.8217,-0.00507) rectangle (axis cs:2.8571,-0.00075);
+\fill[blue!45] (axis cs:2.8571,-0.00579) rectangle (axis cs:2.8986,-0.00092);
+\fill[blue!45] (axis cs:2.8986,-0.00667) rectangle (axis cs:2.9481,-0.00107);
+\fill[blue!45] (axis cs:2.9481,-0.00774) rectangle (axis cs:3.0084,-0.00122);
+\fill[blue!45] (axis cs:3.0084,-0.00901) rectangle (axis cs:3.0826,-0.00141);
+\fill[blue!45] (axis cs:3.0826,-0.01040) rectangle (axis cs:3.1726,-0.00170);
+\fill[blue!45] (axis cs:3.1726,-0.01217) rectangle (axis cs:3.2852,-0.00197);
+\fill[blue!45] (axis cs:3.2852,-0.01387) rectangle (axis cs:3.4200,-0.00257);
+\fill[blue!45] (axis cs:3.4200,-0.01511) rectangle (axis cs:3.5663,-0.00381);
+\fill[blue!45] (axis cs:3.5663,-0.01646) rectangle (axis cs:3.7286,-0.00499);
+\fill[blue!45] (axis cs:3.7286,-0.01766) rectangle (axis cs:3.9032,-0.00637);
+\fill[blue!45] (axis cs:3.9032,-0.01905) rectangle (axis cs:4.0984,-0.00758);
+\fill[blue!45] (axis cs:4.0984,-0.02028) rectangle (axis cs:4.3103,-0.00899);
+\fill[blue!45] (axis cs:4.3103,-0.02161) rectangle (axis cs:4.5455,-0.01033);
+\fill[blue!45] (axis cs:4.5455,-0.02296) rectangle (axis cs:4.8077,-0.01167);
+\fill[blue!45] (axis cs:4.8077,-0.02443) rectangle (axis cs:5.1073,-0.01295);
+\fill[blue!45] (axis cs:5.1073,-0.02575) rectangle (axis cs:5.4407,-0.01444);
+\fill[blue!45] (axis cs:5.4407,-0.02726) rectangle (axis cs:5.8275,-0.01575);
+\fill[blue!45] (axis cs:5.8275,-0.02859) rectangle (axis cs:6.2657,-0.01727);
+\fill[blue!45] (axis cs:6.2657,-0.03013) rectangle (axis cs:6.7843,-0.01861);
+\fill[blue!45] (axis cs:6.7843,-0.03149) rectangle (axis cs:7.3855,-0.02016);
+\fill[blue!45] (axis cs:7.3855,-0.03295) rectangle (axis cs:8.0000,-0.02161);
+\draw[black,thin] (axis cs:1.5,0) -- (axis cs:8.1,0);
+\addplot[only marks,mark=*,mark size=1.5pt,black] coordinates {(2,0.00925) (3,-0.00476) (4,-0.01335) (5,-0.01893) (6,-0.02281) (7,-0.02566) (8,-0.02783)};
+\node[font=\small,anchor=west] at (axis cs:2.62,0.0085) {triplet repels \textbf{more}: helium, $2\le Z\le2.5$};
+\node[font=\small,anchor=west] at (axis cs:4.35,-0.0045) {triplet repels \textbf{less}: all $Z\ge2.7$};
+\node[font=\scriptsize,anchor=east] at (axis cs:1.98,0.0093) {He};
+\node[font=\scriptsize,anchor=north east] at (axis cs:3.0,-0.0098) {Li$^+$};
+\node[font=\scriptsize,anchor=north east] at (axis cs:4.0,-0.0195) {Be$^{2+}$};
+\end{axis}
+\end{tikzpicture}
+\caption{Certified bounds of $\langle1/r_{12}\rangle$, triplet minus singlet, divided by $Z$. For every real $Z$ the true value lies in the shaded box at this $Z$ (Proposition \ref{P:int}); in the grey boxes between $Z=2.5$ and $2.7$ the bounds do not decide the sign. Dots: the ions, with error bars smaller than the dots. As $Z\to\infty$ the value tends to $-32/729=-0.0439$.}\label{F1}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rcccc@{}}\toprule
+$Z$ & $R_\T$ & $R_\Si$ & $R_\T-R_\Si$ & $E_\T-E_\Si$\\\midrule
+$2$ & $[0.26812,\,0.26871]$ & $[0.24961,\,0.25022]$ & $[0.0179,\,0.0191]$ & $[-0.02928,\,-0.02923]$\\
+$3$ & $[0.46203,\,0.46219]$ & $[0.47601,\,0.47678]$ & $[-0.0148,\,-0.0138]$ & $[-0.06989,\,-0.06981]$\\
+$4$ & $[0.65216,\,0.65228]$ & $[0.70524,\,0.70598]$ & $[-0.0539,\,-0.0529]$ & $[-0.11235,\,-0.11224]$\\
+$5$ & $[0.84123,\,0.84133]$ & $[0.93559,\,0.93622]$ & $[-0.0950,\,-0.0942]$ & $[-0.15543,\,-0.15531]$\\
+$6$ & $[1.02986,\,1.02995]$ & $[1.16643,\,1.16710]$ & $[-0.1373,\,-0.1364]$ & $[-0.19881,\,-0.19867]$\\
+$7$ & $[1.21826,\,1.21833]$ & $[1.39758,\,1.39819]$ & $[-0.1800,\,-0.1792]$ & $[-0.24234,\,-0.24219]$\\
+$8$ & $[1.40653,\,1.40660]$ & $[1.62890,\,1.62948]$ & $[-0.2230,\,-0.2223]$ & $[-0.28596,\,-0.28582]$\\
+$9$ & $[1.59471,\,1.59478]$ & $[1.86033,\,1.86088]$ & $[-0.2662,\,-0.2655]$ & $[-0.32965,\,-0.32950]$\\
+$10$ & $[1.78284,\,1.78290]$ & $[2.09185,\,2.09237]$ & $[-0.3096,\,-0.3089]$ & $[-0.37338,\,-0.37323]$\\
+\bottomrule\end{tabular}
+\medskip
+\caption{Certified intervals, in hartree, for the pair $1s2s$ of the ions $Z=2,\dots,10$. Each interval contains the intervals of both programs, rounded outwards.}\label{t:ions}
+\end{table}
+
+\subsection{How it fits together}\label{s:fit}
+At large nuclear charge the usual reason is right to leading order. With $\mu=1/Z$ and lengths in units of $1/Z$ the repulsion becomes a small perturbation, and first-order perturbation theory gives
+\begin{equation}\label{large}
+R_\T-R_\Si=-\tfrac{32}{729}Z+O(1),\qquad E_\T-E_\Si=-\tfrac{32}{729}Z+O(1)\qquad(Z\to\infty):
+\end{equation}
+the whole splitting is the difference of the repulsions, twice the exchange integral of $1s$ and $2s$. This picture uses the same orbitals for both states. In neutral helium calculations show that the two states differ much in size, and the balance is another one: from the virial theorem $E=-K$, and with the bounds of Theorem \ref{T1},
+\[
+\underbrace{E_\T-E_\Si}_{\approx-0.029}\;=\;\underbrace{K_\T-K_\Si}_{\approx+0.029}\;-\;\underbrace{Z(A_\T-A_\Si)}_{\approx0.077}\;+\;\underbrace{R_\T-R_\Si}_{\approx+0.019}.
+\]
+Both the repulsion and the kinetic energy speak against the triplet, and the attraction to the nucleus outweighs them. By Theorem \ref{T3}, helium is the only one of the ions $Z=2,3,4,\dots$ in which the repulsion speaks against the triplet. In all of them the attraction to the nucleus speaks for it. That the triplet repels less from $Z=3$ on does not mean that the repulsion alone explains the splitting there: in $\mathrm{Li}^+$ the difference of the repulsions is only about a fifth of $E_\T-E_\Si$ (Table \ref{t:ions}).
+
+\subsection{What is not proved}\label{s:limits}
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item We treat two electrons and the pair $1s2s$ only. Nothing is proved about other pairs, about other atoms or about Hund's rule in general.
+\item Relativity, the motion of the nucleus and the spin-orbit coupling are left out.
+\item It is open whether the sign changes only once between $Z=2.5$ and $2.7$. In floating point we see one change, near $Z=2.61$. Charges below $2$ are not treated.
+\item ``Stronger attraction'' means that the mean of $1/r_1+1/r_2$ is larger. It is not a statement about the mean distance. In floating point the mean of $r_1+r_2$ in helium is also smaller for the triplet ($5.10$ against $5.95$), and so is the mean of $r_{12}$ ($4.45$ against $5.27$), but we do not prove this.
+\item The theorems give the energy balance. They do not single out one cause of it.
+\end{itemize}
+
+\subsection{Other work, and where we looked}\label{s:other}
+The three tools are known. The comparison operator for the next level is due to Bazley \cite{Baz}, who used it for helium. Bounds for expectation values from residuals were developed by Weinhold \cite{Wein}, by Blau, Rau and Spruch \cite{BRS} and by others. Closest to our work are Chong and Weinhold \cite{CW}, who applied lower bounds for expectation values to accurate wave functions of $2\,{}^1S$ and $2\,{}^3S$ of helium. We could read only the abstract. It speaks of lower bounds; a comparison of two states also needs an upper bound for one of them. We do not know whether $1/r_{12}$ is among the operators treated there. Recent computer-assisted proofs about helium, by Shelley, Yang and Tartakovsky \cite{SYT}, concern the number of electrons that a nucleus can bind.
+
+On 31 December 2026 we searched Crossref, DataCite (records since 25 October 2026), the web, GitHub, the titles of the monthly lists of hexagonmath.org for October to December 2026, and the reference lists of \cite{KT}, \cite{SYT} and of a recent paper on $2\,{}^1S$ near its critical charge \cite{Chen}. We found no proof of the statements above. HAL was not searched. Of \cite{Dav65}, \cite{KT}, \cite{CW} and \cite{Chen} we read the abstracts, of \cite{Sarsa} only parts of the abstract as quoted by a search engine, and of \cite{Hund}, \cite{MB}, \cite{KP}, \cite{CI}, \cite{Boyd}, \cite{Baz}, \cite{Wein} and \cite{BRS} only the titles or summaries; what we use from \cite{Baz} is proved below.
+
+\section{Scaling, and the levels as functions of the charge}\label{s:scale}
+Let $\mu=1/Z$. With lengths in units of $1/Z$, $H_Z$ is unitarily equivalent to $Z^2H(\mu)$,
+\begin{equation}\label{Hmu}
+H(\mu)=h_0+\frac\mu{r_{12}},\qquad h_0=-\tfrac12\Delta_1-\tfrac12\Delta_2-\frac1{r_1}-\frac1{r_2} .
+\end{equation}
+All operators act in the space of functions of $r_1,r_2,r_{12}$, symmetric or antisymmetric. $H(\mu)$ is self-adjoint on the domain $H^2$ for every $\mu$, and $1/r_{12}$ is bounded relative to $h_0$ with bound $0$. Let $e_1(\mu)$ and $e_\Si(\mu)$ be the two lowest singlet levels and $e_\T(\mu)$ the lowest triplet level of $H(\mu)$. Where such a level is simple and isolated it is an analytic function of $\mu$, and
+\begin{equation}\label{HF}
+e'(\mu)=\Bigl\langle\frac1{r_{12}}\Bigr\rangle_\mu=:r(\mu),\qquad E=Z^2e(1/Z),\qquad R=Z\,r(1/Z).
+\end{equation}
+The virial theorem, that is, stationarity of the energy under scaling of the eigenfunction, gives $E=-K$ and $2E=R-ZA$. Hence
+\begin{equation}\label{vir}
+K_\T-K_\Si=E_\Si-E_\T,\qquad ZA_\T-ZA_\Si=(R_\T-R_\Si)+2(E_\Si-E_\T).
+\end{equation}
+At $\mu=0$ the levels are $e_\T=e_\Si=-\frac58$ (one electron in $1s$, one in $2s$) and $e_1=-1$. They are simple in their symmetry class, and with $J=\frac{17}{81}$ and $K_{\rm ex}=\frac{16}{729}$, the direct and the exchange integral of $1s$ and $2s$,
+\begin{equation}\label{zero}
+r_\T(0)=J-K_{\rm ex}=\tfrac{137}{729},\qquad r_\Si(0)=J+K_{\rm ex}=\tfrac{169}{729},\qquad r_1(0)=\tfrac58 .
+\end{equation}
+This gives \eqref{large}. Both programs check the three values \eqref{zero} with their own integrals.
+
+\section{A lower bound for the next level}\label{s:next}
+To bound the error of an approximate eigenfunction one has to know that no other level is near. Upper bounds for levels are easy, lower bounds are not. This is the most delicate input, and we use the comparison operator of Bazley \cite{Baz}.
+
+\begin{proposition}\label{P:baz}
+Let $u_1,\dots,u_n$ be the normalised eigenfunctions of $h_0$ in which one electron is in $1s$ and the other in $ms$, with $m$ from $1$ (singlet) or $2$ (triplet) up to $N$, and let $\varepsilon_i$ be their levels $-\frac12-\frac1{2m^2}$. Let $b_{ij}=\ip{u_i}{r_{12}u_j}$ and let $M$ be the matrix $\varepsilon_i\delta_{ij}+\mu(b^{-1})_{ij}$. Let $\rho\le-\frac12-\frac1{2(N+1)^2}$. If at most $k$ eigenvalues of $M$ lie below $\rho$, then at most $k$ levels of $H(\mu)$ in this symmetry class, counted with multiplicity, lie below $\rho$, and the rest of the spectrum is in $[\rho,\infty)$.
+\end{proposition}
+\begin{proof}
+Let $V=1/r_{12}$ and let $Q$ be the orthogonal projection onto the span of the functions $V^{-1/2}u_j$, which are square integrable and linearly independent; their Gram matrix is $b$. From $Q\le1$ follows, as an inequality of quadratic forms,
+\[
+V\ \ge\ V^{1/2}QV^{1/2}=\sum_{i,j}\lvert u_i\rangle(b^{-1})_{ij}\langle u_j\rvert .
+\]
+Hence $H(\mu)\ge B:=h_0+\mu\sum\lvert u_i\rangle(b^{-1})_{ij}\langle u_j\rvert$. The span of the $u_i$ is invariant under $B$, and $B$ acts there as the matrix $M$. On its orthogonal complement $B=h_0$. In our symmetry classes the spectrum of $h_0$ below $-\frac12$ consists of simple levels: one electron must be in $1s$, because two excited electrons have at least $-\frac14$ together, and the other one then is in an $s$ state, because the total angular momentum is $0$. So $h_0\ge-\frac12-\frac1{2(N+1)^2}$ on the complement. $B$ has therefore at most $k$ levels below $\rho$, and the claim follows from the min-max principle.
+\end{proof}
+We use $N=5$, with $k=1$ for the triplet and for the lowest singlet level, and $k=2$ for the second singlet level. For helium this gives $\rho_\T=-0.51775$ and $\rho_\Si=-0.51664$, that is, $-2.0710$ and $-2.0666$ hartree. They bound the levels above our two states from below, and the distances from our states are $0.0261$ and $0.0199$ in units of $Z^2$ hartree.
+
+\section{The error of the repulsion}\label{s:err}
+The following lemma holds for \emph{every} trial function. Where the trial function comes from plays no role, and that two programs use the same trial functions is no loss.
+
+\begin{lemma}\label{L:err}
+Let $H=H(\mu)$, $0\le\mu\le1$, let $\psi,w$ be in its domain, $\no\psi=1$, and let $\lambda>-2$ and $v_0\ge0$ be real. Suppose that the spectrum of $H$ has distance at least $q>0$ from $\lambda$, except for one simple level $E$ with normalised eigenfunction $\varphi$. Put $V=1/r_{12}$, $v=\ip\psi{V\psi}$, $g=(V-v_0)\psi$ and
+\begin{gather*}
+\sigma=\no{(H-\lambda)\psi},\qquad s=\sigma/q,\qquad \delta=\frac{\ab{\ip\psi{(H-\lambda)\psi}}+s\sigma}{1-s^2},\\
+B=v-2\re\ip w{(H-\lambda)\psi},\qquad \eta=2\delta\,\ab{\ip w\psi}+2s\bigl(\no{g-(H-\lambda)w}+\delta\no w\bigr),\\
+X=s\sigma+(\lambda+2)s^2 .
+\end{gather*}
+If $s<1$, then $\ab{E-\lambda}\le\delta$ and
+\begin{equation}\label{err}
+B-\eta-2v_0s^2\ \le\ \Bigl\langle\varphi,\frac1{r_{12}}\varphi\Bigr\rangle\ \le\ \frac{B+\eta+s\sqrt{2X}}{1-s^2}
+\end{equation}
+where the left inequality is claimed only if its left side is not negative.
+\end{lemma}
+\begin{proof}
+Write $\psi=c\varphi+f$ with $f\perp\varphi$. Then $(H-\lambda)\psi=c(E-\lambda)\varphi+(H-\lambda)f$ is an orthogonal sum. Hence $q\no f\le\no{(H-\lambda)f}\le\sigma$, so $\no f\le s$ and $\ab c^2\ge1-s^2$. From $\ip\psi{(H-\lambda)\psi}=\ab c^2(E-\lambda)+\ip f{(H-\lambda)f}$ follows $\ab{E-\lambda}\le\delta$.
+
+Let $r=\ip\varphi{V\varphi}$. Inserting $c\varphi=\psi-f$ gives $v=\ab c^2r+2\re\ip\psi{Vf}-\ip f{Vf}$. Here $\ip{V\psi}f=\ip gf+v_0\no f^2$, because $\ip\psi f=\no f^2$. As $(H-E)f=(H-E)\psi$,
+\[
+\ip gf=\ip w{(H-E)f}+\ip{g-(H-E)w}f=\ip w{(H-\lambda)\psi}-(E-\lambda)\ip w\psi+\ip{g-(H-E)w}f .
+\]
+Together, $\ab c^2r=B-2v_0\no f^2+\ip f{Vf}+\theta$ with $\ab\theta\le\eta$. Since $\ip f{Vf}\ge0$ and $\ab c^2\le1$, the left inequality follows.
+
+For the right one we bound $\ip f{Vf}$. For one electron $-\frac14\Delta-\frac1r\ge-1$; so half of the kinetic energy is at most $h_0+2\le H+2$, and the kinetic energy of $f$ is at most $2\ip f{(H+2)f}=2\ip f{(H-\lambda)f}+2(\lambda+2)\no f^2\le2X$. In the variables $r=x_1-x_2$ and $(x_1+x_2)/2$ the kinetic energy is at least $-\Delta_r$, and the ground state of hydrogen gives $\ip f{\frac1{\ab r}f}\le\no f\,\no{\nabla_rf}\le s\sqrt{2X}$.
+\end{proof}
+The operator $1/r_{12}$ is not bounded, and the last step deals with this. The function $w$ is an approximate solution of $(H-\lambda)w=g$. With it, the error $\eta$ is a product of two small residuals; with $w=0$ it would be only of first order in $s$.
+
+Our functions $\psi$ and $w$ are finite sums of $r_1^ir_2^jr_{12}^k\,\ee^{-\alpha r_1-\beta r_2}$ with integers $i,j,k\ge0$ and rational $\alpha,\beta>0$, with the sign of the symmetry class. Their second derivatives are bounded by a constant times $(1+\frac1{r_1}+\frac1{r_2}+\frac1{r_{12}})\ee^{-\gamma(r_1+r_2)}$ with some $\gamma>0$, so these functions are in $H^2$, and $H\psi$ can be computed point by point. The residual norms contain at worst $1/r_1^2$, $1/r_2^2$, $1/r_{12}^2$ and the mixed products, which are integrable with the volume element $r_1r_2r_{12}\,dr_1dr_2dr_{12}$.
+
+\subsection*{Which level it is}
+Let $\rho$ be as in Proposition \ref{P:baz}, and $\sigma$ as above. The spectrum has a point within $\sigma$ of $\lambda$.
+\emph{Triplet, and in the same way the lowest singlet level:} take $q=\rho-\lambda$ and check $\sigma<q$. At most one level lies below $\rho$, so there is exactly one; it is $e_\T$ (or $e_1$), and it is simple.
+\emph{Singlet:} the function $\ee^{-\alpha(r_1+r_2)}$ with $\alpha=1-\frac{5\mu}{16}$ has the energy $-\alpha^2$, so $e_1\le-\alpha^2$. We take $q=\min(\rho-\lambda,\lambda+\alpha^2)$ and check $\sigma<q$. Then the level within $\sigma$ of $\lambda$ is not $e_1$; at most two levels lie below $\rho$, so it is the second one, $e_\Si$, and it is simple.
+Theorems \ref{T1} and \ref{T2} follow from \eqref{err}, \eqref{vir} and the numbers of Section \ref{s:prog}.
+
+\section{From points to every real charge}\label{s:int}
+Let $D(\mu)=r_\T(\mu)-r_\Si(\mu)$, so that $R_\T-R_\Si=Z\,D(1/Z)$.
+\begin{proposition}\label{P:int}
+Let $0\le a<b$, and let $e_1,e_\Si,e_\T$ be simple and isolated on $[a,b]$. Then for $a\le\mu\le b$
+\begin{align*}
+D(\mu)&\le U:=r_\T(a)-r_\Si(b)+r_1(a)-r_1(b),\\
+D(\mu)&\ge L:=r_\T(b)-r_\Si(a)-r_1(a)+r_1(b).
+\end{align*}
+\end{proposition}
+\begin{proof}
+$e_\T$, $e_1$ and $e_1+e_\Si$ are concave functions of $\mu$, because each is an infimum of linear functions (for the sum: of the trace over subspaces of dimension two). So $r_\T$, $r_1$ and $r_1+r_\Si$ do not increase. Hence $r_\T(b)\le r_\T(\mu)\le r_\T(a)$, and
+\[
+r_\Si(\mu)=(r_1+r_\Si)(\mu)-r_1(\mu)\ \ge\ (r_1+r_\Si)(b)-r_1(a),\qquad r_\Si(\mu)\ \le\ (r_1+r_\Si)(a)-r_1(b).\qedhere
+\]
+\end{proof}
+The second singlet level alone need not be concave; this is why $e_1$ enters.
+
+\emph{Isolation.} Since $1/r_{12}\ge0$, all levels increase with $\mu$. Let $\rho_\Si(a)$ and $\rho_\T(a)$ be the bounds of Proposition \ref{P:baz} at $\mu=a$. If $e_\Si(b)<\rho_\Si(a)$, $e_\T(b)<\rho_\T(a)$ and $e_1(b)<e_\Si(a)$, then the three levels are simple and isolated on all of $[a,b]$. At $a=0$ the next levels are known exactly.
+
+\emph{Energy and attraction.} Let $\omega$ be a lower bound for $e_\Si(a)-e_\T(a)$. Then $e_\Si(\mu)-e_\T(\mu)\ge\omega-(\mu-a)U$, and by \eqref{vir}
+\[
+\frac{ZA_\T-ZA_\Si}{Z^2}=\mu D(\mu)+2\bigl(e_\Si(\mu)-e_\T(\mu)\bigr)\ \ge\ \mu L+2\omega-2(\mu-a)U .
+\]
+Both lower bounds are linear in $\mu$, so it is enough that they are positive at the two ends of the interval (at $a=0$ they vanish, and it is enough that they are positive at $b$).
+
+\begin{proof}[Proof of Theorem \ref{T3}]
+We use 60 points $0=\mu_0<\mu_1<\dots<\mu_{59}=\frac12$. At $\mu_0=0$ the values are \eqref{zero}; at the other points Lemma \ref{L:err} gives bounds for $r_1,r_\Si,r_\T$ and the levels. The isolation, the energy and the attraction are checked on all 59 intervals. We find $U<0$ on each of the 39 intervals of $[0,\frac{10}{27}]$ and $L>0$ on each of the 17 intervals of $[\frac25,\frac12]$. No separate argument is needed for large $Z$, because the last interval in $Z$, from $1/\mu_1$ to infinity, is one of these intervals. The function $D$ is continuous, so it has a zero in $(\frac{10}{27},\frac25)$, that is, for $2.5<Z<2.7$.
+\end{proof}
+
+\section{The programs}\label{s:prog}
+The trial functions $\psi$ and $w$ have at most 144 terms with rational coefficients. They were found by a variational search and are listed in \file{vectors.json}. Two programs check, for each of the 193 states, the count of Proposition \ref{P:baz} and all quantities of Lemma \ref{L:err}, and then the intervals of Section \ref{s:int}.
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item Program A, \file{balls.py}, uses the variables $r_1,r_2,r_{12}$ and ball arithmetic with 512 bits (python-flint \cite{Flint}). The integrals come from recursions that start from logarithms and one dilogarithm.
+\item Program B, \file{enclosures.py}, uses only the standard library of Python, the variables $r_1+r_2$, $r_2-r_1$, $r_{12}$, integrals as power series with rational terms, $\ln2$ and $\pi^2$, and integers with outward rounding. The operator $H$ was derived again in these variables.
+\end{itemize}
+They share the trial functions and the numbers $\rho$, which are certificates: each program checks them itself. They also share the statements proved in this paper, the comparison functions $u_i$, the points $\mu_j$, and nearly the same lines for reading the file, for the controls and for the step between the points (Section \ref{s:int}). The integrals, the operator $H$ and the arithmetic were written separately. Program A follows Lemma \ref{L:err} with two small changes. It bounds $E$ by Temple's inequality, with $\theta=\ip\psi{H\psi}$ and $\nu=\no{(H-\theta)\psi}^2$: one has $\theta-\frac{\nu}{\rho-\theta}\le E$, and $E\le\theta+\frac{\nu}{\theta+\alpha^2}$ for the second singlet level, $E\le\theta$ otherwise. And it uses $\ip f{Vf}\le\frac14\no{\nabla_rf}^2+\no f^2$ together with $\ip f{Hf}\le\theta-E$, which holds because $E<0$. A third script, \file{compare.py}, takes for each state the weaker of the two bounds, checks the numbers in Theorems \ref{T1} to \ref{T3} and prints those of Table \ref{t:ions} and Figure \ref{F1}.
+
+\emph{Controls.} Statements that are false, or proofs that are damaged, must be refused, and they are, by both programs: \file{rho}, a bound $\rho$ that is too high; \file{symmetry}, the trial functions with the wrong symmetry; \file{integral}, one integral changed by one part in a thousand; \file{swap}, Theorems \ref{T1} and \ref{T2} with ``more'' and ``less'' exchanged; \file{gap}, Theorem \ref{T3} with all points between $\mu=0.3$ and $0.45$ removed.
+
+\emph{Checks outside the proof, in floating point.} A separate small program with another basis, $\ee^{-\alpha r_1-\beta r_2-\gamma r_{12}}$, gives for helium $R_\T=0.268198$, $R_\Si=0.249683$, and for $\mathrm{Li}^+$ $R_\T=0.462053$, $R_\Si=0.476123$, all inside our intervals. Published values for helium agree: $0.268$ and $0.250$ for the two repulsions \cite{Rioux}, and $-2.17523$ and $-2.145974046$ for the two energies, as quoted in \cite{Turb}.
+
+\emph{How to run.} \file{bash programs/verify.sh python3 OUTFOLDER} runs both programs and all ten controls in about 3 minutes, with one thread and below 280 MB. The last line must be \file{RESULT ALL PASSED}. The folder is at \PaperDataLink. Nothing here is verified in a proof assistant.
+
+\begin{thebibliography}{99}
+\bibitem{Baz} N. W. Bazley, \emph{Lower bounds for eigenvalues with application to the helium atom}, Phys. Rev. \textbf{120} (1960), 144--149.
+\bibitem{BRS} R. Blau, A. R. P. Rau, L. Spruch, \emph{Upper and lower bounds on quantum-mechanical matrix elements}, Phys. Rev. A \textbf{8} (1973), 119--130.
+\bibitem{Boyd} R. J. Boyd, \emph{A quantum mechanical explanation for Hund's multiplicity rule}, Nature \textbf{310} (1984), 480--481.
+\bibitem{Chen} T. Chen, S. Yang, W. Zhou, X. Mei, H. Qiao, \emph{Geometric properties of the first singlet S-wave excited state of two-electron atoms near the critical nuclear charge}, Chinese Phys. B \textbf{33} (2024), 103101.
+\bibitem{CW} D. P. Chong, F. Weinhold, \emph{Lower bounds to expectation values: two-electron atoms}, Canad. J. Chem. \textbf{51} (1973), 260--264.
+\bibitem{CI} J. P. Colpa, M. F. J. Islip, \emph{Hund's rule and the $Z$-expansion for the energy, electron repulsion and electron-nuclear attraction}, Mol. Phys. \textbf{25} (1973), 701--705.
+\bibitem{Dav65} E. R. Davidson, \emph{Single-configuration calculations on excited states of helium. II}, J. Chem. Phys. \textbf{42} (1965), 4199--4200.
+\bibitem{Flint} The FLINT team, \emph{python-flint: Python bindings for FLINT}, \url{https://github.com/flintlib/python-flint}.
+\bibitem{Hund} F. Hund, \emph{Zur Deutung verwickelter Spektren. II}, Z. Phys. \textbf{34} (1925), 296--308.
+\bibitem{KP} J. Katriel, R. Pauncz, \emph{Theoretical interpretation of Hund's rule}, Adv. Quantum Chem. \textbf{10} (1977), 143--185.
+\bibitem{KT} J. Katriel, S. I. Themelis, \emph{Hund's rule in the doubly excited states of the helium isoelectronic sequence}, Int. J. Quantum Chem. \textbf{112} (2012), 2880--2893.
+\bibitem{MB} R. P. Messmer, F. W. Birss, \emph{Analysis of the origin of a misconception regarding the triplet state}, J. Phys. Chem. \textbf{73} (1969), 2085--2086.
+\bibitem{Rioux} F. Rioux, \emph{Hund's rule}, Quantum Tutorials, Section 2.36, Chemistry LibreTexts, \url{https://chem.libretexts.org}, read 31 December 2026.
+\bibitem{Sarsa} A. Sarsa, E. Buend\'ia, F. J. G\'alvez, J. Katriel, \emph{Singlet vs.\ triplet interelectronic repulsion in confined atoms}, Chem. Phys. Lett. \textbf{702} (2018), 106--110.
+\bibitem{SYT} A. Shelley, C. F. Yang, D. M. Tartakovsky, \emph{Sharp ionization bounds for helium and lithium}, hexagonmath.org 2611.00325 (2026).
+\bibitem{Turb} A. V. Turbiner, J. C. Lopez Vieyra, J. C. del Valle, D. J. Nader, \emph{Ultra-compact accurate wave functions for He-like and Li-like iso-electronic sequences and variational calculus. II. Spin-singlet (excited) and spin-triplet (lowest) states of Helium sequence}, arXiv:2108.02145 (2021).
+\bibitem{Wein} F. Weinhold, \emph{Upper and lower bounds to quantum-mechanical properties}, Adv. Quantum Chem. \textbf{6} (1972), 299--331.
+\end{thebibliography}
+\end{document}
