@@ -212,6 +212,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | The plasmon of a jellium sphere: for many electrons the exact ground state absorbs light at the plasma frequency divided by the square root of three | `mie-plasmon-jellium-sphere/` | complete |
 | The triplet of helium repels itself more: a proof against the usual reason for Hund's first rule in the pair 1s2s | `helium-triplet-repulsion/` | complete |
 | Heat, compressibility and spin susceptibility of a dilute Fermi gas: Landau's parameters to first order from the many-body Schrödinger equation | `fermi-gas-landau-parameters/` | complete |
+| Schwinger's alpha/(2 pi) from the lowest energy of an electron in a magnetic field: Hamiltonian electrodynamics with cut-offs, infinite volume first | `electron-moment-volume-first/` | complete |
 
 More papers are added when their last checks are done.
 
