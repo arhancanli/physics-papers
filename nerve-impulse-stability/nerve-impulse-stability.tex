@@ -1,0 +1,354 @@
+% The author line and the link to the folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+% The state of the second program for the fast pulse is described only through the next two macros.
+\newcommand{\HowMany}{two programs with different methods}
+\newcommand{\SecondProgram}{Statement (a) of Theorem~\ref{thm:fast} is certified by both programs, with ball arithmetic for the flows. Statement (b) is certified by A in ball arithmetic; B confirms it by a count in double precision, with bounds for the rounding errors that are derived from hypothesis (H) of Section~\ref{sec:count}. The programs share only the equations and constants, the libraries python-flint and numpy, and the elementary Routh-Hurwitz test of the state of rest. Program B solves a boundary value problem and counts eigenvalues with a non-local operator for the voltage alone, without an Evans function. It finds a pulse with $|K-10.438051060101150|\le3.9\cdot10^{-10}$, and for this pulse only the eigenvalue $0$, simple, in $\re\lambda\ge-0.4$ and even in $\re\lambda\ge-0.44$; the last number rests on B and (H) alone. The two intervals for $K$ overlap; that both programs speak about the same pulse is not proved}
+% Orbital instability of the slow pulse (Theorem 2(c) and its proof): \Orbitalfalse takes the whole part out.
+\newif\ifOrbital \Orbitaltrue
+% Numbers of the final run of program A.
+\newcommand{\Boxes}{132}
+\newcommand{\WorstRadius}{0.800}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black,pdftitle={A travelling pulse of the Hodgkin-Huxley equations at 18.5 degrees: existence, spectrum and nonlinear stability by a computer-assisted proof},pdfauthor={Arhan Canli}]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\pa}{\partial}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\Us}{U_*}
+
+\title[A travelling pulse of the Hodgkin-Huxley equations]{A travelling pulse of the Hodgkin-Huxley equations at 18.5 degrees: existence, spectrum and nonlinear stability by a computer-assisted proof}
+\author{\PaperAuthor}
+\date{1 January 2027}
+\subjclass[2020]{Primary 35B35, 92C20; Secondary 35C07, 35K57, 65G30, 34L05}
+\keywords{Hodgkin-Huxley equations, nerve impulse, travelling pulse, nonlinear stability, Evans function, computer-assisted proof}
+
+\begin{document}
+\begin{abstract}
+A nerve impulse keeps its shape and its speed while it runs along a metre of nerve. In 1952 Hodgkin and Huxley wrote down equations for the membrane of the giant nerve fibre of the squid and computed from them the speed of the impulse. That these equations, with the printed constants, have a solution of this kind was proved by Hendrick in 2026. For a real nerve one thing more is needed: a small disturbance must die out.
+
+We prove this for the equations at $18.5\,^\circ$C with the constants of 1952. There is a travelling pulse with $K=10.43805106\ldots$ per ms, which is $18.73188825\ldots$ m/s for the fibre of 1952. The spectrum of the linearised equation in the half plane $\re\lambda\ge-0.4$ per ms consists of the simple eigenvalue $0$, which belongs to the shift of the pulse. Every solution that starts close enough to the pulse, in the norm of $H^1$ and in all four components, approaches a shifted copy of it at least like $\ee^{-0.4\,t}$, $t$ in ms. The equations have a second, slower pulse, $5.6243$ m/s and only $17.5$ mV high. We prove that it exists. Its spectrum was computed by one program with derived bounds for the rounding errors; assuming the accuracy of the numerical library, the slow pulse has exactly one growing mode and is unstable. This fits the classical picture, in which the fast pulse is what a nerve carries and the slow one stands at the threshold between dying out and firing. The part about the threshold is not proved here.
+
+The proofs use computations with error bounds; for the fast pulse they were done by \HowMany{} (for the spectrum the second one needs the same assumption, the first does not), for the slow pulse by one. Limits: one temperature, one set of constants, an infinitely long uniform fibre, and small disturbances whose allowed size is not computed. The existence of the fast pulse is not new. We do not prove that it is the only pulse near its speed. The proofs in this paper were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question} A nerve impulse keeps its shape and its speed over a metre of nerve, although every piece of the fibre leaks. Hodgkin and Huxley \cite{HH} explained this in 1952: the voltage opens and closes gates for sodium and potassium in the membrane, and the currents through these gates regenerate the voltage. For this work they shared the Nobel Prize in Physiology or Medicine of 1963. From measurements on a membrane held at a fixed voltage they set up four equations, looked for a solution that moves with constant speed, and found that it exists only for one value of the speed: slightly above or below it the computed voltage runs away to $+\infty$ or $-\infty$. Their result for a fibre of radius $238\,\mu$m at $18.5\,^\circ$C was $18.8$ m/s; the speed measured in this fibre was $21.2$ m/s \cite[p.~528]{HH}.
+
+A solution of the equations can be observed only if it survives small disturbances. The computations of many decades leave no doubt that the impulse does. A proof for the equations of 1952 was missing, as far as we found. This paper gives one, for one temperature.
+
+\subsection{Results} The equations are written in Section~\ref{sec:eq}. The voltage $V$ is the depolarisation in mV and $n,m,h$ are the three gates. All rates are per ms. A pulse of speed $\theta$ is a function of $z=t+x/\theta$, and the speed enters only through $K=2R_2C\theta^2/a$ ($a$ radius of the fibre, $R_2$ specific resistance of its inside, $C$ capacity of the membrane). In the variables $(t,z)$ a pulse is an equilibrium. $R$ is the state of rest and $X=H^1(\R;\R^4)$.
+
+\begin{theorem}[The fast pulse]\label{thm:fast}
+Take the equations \eqref{eq:pde} with the constants of 1952 at $18.5\,^\circ$C.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item There is a number $K_*$ with
+\[ |K_*-K_0|\le 7.8\cdot10^{-121},\qquad K_0=10.438051060101123692276486238318579\ldots\ \text{per ms}, \]
+for which there is an equilibrium $\Us=(V,n,m,h)$ of \eqref{eq:pde} that is not constant and tends to $R$ exponentially fast for $z\to\pm\infty$. For $a=238\,\mu$m and $R_2=35.4\,\Omega$\,cm its speed is $18.7318882478804835\ldots$ m/s.
+\item Let $L$ be the linearisation of \eqref{eq:pde} at $\Us$, on $L^2(\R;\C^4)$ or on $H^1(\R;\C^4)$. Its spectrum in $\{\re\lambda\ge-2/5\}$ is $\{0\}$, and $0$ is an algebraically simple eigenvalue with the eigenfunction $\Us'$.
+\item There are $\varepsilon>0$ and $M<\infty$ such that the following holds. Let $\nm{U(0)-\Us}_X=r\le\varepsilon$. Then the solution of \eqref{eq:pde} exists for all $t\ge0$, and there is a real number $\psi$ with $|\psi|\le Mr$ and
+\[ \nm{U(t)-\Us(\cdot-\psi)}_X\le M\,r\,\ee^{-2t/5}\qquad(t\ge0,\ t\text{ in ms}). \]
+\end{enumerate}
+\end{theorem}
+
+The number $\psi$ is the final shift in time: the pulse comes a little earlier or later than without the disturbance. No rate above $\gamma_h(R)=0.4486$ can hold, because the slowest gate relaxes with this rate at rest; so $0.4$ is close to the best possible.
+
+\begin{theorem}[The slow pulse; one program]\label{thm:slow}
+Take the same equations.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\item There is a number $K_s$ with $|K_s-0.940997026810616|\le3.7\cdot10^{-13}$ for which \eqref{eq:pde} has an equilibrium $U_s$ that is not constant and tends to $R$ exponentially fast for $z\to\pm\infty$. For the fibre of 1952 its speed is $5.6243$ m/s.
+\item Assume (H) of Section~\ref{sec:count}, a hypothesis on the accuracy of the floating-point library. Then the spectrum of the linearisation at $U_s$ in $\{\re\lambda\ge-1/4\}$ consists of two algebraically simple eigenvalues, $0$ and a real number $\beta$ with $4.4<\beta<4.7$ per ms.
+\ifOrbital
+\item Under the same hypothesis $U_s$ is orbitally unstable in $X$: there is $\varepsilon_0>0$ such that for every $\delta>0$ some solution with $\nm{U(0)-U_s}_X\le\delta$ reaches at some time the distance $\varepsilon_0$ from all shifted copies of $U_s$.
+\fi
+\end{enumerate}
+\end{theorem}
+
+In floating point the slow pulse is $17.50$ mV high, the fast one $90.58$ mV, and $\beta=4.5485$. A disturbance of the slow pulse grows by a factor $\ee$ in $0.22$ ms. The usual picture, which computations support and which we do not prove, is that it then either dies out or turns into the fast pulse: the slow pulse is the threshold. Figure~\ref{fig:pulse} shows both.
+
+\begin{figure}[t]
+\begin{tikzpicture}
+\begin{axis}[width=.5\textwidth,height=5.4cm,xlabel={$z$ (ms)},ylabel={$V$ (mV)},xmin=-3,xmax=9,ymin=-15,ymax=100,legend style={font=\footnotesize,draw=none,fill=none},tick label style={font=\footnotesize},label style={font=\footnotesize}]
+\addplot[blue!70!black,thick] table[x index=0,y index=1] {figures/fast.dat}; \addlegendentry{fast, 18.73 m/s}
+\addplot[red!75!black,thick,dashed] table[x index=0,y index=1] {figures/slow.dat}; \addlegendentry{slow, 5.62 m/s}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=.5\textwidth,height=5.4cm,xlabel={$z$ (ms)},ylabel={gates of the fast pulse},xmin=-3,xmax=9,ymin=0,ymax=1.05,legend style={font=\footnotesize,draw=none,fill=none},tick label style={font=\footnotesize},label style={font=\footnotesize}]
+\addplot[green!45!black,thick] table[x index=0,y index=2] {figures/fast.dat}; \addlegendentry{$n$}
+\addplot[orange!85!black,thick] table[x index=0,y index=3] {figures/fast.dat}; \addlegendentry{$m$}
+\addplot[violet,thick] table[x index=0,y index=4] {figures/fast.dat}; \addlegendentry{$h$}
+\end{axis}
+\end{tikzpicture}
+\caption{Left: the voltage of the two pulses, moved so that the maximum is at $z=0$. Right: the gates of the fast pulse. Floating point.}\label{fig:pulse}
+\end{figure}
+
+\subsection{Limits}\label{sec:limits} The theorems hold for one temperature and for the printed constants, among them the leak potential $10.613$ mV, which puts the state of rest at $V=0.00362$ mV and not at $0$. The fibre is infinitely long and uniform. The disturbance must be small, and we do not compute how small. Large stimuli, where the question of the threshold arises, are not treated. We do not prove that there is only one pulse, not even near $K_0$: if the interval in (a) contained several speeds, (b) and (c) would hold for each pulse that the proof of (a) produces. Nothing is said about real nerves beyond what the equations say. The proof of Theorem~\ref{thm:fast}(c) is on paper and rests on (b)\ifOrbital; so is that of Theorem~\ref{thm:slow}(c)\fi. The spectrum of the slow pulse was computed by one program and rests on hypothesis (H).
+
+\subsection{Earlier work}\label{sec:earlier} In the order of time. Where we did not read a paper we say so.
+
+\emph{Hodgkin and Huxley 1952} \cite{HH}: equations, constants, the computed impulse; read in a scan. \emph{Huxley 1959} \cite{Hu}: Hendrick \cite{He} says that Huxley and later authors found the slow pulse numerically; not read. \emph{Cooley and Dodge 1966} \cite{CD} computed the slow wave, and \emph{Rinzel and Keller 1973} \cite{RK} proved that the slow pulse of a simplified equation is unstable; we know both only from summaries. \emph{Evans 1972 to 1975} \cite{E1,E2,E3,E4}: a general theory of stability for a class of nerve equations, from the state of rest to the impulse; the function that counts eigenvalues, which we use in Section~\ref{sec:evans}, is named after this work. Not read; our proofs do not use it. \emph{Hastings 1976} \cite{Ha} and \emph{Carpenter 1977} \cite{Ca}: existence of pulses for systems of Hodgkin-Huxley type in which some gates are made slow, or fast, by a small parameter. According to \cite{He}, Hastings wrote that ``it is not clear that our results apply to the original'' system. Not read by us. \emph{Evans and Feroe 1977} \cite{EF}: local stability theory of the nerve impulse; not read. \emph{Bates and Jones 1989} \cite{BJ}: invariant manifolds for semilinear partial differential equations; the step from the spectrum to nonlinear stability belongs to this circle of ideas. Not read. \emph{Ikeda, Mimura and Tsujikawa 1989} \cite{IMT}: singular perturbation methods for travelling waves of the Hodgkin-Huxley equations ``and its application to stability problems''. By its title this is the nearest earlier work on stability; it treats a limit of a small parameter, not the printed constants. Not read: we know the title and a summary. \emph{Arioli and Koch 2015} \cite{AK}: existence and stability of a pulse of the FitzHugh-Nagumo equation, two equations in place of four, by a computer-assisted proof.
+
+\emph{Hendrick 2026} \cite{He}: a computer-assisted proof that the unmodified equations have a pulse at $18.5\,^\circ$C and at $6.3\,^\circ$C, in the version of 2 October 2026 with an interval of width $3\cdot10^{-45}$ for $K$ at $18.5\,^\circ$C. It is earlier than this paper, and part (a) of Theorem~\ref{thm:fast} is not new. The digits of the speed agree. The paper lists as not claimed the uniqueness of the pulse, its stability, other temperatures and the slow pulse; its repository mentions unfinished work on stability. We used no text and no program from it. The same author has proved existence and spectral stability of a pulse of a neural field, which is a different equation \cite{He2}.
+
+What we add is the spectrum and the nonlinear stability of the fast pulse, and the existence and instability of the slow pulse, for the equations of 1952 themselves; the instability under hypothesis (H). We looked for earlier proofs on 31 December 2026 and 1 January 2027 in DataCite, Crossref, GitHub, the record of \cite{He}, by web searches, and by title in the arXiv listings of December 2026 (math.DS, math.AP, math.NA, nlin.PS, q-bio.NC) and in the lists of hexagonmath.org from October to December 2026. We found none. Older arXiv listings, HAL, MathSciNet and zbMATH were not searched.
+
+\subsection{How the proof works} The equation for a pulse is a system of five ordinary differential equations. Section~\ref{sec:exist} follows the orbit that leaves the state of rest with error bounds, for a whole interval of $K$, until it comes back near rest; a topological argument gives the value $K_*$ for which it returns. Section~\ref{sec:ess} shows that the linearised equation has no essential spectrum in the half plane and that eigenvalues there lie in a rectangle. Section~\ref{sec:evans} counts the eigenvalues in this rectangle: they are the zeros of an analytic function $D$, and its image of the boundary goes around $0$ once. Section~\ref{sec:nonlin} deduces the nonlinear statement. Section~\ref{sec:slow} describes the second method and the slow pulse, Section~\ref{sec:prog} the programs and the tests that must fail.
+
+\section{Equations and the state of rest}\label{sec:eq}
+
+With $C=1\,\mu$F/cm$^2$ and the voltage in mV the equations of 1952 for a fibre are, in $z=t+x/\theta$ and $t$,
+\begin{equation}\label{eq:pde}
+V_t=\tfrac1K V_{zz}-V_z-G(V,n,m,h),\qquad w_t=-w_z+\varphi\,\bigl(\alpha_w(V)(1-w)-\beta_w(V)w\bigr),\quad w\in\{n,m,h\},
+\end{equation}
+\begin{equation}\label{eq:G}
+G=36\,n^4(V+12)+120\,m^3h\,(V-115)+0.3\,(V-10.613),\qquad \varphi=3^{(18.5-6.3)/10},
+\end{equation}
+\begin{align*}
+\alpha_n&=\frac{0.01(10-V)}{\ee^{(10-V)/10}-1}, & \alpha_m&=\frac{0.1(25-V)}{\ee^{(25-V)/10}-1}, & \alpha_h&=0.07\,\ee^{-V/20},\\
+\beta_n&=0.125\,\ee^{-V/80}, & \beta_m&=4\,\ee^{-V/18}, & \beta_h&=\frac1{\ee^{(30-V)/10}+1}.
+\end{align*}
+Here $V$ has the opposite sign of the variable in \cite{HH}. The rate functions, the constants and the data of the fibre used in program A were compared with a scan of \cite{HH} (pp.~519, 520 and 528) by a further AI system. Program B took the conductances and potentials from our text, so it is no second check of these numbers. The functions $\alpha_n,\alpha_m$ are analytic on the whole line after the values at $10$ and $25$ are filled in. We write \eqref{eq:pde} as $U_t=\operatorname{diag}(\pa_z^2/K-\pa_z,-\pa_z,-\pa_z,-\pa_z)U+f(U)$.
+
+We write $w_1,w_2,w_3=n,m,h$, $\gamma_i=\varphi(\alpha_i+\beta_i)$, $g=\pa_VG$, $G_i=\pa_{w_i}G$, and $F_i$ for the derivative of the rate of $w_i$ with respect to $V$. An equilibrium solves, with $W=V'$,
+\begin{equation}\label{eq:ode}
+V'=W,\qquad W'=K\,(W+G),\qquad w_i'=\varphi(\alpha_i(1-w_i)-\beta_iw_i).
+\end{equation}
+The linearisation is $LU=\lambda U$, $U=(u,w_1,w_2,w_3)$:
+\begin{equation}\label{eq:lin}
+\tfrac1Ku''-u'-(g+\lambda)u-\textstyle\sum_iG_iw_i=0,\qquad w_i'=F_iu-(\gamma_i+\lambda)w_i .
+\end{equation}
+
+\emph{Rest.} In a state of rest $w_i=\alpha_i/(\alpha_i+\beta_i)$, and $V$ solves one scalar equation. An interval Newton step encloses the solution $V_r=0.003620668808\ldots$, $n_r=0.31773\ldots$, $m_r=0.05295\ldots$, $h_r=0.59599\ldots$. At $R$ the matrix of \eqref{eq:ode} has one positive eigenvalue $\mu_0=10.892\ldots$ and four with real part at most $-\kappa$, $\kappa=0.4628$.
+
+\section{Existence of the fast pulse}\label{sec:exist}
+
+\subsection{Coordinates at rest} Let $\Sigma=\operatorname{diag}(1,16,\frac1{64},\frac1{64},\frac1{64})$ and let $S$ be a real matrix whose columns are the eigenvector of $\mu_0$ and real and imaginary parts of the other eigenvectors of the scaled matrix. We write $(V,W,n,m,h)=R+\Sigma S(a,y)$ with $a\in\R$, $y\in\R^4$, $|y|$ the Euclidean norm. The linear part is $\mu_0a$ and $By$, $B$ a normal matrix with $\langle y,By\rangle\le-\kappa|y|^2$. The derivative of the field minus its value at $R$ is analytic on the polydisc of radius $r_0=\frac18$ in the scaled variables and vanishes at $R$, so by the lemma of Schwarz each entry is at most $M_{ij}|\xi|/r_0$, with $M_{ij}$ its bound on the polydisc. Hence the remainder in the coordinates $(a,y)$ has norm at most $H(|a|^2+|y|^2)$; the program finds $H=11.36$.
+
+\subsection{Start}\label{sec:start} Put $c=2H/(2\mu_0+\kappa)$ (rounded up). On $0<a\le10^{-13}$ the quotient $q=|y|/a^2$ satisfies $q'<-\frac12(2\mu_0+\kappa)(q-c)$ whenever $q\ge c$ up to factors $1+O(a)$ that the program includes. The unstable manifold of $R$ is a curve tangent to the $a$-axis, so $q$ is bounded on it for $z\to-\infty$, and going backwards from a point with $q>c$ would give exponential growth. So $|y|\le ca^2$ on the branch $a>0$. On this branch the orbit is an analytic function of $\sigma=\ee^{\mu_0z}$ (with $a=\sigma+O(\sigma^2)$). Its Taylor coefficients $P_k$ solve $(k\mu_0-A)P_k=$ (terms from lower orders), and we compute them in balls up to an order $N$. Write the orbit as $\sum_{k\le N}P_k\sigma^k+e$. Because the $P_k$ are the true coefficients, $e=O(\sigma^{N+1})$. The defect of the polynomial vanishes up to order $N$ and is bounded by $M_d$ on $|\sigma|\le\sigma_1=\frac1{16}$, so by Cauchy it is at most $M_d\rho^{N+1}/(1-\rho)$ with $\rho=\sigma/\sigma_1$. The nonlinear part has a Lipschitz constant below $1$ there, and Gronwall's lemma from $z=-\infty$ gives $|e|\le M_d\rho^{N+1}/((1-\rho)(N\mu_0-1))$. The integration starts at $\sigma=10^{-14}$.
+
+\subsection{Transport}\label{sec:transport} One step $h$ of \eqref{eq:ode} from a box of initial values uses the Taylor polynomial of order $N$. If a complex box $\mathcal U$ around the start contains every point $x_0+\zeta f(\mathcal U)$, $|\zeta|\le\rho$, then all orbits from the box stay in $\mathcal U$ for complex times $|\zeta|\le\rho$, with $|x-x_0|\le r$ there, and the remainder is at most $r\,(h/\rho)^{N+1}/(1-h/\rho)$. The set of errors is carried in the form $x_b+(K-K_0)c+BE$, with a midpoint $x_b$, one direction $c$ for the dependence on the parameter, a frame $B$ that is orthonormalised again after each step, and a box $E$. The derivative of the flow with respect to the initial value and to $K$ is enclosed on the whole set by the variational equation. The calculation runs in ball arithmetic \cite{Arb} with as many digits as each step needs, at the beginning more than $200$, and $9245$ steps, to the time $z=24$. (The origin of $z$ is the point where $\sigma=1$.) So many digits are needed because errors grow like $\ee^{\mu_0z}$.
+
+\subsection{The block} Let $\mathcal B=\{|a|\le a_1,|y|\le a_1\}$, $a_1=0.006$, $\eta=\sqrt2Ha_1=0.0964$. In $\mathcal B$ the remainder is at most $\eta\,(a^2+|y|^2)^{1/2}$. The program checks $2\eta<\kappa$ and $4\eta<\mu_0$. Then: where $|y|=a_1$ the orbit enters, because $|y|'\le-\kappa a_1+\sqrt2\eta a_1<0$. The set $|a|>|y|$ is left only through $|a|=a_1$, because on $|a|=|y|$ we have $(|a|-|y|)'\ge(\mu_0+\kappa-2\sqrt2\eta)|a|>0$; in it $|a|'\ge(\mu_0-\sqrt2\eta)|a|$, so the orbit does leave through $|a|=a_1$, transversally. An orbit that never leaves has $|a|\le|y|$ throughout, so $|y|'\le-(\kappa-\sqrt2\eta)|y|$, and it tends to $R$ exponentially.
+
+\subsection{Conclusion} The program shows, for the branch $a>0$ of the unstable manifold at $z=24$:
+\begin{itemize}[leftmargin=2em]
+\item for all $K\in I=[K_0-\delta,K_0+\delta]$, $\delta=7.8\cdot10^{-121}$, the orbit is in $\mathcal B$, with $|a|\le0.00202$ and $|y|\le0.00047$;
+\item for $K=K_0-\delta$: $a=-0.002015\pm4\cdot10^{-7}$; for $K=K_0+\delta$: $a=0.002008\pm5\cdot10^{-7}$; and $|y|\le0.00047$ in both cases.
+\end{itemize}
+Here $K_0$ is the decimal number with $130$ digits after the point that stands at the beginning of \file{pulse.py}. The program rounds the two ends of $I$; this moves them by less than $10^{-199}$ and $a$ by less than $10^{-80}$, which the stated errors contain. Let $A_\pm\subset I$ be the set of $K$ whose orbit leaves $\mathcal B$ after $z=24$ through $a=\pm a_1$. By the last subsection the ends of $I$ lie in $A_-$ and $A_+$. Both sets are open in $I$, since the exit is transversal, and they are disjoint. $I$ is connected, so some $K_*\in I$ lies in neither. Its orbit never leaves $\mathcal B$ and tends to $R$ for $z\to\infty$. It tends to $R$ for $z\to-\infty$ as well and is not constant, since $a>0$ near $-\infty$. This proves Theorem~\ref{thm:fast}(a). The argument, following an interval of speeds into a block at rest, is of the kind that Hendrick \cite{He} used before; the programs are independent. All bounds below are computed for the whole interval $I$, so they hold for every such $K_*$.
+
+\section{Essential spectrum and a bound for the eigenvalues}\label{sec:ess}
+
+Let $d=2/5$.
+
+\begin{lemma}\label{lem:ess}
+The essential spectrum of $L$ lies in $\{\re\lambda\le-d-\varepsilon_1\}$ for some $\varepsilon_1>0$. To its right $L-\lambda$ is a Fredholm operator of index $0$, and the matrix at rest of the first-order system \eqref{eq:first} has exactly one eigenvalue $\mu(\lambda)$ with positive real part, and it is simple.
+\end{lemma}
+\begin{proof}
+Let $L_\infty$ be the operator with the coefficients at rest. After a Fourier transformation with variable $k$, and with $s=\lambda+\ii k$, $\tau=k^2/K\ge0$, its eigenvalues solve
+\[ (s+g+\tau)\prod_i(s+\gamma_i)+\sum_iG_iF_i\prod_{j\ne i}(s+\gamma_j)=0 . \]
+Put $s=\sigma-d$. This is a polynomial of degree $4$ in $\sigma$ whose coefficients depend linearly on $\tau$. All Routh-Hurwitz expressions are polynomials in $\tau$ with positive coefficients; the program finds this in ball arithmetic, the smallest coefficient is $0.229$. So $\re\sigma<0$ for every $\tau\ge0$. For $\tau\to\infty$ one root tends to $-\infty$ in real part and the others to $d-\gamma_i<0$. So the real parts stay away from $0$.
+
+To the right of these curves $L_\infty-\lambda$ is invertible. The difference $L-L_\infty$ is multiplication by a matrix that tends to $0$ for $z\to\pm\infty$. In one dimension the inverses of $\pa_z^2/K-\pa_z-c$ and of $\pa_z+c$ map $L^2$ into $H^1$, so this matrix times the resolvent of $L_\infty$ is compact. Hence $L-\lambda$ is Fredholm with a constant index, which is $0$ because $L$ generates a semigroup. The number of exponents with positive real part is constant there too, since no exponent is imaginary, and it is one for large positive $\lambda$.
+\end{proof}
+
+\begin{lemma}\label{lem:energy}
+Every eigenvalue of $L$ with $\re\lambda\ge-d$ satisfies $\re\lambda\le95.8$ and $|\im\lambda|\le128$. For $\re\lambda\ge-d$ and $|\lambda|\ge\Lambda_0$, $\Lambda_0$ large enough, $\nm{(L-\lambda)^{-1}}$ is bounded uniformly, on $L^2$ and on $H^1$.
+\end{lemma}
+\begin{proof}
+Let $(L-\lambda)U=\varrho$. The program shows $\gamma_i\ge d+0.045$ along the pulse. The gate equations give $|w_i|\le T_i(|F_iu|+|\varrho|)$, where $T_i$ is the integral operator with the kernel $\exp(-\int_s^z(\gamma_i-d))$ for $s<z$. Let $C_0$ be a bound of the norm on $L^2(\R)$ of the operator $\sum_i|G_i|T_i|F_i|$. We multiply the equation for $u$ by $\bar u$ and integrate. Real and imaginary part are
+\begin{align*}
+\tfrac1K\nm{u'}^2+\re\lambda\,\nm u^2+\int g|u|^2&\le C_0\nm u^2+c\,\nm\varrho\nm u,\\
+|\im\lambda|\,\nm u^2&\le\nm{u'}\nm u+C_0\nm u^2+c\,\nm\varrho\nm u .
+\end{align*}
+For $\varrho=0$ this gives $\re\lambda\le C_0-\inf g$ and $|\im\lambda|\le C_0+(K(C_0+d-\inf g))^{1/2}$. The program finds $C_0\le96.3$ by Schur's test with two weights, constant on the $9245$ cells of the pulse and on its two tails, and $\inf g\ge0.538$. For $\varrho\ne0$ the same two lines bound $\nm U$ by $c\nm\varrho$ once $|\lambda|$ is large. On $H^1$ one uses that $U'$ solves the equation with the right side $\varrho'-(\pa_zf'(\Us))U$.
+\end{proof}
+
+\section{The Evans function and the count}\label{sec:evans}
+
+\subsection{Definition} Equation \eqref{eq:lin} is a first-order system
+\begin{equation}\label{eq:first}
+Y'=A(z,\lambda)Y,\qquad Y=(u,u',w_1,w_2,w_3).
+\end{equation}
+Let $P(\lambda)$ and $l(\lambda)$ be the right and left eigenvector at rest for the exponent $\mu(\lambda)$ of Lemma~\ref{lem:ess}, both analytic, the first entry of $P$ equal to $1$. Let $\Phi(z,\lambda)$ be the solution with $\ee^{-\mu z}\Phi\to P$ for $z\to-\infty$. Up to a factor it is the only one that decays for $z\to-\infty$. The other exponents have negative real part, so the limit
+\begin{equation}\label{eq:D}
+D(\lambda)=\lim_{z\to\infty}\ee^{-\mu(\lambda)z}\,\frac{l(\lambda)\cdot\Phi(z,\lambda)}{l(\lambda)\cdot P(\lambda)},\qquad \ee^{-\mu z}\Phi\to D(\lambda)P(\lambda),
+\end{equation}
+exists, locally uniformly in $\lambda$, and $D$ is analytic in a neighbourhood of $\{\re\lambda\ge-d\}$. $D(\lambda)=0$ holds exactly if $\Phi$ decays on both sides, that is, if $\lambda$ is an eigenvalue. The equations are real, so $D(\bar\lambda)=\overline{D(\lambda)}$.
+
+\begin{proposition}\label{prop:count}
+$D$ has no zero on the boundary of the rectangle $Q=[-\frac25,97]\times[-129,129]$ and exactly one zero, counted with multiplicity, in $Q$.
+\end{proposition}
+
+This is the decisive statement of the paper. It is proved by computation; the next subsections say what is computed.
+
+\subsection{Transfer matrices and complex errors}\label{sec:transfer} Let $T_k(\lambda)$ be the matrix that carries solutions of \eqref{eq:first} over the $k$-th piece of the pulse. It is an entire function of $\lambda$ with real Taylor coefficients. The program encloses the coefficients along the pulse, for all $K\in I$, in real balls. What is cut off is a function of $\lambda$ and is not real for complex $\lambda$. It has to be kept apart.
+
+\begin{lemma}\label{lem:tail}
+Let $\Lambda>0$. (i) On a step $h$ let $a$ bound the norm (largest row sum, in the coordinates scaled by $\Sigma$) of the matrix $A(\cdot,0)$ on the complex disc of radius $\rho$, and let the part of $A$ that is linear in $\lambda$ have norm at most $|\lambda|$. Then for $|\lambda|\le\Lambda$ and every $r_1$ with $h<r_1<\rho$ the terms of $T(\lambda)$ of order larger than $24$ in $h$ have together norm at most
+\[ \Bigl(1-\frac{r_1}\rho\Bigr)^{-a\rho}\ee^{\Lambda r_1}\,\frac{(h/r_1)^{25}}{1-h/r_1}. \]
+(ii) Let $T=\sum_j\lambda^jP_j+E$ and $T'=\sum_j\lambda^jP'_j+E'$ with real matrices $P_j,P_j'$ and $|E(\lambda)|\le\epsilon$, $|E'(\lambda)|\le\epsilon'$ entry by entry for $|\lambda|\le\Lambda$. Put $|P|=\sum_j\Lambda^j|P_j|$. Then $T'T=\sum_{i,j}\lambda^{i+j}P'_iP_j+E''$ with $|E''|\le\epsilon'|P|+|P'|\epsilon+\epsilon'\epsilon$.
+\end{lemma}
+\begin{proof}
+(i) By Cauchy the $j$-th Taylor coefficient of $A(\cdot,0)$ has norm at most $a\rho^{-j}$. So the coefficients of $T$ in the step are dominated by those of the solution of $y'=(a/(1-x/\rho)+\Lambda)y$, $y(0)=1$, which is $(1-x/\rho)^{-a\rho}\ee^{\Lambda x}$. Its $j$-th coefficient is at most its value at $r_1$ times $r_1^{-j}$. (ii) Multiply out.
+\end{proof}
+
+Powers of $\lambda$ that are dropped are added to $\epsilon$ with $\Lambda^j$ times their size, and so are the radii of the real balls. In this way the $9245$ steps are combined into $1253$ polynomials with coefficients in double precision, taken as exact, and matrices $\epsilon$ for five values of $\Lambda$; the largest entry of $\epsilon$ is $5.6\cdot10^{-11}$ for the largest $\Lambda=162.4$. For each piece of the contour the program takes the smallest $\Lambda$ that is allowed and treats $E(\lambda)$ as a square in the complex plane. (An earlier version of the program had enclosed this error in a real ball although $\lambda$ is complex. That was a gap. The number of zeros did not change when it was closed.)
+
+\subsection{Boxes} On a disc $|\lambda-\lambda_c|\le r$ the program follows $\Phi$ in the form ``midpoint plus $B$ times an error vector''. The columns of the frame $B$ are the direction of $\Phi$ and a basis of the kernel of the growing solution of the adjoint equation. In this frame errors transversal to $\Phi$ do not feed the growing direction. The frame is chosen in floating point; its inverse is enclosed. In each piece the main dependence on $\lambda$, a factor $\exp(\nu_k(\lambda-\lambda_c))$, is taken out exactly, with a number $\nu_k$ chosen in floating point; the rest is bounded by the first derivative and a bound for the second. At the two ends, before $z=-2.96$ and after $z=20$, the coefficients are close to those at rest, and Gronwall's lemma in a basis of eigenvectors bounds the difference by $\exp(\int|A-A_\infty|)-1$.
+The result for each box is a ball that contains
+\begin{equation}\label{eq:box}
+c(\lambda)\,D(\lambda)\,\ee^{-N(\lambda-\lambda_c)}\quad\text{for all }\lambda\text{ in the box},\qquad N=\textstyle\sum_k\nu_k,
+\end{equation}
+where $c(\lambda)$ is a positive constant times $\ee^{\mu(\lambda)\ell}$, $\ell$ the length of the interval in $z$: an analytic function without zeros, which does not change the number of zeros.
+
+\subsection{The count} Because of the symmetry only the upper half of the boundary of $Q$ is needed, a path of length $355.4$ from $-0.4$ over the two upper corners to $97$. The program covers it by \Boxes{} boxes. Every ball excludes $0$; the quotient of radius and centre is at most $\WorstRadius$. So the argument of \eqref{eq:box} is a continuous function on each box and known up to $\arcsin(\WorstRadius)<\pi/2$. At the common point of two boxes the two values differ by a known factor, and the two uncertainties together are below $\pi$. This determines the change of the argument along the path without any ambiguity, and the values at the ends are real. The result is $-\pi$ for the path run in this direction (clockwise), so there is exactly one zero in $Q$. This proves Proposition~\ref{prop:count}. Figure~\ref{fig:evans} shows the path and its image.\qed
+
+\begin{figure}[t]
+\begin{tikzpicture}
+\begin{axis}[width=.36\textwidth,height=6.6cm,xlabel={$\re\lambda$ (per ms)},ylabel={$\im\lambda$ (per ms)},xmin=-14,xmax=110,ymin=-145,ymax=145,tick label style={font=\footnotesize},label style={font=\footnotesize}]
+\addplot[blue!70!black,thick] coordinates {(-.4,-129)(-.4,129)(97,129)(97,-129)(-.4,-129)};
+\addplot[only marks,mark=*,mark size=.6pt,blue!70!black] table[x index=0,y index=1] {figures/boxes.dat};
+\addplot[only marks,mark=x,mark size=3pt,red!75!black,thick] coordinates {(0,0)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=.58\textwidth,height=6.6cm,axis equal image,xmin=-3.36,xmax=3.79,ymin=-3.61,ymax=3.61,xlabel={$\rho\cos\arg D$},ylabel={$\rho\sin\arg D$},tick label style={font=\footnotesize},label style={font=\footnotesize}]
+\addplot[blue!70!black,thick] table[x index=0,y index=1] {figures/image.dat};
+\addplot[only marks,mark=x,mark size=3pt,red!75!black,thick] coordinates {(0,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{Left: the boundary of $Q$, with the points where two boxes meet (upper half), and the eigenvalue $0$. Right: the image of the boundary under $D$ in floating point; the argument is that of $D$, the distance from $0$ is $\rho=\log_{10}(1+\ab D/m)$, where $m=10$ is the smallest value of $\ab D$ on the curve. Counted with direction the curve goes around $0$ once.}\label{fig:evans}
+\end{figure}
+
+\subsection{Proof of Theorem~\ref{thm:fast}(b)} By Lemmas~\ref{lem:ess} and \ref{lem:energy} the spectrum in $\re\lambda\ge-d$ consists of eigenvalues in $Q$, which are the zeros of $D$. Differentiating \eqref{eq:ode} shows $L\Us'=0$, and $\Us'\ne0$ decays, so $D(0)=0$. This is the one zero, and it is simple. The kernel of $L$ is one-dimensional, because $\Phi$ is unique. Suppose $LY=\Us'$ had a solution $Y$ in the domain of $L$. Differentiating the equation for $\Phi$ with respect to $\lambda$ at $\lambda=0$ gives $L\,\pa_\lambda\Phi=\Phi$, and $\pa_\lambda\Phi$ decays for $z\to-\infty$. Since $\Phi(\cdot,0)$ is a multiple of $\Us'$, $\pa_\lambda\Phi$ is the same multiple of $Y$ plus a solution of the homogeneous equation that decays for $z\to-\infty$, hence plus a multiple of $\Phi$. So $\pa_\lambda\Phi$ decays for $z\to\infty$ too. But by \eqref{eq:D}, at $D(0)=0$, $\ee^{-\mu z}\pa_\lambda\Phi\to D'(0)P$, so $D'(0)=0$, a contradiction. The spectrum on $H^1$ is the same, because an eigenfunction is smooth and the resolvent maps $H^1$ into $H^1$ (end of the proof of Lemma~\ref{lem:energy}).\qed
+
+\section{Nonlinear stability}\label{sec:nonlin}
+
+Proof of Theorem~\ref{thm:fast}(c). Norms are those of $X=H^1(\R;\R^4)$ or of its complexification, a Hilbert space and an algebra. The solution means the mild solution in $X$.
+
+\emph{Semigroup.} $\operatorname{diag}(\pa_z^2/K-\pa_z,-\pa_z,-\pa_z,-\pa_z)$ generates a semigroup of contractions on $X$, and $f'(\Us)$ is multiplication by a bounded matrix with bounded derivative. So $L$ generates a strongly continuous semigroup $S(t)$. It is not analytic, because three components have no diffusion. The position of the spectrum alone is therefore not enough, and we use the theorem of Gearhart \cite{Ge} and Pr\"uss \cite{Pr}: on a Hilbert space the growth bound of a semigroup is the infimum of the $\omega$ for which the resolvent exists and is bounded on $\re\lambda>\omega$. Let $P_0$ be the spectral projection at $0$, of rank one by (b), and $P_1=1-P_0$. On $P_1X$ the resolvent is bounded on $\re\lambda\ge-d$: for large $|\lambda|$ by Lemma~\ref{lem:energy}, on the remaining compact set by continuity, since the only point of the spectrum there is $0$ and it has been removed. A Neumann series extends the bound to $\re\lambda\ge-d-e_0$ for some $e_0>0$. So there are $M_1$ and $b=d+e_1$, $e_1>0$, with
+\begin{equation}\label{eq:sg}
+\nm{S(t)P_1}\le M_1\ee^{-bt}\qquad(t\ge0).
+\end{equation}
+
+\emph{Splitting off the shift.} Let $\pi$ be the bounded functional with $P_0U=\pi(U)\Us'$, $\pi(\Us')=1$. The function $\psi\mapsto\pi(\Us(\cdot-\psi)-\Us)$ is smooth with derivative $-1$ at $0$. So for $U$ close to $\Us$ there is a unique small $\psi$ with
+\[ U=\Us(\cdot-\psi)+Z,\qquad P_0Z=0 . \]
+Along a solution, $\pi(U(t)-\Us)$ is continuously differentiable in $t$, since $\pi S(t)=\pi$ in Duhamel's formula; so is $\psi(t)$. We write $U_\psi=\Us(\cdot-\psi)$. Then
+\[ Z_t=LZ+[f'(U_\psi)-f'(\Us)]Z+N(Z)+\psi_tU_\psi',\qquad \nm{N(Z)}\le c\,\nm Z^2 , \]
+because $f$ is real-analytic and $X$ is an algebra. The bracket is at most $c|\psi|$. Applying $\pi$ gives $|\psi_t|\le c\,(|\psi|+\nm Z)\nm Z$, and $\nm{P_1U_\psi'}\le c|\psi|$ since $P_1\Us'=0$.
+
+\emph{Estimate.} Let $\Delta=\sup(|\psi|+\nm Z)$ on an interval $[0,t_1]$ on which this is small. By \eqref{eq:sg} and Duhamel's formula
+\[ \nm{Z(t)}\le M_1\ee^{-bt}\nm{Z(0)}+M_1c\Delta\int_0^t\ee^{-b(t-s)}\nm{Z(s)}\,\dd s , \]
+and Gronwall's lemma gives $\nm{Z(t)}\le M_1\nm{Z(0)}\ee^{-(b-M_1c\Delta)t}\le M_1\nm{Z(0)}\ee^{-dt}$ if $M_1c\Delta\le e_1$. The rate is the full $2/5$ because the bound \eqref{eq:sg} reaches a little further. Then $|\psi_t|\le c\Delta M_1\nm{Z(0)}\ee^{-dt}$, so $\psi(t)$ has a limit $\psi$ with $|\psi(t)-\psi|\le c\,\nm{Z(0)}\ee^{-dt}$, and $\Delta\le c\,r$, $r=\nm{U(0)-\Us}$. For small $r$ this closes the continuation argument, and the solution exists for all times. Finally $\nm{U(t)-\Us(\cdot-\psi)}\le\nm{Z(t)}+c|\psi(t)-\psi|\le M\,r\,\ee^{-dt}$.\qed
+
+\section{The second method and the slow pulse}\label{sec:slow}
+
+The second program, called B below, treats both pulses. It uses neither shooting nor an Evans function.
+
+\subsection{Existence} The unknowns are the states at the ends of all pieces of a grid and $K$. The equations say that the flow \eqref{eq:ode} carries each state into the next, that the first state lies on the unstable and the last on the stable manifold of $R$ (these are enclosed by a block with cone conditions), and one condition fixes the shift. The flows and their derivatives are enclosed in ball arithmetic. The products of the large matrices are formed in double precision, and the usual bound for their rounding errors is added; this uses only the IEEE standard for sums and products. The two manifolds are graphs that depend continuously on $K$, because the cone conditions hold uniformly for all $K$ in the box. With an approximate inverse of the matrix of the whole system a Newton-Krawczyk operator maps a box into itself, component by component, and Brouwer's theorem gives a solution. It is a pulse with $K$ in the stated interval; that it is the only one is not claimed. For the slow pulse this is Theorem~\ref{thm:slow}(a).
+
+\subsection{The count}\label{sec:count} The gate equations in \eqref{eq:lin} are scalar and linear: $w_i=T_i(\lambda)u$ with $T_i(\lambda)$ an integral operator, for $\re\lambda>-\inf\gamma_i$; for $u=0$ they have no bounded solution except $0$, so no eigenvalue is lost when the gates are eliminated. With $u=\ee^{Kz/2}v$ the first equation becomes $\frac1Kv''-(\frac K4+g+\lambda)v-\sum_iG_i\,\ee^{-Kz/2}T_i(\lambda)\ee^{Kz/2}v=0$, or
+\[ (1+\mathcal A(\lambda))v=0,\qquad \mathcal A(\lambda)=E_\lambda*\Bigl[(g-c)+\sum_iG_i\,\ee^{-Kz/2}T_i(\lambda)\ee^{Kz/2}\Bigr], \]
+with a constant $c$, $E_\lambda(z)=\frac K{2k}\ee^{-k|z|}$ and $k^2=K(\frac K4+c+\lambda)$. Let $s_0>-\inf\gamma_i$ be the left end of the count. The $\gamma_i$ are functions of $V$ alone and exceed $0.444$ for every real $V$ (the smallest value is that of $\gamma_h$ near $V=-2$), so every $s_0\ge-0.44$ is allowed and the elimination of the gates is never singular. For $\re\lambda\ge s_0$ the program proves that no exponent of \eqref{eq:first} at rest has real part $0$ or $K/2$. For large positive $\lambda$ exactly one exponent has positive real part, and it exceeds $K/2$. The half plane is connected, so for all these $\lambda$ exactly one exponent has real part above $K/2$ and the four others have negative real part.
+
+\begin{lemma}\label{lem:mult}
+Let $\re\lambda_0\ge s_0$. Then $\lambda_0$ is an eigenvalue of $L$ exactly if $1+\mathcal A(\lambda_0)$ has a kernel in $L^\infty(\R)$, and its algebraic multiplicity is the multiplicity of the operator function $1+\mathcal A$ at $\lambda_0$ in the sense of Gohberg and Sigal.
+\end{lemma}
+\begin{proof}
+Put $\delta=\lambda-\lambda_0$. The functions $U_0\ne0,U_1,\dots,U_k$ form a Jordan chain, $(L-\lambda_0)U_j=U_{j-1}$ with $U_{-1}=0$, exactly if $U(\lambda)=\sum_j\delta^jU_j$ satisfies $(L-\lambda)U(\lambda)=O(\delta^{k+1})$. The gate equations then give $w_i(\lambda)=T_i(\lambda)u(\lambda)+O(\delta^{k+1})$, and the first equation becomes $(1+\mathcal A(\lambda))v(\lambda)=O(\delta^{k+1})$ with $v=\ee^{-Kz/2}u$. Conversely the Taylor polynomial of such a $v$ gives a chain through $u=\ee^{Kz/2}v$, $w_i=T_iu$. $U_0=0$ holds exactly if $v(\lambda_0)=0$. It remains to compare the spaces. The $U_j$ solve, one after the other, linear equations whose coefficients tend to those at rest exponentially fast. Since no exponent has real part in $[0,K/2]$, $\ee^{-Kz/2}U_j$ is bounded exactly if $U_j$ decays at both ends. So the chains and their lengths correspond to each other. Finally $1+\mathcal A(\lambda)$ is a Fredholm operator of index $0$, as the theory asks: at rest it is a convolution operator, invertible because no exponent has real part $K/2$, and the difference to it is compact. For large positive $\lambda$ it is invertible, since $L$ has no eigenvalue there.
+\end{proof}
+
+The operator $\mathcal A(\lambda)$ is compared with an operator $\mathcal A_1(\lambda)$ of finite rank, made by interpolation at $901$ points. If on a closed curve $\nm{(1+\mathcal A_1)^{-1}}\,\nm{\mathcal A-\mathcal A_1}<1$, then by the theorem of Gohberg and Sigal \cite{GS}, the form of Rouch\'e's theorem for operator functions, both have the same number of eigenvalues inside, counted with multiplicity; for $\mathcal A_1$ it is the winding number of a determinant. All norms are bounded by row sums of positive majorants. The curve encloses all eigenvalues in the half plane by a bound for the numerical range. The matrices and the linear algebra are in double precision. The bounds for the rounding errors are derived from the following hypothesis on the machine and its library.
+
+\emph{(H)} Sums, products, quotients and square roots of real numbers follow the IEEE standard for double precision, the library functions $\exp,\cos,\sin,\log,\arctan$ and the quotient, modulus, square root and exponential of complex numbers are exact to four units in the last place (for complex numbers relative to the modulus), a computed product of matrices satisfies the usual error bound, and the phase of a computed determinant is correct to $0.1$. A computed inverse is not trusted; the program bounds its residual. The nodes and weights of the Gauss rule were compared with values of $50$ digits; they are correct to $4\cdot10^{-14}$.
+
+An entry of the matrix of $\mathcal A_1$ is a sum of products of propagators of modulus at most $1$, without division by small numbers. Along a path of $n=901$ points at most $200\,n$ operations act one after the other, and (H) gives at most $4.9\cdot10^{-10}$ for the rounding error of a row. The quadrature error of a row is at most $1.6\cdot10^{-6}$. The program allows $5\cdot10^{-6}$ for both together. So the count is a proof under (H), computed with derived rounding bounds; it is weaker than ball arithmetic, which assumes nothing about the library functions.
+
+For the slow pulse the counts are: $2$ for $\re\lambda\ge-0.25$, $1$ for $\re\lambda\ge0.2$, $1$ for $\re\lambda\ge4.4$, $0$ for $\re\lambda\ge4.7$. One of the two is $0$. The other lies in $4.4\le\re\lambda\le4.7$ and is real, since non-real eigenvalues come in pairs. Both have multiplicity one, by Lemma~\ref{lem:mult} also for $L$. The essential spectrum lies to the left of $-0.25$: the program repeats the test of Lemma~\ref{lem:ess} for the $K$ of this pulse. This is Theorem~\ref{thm:slow}(b).
+
+\ifOrbital
+\subsection{Instability} Proof of Theorem~\ref{thm:slow}(c). $L$, now at $U_s$, generates a semigroup on $X$ as in Section~\ref{sec:nonlin}. By (b) there is no spectrum in $\re\lambda\ge\frac54\beta$, and the resolvent is bounded there for large $|\lambda|$ as in Lemma~\ref{lem:energy}, whose proof needs only that $\re\lambda+\gamma_i$ stays positive. Spectrum and eigenfunctions are the same in $L^2$ and $H^1$. By the theorem of Gearhart and Pr\"uss the growth bound is at most $\frac54\beta$, so $\nm{S(t)}\le M_2\ee^{3\beta t/2}$ for $t\ge0$. Let $p$ be the real eigenfunction of $\beta$, $\nm p=1$, and start with $U(0)=U_s+\delta p$. For small $\delta$ its gates lie between $0$ and $1$. The difference $u=U-U_s$ satisfies $u(t)=\delta\ee^{\beta t}p+\int_0^tS(t-s)N(u(s))\,\dd s$ with $\nm{N(u)}\le c\nm u^2$. As long as $\nm{u(s)}\le2\delta\ee^{\beta s}$, the integral is at most $4M_2c\,\delta^2\int_0^t\ee^{3\beta(t-s)/2}\ee^{2\beta s}\dd s\le c'(\delta\ee^{\beta t})^2$. So $\nm{u(t)-\delta\ee^{\beta t}p}\le c'(\delta\ee^{\beta t})^2$ until $\delta\ee^{\beta t}$ reaches a number $e_2$ that does not depend on $\delta$. At this moment $U-U_s(\cdot-s)=e_2p+sU_s'+O(s^2+e_2^2)$ for small $s$. The vectors $p$ and $U_s'$ are independent, as eigenvectors for different eigenvalues, so the norm is at least $c_1(|s|+e_2)-c_2(s^2+e_2^2)$. For $|s|$ not small $\nm{U_s(\cdot-s)-U_s}$ is bounded below. So for a fixed small $e_2$ the distance to all shifted copies is at least $\varepsilon_0=c_1e_2/2$, for every $\delta>0$.\qed
+\fi
+
+\section{Programs, tests and numbers}\label{sec:prog}
+
+Program A (Sections~\ref{sec:exist} to \ref{sec:evans}) uses ball arithmetic \cite{Arb} through python-flint; a few sums of positive numbers with real exponentials (Schur's test, second-order terms, tails) are in double precision with an added factor, and \file{count.py} uses arguments of complex numbers in double precision, only to fix integers. So Theorem~\ref{thm:fast} does not need (H): for program A it is enough that these few functions are correct to ten digits. Program B is described in Section~\ref{sec:slow}. \SecondProgram. For the slow pulse there is one program, B; its part (b) rests on (H), and neither (a) nor (b) has been proved by another method. In floating point an Evans function (\file{second/evans\_float.py}) gives the same four counts and $\beta=4.5485$.
+
+\begin{table}[h]
+\footnotesize
+\begin{tabular}{lll}
+\toprule
+statement & value & status\\
+\midrule
+fast pulse exists & $K_0\pm7.8\cdot10^{-121}$ & A; B with $\pm3.9\cdot10^{-10}$\\
+essential spectrum & $\re\lambda<-2/5$ & A and B\\
+eigenvalues with $\re\lambda\ge-0.4$ & one, $\lambda=0$ & A; B with (H)\\
+eigenvalues with $\re\lambda\ge-0.44$ & one, $\lambda=0$ & B with (H)\\
+bounds for eigenvalues & $\re\lambda\le95.8$, $|\im\lambda|\le128$ & A (B has other bounds)\\
+boxes of the contour, worst quotient & \Boxes, $\WorstRadius$ & A\\
+nonlinear stability, rate $2/5$ & Theorem~\ref{thm:fast}(c) & on paper, from (b)\\
+slow pulse exists & $K=0.940997026810616\pm3.7\cdot10^{-13}$ & B\\
+slow pulse, $\re\lambda\ge-0.25$ & $0$ and one $\beta\in(4.4,4.7)$ & B with (H)\\
+\ifOrbital orbital instability of the slow pulse & Theorem~\ref{thm:slow}(c) & on paper, from (b)\\\fi
+heights $90.58$ and $17.50$ mV, $\beta=4.5485$ & & floating point\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{What rests on what. ``A'', ``B'': certified by this program in ball arithmetic; the large matrix products in the existence proof of B are in double precision with bounds for the rounding errors. ``B with (H)'': computed by program B in double precision with derived rounding bounds, under hypothesis (H) of Section~\ref{sec:count} on the accuracy of the library. All checks were made by AI systems. Nothing is verified in a proof assistant.}\label{tab:status}
+\end{table}
+
+\emph{Tests that must fail.} A certificate that accepts everything is worth nothing. For program A: the contour moved to $\re\lambda\ge+0.1$ gives $0$ zeros, as it must if $0$ is the only one. A contour file with some boxes removed is refused. When the coupling of the gate $m$ to the current is reversed for $0.6$ ms, the count is $0$, which contradicts the eigenvalue $0$: the count reacts to the matrices. $D$ changes sign between $-0.02$ and $0.02$. For the speeds with $K=K_0(1\pm10^{-3})$ the orbit runs away, upwards for the larger and downwards for the smaller speed, as Hodgkin and Huxley described it. An interval moved by $5\cdot10^{-120}$ is refused. For program B: a speed parameter one per cent too large and half the sodium conductance with the old centre are refused, and a coupling reversed in the upstroke, for $-0.5<z<0.3$, gives $0$ in place of $1$. The same damage after the peak leaves the count at $1$, so not every damage is seen.
+
+\emph{A remark on numbers.} Half the sodium conductance does not stop the impulse: in floating point these equations have a fast pulse of their own, with $K=5.7415$. The test only shows that the certificate belongs to the stated equations.
+
+The programs, their outputs and a script that repeats everything are in the folder \file{nerve-impulse-stability} of \PaperDataLink. The combined matrices of Section~\ref{sec:transfer} are stored, so that the count with its tests takes ten to twenty minutes; the long part, with the existence proof and new matrices, takes less than an hour more. On 1 January 2027 both parts were run with the files of this folder and passed.
+
+\section{Open questions}
+How large may the disturbance be? For which temperatures and constants do both pulses exist, and where do they meet? Is the fast pulse the only stable one? Does a solution that starts near the slow pulse, on one side of it, tend to the fast pulse? A second program for the slow pulse and a check of all proofs by specialists are missing.
+
+\begin{thebibliography}{99}\small
+\bibitem{AK} G. Arioli, H. Koch, Existence and stability of traveling pulse solutions of the FitzHugh-Nagumo equation, Nonlinear Anal. 113 (2015) 51--70.
+\bibitem{BJ} P. W. Bates, C. K. R. T. Jones, Invariant manifolds for semilinear partial differential equations, Dynamics Reported 2 (1989) 1--38.
+\bibitem{Ca} G. A. Carpenter, A geometric approach to singular perturbation problems with applications to nerve impulse equations, J. Differential Equations 23 (1977) 335--367.
+\bibitem{CD} J. W. Cooley, F. A. Dodge, Digital computer solutions for excitation and propagation of the nerve impulse, Biophys. J. 6 (1966) 583--599.
+\bibitem{E1} J. W. Evans, Nerve axon equations. I. Linear approximations, Indiana Univ. Math. J. 21 (1972) 877--885.
+\bibitem{E2} J. W. Evans, Nerve axon equations. II. Stability at rest, Indiana Univ. Math. J. 22 (1972) 75--90.
+\bibitem{E3} J. W. Evans, Nerve axon equations. III. Stability of the nerve impulse, Indiana Univ. Math. J. 22 (1972) 577--593.
+\bibitem{E4} J. W. Evans, Nerve axon equations. IV. The stable and the unstable impulse, Indiana Univ. Math. J. 24 (1975) 1169--1190 (volume and pages not checked by us).
+\bibitem{EF} J. W. Evans, J. Feroe, Local stability theory of the nerve impulse, Math. Biosci. 37 (1977) 23--50.
+\bibitem{Ge} L. Gearhart, Spectral theory for contraction semigroups on Hilbert space, Trans. Amer. Math. Soc. 236 (1978) 385--394.
+\bibitem{GS} I. C. Gohberg, E. I. Sigal, An operator generalization of the logarithmic residue theorem and the theorem of Rouch\'e, Math. USSR Sbornik 13 (1971) 603--625.
+\bibitem{Ha} S. P. Hastings, On travelling wave solutions of the Hodgkin-Huxley equations, Arch. Rational Mech. Anal. 60 (1976) 229--257.
+\bibitem{He} C. Hendrick, The propagated action potential of Hodgkin and Huxley at their 1952 constants: a computer-assisted existence proof, version 1.0.5, 2 October 2026, \href{https://doi.org/10.5281/zenodo.23013934}{doi:10.5281/zenodo.23013934}.
+\bibitem{He2} C. Hendrick, Traveling pulses in a neural field with a smooth firing rate: computer-assisted existence and spectral stability, version 1.0.6, 2 October 2026, \href{https://doi.org/10.5281/zenodo.23096242}{doi:10.5281/zenodo.23096242} (title and summary seen by us).
+\bibitem{HH} A. L. Hodgkin, A. F. Huxley, A quantitative description of membrane current and its application to conduction and excitation in nerve, J. Physiol. 117 (1952) 500--544.
+\bibitem{Hu} A. F. Huxley, Ion movements during nerve activity, Ann. N.Y. Acad. Sci. 81 (1959) 221--246.
+\bibitem{IMT} H. Ikeda, M. Mimura, T. Tsujikawa, Singular perturbation approach to traveling wave solutions of the Hodgkin-Huxley equations and its application to stability problems, Japan J. Appl. Math. 6 (1989) 1--66.
+\bibitem{Arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, IEEE Trans. Comput. 66 (2017) 1281--1292.
+\bibitem{Pr} J. Pr\"uss, On the spectrum of $C_0$-semigroups, Trans. Amer. Math. Soc. 284 (1984) 847--857.
+\bibitem{RK} J. Rinzel, J. B. Keller, Traveling wave solutions of a nerve conduction equation, Biophys. J. 13 (1973) 1313--1337.
+\end{thebibliography}
+\end{document}

@@ -215,6 +215,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Schwinger's alpha/(2 pi) from the lowest energy of an electron in a magnetic field: Hamiltonian electrodynamics with cut-offs, infinite volume first | `electron-moment-volume-first/` | complete |
 | Hund's rules at large nuclear charge: true for up to 28 electrons, false for infinitely many ions | `hund-rules-large-charge/` | complete |
 | The screening constant in Moseley's law for large atoms without relativity is 1.597, not 1 | `moseley-screening-constant/` | complete |
+| A travelling pulse of the Hodgkin-Huxley equations at 18.5 degrees: existence, spectrum and nonlinear stability by a computer-assisted proof | `nerve-impulse-stability/` | complete |
 
 More papers are added when their last checks are done.
 
