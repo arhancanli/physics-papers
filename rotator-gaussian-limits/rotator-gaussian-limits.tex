@@ -5,7 +5,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage[margin=2.5cm]{geometry}
-\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,tikz}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,tikz}
 \usetikzlibrary{arrows.meta}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \numberwithin{equation}{section}
@@ -46,17 +46,18 @@
 \newcommand{\pt}[1]{[#1]}
 \newcommand{\dv}{\operatorname{div}}
 \newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
 \newcommand{\step}[1]{\medskip\noindent\textbf{#1}\ }
 
 \title[Gaussian scaling limits of the four-dimensional plane rotator]{Gaussian scaling limits of the four-dimensional plane rotator, uniformly up to the critical point from below}
 \author{\PaperAuthor}
-\date{31 December 2026}
+\date{Version 2, 31 December 2026: proofs in Lean of the lemmas on finite graphs added (Section~\ref{sec:lean}); no theorem changed}
 \subjclass[2020]{Primary 82B20, 82B27; Secondary 60K35, 81T25}
 \keywords{plane rotator, XY model, scaling limit, triviality, random currents, mixing, four dimensions}
 
 \begin{document}
 \begin{abstract}
-We consider the plane rotator (the XY model, spins with two components) on $\Z^4$ with nearest-neighbour coupling $\be\le\bc$, where $\bc$ is the point at which the susceptibility becomes infinite. We prove that every scaling limit of the spin field is Gaussian when $\be_n$ tends to $\bc$ from below, or stays at or below $\bc$ in any other way, and the scale $L_n$ tends to infinity in any way whatever. The core is a bound on the probability $H_L(\be)$ that two independent random walks attached to the spin correlations in a box of size $L$ meet: $\sup_{\be\le\bc}H_L(\be)\to0$. For one fixed critical state, in this model and in the $\ph^4$ model with two components, the Gaussian limit was proved by D'Ambrosio (preprint, 24 December 2026), whose argument does not in general cover temperatures that approach the critical one together with the scale. Our scheme, intersections of walks and mixing over scales, follows Aizenman and Duminil-Copin (2021), who treated one component at and near the critical point. Mixing for the currents of the XY model, with the aim of proving triviality in four dimensions, was announced by Lammers for joint work with Dario, Gunaratnam and Panis (Oberwolfach Reports, 2024). The covariance of the limits is not identified, there is no rate, and we do not show that a limit has a mass. For the $\ph^4$ model with two components a last section, which relies on D'Ambrosio's work, bounds, by a constant common to all couplings, the number of dyadic scales at which the error in Wick's rule exceeds a given size, but not their position; its massive limits stay open. Triviality for three or more components, so also for the Higgs field, and the phase above $\bc$ are not settled here. The proofs in this paper were made by AI systems; no human specialist has checked them.
+We consider the plane rotator (the XY model, spins with two components) on $\Z^4$ with nearest-neighbour coupling $\be\le\bc$, where $\bc$ is the point at which the susceptibility becomes infinite. We prove that every scaling limit of the spin field is Gaussian when $\be_n$ tends to $\bc$ from below, or stays at or below $\bc$ in any other way, and the scale $L_n$ tends to infinity in any way whatever. The core is a bound on the probability $H_L(\be)$ that two independent random walks attached to the spin correlations in a box of size $L$ meet: $\sup_{\be\le\bc}H_L(\be)\to0$. For one fixed critical state, in this model and in the $\ph^4$ model with two components, the Gaussian limit was proved by D'Ambrosio (preprint, 24 December 2026), whose argument does not in general cover temperatures that approach the critical one together with the scale. Our scheme, intersections of walks and mixing over scales, follows Aizenman and Duminil-Copin (2021), who treated one component at and near the critical point. Mixing for the currents of the XY model, with the aim of proving triviality in four dimensions, was announced by Lammers for joint work with Dario, Gunaratnam and Panis (Oberwolfach Reports, 2024). The covariance of the limits is not identified, there is no rate, and we do not show that a limit has a mass. For the $\ph^4$ model with two components a last section, which relies on D'Ambrosio's work, bounds, by a constant common to all couplings, the number of dyadic scales at which the error in Wick's rule exceeds a given size, but not their position; its massive limits stay open. Triviality for three or more components, so also for the Higgs field, and the phase above $\bc$ are not settled here. Most of the lemmas on finite graphs, among them the bound of the defect in Wick's rule by the probability that two walks meet, are also proved in Lean; the theorems on limits are not. The proofs in this paper were made by AI systems; no human specialist has checked them.
 \end{abstract}
 \maketitle
 
@@ -738,6 +739,63 @@ The numbers $\de$, $Q$ and $M$ come from a compactness argument and are not expl
 
 \section{Programs}\label{prog}
 The theorems rest on the proofs. The programs in the folder \file{programs} test the finite statements on small systems, together with false variants that have to fail. \file{counts.py} checks Lemmas \ref{visits}, \ref{twovis} (closed walks), \ref{order}, \ref{count}, the reversal and the counts in the proof of Proposition \ref{mix} and the count of loops in Step 7, in exact integers, over all orientations and all matchings of random multigraphs with 4 to 6 vertices and at most 9 edges. \file{series.py} checks Lemmas \ref{visits} and \ref{laws} order by order in $\be$ with rational numbers. \file{laws.py} checks the decomposition \eqref{dec} for one current and for two currents with a common end from the laws of the currents alone, in rational numbers, and Lemmas \ref{twovis}, \ref{first} and \ref{tree} in floating point. \file{reflection.py} checks Lemma \ref{refl}, each single reflection, and Lemma \ref{schwarz} in floating point. Most of this code was written from the definitions in separate AI sessions, without the code of the session that found the proof. The estimates for large $n$ and $N$ in Proposition \ref{mix} and the steps of Section \ref{proof1} cannot be tested in this way, and there is no program for Section \ref{phi4}. Programs, logs and source: \PaperDataLink.
+
+\section{What has been checked in Lean}\label{sec:lean}
+Version 2 adds proofs in Lean~4 with its library Mathlib (folder \file{lean}, 32 files, about 7100 lines) for lemmas of this paper on finite graphs. \emph{Theorems \ref{T1}, \ref{T2} and \ref{T3} are not among them; they rest on the proofs on paper.}
+
+The setting in Lean is a finite graph with any couplings $\be_e\ge0$. The means are integrals over all angles, and the formula $\av{\prod_i\ph_i^{s_i}}=Z_s/Z_0$ is proved, not assumed. A multigraph with $n$ edges is written as a sequence $(e_1,\dots,e_n)$ of edges with the weight $\frac1{n!}\prod_i\frac{\be_{e_i}}2$; the sequences with the same multiplicities have together the weight $u(\m)$ of Section \ref{one}. Orientations, divergence, matchings and strands are those of Section \ref{one}. A probability is a quotient of two such sums. The law of the walk from $x$ to $y$ has total mass $1$ if $G(x,y)>0$; if $G(x,y)=0$, it is zero, and it stands only in products with the factor $G(x,y)$. The file \file{Statements.lean} explains every definition in words and contains the fifteen main statements.
+
+\begin{table}[ht]
+\caption{This paper and the theorems in Lean, all for finite graphs with couplings $\ge0$.}\label{tab:lean}
+\footnotesize\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{>{\raggedright\arraybackslash}p{.285\textwidth}>{\raggedright\arraybackslash}p{.255\textwidth}>{\raggedright\arraybackslash}p{.375\textwidth}}
+\toprule
+this paper&Lean&difference of the statement in Lean\\
+\midrule
+$\av{\prod_i\ph_i^{s_i}}=Z_s/Z_0$ (integral over the angles); \eqref{two}&\lean{currents}, \lean{spin\_integral}; \lean{identity\_three\_one}&\eqref{two} for $s-s'$ even\\
+the number \eqref{km} of matchings&\lean{matchings}&also for larger charges\\
+(I0), Ginibre's inequality&\lean{ginibre}, \lean{corr\_mono}&none\\
+Lemma \ref{reflect}, (i) and (ii)&\lean{reflection}&weaker: planes that no edge crosses, so not $\{y_j=c\}$ with $c\in\Z+\frac12$; more general: any finite graph with such a reflection\\
+Lemma \ref{weight} (i)&\lean{walk\_law}&weaker: summed over all walks with a given set of vertices, and with the factors $k'!/(n+k')!$ in place of the integral over $r$\\
+Lemma \ref{visits}&\lean{lemma\_two\_count}, \lean{lemma\_two}&open walks only\\
+Lemma \ref{disj}&\lean{disjoint\_walks}&stated for the rest of the current beside two given sets of visits without a common vertex\\
+Lemma \ref{last} (i); (ii)&\lean{second\_walk}; \lean{cut\_at\_first}&weaker: the two bounds, with $A$ the set of all walks\\
+Lemma \ref{gaussb}&\lean{wick\_upper}; \lean{V\_le}, \lean{V\_le\_same}&first bound weaker: for distinct points; second bound: none\\
+Lemma \ref{tree}, for $2k$ points; for $k=2$&\lean{wick\_defect}; \lean{tree\_bound\_visits}&none\\
+Lemma \ref{twovis}&\lean{two\_visits}&weaker: $u\notin\{x,y\}$ and $v\ne y$\\
+Lemma \ref{first}&\lean{first\_common\_vertex}&none\\
+Lemma \ref{schwarz}&\lean{moving\_leg}&different: with $R(x,x')$ in place of the bracket\\
+Lemma \ref{order}&\lean{lemma\_nine\_a}&for a source of charge $1$\\
+\eqref{hu}; \eqref{uw}&\lean{second\_visits}; \lean{second\_order}, \lean{second\_order\_pairs}&none\\
+Section \ref{mixing} (d), the reversal&\lean{flip\_bijection}, \lean{flip\_good}&weaker: the bijection and what it does to each edge, not formula \eqref{dec} for the means\\
+Section \ref{mixing} (e), the strands from $x$ and from $0$&\lean{strand\_start}, \lean{strand\_end}&stronger: without the factor $2$\\
+Section \ref{mixing} (e), loops and arcs&\lean{proposition\_eight\_e}&weaker: the count only, and without the factor $\frac12$\\
+Lemma \ref{count} (a); (b)&\lean{card\_through}; \lean{card\_inside}&(a) stronger: for any set of vertices in place of the sphere, and a larger event; (b) none\\
+Lemma \ref{laws} (i), (ii); (iii), (iv); (v); (vi)&\lean{sum\_visits}; \lean{sum\_visits\_two}; \lean{sum\_through}; \lean{sum\_inside}&the law $\Pi$ is defined by \eqref{Pi}\\
+Lemma \ref{refl}&\lean{symmetric\_ends}&in the boxes $[-M,M]^d$, every $d$; not in $\Z^4$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\emph{Not in Lean:}
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+\item Theorems \ref{T1}, \ref{T2} and \ref{T3}, and everything in Sections \ref{proof1} to \ref{phi4};
+\item closed walks: Lemma \ref{weight} (ii), the last statement of Lemma \ref{visits}, and the case $u=y$ of Lemma \ref{twovis};
+\item the first bound of \eqref{gb} for coinciding points, and the bound of $R(x,x')$ by three terms in the proof of Lemma \ref{schwarz};
+\item the weight of one single walk as an integral, and the equalities in Lemma \ref{last};
+\item reflections in the planes $\{y_j=c\}$ with $c\in\Z+\frac12$, so also (I2) as a whole, and reflection positivity \eqref{RP};
+\item the infrared bound (I1), the sliding scale (I3), Lemmas \ref{grad} and \ref{leg};
+\item infinite volume, that is Lemma \ref{infvol} and every limit $\La\uparrow\Z^4$;
+\item Proposition \ref{mix} itself: of its proof Lean has only the counts and bounds in the table, not \eqref{dec}, not the bound for loops and arcs as a probability, not the choice of the scales in (c) and (f).
+\end{itemize}
+
+\begin{remark}
+In three places Lean proves more than is said above. The proofs on paper stay as they were; nothing depends on the improvements. (a) In part (e) of the proof of Proposition \ref{mix} the factor $2$ is not needed, neither for the strand from $x$ nor for the strand from $0$. In terms of $b$, the strand from $x$ to $u$ meets $w$ exactly if $\ka$ meets $w$ before its first visit of $u$. By Lemma \ref{order} there are at most $k(\m)\,O_\m(\pt x-\pt0-2\pt w+2\pt u)$ such pairs, so by \eqref{two} the probability is at most $S(x,u;0,w)\,G(u,w)/(G(x,u)G(u,0))$. For the strand from $0$ follow $\ka$ backwards. This changes $C_K$ only. (b) If $u\notin\{x,y\}$ and $v\ne y$, Lemma \ref{twovis} holds with $V(u,y;v)$ in place of $G(u,v)G(v,y)$. (c) In Lemma \ref{count} (a) the event $\cD_n$ may be replaced by the larger event that some strand meets both $v$ and $\partial\La_n(v)$. For loops and arcs, on the other hand, the factor $\frac12$ of this paper is better than the factor $1$ in Lean.
+\end{remark}
+
+\emph{Differences in the proofs.} The bound $V(x,y;v)\le G(x,v)G(v,y)$ for $x\ne y$ follows in Lean from Lemma \ref{visits} alone: it gives $O_\m(\pt x+\pt y-2\pt v)\le O_\m(\pt x-\pt y)$; multiply by $O_\m(\pt x+\pt y-2\pt v)$ and use \eqref{two}. For Lemma \ref{disj} Lean uses no derivatives, but $Z(b+c)Z(b+d)\le Z(b+c+d)Z(b)$ for couplings $b,c,d\ge0$, which follows from the expansion in $c$ and (I0). Lemma \ref{reflect} is proved by counting orientations of the graph folded along the plane.
+
+\emph{Checks.} The theorems in Lean depend on the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} only; there is no \lean{sorry} and no \lean{native\_decide}. The compiled files were replayed by \lean{leanchecker}, and the theorems named in \file{nanoda.sh}, with everything that they use, were checked by \lean{nanoda}, a program independent of the kernel of Lean. In \file{Control.lean} seven of the statements are repeated with one thing changed, and Lean refuses the proofs of all seven; the same file proves that Lemma \ref{disj} is false for two walks with a common vertex. The statements in Lean were compared with this paper by an AI system that had not worked on them. No human specialist has read the paper or the statements in Lean.
 
 \appendix
 \section{Proofs of the inputs}\label{app}

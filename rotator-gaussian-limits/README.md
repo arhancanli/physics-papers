@@ -1,6 +1,6 @@
 # Gaussian scaling limits of the four-dimensional plane rotator, uniformly up to the critical point from below
 
-Paper: `rotator-gaussian-limits.pdf` (source `rotator-gaussian-limits.tex`), 31 December 2026.
+Paper: `rotator-gaussian-limits.pdf` (source `rotator-gaussian-limits.tex`), version 2, 31 December 2026. New in version 2: proofs in Lean 4 of the lemmas on finite graphs (folder `lean`, Section 11 of the paper); no theorem was changed. Version 1: 31 December 2026.
 
 **The question.** Is any interaction left when a lattice model of a scalar field in four dimensions is viewed from further and further away? If not, the model is called trivial: every scaling limit is a Gaussian field. For one component this was proved by Aizenman and Duminil-Copin (2021), at and near the critical point. This paper is about two components, for spins of fixed length: the plane rotator, also called the XY model.
 
@@ -23,9 +23,13 @@ Paper: `rotator-gaussian-limits.pdf` (source `rotator-gaussian-limits.tex`), 31 
 
 We found no earlier proof of the result; where we searched is written in Section 1.3 of the paper. HAL and OpenAlex were not searched.
 
-**Status.** The proofs, the programs and the text were made by AI systems; no human specialist has checked them. Nothing is verified in a proof assistant.
+**Checked in Lean 4** (folder `lean`, begin with `lean/README.md`): most of the lemmas of Sections 3 to 5, on every finite graph with couplings >= 0. Among them are the bound of the defect in Wick's rule by the probability that two walks meet, for any number of points (Lemma 3.6), Ginibre's inequality, the counts of Sections 4 and 5, and the reflections in planes through vertices (Lemma 2.1).
 
-## How to run the programs (this does not verify the proofs, which are on paper)
+**Not in Lean:** the theorems on scaling limits (Theorems 1 and 2) and Section 9; the mixing of one current (Proposition 4.2) as a whole; closed walks; the pairing bound for coinciding points; reflections in planes between vertices; the infrared bound; the choice of scales; infinite volume and all other limits. These rest on the proofs on paper.
+
+**Status.** The proofs, on paper and in Lean, the programs and the text were made by AI systems. Lean checks the proofs of the lemmas named above; that its statements say the same as the paper was read by AI systems only. No human specialist has read the paper or the statements in Lean.
+
+## How to run the programs (this does not verify the proofs)
 
     bash programs/verify.sh python3 OUTFOLDER
 
@@ -40,4 +44,4 @@ A few minutes, one thread, below 100 MB; only numpy is needed. The last line mus
 | `verify.sh` | runs everything and checks the controls |
 | `logs` | outputs of a complete run (31 December 2026) |
 
-Licence: CC BY 4.0 (see `LICENSE`). Checksums: `shasum -a 256 -c SHA256SUMS`.
+Licence: CC BY 4.0 (see `LICENSE`); the folder `lean` is under the Apache License 2.0 (see `lean/LICENSE`). Checksums: `shasum -a 256 -c SHA256SUMS`.

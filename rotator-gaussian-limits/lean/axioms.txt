@@ -1,0 +1,1069 @@
+@[reducible] def RotatorCurrents.Half.{u_3} : Type u_3 → Type (max u_3 0) :=
+fun E => E × Bool
+def RotatorCurrents.opp.{u_2} : {E : Type u_2} → Half E → Half E :=
+fun {E} h => (h.1, !h.2)
+def RotatorCurrents.out.{u_2} : {E : Type u_2} → (E → Bool) → Half E → Bool :=
+fun {E} a h => h.2 == a h.1
+def RotatorCurrents.sg.{u_2} : {E : Type u_2} → (E → Bool) → Half E → ℤ :=
+fun {E} a h => if out a h = true then 1 else -1
+def RotatorCurrents.div.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → [Fintype E] → (Half E → V) → (E → Bool) → V → ℤ :=
+fun {V} {E} [Fintype E] pos a v => ∑ h with pos h = v, sg a h
+def RotatorCurrents.pt.{u_1} : {V : Type u_1} → V → V → ℤ :=
+fun {V} x v => if v = x then 1 else 0
+structure RotatorCurrents.Pairing.{u_1, u_2} {V : Type u_1} {E : Type u_2} (pos : Half E → V) (a : E → Bool)
+  (π : Half E → Half E) : Prop
+number of parameters: 5
+fields:
+  RotatorCurrents.Pairing.invol : ∀ (h : Half E), π (π h) = h
+  RotatorCurrents.Pairing.same : ∀ (h : Half E), pos (π h) = pos h
+  RotatorCurrents.Pairing.sign : ∀ (h : Half E), π h ≠ h → out a (π h) = !out a h
+constructor:
+  RotatorCurrents.Pairing.mk.{u_1, u_2} {V : Type u_1} {E : Type u_2} {pos : Half E → V} {a : E → Bool}
+    {π : Half E → Half E} (invol : ∀ (h : Half E), π (π h) = h) (same : ∀ (h : Half E), pos (π h) = pos h)
+    (sign : ∀ (h : Half E), π h ≠ h → out a (π h) = !out a h) : Pairing pos a π
+structure RotatorCurrents.Matching.{u_1, u_2} {V : Type u_1} {E : Type u_2} (pos : Half E → V) (U : Set V)
+  (a : E → Bool) (π : Half E → Half E) : Prop
+number of parameters: 6
+parents:
+  RotatorCurrents.Matching.toPairing : Pairing pos a π
+fields:
+  RotatorCurrents.Pairing.invol : ∀ (h : Half E), π (π h) = h
+  RotatorCurrents.Pairing.same : ∀ (h : Half E), pos (π h) = pos h
+  RotatorCurrents.Pairing.sign : ∀ (h : Half E), π h ≠ h → out a (π h) = !out a h
+  RotatorCurrents.Matching.cut : ∀ (h : Half E), pos h ∈ U → π h = h
+  RotatorCurrents.Matching.maximal : ∀ (h g : Half E), pos h ∉ U → pos g = pos h → π h = h → π g = g → out a h = out a g
+constructor:
+  RotatorCurrents.Matching.mk.{u_1, u_2} {V : Type u_1} {E : Type u_2} {pos : Half E → V} {U : Set V} {a : E → Bool}
+    {π : Half E → Half E} (toPairing : Pairing pos a π) (cut : ∀ (h : Half E), pos h ∈ U → π h = h)
+    (maximal : ∀ (h g : Half E), pos h ∉ U → pos g = pos h → π h = h → π g = g → out a h = out a g) : Matching pos U a π
+field notation resolution order:
+  RotatorCurrents.Matching, RotatorCurrents.Pairing
+def RotatorCurrents.Conn.{u_2} : {E : Type u_2} → (Half E → Half E) → Half E → Half E → Prop :=
+fun {E} π => Relation.ReflTransGen fun h g => g = opp h ∨ g = π h
+def RotatorCurrents.orient.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → [Fintype E] → (Half E → V) → (V → ℤ) → Finset (E → Bool) :=
+fun {V} {E} [Fintype E] pos s => {a | div pos a = s}
+def RotatorCurrents.cfg.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → [Fintype E] → (Half E → V) → Set V → (V → ℤ) → Finset ((E → Bool) × (Half E → Half E)) :=
+fun {V} {E} [Fintype E] pos U s => {c | Matching pos U c.1 c.2 ∧ div pos c.1 = s}
+def RotatorCurrents.deg.{u_1, u_2} : {V : Type u_1} → {E : Type u_2} → [Fintype E] → (Half E → V) → V → ℕ :=
+fun {V} {E} [Fintype E] pos v => #{h | pos h = v}
+def RotatorCurrents.choices.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → [Fintype E] → (Half E → V) → (V → ℤ) → V → ℕ :=
+fun {V} {E} [Fintype E] pos s v => ((deg pos v + (s v).natAbs) / 2).descFactorial ((deg pos v - (s v).natAbs) / 2)
+def RotatorCurrents.choicesOff.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → [Fintype E] → [Fintype V] → (Half E → V) → Set V → (V → ℤ) → ℕ :=
+fun {V} {E} [Fintype E] [Fintype V] pos U s => ∏ v with v ∉ U, choices pos s v
+def RotatorCurrents.cutAt.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → (Half E → V) → Set V → (Half E → Half E) → Half E → Half E :=
+fun {V} {E} pos W π h => if pos h ∈ W then h else π h
+def RotatorCurrents.Meets.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → (Half E → V) → (Half E → Half E) → V → V → Prop :=
+fun {V} {E} pos π x v => ∃ h g, pos h = x ∧ π h = h ∧ pos g = v ∧ Conn π h g
+def RotatorCurrents.strands.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → [Fintype E] → (Half E → V) → (Half E → Half E) → V → Finset (Half E) :=
+fun {V} {E} [Fintype E] pos π y => {g | ∃ h, pos h = y ∧ π h = h ∧ Conn π h g}
+def RotatorCurrents.MeetsBefore.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → (Half E → V) → (Half E → Half E) → V → V → V → Prop :=
+fun {V} {E} pos π i p x => Meets pos (cutAt pos {x} π) i p ∧ Meets pos π i x
+def RotatorCurrents.LoopThrough.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → (Half E → V) → (Half E → Half E) → V → V → V → Prop :=
+fun {V} {E} pos π u w w' =>
+  ∃ h g, pos h = w ∧ pos g = w' ∧ Conn π h g ∧ ∀ (k : Half E), Conn π h k → π k = k → pos k = u
+def RotatorCurrents.flipped.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → [Fintype E] → (Half E → V) → Set V → V → V → (Half E → Half E) → Finset (Half E) :=
+fun {V} {E} [Fintype E] pos A x o π => {k | k ∉ strands pos π x ∧ (k ∈ strands pos π o ∨ ∃ g, Conn π k g ∧ pos g ∈ A)}
+def RotatorCurrents.rev.{u_2} : {E : Type u_2} → Finset (Half E) → (E → Bool) → E → Bool :=
+fun {E} D a e => a e ^^ decide ((e, true) ∈ D)
+def RotatorCurrents.Good.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → [Fintype E] → (Half E → V) → Set V → Set V → V → V → (Half E → Half E) → Prop :=
+fun {V} {E} [Fintype E] pos A B x o π =>
+  (∀ k ∈ strands pos π x, pos k ∉ A) ∧
+    (∀ k ∈ strands pos π o, pos k ∈ B) ∧
+      ∀ (k g : Half E), k ∉ strands pos π x → k ∉ strands pos π o → Conn π k g → pos k ∈ A → pos g ∈ B
+def RotatorCurrents.Through.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → (Half E → V) → (Half E → Half E) → V → Finset V → Prop :=
+fun {V} {E} pos π v Q => ∃ h g, pos h = v ∧ pos g ∈ Q ∧ Conn π h g
+def RotatorCurrents.Inside.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → (Half E → V) → (Half E → Half E) → V → V → V → Set V → Prop :=
+fun {V} {E} pos π X O x B => Meets pos π X x ∧ ¬Meets pos (cutAt pos B π) X x ∧ ¬Meets pos (cutAt pos B π) O x
+def RotatorCurrents.posOf.{u_1, u_2} : {V : Type u_1} →
+  {E₀ : Type u_2} → (E₀ → V) → (E₀ → V) → {n : ℕ} → (Fin n → E₀) → Half (Fin n) → V :=
+fun {V} {E₀} src tgt {n} f h => if h.2 = true then tgt (f h.1) else src (f h.1)
+def RotatorCurrents.wt.{u_2} : {E₀ : Type u_2} → (E₀ → ℝ) → {n : ℕ} → (Fin n → E₀) → ℝ :=
+fun {E₀} b {n} f => (∏ i, b (f i) / 2) / ↑n !
+def RotatorCurrents.total.{u_2} : {E₀ : Type u_2} → [Fintype E₀] → (E₀ → ℝ) → ((n : ℕ) → (Fin n → E₀) → ℝ) → ℝ :=
+fun {E₀} [Fintype E₀] b F => ∑' (n : ℕ), ∑ f, wt b f * F n f
+def RotatorCurrents.Zc.{u_1, u_2} : {V : Type u_1} →
+  {E₀ : Type u_2} → [Fintype E₀] → (E₀ → V) → (E₀ → V) → (E₀ → ℝ) → (V → ℤ) → ℝ :=
+fun {V} {E₀} [Fintype E₀] src tgt b s => total b fun x f => ↑(#(orient (posOf src tgt f) s))
+def RotatorCurrents.corr.{u_1, u_2} : {V : Type u_1} →
+  {E₀ : Type u_2} → [Fintype E₀] → (E₀ → V) → (E₀ → V) → (E₀ → ℝ) → (V → ℤ) → ℝ :=
+fun {V} {E₀} [Fintype E₀] src tgt b s => Zc src tgt b s / Zc src tgt b 0
+def RotatorCurrents.prob.{u_1, u_2} : {V : Type u_1} →
+  {E₀ : Type u_2} →
+    [Fintype V] →
+      [Fintype E₀] →
+        (E₀ → V) →
+          (E₀ → V) →
+            (E₀ → ℝ) → Set V → (V → ℤ) → ((n : ℕ) → (Half (Fin n) → V) → (Half (Fin n) → Half (Fin n)) → Prop) → ℝ :=
+fun {V} {E₀} [Fintype V] [Fintype E₀] src tgt b U s P =>
+  (total b fun n f =>
+      ↑(#({c ∈ cfg (posOf src tgt f) U s | P n (posOf src tgt f) c.2})) / ↑(choicesOff (posOf src tgt f) U s)) /
+    Zc src tgt b s
+def RotatorCurrents.prob₂.{u_1, u_2} : {V : Type u_1} →
+  {E₀ : Type u_2} →
+    [Fintype V] →
+      [Fintype E₀] →
+        (E₀ → V) →
+          (E₀ → V) →
+            (E₀ → ℝ) → (V → ℤ) → (V → ℤ) → ((n : ℕ) → (Half (Fin n) → V) → (Half (Fin n) → Half (Fin n)) → Prop) → ℝ :=
+fun {V} {E₀} [Fintype V] [Fintype E₀] src tgt b s₀ s P =>
+  (total b fun n f =>
+      ↑(#(orient (posOf src tgt f) s₀)) *
+        (↑(#({c ∈ cfg (posOf src tgt f) ∅ s | P n (posOf src tgt f) c.2})) / ↑(choicesOff (posOf src tgt f) ∅ s))) /
+    total b fun x f => ↑(#(orient (posOf src tgt f) s₀)) * ↑(#(orient (posOf src tgt f) s))
+def RotatorCurrents.angles.{u_3} : (V : Type u_3) → [Fintype V] → MeasureTheory.Measure (V → ℝ) :=
+fun V [Fintype V] => MeasureTheory.Measure.pi fun x => MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))
+def RotatorCurrents.spinZ.{u_1, u_2} : {V : Type u_1} →
+  {E₀ : Type u_2} → [Fintype V] → [Fintype E₀] → (E₀ → V) → (E₀ → V) → (E₀ → ℝ) → (V → ℤ) → ℂ :=
+fun {V} {E₀} [Fintype V] [Fintype E₀] src tgt b s =>
+  ∫ (θ : V → ℝ),
+    ↑(Real.exp (∑ e, b e * Real.cos (θ (src e) - θ (tgt e)))) * Complex.exp (Complex.I * ∑ v, ↑(s v) * ↑(θ v)) ∂angles V
+def RotatorCurrents.pairings.{u_1} : {V : Type u_1} → (V → V → ℝ) → List V → Finset V → ℝ :=
+fun {V} G x x_1 => List.brecOn (motive := fun x => Finset V → ℝ) x (pairings._f G) x_1
+def RotatorCurrents.half.{u_1, u_2} : {V : Type u_1} → {E : Type u_2} → [Fintype E] → (Half E → V) → V → ℕ :=
+fun {V} {E} [Fintype E] pos v => (deg pos v + 1) / 2
+def RotatorCurrents.loc.{u_1} : {V : Type u_1} → [Fintype V] → (V → ℕ) → (V → ℕ) → ℝ :=
+fun {V} [Fintype V] k K => ∏ v, ↑(k v)! / ↑(k v + K v)!
+def RotatorCurrents.ZK.{u_1, u_2} : {V : Type u_1} →
+  {E₀ : Type u_2} → [Fintype V] → [Fintype E₀] → (E₀ → V) → (E₀ → V) → (E₀ → ℝ) → (V → ℕ) → (V → ℤ) → ℝ :=
+fun {V} {E₀} [Fintype V] [Fintype E₀] src tgt b K s =>
+  total b fun x f => ↑(#(orient (posOf src tgt f) s)) * loc (half (posOf src tgt f)) K
+def RotatorCurrents.time.{u_1, u_2} : {V : Type u_1} → {E : Type u_2} → [Fintype E] → (Half E → V) → Set V → V → ℕ :=
+fun {V} {E} [Fintype E] pos U v => if v ∈ U then 0 else half pos v
+def RotatorCurrents.lift.{u_2, u_3} : {ι : Type u_2} → {κ : Type u_3} → (ι → κ) → Half ι → Half κ :=
+fun {ι} {κ} j h => (j h.1, h.2)
+def RotatorCurrents.IsWalk.{u_1, u_2} : {V : Type u_1} → {E : Type u_2} → (Half E → V) → (Half E → Half E) → V → Prop :=
+fun {V} {E} pos π x => ∃ h, pos h = x ∧ π h = h ∧ ∀ (g : Half E), Conn π h g
+def RotatorCurrents.walks.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → [Fintype E] → (Half E → V) → Set V → V → V → Finset ((E → Bool) × (Half E → Half E)) :=
+fun {V} {E} [Fintype E] pos U x y => {c ∈ cfg pos U (pt x - pt y) | IsWalk pos c.2 x}
+def RotatorCurrents.walkRange.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → [Fintype E] → (Half E → V) → (Half E → Half E) → V → Finset V :=
+fun {V} {E} [Fintype E] pos π x => image pos (strands pos π x)
+def RotatorCurrents.EndsAt.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → (Half E → V) → (Half E → Half E) → V → V → Prop :=
+fun {V} {E} pos π i y => ∃ h g, pos h = i ∧ π h = h ∧ pos g = y ∧ π g = g ∧ g ≠ h ∧ Conn π h g
+def RotatorCurrents.rangeLaw.{u_1, u_2} : {V : Type u_1} →
+  {E₀ : Type u_2} → [Fintype V] → [Fintype E₀] → (E₀ → V) → (E₀ → V) → (E₀ → ℝ) → V → V → Finset V → ℝ :=
+fun {V} {E₀} [Fintype V] [Fintype E₀] src tgt b x y A =>
+  prob src tgt b ∅ (pt x - pt y) fun x_1 pos π => walkRange pos π x = A
+def RotatorCurrents.meet.{u_1, u_2} : {V : Type u_1} →
+  {E₀ : Type u_2} → [Fintype V] → [Fintype E₀] → (E₀ → V) → (E₀ → V) → (E₀ → ℝ) → V → V → V → V → ℝ :=
+fun {V} {E₀} [Fintype V] [Fintype E₀] src tgt b x y z t =>
+  ∑ A, ∑ B, if Disjoint A B then 0 else rangeLaw src tgt b x y A * rangeLaw src tgt b z t B
+def RotatorCurrents.firstLaw.{u_1, u_2} : {V : Type u_1} →
+  {E₀ : Type u_2} → [Fintype V] → [Fintype E₀] → (E₀ → V) → (E₀ → V) → (E₀ → ℝ) → V → V → Finset V → ℝ :=
+fun {V} {E₀} [Fintype V] [Fintype E₀] src tgt b x v A =>
+  prob src tgt b {v} (pt x - pt v) fun x_1 pos π => walkRange pos π x = A
+def RotatorCurrents.firstPart.{u_1, u_2} : {V : Type u_1} →
+  {E₀ : Type u_2} → [Fintype V] → [Fintype E₀] → (E₀ → V) → (E₀ → V) → (E₀ → ℝ) → V → V → V → Finset V → ℝ :=
+fun {V} {E₀} [Fintype V] [Fintype E₀] src tgt b x y v A =>
+  prob src tgt b ∅ (pt x - pt y) fun x_1 pos π => Meets pos π x v ∧ walkRange pos (cutAt pos {v} π) x = A
+def RotatorCurrents.onlyAt.{u_1, u_2} : {V : Type u_1} →
+  {E₀ : Type u_2} → [Fintype V] → [Fintype E₀] → (E₀ → V) → (E₀ → V) → (E₀ → ℝ) → V → V → V → ℝ :=
+fun {V} {E₀} [Fintype V] [Fintype E₀] src tgt b x z v =>
+  if v = x ∨ v = z then 1 else ∑ A, ∑ B, if A ∩ B = {v} then firstLaw src tgt b x v A * firstLaw src tgt b z v B else 0
+def RotatorCurrents.free.{u_2} : {E : Type u_2} → (Half E → Half E) → Half E → Half E → Half E :=
+fun {E} π g k => if k = g ∨ k = π g then k else π k
+def RotatorCurrents.MeetsAfter.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → (Half E → V) → (Half E → Half E) → V → V → V → Prop :=
+fun {V} {E} pos π x u v =>
+  ∃ h g k, pos h = x ∧ π h = h ∧ pos g = u ∧ Conn (cutAt pos {u} π) h g ∧ pos k = v ∧ Conn (free π g) (π g) k
+def RotatorCurrents.free_orient.{u_1, u_2} : {V : Type u_1} →
+  {E : Type u_2} → [Fintype V] → [Fintype E] → (Half E → V) → Set V → (V → ℤ) → Finset (E → Bool) :=
+fun {V} {E} [Fintype V] [Fintype E] pos L s => {a | ∀ j ∈ L, div pos a j = s j}
+def RotatorCurrents.sheet.{u_1, u_2} : {V : Type u_1} → {E₀ : Type u_2} → (V → V) → (E₀ → V) → E₀ × Bool → V :=
+fun {V} {E₀} θ f q => if q.2 = true then θ (f q.1) else f q.1
+def RotatorCurrents.foldSum.{u_1} : {V : Type u_1} → (V → V) → Set V → (V → ℤ) → V → ℤ :=
+fun {V} θ L s v => if v ∈ L then s v + s (θ v) else if θ v = v then s v else 0
+@[reducible] def RotatorCurrents.Box : ℕ → ℕ → Type :=
+fun d M => Fin d → ↑(Set.Icc (-↑M) ↑M)
+def RotatorCurrents.Nb : {d M : ℕ} → Box d M → Box d M → Prop :=
+fun {d M} u w => ∑ k, |↑(u k) - ↑(w k)| = 1
+@[reducible] def RotatorCurrents.Bonds : ℕ → ℕ → Type :=
+fun d M => { q // Nb q.1 q.2 }
+def RotatorCurrents.boxMean : (d M : ℕ) → ℝ → (Box d M → ℤ) → ℝ :=
+fun d M β s => corr (fun q => (↑q).1) (fun q => (↑q).2) (fun x => β / 2) s
+def RotatorCurrents.mirror : {d M : ℕ} → Finset (Fin d) → Box d M → Box d M :=
+fun {d M} S w k => if k ∈ S then ⟨-↑(w k), ⋯⟩ else w k
+@meaning_pt : ∀ {V : Type u_1} [Fintype V] (x v : V), pt x v = if v = x then 1 else 0
+'meaning_pt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@meaning_corr : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ} (s : V → ℤ),
+  ↑(corr src tgt b s) =
+    (∫ (θ : V → ℝ),
+        ↑(Real.exp (∑ e, b e * Real.cos (θ (src e) - θ (tgt e)))) *
+          Complex.exp
+            (Complex.I *
+              ∑ v,
+                ↑(s v) *
+                  ↑(θ v)) ∂MeasureTheory.Measure.pi fun x => MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))) /
+      ∫ (θ : V → ℝ),
+        ↑(Real.exp (∑ e, b e * Real.cos (θ (src e) - θ (tgt e)))) *
+          Complex.exp
+            (Complex.I *
+              ∑ v,
+                ↑(0 v) *
+                  ↑(θ v)) ∂MeasureTheory.Measure.pi fun x => MeasureTheory.volume.restrict (Set.Ioc 0 (2 * Real.pi))
+'meaning_corr' depends on axioms: [propext, Classical.choice, Quot.sound]
+@meaning_prob : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ} (U : Set V) (s : V → ℤ) (P : (n : ℕ) → (Half (Fin n) → V) → (Half (Fin n) → Half (Fin n)) → Prop),
+  prob src tgt b U s P =
+    (∑' (n : ℕ),
+        ∑ f,
+          (∏ i, b (f i) / 2) / ↑n ! *
+            (↑(#({c ∈ cfg (posOf src tgt f) U s | P n (posOf src tgt f) c.2})) / ↑(choicesOff (posOf src tgt f) U s))) /
+      ∑' (n : ℕ), ∑ f, (∏ i, b (f i) / 2) / ↑n ! * ↑(#(orient (posOf src tgt f) s))
+'meaning_prob' depends on axioms: [propext, Classical.choice, Quot.sound]
+@meaning_cfg : ∀ {V : Type u_1} [Fintype V] {E : Type u_2} [inst : Fintype E] (pos : Half E → V) (U : Set V) (s : V → ℤ)
+  (c : (E → Bool) × (Half E → Half E)),
+  c ∈ cfg pos U s ↔
+    ((∀ (h : Half E), c.2 (c.2 h) = h) ∧
+        (∀ (h : Half E), pos (c.2 h) = pos h) ∧
+          (∀ (h : Half E), c.2 h ≠ h → out c.1 (c.2 h) = !out c.1 h) ∧
+            (∀ (h : Half E), pos h ∈ U → c.2 h = h) ∧
+              ∀ (h g : Half E), pos h ∉ U → pos g = pos h → c.2 h = h → c.2 g = g → out c.1 h = out c.1 g) ∧
+      ∀ (v : V), (∑ h with pos h = v, if out c.1 h = true then 1 else -1) = s v
+'meaning_cfg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@meaning_walk : ∀ {V : Type u_1} [Fintype V] {E : Type u_2} [inst : Fintype E] (pos : Half E → V) (π : Half E → Half E)
+  (x v : V),
+  (Meets pos π x v ↔
+      ∃ h g, pos h = x ∧ π h = h ∧ pos g = v ∧ Relation.ReflTransGen (fun h g => g = (h.1, !h.2) ∨ g = π h) h g) ∧
+    (v ∈ walkRange pos π x ↔ Meets pos π x v)
+'meaning_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@meaning_meet : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ} (x y z t : V),
+  meet src tgt b x y z t =
+    ∑ A,
+      ∑ B,
+        if Disjoint A B then 0
+        else
+          (prob src tgt b ∅ (pt x - pt y) fun x_1 pos π => walkRange pos π x = A) *
+            prob src tgt b ∅ (pt z - pt t) fun x pos π => walkRange pos π z = B
+'meaning_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_wick : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {k : ℕ} {x y : Fin k → V},
+      Function.Injective x →
+        Function.Injective y →
+          (∀ (i j : Fin k), x i ≠ y j) →
+            0 ≤
+                ∑ σ, ∏ i, (fun x y => corr src tgt b (pt x - pt y)) (x i) (y (σ i)) -
+                  corr src tgt b (∑ i, pt (x i) - ∑ i, pt (y i)) ∧
+              ∑ σ, ∏ i, (fun x y => corr src tgt b (pt x - pt y)) (x i) (y (σ i)) -
+                  corr src tgt b (∑ i, pt (x i) - ∑ i, pt (y i)) ≤
+                ∑ σ,
+                  (∑ i, ∑ j, if i < j then meet src tgt b (x i) (y (σ i)) (x j) (y (σ j)) else 0) *
+                    ∏ i, (fun x y => corr src tgt b (pt x - pt y)) (x i) (y (σ i))
+'main_wick' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_four : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x z y t : V},
+      x ≠ z →
+        x ≠ y →
+          x ≠ t →
+            z ≠ y →
+              z ≠ t →
+                y ≠ t →
+                  0 ≤
+                      (fun x y => corr src tgt b (pt x - pt y)) x y * (fun x y => corr src tgt b (pt x - pt y)) z t +
+                          (fun x y => corr src tgt b (pt x - pt y)) x t *
+                            (fun x y => corr src tgt b (pt x - pt y)) z y -
+                        corr src tgt b (pt x + pt z - pt y - pt t) ∧
+                    (fun x y => corr src tgt b (pt x - pt y)) x y * (fun x y => corr src tgt b (pt x - pt y)) z t +
+                          (fun x y => corr src tgt b (pt x - pt y)) x t *
+                            (fun x y => corr src tgt b (pt x - pt y)) z y -
+                        corr src tgt b (pt x + pt z - pt y - pt t) ≤
+                      ∑ v,
+                        ((fun x y v => corr src tgt b (pt x + pt y - 2 • pt v)) x y v *
+                            (fun x y v => corr src tgt b (pt x + pt y - 2 • pt v)) z t v +
+                          (fun x y v => corr src tgt b (pt x + pt y - 2 • pt v)) x t v *
+                            (fun x y v => corr src tgt b (pt x + pt y - 2 • pt v)) z y v)
+'main_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_visits : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x y v : V},
+      x ≠ y →
+        x ≠ v →
+          y ≠ v →
+            ((fun x y => corr src tgt b (pt x - pt y)) x y *
+                prob src tgt b ∅ (pt x - pt y) fun x_1 pos π => Meets pos π x v) =
+              (fun x y v => corr src tgt b (pt x + pt y - 2 • pt v)) x y v
+'main_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_weight : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x y : V},
+      x ≠ y →
+        ∀ (Q : Finset V → Prop),
+          (Zc src tgt b (pt x - pt y) * prob src tgt b ∅ (pt x - pt y) fun x_1 pos π => Q (walkRange pos π x)) =
+            ∑' (n : ℕ),
+              ∑ g,
+                (∏ i, b (g i) / 2) / ↑n ! *
+                  ((if Q (image (posOf src tgt g) univ) then ↑(#(walks (posOf src tgt g) ∅ x y)) else 0) *
+                    ∑' (m : ℕ),
+                      ∑ f,
+                        (∏ i, b (f i) / 2) / ↑m ! *
+                          (↑(#(orient (posOf src tgt f) 0)) *
+                            ∏ v,
+                              ↑(half (posOf src tgt f) v)! / ↑(half (posOf src tgt f) v + time (posOf src tgt g) ∅ v)!))
+'main_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_beside : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ (K : V → ℕ),
+      (∀ (K' : V → ℕ),
+          (∀ (v : V), K v = 0 ∨ K' v = 0) →
+            ZK src tgt b K 0 * ZK src tgt b K' 0 ≤ Zc src tgt b 0 * ZK src tgt b (K + K') 0) ∧
+        ∀ (s : V → ℤ), ZK src tgt b K s ≤ corr src tgt b s * ZK src tgt b K 0
+'main_beside' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_cut : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x y v : V},
+      x ≠ y →
+        x ≠ v →
+          ∀ (A : Finset V),
+            ((fun x y => corr src tgt b (pt x - pt y)) x y *
+                prob src tgt b ∅ (pt x - pt y) fun x_1 pos π =>
+                  Meets pos π x v ∧ walkRange pos (cutAt pos {v} π) x = A) ≤
+              ((fun x y => corr src tgt b (pt x - pt y)) x v *
+                  prob src tgt b {v} (pt x - pt v) fun x_1 pos π => walkRange pos π x = A) *
+                (fun x y => corr src tgt b (pt x - pt y)) v y
+'main_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_two_visits : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x y u v : V},
+      x ≠ y →
+        x ≠ u →
+          u ≠ y →
+            u ≠ v →
+              y ≠ v →
+                ((fun x y => corr src tgt b (pt x - pt y)) x y *
+                    prob src tgt b ∅ (pt x - pt y) fun x_1 pos π => MeetsAfter pos π x u v) ≤
+                  (fun x y => corr src tgt b (pt x - pt y)) x u *
+                    ((fun x y => corr src tgt b (pt x - pt y)) u v * (fun x y => corr src tgt b (pt x - pt y)) v y)
+'main_two_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_first : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x y z t : V},
+      x ≠ y →
+        z ≠ t →
+          (fun x y => corr src tgt b (pt x - pt y)) x y * (fun x y => corr src tgt b (pt x - pt y)) z t *
+              meet src tgt b x y z t ≤
+            ∑ v,
+              (fun x y => corr src tgt b (pt x - pt y)) x v * (fun x y => corr src tgt b (pt x - pt y)) v y *
+                  ((fun x y => corr src tgt b (pt x - pt y)) z v * (fun x y => corr src tgt b (pt x - pt y)) v t) *
+                onlyAt src tgt b x z v
+'main_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_pairings : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {k : ℕ} {x y : Fin k → V},
+      Function.Injective x →
+        Function.Injective y →
+          (∀ (i j : Fin k), x i ≠ y j) →
+            corr src tgt b (∑ i, pt (x i) - ∑ i, pt (y i)) ≤
+                ∑ σ, ∏ i, (fun x y => corr src tgt b (pt x - pt y)) (x i) (y (σ i)) ∧
+              ∀ (u w v : V),
+                u ≠ w →
+                  u ≠ v →
+                    w ≠ v →
+                      (fun x y v => corr src tgt b (pt x + pt y - 2 • pt v)) u w v ≤
+                        (fun x y => corr src tgt b (pt x - pt y)) u v * (fun x y => corr src tgt b (pt x - pt y)) v w
+'main_pairings' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_ginibre : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ (s r : V → ℤ),
+      0 ≤ corr src tgt b s ∧
+        2 * (corr src tgt b s * corr src tgt b r) ≤ corr src tgt b (s + r) + corr src tgt b (s - r) ∧
+          ∀ (b' : E₀ → ℝ), (∀ (e : E₀), b e ≤ b' e) → corr src tgt b s ≤ corr src tgt b' s
+'main_ginibre' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_two_currents : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ}
+  (s₁ s₂ : V → ℤ),
+  ∑' (n : ℕ),
+      ∑ f,
+        (∏ i, b (f i) / 2) / ↑n ! *
+          (↑(#(orient (posOf src tgt f) (s₁ + s₂))) * ↑(#(orient (posOf src tgt f) (s₁ - s₂)))) =
+    Zc src tgt b s₁ * Zc src tgt b s₂
+'main_two_currents' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_order : ∀ {V : Type u_1} {E : Type u_2} [inst : Fintype V] [inst_1 : Fintype E] {pos : Half E → V} {U : Set V}
+  {s : V → ℤ} {i p x : V},
+  p ∉ U →
+    x ∉ U →
+      i ∉ U →
+        p ≠ x →
+          s p = 0 →
+            s x = 0 →
+              s i = 1 →
+                #({c ∈ cfg pos U s | MeetsBefore pos c.2 i p x}) ≤
+                  #(orient pos (s - 2 • pt p + 2 • pt x)) * choicesOff pos U s
+'main_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_inside : ∀ {V : Type u_1} {E : Type u_2} [inst : Fintype V] [inst_1 : Fintype E] {pos : Half E → V} {X O x : V}
+  (B D : Finset V),
+  D ⊆ B →
+    (∀ (h : Half E), pos h ∈ B → pos (opp h) ∉ B → pos h ∈ D) →
+      X ≠ O →
+        X ∉ B →
+          O ∉ B →
+            x ∉ B →
+              X ≠ x →
+                O ≠ x →
+                  #({c ∈ cfg pos ∅ (pt X - pt O) | Inside pos c.2 X O x ↑B}) ≤
+                    (∑ q ∈ D,
+                        (∑ p ∈ D.erase q, #(orient pos (pt X + pt O - 2 • pt q - 2 • pt p + 2 • pt x)) +
+                          2 * #(orient pos (pt X + pt O - 2 • pt q - 2 • pt q + 2 • pt x)))) *
+                      choicesOff pos ∅ (pt X - pt O)
+'main_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_reflection : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {θ : V → V},
+      (∀ (v : V), θ (θ v) = v) →
+        ∀ {L : Set V},
+          (∀ v ∈ L, θ v ∉ L) →
+            (∀ (v : V), θ v = v ∨ v ∈ L ∨ θ v ∈ L) →
+              ∀ (ε : E₀ ≃ E₀),
+                (∀ (e : E₀),
+                    b (ε e) = b e ∧
+                      (src (ε e) = θ (src e) ∧ tgt (ε e) = θ (tgt e) ∨ src (ε e) = θ (tgt e) ∧ tgt (ε e) = θ (src e))) →
+                  (∀ (e : E₀),
+                      (src e ∈ L ∨ θ (src e) = src e) ∧ (tgt e ∈ L ∨ θ (tgt e) = tgt e) ∨
+                        (θ (src e) ∈ L ∨ θ (src e) = src e) ∧ (θ (tgt e) ∈ L ∨ θ (tgt e) = tgt e)) →
+                    ∀ {v y : V},
+                      v ∈ L →
+                        y ∈ L →
+                          (∀ (X O : V),
+                              θ X = X ∧ θ O = O ∨ θ X = O →
+                                corr src tgt b (pt X + pt O - pt v - pt y) ≤
+                                  corr src tgt b (pt X + pt O - pt v - pt (θ y))) ∧
+                            corr src tgt b (pt v - pt (θ y)) ≤ corr src tgt b (pt v - pt y)
+'main_reflection' depends on axioms: [propext, Classical.choice, Quot.sound]
+@meaning_box : ∀ {d M : ℕ} (β : ℝ) (s : Box d M → ℤ),
+  boxMean d M β s = corr (fun q => (↑q).1) (fun q => (↑q).2) (fun x => β / 2) s ∧
+    (∀ (u w : Box d M), Nb u w ↔ ∑ k, |↑(u k) - ↑(w k)| = 1) ∧
+      ∀ (S : Finset (Fin d)) (w : Box d M) (k : Fin d), ↑(mirror S w k) = if k ∈ S then -↑(w k) else ↑(w k)
+'meaning_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+@main_symmetric : ∀ {d M : ℕ} {β : ℝ},
+  0 ≤ β →
+    ∀ (j : Fin d) {X : Box d M},
+      (∀ (k : Fin d), k ≠ j → ↑(X k) = 0) →
+        ∀ (v : Box d M),
+          boxMean d M β (pt X + pt (mirror univ X) - 2 • pt v) ≤
+            boxMean d M β (pt X + pt (mirror univ X) - pt v - pt (mirror univ v))
+'main_symmetric' depends on axioms: [propext, Classical.choice, Quot.sound]
+@matchings : ∀ {V : Type u_1} {E : Type u_2} [inst : Fintype V] [inst_1 : Fintype E] {pos : Half E → V} (s : V → ℤ),
+  #(cfg pos ∅ s) = #(orient pos s) * choicesOff pos ∅ s ∧
+    ((∃ a, div pos a = s) → ∀ (v : V), (s v).natAbs ≤ 1 → choices pos s v = ((deg pos v + (s v).natAbs) / 2)!)
+'RotatorCurrents.matchings' depends on axioms: [propext, Classical.choice, Quot.sound]
+@lemma_two_count : ∀ {V : Type u_1} {E : Type u_2} [inst : Fintype V] [inst_1 : Fintype E] {pos : Half E → V}
+  {x y v : V},
+  x ≠ y →
+    x ≠ v →
+      y ≠ v →
+        #({c ∈ cfg pos ∅ (pt x - pt y) | Meets pos c.2 x v}) =
+          #(orient pos (pt x + pt y - 2 • pt v)) * choicesOff pos ∅ (pt x - pt y)
+'RotatorCurrents.lemma_two_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+@lemma_nine_a : ∀ {V : Type u_1} {E : Type u_2} [inst : Fintype V] [inst_1 : Fintype E] {pos : Half E → V} {U : Set V}
+  {s : V → ℤ} {i p x : V},
+  p ∉ U →
+    x ∉ U →
+      i ∉ U →
+        p ≠ x →
+          s p = 0 →
+            s x = 0 →
+              s i = 1 →
+                #({c ∈ cfg pos U s | MeetsBefore pos c.2 i p x}) ≤
+                  #(orient pos (s - 2 • pt p + 2 • pt x)) * choicesOff pos U s
+'RotatorCurrents.lemma_nine_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+@card_through : ∀ {V : Type u_1} {E : Type u_2} [inst : Fintype E] {pos : Half E → V} {v x X O : V} [inst_1 : Fintype V]
+  (Q : Finset V),
+  X ≠ O →
+    X ≠ x →
+      O ≠ x →
+        X ≠ v →
+          O ≠ v →
+            x ≠ v →
+              v ∉ Q →
+                x ∉ Q →
+                  X ∉ Q →
+                    O ∉ Q →
+                      #({c ∈ cfg pos ∅ (pt X - pt O) | Meets pos c.2 X x ∧ Through pos c.2 v Q}) ≤
+                        2 * #({c ∈ cfg pos ∅ (pt X - pt O) | Meets pos c.2 X x ∧ Meets pos c.2 X v}) +
+                          2 *
+                            ((∑ q ∈ Q, #(orient pos (pt X + pt O - 2 • pt x - 2 • pt v + 2 • pt q))) *
+                              choicesOff pos ∅ (pt X - pt O))
+'RotatorCurrents.card_through' depends on axioms: [propext, Classical.choice, Quot.sound]
+@card_inside : ∀ {V : Type u_1} {E : Type u_2} [inst : Fintype E] {pos : Half E → V} {x X O : V} [inst_1 : Fintype V]
+  (B D : Finset V),
+  D ⊆ B →
+    (∀ (h : Half E), pos h ∈ B → pos (opp h) ∉ B → pos h ∈ D) →
+      X ≠ O →
+        X ∉ B →
+          O ∉ B →
+            x ∉ B →
+              X ≠ x →
+                O ≠ x →
+                  #({c ∈ cfg pos ∅ (pt X - pt O) | Inside pos c.2 X O x ↑B}) ≤
+                    (∑ q ∈ D,
+                        (∑ p ∈ D.erase q, #(orient pos (pt X + pt O - 2 • pt q - 2 • pt p + 2 • pt x)) +
+                          2 * #(orient pos (pt X + pt O - 2 • pt q - 2 • pt q + 2 • pt x)))) *
+                      choicesOff pos ∅ (pt X - pt O)
+'RotatorCurrents.card_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+@flip_bijection : ∀ {V : Type u_1} {E : Type u_2} [inst : Fintype E] {pos : Half E → V} {o u x : V} (A : Set V),
+  x ≠ o →
+    x ≠ u →
+      o ≠ u →
+        Set.InvOn (fun c => (rev (flipped pos A x o c.2) c.1, c.2)) (fun c => (rev (flipped pos A x o c.2) c.1, c.2))
+            {c | c ∈ cfg pos {u} (pt x - pt o) ∧ Meets pos c.2 x u} {c | c ∈ cfg pos {u} (pt x + pt o - 2 • pt u)} ∧
+          Set.BijOn (fun c => (rev (flipped pos A x o c.2) c.1, c.2))
+            {c | c ∈ cfg pos {u} (pt x - pt o) ∧ Meets pos c.2 x u} {c | c ∈ cfg pos {u} (pt x + pt o - 2 • pt u)}
+'RotatorCurrents.flip_bijection' depends on axioms: [propext, Classical.choice, Quot.sound]
+@flip_good : ∀ {V : Type u_1} {E : Type u_2} [inst : Fintype E] {pos : Half E → V} {A B : Set V} {a a₀ : E → Bool}
+  {π : Half E → Half E} {o x : V},
+  Pairing pos a π →
+    Good pos A B x o π →
+      ∀ (e : E),
+        ((∃ t, pos (e, t) ∈ A) → (a₀ e = a e ↔ a₀ e ≠ rev (flipped pos A x o π) a e)) ∧
+          ((∃ t, pos (e, t) ∉ B) → (a₀ e = a e ↔ a₀ e = rev (flipped pos A x o π) a e))
+'RotatorCurrents.flip_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+@proposition_eight_e : ∀ {V : Type u_1} {E : Type u_2} [inst : Fintype V] [inst_1 : Fintype E] {pos : Half E → V}
+  {U : Set V} {s : V → ℤ} {u w w' : V},
+  u ∈ U →
+    w ∉ U →
+      w' ∉ U →
+        w ≠ w' →
+          s w = 0 →
+            s w' = 0 →
+              #({c ∈ cfg pos U s | LoopThrough pos c.2 u w w'}) ≤
+                (deg pos w / 2 + 1) * (deg pos w' / 2 + 1) *
+                  (#(orient pos (s - 2 • pt w + 2 • pt w')) * choicesOff pos U s)
+'RotatorCurrents.proposition_eight_e' depends on axioms: [propext, Classical.choice, Quot.sound]
+@currents : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ}
+  (s : V → ℤ),
+  ↑(corr src tgt b s) = spinZ src tgt b s / spinZ src tgt b 0 ∧
+    Summable fun n => ∑ f, wt b f * ↑(#(orient (posOf src tgt f) s))
+'RotatorCurrents.currents' depends on axioms: [propext, Classical.choice, Quot.sound]
+@spin_integral : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ} (s : V → ℤ), spinZ src tgt b s = ↑(2 * Real.pi) ^ Fintype.card V * ↑(Zc src tgt b s)
+'RotatorCurrents.spin_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+@identity_three_one : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ}
+  (s₁ s₂ : V → ℤ),
+  (total b fun x f => ↑(#(orient (posOf src tgt f) (s₁ + s₂))) * ↑(#(orient (posOf src tgt f) (s₁ - s₂)))) =
+    Zc src tgt b s₁ * Zc src tgt b s₂
+'RotatorCurrents.identity_three_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+@lemma_two : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x y v : V},
+      x ≠ y →
+        x ≠ v →
+          y ≠ v →
+            (corr src tgt b (pt x - pt y) * prob src tgt b ∅ (pt x - pt y) fun x_1 pos π => Meets pos π x v) =
+              corr src tgt b (pt x + pt y - 2 • pt v)
+'RotatorCurrents.lemma_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+@walk_order : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {U : Set V} {s : V → ℤ} {i p x : V},
+      p ∉ U →
+        x ∉ U →
+          i ∉ U →
+            p ≠ x →
+              s p = 0 →
+                s x = 0 →
+                  s i = 1 →
+                    (corr src tgt b s * prob src tgt b U s fun x_1 pos π => MeetsBefore pos π i p x) ≤
+                      corr src tgt b (s - 2 • pt p + 2 • pt x)
+'RotatorCurrents.walk_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+@second_visits : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ} {x o u : V},
+  (∀ (e : E₀), 0 ≤ b e) →
+    x ≠ o →
+      x ≠ u →
+        o ≠ u →
+          (corr src tgt b (pt x - pt o) *
+              prob₂ src tgt b (pt x - pt o) (pt x - pt o) fun x_1 pos π => Meets pos π x u) =
+            corr src tgt b (pt x - pt u) * corr src tgt b (pt u - pt o)
+'RotatorCurrents.second_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@second_order : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ} {x o u w : V},
+  (∀ (e : E₀), 0 ≤ b e) →
+    x ≠ o →
+      x ≠ u →
+        o ≠ u →
+          x ≠ w →
+            o ≠ w →
+              u ≠ w →
+                (corr src tgt b (pt x - pt o) *
+                    prob₂ src tgt b (pt x - pt o) (pt x - pt o) fun x_1 pos π => MeetsBefore pos π x u w) ≤
+                  corr src tgt b (pt x + pt w - pt o - pt u) * corr src tgt b (pt u - pt w)
+'RotatorCurrents.second_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+@strand_start : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ} {x o u w : V},
+  (∀ (e : E₀), 0 ≤ b e) →
+    x ≠ o →
+      x ≠ u →
+        o ≠ u →
+          x ≠ w →
+            o ≠ w →
+              u ≠ w →
+                (corr src tgt b (pt x - pt o) *
+                    prob₂ src tgt b (pt x - pt o) (pt x - pt o) fun x_1 pos π => MeetsBefore pos π x w u) ≤
+                  corr src tgt b (pt x + pt u - pt o - pt w) * corr src tgt b (pt w - pt u)
+'RotatorCurrents.strand_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+@strand_end : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ}
+  {x o u w : V},
+  (∀ (e : E₀), 0 ≤ b e) →
+    x ≠ o →
+      x ≠ u →
+        o ≠ u →
+          x ≠ w →
+            o ≠ w →
+              u ≠ w →
+                (corr src tgt b (pt x - pt o) *
+                    prob₂ src tgt b (pt x - pt o) (pt x - pt o) fun x pos π => MeetsBefore pos π o w u) ≤
+                  corr src tgt b (pt x + pt w - pt o - pt u) * corr src tgt b (pt u - pt w)
+'RotatorCurrents.strand_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+@sum_visits : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ}
+  {x v X O : V},
+  (∀ (e : E₀), 0 ≤ b e) →
+    X ≠ O →
+      X ≠ x →
+        O ≠ x →
+          (corr src tgt b (pt X - pt v) * corr src tgt b (pt O - pt v) *
+              prob₂ src tgt b (pt X + pt O - 2 • pt v) (pt X - pt O) fun x_1 pos π => Meets pos π X x) =
+            corr src tgt b (pt X + pt O - pt v - pt x) * corr src tgt b (pt x - pt v)
+'RotatorCurrents.sum_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@sum_visits_two : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ} {x y v X O : V},
+  (∀ (e : E₀), 0 ≤ b e) →
+    X ≠ O →
+      X ≠ x →
+        O ≠ x →
+          X ≠ y →
+            O ≠ y →
+              x ≠ y →
+                (corr src tgt b (pt X - pt v) * corr src tgt b (pt O - pt v) *
+                    prob₂ src tgt b (pt X + pt O - 2 • pt v) (pt X - pt O) fun x_1 pos π =>
+                      Meets pos π X x ∧ Meets pos π X y) ≤
+                  corr src tgt b (pt X + pt y - pt v - pt x) * corr src tgt b (pt O + pt x - pt v - pt y) +
+                    corr src tgt b (pt X + pt x - pt v - pt y) * corr src tgt b (pt O + pt y - pt v - pt x)
+'RotatorCurrents.sum_visits_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+@sum_through : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ}
+  {x v X O : V},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ (Q : Finset V),
+      X ≠ O →
+        X ≠ x →
+          O ≠ x →
+            X ≠ v →
+              O ≠ v →
+                x ≠ v →
+                  v ∉ Q →
+                    x ∉ Q →
+                      X ∉ Q →
+                        O ∉ Q →
+                          (corr src tgt b (pt X - pt v) * corr src tgt b (pt O - pt v) *
+                              prob₂ src tgt b (pt X + pt O - 2 • pt v) (pt X - pt O) fun x_1 pos π =>
+                                Meets pos π X x ∧ Through pos π v Q) ≤
+                            2 *
+                                (corr src tgt b (pt X - pt v) * corr src tgt b (pt O - pt v) *
+                                  prob₂ src tgt b (pt X + pt O - 2 • pt v) (pt X - pt O) fun x_1 pos π =>
+                                    Meets pos π X x ∧ Meets pos π X v) +
+                              2 *
+                                ∑ q ∈ Q,
+                                  corr src tgt b (pt X + pt O + pt q - 2 • pt v - pt x) * corr src tgt b (pt x - pt q)
+'RotatorCurrents.sum_through' depends on axioms: [propext, Classical.choice, Quot.sound]
+@sum_inside : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ}
+  {x v X O : V},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ (B D : Finset V),
+      D ⊆ B →
+        (∀ (e : E₀), (src e ∈ B → tgt e ∉ B → src e ∈ D) ∧ (tgt e ∈ B → src e ∉ B → tgt e ∈ D)) →
+          X ≠ O →
+            X ∉ B →
+              O ∉ B →
+                x ∉ B →
+                  X ≠ x →
+                    O ≠ x →
+                      (corr src tgt b (pt X - pt v) * corr src tgt b (pt O - pt v) *
+                          prob₂ src tgt b (pt X + pt O - 2 • pt v) (pt X - pt O) fun x_1 pos π =>
+                            Inside pos π X O x ↑B) ≤
+                        2 *
+                          ∑ q ∈ D,
+                            ∑ p ∈ D,
+                              corr src tgt b (pt X + pt O + pt x - pt v - pt p - pt q) *
+                                corr src tgt b (pt p + pt q - pt v - pt x)
+'RotatorCurrents.sum_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+@exists_end : ∀ {V : Type u_1} {E : Type u_2} [Fintype E] {pos : Half E → V} {a : E → Bool} {π : Half E → Half E},
+  Pairing pos a π → ∀ {h : Half E}, π h = h → ∃ g, π g = g ∧ Conn π h g ∧ g ≠ h ∧ out a g = !out a h
+'RotatorCurrents.exists_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+@prob_mem : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ (U : Set V) (s : V → ℤ) (P : (n : ℕ) → (Half (Fin n) → V) → (Half (Fin n) → Half (Fin n)) → Prop),
+      0 ≤ prob src tgt b U s P ∧ prob src tgt b U s P ≤ 1
+'RotatorCurrents.prob_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+@corr_zero : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) → corr src tgt b 0 = 1
+'RotatorCurrents.corr_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V_le : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x y v : V},
+      x ≠ y →
+        x ≠ v →
+          y ≠ v → corr src tgt b (pt x + pt y - 2 • pt v) ≤ corr src tgt b (pt x - pt v) * corr src tgt b (pt v - pt y)
+'RotatorCurrents.V_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ginibre : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ (s₁ s₂ : V → ℤ), 2 * (corr src tgt b s₁ * corr src tgt b s₂) ≤ corr src tgt b (s₁ + s₂) + corr src tgt b (s₁ - s₂)
+'RotatorCurrents.ginibre' depends on axioms: [propext, Classical.choice, Quot.sound]
+@moving_leg : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ (A : Finset V) (X y w : V),
+      (∑ x ∈ A, corr src tgt b (pt x + pt y - 2 • pt w) * corr src tgt b (pt x - pt X)) ^ 2 ≤
+        corr src tgt b (pt X + pt y - 2 • pt w) *
+          ∑ x ∈ A, ∑ x' ∈ A, corr src tgt b (pt x + pt x' + pt y - 2 • pt w - pt X) * corr src tgt b (pt x - pt x')
+'RotatorCurrents.moving_leg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@added_couplings : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} (b c : E₀ → ℝ)
+  (s : V → ℤ),
+  HasSum (fun n => ∑ g, wt c g * ∑ a, Zc src tgt b (s - div (posOf src tgt g) a)) (Zc src tgt (fun e => b e + c e) s)
+'RotatorCurrents.added_couplings' depends on axioms: [propext, Classical.choice, Quot.sound]
+@corr_mono : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b b' : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) → (∀ (e : E₀), b e ≤ b' e) → ∀ (s : V → ℤ), corr src tgt b s ≤ corr src tgt b' s
+'RotatorCurrents.corr_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+@pairing_step : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {s : V → ℤ} {i : V},
+      s i = 1 →
+        (∀ (v : V), s v < 0 → s v = -1) →
+          corr src tgt b s ≤ ∑ y with s y = -1, corr src tgt b (pt i - pt y) * corr src tgt b (s - pt i + pt y)
+'RotatorCurrents.pairing_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+@pairing_bound : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ (X : List V) (Y : Finset V),
+      X.Nodup →
+        (∀ x ∈ X, x ∉ Y) →
+          X.length = #Y →
+            corr src tgt b ((List.map pt X).sum - ∑ y ∈ Y, pt y) ≤
+              pairings (fun x y => corr src tgt b (pt x - pt y)) X Y
+'RotatorCurrents.pairing_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@four_points : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x z y t : V},
+      x ≠ z →
+        x ≠ y →
+          x ≠ t →
+            z ≠ y →
+              z ≠ t →
+                y ≠ t →
+                  corr src tgt b (pt x + pt z - pt y - pt t) ≤
+                    corr src tgt b (pt x - pt y) * corr src tgt b (pt z - pt t) +
+                      corr src tgt b (pt x - pt t) * corr src tgt b (pt z - pt y)
+'RotatorCurrents.four_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+@second_order_pairs : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x o u w : V},
+      x ≠ o →
+        x ≠ u →
+          o ≠ u →
+            x ≠ w →
+              o ≠ w →
+                u ≠ w →
+                  (corr src tgt b (pt x - pt o) *
+                      prob₂ src tgt b (pt x - pt o) (pt x - pt o) fun x_1 pos π => MeetsBefore pos π x u w) ≤
+                    (corr src tgt b (pt x - pt o) * corr src tgt b (pt w - pt u) +
+                        corr src tgt b (pt x - pt u) * corr src tgt b (pt w - pt o)) *
+                      corr src tgt b (pt u - pt w)
+'RotatorCurrents.second_order_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+@card_split : ∀ {V : Type u_1} {E : Type u_2} [inst : Fintype E] {pos : Half E → V} {U : Set V} {s : V → ℤ} {x y : V}
+  (p : E → Prop),
+  x ∉ U →
+    s x = 1 →
+      y ∈ U ∨ s y = -1 →
+        #({c ∈ cfg pos U s | EndsAt pos c.2 x y ∧ ∀ (e : E), p e ↔ e ∈ trace pos c.2 x}) =
+          #(walks (pos ∘ lift Subtype.val) U x y) * #(cfg (pos ∘ lift Subtype.val) U (s - pt x + pt y))
+'RotatorCurrents.card_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+@card_walk_split : ∀ {V : Type u_1} {E : Type u_2} [inst : Fintype E] {pos : Half E → V} {U : Set V} {s : V → ℤ}
+  {x y : V},
+  x ∉ U →
+    s x = 1 →
+      y ∈ U ∨ s y = -1 →
+        ∀ (Q : Finset V → Prop),
+          #({c ∈ cfg pos U s | EndsWith pos c.2 x y Q}) =
+            ∑ D,
+              (if Q (verts (pos ∘ lift Subtype.val)) then #(walks (pos ∘ lift Subtype.val) U x y) else 0) *
+                #(cfg (pos ∘ lift Subtype.val) U (s - pt x + pt y))
+'RotatorCurrents.card_walk_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+@convolution : ∀ {E₀ : Type u_1} [inst : Fintype E₀] {b : E₀ → ℝ} {h : Joint E₀},
+  Nameless h →
+    ∀ {C : ℝ},
+      (∀ (k m : ℕ) (g₁ : Fin k → E₀) (g₂ : Fin m → E₀), |h (Fin k) (Fin m) g₁ g₂| ≤ C * 2 ^ k * 2 ^ m) →
+        (total b fun n f => ∑ D, h ↥D { e // e ∉ D } (f ∘ Subtype.val) (f ∘ Subtype.val)) =
+          total b fun k g₁ => total b fun m g₂ => h (Fin k) (Fin m) g₁ g₂
+'RotatorCurrents.convolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+@local_time : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {b : E₀ → ℝ}
+  {c : (n : ℕ) → (Fin n → E₀) → ℝ} {C : ℝ},
+  (∀ (n : ℕ) (f : Fin n → E₀), |c n f| ≤ C * 2 ^ n) →
+    ∀ (k : (n : ℕ) → (Fin n → E₀) → V → ℕ),
+      (∀ (ρ : V → ℝ), (∀ (v : V), 0 ≤ ρ v) → (∀ (v : V), ρ v ≤ 1) → 0 ≤ total b fun n f => c n f * ∏ v, ρ v ^ k n f v) →
+        ∀ (K : V → ℕ), 0 ≤ total b fun n f => c n f * loc (k n f) K
+'RotatorCurrents.local_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+@beside_a_walk : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {s : V → ℤ} {C : ℝ},
+      0 ≤ C →
+        (∀ (b' : E₀ → ℝ), (∀ (e : E₀), 0 ≤ b' e) → (∀ (e : E₀), b' e ≤ b e) → corr src tgt b' s ≤ C) →
+          ∀ (K : V → ℕ), ZK src tgt b K s ≤ C * ZK src tgt b K 0
+'RotatorCurrents.beside_a_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@disjoint_walks : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {K K' : V → ℕ},
+      (∀ (v : V), K v = 0 ∨ K' v = 0) → ZK src tgt b K 0 * ZK src tgt b K' 0 ≤ Zc src tgt b 0 * ZK src tgt b (K + K') 0
+'RotatorCurrents.disjoint_walks' depends on axioms: [propext, Classical.choice, Quot.sound]
+@second_walk : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) → ∀ (s : V → ℤ) (K : V → ℕ), ZK src tgt b K s ≤ corr src tgt b s * ZK src tgt b K 0
+'RotatorCurrents.second_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@walk_split : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ}
+  {U : Set V} {s : V → ℤ} {x y : V},
+  x ∉ U →
+    s x = 1 →
+      y ∈ U ∨ s y = -1 →
+        (∀ v ∉ U, (s v).natAbs ≤ 1) →
+          ∀ {K : V → ℕ},
+            (∀ v ∈ U, K v = 0) →
+              ∀ (Q : Finset V → Prop),
+                (total b fun x_1 f =>
+                    ↑(#({c ∈ cfg (posOf src tgt f) U s | EndsWith (posOf src tgt f) c.2 x y Q})) /
+                        ↑(choicesOff (posOf src tgt f) U s) *
+                      loc (half (posOf src tgt f)) K) =
+                  total b fun x_1 g =>
+                    (if Q (verts (posOf src tgt g)) then ↑(#(walks (posOf src tgt g) U x y)) else 0) *
+                      ZK src tgt b (K + time (posOf src tgt g) U) (s - pt x + pt y)
+'RotatorCurrents.walk_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+@walk_law : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ}
+  {U : Set V} {x y : V},
+  (∀ (e : E₀), 0 ≤ b e) →
+    x ∉ U →
+      x ≠ y →
+        (∀ v ∈ U, v = y) →
+          ∀ (Q : Finset V → Prop),
+            (Zc src tgt b (pt x - pt y) * prob src tgt b U (pt x - pt y) fun x_1 pos π => Q (walkRange pos π x)) =
+              total b fun x_1 g =>
+                (if Q (verts (posOf src tgt g)) then ↑(#(walks (posOf src tgt g) U x y)) else 0) *
+                  ZK src tgt b (time (posOf src tgt g) U) 0
+'RotatorCurrents.walk_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+@rangeLaw_sum : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ (x y : V), Zc src tgt b (pt x - pt y) * ∑ A, rangeLaw src tgt b x y A = Zc src tgt b (pt x - pt y)
+'RotatorCurrents.rangeLaw_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+@disjoint_pairings : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {k : ℕ} (x y : Fin k → V),
+      Function.Injective x →
+        Function.Injective y →
+          (∀ (i j : Fin k), x i ≠ y j) →
+            ∀ (B : Finset V) (K : V → ℕ),
+              (∀ v ∉ B, K v = 0) →
+                apart (gA src tgt b) x y B * ZK src tgt b K 0 ≤ ZK src tgt b K (∑ i, pt (x i) - ∑ i, pt (y i))
+'RotatorCurrents.disjoint_pairings' depends on axioms: [propext, Classical.choice, Quot.sound]
+@wick_upper : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {k : ℕ} (x y : Fin k → V),
+      Function.Injective x →
+        Function.Injective y →
+          (∀ (i j : Fin k), x i ≠ y j) →
+            corr src tgt b (∑ i, pt (x i) - ∑ i, pt (y i)) ≤ ∑ σ, ∏ i, corr src tgt b (pt (x i) - pt (y (σ i)))
+'RotatorCurrents.wick_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+@wick_defect : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {k : ℕ} {x y : Fin k → V},
+      Function.Injective x →
+        Function.Injective y →
+          (∀ (i j : Fin k), x i ≠ y j) →
+            0 ≤ ∑ σ, ∏ i, corr src tgt b (pt (x i) - pt (y (σ i))) - corr src tgt b (∑ i, pt (x i) - ∑ i, pt (y i)) ∧
+              ∑ σ, ∏ i, corr src tgt b (pt (x i) - pt (y (σ i))) - corr src tgt b (∑ i, pt (x i) - ∑ i, pt (y i)) ≤
+                ∑ σ,
+                  (∑ i, ∑ j, if i < j then meet src tgt b (x i) (y (σ i)) (x j) (y (σ j)) else 0) *
+                    ∏ i, corr src tgt b (pt (x i) - pt (y (σ i)))
+'RotatorCurrents.wick_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+@tree_bound : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x z y t : V},
+      x ≠ z →
+        x ≠ y →
+          x ≠ t →
+            z ≠ y →
+              z ≠ t →
+                y ≠ t →
+                  0 ≤
+                      corr src tgt b (pt x - pt y) * corr src tgt b (pt z - pt t) +
+                          corr src tgt b (pt x - pt t) * corr src tgt b (pt z - pt y) -
+                        corr src tgt b (pt x + pt z - pt y - pt t) ∧
+                    corr src tgt b (pt x - pt y) * corr src tgt b (pt z - pt t) +
+                          corr src tgt b (pt x - pt t) * corr src tgt b (pt z - pt y) -
+                        corr src tgt b (pt x + pt z - pt y - pt t) ≤
+                      meet src tgt b x y z t * (corr src tgt b (pt x - pt y) * corr src tgt b (pt z - pt t)) +
+                        meet src tgt b x t z y * (corr src tgt b (pt x - pt t) * corr src tgt b (pt z - pt y))
+'RotatorCurrents.tree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@cut_at_first : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x y v : V},
+      x ≠ y →
+        x ≠ v →
+          ∀ (A : Finset V),
+            corr src tgt b (pt x - pt y) * firstPart src tgt b x y v A ≤
+              corr src tgt b (pt x - pt v) * firstLaw src tgt b x v A * corr src tgt b (pt v - pt y)
+'RotatorCurrents.cut_at_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+@first_vertex : ∀ {V : Type u_1} [Fintype V] {E : Type u_2} [inst : Fintype E] {pos : Half E → V} {a : E → Bool}
+  {π : Half E → Half E} {x : V} {B : Finset V},
+  Pairing pos a π →
+    x ∉ B →
+      ¬Disjoint (walkRange pos π x) B →
+        (∀ (h g : Half E), pos h = x → pos g = x → π h = h → π g = g → g = h) →
+          ∃ v ∈ B, Meets pos π x v ∧ walkRange pos (cutAt pos {v} π) x ∩ B = {v}
+'RotatorCurrents.first_vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+@first_common_vertex : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x y z t : V},
+      x ≠ y →
+        z ≠ t →
+          corr src tgt b (pt x - pt y) * corr src tgt b (pt z - pt t) * meet src tgt b x y z t ≤
+            ∑ v,
+              corr src tgt b (pt x - pt v) * corr src tgt b (pt v - pt y) *
+                  (corr src tgt b (pt z - pt v) * corr src tgt b (pt v - pt t)) *
+                onlyAt src tgt b x z v
+'RotatorCurrents.first_common_vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+@card_after : ∀ {V : Type u_1} {E : Type u_2} [inst : Fintype E] {pos : Half E → V} {x y u v : V} (p : E → Prop),
+  x ≠ y →
+    x ≠ u →
+      u ≠ y →
+        #({c ∈ cfg pos ∅ (pt x - pt y) |
+              MeetsAfter pos c.2 x u v ∧ ∀ (e : E), p e ↔ e ∈ trace pos (cutAt pos {u} c.2) x}) ≤
+          #(walks (pos ∘ lift Subtype.val) {u} x u) *
+            #({c ∈ cfg (pos ∘ lift Subtype.val) ∅ (pt u - pt y) | Meets (pos ∘ lift Subtype.val) c.2 u v})
+'RotatorCurrents.card_after' depends on axioms: [propext, Classical.choice, Quot.sound]
+@two_visits_V : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ} {x y u v : V},
+  (∀ (e : E₀), 0 ≤ b e) →
+    x ≠ y →
+      x ≠ u →
+        u ≠ y →
+          u ≠ v →
+            y ≠ v →
+              (corr src tgt b (pt x - pt y) * prob src tgt b ∅ (pt x - pt y) fun x_1 pos π => MeetsAfter pos π x u v) ≤
+                corr src tgt b (pt x - pt u) * corr src tgt b (pt u + pt y - 2 • pt v)
+'RotatorCurrents.two_visits_V' depends on axioms: [propext, Classical.choice, Quot.sound]
+@two_visits : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ}
+  {x y u v : V},
+  (∀ (e : E₀), 0 ≤ b e) →
+    x ≠ y →
+      x ≠ u →
+        u ≠ y →
+          u ≠ v →
+            y ≠ v →
+              (corr src tgt b (pt x - pt y) * prob src tgt b ∅ (pt x - pt y) fun x_1 pos π => MeetsAfter pos π x u v) ≤
+                corr src tgt b (pt x - pt u) * (corr src tgt b (pt u - pt v) * corr src tgt b (pt v - pt y))
+'RotatorCurrents.two_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@meet_visits : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x y z t : V},
+      x ≠ y →
+        z ≠ t →
+          corr src tgt b (pt x - pt y) * corr src tgt b (pt z - pt t) * meet src tgt b x y z t ≤
+            ∑ v, corr src tgt b (pt x + pt y - 2 • pt v) * corr src tgt b (pt z + pt t - 2 • pt v)
+'RotatorCurrents.meet_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@tree_bound_visits : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [inst_1 : Fintype E₀] {src tgt : E₀ → V}
+  {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x z y t : V},
+      x ≠ z →
+        x ≠ y →
+          x ≠ t →
+            z ≠ y →
+              z ≠ t →
+                y ≠ t →
+                  0 ≤
+                      corr src tgt b (pt x - pt y) * corr src tgt b (pt z - pt t) +
+                          corr src tgt b (pt x - pt t) * corr src tgt b (pt z - pt y) -
+                        corr src tgt b (pt x + pt z - pt y - pt t) ∧
+                    corr src tgt b (pt x - pt y) * corr src tgt b (pt z - pt t) +
+                          corr src tgt b (pt x - pt t) * corr src tgt b (pt z - pt y) -
+                        corr src tgt b (pt x + pt z - pt y - pt t) ≤
+                      ∑ v,
+                        (corr src tgt b (pt x + pt y - 2 • pt v) * corr src tgt b (pt z + pt t - 2 • pt v) +
+                          corr src tgt b (pt x + pt t - 2 • pt v) * corr src tgt b (pt z + pt y - 2 • pt v))
+'RotatorCurrents.tree_bound_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+@orient_double_le : ∀ {V : Type u_1} {E : Type u_2} [Fintype V] [inst : Fintype E] {pos : Half E → V} {x v : V},
+  x ≠ v → #(orient pos (2 • pt x - 2 • pt v)) ≤ #(orient pos 0)
+'RotatorCurrents.orient_double_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V_le_same : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {x v : V},
+      x ≠ v → corr src tgt b (2 • pt x - 2 • pt v) ≤ corr src tgt b (pt x - pt v) * corr src tgt b (pt v - pt x)
+'RotatorCurrents.V_le_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+@free_le : ∀ {V : Type u_1} {E : Type u_2} [inst : Fintype V] [inst_1 : Fintype E] {pos : Half E → V} {v y : V}
+  {L : Set V}, v ∈ L → y ∈ L → #(free_orient pos L (-pt v - pt y)) ≤ #(free_orient pos L (pt y - pt v))
+'RotatorCurrents.free_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@fold_count : ∀ {V : Type u_1} {E₀ : Type u_2} [inst : Fintype V] [Fintype E₀] {θ : V → V} {L : Set V} {fs ft : E₀ → V},
+  (∀ (v : V), θ (θ v) = v) →
+    (∀ v ∈ L, θ v ∉ L) →
+      (∀ (v : V), θ v = v ∨ v ∈ L ∨ θ v ∈ L) →
+        (∀ (e : E₀), fs e ∈ L ∨ θ (fs e) = fs e) →
+          (∀ (e : E₀), ft e ∈ L ∨ θ (ft e) = ft e) →
+            ∀ {n : ℕ} (g : Fin n → E₀) (s : V → ℤ),
+              ∑ t, #(orient (posOf (sheet θ fs) (sheet θ ft) fun i => (g i, t i)) s) =
+                #(orient (posOf fs ft g) (foldSum θ L s)) * #(free_orient (posOf fs ft g) L fun j => s j - s (θ j))
+'RotatorCurrents.fold_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+@reflection : ∀ {V : Type u_1} {E₀ : Type u_2} [Fintype V] [inst : Fintype E₀] {src tgt : E₀ → V} {b : E₀ → ℝ},
+  (∀ (e : E₀), 0 ≤ b e) →
+    ∀ {θ : V → V},
+      (∀ (v : V), θ (θ v) = v) →
+        ∀ {L : Set V},
+          (∀ v ∈ L, θ v ∉ L) →
+            (∀ (v : V), θ v = v ∨ v ∈ L ∨ θ v ∈ L) →
+              ∀ (ε : E₀ ≃ E₀),
+                (∀ (e : E₀),
+                    b (ε e) = b e ∧
+                      (src (ε e) = θ (src e) ∧ tgt (ε e) = θ (tgt e) ∨ src (ε e) = θ (tgt e) ∧ tgt (ε e) = θ (src e))) →
+                  (∀ (e : E₀),
+                      (src e ∈ L ∨ θ (src e) = src e) ∧ (tgt e ∈ L ∨ θ (tgt e) = tgt e) ∨
+                        (θ (src e) ∈ L ∨ θ (src e) = src e) ∧ (θ (tgt e) ∈ L ∨ θ (tgt e) = tgt e)) →
+                    ∀ {v y : V},
+                      v ∈ L →
+                        y ∈ L →
+                          (∀ (X O : V),
+                              θ X = X ∧ θ O = O ∨ θ X = O →
+                                corr src tgt b (pt X + pt O - pt v - pt y) ≤
+                                  corr src tgt b (pt X + pt O - pt v - pt (θ y))) ∧
+                            corr src tgt b (pt v - pt (θ y)) ≤ corr src tgt b (pt v - pt y)
+'RotatorCurrents.reflection' depends on axioms: [propext, Classical.choice, Quot.sound]
+@symmetric_ends : ∀ {d M : ℕ} {β : ℝ},
+  0 ≤ β →
+    ∀ (j : Fin d) {X : Box d M},
+      (∀ (k : Fin d), k ≠ j → ↑(X k) = 0) →
+        ∀ (v : Box d M),
+          boxMean d M β (pt X + pt (mirror univ X) - 2 • pt v) ≤
+            boxMean d M β (pt X + pt (mirror univ X) - pt v - pt (mirror univ v))
+'RotatorCurrents.symmetric_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
