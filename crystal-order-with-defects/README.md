@@ -4,7 +4,7 @@ Arhan Canli
 
 | file | content |
 |---|---|
-| `crystal-order-with-defects.pdf`, `crystal-order-with-defects.tex` | the paper (version 2, 22 pages) and its source |
+| `crystal-order-with-defects.pdf`, `crystal-order-with-defects.tex` | the paper (version 3) and its source |
 | `check_facts.py` | exact checks of the finite algebraic facts used in Sections 2, 3 and 5 |
 | `check_facts.log` | its output |
 | `toy_count_1d.py`, `toy_count_2d.py` | brute-force tests of the counting of configurations (Propositions 4.6 and 6.1) in small discrete models |
@@ -40,6 +40,10 @@ defects has diameter at most rho and carries no disclination. The rule is a cons
   Michelen, December 2026, not checked by us) states crystallisation for hard spheres in four dimensions without any rule.
 
 ## Changes
+
+Version 3, 31 December 2026: one reference added; no change of results. X. Sun (27 December 2026, doi 10.5281/zenodo.25692425) states a
+crystalline Gibbs state in three dimensions at positive temperature, without any rule, for a pair force with a hard core. If it is right, it
+is stronger in kind than Theorem 1.1. We have not checked it.
 
 Version 2, 25 December 2026: references added and corrected; no change of results. Version 1 (24 December 2026) had missed the work of 18 December 2026
 named above and said that the combination of its properties had not been found elsewhere; the abstract, the introduction and the sentences on what is open
