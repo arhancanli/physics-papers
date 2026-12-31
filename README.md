@@ -219,6 +219,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Reflection positivity and doping exclude each other when charge crosses the mirror | `mirror-forces-half-filling/` | complete |
 | Three inequalities for clean weak-coupling superconductors that a laboratory can test | `superconductor-inequalities/` | complete |
 | The minimal conductivity of long clean graphene strips is a maximum over fixed contacts that keep the valleys apart | `graphene-contact-ceiling/` | complete |
+| Exact omnigenity on an irrational surface of a smooth plasma equilibrium forces quasisymmetry | `omnigenity-forces-quasisymmetry/` | complete |
 
 More papers are added when their last checks are done.
 
