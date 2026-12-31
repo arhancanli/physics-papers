@@ -199,6 +199,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Occupation numbers and the averaged edge propagator of the Laughlin state: the exponent m | `laughlin-edge-exponent/` | complete |
 | Gaussian scaling limits of the four-dimensional plane rotator, uniformly up to the critical point from below | `rotator-gaussian-limits/` | complete |
 | Fractional charge and averaged fractional statistics of quasi-holes in the Laughlin wave function | `laughlin-fractional-statistics/` | complete |
+| Linear stability of a rotating spiral wave of the Barkley model in the whole plane: a computer-assisted proof in a weighted space | `spiral-wave-linear-stability/` | complete |
 
 More papers are added when their last checks are done.
 

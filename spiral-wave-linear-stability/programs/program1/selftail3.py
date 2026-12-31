@@ -1,0 +1,12 @@
+"""Self-test of tail3.py: for g=c e^{i x r} the function W=(A0+s A1)g is explicit (symbols X0,Y0 and their lam-derivatives); P(l0+s) is applied to it by differences in r with the potentials of the full series, and compared with g+(e0+s e1+s^2 e2+s^3 e3)g. usage: selftail3.py SER.npz"""
+import sys, os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from tail3 import *
+ser=np.load(sys.argv[1]); T=Tail(ser,4.85,29.,.8,20,9); rg=np.random.default_rng(3); L,j,k,a,om,D,TU,TV,lo=T.L,T.j,T.k,T.a,T.om,T.D,T.TU,T.TV,T.lo; N=int(ser["N"]); mq=np.arange(-N,N+1); Kq=1/(1-1j*om*mq); g_=2048; th=lambda c:(np.fft.ifft(np.r_[c[N:],np.zeros(g_-len(c)),c[:N]])*g_).real; jo=np.arange(-T.Mo,T.Mo+1); idx=(jo[:,None]-j[None])%g_; worst=0
+for l0,s,x,r0,n in ((-.1+.3j,.05-.03j,.7,40.,100),(.4,-.1+.1j,-2.3,34.,20),(-.05-.5j,.1j,6.,80.,280)):
+    T.setlam(l0); c=rg.normal(size=L)+1j*rg.normal(size=L); c/=np.linalg.norm(c); mu=T.eta+1j*x; d,R=T.base(mu); e0,e1,e2,e3,aux=T.symbols(d,R); f=T.coefs(d,R); lm=T.lm; two=max(np.abs(T.coef(u)-v).max() for A,B in zip((e0,e1,e2,e3),f) for u,v in zip(A,B)); assert two<1e-10,two; nd=T.nd
+    at=lambda Z,l: np.tensordot([Ch.chebval(2*l/lm-1,np.eye(nd)[i]) for i in range(nd)],T.coef(Z),(0,0)); Z=[aux[0][0]+s*aux[1][0],aux[0][2]+s*aux[1][2]]; W_=lambda r: (at(Z[0],n/r)@c+at(Z[1],n/r)@c/r)*np.exp(1j*x*r); h=.02
+    st=[W_(r0+q*h) for q in (-3,-2,-1,0,1,2,3)]; D2=(2*st[0]-27*st[1]+270*st[2]-490*st[3]+270*st[4]-27*st[5]+2*st[6])/(180*h*h); D1=(-st[0]+9*st[1]-45*st[2]+45*st[4]-9*st[5]+st[6])/(60*h); y=st[3]; lam=l0+s; K=1/(1+lam-1j*om*j); ij=1j*j
+    J=len(a); ar=sum(a[i]*r0**-i for i in range(J)); ap=sum(-i*a[i]*r0**(-i-1) for i in range(J)); U=sum(ser["Q"][i,0]*r0**-i for i in range(J)); uu,vv=th(U),th(U*Kq); ww=uu-(vv+B_)/A_; fu=((1-2*uu)*ww+uu*(1-uu))/E_; fv=-uu*(1-uu)/(A_*E_); ft=lambda f: np.fft.fft(f)/g_; pot=ft(fu)[idx]+ft(fv)[idx]*K
+    lin=D2+2*(ar*ij+T.eta)*D1+(ap*ij+(ar*ij+T.eta)**2)*y+((ij+1j*n)**2+.25)/r0**2*y+(1j*om*j-lam)*y; res=pot@y; res[lo]+=lin; g0=np.zeros(2*T.Mo+1,complex); g0[lo]=c*np.exp(1j*x*r0)
+    err=sum(sum(at(E,n/r0)*r0**-q for q,E in enumerate(e))*s**p for p,e in enumerate((e0,e1,e2,e3)))@c*np.exp(1j*x*r0); dif=np.linalg.norm(res-g0-err); worst=max(worst,dif/max(1e-3,abs(s)**3)); print("lam0",l0,"s",s,"r",r0,"n",n,"|P W-g| %.5e |error symbols| %.5e difference %.1e (|s|^4=%.1e, |s|^2/r^2=%.1e)"%(np.linalg.norm(res-g0),np.linalg.norm(err),dif,abs(s)**4,abs(s)**2/r0**2))
+print("RESULT selftail3: difference/max(.001,|s|^3) %.1e: %s"%(worst,"PASS" if worst<.5 else "FAIL"))

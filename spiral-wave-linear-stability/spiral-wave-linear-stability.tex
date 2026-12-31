@@ -1,0 +1,719 @@
+% The author line, the statement on AI and the date are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperAIStatement}{The proofs and the programs of this paper were made by AI systems; no human specialist has checked them.}
+\newcommand{\PaperDate}{31 December 2026}
+% The last numbers are entered in numbers.tex, nowhere else. The switch \ifcert follows from them.
+\input{numbers.tex}
+\def\emptynumber{}\def\yes{yes}
+\newif\ifcert \certtrue \newif\iffilled \filledtrue \newif\ifcoreB \coreBfalse \newif\ifwaveB \waveBfalse
+\def\threeslash{///}\def\jthree#1#2#3#4\stop{\def\jrest{#4}\ifx\jrest\threeslash\ifnum1#1#2#3<1950 \else\certfalse\fi\else\certfalse\fi}
+\def\jtest#1{\ifx#1\emptynumber\filledfalse\certfalse\else\expandafter\jthree#1///\stop\fi}
+\jtest\jZAA\jtest\jZAB\jtest\jZBA\jtest\jZBB\jtest\jOAA\jtest\jOAB\jtest\jOBA\jtest\jOBB
+\ifx\waveB\yes\waveBtrue\else\certfalse\fi \ifx\coreB\yes\coreBtrue\else\certfalse\fi \ifx\checkedtext\yes\else\certfalse\fi
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,graphicx}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{remark}[theorem]{Remark}
+\newtheoremstyle{cert}{6pt}{6pt}{}{}{\bfseries}{.}{ }{\thmname{#1}\thmnote{ #3}}
+\theoremstyle{cert}\newtheorem*{certificate}{Certificate}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}\newcommand{\dd}{\,\mathrm d}\newcommand{\ee}{\mathrm e}\newcommand{\ii}{\mathrm i}
+\newcommand{\om}{\omega}\newcommand{\oms}{\omega_*}\newcommand{\omc}{\omega_{\mathrm c}}\newcommand{\la}{\lambda}
+\newcommand{\abs}[1]{\lvert #1\rvert}\newcommand{\pr}[2]{\langle #1,#2\rangle}
+\newcommand{\Lc}{\mathcal L}\newcommand{\Bc}{\mathcal B}\newcommand{\Dc}{\mathcal D}\newcommand{\St}{\widetilde S}
+\newcommand{\Ac}{A_{\mathrm c}}\newcommand{\At}{A_{\mathrm t}}\newcommand{\Ae}{A_{\mathrm e}}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\cert}[1]{\textup{(#1)}}
+\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}\DeclareMathOperator{\ran}{ran}\DeclareMathOperator{\diag}{diag}\DeclareMathOperator{\adj}{adj}\DeclareMathOperator{\Op}{Op}
+\newcommand{\open}{\textcolor{red!70!black}{open}}
+\newcommand{\jv}[1]{\ifx#1\emptynumber\open\else$.#1$\fi}
+\title[Linear stability of a rotating spiral wave]{Linear stability of a rotating spiral wave of the Barkley model in the whole plane: a computer-assisted proof in a weighted space}
+\author{\PaperAuthor}
+\date{\PaperDate}
+\subjclass[2020]{Primary 35B35, 35K57; Secondary 35P15, 47A10, 65G20, 92C10}
+\keywords{spiral waves, excitable media, Barkley model, linear stability, spectrum, weighted spaces, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+Spiral waves in chemical solutions and in heart muscle turn for a long time; so small disturbances must not destroy them. We study this question for the linearized equation of one spiral: the rigidly rotating one-armed spiral wave of the Barkley model, a caricature of excitable media, in the whole plane, at the parameters $a=0.8$, $b=0.05$, $\eps=0.03$. Its existence was proved in an earlier paper. In the space $L^2$ with the weight $\ee^{-1.6\,r}$ the linearization \ifcert has \else is shown to have, provided that the numerical certificates listed below hold, \fi in the half plane $\re\la\ge-1/10$ no spectrum except three simple eigenvalues $0$ and $\pm\ii\om$, which come from turning and shifting the spiral. Consequently every solution of the linearized equation that is bounded at the beginning approaches, in each bounded region and at the rate $\ee^{-t/10}$, a small rotation and a small shift of the spiral. The weight is essential: it allows a disturbance to run outwards along the arm without becoming smaller. Without a weight there is no unstable spectrum either, but there is no gap. Nothing is proved about the nonlinear equation, and the second variable of the model does not diffuse. The proof inverts the linearized operator approximately in three regions, glues the three inverses together with a total error of at most $0.984$ in a suitable norm, and counts the eigenvalues near $0$ and $\ii\om$ by the winding number of a small determinant. The inequalities between numbers and matrices are checked by two separately written programs. \ifcert\else \emph{Not all of these computations are complete; Table~\ref{tab:cert} says which are missing, and until then this paper proves an implication only.} \fi
+
+\PaperAIStatement
+\end{abstract}
+\maketitle
+\ifcert\else\begin{center}\fbox{\parbox{.93\textwidth}{\centering\small\color{red!70!black} Draft. The text states an implication, not a theorem about the spiral: \iffilled the last numbers have been entered, but not every condition in the file \file{numbers.tex} is met.\else the counting of Section~\ref{sec:count} with the published programs\ifwaveB\else, the wave train in program~2\fi\ifcoreB\else{} and the core certificates of program~2 with the final quadrature rule\fi{} are missing (Table~\ref{tab:cert}, file \file{numbers.tex}).\fi}}\end{center}\fi
+
+\section{Introduction}\label{sec:intro}
+\subsection{The question}
+Rotating spiral waves are seen in thin layers of the Belousov--Zhabotinsky reaction \cite{ZZ70,Winfree72} and in isolated heart muscle \cite{DPSBJ92}. A pattern that one can watch for a long time has to survive small disturbances. What does this mean for a solution of a partial differential equation in the plane? Two remarks fix the meaning used here.
+
+(1) The equation does not prefer any point or direction of the plane. The spiral, turned a little or shifted a little, is again a solution. A disturbance can therefore not be expected to die out completely: a small rotation and a small shift may remain.
+
+(2) The spiral sends waves outwards. A disturbance of the waves is carried away along the arm with the group velocity of the waves, and nothing forces it to become smaller on the way. It only leaves every bounded region. In the whole plane one can therefore not expect a uniform decay, only a decay in every bounded region.
+
+So the question is: \emph{does a small disturbance die out in every bounded region, up to a small rotation and a small shift?} We treat the linearized equation, in which disturbances are infinitely small, for one spiral of one model.
+
+\subsection{The model and the result}
+The model of Barkley \cite{Barkley91} is
+\begin{equation}\label{eq:model}
+u_t=\Delta u+f(u,v),\qquad v_t=u-v,\qquad f(u,v)=\frac1\eps\,u(1-u)\Bigl(u-\frac{v+b}a\Bigr)\qquad\text{on }\R^2,
+\end{equation}
+with $a=\frac45$, $b=\frac1{20}$, $\eps=\frac3{100}$ throughout. The second variable does not diffuse. In \cite{exist} the following is proved with the help of a computer (also by AI systems, without a check by a human specialist): there are a number $\oms$ with $\abs{\oms-\omc}\le3\cdot10^{-10}$, $\omc=1.3660379085573$, and a bounded smooth solution $u=U_*(r,\theta-\oms t)$, $v=V_*(r,\theta-\oms t)$ of \eqref{eq:model} in polar coordinates $(r,\theta)$ with
+\begin{equation}\label{eq:far}
+U_*(r,\theta)=Q(\theta+kr+\gamma\log r)+O(1/r)\qquad(r\to\infty),
+\end{equation}
+where $Q$ is not constant and has the least period $2\pi$, $k\in[.4642374467,.4642374471]$ and $\gamma\in[.18590475,.18590476]$. No rotation of the plane by an angle in $(0,2\pi)$ leaves $U_*$ invariant. This solution is a one-armed spiral that turns like a wheel. In the frame that rotates with it, the linearized equation is $w_t=\Lc w$ for $w=(u,v)$ with
+\begin{equation}\label{eq:L}
+\Lc(u,v)=\bigl(\Delta u+\oms\partial_\theta u+f_uu+f_vv,\;\;\oms\partial_\theta v+u-v\bigr),\qquad f_u,f_v\text{ taken at }(U_*,V_*)(r,\theta).
+\end{equation}
+
+Let $\rho(r)=0$ for $r\le1$, $\rho=.4(r-1)^2$ for $1\le r\le2$, $\rho=.8(r-1.5)$ for $r\ge2$, and let $X$ be the space of pairs with
+\[ \abs w_X^2=\int_{\R^2}\ee^{-2\rho}\bigl(\abs u^2+\abs v^2\bigr)\dd x<\infty .\]
+This is the space $L^2(\R^2;\ee^{-1.6\,r}\dd x)^2$ with an equivalent norm. It contains all bounded functions, and even functions that grow like $\ee^{sr}$ with $s<.8$. Let
+\[ \Dc=\{y\in H^2(\R^2):\partial_\theta y\in L^2(\R^2)\}. \]
+
+\begin{theorem}\label{thm:main}
+\ifcert\else Assume that the certificates \cert{B}, \cert{F}, \cert{C}, \cert{T}, \cert{E} and \cert{S} of Section~\ref{sec:division} hold; Table~\ref{tab:cert} says which of the computations are complete. \fi Let $\Lc$ have the domain of all $(u,v)$ with $\ee^{-\rho}u\in\Dc$ and $\ee^{-\rho}v,\ \partial_\theta(\ee^{-\rho}v)\in L^2(\R^2)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item $\Lc$ generates a strongly continuous semigroup $\ee^{t\Lc}$ on $X$.
+\item Every $\la$ with $\re\la\ge-\frac1{10}$ other than $0,\ \ii\oms,\ -\ii\oms$ belongs to the resolvent set of $\Lc$ in $X$. For every $d>0$ the norm of $(\la-\Lc)^{-1}$ is bounded on the half plane $\re\la\ge-\frac1{10}$ without the three discs of radius $d$ around these points.
+\item $0,\ \ii\oms,\ -\ii\oms$ are algebraically simple eigenvalues of $\Lc$, with the eigenfunctions $\partial_\theta(U_*,V_*)$, $(\partial_1+\ii\partial_2)(U_*,V_*)$ and $(\partial_1-\ii\partial_2)(U_*,V_*)$.
+\item Let $\Pi_*$ be the spectral projection that belongs to these three eigenvalues; its rank is $3$. There is a constant $C$ with
+\[ \abs{\ee^{t\Lc}(1-\Pi_*)w}_X\le C\,\ee^{-t/10}\abs w_X\qquad\text{for all }w\in X,\ t\ge0 .\]
+\end{enumerate}
+\end{theorem}
+The constant $C$ is not computed. The three eigenfunctions are the derivatives of the family of turned and shifted spirals; so (iv) has the following meaning.
+
+\begin{corollary}[decay in every bounded region]\label{cor:local}
+\ifcert For \else Under the assumption of Theorem~\ref{thm:main}, for \fi every $w\in X$, in particular every bounded $w$, there are numbers $c_0,c_+,c_-$ such that for all $R>0$ and $t\ge0$ the norm in $L^2(\{\abs x<R\})$ of
+\[ \ee^{t\Lc}w-c_0\,\partial_\theta(U_*,V_*)-c_+\ee^{\ii\oms t}(\partial_1+\ii\partial_2)(U_*,V_*)-c_-\ee^{-\ii\oms t}(\partial_1-\ii\partial_2)(U_*,V_*) \]
+is at most $C\,\ee^{.8R}\,\ee^{-t/10}\abs w_X$.
+\end{corollary}
+The factor $\ee^{.8R}$ belongs to the statement: at the distance $R$ the decay is guaranteed only from the time $t=8R$ on. In the frame at rest the factors $\ee^{\pm\ii\oms t}$ disappear and the two last terms are a constant shift of the spiral: near its centre the disturbed spiral becomes the old spiral, slightly turned and shifted. It does not return to the old centre.
+
+Without a weight the spectrum touches the imaginary axis, because waves of small wave number are damped only weakly.
+
+\begin{theorem}\label{thm:zero}
+\ifcert\else Assume in addition that certificate \cert{W} holds. \fi In $L^2(\R^2)^2$, without weight, the spectrum of $\Lc$ in the closed half plane $\re\la\ge0$ is exactly the set $\{\ii\oms n:n\in\Z\}$, and these points belong to the essential spectrum.
+\end{theorem}
+So there is no unstable spectrum without weight either, but no gap and no uniform exponential rate. The input for this theorem, besides Theorem~\ref{thm:main}, is a statement about the waves far from the centre.
+
+\begin{theorem}[the wave train]\label{thm:train}
+\ifcert\else Assume that certificate \cert{W} holds. \fi Let $\abs{\om-\omc}\le3\cdot10^{-10}$, and let $Q(kx_1-\om t)$ be the wave train of \cite{exist} for this $\om$. For disturbances $\ee^{\la t+\ii(gx_1+lx_2)}w(kx_1-\om t)$ with $2\pi$-periodic $w$ and real $g,l$, $\abs g\le k/2$:
+\textup{(a)} every eigenvalue satisfies $\re\la\le-\frac1{10}\min(1,g^2+l^2)$;
+\textup{(b)} for $g=l=0$ the eigenvalue $0$ is algebraically simple and is the only one with $\re\la\ge-\frac15$.
+\end{theorem}
+Theorem~\ref{thm:main} does not use Theorem~\ref{thm:train}.
+
+\subsection{What is not shown}\label{sec:not}
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{The nonlinear equation.} It is not proved that a solution of \eqref{eq:model} that starts close to the spiral stays close to it or converges to it. The space $X$ is not closed under multiplication, so Theorem~\ref{thm:main} does not give this by itself.
+\item \emph{A second variable that diffuses.} In \eqref{eq:model} the variable $v$ does not diffuse, and the proof uses this. The known nonlinear theorems (Section~\ref{sec:earlier}) need diffusion in every component.
+\item \emph{Uniform decay in the plane.} It is not to be expected, and it is not claimed: the weight allows a disturbance to run outwards without becoming smaller. It is also not shown that $\ee^{t\Lc}$ is bounded in $L^2$ without weight.
+\item \emph{Other parameters.} Only one set $(a,b,\eps)$ is treated, not even a neighbourhood of it. Nothing is said about spirals whose centre moves (meandering), about uniqueness, or about scroll waves in three dimensions.
+\item \emph{The size of $C$.} It is finite, and that is all.
+\item \emph{Hearts and test tubes.} Model \eqref{eq:model} is a caricature; nothing follows for heart tissue or for a real chemical reaction.
+\end{itemize}
+
+\subsection{Earlier work}\label{sec:earlier}
+\emph{Computations.} That rotating spirals of this kind of model are linearly stable at suitable parameters is known from computations since Barkley \cite{Barkley92} (1992); Wheeler and Barkley \cite{WB06} (2006) computed spectra of spirals on large disks and in the plane. So the picture is old; what is added here is a proof for one spiral.
+
+\emph{Theory with the spectrum as a hypothesis.} Sandstede and Scheel \cite{SS} (2023) developed a theory of spirals in the plane and on large disks, among other things of their spectra in weighted spaces. The existence of the spiral and the position of its spectrum are hypotheses there. Beyn and Lorenz \cite{BL08} (2008) treat the nonlinear stability of rotating patterns in parabolic systems.
+
+\emph{Nonlinear theorems of 2026.} Song \cite{Song} (19 November 2026) considers $u_t=D\Delta u+F(u)$ in the plane with $D=\diag(d_1,\dots,d_N)$ and \emph{every} $d_j>0$, and a one-armed spiral with the following properties: an expansion in the far field with a smooth family of wave trains; damping of the wave trains, quadratic at small wave numbers; and, for some $\kappa>0$, in $L^2(\ee^{-2\kappa r}\dd x)$ only the eigenvalues $0,\pm\ii\om$ with nonnegative real part, each algebraically simple, the essential spectrum lying to the left. The conclusion is that after a small localized disturbance the solution stays close to the family of turned and shifted spirals and converges exponentially fast on every disk to one of them. The hypotheses are verified for the cubic Ginzburg--Landau equation with small twist. This result is stronger than ours in its conclusion, but it does not cover \eqref{eq:model}, where one $d_j$ is zero. What we treat is its spectral hypothesis, for an excitable model with $d_2=0$. Van Winden \cite{Winden} (17 December 2026) gives a formal proof in Lean~4 that similar spectral hypotheses imply that uniformly small disturbances stay uniformly small, and an application to the Ginzburg--Landau equation with small twist; the diffusion matrix has its spectrum in the open right half plane, which again excludes \eqref{eq:model}.
+
+\emph{The same model on a small disk.} An anonymous computer-assisted paper \cite{meander} (30 December 2026) treats \eqref{eq:model} at $\eps=b=\frac1{50}$ on the disk of radius $3$ with a reflecting wall. It proves that a rotating wave is nonlinearly stable for $a$ slightly above $.70355798$ and unstable slightly below, and that stable meandering waves are born there; for radius $8$ it proves the crossing and the birth, not the stability. It cites \cite{exist} and says that nothing is proved there for the whole plane. Existence on disks of radius $5$ and $8$ at our parameters was proved in \cite{disks} (12 December 2026), before \cite{exist}.
+
+What we have read: in \cite{Song} the hypotheses and Theorem~1.1, not the proofs; in \cite{Winden} the statements, not the formal proofs; in \cite{meander} the introduction, the main theorems and the list of claims, not the proofs; parts of \cite{SS}. The papers \cite{Barkley92,BL08,DPSBJ92,WB06,Winfree72,ZZ70} and the textbooks are cited from bibliographic data and general knowledge. A search of DataCite, Crossref, public code repositories and the web on 31 December 2026 found no proof of the statements above; it cannot show that there is none.
+
+\begin{figure}[ht]
+\includegraphics[width=\textwidth]{figure1.pdf}
+\caption{(a) The complex plane of $\la$ (floating point). Shaded: the half plane of Theorem~\ref{thm:main}. Crosses: the eigenvalues $0,\pm\ii\oms$; plus signs: the next eigenvalues $-.157\pm1.302\,\ii$. Grey: the essential spectrum in $L^2$ without weight, which touches the axis at $\ii\oms\Z$. Red: the essential spectrum with the weight; it has moved to $\re\la\le-.85$. Circles: the points $-1+\ii\oms n$, which are due to the missing diffusion of $v$. In the two boxes $\Omega_0$, $\ii\oms+\Omega_1$ (and the mirror image) the eigenvalues are counted; everywhere else in the shaded region the operator is inverted. (b) Which approximate inverse is applied to a source at the radius $r$, for $\la=\la_0+\ii\oms n$. Sources that the core does not resolve, and high angular modes, go to an explicit resolvent $\Gamma$. Dashed: end of the core at $r=43$; dotted: where the tail construction begins; dash-dotted: end of the energy estimate.}\label{fig:one}
+\end{figure}
+
+\subsection{Idea of the proof}\label{sec:idea}
+\emph{One scalar equation.} Since $v$ does not diffuse, it can be eliminated on every circle: $\la$ is in the resolvent set of $\Lc$ exactly if a scalar operator $P(\la)$, a perturbation of $\Delta+\oms\partial_\theta-\la$, is bijective (Section~\ref{sec:operator}). The missing diffusion is felt only near $\re\la=-1$.
+
+\emph{Onto is enough.} On a connected set of $\la$ that reaches far to the right, where $P(\la)$ is bijective, it suffices to show that $P(\la)$ is \emph{onto} (Lemma~\ref{lem:onto}). For this one needs an operator $A$ with $\abs{P(\la)A-1}<1$. No theory of the essential spectrum is needed.
+
+\emph{Gluing.} The operator $A$ is put together from pieces, see Figure~\ref{fig:one}(b): a finite matrix in the core, a convolution in $r$ far outside, where the spiral is almost a wave train, an explicit resolvent for everything that is not resolved, and an energy estimate near the centre when $\im\la$ is large. The four errors act on orthogonal parts of the source and can be added with the Cauchy--Schwarz inequality. The sum of squares is at most $.990$ in the ordinary norm and at most $.9671$ in a slightly changed one (Section~\ref{sec:budget}). Both are below $1$; the reserve is small, and therefore the constants are derived with care.
+
+\emph{Infinitely many $\la$.} The half plane is unbounded in the direction of $\im\la$. Writing $\la=\la_0+\ii\oms n$ and the angular modes as $m=n+j$, one sees that $n$ enters only through $(n+j)^2/r^2$. One construction serves the tail for all $n\ge0$, the core has to be treated for $n<140$, and for $n\ge140$ the energy estimate takes over uniformly in $n$.
+
+\emph{Counting.} Near $0$ and $\ii\oms$ the operator $P(\la)$ is not bijective. There we add one or two unknown numbers and as many conditions; the enlarged operator is bijective, and the eigenvalues are the zeros of a determinant $\det S(\la)$ of size one or two, with multiplicity. Its winding number along the edge of a box is computed. It is $1$, and $0$ and $\ii\oms$ are known zeros; so there are no others and they are simple.
+
+\subsection{What the text proves and what the programs prove}\label{sec:division}
+Statements called Lemma, Proposition, Theorem or Corollary are proved in the text. The following inequalities between numbers and matrices, which belong to the parameters of the model, are checked by programs. Precise statements are given at the places indicated.
+\begin{itemize}[leftmargin=2.4em,labelwidth=1.8em]
+\item[\cert{F}] The distance of the approximate spiral in the programs from $(U_*,V_*)$, in the core and in the tail (Sections~\ref{sec:spiral}, \ref{sec:true}); the quadrature of program~2 (Section~\ref{sec:quad}).
+\item[\cert{B}] The constants of Section~\ref{sec:high} and the final sums \eqref{eq:budget}, \eqref{eq:sums} (Table~\ref{tab:budget}).
+\item[\cert{C}] Positivity of matrices for the core: \cert{C1} $2\le n\le95$, whole strip of $\la_0$; \cert{C2} $n=0,1$ outside the boxes; \cert{C3} $96\le n\le139$; \cert{C4} the boxes, with borders (Section~\ref{sec:core}).
+\item[\cert{T}] The error of the tail construction (Section~\ref{sec:tail}).
+\item[\cert{E}] Positivity of matrices for the energy estimate, $n\ge96$ (Section~\ref{sec:energy}).
+\item[\cert{S}] The bound \eqref{eq:joint} below $.95$ on the edges of the two boxes, and winding number $1$ (Section~\ref{sec:count}).
+\item[\cert{W}] The matrix inequalities for the wave train (Section~\ref{sec:train}; only for Theorems~\ref{thm:zero} and \ref{thm:train}).
+\end{itemize}
+For every item there are two programs. Table~\ref{tab:cert} in Section~\ref{sec:programs} lists them with their results; there we also say what the two programs share, which controls must fail, and what is assumed about computer arithmetic.
+
+\section{The operator}\label{sec:operator}
+From here on $\om$ means $\oms$. $\abs\cdot$ is the norm of $L^2=L^2(\R^2)$ for functions and the operator norm for operators; $m\in\Z$ always numbers the angular modes $\ee^{\ii m\theta}$.
+
+\subsection{What is used from the existence proof}\label{sec:spiral}
+(a) $U_*,V_*$ are smooth and take values in $[-.011,1.011]$, and
+\begin{equation}\label{eq:range}
+-20.76\le f_u(U_*,V_*)\le9.92,\qquad \abs{f_v(U_*,V_*)}=\abs{U_*(1-U_*)}/.024<10.42\quad\text{everywhere.}
+\end{equation}
+These are bounds along the spiral, certified in \cite{exist}; on the square $[-.011,1.011]^2$ the function $f_u$ is larger.
+
+(b) All derivatives of $U_*,V_*$ in $x_1,x_2$ are bounded, and so are $\partial_\theta U_*$, $\partial_\theta V_*$ and their derivatives. In the frame at rest $u$ is a bounded solution, for all times, of the heat equation with a bounded right side, and $v(t)=\int_0^\infty\ee^{-s}u(t-s)\dd s$. Interior parabolic estimates on cylinders of size one, which hold uniformly, bound the first derivatives of $u$, then of $v$, then the next derivatives, and so on; and $\oms\partial_\theta U_*=-u_t$.
+
+(c) The programs use the approximate spiral $(U_{\mathrm c},V_{\mathrm c})$ of \cite{exist} at the frequency $\omc$: piecewise polynomials in $r$ for $r\le60$, a finite sum $\sum_qr^{-q}Q_q(\theta+\Phi(r))$ for $r\ge60$. The proof of existence gives $U_*=\bar U_{\oms}+z$, where $\bar U_{\om}$ is the approximate solution at the frequency $\om$, $\bar U_{\omc}=U_{\mathrm c}$, and $\sup\abs z\le1.45\cdot10^{-8}$ in the plane (the fixed point there has a source of norm at most $8.9\cdot10^{-11}$, and the supremum of $z$ is at most $159$ times this norm).
+
+\begin{certificate}[\cert{F}, part 1]
+On $r\le44$ the derivative of $\bar U_\om$ in $\om$ at $\omc$ is at most $67.3$, so $\abs{U_{\mathrm c}-U_*}<4\cdot10^{-8}$ there. For all $\la_0$ with $-\frac1{10}\le\re\la_0\le12$ the operators $P(\la)$ below, restricted to functions with support in $r\le44$ and angular modes $\abs j\le59$, differ from the operators in the programs (frequency $\omc$, tables of potentials, finitely many coefficients) by at most $1.77\cdot10^{-5}$ for program~1 and $1.33\cdot10^{-5}$ for program~2. (The core uses $\abs j\le32$, the counting $\abs j\le58$.)
+\end{certificate}
+Both programs bound sums over the Fourier modes of suprema over whole cells in $r$; no sample points are used. Below we use $2\cdot10^{-5}$ for these differences together with the error of the quadrature.
+
+\subsection{Conjugation with the weight}
+For a disturbance $(u,v)\in X$ put $y=\ee^{-\rho}u$; the space becomes $L^2(\R^2)^2$. The derivative $\partial_\theta$, radial factors and the angular modes are not changed. With
+\begin{equation}\label{eq:NS}
+N=\Delta+\om\partial_\theta,\qquad S_\rho=2\rho'\partial_r+\Delta\rho+\abs{\rho'}^2,\qquad \ee^{-\rho}\Delta\,\ee^{\rho}=\Delta+S_\rho .
+\end{equation}
+$\rho\in C^{1,1}$, $0\le\rho'\le.8$, $0\le\Delta\rho+\abs{\rho'}^2\le1.9$, and $2\rho'\partial_r+\Delta\rho$ is skew-symmetric. After a Fourier transform $N$ is, on each angular mode, the multiplication by $-\abs\xi^2+\ii\om m$. So $N$ is a normal operator with the domain $\Dc$, a function $y\in L^2$ with $Ny\in L^2$ in the sense of distributions belongs to $\Dc$, and
+\begin{equation}\label{eq:normal}
+\abs{Ny}^2=\abs{\Delta y}^2+\abs{\om\partial_\theta y}^2,\qquad \abs{(-\Delta+c+\ii s)y}\ge\abs{\Delta y}\quad\text{for every mode, }c\ge0,\ s\in\R .
+\end{equation}
+Moreover $\abs{S_\rho y}\le1.6\abs{\nabla y}+1.9\abs y\le\eta\abs{\Delta y}+C_\eta\abs y$ for every $\eta>0$: relative to $N$ the operator $S_\rho$ has the bound $0$.
+
+\begin{lemma}\label{lem:semi}
+$\Lc$ generates a strongly continuous semigroup on $X$.
+\end{lemma}
+\begin{proof}
+$\re\pr{(N+S_\rho)y}y=-\abs{\nabla y}^2+\abs{\rho'y}^2\le.64\abs y^2$. $N$ is $m$-dissipative, $S_\rho-.64$ has the relative bound $0$, and $N+S_\rho-.64$ is dissipative; hence it is $m$-dissipative \cite[Theorem~3.3.2]{Pazy}. $\om\partial_\theta-1$ generates $\ee^{-t}$ times a unitary group. The other entries of $\Lc$ are bounded operators.
+\end{proof}
+
+\subsection{Elimination of $v$}\label{sec:elim}
+For $\re\la>-1$ let $K_\la=(1+\la-\om\partial_\theta)^{-1}$; it multiplies the mode $m$ by $1/(1+\la-\ii\om m)$, so $\abs{K_\la}\le1/(1+\re\la)$. Put
+\begin{equation}\label{eq:P}
+P(\la)=N+S_\rho-\la+f_u+f_vK_\la\qquad\text{on }\Dc .
+\end{equation}
+With $T=1+\la-\om\partial_\theta$ one has
+\begin{equation}\label{eq:factor}
+\la-\Lc=\begin{pmatrix}1&-f_vK_\la\\0&1\end{pmatrix}\begin{pmatrix}-P(\la)&0\\0&T\end{pmatrix}\begin{pmatrix}1&0\\-K_\la&1\end{pmatrix}.
+\end{equation}
+The outer factors and their inverses are bounded and holomorphic in $\la$, and the right one maps the domain of $\Lc$ onto itself, because $K_\la$ maps $L^2$ into the domain of $\partial_\theta$. Hence $\la$ belongs to the resolvent set of $\Lc$ if and only if $P(\la):\Dc\to L^2$ is bijective, and then
+\begin{equation}\label{eq:resolvent}
+\abs{(\la-\Lc)^{-1}}\le C(1+\abs{P(\la)^{-1}})\qquad\text{with one $C$ for all $\re\la\ge-\tfrac1{10}$.}
+\end{equation}
+The spectrum $-1+\ii\om\Z$ of $\om\partial_\theta-1$, which has infinite multiplicity because $v$ does not diffuse, has the distance $.9$ from the half plane considered. This is the only place where the missing diffusion enters.
+
+\subsection{Splitting of $\la$}\label{sec:split}
+$\Lc$ is real, so $\im\la\ge0$ is enough. Write
+\begin{equation}\label{eq:split}
+\la=\la_0+\ii\om n,\qquad n\in\{0,1,2,\dots\},\qquad \abs{\im\la_0}\le\om/2,\qquad \im\la_0\ge0\text{ if }n=0,
+\end{equation}
+and number the angular modes by $m=n+j$. Then $\ii\om m-\la=\ii\om j-\la_0$: in the variable $j$ the operator $P(\la)$ is the operator for $\la_0$, and $n$ enters only through $m^2/r^2=(n+j)^2/r^2$. We use the numbers
+\begin{equation}\label{eq:qk}
+q_j=\max(\om\abs j-\om/2,0),\qquad \kappa_j=(.81+q_j^2)^{-1/2}\ge\abs{K_\la}\text{ on the mode }j .
+\end{equation}
+
+\subsection{Onto implies bijective}
+\begin{lemma}\label{lem:onto}
+\textup{(a)} If $\abs{P(\la)A-1}<1$ in some equivalent norm of $L^2$, with $A:L^2\to\Dc$ bounded, then $P(\la)$ is onto and $A(P(\la)A)^{-1}$ is a right inverse. \textup{(b)} If $P(\la_1)$ has a bounded right inverse $R_1$, then for all $\la$ near $\la_1$ the kernels of $P(\la)$ and $P(\la_1)$ are isomorphic. \textup{(c)} For $\re\la\ge12$ the operator $P(\la)$ is bijective and $\abs{P(\la)^{-1}}\le1/.6$. \textup{(d)} If $G$ is a connected set in $\{\re\la>-1\}$ that contains a point with $\re\la\ge12$, and $P(\la)$ is onto for every $\la\in G$, then $P(\la)$ is bijective for every $\la\in G$.
+\end{lemma}
+\begin{proof}
+(a) is clear. (b) $P(\la)-P(\la_1)=\la_1-\la+f_v(K_\la-K_{\la_1})$ is bounded and tends to $0$ in norm, so $P(\la)R_1$ is invertible near $\la_1$. Now $\Dc=\ker P(\la_1)\oplus\ran R_1$, and $P(\la)$ maps $\ran R_1$ one to one onto $L^2$. So for each $k\in\ker P(\la_1)$ there is exactly one $z\in\ran R_1$ with $P(\la)(k+z)=0$, and all elements of $\ker P(\la)$ arise in this way.
+(c) By \eqref{eq:range} $-\re\pr{P(\la)y}y\ge(12-.64-9.92-10.42/13)\abs y^2>.6\abs y^2$, and the same holds for the adjoint operator. (d) By (b) the dimension of $\ker P(\la)$ is locally constant on $G$, and it is $0$ at one point by (c).
+\end{proof}
+
+\subsection{Borders and multiplicity}\label{sec:borders}
+Let $p\in\{1,2\}$ and let $g_1,\dots,g_p$ and $\phi_1,\dots,\phi_p$ be fixed smooth functions on the disk $r\le1$, extended by $0$. For $y\in\Dc$, $s\in\C^p$ put
+\begin{equation}\label{eq:border}
+\Bc(\la)(y,s)=\Bigl(P(\la)y-\sum_is_ig_i,\ \bigl(8\pr y{\phi_i}\bigr)_{i=1}^p\Bigr)\in L^2\times\C^p .
+\end{equation}
+If $\Bc(\la)$ is bijective, write its inverse as
+\begin{equation}\label{eq:blocks}
+\Bc(\la)^{-1}(h,c)=\bigl(E_{11}h+E_{12}c,\ E_{21}h+S(\la)c\bigr).
+\end{equation}
+The $p\times p$ matrix $S(\la)$ is holomorphic in $\la$.
+\begin{lemma}\label{lem:border}
+\textup{(a)} If $\Bc(\la)$ is bijective, then $\ker P(\la)$ and $\ker S(\la)$ are isomorphic. \textup{(b)} If moreover $S(\la)$ is invertible, then $P(\la)$ is bijective with $P(\la)^{-1}=E_{11}-E_{12}S(\la)^{-1}E_{21}$. \textup{(c)} If $\Bc(\la)$ is onto and $P(\la)$ is bijective, then $\Bc(\la)$ is bijective. \textup{(d)} Let $\Bc$ be bijective near $\la_*$, and let $\det S$ have a zero of order one at $\la_*$. Then $\la_*$ is an algebraically simple eigenvalue of $\Lc$.
+\end{lemma}
+\begin{proof}
+(a) $P(\la)y=0$ gives $\Bc(\la)(y,0)=(0,c)$ with $c=(8\pr y{\phi_i})$, so $S(\la)c=0$, and $c=0$ only for $y=0$. Conversely $S(\la)c=0$ gives $y=E_{12}c$ with $P(\la)y=0$ and $(8\pr y{\phi_i})=c$. (b) is the formula for the inverse of a block matrix. (c) $\Bc(\la)(y,s)=0$ means $y=\sum s_iP(\la)^{-1}g_i$ and $Ms=0$ with the matrix $M=(8\pr{P(\la)^{-1}g_k}{\phi_i})_{ik}$. That $\Bc(\la)$ is onto forces $M$ to be onto; so $s=0$ and $y=0$. (d) The order of the zero is at least $\dim\ker S(\la_*)$, so this dimension is $1$. Then $\adj S(\la_*)$ has rank one, and $S^{-1}=\adj S/\det S$ has a simple pole with a residue of rank one. By (b) and \eqref{eq:factor} the resolvent of $\Lc$ has at $\la_*$ a simple pole whose residue has rank at most one; it is not zero, since $P(\la_*)$ has a kernel. The residue is the spectral projection.
+\end{proof}
+Lemma~\ref{lem:onto}(b) holds for $\Bc(\la)$ in place of $P(\la)$, with the same proof.
+
+\subsection{The known eigenfunctions}
+\begin{lemma}\label{lem:known}
+Let $D_\pm=\partial_1\pm\ii\partial_2$. The functions $\partial_\theta(U_*,V_*)$ and $D_\pm(U_*,V_*)$ are not zero, lie in the domain of $\Lc$, and
+\[ \Lc\,\partial_\theta(U_*,V_*)=0,\qquad \Lc D_\pm(U_*,V_*)=\pm\ii\om\,D_\pm(U_*,V_*) .\]
+\end{lemma}
+\begin{proof}
+The equations $\Delta U_*+\om\partial_\theta U_*+f(U_*,V_*)=0$, $\om\partial_\theta V_*+U_*-V_*=0$ are invariant under rotations; the derivative in $\theta$ gives the first claim. From $[\partial_\theta,\partial_1]=-\partial_2$ and $[\partial_\theta,\partial_2]=\partial_1$ one gets $[\partial_\theta,D_\pm]=\pm\ii D_\pm$. If $D_\pm$ is applied to the equations, $\om D_\pm\partial_\theta=\om\partial_\theta D_\pm\mp\ii\om D_\pm$ gives the second claim. By Section~\ref{sec:spiral}(b) the functions and their derivatives up to order two, and the derivatives of these in $\theta$, are bounded; with the factor $\ee^{-\rho}$ they lie in $L^2$. $U_*$ is neither constant nor radial by \eqref{eq:far}.
+\end{proof}
+
+\subsection{What remains to be done}\label{sec:remains}
+Let $\Omega_0=[-.1,.25]\times[-.3,.3]$ and $\Omega_1=[-.1,.25]\times[-.35,.3]$, rectangles in the plane of $\la_0$. Let $G$ be the set of all $\la$ with $\re\la\ge-\frac1{10}$, $\im\la\ge0$ that lie neither in the interiors of $\Omega_0$ and $\ii\om+\Omega_1$ nor on the left edges $\re\la=-\frac1{10}$ of these boxes (the corners belong to $G$). $G$ is connected: every point can be joined with the region $\re\la>.25$. Theorem~\ref{thm:main} follows from
+\begin{itemize}[leftmargin=2em]
+\item[(A)] for every $\la\in G$ with $\re\la\le12$ there is an operator $A$ as in Lemma~\ref{lem:onto}(a) with $\abs{P(\la)A-1}\le q<1$, where $q$ and the bound of $\abs A$ do not depend on $\la$;
+\item[(B)] $\Lc$ has in $\Omega_0$ only the eigenvalue $0$, in $\ii\om+\Omega_1$ only the eigenvalue $\ii\om$, both algebraically simple, and all other points of these closed boxes belong to the resolvent set.
+\end{itemize}
+Sections~\ref{sec:pieces} to \ref{sec:energy} prove (A), Section~\ref{sec:count} proves (B), Section~\ref{sec:proof} draws the conclusion.
+
+\section{The approximate inverse and the budget}\label{sec:pieces}
+\subsection{The pieces}\label{sec:thepieces}
+Let $\varphi(r)$ be a function with $\varphi=0$ for $r\le1$, and $\psi=\theta+\varphi(r)$, an angle that turns with the arm. (The two programs use different $\varphi$.) The interval $1\le r\le43$ is divided into cells ($R_2=43$ in program~1; $R_2=42\frac23$ in program~2; $r=36$ is an end point of a cell in both). Let $\Pi$ be the orthogonal projection of $L^2$ onto the span of the following functions of $r\le R_2$ with the modes $m=n+j$, $\abs j\le32$: on each cell $\ee^{\ii n\theta+\ii j\psi}r^{-1/2}p(r)$ with polynomials $p$ of degree $\le9$ (program~1) or $\le11$ (program~2), on the disk $r<1$ the functions $\ee^{\ii m\theta}r^{\abs m}p(r^2)$ with $\deg p\le11$.
+
+Let $g\in L^2$. A source is split as follows; $r_s$ is a radius that depends on $n$.
+\begin{center}\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}\toprule
+ & $0\le n\le95$ & $96\le n\le139$ & $n\ge140$\\\midrule
+$g_{\mathrm e}$ & none & $r<r_s$, all modes; $r_s\le n/4.9-5.3$ is the end of the first cell of the core & $r<r_s=n/4.8275+7$, all modes\\
+$g_1$ & $\Pi(1_{r<36}\,g)$ & $\Pi(1_{r_s<r<36}\,g)$ & none\\
+$g_2$ & $r>36$, $\abs j\le40$ & $r>36$, $\abs j\le40$ & $r>r_s$, $\abs j\le40$\\
+$g_3$ & the rest & the rest & the rest: $r>r_s$, $\abs j>40$\\\bottomrule
+\end{tabular}
+\end{center}
+For $n\le139$ ``the rest'' consists of the modes $\abs j>40$ in $r>36$, the modes $\abs j>32$ in $r<36$, and what $\Pi$ does not resolve in the modes $\abs j\le32$ for $r<36$ (for $n\ge96$: $r_s<r<36$ in place of $r<36$). The four parts are orthogonal. Put
+\begin{equation}\label{eq:A}
+Ag=\Ac g_1+\At g_2+\Gamma g_3+\Ae g_{\mathrm e},\qquad P(\la)A=1+E,
+\end{equation}
+with the operators of Sections~\ref{sec:high} to \ref{sec:energy}. These sections prove, for every $\la$ in \cert{A} of the class considered:
+\begin{gather}\label{eq:four}
+\abs{Eg_2}\le q_2\abs{g_2},\qquad \abs{Eg_3}\le\delta\abs{g_3},\qquad \abs{Eg_{\mathrm e}}\le c_{\mathrm e}\abs{g_{\mathrm e}},\\
+\label{eq:five}
+Eg_1=a+b,\quad a\perp\ran\Pi,\qquad \sum_c\bigl[(1+e_c)\abs a_c^2+(1+1/e_c)\abs b_c^2\bigr]\le\tfrac35\abs{g_1}^2 ,
+\end{gather}
+where $c$ runs over the cells and the disk, $\abs\cdot_c$ is the norm on the cell $c$, and $e_c=3$ (for $n\ge96$: $e_c=.15$ in the four innermost cells of the core).
+
+\subsection{The norm and the sum}\label{sec:budget}
+The error of the core consists of a part $a$ that the test functions do not see and a part $b$ that they see. This is used by changing the norm. Let $\Pi_1$ be the projection onto the space of all $g_1$ and, for a number $\frac34\le s\le1$,
+\[ \abs g_s^2=\abs{\Pi_1g}^2+s\abs{(1-\Pi_1)g}^2 ,\qquad \sqrt s\,\abs g\le\abs g_s\le\abs g .\]
+\begin{proposition}\label{prop:budget}
+With \eqref{eq:four}, \eqref{eq:five}: $\ \abs E_s^2\le\frac35s+(q_2^2+\delta^2+c_{\mathrm e}^2)/s$.
+\end{proposition}
+\begin{proof}
+On a cell, with $\abs{x+y}^2\le(1+e)\abs x^2+(1+1/e)\abs y^2$ and $a\perp\ran\Pi_1$,
+\begin{align*}
+\abs{\Pi_1b}^2+s\abs{a+(1-\Pi_1)b}^2&\le\abs{\Pi_1b}^2+s(1+e)\abs a^2+s(1+\tfrac1e)\abs{(1-\Pi_1)b}^2\\&\le\max\bigl(\tfrac e{1+e},s\bigr)\bigl[(1+e)\abs a^2+(1+\tfrac1e)\abs b^2\bigr],
+\end{align*}
+and $\max(e/(1+e),s)=s$ for $e=3$ and for $e=.15$. So $\abs{Eg_1}_s^2\le\frac35s\abs{g_1}^2$. For the other parts $\abs{Eg_i}_s\le\abs{Eg_i}\le s^{-1/2}(\cdot)\,\abs{g_i}_s$. The parts $g_i$ are orthogonal also for $\abs\cdot_s$, and the Cauchy--Schwarz inequality gives the claim.
+\end{proof}
+\begin{certificate}[\cert{B}]
+With the values proved below, $q_2\le.5+4.5\cdot10^{-4}$, $\delta\le.37311$ for $n\le95$, $\delta\le.37239$ for $96\le n\le139$, $\delta\le.29667$ for $n\ge140$, $c_{\mathrm e}\le.0098$ and $\le.7178$, one has
+\begin{equation}\label{eq:budget}
+\begin{aligned}
+\abs E_s^2&\le.9671\quad(n\le95),\qquad \abs E_s^2\le.9666\quad(96\le n\le139),\qquad\text{both with }s=.806,\\ \abs E^2&\le.8538\quad(n\ge140,\ s=1).
+\end{aligned}
+\end{equation}
+\end{certificate}
+The terms for $n\le95$ are: core $.4836$, tail $.3108$, high modes and unresolved part $.1727$. In the ordinary norm ($s=1$) the sum is $.9897$. All pieces have values in $\Dc$ and norms that are bounded uniformly in $\la$. For $n\ge140$ nothing depends on $n$; this is the uniform bound for $\abs{\im\la}\to\infty$. So (A) follows from \eqref{eq:four}, \eqref{eq:five} and \eqref{eq:budget}.
+
+\section{High modes and what the core does not resolve}\label{sec:high}
+\subsection{The resolvent $\Gamma$}
+Let $\sigma=5.42$ and $\Gamma=(N+S_\rho-\la-\sigma)^{-1}$. It preserves the modes, and
+\begin{equation}\label{eq:PG}
+P(\la)\Gamma=1+(f_u+\sigma)\Gamma+f_vK_\la\Gamma,\qquad \abs{f_u+\sigma}\le F_1:=15.34,\quad \abs{f_v}\le F_2:=10.42
+\end{equation}
+by \eqref{eq:range}; $\sigma$ is the middle of the interval for $-f_u$.
+\begin{lemma}\label{lem:Gamma}
+Let $\re\la\ge-\frac1{10}$, let $g$ be a source on the mode $j$, $\abs g=1$, and let $w=\Gamma g$ or $w=\Gamma^*g$. With $c_0=4.68$ let
+\[ 1/G_j=\min_{p\ge0}\bigl\lvert p^2+c_0+\ii\max(q_j-1.6p,0)\bigr\rvert,\qquad D_j^2=\max_{0\le t\le G_j}t(1-c_0t),\qquad z_j=1+1.6D_j+.93G_j. \]
+Then $\abs w\le G_j$ and $\abs{\nabla w}\le D_j$, and for $w=\Gamma^*g$ also $\abs{\Delta w}\le z_j$.
+\end{lemma}
+\begin{proof}
+Let $p=\abs{\partial_rw}/\abs w$. The real part of $-\pr{(N+S_\rho-\la-\sigma)w}w$ is $\abs{\nabla w}^2-\abs{\rho'w}^2+(\re\la+\sigma)\abs w^2\ge\abs{\nabla w}^2+c_0\abs w^2\ge(p^2+c_0)\abs w^2$. Its imaginary part differs from $(\im\la_0-\om j)\abs w^2$ by at most $\abs{\pr{(2\rho'\partial_r+\Delta\rho)w}w}=2\abs{\im\pr{\rho'\partial_rw}w}\le1.6p\abs w^2$, and $\abs{\im\la_0-\om j}\ge q_j$. This gives $\abs w\le G_j$. From $\abs{\nabla w}^2+c_0\abs w^2\le\abs w$ follows $\abs{\nabla w}\le D_j$. The adjoint is treated in the same way. For $w=\Gamma^*g$ on the mode $m$
+\[ (-\Delta+\re\la+\sigma+\ii(\om m-\im\la))w=-g-2\rho'\partial_rw+(\abs{\rho'}^2-\Delta\rho)w ,\]
+$\abs{\Delta\rho-\abs{\rho'}^2}\le.93$, and \eqref{eq:normal} gives $\abs{\Delta w}\le z_j$.
+\end{proof}
+
+\subsection{The unresolved part}
+\begin{lemma}\label{lem:unres}
+Let $h$ be a source on the mode $j$, $\abs j\le32$, with support in $r<36$ and orthogonal to $\ran\Pi$. Then $\abs{\Gamma h}\le\gamma_j\abs h$, $\gamma_j^2=\gamma_{j,\mathrm{cell}}^2+\gamma_{j,\mathrm{disk}}^2$, with
+\begin{gather*}
+\gamma_{j,\mathrm{disk}}=\frac{\sqrt2z_j+3D_j}{\nu(\nu+2)},\quad\nu=\abs{n+j}+24,\\ \gamma_{j,\mathrm{cell}}=\max_c\frac{\eta_c^2\,Z_j}{\sqrt{(\tau-1)\tau(\tau+1)(\tau+2)}},\\
+Z_j=z_j+D_j+\tfrac14G_j+2\abs j\alpha(D_j+\tfrac12G_j)+(\abs j\alpha'+j^2\alpha^2)G_j .
+\end{gather*}
+Here $\eta_c$ is half the length of the cell, $\tau$ the number of test polynomials ($10$ in program~1, $12$ in program~2), $\alpha=\sup\abs{\varphi'}$, $\alpha'=\sup\abs{\varphi''}$. If $h$ vanishes on the disk, the disk part is absent.
+\end{lemma}
+\begin{proof}
+$\abs{\Gamma h}=\sup\abs{\pr h{(1-\Pi)w}}$ over $w=\Gamma^*g$, $\abs g=1$ on the mode $j$. It remains to estimate $(1-\Pi)w$.
+
+\emph{Cells.} For $W$ on $[-1,1]$ with coefficients $c_i$ with respect to the normalized Legendre polynomials, $\int(1-x^2)^2\abs{W''}^2\dd x=\sum_i(i-1)i(i+1)(i+2)\abs{c_i}^2$. So the part of $W$ orthogonal to polynomials of degree $<\tau$ is at most $((\tau-1)\tau(\tau+1)(\tau+2))^{-1/2}\abs{W''}$. On a cell of half length $\eta_c$ this gains $\eta_c^2$. The function to be approximated is $W=\ee^{-\ii j\varphi}\sqrt r\,w$ because the test functions use the turned angle. In the norm of $L^2(r\dd r)$ and for $r\ge1$
+\[ \abs{W''}\le\abs{w_{rr}}+\frac{\abs{w_r}}r+\frac{\abs w}{4r^2}+2\abs j\alpha\bigl(\abs{w_r}+\tfrac12\abs w\bigr)+(\abs j\alpha'+j^2\alpha^2)\abs w\le Z_j , \]
+since $\abs{w_{rr}}$ is at most the norm of the Hessian of $w$, which equals $\abs{\Delta w}$ in $L^2(\R^2)$.
+
+\emph{Disk.} On the unit disk let $\mathcal Z=-\operatorname{div}((1-xx^{T})\nabla)=-\Delta+(x\cdot\nabla)^2+2x\cdot\nabla$. The flux through the circle vanishes, so $\mathcal Z$ is symmetric on $H^2$ without boundary condition. The functions $\ee^{\ii m\theta}r^{\abs m}p(r^2)$ of degree $\nu$ that are orthogonal to those of lower degree (Zernike functions) are eigenfunctions with the eigenvalue $\nu(\nu+2)$. In polar coordinates $\mathcal Zw=-(1-r^2)w_{rr}-(w_r/r+w_{\theta\theta}/r^2)+3rw_r$, so $\abs{\mathcal Zw}\le\sqrt2\,\abs{\mathrm{Hess}\,w}+3\abs{w_r}\le\sqrt2z_j+3D_j$. What is orthogonal to $\ran\Pi$ on the mode $m=n+j$ has degree at least $\abs m+24$.
+\end{proof}
+
+Sources in high modes and unresolved sources act at the same time, and $f_u$, $f_v$ mix the modes. The error has to be estimated jointly.
+\begin{lemma}\label{lem:delta}
+For $\abs j>32$ let $\gamma_j=G_j$. For arbitrary $\alpha_1,\alpha_2>0$ let
+\[ \ell_j=\frac{F_1}2\Bigl(\alpha_1+\frac{\gamma_j^2}{\alpha_1}\Bigr)+\frac{F_2}2\Bigl(\alpha_2+\frac{\kappa_j^2\gamma_j^2}{\alpha_2}\Bigr),\qquad \delta=\max_j\ell_j .\]
+Then $\abs{Eg_3}\le\delta\abs{g_3}$. If $a_j$ are the norms of the parts of $g_3$ on the modes, even $\abs{Eg_3}^2\le\delta\sum_j\ell_ja_j^2$.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:PG} $\abs{Eg_3}\le F_1x+F_2y$ with $x^2=\sum\gamma_j^2a_j^2$, $y^2=\sum\kappa_j^2\gamma_j^2a_j^2$. For $\sum a_j^2=1$ we have $x\le\frac12(\alpha_1+x^2/\alpha_1)$ and $y\le\frac12(\alpha_2+y^2/\alpha_2)$, so $\abs{Eg_3}\le\sum\ell_ja_j^2\le\delta$.
+\end{proof}
+The two programs choose $\alpha_1,\alpha_2$ separately. The resulting values are in Table~\ref{tab:budget}; $G_j$ falls in $\abs j$, so the maximum over infinitely many $j$ is a maximum over finitely many.
+
+\section{The core}\label{sec:core}
+\subsection{Trial functions and the certificate}
+Let $n\le139$. Trial functions are functions $Ex$, $x$ a finite vector, of class $C^1$ in $r\le R_2$ with modes $m=n+j$, $\abs j\le32$: on each cell $r^{-1/2}\ee^{\ii n\theta+\ii j\psi}$ times polynomials (cubic Hermite functions and $8$ (program~1) or $10$ (program~2) functions that vanish with their derivative at both ends, so degree $\le11$ or $\le13$), on the disk $r^{\abs m}p(r^2)$, $\deg p\le12$. At $r=R_2$ the value and the derivative are $0$; so $Ex$, extended by $0$, belongs to $\Dc$. For $96\le n\le139$ there is no disk; the first cell begins at a node $r_{\mathrm{in}}\ge2$, where value and derivative are $0$ too, and its end is $r_s$.
+
+Let $Hx$ be the vector of $\Pi P(\mu)Ex$, where the constant polynomial of the last cell is left out of the test functions, and for $n\ge96$ also one function per mode of the first cell. Per mode there are, with $\nu$ cells and $\beta$ bubbles, $13+\nu(\beta+2)-2$ unknowns and $12+\nu(\beta+2)-1$ equations with the disk, and $\nu(\beta+2)-2$ of both without it. So $H$ is a square matrix. Let $H_1$ be the part of $H$ for $r<36$ and $H_2$ the part for $r>36$, $\Pi$ the projection onto the test functions that are kept.
+
+\begin{certificate}[\cert{C}]
+A list of discs $\abs{\la_0-\mu}\le t$ with the following property is given for each $n$. With $k_0=\abs{K_{\mu+\ii\om n}}$ and
+\begin{equation}\label{eq:rem}
+\varrho=\frac{10.9\,t^2k_0^3}{1-tk_0}+2\cdot10^{-5},
+\end{equation}
+some $\tau_c>0$, some $e'>0$ and the numbers $e_c$ of Section~\ref{sec:thepieces}, one has for all $x\ne0$
+\begin{equation}\label{eq:form}
+\begin{split}
+\tfrac35\abs{H_1x}^2+\sum_c\tau_c\abs{H_2x}_c^2-\sum_c\Bigl\{&(1+e_c)\abs{(1-\Pi)P(\mu)Ex}_c^2\\
+&+\bigl(1+\tfrac1{e_c}\bigr)\Bigl[(1+e')t^2\abs{P'(\mu)Ex}_c^2+\bigl(1+\tfrac1{e'}\bigr)\varrho^2\abs{Ex}_c^2\Bigr]\Bigr\}>0 .
+\end{split}
+\end{equation}
+Here $P(\mu)$, $P'(\mu)$ stand for the operators of the program at $\la=\mu+\ii\om n$ and $P'=\dd P/\dd\la$. The discs cover
+\textup{\cert{C1}} for $2\le n\le95$ the rectangle $\mathcal R=[-.1,12]\times[-\frac\om2,\frac\om2]$;
+\textup{\cert{C2}} for $n=0$ the part $\im\la_0\ge0$ of $\mathcal R\setminus\Omega_0$, for $n=1$ the set $\mathcal R\setminus\Omega_1$, both with the edges of the boxes;
+\textup{\cert{C3}} for $96\le n\le139$ the rectangle $\mathcal R$.
+\end{certificate}
+\begin{lemma}\label{lem:core}
+Under certificate \cert{C} the matrix $H$ is invertible. For $g_1$ let $x$ be the solution of $H_1x=g_1$, $H_2x=0$ and $\Ac g_1=Ex$. Then \eqref{eq:five} holds for all $\la_0$ in the disc, and $\abs{\Ac g_1}\le C\abs{g_1}$ with one constant $C$ for all discs.
+\end{lemma}
+\begin{proof}
+For $Hx=0$ the form \eqref{eq:form} is $\le0$; so $H$ is injective, hence bijective. Let $\la=\mu+\ii\om n+\zeta$, $\abs\zeta\le t$, $y=Ex$. The part of $P(\mu)y$ that the kept test functions see is $g_1$ (for $n\ge96$ the source on the first cell belongs to $g_{\mathrm e}$, and there the equation is $H_1x=0$). So $P(\la)y-g_1=a+b$ with $a=(1-\Pi)P(\mu)y\perp\ran\Pi$ and $b=(P(\la)-P(\mu))y$. For $K=K_{\mu+\ii\om n}$
+\[ P(\mu+\ii\om n+\zeta)-P(\mu+\ii\om n)=-\zeta(1+f_vK^2)+\zeta^2f_vK^3(1+\zeta K)^{-1},\qquad P'=-(1+f_vK^2). \]
+The last term is at most $10.9\,t^2k_0^3/(1-tk_0)$; the difference between the true operator and the one of the program is at most $2\cdot10^{-5}$ by certificate \cert{F} and Section~\ref{sec:quad}. So $\abs b_c\le t\abs{P'y}_c+\varrho\abs y_c$; all these operators act on each cell separately. With \eqref{eq:form} and $H_2x=0$ this is \eqref{eq:five}. The last term of \eqref{eq:form}, with $\varrho\ge2\cdot10^{-5}$, bounds $\abs y$.
+\end{proof}
+
+\subsection{The boxes}\label{sec:boxcore}
+On $\Omega_0$ and $\Omega_1$ the unknowns are $(x,s)$, $s\in\C^p$, $p=1$ for $n=0$ and $p=2$ for $n=1$, and the equations are those of $P(\mu)Ex-\sum s_ig_i$ together with $8\pr{Ex}{\phi_i}$. The functions $g_i,\phi_i$ are orthonormal systems of polynomials on the disk; any choice is allowed, and the one used approximates the known null functions there.
+\begin{certificate}[\cert{C4}]
+Discs that cover $\{\la_0\in\Omega_0:\im\la_0\ge0\}$ for $n=0$ and $\Omega_1$ for $n=1$ satisfy the analogue of \eqref{eq:form} with $\frac25$ in place of $\frac35$, with $\abs{H_1(x,s)}^2$ including the $p$ new rows, and with the additional term $-w_s^2\abs s^2$, where $w_s=.03$ for $n=0$ and $w_s=.02$ for $n=1$.
+\end{certificate}
+For $n=0$ the lower half of $\Omega_0$ follows by complex conjugation. The stored functions $g_1$, $\phi_1$ are real only up to a constant factor and errors below $5\cdot10^{-9}$ and $4\cdot10^{-8}$ in norm (checked by \file{covercheck.py}). So the conjugated construction has the additional errors $5\cdot10^{-9}\abs s$, which by \eqref{eq:sbound} is below $2\cdot10^{-7}\abs{(g_1,c)}$, and $8\cdot4\cdot10^{-8}\abs{Ex}$ in the new row; the second is covered by the reserve in the $2\cdot10^{-5}$ of \eqref{eq:rem}, the first by the last digit in \eqref{eq:sums}.
+As before one gets, for a source $(g_1,c)$, a solution $(Ex,s)$ with an error as in \eqref{eq:five} with $\frac25$, and
+\begin{equation}\label{eq:sbound}
+\abs s\le\frac{\sqrt{.4}}{w_s}\,\abs{(g_1,c)} .
+\end{equation}
+
+\subsection{How positivity is shown}
+The form \eqref{eq:form} is a sum of forms $T_c$ of single cells, and neighbouring cells share the value and the derivative at their common node. If there are hermitian matrices $S_c$ on these shared data, zero at both ends, such that $T_c+S_{c-1}-S_c>0$ on every cell, then the sum is positive, because the $S_c$ cancel. The programs compute $S_c$ by elimination from one end to the other (program~1 from the centre outwards, program~2 from the outer end inwards) and prove the inequality on each cell by a Cholesky factorization after subtracting a multiple of the identity that is larger than the rounding errors of the matrix and of the factorization \cite{Rump}. Discs that fail are divided. A second look at the coverings, with separate code that reads only the logs, is part of the certificate (Section~\ref{sec:controls}).
+
+\subsection{Quadrature}\label{sec:quad}
+The integrals in \eqref{eq:form} are computed with Gauss nodes. In program~1 the potentials are polynomials of degree $\le18$ on a cell, with an error that is part of certificate \cert{F}, and $30$ nodes integrate everything exactly except the terms with $1/r^2$, whose error is below $10^{-16}$. In program~2 the potentials are evaluated from the spiral itself; there the following argument is used. A cell consists of one or more pieces on which the spiral is a polynomial in $r$; each piece has $24$ nodes. Let $\mathcal I$ be interpolation at the nodes of a piece by polynomials of degree $23$. For $y=Ex$, whose components $u$ are polynomials of degree $\le13$, the products $\abs{\mathcal I(Py)}^2$ and $\mathcal I(Py)$ times a test polynomial have degree $\le46$ and are integrated exactly. So the program proves \eqref{eq:form} without quadrature error for $\mathcal I(PEx)$ in place of $PEx$, and only
+\[ b'=PEx-\mathcal I(PEx) \]
+has to be added to $b$. On a piece of half length $h$ write $Py=\mathsf A(r)u+\mathsf c(r)u'$ and split $\mathsf A=\mathsf A_{10}+\mathsf A'$, $\mathsf c=\mathsf c_{10}+\mathsf c'$, where the index $10$ marks the part of the Chebyshev expansion up to degree $10$. Since $\mathsf A_{10}u+\mathsf c_{10}u'$ has degree $\le23$, $\mathcal I$ does not change it, and
+\[ \abs{b'}\le2\sup\abs{\mathsf A'}\,\abs u+2\sup\abs{\mathsf c'}\,\abs{u'},\qquad \abs{u'}\le\frac{67.1}h\abs u\quad(\deg u\le13). \]
+The same holds for $tP'(\mu)Ex=-t(1+f_vK^2)Ex$ in \eqref{eq:form}, with an error of at most $2t k_0^2$ times the part of $f_v$ beyond degree $10$; it is included below, with $tk_0^2\le.55$ for all discs (checked from the logs).
+\begin{certificate}[\cert{F}, part 2]
+With $24$ nodes on every piece, $\abs{b'}\le1.25\cdot10^{-6}\abs u$ on every cell, for all $n\le139$, all $\la_0\in\mathcal R$ and all $j$. On the disk all products are polynomials and $\max\abs m+113$ nodes integrate them exactly.
+\end{certificate}
+The sum $1.33\cdot10^{-5}+1.25\cdot10^{-6}$ is below the $2\cdot10^{-5}$ in \eqref{eq:rem}. \ifcoreB\else The runs of program~2 that are quoted in Table~\ref{tab:cert} for \cert{C1} to \cert{C4} were made with an earlier version, which had $16$ nodes on a piece. For them there is only a sample, in which the error took away at most $1.3\cdot10^{-4}$ of the controlled terms, while $.0019$ would be harmless. Until these runs are repeated they do not prove \cert{C} in the strict sense; the runs of program~1 do. \fi
+
+\section{The tail}\label{sec:tail}
+\subsection{Coordinates}
+Let $r_0=\max(29,n/4.8275)$ and $r\ge r_0$, so $\rho'=.8$ and $l(r):=n/r\in[0,4.85]$. Until Section~\ref{sec:true} the spiral is the sum $\sum_{q\le18}r^{-q}Q_q(\theta+\Phi(r))$ at the frequency $\omc$, with $\Phi'(r)=a(r)=\sum_{q\le20}a_qr^{-q}$, $a_0=k$, and $\om$ stands for $\omc$. Write
+\[ \sqrt r\,y=\sum_jw_j(r)\,\ee^{\ii n\theta+\ii j\psi},\qquad \psi=\theta+\Phi(r),\qquad J=\diag(j).\]
+Then $\sqrt r\,P(\la)y$ corresponds to
+\begin{equation}\label{eq:tailop}
+\Bigl[(\partial_r+.8+\ii Ja(r))^2+\frac1{4r^2}-\Bigl(l(r)+\frac Jr\Bigr)^2+\ii\om J-\la_0+\sum_qr^{-q}(\mathsf U_q+\mathsf V_qK)\Bigr]w .
+\end{equation}
+Here $\mathsf U_q$, $\mathsf V_q$ are the Laurent matrices of the coefficients of $f_u$, $f_v$, which are exact polynomials in $1/r$, and $K=\diag(1/(1+\la_0-\ii\om j))$. So the operator is a polynomial in $1/r$ whose coefficients depend on $n$ only through $l$: one construction serves all $n\ge0$.
+
+\subsection{Calculus}
+Let $B(\zeta)$ be a matrix function, holomorphic and bounded near $\re\zeta=.8$. Let $B_*$ be the convolution on $\R$ (functions on $r\ge r_0$ are extended by $0$) that acts in the Fourier transform as multiplication by $B(.8+\ii x)$. Then $\abs{B_*}\le\sup_x\abs{B(.8+\ii x)}$, and $(\partial_r+.8)B_*=(\zeta B)_*$ if $\zeta B$ is bounded. For $B(\zeta,l)=\sum_cT_c(2l/4.85-1)B_c(\zeta)$ with Chebyshev polynomials $T_c$ let
+\[ \Op(B)g=\sum_cT_c\bigl(2l(r)/4.85-1\bigr)\,(B_c)_*g . \]
+\begin{lemma}\label{lem:calc}
+On $r\ge r_0$: $\abs{\Op(B)g}\le\sum_c\sup_x\abs{B_c(.8+\ii x)}\,\abs g$, and
+\[ (\partial_r+.8)\Op(B)=\Op(\zeta B)-r^{-1}\Op(l\,\partial_lB). \]
+Multiplication from the left by $l(r)$ or by a constant matrix is multiplication of the symbol.
+\end{lemma}
+\begin{proof}
+$\abs{T_c}\le1$ on $[-1,1]$, and $\partial_r l(r)=-l(r)/r$; the functions of $r$ stand on the left of the convolutions.
+\end{proof}
+Consequently \eqref{eq:tailop} applied to $r^{-q}\Op(B)g$ is a finite sum of terms $r^{-q'}\Op(B')g$, and $r^{-q'}\le29^{-q'}$.
+
+\subsection{The construction}
+On $\abs j\le40$ let
+\[ \mathsf A(\zeta)=(\zeta+\ii kJ)^2+\ii\om J-\mu+\mathsf U_0+\mathsf V_0K,\qquad \mathsf R(\zeta,l)=(\mathsf A(\zeta)-l^2)^{-1} \]
+for the centre $\mu$ of a disc $\abs{\la_0-\mu}\le t$. Put
+\begin{equation}\label{eq:W}
+\mathsf W=\Op(X_0)+r^{-1}\Op(Y_0)+(\la_0-\mu)\bigl(\Op(X_1)+r^{-1}\Op(Y_1)\bigr),
+\end{equation}
+where $X_0$ interpolates $\mathsf R$ in $l$ at Chebyshev nodes, $Y_0$ interpolates $-\mathsf R$ times the symbol of order $1/r$ that $\Op(X_0)$ leaves behind, and $X_1,Y_1$ are the derivatives of these in $\mu$. Program~2 has a further term $r^{-2}\Op(\cdot)$. By Lemma~\ref{lem:calc}, for sources on $\abs j\le40$,
+\begin{equation}\label{eq:tailerr}
+P(\la)\mathsf W=1+e,\qquad e=\sum_{p,q}(\la_0-\mu)^pr^{-q}\Op(E_{pq})+e',
+\end{equation}
+with finitely many explicit symbols $E_{pq}$, which contain the rows $\abs j>40$, and a remainder $e'$ (high powers of $1/r$ and of $\la_0-\mu$, small Fourier coefficients) that is bounded by products of norms. Let $\chi(r)=0$ for $r\le r_0$, $\chi=1$ for $r\ge r_0+1.5$ and $\chi=3x^2-2x^3$, $x=(r-r_0)/1.5$, between, and
+\begin{equation}\label{eq:At}
+\At g=\chi\,\mathsf Wg\qquad\text{for sources $g$ with $\abs j\le40$ and support in }r\ge r_0+7 .
+\end{equation}
+In Section~\ref{sec:thepieces} this applies: $r_0+7=36$ for $n\le139$ and $r_0+7=r_s$ for $n\ge140$.
+\begin{lemma}\label{lem:tail}
+Assume that $\mathsf R(\zeta,l)$ has no pole for $.8\le\re\zeta\le1.9$, $0\le l\le4.85$. Then
+\[ P(\la)\At g-g=\chi\,eg+\bigl[2\chi'(\partial_r+.8+\ii Ja)+\chi''\bigr]\mathsf Wg ,\]
+and the last term is at most $\ee^{-1.1\cdot5.5}$ times the bound that one gets with all symbols taken on the line $\re\zeta=1.9$, $\abs{\chi'}\le1$ and $\abs{\chi''}\le6/2.25$.
+\end{lemma}
+\begin{proof}
+The formula is the product rule and $\chi=1$ on the support of $g$. The commutator lives in $r\le r_0+1.5$, the source in $r'\ge r_0+7$. The symbols are holomorphic in the strip and decay there for $\abs{\im\zeta}\to\infty$; moving the line of integration of the kernels from $\re\zeta=.8$ to $1.9$ multiplies them by $\ee^{1.1(r-r')}=\ee^{1.1(r-r_0-1.5)}\,\ee^{-1.1\cdot5.5}\,\ee^{-1.1(r'-r_0-7)}$, and the outer factors are at most $1$ on the supports.
+\end{proof}
+\begin{certificate}[\cert{T}]
+Discs that cover $[-.1,12]\times[-\frac\om2,\frac\om2]$ have the following properties: $\mathsf R$ has no pole in the strip of Lemma~\ref{lem:tail} for $l\in[0,4.85]$, and the sum of the bounds of the terms of $e$ (low rows and rows $\abs j>40$ combined by Pythagoras) and of the commutator is at most $q_2\le.5$. The largest value is $.4909$ in program~1 and $.4796$ in program~2; the norm of $\At$ is at most $2.88$.
+\end{certificate}
+The meaning of the first property: at the wave train no spatial exponent has its real part in $[.8,1.9]$, for these $\la_0$ and all transversal wave numbers $l$.
+
+\subsection{Suprema over a line}
+The certificate needs $\sup_x\abs{f(x)}$ over all real $x$ for many matrix functions $f(x)=B_c(.8+\ii x)$.
+\begin{lemma}\label{lem:sup}
+Let $f$ be holomorphic and bounded by $M_0$ in the discs of radius $\varrho_0$ around the points of a real interval, and let $f_i$ be its values at equidistant points of distance $h$. Then on the interval (away from its ends by $6h$)
+\[ \sup\abs f\le\max\abs{f_i}+.43\max\abs{f_{i-1}-2f_i+f_{i+1}}+26390\,(h/\varrho_0)^{12}M_0 . \]
+\end{lemma}
+\begin{proof}
+Everett's interpolation formula with $12$ points writes $f$ between two nodes as linear interpolation plus $\sum_{q=1}^5$ of even differences $\delta^{2q}$ with coefficients whose sums of moduli are at most $.125,\ .02344,\ .00489,\ .00107,\ .00025$, and $\abs{\delta^{2q}f}\le4^{q-1}\max\abs{\delta^2f}$; the total factor is below $.43$. The remainder is $\prod_{i=1}^{12}(x-x_i)f^{(12)}/12!$ with $\abs{f^{(12)}}\le12!\,M_0\varrho_0^{-12}$, and the product is at most $(.5\cdot1.5\cdot2.5\cdot3.5\cdot4.5\cdot5.5)^2h^{12}<26390\,h^{12}$.
+\end{proof}
+Program~1 uses this for $\abs x\le60$ (program~2: the version with $10$ points, $\abs x\le70$). The bounds $M_0$ come from boxes on which Neumann's series for $\mathsf R$ converges; this also excludes poles. For larger $\abs x$ chords with bounded second derivatives are used, and one estimate for all very large $\abs x$.
+
+\subsection{The true frequency}\label{sec:true}
+The phases of the spirals at $\omc$ and $\oms$ drift apart like $1.5\cdot10^{-10}\,r$. So the potentials are \emph{not} close to each other at fixed $\theta$ for all $r$, but they are close at an angle that is turned with $r$. Let $a_*$ be the derivative of the phase for $\oms$. In \cite{exist} the phase is the same for all $\om$ on $r\le60$. Let $\chi_1\in C^1$ be $0$ for $r\le60$ and $1$ for $r\ge61$, $0\le\chi_1'\le1.5$, $\beta(r)=\int_{60}^r\chi_1(a_*-a)$, and let $T$ multiply the mode $n+j$ by $\ee^{\ii j\beta(r)}$. $T$ is unitary, preserves the modes, is the identity for $r\le60$, and commutes with $K_\la$, $\chi$ and all projections of Section~\ref{sec:thepieces}. For the operator $P_*$ of the true spiral we use $T\At T^{-1}$ in place of $\At$. With $u=\At g$
+\begin{multline}\label{eq:turn}
+(T^{-1}P_*T-P)u=2\ii\beta'J(\partial_ru+\rho'u)+\bigl(\ii\beta''J+\ii\beta'J/r-\beta'^2J^2\bigr)u\\+\ii(\oms-\omc)Ju+f_v(K_{*}-K)u+\mathsf d_\beta u ,
+\end{multline}
+where $\mathsf d_\beta$ is the difference of the potentials, those of $P_*$ taken at the angle turned by $\beta$.
+\begin{lemma}\label{lem:norms}
+For $\abs g=1$: $\abs u\le3.2$, $\abs{\Delta u}\le146$, $\abs{Ju}\le109$, $\abs{J\partial_ru}\le798$, for all $n$ and $\la_0$ considered.
+\end{lemma}
+\begin{proof}
+The first bound is part of certificate \cert{T}. $Pu=g+Eg$ with $\abs{Eg}\le.5$ gives for $h=(\Delta+\ii\om m-\la)u$ the bound $\abs h\le1.5+1.6\abs{\nabla u}+(1.9+20.76+10.42/.9)\cdot3.2$, where $\abs{\nabla u}^2\le\abs u\abs{\Delta u}$. By \eqref{eq:normal} $\abs{\Delta u}^2+\abs{(\om J-\im\la_0)u}^2\le(\abs h+.1\abs u)^2$. This gives $\abs{\Delta u}\le146$, then $\abs{Ju}\le(146+\frac\om2\cdot3.2)/\om\le109$, and $\abs{J\partial_ru}^2\le\abs{\pr{J^2u}{\Delta u}}\le40\abs{Ju}\abs{\Delta u}$.
+\end{proof}
+\begin{certificate}[\cert{F}, part 3]
+$\abs{a_*-a}\le1.51\cdot10^{-10}$ for $r\ge60$; the potentials of the true spiral differ from those of the series by at most $1.3\cdot10^{-4}$ on $29\le r\le60$ and, turned by $\beta$, by at most $5.1\cdot10^{-6}$ on $r\ge60$. With Lemma~\ref{lem:norms} the norm of \eqref{eq:turn} is at most $4.14\cdot10^{-4}$.
+\end{certificate}
+Therefore $q_2$ is replaced by $q_2+4.5\cdot10^{-4}$ in the budget. The energy estimate below uses the same $T$: it commutes with everything there except $\partial_r$. So $T$ is applied to the matrix of the potentials at each $r$, and this matrix $\mathsf Q$ changes by at most $5.3\cdot10^{-5}$ (in program~1, which uses the series from $r=44$ on; in program~2 by at most $8\cdot10^{-6}$).
+
+\section{Large $n$: an energy estimate near the centre}\label{sec:energy}
+For $n\ge96$ and small $r$ the term $m^2/r^2$ is large for all modes with moderate $j$, and for large $\abs j$ the term $\om j$ can be used. The multiplier $1+\ii B$ with $B=\diag(b_j)$, $b_j=-\operatorname{sign}(j)\min(1,\abs j/12)$ combines both. $D=\partial_r$ is taken at fixed $\theta$ (not at fixed $\psi$); then $B$ commutes with $D$ and with functions of $r$.
+\begin{lemma}\label{lem:energy}
+Let a weight be given whose slope is at most $p_0$ in modulus, and let $P$ be the operator \eqref{eq:P} conjugated with this weight in place of $\rho$. For $y$ in the form domain, with zero boundary values on a circle or in the plane, and $0<\vartheta<1$
+\begin{gather*}
+-\re\pr{Py}{(1+\ii B)y}\ge(1-\vartheta)\abs{Dy}^2+\pr{\mathsf Q(r)y}y,\\
+\mathsf Q(r)=\diag\Bigl(\frac{(n+j)^2}{r^2}-p_0^2\bigl(1+\tfrac{b_j^2}\vartheta\bigr)+\re\la_0-(\om j-\im\la_0)b_j\Bigr)\\ \qquad\qquad-\tfrac12\bigl[(1-\ii B)(f_u+f_vK)+\textup{adjoint}\bigr].
+\end{gather*}
+\end{lemma}
+\begin{proof}
+The radial part of $-\Delta$ gives $\pr{Dy}{(1+\ii B)Dy}$ with the real part $\abs{Dy}^2$. Let $\sigma_1(r)$ be the slope. The skew-symmetric part $2\sigma_1D+(\cdots)$ contributes only through $B$, at least $-2p_0\sum_j\abs{b_j}\abs{Dy_j}\abs{y_j}\ge-\vartheta\abs{Dy}^2-(p_0^2/\vartheta)\sum b_j^2\abs{y_j}^2$, and $-\sigma_1^2\abs y^2\ge-p_0^2\abs y^2$. The term $\ii\om j-\la_0$ gives $\re[(\la_0-\ii\om j)(1-\ii b_j)]=\re\la_0-(\om j-\im\la_0)b_j$.
+\end{proof}
+\begin{certificate}[\cert{E}]
+$\mathsf Q\ge c$ for all $\la_0\in[-.1,12]\times[-\frac\om2,\frac\om2]$, on infinitely many modes $j$, for
+\textup{(A)} $96\le n\le139$, $r\le r_{\mathrm e}:=n/4.9-.5$, $p_0=2.6$, with $c=3$, $\vartheta=.7$ in program~1 and $c=4$, $\vartheta=.8$ in program~2;
+\textup{(B)} all $n\ge140$, $r\le r_{\mathrm e}:=n/4.8275+10.5$, $p_0=1.8$, with $c=2$ and $\vartheta=.7$, $\vartheta=.8$ respectively.
+\end{certificate}
+Program~2 keeps $v$ as an independent variable; its form is affine in $\la_0$, so that two values of $\la_0$ suffice. Modes with large $\abs j$, small $r$ and, in (B), all $r\ge44$ at once are treated by estimates with sup norms.
+
+Let $g_{\mathrm e}$ have its support in $r<r_s$. On the disk $r<r_{\mathrm e}$ with zero boundary values the form of Lemma~\ref{lem:energy} is coercive for every truncation to $\abs j\le J_0$, with constants that do not depend on $J_0$. A weak limit solves $P(\la)y=g_{\mathrm e}$ in this disk, and
+\begin{equation}\label{eq:ye}
+\abs y\le\frac{\sqrt2}c\abs{g_{\mathrm e}},\qquad \abs{Dy}\le\bigl(2c(1-\vartheta)\bigr)^{-1/2}\abs{g_{\mathrm e}} .
+\end{equation}
+The same bounds hold for $\tilde y=\ee^{\tau_1(r-r_s)_+}y$ with $\tau_1=1.8$ in (A), $\tau_1=1$ in (B), because the slopes $.8$ and $.8-\tau_1$ are at most $p_0$ in modulus. Let $\Ae g_{\mathrm e}=\chi_{\mathrm e}y$, $\chi_{\mathrm e}=1$ for $r\le r_{\mathrm e}-1.5$, $\chi_{\mathrm e}=0$ for $r\ge r_{\mathrm e}$, a cubic between. Then $\chi_{\mathrm e}y$ and $N(\chi_{\mathrm e}y)$ lie in $L^2$, so $\Ae g_{\mathrm e}\in\Dc$, and $P(\la)\Ae g_{\mathrm e}-g_{\mathrm e}=2\chi_{\mathrm e}'(D+\rho')y+(\chi_{\mathrm e}''+\chi_{\mathrm e}'/r)y$. The distance between $r_s$ and $r_{\mathrm e}-1.5$ is at least $d_{\mathrm e}=3.3$ in (A) and $2$ in (B), so
+\begin{equation}\label{eq:ce}
+c_{\mathrm e}=\ee^{-\tau_1d_{\mathrm e}}\Bigl[2\bigl(\abs{D\tilde y}+\max(.8,\abs{.8-\tau_1})\abs{\tilde y}\bigr)+\bigl(\tfrac6{2.25}+\tfrac1{14}\bigr)\abs{\tilde y}\Bigr]
+\end{equation}
+with the bounds \eqref{eq:ye}, where $c$ is replaced by $c-10^{-4}$ because of Section~\ref{sec:true}. The values are $.0098$ and $.7178$.
+
+\section{Counting}\label{sec:count}
+\subsection{The bordered operator is bijective}
+Let $\la=\la_0+\ii\om n$ with $n=0$, $\la_0\in\Omega_0$ or $n=1$, $\la_0\in\Omega_1$. For a source $(h,c)\in L^2\times\C^p$ use the pieces of Section~\ref{sec:thepieces} with the bordered core of Section~\ref{sec:boxcore} for $(g_1,c)$. The function $\At g_2$ vanishes on the disk $r<1$. The function $\Gamma g_3$ enters the second component through $8\pr{\Gamma g_3}{\phi_i}$; only the modes $\abs j\le32$ contribute, at most $8(\sum_{\abs j\le32}\gamma_j^2a_j^2)^{1/2}$. With Lemma~\ref{lem:delta} the error satisfies in the ordinary norm
+\begin{equation}\label{eq:sums}
+\abs E^2\le\tfrac25+\max_j\bigl(\delta\,\ell_j+64\,\gamma_j^21_{\abs j\le32}\bigr)+q_2^2\le.791 .
+\end{equation}
+So $\Bc(\la)$ is onto on the whole box. On its upper edge (and the right edge) $P(\la)$ is bijective by (A), hence $\Bc(\la)$ is bijective there by Lemma~\ref{lem:border}(c), and by Lemma~\ref{lem:onto}(b) for $\Bc$ it is bijective on the box and near it. (For $n=0$ see the end of Section~\ref{sec:boxcore} for the half $\im\la_0<0$.) By \eqref{eq:sbound} the $s$-part of $\Bc(\la)^{-1}(h,c)$ is at most $C_s\abs{(h,c)}$ with
+\begin{equation}\label{eq:Cs}
+C_s=\frac{\sqrt{.4}/w_s}{1-\sqrt{.791}},\qquad C_s\le192\ (n=0),\quad C_s\le288\ (n=1).
+\end{equation}
+
+\subsection{An approximate determinant}
+At $M$ points $\la_i$ of the edge numerical solutions $x_i=(y_i,s_i)$ of $\Bc(\la_i)x=(0,c)$ are computed ($c$ runs over the unit vectors of $\C^p$; $y_i$, $s_i$ have $p$ columns; program~1 takes $8$ times these vectors, which changes nothing in \eqref{eq:joint}). With the Lagrange polynomials $\ell_i(\la)$ for these points let
+\[ \tilde y(\la)=\sum_i\ell_i(\la)y_i,\qquad \St(\la)=\sum_i\ell_i(\la)s_i .\]
+Let $\varpi(\la)=\prod_i(\la-\la_i)$, $\varpi_i=1/\prod_{j\ne i}(\la_i-\la_j)$. Since $\sum\ell_i=1$, $\ell_i(\la)(\la-\la_i)=\varpi_i\varpi(\la)$ and $P(\la)-P(\la_i)=-(\la-\la_i)(1+f_vK_\la K_{\la_i})$, the operator of the true spiral satisfies
+\begin{equation}\label{eq:residual}
+\Bc(\la)(\tilde y,\St)-(0,1)=\sum_i\ell_iR_i-\varpi(\la)(Y_1+f_vK_\la Y_2)+\mathsf d\,\tilde y,
+\end{equation}
+where $R_i$ are the residuals (including those of the border rows), $Y_1=\sum\varpi_iy_i$, $Y_2=\sum\varpi_iK_{\la_i}y_i$, $f_v$ is the function of the program, $\abs{f_v}\le10.45$, and $\mathsf d$ is the difference of the operators at $\la$, $\abs{\mathsf d}\le2\cdot10^{-5}$ by certificate \cert{F}.
+\begin{lemma}\label{lem:joint}
+Let $\St(\la)$ be invertible and let $R_i^\nu$ be the columns of $R_i$. Then $\abs{(S(\la)-\St(\la))\St(\la)^{-1}}\le t(\la)$ with
+\begin{multline}\label{eq:joint}
+t(\la)=C_s\Bigl\{\abs{\St^{-1}}\Bigl(\sum_\nu\bigl(\textstyle\sum_i\abs{\ell_i}\abs{R_i^\nu}\bigr)^2\Bigr)^{1/2}\\+\abs{\varpi(\la)}\Bigl(\abs{Y_1\St^{-1}}+\frac{10.45}{.9}\abs{Y_2\St^{-1}}\Bigr)+2\cdot10^{-5}\,\abs{\tilde y\,\St^{-1}}\Bigr\}.
+\end{multline}
+If $t(\la)<1$ on the whole edge of the box, then $S(\la)$ is invertible there, and $\det S$ and $\det\St$ have the same winding number along the edge.
+\end{lemma}
+\begin{proof}
+For a unit vector $\mathsf e$ put $c=\St^{-1}\mathsf e$. The $s$-part of $(\tilde y,\St)c$ is $\mathsf e$, that of $\Bc^{-1}(0,c)$ is $S c$; the difference is the $s$-part of $\Bc^{-1}$ applied to \eqref{eq:residual} times $c$. This gives the bound. If $t<1$, then $S=(1+\mathsf X)\St$ with $\abs{\mathsf X}<1$, and $\det(1+\eta\mathsf X)\ne0$ for $0\le\eta\le1$.
+\end{proof}
+The norms of $\tilde y\St^{-1}$, $Y_i\St^{-1}$ are norms of maps from $\C^p$; they are computed from the Gram matrices of all solutions. It is essential to keep them together. The product $\abs{\St^{-1}}\cdot\abs{\tilde y}$ would give more than $2$ on the left edge of $\Omega_1$: $\det S$ has another zero not far outside, near $\la_0=-.157-.064\,\ii$, and $\abs{\St^{-1}}$ is about $300$ there (for unit vectors $c$); but the vector $c=\St^{-1}\mathsf e$ for which this happens is one for which $\tilde yc$ is small compared with $\abs c$, and $\abs{\tilde y\St^{-1}}$ is only about $80$.
+
+\begin{certificate}[\cert{S}]
+On the whole edge of $\Omega_0$ ($n=0$, $C_s=192$) and of $\Omega_1$ ($n=1$, $C_s=288$) one has $t(\la)<.95$, and $\det\St$ has the winding number $1$.
+\end{certificate}
+\begin{table}[ht]
+\caption{Largest value of $t(\la)$ on the edge; needed: below $.95$. Each program computes its own solutions $x_i$, and both evaluations are applied to both sets. ``Published programs'': the values that count for Certificate \cert{S}. ``Earlier solutions'': solutions of the same equations stored by earlier versions of the programs (those of program~2 with $16$ nodes on a piece), evaluated with the published \file{count1.py} and \file{count2.py}. For $\Omega_0$ the earlier solutions had $36$ interpolation points; now there are $44$ in program~1 and $40$ in program~2, and the interpolation error is half as large.}\label{tab:joint}
+\centering\small
+\begin{tabular}{@{}llcccc@{}}\toprule
+ & & \multicolumn{2}{c}{published programs} & \multicolumn{2}{c}{earlier solutions}\\
+box & solutions & \file{count1.py} & \file{count2.py} & \file{count1.py} & \file{count2.py}\\\midrule
+$\Omega_0$ & program 1 & \jv\jZAA & \jv\jZAB & -- & --\\
+$\Omega_0$ & program 2 & \jv\jZBA & \jv\jZBB & $.299$ & $.300$\\
+$\Omega_1$ & program 1 & \jv\jOAA & \jv\jOAB & $.654$ & $.692$\\
+$\Omega_1$ & program 2 & \jv\jOBA & \jv\jOBB & $.553$ & $.584$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{The whole edge.} No sample points are used. Program~2 divides the edge into pieces $[z_i,z_{i+1}]$ of length $h$ and takes $T=\St(z_i)^{-1}$. A polynomial $F$ satisfies on the piece $\abs{FT}\le\max(\abs{F(z_i)T},\abs{F(z_{i+1})T})+\frac{h^2}8\sup\abs{F''}\abs T$. With $\eta_1=\abs{(\St(z_{i+1})-\St(z_i))T}+\frac{h^2}8\sup\abs{\St''}\abs T<1$ one has $\abs{F\St^{-1}}\le\abs{FT}/(1-\eta_1)$. Program~1 works in ball arithmetic \cite{Arb} with the values and the derivatives at the middle of each piece and $\frac{h^2}2\sup\abs{F''}$, where $h$ is half the length. In both programs $\abs{\St T-1}<1$ on a piece, so for $p\le2$ the change of the argument of $\det\St$ is given by principal values.
+
+\subsection{Conclusion for the boxes}\label{sec:boxend}
+By Lemma~\ref{lem:border}(a) the zeros of $\det S$ in a box are exactly the points where $P(\la)$ is not injective. $\la=0$ is one for $n=0$, and $\la=\ii\om$ is one for $n=1$, by Lemma~\ref{lem:known}. By certificate \cert{S} and Lemma~\ref{lem:joint} the winding number of $\det S$ is $1$. So there is no other zero in the box, and the zero has order one. By Lemma~\ref{lem:border}(d) both eigenvalues are algebraically simple, and by Lemma~\ref{lem:border}(b) all other points of the closed box, the left edge included, belong to the resolvent set. This is (B).
+
+\section{Proof of Theorems \ref{thm:main} and \ref{thm:zero}}\label{sec:proof}
+\subsection{Proof of Theorem \ref{thm:main} and Corollary \ref{cor:local}}
+(i) is Lemma~\ref{lem:semi}. (ii) By (A) and Lemma~\ref{lem:onto}(a),(c),(d) the operator $P(\la)$ is bijective for all $\la\in G$. The inverse is $A(1+E)^{-1}$ for $\re\la\le12$, so it is bounded uniformly on $G$; for $\re\la\ge12$ use Lemma~\ref{lem:onto}(c). With (B), \eqref{eq:resolvent} and complex conjugation, (ii) follows; in the compact boxes the bound outside the discs of radius $d$ follows from continuity. (iii) is (B) with Lemma~\ref{lem:known}. (iv) $(1-\Pi_*)X$ is a Hilbert space invariant under $\ee^{t\Lc}$. The resolvent of the restriction is holomorphic at the three eigenvalues too, so by (ii) it is bounded on $\{\re\la\ge-\frac1{10}\}$. By the theorem of Gearhart and Pr\"uss \cite{Pruss} the growth bound of the semigroup on $(1-\Pi_*)X$ is smaller than $-\frac1{10}$.
+
+For the corollary write $\Pi_*w$ as a combination of the three eigenfunctions, and note that $\ee^{\rho}\le\ee^{.8R}$ on $\abs x<R$. Bounded functions lie in $X$. In the frame at rest a function $g(r,\theta)$ of the rotating frame becomes $g(r,\theta-\om t)$; since $D_\pm$ is multiplied by $\ee^{\pm\ii\om t}$ under this rotation, $\ee^{\pm\ii\om t}D_\pm(U_*,V_*)$ becomes $D_\pm$ of the rotating spiral, which is its derivative with respect to a shift. \qed
+
+\subsection{Proof of Theorem \ref{thm:zero}}
+\emph{The points $\ii\om n$ belong to the essential spectrum.} Let $\chi$ be a bump function on $[1,2]$ and $w_R=\chi(r/R)\ee^{\ii n\theta}\partial_\theta(U_*,V_*)$. By Lemma~\ref{lem:known} and $\om\partial_\theta\ee^{\ii n\theta}=\ii\om n\ee^{\ii n\theta}$, all terms of $(\Lc-\ii\om n)w_R$ contain a derivative of $\chi(r/R)$ or a factor $1/r$, so $\abs{(\Lc-\ii\om n)w_R}\le(C_n/R)\abs{w_R}$; here $\abs{w_R}$ grows like $R$ because $\partial_\theta U_*\to Q'\ne0$. The $w_R$ for $R=4^i$ have disjoint supports.
+
+\emph{All other points of $\re\la\ge0$ belong to the resolvent set.} Fix $\la$ with $\re\la\ge0$, $\la\notin\ii\om\Z$. Section~\ref{sec:elim} holds without weight too; we have to show that $P_0(\la)=N-\la+f_u+f_vK_\la:\Dc\to L^2$ is bijective. For $0\le\kappa\le.8$ let $P_\kappa$ be the operator \eqref{eq:P} with the weight $\frac\kappa{.8}\rho$ in place of $\rho$; so $P_{.8}(\la)=P(\la)$. The map $\kappa\mapsto P_\kappa(\la)$ is continuous in the norm of operators from $\Dc$ to $L^2$.
+
+\emph{Step 1: symbols.} For $\zeta\in\C$ let $\mathsf A(\zeta)=(\zeta+k\partial_\psi)^2+\om\partial_\psi-\la+f_u(Q)+f_v(Q)K_\la$ on $L^2$ of the circle, where $Q$ is the wave train and $K_\la=(1+\la-\om\partial_\psi)^{-1}$. We claim that $\mathsf A(\zeta)$ is invertible for $0\le\re\zeta\le.8$. It is an elliptic operator with compact resolvent and has index $0$, so only a kernel has to be excluded.
+
+For $\zeta=\ii x$, $x$ real, a kernel means that $\la$ is an eigenvalue of the wave train for $g=x$, $l=0$. Conjugation with $\ee^{\ii q\psi}$ turns $x$ into $x+kq$ and $\la$ into $\la+\ii\om q$. So the eigenvalues for all real $x$ are those for $\abs x\le k/2$, shifted by $\ii\om\Z$, and by Theorem~\ref{thm:train} they meet $\re\la\ge0$ only in $\ii\om\Z$. (At $g=l=0$ part (b) is used.) For $\zeta=.8+\ii x$ a kernel function $w(\psi)$ would give almost solutions $\chi((r-R^2)/R)\,r^{-1/2}\ee^{\ii xr}w(\theta+kr+\gamma\log r)$ of $P_{.8}(\la)y=0$ for $R\to\infty$, although $P_{.8}(\la)$ has a bounded inverse by Theorem~\ref{thm:main}.
+
+Both statements hold also for $\la+z$ in place of $\la$, $z\in[0,12]$, because $\re(\la+z)\ge0$ and $\la+z\notin\ii\om\Z$. For $z=12$ there is no kernel in the whole strip $0\le\re\zeta\le.8$, by the estimate in Lemma~\ref{lem:onto}(c). The values $\zeta$ in the strip with a kernel stay in a bounded set for $z\in[0,12]$: with $D=\ii x+k\partial_\psi$, $\zeta=\kappa+\ii x$, the real part of $\pr{\mathsf A(\zeta)w}w=0$ bounds $\abs{Dw}$ by $C\abs w$; then the imaginary part, in which $\om\partial_\psi=\frac\om k(D-\ii x)$, bounds $\abs x$. By the analytic Fredholm theorem they are isolated; they move continuously with $z$, and their number, counted with multiplicity, does not change as long as none of them is on the two border lines. When $z$ falls from $12$ to $0$ they could enter the strip only through the lines $\re\zeta=0$ or $\re\zeta=.8$, where there are none. This proves the claim. On each line $\re\zeta=\kappa$ the inverse is bounded uniformly in $x$, by the same bounds.
+
+\emph{Step 2: a priori estimate.} For each $\kappa\in[0,.8]$ there are $C,R$ with
+\begin{equation}\label{eq:apriori}
+\abs y+\abs{Ny}\le C\bigl(\abs{P_\kappa(\la)y}+\abs{1_{r<R}y}\bigr)\qquad(y\in\Dc).
+\end{equation}
+Otherwise there are $y_i\in\Dc$ with $\abs{y_i}+\abs{Ny_i}=1$, $P_\kappa y_i\to0$ and $1_{r<R}y_i\to0$ for every $R$. Since $P_\kappa-N$ has the $N$-bound $0$, $\abs{y_i}\ge c>0$. Let $\chi_\alpha(r)=\chi_2((r-\alpha)/T)$ with a fixed bump function $\chi_2$. The commutator $[P_\kappa,\chi_\alpha]$ contains one derivative of $\chi_\alpha$ at least, so integration over $\alpha$ gives $\int\abs{P_\kappa(\chi_\alpha y_i)}^2\dd\alpha\le C\,T\bigl(\abs{P_\kappa y_i}^2+T^{-2}\bigr)$, while $\int_{\alpha\ge R}\abs{\chi_\alpha y_i}^2\dd\alpha\ge c'T$ for large $i$. So for every $\eta>0$ there is a $T$ and, for each large $i$, an $\alpha_i$ with $\alpha_i\to\infty$ such that $u_i=\chi_{\alpha_i}y_i/\abs{\chi_{\alpha_i}y_i}$ satisfies $\abs{P_\kappa u_i}\le\eta$. By \eqref{eq:normal} $\abs{\partial_\theta u_i}$, $\abs{\Delta u_i}$ and $\abs{\nabla u_i}$ are bounded. Write $\sqrt r\,u_i=w_i(r-\alpha_i,\psi)$ with $\psi=\theta+kr+\gamma\log r$. The functions $w_i$ are bounded in $H^1$ of the cylinder $[-T',T']\times\R/2\pi\Z$, so a subsequence converges in $L^2$ to some $w$ with $\abs w=1$. In the limit $f_u(U_*,V_*)\to f_u(Q)$ uniformly, $\partial_r\psi\to k$, and $r^{-2}\partial_\psi^2w_i\to0$ in the sense of distributions. So $\mathsf A(\kappa+\partial_{r})w=h$ with $\abs h\le\eta$. But by Step~1 and a Fourier transform in $r$ this operator has an inverse with a norm $C_0$ that does not depend on $\eta$; for $\eta<1/C_0$ this is a contradiction.
+
+\emph{Step 3: index.} By \eqref{eq:apriori} and the compactness of $\Dc\to L^2(\{r<R\})$ the operator $P_\kappa(\la)$ has closed range and a kernel of finite dimension for every $\kappa\in[0,.8]$. For such operators the index, a number in $\Z\cup\{-\infty\}$, is constant along the continuous path $\kappa\mapsto P_\kappa(\la)$ \cite[Ch.~IV, \S5]{Kato}. It is $0$ for $\kappa=.8$. If $P_0(\la)y=0$ with $y\in\Dc$, then $\ee^{-\rho}y$ lies in the kernel of $P(\la)$, which is $\{0\}$. So the kernel of $P_0(\la)$ is $\{0\}$, its index is $0$, and it is bijective. \qed
+
+This proof is qualitative; its only quantitative inputs are Theorems~\ref{thm:main} and \ref{thm:train}.
+
+\section{The wave train}\label{sec:train}
+Let $\abs{\om-\omc}\le3\cdot10^{-10}$ and $f_u,f_v$ be taken at the wave train $(Q,V)$, $V=(1-\om\partial_\psi)^{-1}Q$. For $\abs g\le k/2$, $l\in\R$ the eigenvalues in Theorem~\ref{thm:train} are those of
+\[ \Lc_{g,l}(u,v)=\bigl((k\partial_\psi+\ii g)^2u-l^2u+\om u'+f_uu+f_vv,\ \om v'+u-v\bigr)\qquad\text{on }L^2(\R/2\pi\Z;\C^2). \]
+For $\re\la>-1$ one can eliminate $v$ as in Section~\ref{sec:elim}; the $u$-equation is elliptic, so there are finitely many eigenvalues with $\re\la\ge-\vartheta$ for each $\vartheta<1$.
+\begin{lemma}\label{lem:inertia}
+Let $\mathsf S$ be bounded, self-adjoint, invertible, with $p$ negative eigenvalues, and $\re\pr{\mathsf S(\Lc_{g,l}+\vartheta)w}w<0$ for all $w\ne0$ in the domain. Then $\Lc_{g,l}$ has at most $p$ eigenvalues with $\re\la\ge-\vartheta$, counted with algebraic multiplicity.
+\end{lemma}
+\begin{proof}
+Let $X_+$ be the spectral subspace for $\re\la\ge-\vartheta$; its dimension is finite. There is no eigenvalue with $\re\la=-\vartheta$: test with the eigenfunction. For $w\in X_+$ let $w(s)=\ee^{(\Lc_{g,l}+\vartheta)s}w$, $s\le0$; it tends to $0$ for $s\to-\infty$. So $\pr{\mathsf Sw}w=\int_{-\infty}^02\re\pr{\mathsf S(\Lc_{g,l}+\vartheta)w(s)}{w(s)}\dd s<0$. Hence $\mathsf S$ is negative on $X_+$, and $\dim X_+\le p$.
+\end{proof}
+\emph{Program 1.} For $l^2\ge24$, with $\pr{(u,v)}{(u',v')}_1=\pr u{u'}+10.42\pr v{v'}$,
+\[ -\re\pr{\Lc_{g,l}(u,v)}{(u,v)}_1\ge(l^2-9.90)\abs u^2-20.84\abs u\abs v+10.42\abs v^2>.1\bigl(\abs u^2+10.42\abs v^2\bigr). \]
+For $0\le g\le k/2$, $0\le l^2\le24$ (negative $g$ by complex conjugation) Lemma~\ref{lem:inertia} is applied on boxes in $(g,l^2)$. On the modes $\abs m\le48$ the matrix is $\mathsf S=X_*^{*}DX_*$, with an approximate inverse $X_*$ of the matrix of eigenvectors of the truncated operator at the centre of the box and a diagonal matrix $D$ with entries of both signs; on $\abs m>48$ it is $1$. The form is evaluated on $\abs m\le132$. The modes beyond, the uncertainty of $Q,k,\om$ and the rounding errors are subtracted with explicit bounds. The form is affine in $(g-g_0,(g-g_0)^2,l^2-l_0^2)$, so positivity at eight corners gives a whole box. $p=0$ is used outside a neighbourhood of $(0,0)$.
+
+In this neighbourhood ($\abs g\le.00327$, $l^2\le4.28\cdot10^{-5}$) $\Lc_{g,l}$ is written in coordinates in which one variable $y_1$ belongs to the eigenvalue near $0$. On the other variables the form gives a bound of the resolvent for $\re\la\ge-.2$, so an eigenvalue with $\re\la\ge-.2$ solves a scalar equation $\la=\mathsf h(\la,g,l^2)$ with a contraction $\mathsf h$: there is exactly one, it is simple, and it is analytic in $(g,l^2)$. At $g=l=0$ it is $0$ (eigenfunction $\partial_\psi(Q,V)$); this is (b). Its complex conjugate belongs to $-g$, so $\re\la$ contains only even powers of $g$: it is $-d_1g^2-d_2l^2$ plus higher terms, which Cauchy's estimate bounds by $.45$ of the main part. The programs give the group velocity $2.0136$ (outwards), $d_1=2.349$, $d_2=.806$ within $.1$. The $110$ boxes cover the whole set of $(g,l^2)$.
+
+\emph{Program 2} eliminates $v$ and proves that $P(\la,g,l^2)=(k\partial_\psi+\ii g)^2-l^2+\om\partial_\psi-\la+f_u+f_vK_\la$ is onto, hence bijective, by an explicit right inverse with an error below $1$, on boxes in $(\la,g,l^2)$ that cover $\re\la\ge-\frac1{10}\min(1,g^2+l^2)$. For $\abs\la\le.62$, $l^2\le.2$ a border as in \eqref{eq:border} gives a scalar function whose zeros are the eigenvalues; Rouch\'e's theorem shows that there is one zero, and near $(0,0)$ Cauchy's estimate gives its expansion.
+\begin{certificate}[\cert{W}]
+The inequalities just described hold for all $\abs{\om-\omc}\le3\cdot10^{-10}$.
+\end{certificate}
+With this, Theorem~\ref{thm:train} is proved. \ifwaveB\else For program~2 the complete run was made for $\abs{\om-\omc}\le2\cdot10^{-10}$, which is not known to contain $\oms$; the run for $3\cdot10^{-10}$ is missing. \fi
+
+\section{The programs}\label{sec:programs}
+\subsection{Results}
+\begin{table}[ht]
+\caption{Constants in \eqref{eq:budget}, \eqref{eq:sums}, \eqref{eq:Cs}. Element set~1: cells of length $\le\frac12$, $\tau=10$; element set~2: length $\le\frac23$, $\tau=12$. \file{budget.py} uses ball arithmetic, \file{budgetb.py} exact rational numbers. The programs choose $\alpha_1,\alpha_2$ of Lemma~\ref{lem:delta} separately, hence the small differences; every value is an upper bound.}\label{tab:budget}
+\centering\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & \multicolumn{2}{c}{\file{budget.py}} & \multicolumn{2}{c}{\file{budgetb.py}}\\
+quantity & set 1 & set 2 & set 1 & set 2\\\midrule
+$\max_j\gamma_{j,\mathrm{cell}}$ & $.00697$ & $.00262$ & $.00698$ & $.00262$\\
+$\max_j\gamma_{j,\mathrm{disk}}$ & $.00467$ & $.00467$ & $.00467$ & $.00467$\\
+$\delta$, $n\le95$ & $.37291$ & $.37298$ & $.37306$ & $.37310$\\
+$\delta$, $96\le n\le139$ & $.37237$ & $.37237$ & $.37238$ & $.37238$\\
+$\delta$, $n\ge140$ & $.29666$ & $.29666$ & $.29666$ & $.29666$\\
+$\abs E_s^2$, $n\le95$, $s=.806$ & $.96687$ & $.96693$ & $.96700$ & $.96704$\\
+the same with $s=1$ & $.98951$ & $.98957$ & $.98962$ & $.98965$\\
+$\abs E_s^2$, $96\le n\le139$ & $.96649$ & $.96649$ & $.96649$ & $.96649$\\
+$\abs E^2$, $n\ge140$ & $.85368$ & $.85368$ & $.85368$ & $.85368$\\
+\eqref{eq:sums} on $\Omega_0$, $\Omega_1$ & $.7909$, $.7904$ & $.7910$, $.7899$ & $.7897$, $.7894$ & $.7897$, $.7897$\\
+$C_s$, $n=0$, $n=1$ & $190.5$, $285.0$ & $190.6$, $284.2$ & $189.3$, $283.5$ & $189.3$, $284.0$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\caption{Certificates. ``Discs'': number of discs in the plane of $\la_0$ whose union covers the region, all values of $n$ together. Files are in \file{programs/program1}, \file{programs/program2}; logs in \file{logs}.}\label{tab:cert}
+\centering\footnotesize
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+ & needed & program 1 & program 2\\\midrule
+\cert{F} & $\abs{U_{\mathrm c}-U_*}<4\cdot10^{-8}$; difference of $P$ $<2\cdot10^{-5}$; tail $<4.5\cdot10^{-4}$ & \file{pot\_a.py}: $3.49\cdot10^{-8}$; $1.77\cdot10^{-5}$ (operator of program~1), $1.33\cdot10^{-5}$ (of program~2); $4.14\cdot10^{-4}$ & \file{pot\_b.py}: $3.49\cdot10^{-8}$; $1.23\cdot10^{-5}$ (operator of program~1), $7.7\cdot10^{-6}$ (of program~2); $4.03\cdot10^{-4}$, with $1.2\cdot10^{-4}$ for the series on $[29,60]$ from \file{glueb.py}. \file{quadbound.py}: quadrature $1.25\cdot10^{-6}$\\\addlinespace
+\cert{B} & $\abs E_s^2<1$, $C_s\le192$, $288$ & \file{budget.py}: $.96693$; $190.6$, $285.0$ & \file{budgetb.py}: $.96704$; $189.3$, $284.0$\\\addlinespace
+\cert{C1} & $\frac35$; $2\le n\le95$ & \file{cover.py}, \file{box.py}: $2516$ discs, holds & \file{core2.py}: $\nCa$ discs, holds \ifcoreB\else (older node rule, see \S\ref{sec:quad})\fi\\\addlinespace
+\cert{C2} & $\frac35$; $n=0,1$ outside the boxes & \file{cover01.py}, \file{strip.py}: $n=0$: $195$, $n=1$: $301+120+140$ discs, holds & \file{core2.py}: $n=0$: $\nCbz$, $n=1$: $\nCbo$ discs, holds \ifcoreB\else (older node rule)\fi\\\addlinespace
+\cert{C3} & $\frac35$; $96\le n\le139$ & \file{coverh.py}: $396$ discs, holds & \file{core2.py}: $\nCc$ discs, holds \ifcoreB\else (older node rule)\fi\\\addlinespace
+\cert{C4} & $\frac25$; $w_s=.03$ ($n=0$), $.02$ ($n=1$) & \file{coverS.py}: $117$ and $195$ discs, holds & \file{core2.py}: $\nCdz$ and $\nCdo$ discs, holds \ifcoreB\else (older node rule)\fi\\\addlinespace
+\cert{T} & $q_2\le.5$, no poles & \file{tailcover.py}, \file{tail3.py}: $.4909$, $44$ discs & \file{tailb.py}: $.4796$, $49$ discs\\\addlinespace
+\cert{E} & (A): $c\ge3$, (B): $c\ge2$ & \file{energy.py}: $c=3$, $c=2$ & \file{energyb.py}: $c=4$, $c=2$\\\addlinespace
+\cert{S} & $t<.95$, winding number $1$ & \file{smat4.py}, \file{arrays1.py}, \file{count1.py}, \file{count2.py}: Table~\ref{tab:joint} & \file{smatd.py}, \file{count1.py}, \file{count2.py}: Table~\ref{tab:joint}\\\addlinespace
+\cert{W} & $\abs{\om-\omc}\le3\cdot10^{-10}$ & \file{wt\_cert.py}: holds, $110$ boxes & \file{wt2.py}: \ifwaveB holds, $\nW$ boxes\else\open; holds for $2\cdot10^{-10}$\fi\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:cert} lists all certificates and Table~\ref{tab:budget} the constants. In \cert{C4} program~1 used $w_s=.03$ on five sixths of $\Omega_1$ and $w_s=.02$ on the rest; the weaker number is used in the text.
+
+\ifcoreB The core certificates of program~1 \else The core certificates \fi were computed with earlier versions of the programs than the files \file{box.py}, \file{coverS.py}\ifcoreB\else, \file{core2.py}\fi{} in this folder. The versions that ran are in \file{programs/as\_run}; the file \file{logs/INPUTS\_OF\_THE\_RUNS.txt} says which run used which. In program~1 the later versions add borders, a start at $r_{\mathrm{in}}$, the term $-w_s^2\abs s^2$, output of vectors and the tests of Section~\ref{sec:controls}; a run without these options executes the same statements. In \file{coverS.py} only the least radius at which the division of a disc stops was changed. In a comparison (\file{checks/versions.py}, one disc for each kind of run) the matrices of the version that ran and of the present one were equal bit for bit, and so were the results for seven radii. \ifcoreB\else In program~2 the number of nodes was changed (Section~\ref{sec:quad}). \fi\ifwaveB The program \file{wt2.py} had at first a limit of $1500$ seconds for its own running time. On a slow machine it stopped there before all boxes of its covering were computed, and reported this as a failure (\file{logs/program2/wave\_train\_stopped.log}). The limit was removed; nothing else was changed, and the complete run is the one in Table~\ref{tab:cert}. \fi
+
+\subsection{Controls}\label{sec:controls}
+\emph{Coverings.} The separate program \file{covercheck.py} reads only the logs (and the input files) and checks, for both programs and every $n$, that the discs that passed cover the region without a hole, and the same for the tail. It reports a hole if one disc is taken away.
+
+\emph{The right problem.} That a matrix is positive is an open condition: it would survive small changes of $\om$ and even a missing cell. The certificates alone would not notice such a fault. Therefore \file{box.py} and \file{core2.py} refuse to run if $\om$ is changed by $10^{-3}$, if a cell is missing from the list, if the tables of two cells are exchanged (\file{box.py}), if the stored spiral does not solve its equation at this $\om$ (\file{core2.py}), or if the core for $n\ge96$ starts outside the region of the energy estimate. \file{covercheck.py} compares the input files of all runs. The counting programs demand that $\St$ is almost singular at the known eigenvalue.
+
+\emph{Data that must be refused, and are:} a disc with the eigenvalue $\ii\om$ inside and no border; the core with $\frac1{20}$ in place of $\frac35$; the tail with a pole next to the line; the energy estimate with potentials multiplied by $1.8$ (program~1) and $1.7$ (program~2); the wave train with $f_v$ multiplied by $1.9$ (program~1) and $.97$ (program~2); the budget with $F_1$ multiplied by $1.1$; the counting with $10^{-2}$ in place of $2\cdot10^{-5}$. In self-tests the matrices of both core programs, and the tail construction, were compared with direct differentiation of a function.
+
+\subsection{What the two programs share}
+Shared are the stored spiral and the series of the far field from \cite{exist}, the functions $g_i$, $\phi_i$ (any choice is allowed), the formula \eqref{eq:form}, the lemmas of this paper and the libraries. \file{budget.py} takes the slopes $\alpha,\alpha'$ of program~2 from \file{core2.py}. Different are the potentials, the angles $\varphi$, the elements, the direction of elimination and the quadrature in the core; the expansion, the basis in $l$ and the interpolation in the tail; the treatment of $v$ and $\la_0$ in the energy estimate; the method for the wave train. A wrong stored spiral would deceive both programs, up to the test just mentioned; its correctness belongs to \cite{exist}. The programs do not test the lemmas.
+
+\subsection{Computer arithmetic}
+The constants, and the evaluation \file{count1.py}, are computed in ball arithmetic \cite{Arb} or exact rational arithmetic. The matrix inequalities are computed in IEEE double precision with a shift before each Cholesky factorization that is larger than a bound of the rounding errors. In the centre disk of program~2 the difference between two numbers of nodes, which measures the rounding of the Zernike functions, was in a test up to $7.5\cdot10^{-10}$ in the scaling of the program, and the shift is $1.3\cdot10^{-9}$ there: this margin is less than a factor of two. In the tail the residuals of the computed inverses are below $10^{-9}$ and a reserve of $10^{-7}$ is added. In \file{count2.py}, in program~2 for the wave train, and in the bounds of certificate \cert{F}, rounding errors are covered only by the reserve. We assume that the processor, numpy, LAPACK and Arb work as documented, and that the programs do what this paper says; that has to be checked by reading them.
+
+\subsection{Floating-point comparison}\label{sec:float}
+A discretization with polynomials on the disk of radius $9$ with a reflecting wall gives in $\re\la>-.35$, $\abs{\im\la}$ up to about $5$, the eigenvalues $0$, $\pm\ii\om$ and $-.1575\pm1.3016\,\ii$, and no others. A separate one with finite differences on the disk of radius $40$ gives the same values to three digits, and near the points where it was used (up to $\im\la$ about $5$) no other eigenvalue with $\re\la\ge-\frac1{10}$. They agree with Theorem~\ref{thm:main} and suggest that $\frac1{10}$ cannot be replaced by $.158$. This is not part of the proof.
+
+\subsection{Running the programs}
+\file{programs/verify.sh} has a short mode (minutes on a laptop: all constants, both evaluations of the stored solutions, the energy estimate, the wave train of program~1, the coverings from the logs, the controls and a few discs of the core) and a full mode, which repeats everything. The full mode needs about $\hTot$ hours on one thread: the core took $60$ hours in program~1 and $\hCs$ hours in program~2, the tail $4$ and $37$ hours; the solutions for the counting $4.3$ and $2.4$ hours. \file{README.md} has the details.
+
+\begin{thebibliography}{99}\small
+\bibitem{meander} Anonymous, \emph{When a rotating wave begins to meander: a proved onset in the Barkley model on a disk}, Zenodo (30 December 2026), \href{https://doi.org/10.5281/zenodo.25792738}{doi:10.5281/zenodo.25792738}.
+\bibitem{Barkley91} D. Barkley, \emph{A model for fast computer simulation of waves in excitable media}, Physica D \textbf{49} (1991), 61--70.
+\bibitem{Barkley92} D. Barkley, \emph{Linear stability analysis of rotating spiral waves in excitable media}, Phys. Rev. Lett. \textbf{68} (1992), 2090--2093.
+\bibitem{BL08} W.-J. Beyn, J. Lorenz, \emph{Nonlinear stability of rotating patterns}, Dyn. Partial Differ. Equ. \textbf{5} (2008), 349--400.
+\bibitem{exist} A. Canli, \emph{A rotating spiral wave of an excitable reaction--diffusion model in the whole plane: a computer-assisted proof}, version 1 (25 December 2026), \url{https://github.com/arhancanli/physics-papers/tree/main/spiral-wave-whole-plane}.
+\bibitem{DPSBJ92} J. M. Davidenko, A. V. Pertsov, R. Salomonsz, W. Baxter, J. Jalife, \emph{Stationary and drifting spiral waves of excitation in isolated cardiac muscle}, Nature \textbf{355} (1992), 349--351.
+\bibitem{Arb} F. Johansson, \emph{Arb: efficient arbitrary-precision midpoint-radius interval arithmetic}, IEEE Trans. Comput. \textbf{66} (2017), 1281--1292.
+\bibitem{Kato} T. Kato, \emph{Perturbation theory for linear operators}, Springer, 1966.
+\bibitem{disks} Neko2333OWO, \emph{Non-axisymmetric rigidly rotating waves of the excitable Barkley model on Neumann disks of radius 5 and 8: a computer-assisted proof}, Zenodo (12 December 2026), \href{https://doi.org/10.5281/zenodo.24902227}{doi:10.5281/zenodo.24902227}.
+\bibitem{Pazy} A. Pazy, \emph{Semigroups of linear operators and applications to partial differential equations}, Springer, 1983.
+\bibitem{Pruss} J. Pr\"uss, \emph{On the spectrum of $C_0$-semigroups}, Trans. Amer. Math. Soc. \textbf{284} (1984), 847--857.
+\bibitem{Rump} S. M. Rump, \emph{Verification of positive definiteness}, BIT Numer. Math. \textbf{46} (2006), 433--452.
+\bibitem{SS} B. Sandstede, A. Scheel, \emph{Spiral waves: linear and nonlinear theory}, Mem. Amer. Math. Soc. \textbf{285} (2023), no. 1413, arXiv:2002.10352.
+\bibitem{Song} Q. Song, \emph{Stability and phase radiation from spiral waves in the plane}, Zenodo (19 November 2026), \href{https://doi.org/10.5281/zenodo.24376628}{doi:10.5281/zenodo.24376628}.
+\bibitem{WB06} P. Wheeler, D. Barkley, \emph{Computation of spiral spectra}, SIAM J. Appl. Dyn. Syst. \textbf{5} (2006), 157--177, arXiv:nlin/0508031.
+\bibitem{Winden} Joris van Winden, \emph{SpiralWaveStability}, repository with a formal proof in Lean 4 (16 to 21 December 2026), \url{https://github.com/jvanwinden/SpiralWaveStability}.
+\bibitem{Winfree72} A. T. Winfree, \emph{Spiral waves of chemical activity}, Science \textbf{175} (1972), 634--636.
+\bibitem{ZZ70} A. N. Zaikin, A. M. Zhabotinsky, \emph{Concentration wave propagation in two-dimensional liquid-phase self-oscillating system}, Nature \textbf{225} (1970), 535--537.
+\end{thebibliography}
+\end{document}
