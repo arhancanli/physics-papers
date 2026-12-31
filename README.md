@@ -214,6 +214,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Heat, compressibility and spin susceptibility of a dilute Fermi gas: Landau's parameters to first order from the many-body Schrödinger equation | `fermi-gas-landau-parameters/` | complete |
 | Schwinger's alpha/(2 pi) from the lowest energy of an electron in a magnetic field: Hamiltonian electrodynamics with cut-offs, infinite volume first | `electron-moment-volume-first/` | complete |
 | Hund's rules at large nuclear charge: true for up to 28 electrons, false for infinitely many ions | `hund-rules-large-charge/` | complete |
+| The screening constant in Moseley's law for large atoms without relativity is 1.597, not 1 | `moseley-screening-constant/` | complete |
 
 More papers are added when their last checks are done.
 
