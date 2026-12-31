@@ -208,6 +208,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Sound waves and the heat of a dilute Bose gas: Landau's T^3 law from the many-body Schrödinger equation | `landau-heat-of-a-dilute-bose-gas/` | complete |
 | Uniform d-wave superconductivity in a t-J model with many colours and a term that suppresses uneven doping | `dwave-many-colours/` | complete |
 | Certified constants in Maxwell's law for the viscosity of a dilute hard-sphere gas | `maxwell-gas-viscosity/` | complete |
+| Low-temperature states of an isotropic finite-range pair force in three dimensions: one fcc lattice on balls of radius exp(c/T), with long-range order left open | `one-lattice-balls/` | complete |
 
 More papers are added when their last checks are done.
 
