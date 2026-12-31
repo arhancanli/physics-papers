@@ -4,7 +4,7 @@ Arhan Canli
 
 | file | content |
 |---|---|
-| `retarded-van-der-waals-hydrogen.pdf`, `retarded-van-der-waals-hydrogen.tex` | the paper (version 1, 25 December 2026) and its source |
+| `retarded-van-der-waals-hydrogen.pdf`, `retarded-van-der-waals-hydrogen.tex` | the paper (version 2, 31 December 2026) and its source |
 | `programs/` | small programs that check single steps; reference logs in `programs/logs/` |
 | `verify.sh` | runs all programs |
 | `LICENSE` | CC BY 4.0 |
@@ -33,6 +33,14 @@ Units: lengths in Bohr radii, energies in 27.2 eV; alpha is the fine-structure c
 
 The function V_0 is not new. It is due to Casimir and Polder; Miyao and Spohn (arXiv 0901.3678 and 1205.1091) derived the R^-7 law and V_0
 for the same Hamiltonian under the assumption that the higher cumulants do not matter. What is added is a proof at small alpha.
+
+## Changes in version 2
+
+One comparison was added after Theorem 2.3; no theorem, proof or program was changed. The coefficients of the small magnetic terms in
+Theorem 2.3 are those of Feinberg and Sucher. Miyao and Spohn (arXiv 0901.3678, eq. 4.31) give other magnetic coefficients for the same
+Hamiltonian and discuss the difference themselves. The paper now names the place where the two calculations part, with a check that can be
+done on paper (one sign in their eq. B.19, arXiv version). The leading term and the R^-7 law are the same in both. No human specialist has
+checked this comparison.
 
 ## What is not shown
 
