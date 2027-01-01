@@ -285,6 +285,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Band crossings, critical energies and the density of states for almost every periodic potential | `band-crossings-almost-every-potential/` | complete |
 | Non-Abelian exchange of pinned fluxes in a magnet with Heisenberg couplings only: an existence proof | `exchange-by-couplings/` | complete |
 | A gapped magnet with Heisenberg exchange only whose ground states choose a chirality: an existence proof | `chiral-magnet-from-exchange/` | complete |
+| Particles with Coulomb or other fixed pair forces have no equal energy gaps in almost every trap | `no-equal-gaps-in-traps/` | complete |
 
 More papers are added when their last checks are done.
 
