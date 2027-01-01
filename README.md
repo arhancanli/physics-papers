@@ -270,6 +270,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Bulk samples and false zero resistance | `bulk-samples-and-false-zero-resistance/` | complete |
 | On a neutral honeycomb sheet the electrons pull two equal defects on opposite sublattices together along a bond direction, whatever the on-site repulsion | `equal-defects-attract/` | complete |
 | Stability and four sectors of the spin-1/2 resonating valence-bond state on the kagome lattice | `kagome-stable-phase/` | complete |
+| When the sign of Coulomb drag cannot reverse | `the-sign-of-coulomb-drag/` | complete |
 
 More papers are added when their last checks are done.
 
