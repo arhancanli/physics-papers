@@ -228,6 +228,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A floor for the cooling time of an ion in a gas from its mobility | `cooling-time-from-mobility/` | complete |
 | Titov's conductance peak in neutral graphene with a gate line of finite width: numbers for an experiment | `graphene-gate-line/` | complete |
 | How far can deuterium lower the transition temperature of a hydride superconductor? | `hydride-isotope-floor/` | complete |
+| A gap-independent window between the Knight shift and the entropy of clean weak-coupling singlet superconductors | `knight-shift-and-entropy/` | complete |
 
 More papers are added when their last checks are done.
 
