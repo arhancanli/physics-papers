@@ -259,6 +259,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Two readings on a film cannot both be falsely zero | `two-readings-cannot-both-be-false/` | complete |
 | Electrons cannot read as holes when the four contacts are on the rim: proof of a known rule for any sheet | `electrons-cannot-read-as-holes/` | complete |
 | Many holes on a two-leg t-J ladder: computer-assisted lower bounds for the share of holes in pairs | `many-holes-on-a-ladder/` | complete |
+| A thermoelectric figure of merit that an uneven sample cannot fake | `zt-with-two-wires/` | complete |
 
 More papers are added when their last checks are done.
 
