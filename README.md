@@ -283,6 +283,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Charge-4e order without pair order, and what flux rings can tell | `charge-4e-order-without-pair-order/` | complete |
 | A designed electron Hamiltonian in which single holes in a gapped Z2 spin liquid give pair order and a stiffness at every doping | `pair-order-and-stiffness-from-single-holes/` | complete |
 | Band crossings, critical energies and the density of states for almost every periodic potential | `band-crossings-almost-every-potential/` | complete |
+| Non-Abelian exchange of pinned fluxes in a magnet with Heisenberg couplings only: an existence proof | `exchange-by-couplings/` | complete |
 
 More papers are added when their last checks are done.
 
