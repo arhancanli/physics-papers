@@ -1,5 +1,5 @@
 # nodes.py : checks for the d-wave state with node lines, section "The state with node lines". Floating point, tests of the algebra, not part of the proof.
-# (1) grid lemma: largest value mu of sum <eta_ab, Pi_ab eta_ab> / sum |eta_ab|^2 on rectangular grids, and steps (a) to (d) of its proof on the best vector;
+# (1) the grid: largest value mu of sum <eta_ab, Pi_ab eta_ab> / sum |eta_ab|^2 over eta_ab = x_a + y_b, and the formulas of the proof of the grid lemma on the best vector;
 # (2) the exact relations, the bound (few) and the order estimate in the full space of 8 and 9 sites; (3) the product formula at half filling.
 import numpy as np, scipy.sparse as sp, resource, itertools
 from scipy.sparse.linalg import LinearOperator, eigsh
@@ -14,12 +14,13 @@ def grid(A,B,empty=(),spin=True):
             if i not in empty: z=J[i]@v; y+=np.outer(J[i],(z-z[ix[i]])/2 if spin else z)
         return y.ravel()
     v0=np.random.default_rng(1).normal(size=m*D); w,v=eigsh(LinearOperator((m*D,)*2,matvec=mv,dtype=float),k=1,which='LA',ncv=14,tol=1e-9,v0=v0); return w[0],(J@v[:,0].reshape(m,D)).reshape(A,B,D),sw
-def steps(M):
-    val,e,sw=grid(M,M); e=e*M/np.sqrt((e**2).sum()); q=lambda a,b:1+a*M+b; l=(M+1)/2/M; n2=lambda x:float((x**2).sum()); P=lambda i,k,x:(x-x[sw(i,k)])/2; r=e.mean(1); c=e.mean(0); m=n2(e.mean((0,1))); R=np.mean([n2(x) for x in r]); C=np.mean([n2(x) for x in c])
-    d=np.mean([r[a]@P(q(a,b),q(a,f),r[a]) for a in range(M) for b,f in itertools.combinations(range(M),2)]); f=np.mean([n2(r[a]+c[b][sw(0,q(a,b))]) for a in range(M) for b in range(M)])
-    assert abs(R+C-1-m)<1e-9 and R<=l+1e-9 and C<=l+1e-9 and m<=1/M+1e-9 and d<=4/(M-1) and f<=6/M**.5; return f"R={R:.4f} C={C:.4f} |m|^2={m:.4f} (c) {d:.4f} (d) {f:.4f}"
+def steps(M):                                     # eta_ab = r_a + d_b, singlets up to the accuracy of the eigenvector; Q_z(v) = <v,(Pi_z - 1/4) v>
+    val,e,sw=grid(M,M); e=e*M/np.sqrt((e**2).sum()); q=lambda a,b:1+a*M+b; n2=lambda x:float((x**2).sum()); O=lambda z,x:(x-x[sw(0,z)])/2-x/4
+    r=e.mean(1); m=e.mean((0,1)); d=e.mean(0)-m; I=list(itertools.product(range(M),repeat=2)); far=max(abs(e[x]@O(q(*z),e[x])) for x in I for z in I if x!=z); own=max(abs(e[z]@O(q(*z),e[z])-.75*n2(e[z])) for z in I)
+    lhs=[M*(r[a]@O(q(a,b),r[a])+d[b]@O(q(a,b),d[b])) for a,b in I]; rhs=[.75*(2-1/M)*n2(e[a,b])-2*M*(m@O(q(a,b),d[b])) for a,b in I]; dev=max(abs(x-y) for x,y in zip(lhs,rhs)); R=M*sum(map(n2,r))/M**2; C=M*sum(n2(e.mean(0)[b]) for b in range(M))/M**2
+    assert max(far,own,dev)<1e-3 and max(R,C)<=(.5+.5/M)+1e-6 and n2(m)<=1/M+1e-6 and abs(R+C-n2(m)-1)<1e-9; return f"other places {far:.0e}, own place {own:.0e}, equation for Q(r)+Q(d) {dev:.0e}; row means {R:.4f}, column means {C:.4f} <= {.5+.5/M:.4f}, |mean|^2 {n2(m):.4f} <= {1/M:.4f}"
 mus={g:grid(*g)[0] for g in ((2,2),(2,5),(3,3),(3,4),(4,4))}; print("mu on grids: "+", ".join("%dx%d %.7f"%(a,b,v) for (a,b),v in mus.items())); assert mus[3,3]>1-1e-8 and mus[3,4]<.96 and mus[4,4]<.91
-print("proof steps on the exact 3x3 vector: "+steps(3)); e1=grid(3,3,(4,))[0]; print("3x3 with one empty site %.6f"%e1); assert e1<1
+print("formulas of the grid lemma on the exact 3x3 vector: "+steps(3)); e1=grid(3,3,(4,))[0]; print("3x3 with one empty site %.6f"%e1); assert e1<1
 c1=grid(3,3,spin=False)[0]; print("control, no spin: %.6f (must be 1)"%c1); assert abs(c1-1)<1e-8
 # ---- full space. rows: up configuration, columns: down configuration
 def ann(V):
@@ -55,7 +56,7 @@ run(4,2,.4,1,.3); run(4,2,.4,4,.1); run(3,3,.1,3,.1); run(3,3,.4,1,.3)
 for q in (.7,.9): l,b=run(4,2,.4,1,0,q); print("pairs almost on one site, v^2=%.1f: weighted sum %.3f <= 2-n = %.3f; control, constant 1-n = %.3f must fail"%(q,l,b,b-1)); assert b-1<l<=b
 print("share of one double site at fixed N, D_N: "+", ".join("%dx%d gap %.1f N=%d %.6f"%(*k,v) for k,v in doubles.items() if k[3]>=4)); d=doubles
 for L in (4,6,10,20):
-    px,py,u,v,a0,g=state(L,L,.4,-.3,-.9); f=lambda q:np.roll(q.reshape(L,L),(L//2,L//2),(0,1)).ravel(); lp=np.log(abs(v*f(u)-f(v)*u)/2).sum(); c0=np.log(8*2**.5/a0); ms=np.log(g).sum()/L/L; t=""
+    px,py,u,v,a0,g=state(L,L,.4,-.3,-.9); f=lambda q:np.roll(q.reshape(L,L),(L//2,L//2),(0,1)).ravel(); lp=np.log(abs(v*f(u)-f(v)*u)/2).sum(); c0=np.log(8/a0); ms=np.log(g).sum()/L/L; t=""
     if L<=6: x,y=np.divmod(np.arange(L*L),L); A=(x+y)%2==0; M=np.exp(1j*(np.subtract.outer(x[A],x[~A])[...,None]*px+np.subtract.outer(y[A],y[~A])[...,None]*py))@(v/u)/L/L; q=2*np.linalg.slogdet(M)[1]+2*np.log(u).sum(); assert abs(q-lp)<1e-6; t=", direct determinant %.6f"%q
     assert lp>=-c0*L*L and abs(ms+2*(1-1/L)*np.log(2))<1e-9; print("half filling %dx%d: log of one configuration %.6f%s >= %.1f"%(L,L,lp,t,-c0*L*L))
 print("passed, peak MB %.0f"%(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1048576))
