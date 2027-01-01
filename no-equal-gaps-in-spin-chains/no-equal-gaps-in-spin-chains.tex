@@ -1,0 +1,278 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.15cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}
+\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}\newcommand{\F}{\mathbb F}
+\newcommand{\ket}[1]{|#1\rangle}\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\nrm}[1]{\lVert #1\rVert}\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\1}{\mathbf 1}\DeclareMathOperator{\tr}{tr}\DeclareMathOperator{\re}{Re}
+\begin{document}
+\title[No two equal energy gaps]{Almost every uniform spin-1/2 chain of prime length at least five has no two equal energy gaps}
+\author{\PaperAuthor}
+\date{1 January 2027}
+\begin{abstract}
+Proofs that an isolated quantum system comes to rest often assume that no two pairs of energy levels have the same distance. For uniform (translation invariant) chains with short-range couplings Huang and Harrow conjectured that this holds for almost all couplings; Pilatowsky-Cameo and Choi list it as open. We prove it for rings of $N$ qubits for every prime $N\ge5$ and every range $k\ge2$, and for $2^m$ states per site, $m\ge2$, for every prime $N\ge3$. For qubits with couplings between neighbours only, the statement fails on the small rings $N=3$ and $N=4$, for all couplings. It follows that for almost all couplings, along prime lengths, local observables are close to their long-time mean at almost all times, and for most starting patterns of up and down spins this mean is close to the infinite-temperature value, without an assumption on the spectrum.
+\end{abstract}
+\maketitle
+
+\section{In plain words}
+\noindent\textbf{The question.} An isolated quantum system never forgets its start: each energy level only turns its phase. Still, a small part of a large system usually seems to settle down. The known proofs of this \cite{Reimann,LPSW,ShortFarrelly,HH,PC} use a condition on the energy levels $E_1,E_2,\dots$: no two pairs of levels have the same distance, except for trivial reasons. If many pairs had the same distance, many oscillations would run in step and the system could keep swinging. (``Gap'' means here the distance of \emph{any} two levels, not the gap above the ground state.) For a system without any symmetry the condition is easy to believe. A uniform ring, in which every site has the same couplings, is a symmetric and very special object with few parameters, and there the condition was a conjecture: it should hold for all couplings except a set of measure zero \cite{HH,PC}.
+
+\smallskip\noindent\textbf{The answer.} It is true for spin-$\frac12$ rings whose number of sites is a prime $N\ge5$, for couplings of every range $k\ge2$, and for rings of prime length $N\ge3$ with $4,8,16,\dots$ states per site. There are two small exceptions: for spins $\frac12$ with couplings between neighbours only, the rings with $N=3$ and $N=4$ always have two equal gaps, whatever the couplings. The theorems of \cite{HH,PC} concern large $N$; the small exceptions leave them untouched.
+
+\smallskip\noindent\textbf{What is not shown.} No direction of time: everything here is symmetric under time reversal, and the state returns close to its start again and again, though rarely. No time scale: ``at almost all times'' means that deviations larger than $\varepsilon$ fill at most the fraction $1/(N\varepsilon^2)$ of an infinitely long time; it says nothing on how long one has to wait. No statement on one given start: that the mean is the infinite-temperature value is shown for most patterns, not for each, and Theorem~\ref{rest} says nothing on other temperatures. The exceptional set of couplings is not identified, so nothing is claimed for a given chain. For composite $N$ (except $N=6,8$, and $N=4$ with $k\ge3$), for other numbers of states per site, and in two or more dimensions the conjecture stays open.
+
+\smallskip\noindent\textbf{How it was checked.} The proofs in this paper were made by AI systems; no human specialist has checked them. The finitely many cases that rest on a computer were decided by two independent programs with exact arithmetic (section~\ref{cert}).
+
+\smallskip\noindent\textbf{The idea in four lines.} (1) For a given $N$ it is enough to find \emph{one} coupling without equal gaps, because equal gaps are the zeros of a polynomial in the couplings. (2) We start from a solvable chain, free particles on a ring. It has very many equal gaps, but for prime $N$ all of them can be listed. (3) A weak transverse field $g$ moves the levels at order $g^2$ by sums of fractions $|V|^2/(\text{energy difference})$. We show that for each coincidence one of these fractions stands alone: no other fraction in the sum can cancel it. (4) That it is not zero follows from a determinant of Cauchy and a theorem on sums of residues modulo a prime.
+
+\smallskip\noindent\textbf{Why it matters.} Results that were conditional now hold for almost every uniform chain of prime length: most product states come to rest at the infinite-temperature value (\cite{HH} and Theorem~\ref{rest}), and, by the theorem of \cite{PC}, suitable ensembles of product states settle to the thermal state at high temperature. An example of the difference (floating point, section~\ref{num}): 13 spins, 6 neighbouring ones down and 7 up. In the free chain the value of one spin keeps fluctuating for ever with variance $0.0765$; with a transverse field the variance is $0.00014$. The proved bound is $1/N=0.0769$, and the free chain obeys it as well; the much faster decrease with the field is a numerical observation, not a theorem.
+
+\section{Results}
+Sites are $x\in\Z_N$, each with a qubit and Pauli matrices $X_x,Y_x,Z_x$. Let $E_1,\dots,E_n$ be the eigenvalues of $H$ counted with multiplicity. We say that $H$ has \emph{no equal gaps} if
+\begin{equation}\label{NR}
+E_i+E_j=E_k+E_l\quad\Longrightarrow\quad \{i,j\}=\{k,l\}\ \text{ as multisets.}
+\end{equation}
+This contains $E_i\ne E_j$ for $i\ne j$ (take $E_i+E_i=E_i+E_j$). It is the same as Definition~2 of \cite{HH}: for $j\ne k$, $E_j-E_k=E_{j'}-E_{k'}$ only if $j=j'$, $k=k'$. Consider the chain
+\begin{equation}\label{fam}
+H=\sum_{x\in\Z_N}\bigl[J(X_xX_{x+1}+Y_xY_{x+1})+D(X_xY_{x+1}-Y_xX_{x+1})+hZ_x+gX_x\bigr].
+\end{equation}
+
+\begin{theorem}\label{T1}
+There is a set $\mathcal M\subset\R^4$ of measure zero such that for every $(J,D,h,g)\notin\mathcal M$ and every prime $N\ge5$ the chain \eqref{fam} has no equal gaps.
+\end{theorem}
+
+A \emph{uniform chain of range $k$} is $H=\sum_xT^xh\,T^{-x}$, where $T$ is the translation and $h$ is a Hermitian operator on $k$ neighbouring sites, $k\le N$. ``Almost every'' refers to Lebesgue measure on the real coefficients of $h$ in the basis of products of Pauli matrices. This is the class of \cite{HH} and, in one dimension, of \cite{PC}.
+
+\begin{corollary}\label{C1}
+Let $k\ge2$. For almost every $h$ the uniform chain of range $k$ has no equal gaps for every prime $N\ge\max(5,k)$. This also holds for $N=6,8$, and if $k\ge3$ for $N=3$ and $N=4$ $(k\le N)$. For prime $N\ge\max(5,k)$ the same is true if $h$ acts on any $k$ different sites of the ring, neighbours or not.
+\end{corollary}
+
+\begin{theorem}[several qubits per site]\label{T3}
+Let each site have $2^m$ states, $m\ge2$, and let $k\ge2$. For almost every $h$ the uniform chain of range $k$ has no equal gaps for every prime $N\ge\max(3,k)$.
+\end{theorem}
+
+Four states per site describe, for example, a ladder of spins with two legs.
+
+\begin{proposition}[two exceptions]\label{P4}
+For one qubit per site and $k=2$ every uniform chain with $N=3$ or $N=4$ has equal gaps. For $N=4$ even two energy levels coincide.
+\end{proposition}
+
+So Conjecture~2 of \cite{HH} and Conjecture~S1 of \cite{PC}, worded without a condition on $N$, need the exception $N=3,4$ for qubits with $k=2$, and Conjecture~1 of \cite{HH} (simple spectrum) the exception $N=4$ in the same case.
+
+For a basis state $\ket b$, $b\in\{0,1\}^N$, and an observable $A$ let $\langle A\rangle_t=\bra be^{iHt}Ae^{-iHt}\ket b$, let an overline denote the average over $0\le t\le\mathcal T$, $\mathcal T\to\infty$, and let $w_b(A)=\overline{\langle A\rangle_t}$.
+
+\begin{theorem}[coming to rest]\label{rest}
+Let $N$ be an odd prime and $H$ translation invariant without equal gaps. Let $A=A^*$ act on $l$ neighbouring sites, $2l-1\le N$, $\nrm A\le1$.\\
+\textup{(a)} If $b$ is not constant, then $\overline{(\langle A\rangle_t-w_b(A))^2}\le1/N$, and all translates of $A$ have the same $w_b(A)$.\\
+\textup{(b)} If $\tr A=0$, then $2^{-N}\sum_b\abs{w_b(A)}\le\sqrt{(2l-1)/N}$.\\
+\textup{(c)} Let $\tr A=0$. Fix the pattern on $n_0$ given sites and choose the other $N-n_0$ spins at random, independently and with equal weights. Then for every $\varepsilon>0$ the mean of $\abs{w_b(A)}$ is at most $\varepsilon+2^{n_0+1}e^{-N\varepsilon^2/(2(2l-1))}$.
+\end{theorem}
+
+By Corollary~\ref{C1} this holds for almost every uniform chain along the primes. By (a) and Chebyshev's inequality the times with $\abs{\langle A\rangle_t-w_b(A)}>\varepsilon$ have at most the density $1/(N\varepsilon^2)$. Example for (c): a block of at most $N/100$ spins is up at the start and the rest is random. Then $\langle Z_x\rangle_0=1$ in the block, but the mean of $\abs{w_b(Z_x)}$ is at most $0.118+o(1)$, since $\sqrt{2\ln2/100}=0.1177$.
+
+\begin{corollary}[high temperature]\label{C2}
+For almost every $h$ the nondegenerate-gap hypothesis in Theorem~1 of \cite{PC} is satisfied at every prime $N\ge\max(5,k)$. Hence, by that theorem, every sequence of ensembles with its properties \textup{(P1)--(P3)} (states made from product states by circuits whose depth grows more slowly than every power of $N$; mean energy of the Gibbs state at inverse temperature $\beta$; maximal entropy under these two conditions) thermalizes along the primes, on every interval of fixed length and in the mean over the ensemble and over an infinitely long time, if $\beta\le\beta^*$, where $\beta^*>0$ does not depend on $N$, with error $O(N^{-1/2+\delta})$ for every $\delta>0$.
+\end{corollary}
+
+Here we use the theorem of \cite{PC} as it is stated there, for each $N$ with constants that do not depend on $N$; we have not checked its proof. In the same way the results of \cite{HH} that assume no equal gaps (scrambling, and equilibration of random product states up to $e^{-\Omega(N)}$) hold for almost every uniform chain of prime length.
+
+\section{One good point is enough}\label{one}
+Fix $N$ and let $Q(x)=\prod_{i\le j}(x-E_i-E_j)$. The coefficients of $Q$ are symmetric in the $E_i$, hence integer polynomials in the coefficients of $\det(x-H)$, hence polynomials in the parameters of $H$. So is the discriminant $G_N$ of $Q$, and \eqref{NR} holds if and only if $G_N\ne0$. A polynomial on $\R^r$ that is not identically zero vanishes only on a set of measure zero. Therefore \emph{one} parameter point without equal gaps suffices for this $N$. (This is the all-or-none lemma of \cite{HH}, in the spirit of \cite{KLW}.) The exceptional set in Theorem~\ref{T1} is the union over the countably many primes $N\ge5$.
+
+For Corollary~\ref{C1} note that \eqref{fam} is a uniform chain of every range $k\ge2$. So $G_N$, now as a polynomial in the coefficients of $h$, is not identically zero as soon as it is non-zero at one point of the family \eqref{fam}. If $h$ acts on other $k$ sites, two of them have some distance $r\not\equiv0$; for prime $N$ the relabelling $x\mapsto rx$ of the ring is one-to-one, maps uniform chains to uniform chains and turns neighbours into sites at distance $r$, so the family \eqref{fam} is again contained up to relabelling. For each $N$ there are finitely many choices of the sites. That different $h$ can give the same $H$ plays no role. A multiple of the identity in $h$ shifts all sums $E_i+E_j$ equally. The remaining small $N$ are treated in section~\ref{cert}.
+
+\emph{It remains to find, for each prime $p=N\ge7$, one point of the family \eqref{fam} with no equal gaps.} For $N=5$ see section~\ref{cert}.
+
+\section{The chain without transverse field}\label{free}
+Let $N=p$ be an odd prime, $g=0$, $\omega=2(J+iD)$ and $\zeta=e^{2\pi i/p}$. A site with $Z_x=-1$ carries a particle. The bond term moves a particle by one site, with amplitude $\omega$ in one direction and $\bar\omega$ in the other. For $S\subset\Z_p$ let $s_S=+1$ if $\abs S$ is odd and $s_S=-1$ if $\abs S$ is even, $G_S=\sum_{j\in S}\zeta^j$, and for $S=\{j_1,\dots,j_m\}$
+\[
+\psi_S(x_1<\dots<x_m)=p^{-m/2}\det\bigl[(s_S\zeta^{j_i})^{x_l}\bigr]_{i,l=1}^m,\qquad 0\le x_l\le p-1 .
+\]
+Inside the ring a hop acts on one column. Over the seam the column $x=p$ takes the place of $x=0$; this gives $(s_S\zeta^j)^p=s_S$, and the reordering of the columns gives $(-1)^{m-1}=s_S$, together $+1$. So the $\psi_S$ are eigenfunctions. For fixed $m$ they are orthonormal, and there are $2^p$ of them in total: a basis. The eigenvalues are
+\begin{equation}\label{E}
+E_S=hp-2h\abs S+2\re(\omega\,s_S\overline{G_S}),
+\end{equation}
+(or with $\bar\omega$, a choice of orientation without influence below), and $T\psi_S=\zeta^{\pm\Sigma S}\psi_S$ with $\Sigma S=\sum_{j\in S}j$, because $s_S^m=1$.
+
+We use one fact about primes: \emph{if $c_j$ are rational and $\sum_jc_j\zeta^j=0$, then all $c_j$ are equal}, because $1+x+\dots+x^{p-1}$ is irreducible. Since $\omega$ runs through all complex numbers, \eqref{E} gives for integers $\lambda_X$ with $\sum\lambda_X=0$, with $\1_X$ the indicator function of $X$:
+\begin{equation}\label{crit}
+\textstyle\sum_X\lambda_XE_X\equiv0\text{ in }(J,D,h)\iff\sum_X\lambda_X\abs X=0\text{ and }\sum_X\lambda_Xs_X\1_X\text{ is constant on }\Z_p .
+\end{equation}
+For $E_S-E_{S'}$ this gives $\abs S=\abs{S'}$, $s_S=s_{S'}$, $\1_S-\1_{S'}$ constant with sum $0$, so $S=S'$. Outside finitely many planes in $(J,D,h)$ the spectrum is therefore simple, and the only equal gaps are those that are present identically in $(J,D,h)$.
+
+\begin{lemma}[all identical coincidences]\label{L1}
+Let $E_a+E_d-E_b-E_c\equiv0$. Then one of the following holds.\\
+Type 1: $\abs a,\abs b,\abs c,\abs d$ have the same parity and $\1_a+\1_d=\1_b+\1_c$.\\
+Type 2: $\abs a,\abs b$ have one parity, $\abs c,\abs d$ the other, $\1_a+\1_c=\1_b+\1_d$, $\abs a=\abs b$ and $\abs c=\abs d$.\\
+Type 2$'$: type 2 with $b$ and $c$ exchanged.\\
+If $\{a,d\}\ne\{b,c\}$, then $a,b,c,d$ are four different sets.
+\end{lemma}
+\begin{proof}
+By \eqref{crit} $\abs a+\abs d=\abs b+\abs c$ and $f:=s_a\1_a+s_d\1_d-s_b\1_b-s_c\1_c$ is a constant $c_0$. The four sizes have an even sum, so the number of odd ones is $0$, $2$ or $4$. \emph{Equal parities:} $c_0p=\pm(\abs a+\abs d-\abs b-\abs c)=0$. This is type 1. \emph{$a,b$ against $c,d$:} $f=\pm(\1_a+\1_c-\1_b-\1_d)$; the sum of $f$ over $\Z_p$ is even and $p$ is odd, so $c_0\in\{-2,0,2\}$. If $c_0=\pm2$, then $a$ and $c$ are both full or both empty, against their different parity. So $c_0=0$, and $\abs a+\abs c=\abs b+\abs d$ together with $\abs a+\abs d=\abs b+\abs c$ gives type 2. \emph{$a,c$ against $b,d$:} the same, type 2$'$. \emph{$a,d$ against $b,c$:} $f=\pm(\1_a+\1_d+\1_b+\1_c)$, so $2(\abs a+\abs d)=\abs{c_0}p$. Here $\abs a+\abs d$ is even, so $4$ divides $c_0$, and all four sets are empty or all are full, against the parities.
+
+Now let $\{a,d\}\ne\{b,c\}$. In type 1 the identity shows: if one of $a,d$ equals one of $b,c$, then the other two are equal as well, a contradiction; and $a=d$ gives $2\cdot\1_a=\1_b+\1_c$, so $a=b=c=d$, again a contradiction, likewise for $b=c$. In type 2 only $a=b$ or $c=d$ is allowed by the parities, and each implies the other, a contradiction. Type 2$'$ is the same.
+\end{proof}
+
+Put $e_a=e_d=1$, $e_b=e_c=-1$ and $\eta_X=e_Xs_X$. In each type there are two pairs $\{P_1,P_2\}$ and $\{M_1,M_2\}$, together $a,b,c,d$, with
+\begin{equation}\label{PM}
+\1_{P_1}+\1_{P_2}=\1_{M_1}+\1_{M_2},\qquad \eta\text{ has one sign on the }P\text{'s and the other on the }M\text{'s:}
+\end{equation}
+type 1: $P=\{a,d\}$; type 2: $P=\{a,c\}$; type 2$'$: $P=\{a,b\}$.
+
+\section{A weak transverse field}\label{field}
+Let $p\ge7$. Choose $(J_0,D_0,h_0)$ outside the finitely many planes of section~\ref{free}. In a ball $U\subset\R^4$ around $(J_0,D_0,h_0,0)$ the $2^p$ eigenvalues are simple and real-analytic; we label them by $S$. \emph{We show that for $\{a,d\}\ne\{b,c\}$ the function $F=E_a+E_d-E_b-E_c$ is not identically zero on $U$.} Then the zeros of these finitely many analytic functions have measure zero, $U$ contains a point without equal gaps, and Theorem~\ref{T1} follows for $N=p$.
+
+If $F\ne0$ at $g=0$ we are done. Otherwise $F\equiv0$ at $g=0$, as in Lemma~\ref{L1}. Let $V=\sum_xX_x$. It changes the number of particles by $\pm1$, so there is no term of order $g$, and the coefficient of $g^2$ is
+\begin{equation}\label{F2}
+F_2=\sum_{X\in\{a,b,c,d\}}e_X\sum_{\abs T=\abs X\pm1}\frac{\abs{V_{XT}}^2}{L_{XT}},\qquad L_{XT}=E_X-E_T .
+\end{equation}
+The $\psi_S$ do not depend on $(J,D,h)$, so the numerators are constants. Each $L_{XT}$ is a linear form in $(J,D,h)$, not zero because its $h$-coefficient is $\mp2$. If $F\equiv0$ on $U$, then $F_2=0$ as a rational function. Collect the terms whose $L$ are proportional to each other. Close to a generic point of the plane $L_{XT}=0$ all other terms stay bounded. \emph{So for each class of proportional forms the sum of the coefficients must vanish.} We show that for one class it does not.
+
+\begin{lemma}\label{L2}
+Let $\abs T=\abs X\pm1$. Then $V_{XT}\ne0$ if and only if $\Sigma T\equiv\Sigma X\pmod p$.
+\end{lemma}
+\begin{proof}
+By symmetry let $\abs X=m+1$, $\abs T=m$, and let $\sigma_x$ remove a particle at $x$. Translation by $x$ gives $\bra T\sigma_x\ket X=\zeta^{\pm x(\Sigma X-\Sigma T)}\bra T\sigma_0\ket X$, so the sum over $x$ is $p\bra T\sigma_0\ket X$ if the sums agree and $0$ otherwise. Let $y_0,\dots,y_m$ be the numbers $s_X\zeta^j$, $j\in X$, and $w_1,\dots,w_m$ the numbers $s_T\zeta^j$, $j\in T$. In $\psi_X(0,x_1,\dots,x_m)$ the column of the site $0$ consists of ones. Subtract the row of $y_0$ from the others; up to sign and a power of $p$ the amplitude is $\det[y_i^{x_l}-y_0^{x_l}]_{i,l=1}^m$. By the Cauchy--Binet formula (the site $x=0$ may be included, it contributes zero)
+\[
+\bra T\sigma_0\ket X=\pm p^{-m-1/2}\det\bigl[c_{li}\bigr]_{l,i=1}^m,\qquad c_{li}=\sum_{x=0}^{p-1}\Bigl[\Bigl(\frac{y_i}{w_l}\Bigr)^x-\Bigl(\frac{y_0}{w_l}\Bigr)^x\Bigr].
+\]
+The parities of $\abs X$ and $\abs T$ differ, so $(y/w)^p=-1$, in particular $y\ne w$, and $\sum_x(y/w)^x=2w/(w-y)$. Hence
+\[
+c_{li}=\frac{2w_l\,(y_i-y_0)}{(w_l-y_i)(w_l-y_0)},\qquad
+\det[c_{li}]=\prod_l\frac{2w_l}{w_l-y_0}\,\prod_i(y_i-y_0)\,\det\Bigl[\frac1{w_l-y_i}\Bigr].
+\]
+The last factor is a Cauchy determinant. It is not zero, because the $y$'s are different, the $w$'s are different, and $y\ne w$. For $m=0$ the amplitude is $p^{-1/2}$.
+\end{proof}
+
+\begin{lemma}\label{L3}
+Let $\abs T=\abs X\pm1$, $\abs{T'}=\abs{X'}\pm1$ and $L_{X'T'}=\rho L_{XT}$. Then $\rho=s_Xs_{X'}$ and $\1_{T'}=\1_T+\1_X-\1_{X'}$.
+\end{lemma}
+\begin{proof}
+The coefficient of $h$ gives $\abs{X'}-\abs{T'}=\rho(\abs X-\abs T)$, so $\rho=\pm1$. Since $s_T=-s_X$, the part with $\omega$ of $L_{XT}$ is $2\re(\omega s_X\overline{(G_X+G_T)})$. So $\1_{X'}+\1_{T'}=u(\1_X+\1_T)+c_0$ with $u=\rho s_Xs_{X'}$ and an integer $c_0$. Let $q=\abs X+\abs T$ and $q'=\abs{X'}+\abs{T'}$; both are odd, and $q'=uq+c_0p$. So $c_0$ is even.
+
+Let $u=1$. Then $c_0\in\{-2,0,2\}$; $c_0=2$ would give $q=0$ and $c_0=-2$ would give $q'=0$, both not odd. So $c_0=0$, which is the claim.
+
+Let $u=-1$. Then $c_0=\1_X+\1_T+\1_{X'}+\1_{T'}\in\{0,2,4\}$; $0$ gives $q=0$ and $4$ gives $q=2p$, both not odd. So $q+q'=2p$. Add to this $(\abs{X'}-\abs{T'})+(\abs X-\abs T)=(1+\rho)r$ with $r=\abs X-\abs T=\pm1$ and halve: $\abs X+\abs{X'}=p+\frac{1+\rho}2r$. If $s_X=s_{X'}$, then $\rho=-1$ and the right side is $p$, odd, but the left side is even. If $s_X=-s_{X'}$, then $\rho=1$ and the right side is $p\pm1$, even, but the left side is odd. So $u=-1$ does not occur.
+\end{proof}
+
+By Lemma~\ref{L3} the sum of the coefficients in the class of $L_{XT}$, written for $1/L_{XT}$, is
+\begin{equation}\label{C}
+C(X,T)=s_X\sideset{}{'}\sum_{X'}\eta_{X'}\abs{V_{X'T'}}^2,\qquad \1_{T'}=\1_T+\1_X-\1_{X'} ,
+\end{equation}
+over those $X'\in\{a,b,c,d\}$ for which this $\1_{T'}$ takes only the values $0,1$ and $L_{X'T'}$ is proportional to $L_{XT}$; $X'=X$ is one of them.
+
+\begin{lemma}\label{L4}
+Let $p\ge7$ and $E_a+E_d-E_b-E_c\equiv0$ with $\{a,d\}\ne\{b,c\}$. Then $C(X,T)\ne0$ for some $X\in\{a,b,c,d\}$ and some $T$.
+\end{lemma}
+\begin{proof}
+\emph{Two sites.} By Lemma~\ref{L1} there are sites $k_1,k_2$ with $P_1(k_1)\ne M_1(k_1)$ and $P_1(k_2)\ne M_2(k_2)$, where $P_1(k)$ is short for $\1_{P_1}(k)$. Write $u=P_1(k_1)$, $v=P_1(k_2)$, $\bar u=1-u$, $\bar v=1-v$. By \eqref{PM}, $u+P_2(k_1)=\bar u+M_2(k_1)$, so $M_2(k_1)=u$, $P_2(k_1)=\bar u$; in the same way $M_1(k_2)=v$, $P_2(k_2)=\bar v$. So the values at $(k_1,k_2)$ are
+\[
+P_1:(u,v),\quad P_2:(\bar u,\bar v),\quad M_1:(\bar u,v),\quad M_2:(u,\bar v).
+\]
+Hence $k_1\ne k_2$, all four occupations occur once, and each $P$ differs from each $M$ at $k_1$ or at $k_2$.
+
+\emph{No cancellation.} Let $T$ agree with $X$ at $k_1$ and $k_2$. If $\eta_{X'}=-\eta_X$, then $X'(k)\ne X(k)$ at $k=k_1$ or $k_2$, and there $T+X-X'=2X-X'$ is $2$ or $-1$. So $X'$ does not occur in \eqref{C}: all terms have the same sign, and $C(X,T)\ne0$ if $V_{XT}\ne0$.
+
+\emph{Such a $T$ exists.} By Lemma~\ref{L2} we need $\abs T=\abs X\pm1$, $T=X$ on $\{k_1,k_2\}$ and $\Sigma T\equiv\Sigma X$. Let $t$ be the number of points of $X$ in $\{k_1,k_2\}$ and $m=\abs X-t\in[0,p-2]$. Then $T$ consists of these $t$ points and of $s$ of the other $p-2$ residues, $s=m\pm1$. By the theorem of Dias da Silva and Hamidoune \cite{DH} the sums of $s$ different elements of a set $A\subset\Z_p$, $1\le s\le\abs A$, take at least $\min(p,s(\abs A-s)+1)$ values. For $\abs A=p-2$ and $2\le s\le p-4$ we have $s(p-2-s)\ge2(p-4)\ge p-1$, as $p\ge7$. So every sum occurs. One of $m\pm1$ lies in $[2,p-4]$ if $1\le m\le p-3$. Thus $T$ can be missing only if $m=0$ or $m=p-2$.
+
+Suppose $T$ is missing for all four $X$. Then the $X$ with $t=0$ has size $0$ or $p-2$, the one with $t=2$ has size $2$ or $p$, and the two with $t=1$ have size $1$ or $p-1$. By the table, $t=0$ and $t=2$ belong to one pair ($P$ or $M$) and the two with $t=1$ to the other; by \eqref{PM} both pairs have the same sum of sizes. In type 1 all sizes have the same parity. This leaves the sizes $0,2\,|\,p-1,p-1$ with $2=2p-2$, or $p-2,p\,|\,1,1$ with $2p-2=2$; both are false. In types 2 and 2$'$ both pairs contain the same two sizes, one even and one odd. This leaves $\{0,p\}$ or $\{p-2,2\}$ for one pair and $\{1,p-1\}$ for the other; these are never equal for $p\ge5$.
+\end{proof}
+So $F_2$ is not zero, $F\not\equiv0$ on $U$, and Theorem~\ref{T1} is proved for $N\ge7$.
+
+\section{The small rings decided by a computer}\label{cert}
+By section~\ref{one} one parameter point per $N$ and $k$ is enough. Two programs of different design decided the same cases.
+
+\emph{Arithmetic modulo a prime} (\texttt{programs/mod\_q.py}). $G_N$ is a polynomial with coefficients in $\Z[i]$. Let $q$ be a prime, $q\equiv1$ modulo $4$, and send $i$ to a square root of $-1$ in $\F_q$. If $G_N$ were the zero polynomial, its image would vanish at every point over $\F_q$. So one point over $\F_q$ where $Q$ modulo $q$ has no multiple root proves $G_N\not\equiv0$. The program computes $Q$ from the traces of powers of $H$ and then $\gcd(Q,Q')$, with $q=67108837$, larger than the degree of $Q$.
+
+\emph{Enclosure} (\texttt{programs/enclosure.py}). $H$ has integer entries. Approximate eigenvectors $W$ and levels $\Lambda$ are rounded to multiples of $2^{-46}$, and $\delta\ge\nrm{W^*W-1}$ and $r\ge\nrm{HW-W\Lambda}$ are then computed with exact integers. By the polar decomposition and Weyl's inequality the levels of $H$ differ from the sorted $\Lambda$ by at most $(1+\delta)(r+2\nrm\Lambda\delta)$. All sums $E_i+E_j$ are different if the smallest distance of the computed sums is larger than four times this bound.
+
+Result of both programs: no equal gaps for \eqref{fam} at $N=5,7,8$; for $k=2$ at $N=5,6$; for $k=3$ at $N=3,4,5,6$; and for two qubits per site, $k=2$, at $N=3$. Example: $(J,D,h,g)=(3,2,1,4)$ at $N=5$ has 528 sums with smallest distance $2.97\cdot10^{-4}$; four times the error bound is $8.6\cdot10^{-11}$. Both programs refuse the cases that must fail: $g=0$; $D=0$ (mirror symmetry makes levels of opposite momentum equal); and the chains of Proposition~\ref{P4}. This completes Theorem~\ref{T1} ($N=5$) and Corollary~\ref{C1}.
+
+A third program in floating point (\texttt{second\_order.py}) compares the lemmas with their definitions: at $N=5$ and $7$ all 295 and 13846 identical coincidences have $F_2\not\equiv0$.
+
+\section{Several qubits per site: proof of Theorem~\ref{T3}}
+Let $p=N$ be an odd prime. Number the qubits of a site by $i=1,\dots,m$ (``layers''). Take $H=\sum_iH^{(i)}+gV$, where $H^{(i)}$ is \eqref{fam} without transverse field in layer $i$ with its own $(J_i,D_i,h_i)$, and $V=\sum_x\prod_iX^{(i)}_x$ acts on one site at a time. This is a uniform chain of range $2$, so one good point suffices. The case $m=2$, $p=3$ is covered by section~\ref{cert}. Let $p\ge5$, or $p=3$ and $m\ge3$.
+
+\emph{Levels at $g=0$.} They are $E_X=\sum_iE^{(i)}_{X_i}$ with $X=(X_1,\dots,X_m)$, $X_i\subset\Z_p$. The parameters of the layers are independent, so \eqref{crit} applies in each layer. The spectrum is simple outside finitely many planes. If $E_a+E_d-E_b-E_c\equiv0$ with $\{a,d\}\ne\{b,c\}$, then in \emph{each} layer $(a_i,b_i,c_i,d_i)$ is of type 1, 2 or 2$'$ of Lemma~\ref{L1}, and as there $a,b,c,d$ are four different states.
+
+\emph{Fractions.} $V$ changes every $\abs{X_i}$ by $\pm1$. As in Lemma~\ref{L2}, $V_{XT}=0$ unless $\sum_i\Sigma T_i\equiv\sum_i\Sigma X_i$, and then it is $p$ times a product over the layers of amplitudes as in Lemma~\ref{L2}. These are not zero for any two sets whose sizes differ by $1$, whatever their sums. If $L_{X'T'}=\rho L_{XT}$, this holds in each layer with the same $\rho$. Lemma~\ref{L3} (valid for odd $p$) gives $\rho=s_{X_i}s_{X'_i}$ and $\1_{T'_i}=\1_{T_i}+\1_{X_i}-\1_{X'_i}$ for all $i$. The sum of the coefficients in the class of $L_{aT}$ is $\sum'_{X'}\rho(X')\,e_{X'}\abs{V_{X'T'}}^2$.
+
+\emph{No cancellation for $X=a$.} A term with the sign opposite to that of $X'=a$ comes from $X'=b$ or $c$ with $\rho=1$, or from $X'=d$ with $\rho=-1$. For $b$ this needs equal parity of $a_i$ and $b_i$ in all layers, so types 1 or 2 only; for $c$ types 1 or 2$'$ only; for $d$ different parity in all layers, types 2 or 2$'$ only. Not all three are possible at once. So there are at most two such ``dangerous'' states, and each differs from $a$ at some place $(i,k)$, layer $i$ and site $k$. Choose one place for each. If $T_i(k)=a_i(k)$ there, then $T_i+a_i-X'_i$ is $2$ or $-1$ and the dangerous term is absent. If both places are in the same layer $i$, they are at different sites: when $Y,Z$ are the dangerous states and $W$ is the remaining one, all layers have the type with $\1_{a_i}+\1_{W_i}=\1_{Y_i}+\1_{Z_i}$ (for $b,c$ type 1, for $b,d$ type 2, for $c,d$ type 2$'$), and a site where $Y$ and $Z$ both differ from $a$ would give $u+W=2(1-u)$ with $u,W\in\{0,1\}$, which is impossible.
+
+\emph{$T$ exists.} We need $\abs{T_i}=\abs{a_i}\pm1$ in all layers, $T=a$ at the at most two places, and a prescribed value of $\sum_i\Sigma T_i$. (i) Suppose some layer $j$ contains no place. In the other layers take any $T_i$: if the layer contains $r\in\{0,1,2\}$ places, $t$ of them in $a_i$, we need $s=\abs{a_i}-t\pm1$ of the other $p-r$ sites, and one of the two values lies in $[0,p-r]$ because $0\le\abs{a_i}-t\le p-r$. In layer $j$ take $T_j$ of size $\abs{a_j}\pm1\in[1,p-1]$; shifting $T_j$ by one site changes $\Sigma T_j$ by $\abs{T_j}\not\equiv0$, so every sum occurs. (ii) Otherwise $m=2$, each layer contains exactly one place, and $p\ge5$. In layer $i$ we can choose $s_i=\abs{a_i}-t_i\pm1$ in $[1,p-2]$. By \cite{DH} the sums of $s_i$ of the other $p-1$ residues take at least $\min(p,s_i(p-1-s_i)+1)\ge p-1$ values. By the Cauchy--Davenport theorem the sums of both layers together take at least $\min(p,2(p-1)-1)=p$ values.
+
+So the coefficient is not zero, $F_2\not\equiv0$, and the proof ends as in section~\ref{field}.\qed
+
+\section{Three and four sites: proof of Proposition~\ref{P4}}
+Let $s^a$, $a=1,2,3$, be the Pauli matrices and $H=\sum_x\bigl[\sum_ah_as^a_x+\sum_{ab}J_{ab}s^a_xs^b_{x+1}\bigr]$; a multiple of the identity changes nothing.
+
+\emph{$N=3$.} The eigenspaces of $T$ for $z$ and $\bar z$, $z=e^{2\pi i/3}$, have dimension 2 each. The traces of $H$ on them are $\frac13[\tr H+\bar z\tr(TH)+z\tr(T^{-1}H)]$ and the same with $z,\bar z$ exchanged, and $\tr(T^{-1}H)=\overline{\tr(TH)}$. For the cyclic shift $T$ of three sites $\tr(Ts^a_x)=\tr s^a=0$ and $\tr(Ts^a_xs^b_{x+1})=\tr(s^as^b)=2\delta_{ab}$. So $\tr(TH)=6\sum_aJ_{aa}$ is real and the two traces are equal: $E_1+E_2=E_3+E_4$ with two levels from each space.
+
+\emph{$N=4$.} $T^2$ exchanges the sites $1,3$ and $2,4$. Its eigenspace for $-1$ consists of singlet times triplet, $\ket{s}_{13}\ket{t_c}_{24}$ and $\ket{t_c}_{13}\ket{s}_{24}$, where $\ket{t_c}_{13}=s^c_1\ket s_{13}$; it has dimension $6$, and $T=i$, $T=-i$ have dimension 3 each. Let $J=S+A$ with $S$ symmetric and $A$ antisymmetric. The four bonds add up to
+\[
+\textstyle\sum_{ab}S_{ab}(s_1+s_3)^a(s_2+s_4)^b+\sum_{ab}A_{ab}(s_1-s_3)^a(s_2-s_4)^b .
+\]
+The $S$ part vanishes here because one of the pairs is a singlet. We have $(s_1+s_3)^a\ket{t_c}=2i\sum_d\epsilon_{acd}\ket{t_d}$, $(s_1-s_3)^a\ket s=2\ket{t_a}$ and $(s_1-s_3)^a\ket{t_c}=2\delta_{ac}\ket s$. In the basis $\ket{t_c}_{13}\ket s_{24}$, $i\ket s_{13}\ket{t_c}_{24}$ the matrix of $H$ is therefore
+\[
+i\begin{pmatrix}B&C\\C&B\end{pmatrix},\qquad B_{dc}=2\sum_ah_a\epsilon_{acd},\quad C=4A,
+\]
+with real antisymmetric $3\times3$ matrices $B$ and $C$. In this basis $T$ is $i$ times the exchange of the two blocks. So the spaces $T=\pm i$ consist of the vectors $(v,\pm v)$, and $H$ acts there as $i(B\pm C)$. A real antisymmetric $3\times3$ matrix has the eigenvalue $0$. So the level $0$ occurs at least twice.\qed
+
+Terms on three sites remove both reasons, for example $\tr(TH)$ is then no longer real. By section~\ref{cert} they do remove the equal gaps.
+
+\section{Coming to rest: proof of Theorem~\ref{rest}, and an illustration}\label{num}
+The spectrum is simple, so every eigenvector $\ket j$ of $H$ is an eigenvector of $T$. Hence $A_{jj}=\bar A_{jj}$, where $\bar A$ is the mean of the $N$ translates of $A$. With $p_j=\abs{\langle j|b\rangle}^2$ we get $w_b(A)=\sum_jp_jA_{jj}$, the same for all translates.
+
+(a) In $(\langle A\rangle_t-w_b(A))^2$ only products of two terms with opposite frequencies survive the time average, by \eqref{NR}. It equals $\sum_{j\ne k}p_jp_k\abs{A_{jk}}^2\le\max_kp_k\cdot\sum_jp_j(A^2)_{jj}\le\max_kp_k$. As $N$ is prime and $b$ is not constant, the $N$ translates of $b$ are different basis states with the same overlap with $\ket j$, so $Np_j\le1$. (This bound on $p_j$ is the one of \cite{PC}.)
+
+(b) The mean of $p_j$ over all $b$ is $2^{-N}$. So the left side is at most $2^{-N}\sum_j\abs{\bar A_{jj}}\le(2^{-N}\tr\bar A^2)^{1/2}$. For translates $A_x,A_y$ of $A$ with disjoint supports $\tr(A_xA_y)=0$; for each $x$ at most $2l-1$ values of $y$ remain, each with $\abs{\tr(A_xA_y)}\le2^N$.
+
+(c) The mean of $p_j$ over the random spins is at most $2^{n_0-N}$. So the mean of $\abs{w_b(A)}$ is at most $\varepsilon+2^{n_0-N}n_\varepsilon$, where $n_\varepsilon$ is the number of $j$ with $\abs{\bar A_{jj}}>\varepsilon$. For $\tau>0$ Jensen's inequality gives $e^{\tau N\bar A_{jj}}\le\bra je^{\tau N\bar A}\ket j$. Let $q=2l-1$. The supports of the translates can be coloured with $q$ colours such that equal colours are disjoint, because each support meets $2l-2$ others. Let $n_i$ be the number of translates of colour $i$. Since $\log\tr e^K$ is convex in $K$, and by Hoeffding's lemma,
+\[
+2^{-N}\tr e^{\tau N\bar A}\le\prod_{i=1}^q\Bigl[2^{-N}\tr\exp\Bigl(q\tau\sum_{x\text{ of colour }i}A_x\Bigr)\Bigr]^{1/q}\le\prod_{i=1}^qe^{n_iq\tau^2/2}=e^{q\tau^2N/2}.
+\]
+With $\tau=\varepsilon/q$ at most $2^Ne^{-N\varepsilon^2/(2q)}$ values $\bar A_{jj}$ exceed $\varepsilon$; the same holds for $-A$.\qed
+
+\smallskip\noindent\textbf{Illustration.} Table~\ref{tab} shows the time variance of $\langle Z_0\rangle_t$ for the start ``$(N-1)/2$ neighbouring spins down, the others up'' at $(J,D,h)=(3,2,1)$. For the free chain it is exactly $4n(N-n)/N^3$ with $n=(N-1)/2$, close to $1/N$, because its equal gaps add up in phase (one-particle motion; for $N\ge5$ and generic $\omega$ the one-particle levels have no equal gaps). This is at most $1/N$ for every number $n$ of down spins, so the bound of Theorem~\ref{rest}(a) alone does not separate the two chains. With $g=4$ it is $\sum_{j\ne k}p_jp_k\abs{A_{jk}}^2$, computed by diagonalisation in the momentum sectors. For $N=5,7$ this point has no equal gaps by section~\ref{cert}; for $N=11,13$ we take this for granted, since the theorem speaks of almost every point and not of a given one. At $N=7$ both chains were also followed directly at 6000 random times: $0.00977$ and $0.1405$.
+
+\begin{table}[h]\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+$N$ & 5 & 7 & 11 & 13\\ \midrule
+bound $1/N$ of Theorem~\ref{rest}(a) & 0.2000 & 0.1429 & 0.0909 & 0.0769\\
+free chain, $g=0$ & 0.1920 & 0.1399 & 0.0902 & 0.0765\\
+transverse field $g=4$ & 0.0345 & 0.0097 & 0.00055 & 0.00014\\
+the same, mean over 200 random starts & 0.0386 & 0.0094 & 0.00053 & 0.00013\\
+long-time mean $w_b(Z_0)$ at $g=4$ & 0.050 & 0.034 & 0.007 & 0.005\\ \bottomrule
+\end{tabular}
+\medskip
+\caption{Variance in time of one spin, $\langle Z_0\rangle_t$, after infinitely long waiting. Floating point, \texttt{programs/variance.py}.}\label{tab}
+\end{table}
+
+\section{Earlier work, and what stays open}\label{prior}
+Keating, Linden and Wells \cite{KLW} proved that almost every uniform qubit chain with nearest-neighbour couplings has a simple spectrum if $N$ is an odd prime, and report numerical examples with simple spectrum for $4<N<14$. Huang and Harrow \cite{HH} stated the conjecture on equal gaps, proved the all-or-none lemma and derived scrambling and the relaxation of random product states from the assumption; parts (a) and (b) of Theorem~\ref{rest} are statements of this kind with explicit constants. M\"uller, Adlam, Masanes and Wiebe \cite{MAMW} saw no equal gaps in random samples at $N=5,7,9,11$. Pilatowsky-Cameo and Choi \cite{PC} derived thermalization at high temperature and named the conjecture as open. Shiraishi \cite{Shi} proved in December 2026 that subsystems of $o(N^{2/3})$ sites thermalize from \emph{every} basis state in a very weakly perturbed free chain of odd prime length $N$; our Theorem~\ref{rest} holds for almost every uniform chain, but reaches the thermal value only for most basis states. Their proof includes a construction without equal gaps for nearest-neighbour chains; there the perturbing couplings differ from site to site, so the chain is not uniform. In the texts we read we did not find the exceptions $N=3,4$. Our search (web, DataCite, Crossref, GitHub, arXiv titles of November and December 2026; not HAL) cannot exclude that we missed something.
+
+Composite $N$ needs a new step. If $1<r<N$ divides $N$, sets that differ by the exchange of one residue class modulo $r$ for another have the same energy at $g=0$ for all $(J,D,h)$. The order $g^2$ is then a matrix inside groups of equal levels. We have no proof there, and for $N\ge9$ no certificate. The programs, the logs and this text are at \PaperDataLink.
+
+\begin{thebibliography}{9}\small
+\bibitem{DH} J.~A. Dias da Silva, Y.~O. Hamidoune, \emph{Cyclic spaces for Grassmann derivatives and additive theory}, Bull. London Math. Soc. \textbf{26} (1994), 140--146.
+\bibitem{HH} Y.~Huang, A.~W. Harrow, \emph{Instability of localization in translation-invariant systems}, arXiv:1907.13392.
+\bibitem{KLW} J.~P. Keating, N.~Linden, H.~J. Wells, \emph{Spectra and eigenstates of spin chain Hamiltonians}, Commun. Math. Phys. \textbf{338} (2015), 81--102, arXiv:1403.1121.
+\bibitem{LPSW} N.~Linden, S.~Popescu, A.~J. Short, A.~Winter, \emph{Quantum mechanical evolution towards thermal equilibrium}, Phys. Rev. E \textbf{79} (2009), 061103.
+\bibitem{MAMW} M.~P. M\"uller, E.~Adlam, L.~Masanes, N.~Wiebe, \emph{Thermalization and canonical typicality in translation-invariant quantum lattice systems}, Commun. Math. Phys. \textbf{340} (2015), 499--561, arXiv:1312.7420.
+\bibitem{PC} S.~Pilatowsky-Cameo, S.~Choi, \emph{Quantum thermalization must occur in translation-invariant systems at high temperature}, Nat. Commun. \textbf{17} (2025), 75; theorem numbers after arXiv:2409.07516v3.
+\bibitem{Reimann} P.~Reimann, \emph{Foundation of statistical mechanics under experimentally realistic conditions}, Phys. Rev. Lett. \textbf{101} (2008), 190403.
+\bibitem{Shi} N.~Shiraishi, \emph{Provable subsystem thermalization from macroscopically nonuniform initial states}, arXiv:2612.33816 (21 December 2026).
+\bibitem{ShortFarrelly} A.~J. Short, T.~C. Farrelly, \emph{Quantum equilibration in finite time}, New J. Phys. \textbf{14} (2012), 013063.
+\end{thebibliography}
+\end{document}

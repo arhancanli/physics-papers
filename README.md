@@ -272,6 +272,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Stability and four sectors of the spin-1/2 resonating valence-bond state on the kagome lattice | `kagome-stable-phase/` | complete |
 | When the sign of Coulomb drag cannot reverse | `the-sign-of-coulomb-drag/` | complete |
 | Pair order survives the Gutzwiller projection for square-summable pair functions | `pair-order-of-projected-bcs-states/` | complete |
+| Almost every uniform spin-1/2 chain of prime length at least five has no two equal energy gaps | `no-equal-gaps-in-spin-chains/` | complete |
 
 More papers are added when their last checks are done.
 
