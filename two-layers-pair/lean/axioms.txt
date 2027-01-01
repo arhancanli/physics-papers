@@ -1,0 +1,286 @@
+@[reducible] def NoChargedOrder.Conf : Type → Type :=
+fun Λ => Finset Λ × Finset Λ
+def NoChargedOrder.sg : {Λ : Type} → [LinearOrder Λ] → Λ → Finset Λ → ℂ :=
+fun {Λ} [LinearOrder Λ] u S => (-1) ^ {x ∈ S | x < u}.card
+def NoChargedOrder.fa : {Λ : Type} → [LinearOrder Λ] → Λ → Matrix (Finset Λ) (Finset Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] u => Matrix.of fun S T => if u ∈ T ∧ S = T.erase u then NoChargedOrder.sg u T else 0
+def NoChargedOrder.par : {Λ : Type} → [LinearOrder Λ] → Matrix (Finset Λ) (Finset Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] => Matrix.diagonal fun S => (-1) ^ S.card
+def NoChargedOrder.cE : {Λ : Type} →
+  [LinearOrder Λ] → Λ → NoChargedOrder.Spin → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] x x_1 =>
+  match x_1 with
+  | NoChargedOrder.Spin.up => Matrix.kroneckerMap (fun x1 x2 => x1 * x2) (NoChargedOrder.fa x) 1
+  | NoChargedOrder.Spin.dn => Matrix.kroneckerMap (fun x1 x2 => x1 * x2) NoChargedOrder.par (NoChargedOrder.fa x)
+structure NoChargedOrder.CAR {Λ : Type} [DecidableEq Λ] {n : Type} [Fintype n] [DecidableEq n]
+  (c d : Λ → NoChargedOrder.Spin → Matrix n n ℂ) : Prop
+number of parameters: 7
+fields:
+  NoChargedOrder.CAR.cc : ∀ (x : Λ) (s : NoChargedOrder.Spin) (y : Λ) (t : NoChargedOrder.Spin),
+      c x s * c y t + c y t * c x s = 0
+  NoChargedOrder.CAR.dd : ∀ (x : Λ) (s : NoChargedOrder.Spin) (y : Λ) (t : NoChargedOrder.Spin),
+      d x s * d y t + d y t * d x s = 0
+  NoChargedOrder.CAR.cd : ∀ (x : Λ) (s : NoChargedOrder.Spin) (y : Λ) (t : NoChargedOrder.Spin),
+      c x s * d y t + d y t * c x s = if x = y ∧ s = t then 1 else 0
+constructor:
+  NoChargedOrder.CAR.mk {Λ : Type} [DecidableEq Λ] {n : Type} [Fintype n] [DecidableEq n]
+    {c d : Λ → NoChargedOrder.Spin → Matrix n n ℂ}
+    (cc : ∀ (x : Λ) (s : NoChargedOrder.Spin) (y : Λ) (t : NoChargedOrder.Spin), c x s * c y t + c y t * c x s = 0)
+    (dd : ∀ (x : Λ) (s : NoChargedOrder.Spin) (y : Λ) (t : NoChargedOrder.Spin), d x s * d y t + d y t * d x s = 0)
+    (cd :
+      ∀ (x : Λ) (s : NoChargedOrder.Spin) (y : Λ) (t : NoChargedOrder.Spin),
+        c x s * d y t + d y t * c x s = if x = y ∧ s = t then 1 else 0) :
+    NoChargedOrder.CAR c d
+def Bilayer.Par : {Λ : Type} → [LinearOrder Λ] → Matrix (NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] => Matrix.kroneckerMap (fun x1 x2 => x1 * x2) NoChargedOrder.par NoChargedOrder.par
+def Bilayer.cc : {Λ : Type} →
+  [LinearOrder Λ] →
+    Layer →
+      Λ →
+        NoChargedOrder.Spin →
+          Matrix (NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] x =>
+  match (motive :=
+    Layer →
+      Λ →
+        NoChargedOrder.Spin →
+          Matrix (NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ) ℂ)
+    x with
+  | Layer.one => fun x s => Matrix.kroneckerMap (fun x1 x2 => x1 * x2) (NoChargedOrder.cE x s) 1
+  | Layer.two => fun x s => Matrix.kroneckerMap (fun x1 x2 => x1 * x2) Par (NoChargedOrder.cE x s)
+def Bilayer.bil : {Λ n : Type} → [Fintype n] → (Λ → NoChargedOrder.Spin → Matrix n n ℂ) → Bil Λ n :=
+fun {Λ n} [Fintype n] c x s y t => (c x s).conjTranspose * c y t
+def Bilayer.dens : {Λ n : Type} → Bil Λ n → Λ → Matrix n n ℂ :=
+fun {Λ n} B x => ∑ s, B x s x s
+def Bilayer.docc : {Λ n : Type} → [Fintype n] → Bil Λ n → Λ → Matrix n n ℂ :=
+fun {Λ n} [Fintype n] B x =>
+  B x NoChargedOrder.Spin.up x NoChargedOrder.Spin.up * B x NoChargedOrder.Spin.dn x NoChargedOrder.Spin.dn
+def Bilayer.pauli : Fin 3 → NoChargedOrder.Spin → NoChargedOrder.Spin → ℂ :=
+fun x x_1 x_2 =>
+  match x, x_1, x_2 with
+  | 0, NoChargedOrder.Spin.up, NoChargedOrder.Spin.dn => 1
+  | 0, NoChargedOrder.Spin.dn, NoChargedOrder.Spin.up => 1
+  | 1, NoChargedOrder.Spin.up, NoChargedOrder.Spin.dn => -Complex.I
+  | 1, NoChargedOrder.Spin.dn, NoChargedOrder.Spin.up => Complex.I
+  | 2, NoChargedOrder.Spin.up, NoChargedOrder.Spin.up => 1
+  | 2, NoChargedOrder.Spin.dn, NoChargedOrder.Spin.dn => -1
+  | x, x_3, x_4 => 0
+def Bilayer.spin : {Λ n : Type} → Bil Λ n → Fin 3 → Λ → Matrix n n ℂ :=
+fun {Λ n} B a x => (1 / 2) • ∑ s, ∑ t, pauli a s t • B x s x t
+structure Bilayer.Params (Λ : Type) : Type
+number of parameters: 1
+fields:
+  Bilayer.Params.A : Λ → Λ → ℝ
+  Bilayer.Params.U : Λ → ℝ
+  Bilayer.Params.K : Λ → Λ → ℝ
+  Bilayer.Params.V : Λ → Λ → ℝ
+  Bilayer.Params.J : Λ → ℝ
+  Bilayer.Params.W : Λ → ℝ
+constructor:
+  Bilayer.Params.mk {Λ : Type} (A : Λ → Λ → ℝ) (U : Λ → ℝ) (K V : Λ → Λ → ℝ) (J W : Λ → ℝ) : Params Λ
+structure Bilayer.Params.Good {Λ : Type} (p : Params Λ) : Prop
+number of parameters: 2
+fields:
+  Bilayer.Params.Good.A_symm : ∀ (x y : Λ), p.A x y = p.A y x
+  Bilayer.Params.Good.K_symm : ∀ (x y : Λ), p.K x y = p.K y x
+  Bilayer.Params.Good.V_symm : ∀ (x y : Λ), p.V x y = p.V y x
+  Bilayer.Params.Good.J_nonneg : ∀ (x : Λ), 0 ≤ p.J x
+  Bilayer.Params.Good.W_nonpos : ∀ (x : Λ), p.W x ≤ 0
+constructor:
+  Bilayer.Params.Good.mk {Λ : Type} {p : Params Λ} (A_symm : ∀ (x y : Λ), p.A x y = p.A y x)
+    (K_symm : ∀ (x y : Λ), p.K x y = p.K y x) (V_symm : ∀ (x y : Λ), p.V x y = p.V y x)
+    (J_nonneg : ∀ (x : Λ), 0 ≤ p.J x) (W_nonpos : ∀ (x : Λ), p.W x ≤ 0) : p.Good
+def Bilayer.layerHam : {Λ n : Type} → [Fintype n] → [Fintype Λ] → Params Λ → Bil Λ n → Matrix n n ℂ :=
+fun {Λ n} [Fintype n] [Fintype Λ] p B =>
+  ∑ x, ∑ y, ↑(p.A x y) • ∑ s, B x s y s + ∑ x, ↑(p.U x) • docc B x +
+      ∑ x, ∑ y, ↑(p.K x y) • ∑ a, spin B a x * spin B a y +
+    ∑ x, ∑ y, ↑(p.V x y) • (dens B x * dens B y)
+def Bilayer.Ham : {Λ : Type} →
+  [LinearOrder Λ] →
+    [Fintype Λ] →
+      Params Λ →
+        Matrix (NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] p =>
+  layerHam p (bil (cc Layer.one)) + layerHam p (bil (cc Layer.two)) +
+    ∑ x,
+      (↑(p.J x) • ∑ a, spin (bil (cc Layer.one)) a x * spin (bil (cc Layer.two)) a x +
+        ↑(p.W x) • (dens (bil (cc Layer.one)) x * dens (bil (cc Layer.two)) x))
+def Bilayer.number : {Λ : Type} →
+  [LinearOrder Λ] →
+    [Fintype Λ] →
+      Layer →
+        Matrix (NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] l => ∑ x, dens (bil (cc l)) x
+def Bilayer.Sector : (Λ : Type) →
+  [LinearOrder Λ] → [Fintype Λ] → ℕ → ℕ → Set (NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ → ℂ) :=
+fun Λ [LinearOrder Λ] [Fintype Λ] N₁ N₂ =>
+  {ψ | (number Layer.one).mulVec ψ = ↑N₁ • ψ ∧ (number Layer.two).mulVec ψ = ↑N₂ • ψ ∧ star ψ ⬝ᵥ ψ = 1}
+def Bilayer.SectorTJ : (Λ : Type) →
+  [LinearOrder Λ] → [Fintype Λ] → ℕ → ℕ → Set (NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ → ℂ) :=
+fun Λ [LinearOrder Λ] [Fintype Λ] N₁ N₂ =>
+  {ψ | ψ ∈ Sector Λ N₁ N₂ ∧ ∀ (l : Layer) (x : Λ), (docc (bil (cc l)) x).mulVec ψ = 0}
+def Bilayer.quad.{u_1} : {n : Type u_1} → [Fintype n] → Matrix n n ℂ → (n → ℂ) → ℝ :=
+fun {n} [Fintype n] H ψ => (star ψ ⬝ᵥ H.mulVec ψ).re
+def Bilayer.lowest.{u_1} : {n : Type u_1} → [Fintype n] → Matrix n n ℂ → Set (n → ℂ) → ℝ :=
+fun {n} [Fintype n] H S => sInf (quad H '' S)
+def Bilayer.energy : {Λ : Type} → [LinearOrder Λ] → [Fintype Λ] → Params Λ → ℕ → ℕ → ℝ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] p N₁ N₂ => lowest (Ham p) (Sector Λ N₁ N₂)
+def Bilayer.energyTJ : {Λ : Type} → [LinearOrder Λ] → [Fintype Λ] → Params Λ → ℕ → ℕ → ℝ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] p N₁ N₂ => lowest (Ham p) (SectorTJ Λ N₁ N₂)
+def Bilayer.spinTot : {Λ : Type} →
+  [LinearOrder Λ] →
+    [Fintype Λ] →
+      Fin 3 →
+        Matrix (NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ) (NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ) ℂ :=
+fun {Λ} [LinearOrder Λ] [Fintype Λ] a => ∑ x, (spin (bil (cc Layer.one)) a x + spin (bil (cc Layer.two)) a x)
+def Bilayer.tJ : {Λ : Type} → (G : SimpleGraph Λ) → [DecidableRel G.Adj] → ℝ → ℝ → ℝ → Params Λ :=
+fun {Λ} G [DecidableRel G.Adj] t J' J =>
+  { A := fun x y => if G.Adj x y then -t else 0, U := fun x => 0, K := fun x y => if G.Adj x y then J' / 2 else 0,
+    V := fun x y => if G.Adj x y then -J' / 8 else 0, J := fun x => J, W := fun x => -J / 4 }
+@cc_car : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] [inst_2 : DecidableEq (Λ × Layer)],
+  NoChargedOrder.CAR (fun z s => cc z.2 z.1 s) fun z s => (cc z.2 z.1 s).conjTranspose
+@Ham_isHermitian : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {p : Params Λ}, p.Good → (Ham p).IsHermitian
+@Ham_number : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] (p : Params Λ) (l : Layer),
+  Commute (number l) (Ham p)
+@energy_attained : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {p : Params Λ},
+  p.Good →
+    ∀ {N₁ N₂ : ℕ},
+      N₁ ≤ 2 * Fintype.card Λ → N₂ ≤ 2 * Fintype.card Λ → IsLeast (quad (Ham p) '' Sector Λ N₁ N₂) (energy p N₁ N₂)
+@energyTJ_attained : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {p : Params Λ},
+  p.Good →
+    ∀ {N₁ N₂ : ℕ},
+      N₁ ≤ Fintype.card Λ → N₂ ≤ Fintype.card Λ → IsLeast (quad (Ham p) '' SectorTJ Λ N₁ N₂) (energyTJ p N₁ N₂)
+@energy_eigenvalue : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {p : Params Λ},
+  p.Good →
+    ∀ {N₁ N₂ : ℕ},
+      N₁ ≤ 2 * Fintype.card Λ →
+        N₂ ≤ 2 * Fintype.card Λ →
+          (∃ ψ ∈ Sector Λ N₁ N₂, (Ham p).mulVec ψ = ↑(energy p N₁ N₂) • ψ) ∧
+            ∀ (e : ℝ), ∀ ψ ∈ Sector Λ N₁ N₂, (Ham p).mulVec ψ = ↑e • ψ → energy p N₁ N₂ ≤ e
+@state_bound : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {p : Params Λ},
+  p.Good →
+    (∀ (x : Λ), 0 < p.J x) →
+      (∀ (x : Λ), p.W x < 0) →
+        ∀ {N₁ N₂ : ℕ} {ψ : NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ → ℂ},
+          ψ ∈ Sector Λ N₁ N₂ →
+            energy p N₁ N₁ + energy p N₂ N₂ + (↑N₁ - ↑N₂) ^ 2 / ∑ x, 1 / |p.W x| +
+                (∑ a, quad (spinTot a) ψ ^ 2) / ∑ x, 1 / p.J x ≤
+              2 * quad (Ham p) ψ
+@state_bound_spin : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {p : Params Λ},
+  p.Good →
+    (∀ (x : Λ), 0 < p.J x) →
+      ∀ {N₁ N₂ : ℕ} {ψ : NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ → ℂ},
+        ψ ∈ Sector Λ N₁ N₂ →
+          energy p N₁ N₁ + energy p N₂ N₂ + (∑ a, quad (spinTot a) ψ ^ 2) / ∑ x, 1 / p.J x ≤ 2 * quad (Ham p) ψ
+@state_boundTJ : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {p : Params Λ},
+  p.Good →
+    (∀ (x : Λ), 0 < p.J x) →
+      (∀ (x : Λ), p.W x < 0) →
+        ∀ {N₁ N₂ : ℕ} {ψ : NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ → ℂ},
+          ψ ∈ SectorTJ Λ N₁ N₂ →
+            energyTJ p N₁ N₁ + energyTJ p N₂ N₂ + (↑N₁ - ↑N₂) ^ 2 / ∑ x, 1 / |p.W x| +
+                (∑ a, quad (spinTot a) ψ ^ 2) / ∑ x, 1 / p.J x ≤
+              2 * quad (Ham p) ψ
+@pairing : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {p : Params Λ},
+  p.Good →
+    ∀ {N₁ N₂ : ℕ},
+      N₁ ≤ 2 * Fintype.card Λ → N₂ ≤ 2 * Fintype.card Λ → energy p N₁ N₁ + energy p N₂ N₂ ≤ 2 * energy p N₁ N₂
+@pairing_gap : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {p : Params Λ},
+  p.Good →
+    (∀ (x : Λ), p.W x < 0) →
+      ∀ {N₁ N₂ : ℕ},
+        N₁ ≤ 2 * Fintype.card Λ →
+          N₂ ≤ 2 * Fintype.card Λ →
+            energy p N₁ N₁ + energy p N₂ N₂ + (↑N₁ - ↑N₂) ^ 2 / ∑ x, 1 / |p.W x| ≤ 2 * energy p N₁ N₂
+@pairingTJ : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {p : Params Λ},
+  p.Good →
+    ∀ {N₁ N₂ : ℕ},
+      N₁ ≤ Fintype.card Λ → N₂ ≤ Fintype.card Λ → energyTJ p N₁ N₁ + energyTJ p N₂ N₂ ≤ 2 * energyTJ p N₁ N₂
+@pairingTJ_gap : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {p : Params Λ},
+  p.Good →
+    (∀ (x : Λ), p.W x < 0) →
+      ∀ {N₁ N₂ : ℕ},
+        N₁ ≤ Fintype.card Λ →
+          N₂ ≤ Fintype.card Λ →
+            energyTJ p N₁ N₁ + energyTJ p N₂ N₂ + (↑N₁ - ↑N₂) ^ 2 / ∑ x, 1 / |p.W x| ≤ 2 * energyTJ p N₁ N₂
+@pair_binding_nonneg : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {p : Params Λ},
+  p.Good → ∀ {N : ℕ}, N + 1 ≤ 2 * Fintype.card Λ → 0 ≤ 2 * energy p N (N + 1) - energy p N N - energy p (N + 1) (N + 1)
+@pair_binding_pos : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] [Nonempty Λ] {p : Params Λ},
+  p.Good →
+    (∀ (x : Λ), p.W x < 0) →
+      ∀ {N : ℕ}, N + 1 ≤ 2 * Fintype.card Λ → 0 < 2 * energy p N (N + 1) - energy p N N - energy p (N + 1) (N + 1)
+@tJ_good : ∀ {Λ : Type} (G : SimpleGraph Λ) [inst : DecidableRel G.Adj] (t J' : ℝ) {J : ℝ}, 0 ≤ J → (tJ G t J' J).Good
+@tJ_binding : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] [Nonempty Λ] (G : SimpleGraph Λ)
+  [inst_3 : DecidableRel G.Adj] (t J' : ℝ) {J : ℝ},
+  0 < J →
+    ∀ {N : ℕ},
+      N + 1 ≤ Fintype.card Λ →
+        J / (4 * ↑(Fintype.card Λ)) ≤
+          2 * energyTJ (tJ G t J' J) N (N + 1) - energyTJ (tJ G t J' J) N N - energyTJ (tJ G t J' J) (N + 1) (N + 1)
+@spin_gap : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] {p : Params Λ},
+  p.Good →
+    (∀ (x : Λ), 0 < p.J x) →
+      ∀ {N₁ N₂ : ℕ} {ψ : NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ → ℂ},
+        ψ ∈ Sector Λ N₁ N₂ →
+          ∀ {m : ℝ},
+            (spinTot 2).mulVec ψ = ↑m • ψ →
+              energy p N₁ N₁ + energy p N₂ N₂ + m ^ 2 / ∑ x, 1 / p.J x ≤ 2 * quad (Ham p) ψ
+@ground_state_spin : ∀ {Λ : Type} [inst : LinearOrder Λ] [inst_1 : Fintype Λ] [Nonempty Λ] {p : Params Λ},
+  p.Good →
+    (∀ (x : Λ), 0 < p.J x) →
+      ∀ {N : ℕ} {ψ : NoChargedOrder.Conf Λ × NoChargedOrder.Conf Λ → ℂ},
+        ψ ∈ Sector Λ N N → quad (Ham p) ψ = energy p N N → ∀ (a : Fin 3), quad (spinTot a) ψ = 0
+@pairing_abstract : ∀ {m : Type u_1} [inst : Fintype m] [DecidableEq m] {ι : Type u_2} [inst_2 : Fintype ι]
+  (h : Matrix m m ℂ) (c : ι → ℝ) (O : ι → Matrix m m ℂ),
+  (∀ (i : ι), (O i).IsHermitian) →
+    (∀ (i : ι), 0 ≤ c i) →
+      ∀ (P₁ P₂ : Matrix m m ℂ),
+        P₁.IsHermitian →
+          P₂.IsHermitian →
+            P₁ * P₁ = P₁ → P₂ * P₂ = P₂ → P₁ ≠ 0 → P₂ ≠ 0 → E h c O P₁ P₁ + E h c O P₂ P₂ ≤ 2 * E h c O P₁ P₂
+@lowest_state : ∀ {m ι κ : Type} [inst : Fintype m] [inst_1 : DecidableEq m] [inst_2 : Fintype ι] {Θ : Matrix m m ℂ},
+  Θ.conjTranspose * Θ = 1 →
+    ∀ {h : Matrix m m ℂ},
+      tw Θ h = h →
+        ∀ (g ε : ι → ℝ) {O : ι → Matrix m m ℂ},
+          (∀ (i : ι), tw Θ (O i) = ↑(ε i) • O i) →
+            (∀ (i : ι), (O i).conjTranspose = O i) →
+              (∀ (i : ι), g i * ε i ≤ 0) →
+                ∀ {X Y : κ → Matrix m m ℂ},
+                  (∀ (k : κ), tw Θ (X k) = X k) →
+                    (∀ (k : κ), tw Θ (Y k) = Y k) →
+                      (∀ (k : κ), (X k).conjTranspose = X k) →
+                        (∀ (k : κ), (Y k).conjTranspose = Y k) →
+                          ∀ {ψ : m × m → ℂ},
+                            ψ ∈ VSec X Y →
+                              ∃ M ∈ Sec X Y,
+                                ψ = phi Θ M ∧
+                                  lowest (H2 h g O) (VSec X X) + lowest (H2 h g O) (VSec Y Y) +
+                                      ∑ i,
+                                        -(g i * ε i) *
+                                          (rtr (O i * (M * M.conjTranspose)) - rtr (O i * (M.conjTranspose * M))) ^ 2 ≤
+                                    2 * quad (H2 h g O) ψ
+'Bilayer.cc_car' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.Ham_isHermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.Ham_number' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.energy_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.energyTJ_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.energy_eigenvalue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.state_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.state_bound_spin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.state_boundTJ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.pairing_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.pairingTJ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.pairingTJ_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.pair_binding_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.pair_binding_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.tJ_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.tJ_binding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.spin_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.ground_state_spin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.pairing_abstract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bilayer.lowest_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+package: 476 constants, 336 theorems among them
+package: axioms, opaque, unsafe or partial constants: []; those that a theorem uses: []
+package: axioms on which its theorems depend: [propext, Classical.choice, Quot.sound]

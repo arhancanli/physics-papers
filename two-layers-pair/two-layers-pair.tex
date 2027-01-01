@@ -16,7 +16,7 @@
 \setlist{itemsep=1pt,topsep=3pt}
 \title{Pairing of holes in two layers coupled by exchange only}
 \author{\PaperAuthor}
-\date{1 January 2027}
+\date{Version 2, 1 January 2027 (formal proof added, no theorem changed). Version 1: 1 January 2027}
 \begin{document}\raggedbottom
 \begin{abstract}
 Two equal layers of interacting electrons are coupled by an antiferromagnetic exchange $J\,\mathbf S_1\!\cdot\mathbf S_2$ on every rung, and no electron hops between them. We prove that two extra holes, one in each layer, never cost more energy than twice one hole. This holds at every density, for every size and every graph, and with any time-reversal invariant interaction inside the layers. We give an exact formula for the difference, and we show that among all pairs with one electron in each layer the singlet on a rung is dominant. For two holes in the undoped square lattice with hopping $t$ and no exchange inside the layers, binding stays away from zero uniformly in the size, for every $J>0$; for $J\ge 0.6\,t$ it is at least $0.03\,t$, and at $J=t$ at least $0.30\,t$. Superconducting order is not proved.
@@ -30,7 +30,7 @@ In many models of high-temperature superconductors electrons repel each other, a
 
 \smallskip\noindent\textbf{Proved by hand.}
 \begin{itemize}
-\item \emph{Every density} (Theorem~\ref{t1}). Let $E(N_1,N_2)$ be the lowest energy with $N_1$ and $N_2$ electrons in the layers. Then $2E(N,N+1)\ge E(N,N)+E(N+1,N+1)$, with explicit extra terms for spin and for unequal filling. The difference of the two sides is the \emph{binding energy}; the two holes \emph{bind}, or form a pair, if it is positive. For the $t$-$J$ form $J(\mathbf S_1\!\cdot\mathbf S_2-\frac14n_1n_2)$ of the exchange it is positive in every finite system, and with the same chemical potential in both layers no ground state has an odd number of electrons.
+\item \emph{Every density} (Theorem~\ref{t1}). Let $E(N_1,N_2)$ be the lowest energy with $N_1$ and $N_2$ electrons in the layers. Then $2E(N,N+1)\ge E(N,N)+E(N+1,N+1)$, with explicit extra terms for spin and for unequal filling. The difference of the two sides is the \emph{binding energy}; the two holes \emph{bind}, or form a pair, if it is positive. For the $t$-$J$ form $J(\mathbf S_1\!\cdot\mathbf S_2-\frac14n_1n_2)$ of the exchange it is positive in every finite system, and with the same chemical potential in both layers no ground state has an odd number of electrons. Theorem~\ref{t1} is proved in Lean~4 with Mathlib (Section~\ref{s-lean}) for real hopping and on-site, exchange and density terms.
 \item \emph{An exact formula} for the difference, as a sum of squares (Theorem~\ref{t2}).
 \item \emph{Pair correlations} (Theorem~\ref{t3}). The correlation of rung singlets is never below its value for uncoupled layers with the same one-particle correlation, and it bounds the correlation of every other pair with one electron in each layer.
 \item \emph{Two holes, every $J>0$} (Theorem~\ref{t5}). In $t$-$J$ layers (rings, square tori) without exchange inside the layers, two holes in the undoped state bind by an amount that does not vanish as the size grows. The constant is uselessly small.
@@ -222,6 +222,19 @@ The matrix form and the polar decomposition are the method of Lieb \cite{Lieb}, 
 
 \section{Programs}\label{s-prog}
 \texttt{sh programs/verify.sh} runs the checks in about a minute, with controls that must fail. \texttt{check\_rules.py} applies $H$ to 764 pairing states written out with anticommuting electrons on clusters of 4, 6 and 8 rungs and confirms \eqref{rules}. \texttt{binding.py} (with \texttt{one\_hole.py}, \texttt{two\_holes.py}) is the exact part of Theorem~\ref{t4}. \texttt{identities.py} and \texttt{uniform.py} test Theorems~\ref{t1} to~\ref{t3} and the steps of Theorem~\ref{t5} in floating point on 3 and 4 rungs. \texttt{sharp.py} and \texttt{limits.py} give the floating-point numbers of Sections~\ref{s-two} and~\ref{s-lim}. Two more programs, not in this folder, were used as controls: one with other data structures gave the energies of Table~\ref{tab} with differences below $0.003\,t$; one checked the inequality for $w$ on 50000 states of a $16\times16$ torus, with up to 13 broken rungs besides $X$, and reproduced the trial energies exactly at $J/t=0.6$ and $1$.
+
+\section{Formal proof of Theorem~\ref{t1}}\label{s-lean}
+Theorem~\ref{t1} is proved in Lean~4 with Mathlib (folder \texttt{lean}) for any finite set of sites and
+\begin{equation}\label{hlean}
+h=\sum_{x,y}A_{xy}\sum_sc^*_{xs}c_{ys}+\sum_xU_x\,n_{x\up}n_{x\dn}+\sum_{x,y}\big(K_{xy}\,\mathbf S_x\!\cdot\mathbf S_y+V_{xy}\,n_xn_y\big)
+\end{equation}
+with real symmetric $A$, $K$, $V$ and real $U$, of any sign. The coupling is the one in \eqref{H}. The operators $c_{xs}$ of both layers are written down as matrices, and their anticommutation relations, also between the layers, are proved (\texttt{cc\_car}). $E(N_1,N_2)$ is defined as the infimum of $\ex{\Psi,H\Psi}$ over the normalised vectors with $N_1$ and $N_2$ electrons. It is proved that this infimum is attained and, if doubly occupied sites are allowed, that it is the lowest eigenvalue.
+
+\smallskip\noindent\emph{Statements.} The inequality \eqref{main} is \texttt{state\_bound}, and \texttt{state\_boundTJ} for $t$-$J$ layers, for all $J_x>0$ and all $W_x<0$. If a $J_x$ or a $W_x$ is $0$, the theorems \texttt{state\_bound\_spin}, \texttt{pairing\_gap} and \texttt{pairing} give \eqref{main} without the term that counts as $0$. Of the consequences, (a) is proved (\texttt{pair\_binding\_nonneg}, \texttt{pair\_binding\_pos}); for two $t$-$J$ layers on any finite graph with $W_x=-J/4$ the binding is at least $J/(4V)$ (\texttt{tJ\_binding}). Part of (b): with doubly occupied sites allowed and all $J_x>0$, the expectation of the total spin is $0$ in every ground state with $N_1=N_2$.
+
+\smallskip\noindent\emph{Not in Lean.} Theorem~\ref{t1} for the other operators $h$ of Section~2, such as spin-orbit terms, complex hopping, or forces between three electrons (the lemmas on matrices, \texttt{pairing\_abstract} and \texttt{lowest\_state}, hold for them, but the last step to electrons is not written out); the spin term for $t$-$J$ layers if some $W_x$ is $0$; the rest of (b), (c) and (d), so nothing at positive temperature; Lemma~\ref{l-uni} on uniqueness; Theorems~\ref{t2} to~\ref{t5} and Table~\ref{tab}, so no binding uniform in the size.
+
+\smallskip\noindent\emph{Checks.} The ten files were compiled from an empty folder. Their theorems use only the three standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}; there is no \texttt{sorry}. \texttt{leanchecker}, a part of Lean, replayed all declarations in the kernel and accepted them. Lean checks the proofs, not that the statements mean the same as in this paper. AI systems wrote the files, and another AI system compared the statements with this paper; no human specialist has read them.
 
 \begin{thebibliography}{99}\small
 \bibitem{Lieb} E. H. Lieb, Two theorems on the Hubbard model, Phys. Rev. Lett. 62, 1201 (1989).

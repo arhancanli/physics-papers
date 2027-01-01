@@ -1,6 +1,6 @@
 # Pairing of holes in two layers coupled by exchange only
 
-Paper: `two-layers-pair.pdf` (source `two-layers-pair.tex`), 1 January 2027.
+Paper: `two-layers-pair.pdf` (source `two-layers-pair.tex`), version 2, 1 January 2027. Version 2: formal proof of Theorem 1 added (folder `lean`, Section 11 of the paper; for real hopping and on-site, exchange and density interactions in the layers); no theorem changed.
 
 Two equal layers of interacting electrons are coupled by an antiferromagnetic exchange J S1.S2 on every rung, and no electron hops between them.
 
@@ -32,4 +32,4 @@ Two equal layers of interacting electrons are coupled by an antiferromagnetic ex
 | `identities.py`, `uniform.py` | Theorems 1 to 3 and the steps of Theorem 5 on small systems | floating point |
 | `sharp.py`, `limits.py` | one hole on 8 rungs; hopping and repulsion between the layers on 6 rungs | floating point |
 
-Licence: CC BY 4.0, see `LICENSE`.
+Licence: CC BY 4.0, see `LICENSE`; the folder `lean` is under the Apache License 2.0, see `lean/LICENSE`.
