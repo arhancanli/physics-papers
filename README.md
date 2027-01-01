@@ -241,6 +241,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Pairs of hard-core bosons outside the condensate have the opposite phase to the condensate: an exact sign for |V| <= 2t at every density | `pairs-opposite-phase-hard-core-bosons/` | complete |
 | How weak can the noise of a wire in local equilibrium be? | `weak-noise-and-heat/` | complete |
 | An upper bound for the smallest gap of a superconductor from the exponent of its penetration depth | `smallest-gap-from-penetration-depth/` | complete |
+| How much superconductor does a screening signal prove? | `screening-signal/` | complete |
 
 More papers are added when their last checks are done.
 
