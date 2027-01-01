@@ -2,6 +2,8 @@
 
 Author: Arhan Canli. Version of 1 January 2027.
 
+Version 3 (1 January 2027): the part in Lean is complete: all 554 files were compiled in one clean run, and one theorem, `gap_of_certificate`, joins all parts; its only premise is the seven inequalities, which the programs check. No theorem has changed since version 1.
+
 **What is shown.** A Hamiltonian that is designed for the purpose, with one spin 1/2 on every site of the kagome lattice and with sums of singlet coverings as ground states, has an energy gap that does not close when the system grows. The proof rests on seven inequalities between finite matrices. Each is verified by two separate chains of programs with bounds for all rounding errors. For the largest window, S with 20 legs, the two values are f(S) <= .03916 and f(S) <= .03913; .0434 is needed. The proof gives no value for the gap.
 
 | file | content |
@@ -35,7 +37,7 @@ The paper takes the sum of all pairings of nearest neighbours on this lattice, w
 2. Without any condition: on tori of a x b tiles, a, b >= 4, there are exactly four ground states if ab is even and no covering if ab is odd. (Known in substance since Schuch, Poilblanc, Cirac and Perez-Garcia, 2012.)
 3. The four states have no magnetic order of any pattern, and spin correlations decay exponentially. (That there is no magnetic long-range order was stated before, for every superposition of nearest-neighbour coverings, in the public repository udybawe/kagome-nnvb-no-magnetic-order of 13 December 2026.)
 
-4. Part 1 for parallelograms with open boundary was also written in the proof assistant Lean 4 with Mathlib (folder `lean/`). The theorem there is an implication: its premise is that the seven inequalities hold, and these are checked by the programs of this folder, not by Lean. Tori, the infinite system and part 3 are not in Lean. Section 11 of the paper gives the state of the compilation.
+4. Part 1 for parallelograms with open boundary was also written in the proof assistant Lean 4 with Mathlib (folder `lean/`). The theorem there is an implication: its premise is that the seven inequalities hold, and these are checked by the programs of this folder, not by Lean. Tori, the infinite system and part 3 are not in Lean. All files have been compiled in one clean run (Section 11 of the paper).
 
 ## Limits
 
