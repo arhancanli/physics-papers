@@ -227,6 +227,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | When is the Wiedemann-Franz value an upper limit? Electrons and phonons in the Boltzmann equation | `wiedemann-franz-ceiling/` | complete |
 | A floor for the cooling time of an ion in a gas from its mobility | `cooling-time-from-mobility/` | complete |
 | Titov's conductance peak in neutral graphene with a gate line of finite width: numbers for an experiment | `graphene-gate-line/` | complete |
+| How far can deuterium lower the transition temperature of a hydride superconductor? | `hydride-isotope-floor/` | complete |
 
 More papers are added when their last checks are done.
 
