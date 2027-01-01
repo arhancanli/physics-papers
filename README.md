@@ -231,6 +231,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A gap-independent window between the Knight shift and the entropy of clean weak-coupling singlet superconductors | `knight-shift-and-entropy/` | complete |
 | Josephson harmonics and sub-gap current: two-sided bounds for every distribution of transmissions | `josephson-harmonics-and-subgap-current/` | complete |
 | World lines in the ground state of three-dimensional lattice bosons spread like walks at every density | `world-lines-spread/` | complete |
+| What resistivity says about the scattering rate of a metal: a floor for the total rate, two correction factors for its slope | `slope-and-scattering-rate/` | complete |
 
 More papers are added when their last checks are done.
 
