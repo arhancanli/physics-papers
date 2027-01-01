@@ -267,6 +267,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A uniform spectral gap for a designed spin-1/2 Hamiltonian with resonating valence-bond ground states on the kagome lattice: a computer-assisted proof | `kagome-spin-half-rvb/` | complete |
 | How far unevenness can go: channel counts, nonlocal signals and four-wire readings | `how-far-unevenness-can-go/` | complete |
 | Hall conductivity of uneven films from rim potentials | `hall-conductivity-from-a-rim-curve/` | complete |
+| Bulk samples and false zero resistance | `bulk-samples-and-false-zero-resistance/` | complete |
 
 More papers are added when their last checks are done.
 
