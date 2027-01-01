@@ -238,6 +238,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | An unfrustrated magnet has no excited singlet below its spin gap | `no-singlet-below-the-spin-gap/` | complete |
 | Excited singlets and the lowest triplet of alternant molecules in Hubbard models | `alternant-singlet-triplet-rule/` | complete |
 | The one-body density matrix g of hard-core bosons in the ground state satisfies g^2 >= g entry by entry | `hard-core-bosons-g-squared/` | complete |
+| Pairs of hard-core bosons outside the condensate have the opposite phase to the condensate: an exact sign for |V| <= 2t at every density | `pairs-opposite-phase-hard-core-bosons/` | complete |
 
 More papers are added when their last checks are done.
 
