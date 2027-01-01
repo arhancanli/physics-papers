@@ -1,0 +1,343 @@
+% The author line, the date and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDate}{2 January 2027}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.15cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,enumitem,tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\newcommand{\ev}[1]{\langle #1\rangle}\newcommand{\ket}[1]{\lvert #1\rangle}\newcommand{\bra}[1]{\langle #1\rvert}\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\up}{\uparrow}\newcommand{\dn}{\downarrow}\newcommand{\E}{\mathbb E}\newcommand{\PP}{\mathbb P}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\begin{document}
+\title[Resonating pairs with holes on ion qubits]{A resonating state of singlet pairs with holes on 24 kagome sites: a circuit for 96 ion qubits, and the readings that tell it from simpler states}
+\author{\PaperAuthor}
+\date{\PaperDate}
+\begin{abstract}
+We describe an experiment for a 98-qubit ion processor and compute its numbers from the published error rates. A circuit of 282 two-qubit gates in 24 layers, without any reading before its end, prepares Anderson's superposition of nearest-neighbour singlet pairs with holes on 24 kagome sites, for hard-core particles with spin $1/2$. Label qubits record which pairs are present. We prove that every result of reading the labels along $X$ leaves the particles in a resonating pair state with known signs, so that no run has to be discarded, and that the unwanted signs of the helper qubits can be removed after the experiment by a change of the label results. The centre of the paper is a table of expected values for the resonating state and for nine states that imitate it, with the number of runs needed to separate them. At a density of holes of $0.1$, about $130$ runs in each of two settings separate it by five widths from four simple states, also with the largest errors considered. Two more readings are needed: the product of six labels around a hexagon ($130$ runs without errors, about $900$ with the largest) finds pairs that do not resonate, and the step of a single hole over a bond ($90$ and $130$ runs, no phase needed) finds holes that do not move coherently. One imitation still passes when the errors are present: two separate coherent pieces of 12 sites. The experiment therefore shows resonance around single hexagons, not a superposition over all 24 sites. An amplitude of pairs that is linear in the doping is not evidence for a spin liquid: a magnet with condensed holes has one too. A prepared state is not the ground state of a material, and nothing here shows superconductivity.
+\end{abstract}
+\maketitle
+
+\section{In plain words}\label{sec:words}
+In 1987 Anderson proposed that the spins of an insulator may form a liquid of singlet pairs, a superposition of all ways to pair neighbours, and that the pairs start to conduct without resistance when some particles are removed~\cite{And}. Whether a material does this is open. This paper answers a smaller question: \emph{can the state itself be made on a machine, with any density of holes, and which readings would show that it is this state and not something simpler?}
+
+\emph{The answer.} Yes, on paper and in simulation: 24 sites, 96 qubits, every run used. One pattern of runs (Section~\ref{sec:plan}) gives five numbers: an amplitude of pairs, the number of holes that sit side by side, the order of distant spins, the product of six labels around a hexagon, and the step of a single hole over a bond. Eight of the nine imitations we tried fail at least one of them. The ninth, two separate coherent pieces of 12 sites (state S of Section~\ref{sec:table}), cannot be told by these five from our state with the largest errors. No single number is enough.
+
+\emph{What this does not show.}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item It prepares and tests a \emph{designed} state. It does not show that a material, or any Hamiltonian, chooses this state: a prepared state is not a ground state. No energy, no current and no response to a magnetic field is measured, so it does not show superconductivity.
+\item It shows that the pairs resonate around single hexagons. It does not show one superposition over all 24 sites. A product of ten labels would exclude separate pieces of 12 sites, with about $17000$ runs at the largest errors.
+\item At this size the state can be calculated on an ordinary computer; we do so here. The experiment tests a machine and a method of reading, not a claim of computational advantage.
+\item The particles are hard-core bosons with spin $1/2$, not electrons.
+\item On 24 sites there is no long-range order in the strict sense, only its value for a finite system. With holes the state is, as a phase, an ordinary condensate of pairs.
+\item The phase of the pairs, and the spread of their number, are put in by the circuit. They do not arise by themselves. Two checks that do not use the phase are given; the one for pairs needs about $3000$ runs or more.
+\item The numbers with errors are estimates from a model with random Pauli errors. Ions that leave the two levels of the qubit, and errors that add up in phase, are treated only roughly (Section~\ref{sec:noise}). A slow drift of the phase must be turned into random errors by the way the runs are compiled; left alone it takes two thirds of the pair signal.
+\item A pair amplitude that grows linearly with the doping is, alone, \emph{no} evidence for a spin liquid (state M below).
+\item The list of imitations is not complete. A test of this kind excludes the states in the table, not all others.
+\end{itemize}
+The proofs in this paper were made by AI systems; no human specialist has checked them.
+
+\section{The state, and what a reading of the labels leaves}\label{sec:state}
+\emph{Lattice.} $N$ kagome sites on a torus (or any graph in which each site lies in exactly one \emph{up} and one \emph{down} triangle). Each of the $2N$ bonds lies in one triangle; every triangle is oriented $a\to b\to c\to a$. Each site is empty or holds one particle with spin $\up$ or $\dn$; $f^\dagger_{x\sigma}$ creates it, and operators on different sites commute. For a bond $x\to z$,
+\[ b^\dagger_{xz}=\tfrac1{\sqrt2}\bigl(f^\dagger_{x\up}f^\dagger_{z\dn}-f^\dagger_{x\dn}f^\dagger_{z\up}\bigr). \]
+One up triangle $r$, the \emph{root}, stays open. A \emph{pattern} is a set $D$ of bonds outside $r$ without common sites, and a set $A\subset r$ of sites not touched by $D$; each site of $A$ carries one unpaired particle with spin $\up$. Labels: $u_x=1$ if $x$ is in $A$ or in a bond of $D$ in its up triangle, $d_x=1$ if $x$ is in a bond of $D$ in its down triangle. The labels determine the pattern, the occupation is $n_x=u_x+d_x\in\{0,1\}$.
+
+\emph{Weights.} Each site has numbers $w^u_x,w^d_x,w^e_x>0$ (used up, used down, empty); $w(D,A)$ is their product over the sites. The state of the experiment is
+\begin{equation}\label{L}
+\ket{L}=\sum_{(D,A)}w(D,A)\,\ket{d(D)}\otimes\prod_{x\in A}f^\dagger_{x\up}\prod_{b\in D}b^\dagger_b\ket0 ,
+\end{equation}
+with one label qubit $d_x$ per site. Put $a_b=\prod_{x\in b}w_x^{T(b)}/w^e_x$, where $T(b)\in\{u,d\}$ is the kind of the triangle of $b$, and $c_x=w_x^u/w_x^e$.
+
+\begin{theorem}[every reading is a resonating pair state with known signs]\label{T1}
+Read every label along $X$, with results $t_x=\pm1$. Let $\kappa_b=1$ for bonds of up triangles, $\kappa_b=t_xt_z$ for a bond $xz$ of a down triangle, and $B_t=\sum_{b\not\subset r}a_b\kappa_b b^\dagger_b$. Every $t$ occurs, and for each $t$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item the particles are left in $\Psi_t\propto\prod_{x\in r}(1+c_xf^\dagger_{x\up})\,e^{B_t}\ket0$;
+\item $B_t\Psi_t=N_\dn\Psi_t$, with $N_\dn$ the number of particles with spin down ($=$ number of pairs). Hence
+\begin{equation}\label{sum}
+\sum_b a_b\kappa_b\ev{b^\dagger_b}_t=\ev{N_\dn}_t ,\qquad \sum_{b,c}a_ba_c\kappa_b\kappa_c\ev{b_b\,b^\dagger_c}_t=\ev{N_\dn^2}_t .
+\end{equation}
+\end{enumerate}
+Averages over $t$, each with its probability, are averages over a classical random pattern with $\PP(D,A)\propto w(D,A)^2$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt,topsep=2pt,start=3]
+\item for bonds outside $r$: $\E\,\kappa_b\ev{b^\dagger_b}=a_b\,\PP(\text{both ends of $b$ empty})$; for bonds $b,c$ without a common site $\E\,\kappa_b\kappa_c\ev{b^\dagger_b b_c}=a_ba_c\,\PP(\text{all four ends empty})$; for $b\ne c$ with a common site $\E\,\kappa_b\kappa_c\ev{b_b b^\dagger_c}=0$;
+\item $\E\ev{S_x\!\cdot S_z}=-\tfrac34\PP(xz\in D)$ unless $x,z$ both lie in $r$; so it is exactly $0$ for sites that are not neighbours. $\E\ev{f_{x\sigma}}=0$ for $x\notin r$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) The result $t$ has amplitude $\prod_x2^{-1/2}t_x^{d_x(D)}$ on $\ket{d(D)}$. The sites with $d_x=1$ are the ends of the down bonds of $D$, so the sign is $\prod_{b\in D}\kappa_b$. The $b^\dagger_b$ commute, and $b^\dagger_bb^\dagger_c=0$ if $b,c$ share a site. So $B_t^k/k!\,\ket0$ is the sum over sets $D$ of $k$ bonds without common sites of $\prod_{b\in D}a_b\kappa_bb^\dagger_b\ket0$, a site $x\in r$ taken by $D$ is not filled again by $f^\dagger_{x\up}$, and $w(D,A)=\prod_xw_x^e\prod_{b\in D}a_b\prod_{x\in A}c_x$. The pattern without particles has amplitude $2^{-N/2}\prod_xw^e_x\neq0$ for every $t$.
+(ii) $B_t$ commutes with $f^\dagger_{x\up}$, and $B_t\cdot B_t^k/k!\,\ket0=(k+1)B_t^{k+1}/(k+1)!\,\ket0$: the part with $k$ pairs is multiplied by $k$. It has exactly $k$ particles with spin $\dn$, because unpaired ones are $\up$. Take the scalar product with $\Psi_t$, and the norm.
+(iii) Since $\sum_t\ket{t}\!\bra{t}\prod_{x\in b}t_x=\prod_{x\in b}X_x$ on the labels, $\E\,\kappa_b\ev{b_b^\dagger}=\ev{L|\prod X\,b_b^\dagger|L}/\ev{L|L}$, with $X$ on the ends of $b$ if $b$ is a down bond. This operator sends the pattern $D$ to $D+b$ with the right labels if both ends are empty, and gives $0$ otherwise. Patterns differ in $d$ or $n$, hence are orthogonal, and $w(D)w(D+b)=a_bw(D)^2$. For two disjoint bonds $b_c$ must take away a bond of $D$: if an end $x$ of $c$ belonged to another bond or to $A$, then after the step $x$ is empty. If $c$ is an up bond, $d_x$ is unchanged and must be $0$, so $x$ was used in the up triangle of $c$, which has room for the bond $c$ only. If $c$ is a down bond, $d_x$ is flipped and must have been $1$; the same argument in the down triangle. So $D=D_0+c\to D_0+b$ and $w(D_0+c)w(D_0+b)=a_ba_cw(D_0)^2$. Let now $b=xy\neq c=xz$; then $x,z$ are empty before the step, $y$ is occupied, and $x,y$ are empty after it. If only one of the two is a down bond, $d_x$ is flipped although $x$ is empty: no pattern. If both lie in the same triangle, $y$ was used in its other triangle; its label $d_y$ stays $1$ (up) or becomes $1$ (down) although $y$ is now empty: no pattern.
+(iv) $S_x\cdot S_z$ does not act on labels or occupation, so the average is over single patterns, in which spins of different pairs are not correlated. $f_{x\sigma}$ empties one site $x\notin r$ and leaves the labels alone; then either $d_x=1$ at an empty site, or the up triangle of $x$ has an odd number of used sites.
+\end{proof}
+
+\emph{How much of \eqref{sum} is trivial.} In the average the second sum has three parts: $b=c$ gives $\E N_\dn$, pairs of bonds with a common site give $0$, disjoint bonds give $\E N_\dn(N_\dn-1)$. For 24 sites at hole density $0.1$ these are $10.2$, $0$ and $94.0$. So nine tenths of the sum rule are pair correlations between disjoint bonds.
+
+\emph{What the averages do not see.} Everything that is read along $Z$ (occupation, spins, labels) has the same mean in the resonating state and in the classical mixture of its patterns. In particular (iv) is a statement about the average over $t$: it excludes an order of the spins that is the same in every run up to a common rotation, not an order whose pattern changes with $t$.
+
+\emph{The number of particles is not sharp.} $\ev{b^\dagger}\ne0$ has a meaning only because the circuit prepares a superposition of different numbers with a fixed phase. Any state with a sharp number has $\ev{b^\dagger}=0$, also a good superconductor. The second sum in \eqref{sum} conserves the number and needs no phase.
+
+\begin{proposition}[what remains without the labels]\label{P2}
+\textup{(a)} If the label results are ignored, $\E\ev{b^\dagger_b}$ keeps its value for up bonds and is $0$ for down bonds, and pair correlations remain only between up bonds. The particles are then in a classical mixture of products of single down pairs and states of single up triangles: nothing resonates over more than a triangle.
+\textup{(b)} In every state that is diagonal in the occupation numbers $n_x$, all means of $\ev{b^\dagger_b}$ and $\ev{b_b^\dagger b_c}$, $b\cap c=\emptyset$, are $0$, whatever signs are used in the evaluation. In every state that is diagonal in the labels $d_x$, the mean of $g(n,s)\prod_{x\in h}t_x$ is $0$ for every function $g$ and every hexagon $h$.
+\end{proposition}
+\begin{proof}
+(a) Without $X$ on the labels the operator $b_b^\dagger$ of a down bond leads to a pattern with the wrong labels. For fixed $d$ the down pairs are fixed, and the up triangles are filled independently of each other. (b) The operators change $n$, or $d$, on at least two sites; their diagonal elements vanish.
+\end{proof}
+So a classical mixture of coverings, with any labels and any signs in the software, gives zero. This is the sense in which the signals below contain off-diagonal elements. They are not proofs of entanglement in general: products of \emph{coherent} local pieces imitate single signals, and Section~\ref{sec:table} is about them.
+
+\section{The circuit}\label{sec:circuit}
+Qubits per site: $u_x$ (it becomes the occupation $n_x$), $d_x$, the spin $s_x$ ($0=\up$, $1=\dn$, and $0$ if empty), and a helper $h_x$. All start in $\ket0$. Consider the graph whose points are the $2N/3$ triangles and whose edges are the $N$ sites (each site joins its up and its down triangle). Take a breadth-first spanning tree from the root $r$. A site on the tree has a \emph{child} triangle (farther from $r$) and a parent triangle. Gates: CNOT, CZ, and $ZY_{ct}(\theta)=e^{-i\theta Z_cY_t/2}=R_x^t(-\tfrac\pi2)\,e^{-i\theta Z_cZ_t/2}R_x^t(\tfrac\pi2)$; each counts as one two-qubit gate. $R_y(\theta)=e^{-i\theta Y/2}$. One number $y>0$ sets the density of holes.
+
+\begin{table}[ht]\small
+\begin{tabular}{@{}rp{10.9cm}lr@{}}\toprule
+step & operation & two-qubit gates & $N=24$\\\midrule
+1 & each site outside the tree: $\ket{ud}=(\ket{10}+\ket{01}+\sqrt y\ket{00})/\sqrt{2+y}$ & $N/3+1$ & 9\\
+2 & each tree site $x$, from the leaves to the root: label at the child triangle $:=$ parity of the other two labels of that triangle (2 CNOT); then the other label of $x$ from $\ket0$ to $(\ket1+\sqrt y\ket0)/\sqrt{1+y}$ if the first one is $0$, unchanged if it is $1$ & $2N-3$ & 45\\
+3 & each up triangle except $r$: singlet on the two labelled sites, on $s$ & $4N-12$ & 84\\
+4 & each down triangle: the same, on the helpers $h$ & $4N$ & 96\\
+5 & CNOT $h_x\to s_x$ & $N$ & 24\\
+6 & CNOT $d_x\to u_x$; now $u_x=n_x$ & $N$ & 24\\\midrule
+& sum & $\tfrac{37}3N-14$ & 282\\\bottomrule
+\end{tabular}
+\caption{The circuit. Steps 3 and 4 run in parallel; 24 layers for 24 sites when each gate is done as soon as its qubits are free. Gates per layer: 9, 10, 8, 10, 12, 12, 14, 14, 16, 19, 21, 20, 19, 20, 19, 16, 10, 12, 8, 6, 1, 2, 2, 2.}\label{tab:circ}
+\end{table}
+
+\emph{The singlet of steps 3 and 4.} Labels $L_0,L_1,L_2$ of the sites $a,b,c$ of the triangle (none or two of them are $1$), target qubits $a,b,c$ in $\ket0$. In this order:
+\begin{align*}
+&\mathrm{CZ}_{L_0L_2};\qquad R_y^a(-\tfrac\pi4),\ ZY_{L_0a}(\tfrac\pi4);\\
+&R_y^b(\tfrac\pi8),\ ZY_{L_0b}(\tfrac{3\pi}8),\ ZY_{ab}(-\tfrac\pi4),\ \mathrm{CZ}_{L_1b},\ ZY_{ab}(\tfrac\pi4),\ ZY_{L_0b}(-\tfrac{3\pi}8),\ R_y^b(-\tfrac\pi8);\\
+&ZY_{ac}(-\tfrac\pi4),\ ZY_{bc}(-\tfrac\pi4),\ \mathrm{CZ}_{L_2c},\ ZY_{bc}(\tfrac\pi4),\ ZY_{ac}(\tfrac\pi4).
+\end{align*}
+These are 12 two-qubit gates. They leave $\ket{000}$ alone if no label is set, and make $(\ket{01}-\ket{10})/\sqrt2$ on the two labelled sites, in the order of the orientation.
+
+\begin{figure}[ht]
+\begin{tikzpicture}[scale=.78]
+\filldraw[fill=black!25,draw=black!70] (0.000,0.000)--(1.150,0.000)--(0.575,0.996)--cycle;
+\filldraw[fill=blue!8,draw=black!70] (1.150,1.992)--(2.300,1.992)--(1.725,2.988)--cycle;
+\filldraw[fill=blue!8,draw=black!70] (1.150,-1.992)--(2.300,-1.992)--(1.725,-0.996)--cycle;
+\filldraw[fill=blue!8,draw=black!70] (2.300,0.000)--(3.450,0.000)--(2.875,0.996)--cycle;
+\filldraw[fill=blue!8,draw=black!70] (3.450,1.992)--(4.600,1.992)--(4.025,2.988)--cycle;
+\filldraw[fill=blue!8,draw=black!70] (-2.300,0.000)--(-1.150,0.000)--(-1.725,0.996)--cycle;
+\filldraw[fill=blue!8,draw=black!70] (-1.150,1.992)--(0.000,1.992)--(-0.575,2.988)--cycle;
+\filldraw[fill=blue!8,draw=black!70] (-1.150,-1.992)--(0.000,-1.992)--(-0.575,-0.996)--cycle;
+\draw[black!45,dashed] (0.000,0.000)--(-1.150,0.000)--(-0.575,-0.996)--cycle;
+\draw[black!45,dashed] (1.150,1.992)--(0.000,1.992)--(0.575,0.996)--cycle;
+\draw[black!45,dashed] (1.150,-1.992)--(0.000,-1.992)--(0.575,-2.988)--cycle;
+\draw[black!45,dashed] (2.300,0.000)--(1.150,0.000)--(1.725,-0.996)--cycle;
+\draw[black!45,dashed] (3.450,1.992)--(2.300,1.992)--(2.875,0.996)--cycle;
+\draw[black!45,dashed] (-2.300,0.000)--(-3.450,0.000)--(-2.875,-0.996)--cycle;
+\draw[black!45,dashed] (-1.150,1.992)--(-2.300,1.992)--(-1.725,0.996)--cycle;
+\draw[black!45,dashed] (-1.150,-1.992)--(-2.300,-1.992)--(-1.725,-2.988)--cycle;
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (0.000,0.000) {0};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (1.150,0.000) {1};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (0.575,0.996) {2};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (1.150,1.992) {3};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=orange!45,font=\tiny] at (2.300,1.992) {4};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=orange!45,font=\tiny] at (1.725,2.988) {5};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=orange!45,font=\tiny] at (1.150,-1.992) {6};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=orange!45,font=\tiny] at (2.300,-1.992) {7};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (1.725,-0.996) {8};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (2.300,0.000) {9};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=orange!45,font=\tiny] at (3.450,0.000) {10};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (2.875,0.996) {11};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=orange!45,font=\tiny] at (3.450,1.992) {12};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=orange!45,font=\tiny] at (4.600,1.992) {13};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (4.025,2.988) {14};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (-2.300,0.000) {15};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (-1.150,0.000) {16};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (-1.725,0.996) {17};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=orange!45,font=\tiny] at (-1.150,1.992) {18};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (0.000,1.992) {19};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=orange!45,font=\tiny] at (-0.575,2.988) {20};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (-1.150,-1.992) {21};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (0.000,-1.992) {22};
+\node[circle,inner sep=.6pt,minimum size=11pt,draw,fill=white,font=\tiny] at (-0.575,-0.996) {23};
+
+\end{tikzpicture}
+\caption{The 24 sites. Full triangles: up; dashed: down; grey: the open root triangle. Orange sites lie outside the tree (step 1). Equal positions modulo the two periods $3a_1-a_2$ and $-a_1+3a_2$ are identified, with $a_1,a_2$ the lattice vectors of the kagome cells; the dashed triangles at the rim are closed by sites on the other side. All pairs of ions can be coupled, so the torus costs nothing. On this torus the shortest loop around it has six bonds; on the torus of $4\times2$ cells it has four, shorter than a hexagon.}\label{fig:cluster}
+\end{figure}
+
+\begin{theorem}\label{T2}
+Before the final readings the qubits are in the state
+\[ \sum_{(D,A)}w(D,A)\ket{n}\ket{d}\ \prod_{b\in D}(\text{singlet on }s)\ \prod_x\ket{h_x=d_xs_x}, \]
+with the patterns of \eqref{L} and $w_x=(1,1,\sqrt y)/\sqrt{2+y}$ on sites outside the tree; on a tree site the weight is $1$ in the child triangle, $1/\sqrt{1+y}$ in the parent triangle and $\sqrt{y/(1+y)}$ if empty. Read all $h_x$ along $X$, results $m_x\in\{0,1\}$. The state left is $\ket L$ up to the sign $\prod_x(-1)^{m_xd_xs_x}$. This sign is removed after the experiment by changing the label results:
+\begin{align}
+t_x&\ \to\ t_x(-1)^{m_xs_x} &&\text{if $s_x$ was read along $Z$;}\label{c1}\\
+t_x&\ \to\ t_x(-1)^{m_x(1+s'_x)} &&\text{if $s'_x=s_x\oplus n_x$ was read along $Z$ after a CNOT $n_x\to s_x$.}\label{c2}
+\end{align}
+No reading and no conditional gate is needed before the end, and no run is discarded.
+\end{theorem}
+\begin{proof}
+Every pattern has even parity at each triangle except $r$, and no site with $u_x=d_x=1$; conversely the labels outside the tree fix the rest from the leaves inwards, so each pattern arises once, with the product of the factors of steps 1 and 2 as its amplitude. In step 5, $s_x=h_x$ for sites in down pairs and $h_x=0$ otherwise, so $h_x=d_xs_x$. Reading $h_x$ along $X$ gives the factor $(-1)^{m_xd_xs_x}$. For known $s_x$ it is $Z$ on the label to the power $m_xs_x$, which exchanges the two results $t_x$. In the second case $d_x=1$ implies $n_x=1$, so $d_xs_x=d_x(1\oplus s'_x)$.
+\end{proof}
+The weights are not equal. At density $0.1$ the mean amplitudes $a_b\PP(b\text{ empty})$ of the 45 bonds lie between $0.039$ and $0.056$. Equal weights would need a filter that discards runs; nothing below requires them. The density of holes is set by $y$: $0.1084$, $0.2350$, $0.3821$ for densities $0.05$, $0.10$, $0.15$.
+
+\section{Settings and evaluation}\label{sec:settings}
+Helpers are always read along $X$. ``Along $X$'': result $q=+1$ or $-1$.
+\begin{description}[leftmargin=1.2em,itemsep=2pt]
+\item[L] $n,d,s$ along $Z$. With $u=n\oplus d$: each of the 15 closed triangles must have $0$ or $2$ labels, and the two spins of each labelled pair must be opposite. This shows directly what the labels \emph{mean}. The six labels below do not: label qubits that were never coupled to anything give $t_x=+1$ in every run, and then $W$ is small but not zero ($0.02$ for state P, $0.01$ for state M of Section~\ref{sec:table}).
+\item[Z] $n,s$ along $Z$, labels along $X$ with correction \eqref{c1}. Three numbers per run. \emph{Empty bonds} $E$: bonds with both ends empty. \emph{Far spins} $M$: $\sum S^z_xS^z_z$ over pairs $x<z$ on the same of the three sublattices. \emph{Six labels} $W=\sum_h g_h(n,s)\prod_{x\in h}t_x$ over the eight hexagons, with
+\[ g_h(n,s)=\frac{\sum_D\psi(D;s)\,\psi(D\triangle h;s)}{\sum_D\psi(D;s)^2}, \]
+the sums over the patterns with occupation $n$ that are compatible with the spins $s$ (at most a few dozen), $\psi(D;s)$ the amplitude of the spins $s$ in the pattern $D$ times $w(D)$, and $D\triangle h$ the pattern in which the six sites of $h$ change their triangles. Then $\E W=\E\sum_hg_h^2$.
+\item[Q] Choose one of the three sublattices at random, and a phase $\varphi$. On the \emph{other} two sublattices apply CNOT $n_x\to s_x$ (16 gates). Multiply $n_x=1$ by $e^{i\varphi}$ on all sites, read $n_x$ along $X$ (results $q_x$), all spins along $Z$, labels along $X$ with \eqref{c1} on the chosen sublattice and \eqref{c2} on the others. Put $q_x=0$ if the spin reading is $1$. For a bond $x\to z$ between the chosen sublattice and another one let $V_b=\pm\kappa_bq_xq_z$, $+$ if $x$ is the chosen one.
+\item[T] $n,d$ along $X$, $s$ along $Z$, labels with \eqref{c1}; no further CNOT and no phase. Put $q_x=0$ if the spin reading is $1$. \emph{Step of a single hole:} $T=-$ mean of $\kappa_bq_xq_z$ over the 45 bonds outside $r$.
+\end{description}
+In setting Q, for $x$ chosen, $q_xq_z$ is $f^\dagger_{x\up}f^\dagger_{z\dn}$ plus hops $f^\dagger_{x\up}f_{z\dn}$, and the adjoints of both. \emph{Pair signal:} $A=\cos2\varphi\cdot$ mean of $V_b$, with $\varphi\in\{0,\tfrac\pi2\}$ at random; the hops cancel between the two phases, the triplet part cancels between the choices of the sublattice, and
+\[ \E A=\sqrt2\,F,\qquad F=\text{mean over the bonds of }\E\,\kappa_b\ev{b_b^\dagger}=\text{mean of }a_b\PP(b\text{ empty}). \]
+Evaluate it for up bonds ($A_u$) and down bonds ($A_d$) separately. By Proposition~\ref{P2} only $A_d$ tests the labels. \emph{Number-conserving signal:} $G=$ mean of $V_bV_c$ over pairs of disjoint bonds, with $\varphi\in\{0,\tfrac\pi4,\tfrac\pi2,\tfrac{3\pi}4\}$ at random. All terms that change the number cancel, and $\E G$ is the mean of $\E\kappa_b\kappa_c\ev{b^\dagger_bb_c}$.
+
+In setting T, $q_xq_z$ is $f^\dagger_{x\up}f_{z\up}$ plus its adjoint; the terms that create or remove two particles $\up$ have mean $0$, because they lead to a triplet on $b$. Let $y$ be the third site of the triangle of $b=xz$. As in the proof of Theorem~\ref{T1}(iii), the labels leave only the step from a pattern $D$ with $x$ empty and the pair $yz$ to the pattern $D'$ with the pair $xy$ and $z$ empty: the hole moves from $x$ to $z$ and the pair turns. The spins give $-\tfrac12$ in each direction, hence
+\begin{equation}\label{hop}
+\E T=\text{mean over the bonds $xz$ of }\ \sum_{D}w(D)w(D')\Big/\sum_Dw(D)^2,\qquad x\text{ empty},\ yz\in D .
+\end{equation}
+The number of particles does not change, so $T$ needs no phase reference. It is $0$ if the holes sit at random places that differ from run to run, whatever the pairs do.
+
+\section{States that imitate it, and the table}\label{sec:table}
+\begin{description}[leftmargin=1.2em,itemsep=2pt]
+\item[R] the state \eqref{L}.
+\item[R$'$] R with the labels thrown away (their phases lost).
+\item[Mix] a classical mixture of the patterns of R.
+\item[P] pairs on \emph{one} covering, each in the state $\sqrt{1-\delta}\,b^\dagger+\sqrt\delta$; the covering fixed or changing from run to run. The holes of a pair stay together.
+\item[RP] the superposition of all coverings of state P: a resonating liquid with \emph{bound} holes.
+\item[M] a magnet: a product state with $120^\circ$ order of the spins, in which each site is empty with amplitude $\sqrt\delta$, with phases that make all pair amplitudes positive; the axes of the spins are random in each run.
+\item[F] a projected metal of 16 hard-core bosons on 18 sites: (determinant of all positions) $\times$ (determinant of the $\up$) $\times$ (determinant of the $\dn$).
+\item[H] a \emph{hybrid}: a mixture of coverings with single holes that have no empty neighbour, incoherent, and on the remaining pairs state P with a small weight $p$.
+\item[RH] the same with \emph{resonating} coverings: in each run the single holes sit at fixed random places, the coverings of all other sites are in superposition, and each pair is emptied coherently with weight $p$.
+\item[S] \emph{two separate pieces} of 12 sites: a hexagon chosen at random in each run with its six outer neighbours (a star), and the other 12 sites. Each piece is in a state like R; no bond and no coherence joins them.
+\end{description}
+\begin{table}[ht]\footnotesize\setlength{\tabcolsep}{2.9pt}
+\begin{tabular}{@{}lcccccccc@{}}\toprule
+& $A_u$ & $A_d$ & $G$ & $E$ & $M$ & $W$ & $T$ & setting L\\
+& pairs, up & pairs, down & no phase & empty bonds & far spins & six labels & hole step & labels\\\midrule
+R & .070 & .070 & .0026 & .51 & 0 & .196(2) & .041 & 1\\
+R$'$, labels lost & .070 & 0 & .0004(3) & .51 & 0 & 0 & .02 & 1\\
+Mix, no coherence & 0 & 0 & 0 & .51 & 0 & 0 & 0 & 1\\
+P, bound pairs, one covering & .105(1) & .105(1) & .0058(2) & 1.52(2) & 0 & 0 & 0 & 1\\
+RP, bound pairs, resonating & .106 & .106 & .0061 & 1.57 & 0 & n.c. & $<.0002$ & 1\\
+M, holes on a magnet & .078 & .078 & .0078(4) & .48 & 5.74(5) & none & .045 & none\\
+F, projected metal (18 sites) & 0 & 0 & $<.0001$ & .04 & n.c. & none & n.c. & none\\
+H, hybrid, $p=.04$ & .068(1) & .067(1) & .0022(2) & .80(2) & 0 & 0 & 0 & 1\\
+RH, hybrid, resonating, $p=.04$ & .073(5) & .055(4) & n.c. & .74(4) & 0 & .19(1) & .002(2) & 1\\
+S, two pieces of 12 sites & .061(2) & .060(1) & n.c. & .57(1) & 0 & .055(4) & .029(1) & 1\\
+\bottomrule
+\end{tabular}
+\caption{Expected values, 24 sites, mean density of holes $0.1$, no errors; n.c.: not computed; none: the state has no labels. R, RP: exact sums where no error is given; for state R also $F=0.0493$, $A=\sqrt2F=0.0697$. For M the values of $A$, $E$, $T$ are closed formulas; $T$ of R$'$ is estimated from the up bonds alone. Zeros and ones follow from Section~\ref{sec:state} or from the construction. Others: 6000 to 15000 simulated runs (RH: 1200), statistical error of the last digit in brackets. Width of one run for R: $A$ $.124$, $A_d$ $.158$, $G$ $.028$, $E$ $.93$, $M$ $2.4$, $W$ $.41$, $T$ $.078$. F: 18 sites, two holes, two choices of boundary phases; for comparison, a resonating state with exactly two holes on 18 sites has $E=0.23$ and a mean pair correlation $0.0023$.}\label{tab:val}
+\end{table}
+
+\emph{Reading the table.} (1) Linear law: the amplitude of R is $F=0.0249,\ 0.0493,\ 0.0726$ at densities $0.05,0.10,0.15$, close to $\delta/2$. State M has $F=\sqrt{3/8}\;\delta(1-\delta)$: also linear, and $12$ per cent larger at $0.1$. To separate the two by $A$ alone takes about $8000$ runs; the order of far spins does it in about 15.
+(2) Bound pairs have a \emph{larger} amplitude than R at this density, $F=\sqrt{\delta(1-\delta)}/4$, and so has the liquid RP. Both are seen in $E$: each hole has an empty neighbour, so $E\ge N\delta/2=1.2$ in every such state.
+(3) The hybrid H with $p=0.04$ has the same $A$ within four per cent, the same $M$, and $E=0.80$, hardly more than R itself has with errors ($0.74$, Table~\ref{tab:noise}). \emph{Amplitude, spins and empty bonds together do not exclude it in a few hundred runs.} Its coverings do not resonate, so $W=0$.
+(4) RH passes $A$, $M$, $W$ and setting L: six labels do not find it, because its coverings do resonate. To separate it by $E$ takes about $1000$ runs without errors, and with errors a trusted model of them. What it lacks is a coherent motion of single holes: a step of a hole leads to a pattern that is not in the superposition, so $T=0$ up to terms of order $p^2$.
+(5) S is the weakest state we found that still passes. Without errors its $W$ is four times smaller than that of R, which takes about $250$ runs to see. With the largest errors R itself has $W=0.05$ and $T=0.035$, and then none of the five numbers separates it from an S without errors. \emph{So $W$ shows that pairs resonate around single hexagons, not that all 24 sites are in one superposition.} A reading that does more is $W_2$: as $W$, for the 24 pairs of neighbouring hexagons, with $h$ replaced by the ten sites that belong to one hexagon of the pair only. In S it is exactly $0$: each two sites of the loop that follow each other are a pair before or after the change, so the whole loop must lie in one piece, and neither piece contains one. In R, $\E W_2=.023$, width of one run $.15$. States with larger pieces need longer loops.
+(6) F is excluded by $A$ only in a trivial sense, because its number of particles is sharp. The comparison without the phase is $G$, or $E$.
+
+\section{Runs needed, and the errors of the machine}\label{sec:noise}
+\emph{Published numbers} (Helios, 98 ions, arXiv:2511.05465 of 7 November 2025~\cite{Hel}): average infidelity of two-qubit gates $7.9(2)\cdot10^{-4}$, preparation and reading $4.8(6)\cdot10^{-4}$, memory $5(1)\cdot10^{-4}\,l+0.7(2)\cdot10^{-4}\,l^2$ per qubit after $l$ layers without a rotation in between, a layer being the time in which all qubits are moved and paired once, about 55\,ms; gates on one qubit $0.25(1)\cdot10^{-4}$. All pairs of ions can be coupled; gates with arbitrary angle are native, but the number for two qubits was measured only for the full angle $R_{ZZ}(\pi/2)$. An average infidelity $\epsilon$ means a probability $\tfrac54\epsilon$ of an error for two qubits and $\tfrac32\epsilon$ for one qubit (that paper states the first relation). We use these larger probabilities.
+
+\emph{The quadratic part of the memory error} is a slow drift of the phase of each ion; the source explains a part of it by the magnetic field. It is small for one layer, but for 24 layers it is $.040$ per qubit, three times the linear part. It can be removed only by changing its sign often. We therefore ask for \emph{random Pauli frames}: each run is compiled beforehand with a random $X$ or nothing on every qubit before each layer, undone after it, which only changes signs of angles. Nothing is decided during the run. The quadratic part then adds like the linear one; with one more rotation per qubit and layer the probability of an error is $\tfrac32(6.0+0.25)\cdot10^{-4}=9.4\cdot10^{-4}$, where $6.0(3)\cdot10^{-4}$ is the published memory error of one layer. This is line 5 of Table~\ref{tab:noise}.
+
+\emph{Model.} After each two-qubit gate one of the 15 Pauli errors with probability $p_2$; on each of the 96 qubits after each layer $X$, $Y$ or $Z$ with total probability $p_m$; a wrong reading with probability $p_r$. All gates, all 24 sites, all errors at once, with the 16 further CNOT of setting Q: the circuit is sampled path by path (Section~\ref{sec:prog}), nothing is extrapolated from smaller systems.
+
+\begin{table}[ht]\small\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lccccccccc@{}}\toprule
+errors $p_2$, $p_m$, $p_r$ & per run & $A$ & $G$ & density & $E$ & $W$ & $\E\sum g_h^2$ & $T$ & label checks\\\midrule
+none & 0 & .0694 & .0024 & .100 & .52 & .197 & .196 & .041 & 1\\
+$9.9\cdot10^{-4}$, $1.9\cdot10^{-4}$, $4.8\cdot10^{-4}$ & .75 & .0658 & .0022 & .107 & .58 & .116 & .140 & .038 & .982\\
+$9.9\cdot10^{-4}$, $7.5\cdot10^{-4}$, $4.8\cdot10^{-4}$ & 2.1 & .0598 & .0018 & .117 & .69 & .058 & .093 & .036 & .955\\
+$12.5\cdot10^{-4}$, $7.5\cdot10^{-4}$, $10\cdot10^{-4}$ & 2.2 & .0592 & .0018 & .118 & .71 & .054 & .089 & .035 & .952\\
+$12.5\cdot10^{-4}$, $9.4\cdot10^{-4}$, $10\cdot10^{-4}$ & 2.6 & .0565 & .0016 & .122 & .74 & .047 & .080 & .035 & .944\\
+\emph{machine far too bad:} $p_2=0.03$ & 8.9 & .0305 & .0004 & .187 & 1.74 & .0003 & .010 & .020 & .839\\\bottomrule
+\end{tabular}
+\caption{24 sites, density $0.1$, 15000 sampled runs per line (line 5: the mean of four such samples). Statistical errors: $A$ $.0006$, $G$ $.0001$ (120 random pairs of bonds for each choice of the sublattice; the exact mean over all disjoint pairs is $.0026$ without errors), $W$ $.003$, $E$ $.009$, $T$ $.0003$. Line 2: memory errors only for the time in which gates of this circuit run (298 gates, 49 per full layer). Lines 3, 4: linear memory errors as if each of the 24 layers took the full 55\,ms. Line 5: with the quadratic part, made random by frames. The errors add holes; the density must be read from the runs in setting Z.}\label{tab:noise}
+\end{table}
+
+\emph{Runs for five widths.} With $n=(5\sigma/\Delta)^2$, $\sigma$ the larger of the two widths of one run, $\Delta$ the difference of the means:
+\begin{table}[ht]\small
+\begin{tabular}{@{}llcc@{}}\toprule
+question & signal & no errors & largest errors (line 5)\\\midrule
+are there coherent pairs? (against Mix, F) & $A$ & 80 & 120\\
+are they tied to the labels? (against R$'$) & $A_d$ & 130 & 200\\
+are the holes free? (against P, RP) & $E$ & 80 & 130\\
+is there no magnet? (against M) & $M$ & 15 & 35\\
+do the coverings resonate? (against P, Mix, R$'$, H) & $W$ & 130 & 900\\
+do single holes move coherently? (against H, RH, Mix) & $T$ & 90 & 130\\
+coherence without a phase reference & $G$ & 2900 & 7700\\
+is there more than separate stars? (against S) & $W_2$ & 1100 & 17000\\\midrule
+\emph{against M by $A$ alone} & $A$ & 8000 & more\\
+\emph{against H by $E$ alone} & $E$ & 600 & more\\
+\bottomrule
+\end{tabular}
+\caption{Numbers of runs at density $0.1$, 24 sites. The widths with errors are taken as without errors for $A$, $E$, $M$, $G$, $T$ and from the run for $W$ and $W_2$ (null width $(\E\sum g_h^2)^{1/2}$; for $W_2$ the signal is $.0035$ and $\E\sum g^2=.0085$ in line 5); the signal of M is lowered by $40$ per cent, twice the loss of $A$. For P the value of $E$ without errors is used, which is on the safe side.}\label{tab:shots}
+\end{table}
+
+\emph{If every error destroyed everything.} With 2.6 errors per run a part $e^{-2.6}=0.07$ of the runs is free of errors. If all others contributed nothing, $A$ against zero would need about $15000$ runs and $W$ about $24000$. Table~\ref{tab:noise} shows that most errors do less: $A$ keeps $80$ per cent, $T$ $84$ per cent and $W$ a quarter. The loss of $A$ does not grow with the size: $.0598$, $.0582$, $.0592$, $.0578$ on 12, 18, 24 and 27 sites with the errors of line 4.
+
+\emph{What the model leaves out.} (a) \emph{Leakage.} In the source $4.0(2)$ of the $5(1)\cdot10^{-4}$ of the linear memory error, and $2.4(1)$ of the $7.9(2)\cdot10^{-4}$ of the gate error, are ions that leave the two levels of the qubit: about one lost ion per run of this circuit. Such an ion stays lost, and its later gates do not act. The last paragraph is then the safer number. The normal reading returns $1$ for a lost ion. A reading with three results, which the same machine offers at a larger reading error ($17(1)\cdot10^{-4}$), shows such ions. We do not build on it: it also reports a loss in $4.2(7)\cdot10^{-3}$ of the readings when no circuit was run, that is $0.4$ times per run, so discarding every run with a reported loss would keep only about a quarter of the runs. Such a selection is not neutral either: if $0$ and $1$ are lost at different rates, the runs that are kept have another density of holes. Whoever discards runs must say so, give all signals with and without the selection, and read the density from the same runs.
+(b) \emph{Errors in phase.} If all rotations of steps 1 to 4 and all CZ are too large by $4$ per cent (for the gate $R_{ZZ}(\pi/2)$ inside a CZ this is an average infidelity of $8\cdot10^{-4}$, the whole published error), $A$ changes from $.069$ to $.059$, if too small to $.076$, mostly through the density ($.091$, $.110$); $W$ changes by less than a tenth. The same error of the CNOT gates was not computed. Random Pauli frames turn such an error of CNOT and CZ into the model above; they do not remove an error of a rotation that is proportional to its angle.
+(c) \emph{Slow drift without the frames.} The quadratic memory error corresponds to a phase of $.0205$ per layer (root mean square) between the two levels, $.49$ after 24 layers, an extrapolation of a law measured for up to 8 layers. Put into the simulation of line 4, constant during a run, it gives $A=.018$, $A_d=.010$, $W=.043$, $T=.037$ if the phase is the same for all qubits, and $A=.043$, $W=.020$, $T=.028$ if it is independent for each qubit. So the frames are a necessary part of the experiment; a pair signal far too small while $T$ is right points to this error.
+(d) \emph{A common drift of the phase} by $\eta$ per particle multiplies $A$ by $\cos2\eta$ and leaves $G$ and $T$ unchanged. For the designed state $\E G\approx A^2/2$; a smaller $A$ with the right $G$ points to drift.
+
+\section{A plan, step by step}\label{sec:plan}
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item \emph{All runs} are compiled with random Pauli frames in every layer (Section~\ref{sec:noise}).
+\item \emph{12 sites first} (48 qubits, 134 gates, 21 layers), to check signs and software. Expected without errors: $A=0.070$, $E=0.25$. The product of six labels is no test there: loops around the small torus are as short as the hexagons.
+\item \emph{24 sites, setting L, 30 runs.} Expected: a part $1.00$ of the 15 triangle checks without errors, $.95$ to $.98$ with the errors of lines 2 to 4, $.94$ with those of line 5; random labels give $.50$. \emph{Below $.90$: stop}, the other signals will be lost.
+\item \emph{Setting Z, 1500 runs.} Density of holes $0.10$ to $0.12$; $E=0.5$ to $0.75$ (bound pairs: $1.6$); $M=0\pm0.1$ (magnet: $5.6$); $W=0.2$ without errors, $0.05$ to $0.12$ with them. At $0.047$ this is six widths from $0$.
+\item \emph{Setting Q, 300 runs} with $\varphi\in\{0,\frac\pi2\}$, 100 for each choice of the sublattice. $A=0.055$ to $0.070$, and $A_u=A_d$ within the errors.
+\item \emph{Setting T, 200 runs.} $T=0.035$ to $0.041$, six to seven widths from $0$.
+\item \emph{Two densities more} ($y=0.1084$ and $0.3821$), 300 runs each in Z and Q: $A=.035$ and $.103$ without errors. With the errors of line 4 the three values are $.031$, $.059$, $.087$ at \emph{measured} densities $.070$, $.118$, $.165$: errors add holes without pairs, so a straight line through the points does not pass through zero.
+\item \emph{Controls that must give zero}, from the same data: ignore the results of the helpers ($A_d$ and $W$ vanish); put all $t_x=1$ ($A_d$ vanishes, $A_u$ stays); combine the label results of one run with the particles of another ($A_d$ and $W$ vanish).
+\item \emph{If time allows:} setting Q with four phases, $7700$ runs, for $G=0.0016$; setting Z up to $17000$ runs, for $W_2$.
+\end{enumerate}
+At 24 layers of 55\,ms a run takes 1.3\,s: about three quarters of an hour for the 2030 runs of settings L, Z, Q and T, and about three hours for $G$, six for $W_2$, without loading and cooling, for which we have no number.
+
+\emph{What counts as failure.} The state is \emph{not} shown if one of these holds: the label checks stay below $.90$; $W$ is less than five widths above zero; $A_d$ is zero while $A_u$ is not (labels dephased or a sign rule wrong); $T$ is less than five widths above zero (single holes do not move coherently); $E>1.1$ (holes bound, or too many errors); $\abs M>1$ (magnetic order); the density differs from the intended one by more than $0.03$. All choices (signals, weights $g_h$, limits) are fixed before the data are taken.
+
+\emph{What success would mean.} A machine has prepared, and held long enough to read it, a state of singlet pairs with holes that are free and move coherently, a pair amplitude that grows with the doping, no order of the spins that is common to all runs, and coverings that resonate around hexagons. All this is also true of state S, two pieces of 12 sites; only $W_2$ would show more. Success would not mean that nature chooses this state, and it would not be superconductivity: no current flows and no energy is compared.
+
+\section{Earlier work}\label{sec:earlier}
+The state is Anderson's~\cite{And}; on the kagome lattice without holes it is a $\mathbb Z_2$ spin liquid, studied with tensor networks by Poilblanc, Schuch, P\'erez-Garc\'ia and Cirac (2012)~\cite{PS}. Poilblanc, Corboz, Schuch and Cirac (2014)~\cite{PC} wrote resonating states with holes as fermionic tensor networks on the square lattice; in that family the pair amplitude grows as the square root of the doping, here it is linear.
+\emph{On machines:} Semeghini and others (2021)~\cite{Sem} probed a dimer liquid with 219 Rydberg atoms on the links of a kagome lattice; Satzinger and others (2021)~\cite{Sat} prepared the toric code state on a superconducting processor; Iqbal and others (2023)~\cite{Iqb} prepared it on an ion processor with readings and conditional gates. Bornet and others (February 2026)~\cite{Bor} report a candidate for another spin liquid, a Dirac spin liquid, with 114 dipolar Rydberg atoms on a kagome lattice. None of these states has singlet pairs with holes. That random results can be turned into known signs is the principle of the work of Iqbal and others; here the signs go into the evaluation instead of gates. Resonating states of four spins were made with cold atoms (2012)~\cite{Nas} and in germanium dots (2022)~\cite{Wan}; Sajjan and others (2023)~\cite{Saj} gave a variational circuit with such states for a unit cell of the kagome magnet and ran it on a superconducting processor.
+\emph{Magnets with holes on machines:} Qiao and others (January 2025)~\cite{Qia} realized a magnet of hard-core bosons with spin $1/2$ and mobile holes with Rydberg atoms on the square lattice, and saw pairs of holes bound by repulsion; Martin and others (February 2026)~\cite{Mar} measured spectra of single holes in such magnets. There the state follows from a Hamiltonian; here it is written down and prepared.
+\emph{Pairing on the same machine:} Granet and others (2025)~\cite{Gra} measured pairing correlations of Hubbard models on up to 90 qubits; their states come from time evolution and approximate ground states. Murta and Fern\'andez-Rossier (March 2021)~\cite{Mur} gave a circuit with one helper qubit per site for the projection that removes doubly occupied sites; runs in which it fails are discarded. Kang, Kwon, Scarola and Park (June 2026)~\cite{Kan} give circuits for projected pair states on the square lattice with amplitude amplification; for nearest-neighbour pairs on triangles no projection is needed.
+\emph{Our own public papers} show a gap above the kagome state without holes for a designed Hamiltonian~\cite{K1}, its stability~\cite{K2}, and one local Hamiltonian that leads from it to pair order at every doping~\cite{K3}. That Hamiltonian has terms on 43 sites; this is why a circuit, and not cooling, is proposed here.
+\emph{Searched} on 1 and 2 January 2027: title lists of the arXiv of November and December 2026 (about 27\,000 titles on 1 January, a second list of 21\,856, of them 3383 in quantum physics, on 2 January, filtered by words), DataCite and Crossref (18 queries), web searches (14). We found no preparation of a resonating pair state with holes on a processor. Not searched: patents, code archives, HAL.
+
+\section{Programs}\label{sec:prog}
+The folder \file{programs} contains the circuits as OpenQASM files (\file{circuit12.qasm}, \file{circuit24.qasm}), the evaluation of readings (\file{evaluate.py}, one line of 96 bits per run), and the tests, all in Python with numpy.
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item \file{check.py}: 12 sites, every gate on a state vector of 48 qubits. Overlap with Theorem~\ref{T2} and with Theorem~\ref{T1}(i), and the sum rules \eqref{sum}: 10 digits. 1500 complete simulated runs, from the circuit to the corrected signals: $A=.077(5)$ against $.0700$, $W=.065(6)$ against $.055$. Controls that fail as they must: sign gates left out, overlap $.12$; helper results not used, overlap below $.09$, $A=.035(4)$, $W=.010(6)$; label results not used, $A=.027(4)$.
+\item \file{paths.py}, \file{noise.py}: 24 sites, every gate. Each rotation acts on a qubit that was not used before, so each final bit pattern has one path; it can be drawn forwards, and its amplitude, also with Pauli errors, can be computed backwards. On 5000 drawn patterns the amplitude of the circuit agrees with Theorem~\ref{T2} to 10 digits.
+\item \file{sums.py}: exact sums for R and RP. \file{shots.py}: simulated readings of all states with one evaluation. \file{metal.py}: state F.
+\item \file{near.py}: readings of R, RH and S in settings Z, Q and T, the signals $T$ and $W_2$, and both with errors and with slow drift. It stops with an error if $T$ of RH or $W_2$ of S is not zero within five statistical errors.
+\end{itemize}
+An earlier set of programs, written separately, gave the same values for the torus of $4\times2$ cells ($A=.0697$, $E=.51$; here $.0697$, $.514$). All numbers in the tables are floating-point results; the theorems are proved above.
+
+\begin{thebibliography}{99}\small
+\bibitem{And} P. W. Anderson, \emph{The resonating valence bond state in La$_2$CuO$_4$ and superconductivity}, Science \textbf{235}, 1196 (1987) (not read again).
+\bibitem{Bor} G. Bornet and others, \emph{Dirac spin liquid candidate in a Rydberg quantum simulator}, arXiv:2602.14323 (15 February 2026) (abstract read).
+\bibitem{Gra} E. Granet, S.-H. Lin and others, \emph{Superconducting pairing correlations on a trapped-ion quantum computer}, arXiv:2511.02125 (3 November 2025; version 3, 17 February 2026) (first half read).
+\bibitem{Hel} A. Ransford, M. S. Allman, J. Arkinstall and others, \emph{Helios: a 98-qubit trapped-ion quantum computer}, arXiv:2511.05465 (7 November 2025).
+\bibitem{Iqb} M. Iqbal and others, \emph{Topological order from measurements and feed-forward on a trapped ion quantum computer}, arXiv:2302.01917 (2023) (abstract read).
+\bibitem{Kan} B. Kang, H. Kwon, V. W. Scarola, K. Park, \emph{Scalable quantum algorithms for Gutzwiller projection}, arXiv:2606.06919 (5 June 2026) (abstract read).
+\bibitem{Mar} R. Martin, M. Qiao, I. Morera, L. Homeier and others, \emph{Measuring spectral functions of doped magnets with Rydberg tweezer arrays}, arXiv:2602.17600 (19 February 2026) (abstract read).
+\bibitem{Mur} B. Murta, J. Fern\'andez-Rossier, \emph{Gutzwiller wave function on a digital quantum computer}, Phys. Rev. B \textbf{103}, 241113 (2021), arXiv:2103.15445 (29 March 2021) (abstract read).
+\bibitem{Nas} S. Nascimb\`ene, Y.-A. Chen, M. Atala, M. Aidelsburger, S. Trotzky, B. Paredes, I. Bloch, \emph{Experimental realization of plaquette resonating valence-bond states with ultracold atoms in optical superlattices}, Phys. Rev. Lett. \textbf{108}, 205301 (2012), arXiv:1202.6361 (abstract read).
+\bibitem{PS} D. Poilblanc, N. Schuch, D. P\'erez-Garc\'ia, J. I. Cirac, \emph{Topological and entanglement properties of resonating valence bond wavefunctions}, arXiv:1202.0947 (2012) (search summary read).
+\bibitem{PC} D. Poilblanc, P. Corboz, N. Schuch, J. I. Cirac, \emph{RVB superconductors with fermionic projected entangled pair states}, Phys. Rev. B \textbf{89}, 241106 (2014), arXiv:1404.5268 (abstract read).
+\bibitem{Qia} M. Qiao, G. Emperauger, C. Chen, L. Homeier and others, \emph{Realization of a doped quantum antiferromagnet in a Rydberg tweezer array}, Nature \textbf{644}, 889 (2025), arXiv:2501.08233 (14 January 2025) (abstract read).
+\bibitem{Saj} M. Sajjan, R. Gupta, S. S. Kale, V. Singh, K. Kumaran, S. Kais, \emph{Physics inspired quantum simulation of resonating valence bond states -- a prototypical template for a spin-liquid ground state}, arXiv:2308.06360 (11 August 2023) (abstract read).
+\bibitem{Sat} K. J. Satzinger and others, \emph{Realizing topologically ordered states on a quantum processor}, Science \textbf{374}, 1237 (2021), arXiv:2104.01180 (abstract read).
+\bibitem{Sem} G. Semeghini and others, \emph{Probing topological spin liquids on a programmable quantum simulator}, Science \textbf{374}, 1242 (2021), arXiv:2104.04119 (abstract read).
+\bibitem{Wan} C.-A. Wang and others, \emph{Probing resonating valence bonds on a programmable germanium quantum simulator}, npj Quantum Inf. \textbf{9}, 58 (2023), arXiv:2208.11505 (abstract read).
+\bibitem{K1} \PaperAuthor, \emph{A uniform spectral gap for a designed spin-$1/2$ Hamiltonian with resonating valence-bond ground states on the kagome lattice: a computer-assisted proof}, folder \file{kagome-spin-half-rvb} at \PaperDataLink.
+\bibitem{K2} \PaperAuthor, \emph{Stability and four sectors of the spin-$1/2$ resonating valence-bond state on the kagome lattice}, 1 January 2027, folder \file{kagome-stable-phase} at \PaperDataLink.
+\bibitem{K3} \PaperAuthor, \emph{One local Hamiltonian on the kagome lattice from a gapped spin liquid to pair order at every doping}, 1 January 2027, folder \file{one-hamiltonian-from-spin-liquid-to-pair-order} at \PaperDataLink.
+\end{thebibliography}
+\end{document}
