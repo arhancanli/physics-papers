@@ -255,6 +255,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | How hard can permanent magnets push? An upper limit for levitation over a superconductor | `magnet-force-ceiling/` | complete |
 | Size ceilings for the photon lifetime of hollow metal cavities | `hollow-cavity-ceiling/` | complete |
 | A ceiling for T_c from the normal-state linewidth, for every boson glue in Eliashberg theory | `glue-ceiling-from-linewidth/` | complete |
+| Pairing of holes in two layers coupled by exchange only | `two-layers-pair/` | complete |
 
 More papers are added when their last checks are done.
 
