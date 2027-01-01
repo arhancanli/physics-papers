@@ -243,6 +243,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | An upper bound for the smallest gap of a superconductor from the exponent of its penetration depth | `smallest-gap-from-penetration-depth/` | complete |
 | How much superconductor does a screening signal prove? | `screening-signal/` | complete |
 | Trapped and gained magnetic moment in magnets and superconductors | `trapped-and-gained-moment/` | complete |
+| Superfluid weight against residual heat: a map and a lever rule for dirty d-wave superconductors | `superfluid-heat-map/` | complete |
 
 More papers are added when their last checks are done.
 
