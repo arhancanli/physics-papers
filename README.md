@@ -261,6 +261,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Many holes on a two-leg t-J ladder: computer-assisted lower bounds for the share of holes in pairs | `many-holes-on-a-ladder/` | complete |
 | A thermoelectric figure of merit that an uneven sample cannot fake | `zt-with-two-wires/` | complete |
 | What an uneven disc can do to a laser-flash thermal conductivity | `flash-on-uneven-discs/` | complete |
+| Long-range order of electron pairs from exchange between two layers, at a small fixed hopping in a designed lattice model | `pairs-from-exchange-between-layers/` | complete |
 
 More papers are added when their last checks are done.
 
