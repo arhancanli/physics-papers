@@ -251,6 +251,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | The ceiling for laminar cooling by straight channels is plug flow, and sparse thin tubes along the stream come close to it | `cooling-ceiling-straight-channels/` | complete |
 | Nearest-neighbour coherence, a random walk, and the condensate of lattice bosons | `random-walker-condensate/` | complete |
 | Bose-Einstein condensation of hard-core lattice bosons: a criterion at one length, and certificates by finite computation | `one-cube-criterion/` | complete |
+| How much can a new core shape save? A loss floor for transformers, and twelve catalogue cores compared with the best plain closed core | `transformer-loss-floor/` | complete |
 
 More papers are added when their last checks are done.
 
