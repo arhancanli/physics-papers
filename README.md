@@ -230,6 +230,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | How far can deuterium lower the transition temperature of a hydride superconductor? | `hydride-isotope-floor/` | complete |
 | A gap-independent window between the Knight shift and the entropy of clean weak-coupling singlet superconductors | `knight-shift-and-entropy/` | complete |
 | Josephson harmonics and sub-gap current: two-sided bounds for every distribution of transmissions | `josephson-harmonics-and-subgap-current/` | complete |
+| World lines in the ground state of three-dimensional lattice bosons spread like walks at every density | `world-lines-spread/` | complete |
 
 More papers are added when their last checks are done.
 
