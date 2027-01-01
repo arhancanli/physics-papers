@@ -1,0 +1,321 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}\newcommand{\T}{\mathbb T}
+\newcommand{\la}{\lambda}\newcommand{\om}{\omega}\newcommand{\w}{\wedge}\newcommand{\dd}{\,\mathrm d}
+\newcommand{\abs}[1]{\lvert #1\rvert}\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\DeclareMathOperator{\re}{Re}\DeclareMathOperator{\im}{Im}
+% SECOND-BEGIN (written by a script from the logs of the second program)
+\newcommand{\SecondSentence}{The bound for every energy was computed with two programs that use different methods.}
+\newcommand{\SecondLine}{\file{ref4}&$3.98$ of $3.98$&346&.0054\\}
+% SECOND-END
+\title[Lyapunov exponent of one cosine skew shift]{A positive Lyapunov exponent at every energy for one cosine skew shift below unit coupling: a computer-assisted proof}
+\author{Arhan Canli}
+\date{1 January 2027}
+\subjclass[2020]{Primary 47B36; Secondary 37D25, 37H15, 81Q10, 65G20}
+\keywords{Lyapunov exponent, skew shift, discrete Schr\"odinger operator, pseudorandom potential, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+An electron on a line of sites moves freely in a periodic potential; in a random potential its wave functions decay exponentially, however weak the disorder is. We study a potential between the two, $2\la\cos2\pi(x+ny+\frac{n(n-1)}2\om)$, whose phase grows with the square of the position $n$. Its Lyapunov exponent $L$, the rate of exponential growth of the solutions, is expected to be positive for every coupling $\la>0$ and every energy. Herman's inequality $L\ge\log\la$ proves this for $\la>1$ and says nothing for $\la\le1$. We prove $L\ge.002$ for \emph{every} real energy if $\la$ is within $10^{-6}$ of $.98$ and $\om$ within $10^{-6}$ of $.4494897$. For irrational $\om$ in this interval there is therefore no absolutely continuous spectrum, whatever the phases $x,y$ are. For the golden mean and the single energy zero, which lies in the spectrum, we prove $L\ge.2044$, $.1519$ and $.0056$ at $\la=.8$, $.7$ and $.25$. The proof uses that $L$ is a convex function of the imaginary part of $x$: at two complex phases $L$ is enclosed by a finite computation with controlled errors, and convexity carries the bound back to real phases.
+
+Limits: the theorem on all energies holds for one very small set of parameters, two per cent below Herman's threshold; this is not a small coupling, and $.002$ is more than a hundred times smaller than the exponent seen in numerical computations. We do not prove localization, and nothing for all energies at small coupling or at the golden mean. \SecondSentence{} The proofs in this paper were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+\subsection{The question}
+Put an electron on a line of sites $n=\dots,-1,0,1,\dots$. It can hop to the two neighboring sites, and at the site $n$ it feels a potential $V_n$. A state of energy $E$ is a sequence $u_n$ with
+\begin{equation}\label{eq:H}
+ u_{n+1}+u_{n-1}+V_nu_n=Eu_n ,\qquad n\in\Z .
+\end{equation}
+If $V_n$ is periodic, as in a perfect crystal, the electron moves freely through the line. If the $V_n$ are independent random numbers, the electron is trapped, however small these numbers are: every state decays exponentially away from some center. What happens if $V_n$ is neither periodic nor random? We study
+\begin{equation}\label{eq:V}
+ V_n=2\la\cos(2\pi x_n),\qquad x_n=x+ny+\frac{n(n-1)}2\,\om .
+\end{equation}
+Three numbers $x,y,\om$ and the coupling $\la>0$ fix the whole sequence, so there is no randomness in it. Without the last term of $x_n$ the potential would be quasiperiodic, and for $\la<1$ the electron would move almost as in a crystal. But the phase $x_n$ grows with the \emph{square} of the position, and modulo $1$ such numbers are spread over the circle in a very irregular way. In 1988 Griniasty and Fishman \cite{GF} predicted that a potential of this kind acts on the electron like a random one, also when $\la$ is small. The rule that leads from one phase to the next is the map
+\begin{equation}\label{eq:T} T(x,y)=(x+y,\,y+\om) \end{equation}
+of the torus $\T^2=\R^2/\Z^2$, the \emph{skew shift}: $x_n$ is the first coordinate of $T^n(x,y)$. The same phases occur in the kicked rotor, a standard model of quantum chaos.
+
+The quantity that decides between the two kinds of behavior is the \emph{Lyapunov exponent} $L(E)\ge0$, the rate at which a typical solution of \eqref{eq:H} grows: $\abs{u_n}\approx e^{L\abs n}$. If $L=0$, solutions can stay bounded and the electron can travel. If $L>0$, they grow or decay exponentially. For the potential \eqref{eq:V} it is conjectured that $L(E)>0$ for every $\la>0$ and every $E$ \cite{HLSeff,HLSweyl}. Herman's inequality \cite{Herman}
+\begin{equation}\label{eq:Herman} L(E)\ge\log\la \end{equation}
+proves this for $\la>1$. For $\la\le1$ the right side is not positive, and the inequality is empty.
+
+\subsection{Results}
+To define $L$ precisely, let $H_p$ with $p=(x,y)$ be the operator on $\ell^2(\Z)$ given by the left side of \eqref{eq:H} and \eqref{eq:V}. If $H_pu=Eu$, then $v_n=(-1)^nu_n$ satisfies $(v_{n+1},v_n)^{\mathsf T}=A(T^np)\,(v_n,v_{n-1})^{\mathsf T}$ with
+\begin{equation}\label{eq:A}
+ A(p)=\begin{pmatrix}V(x)-E&-1\\1&0\end{pmatrix},\qquad V(x)=2\la\cos 2\pi x .
+\end{equation}
+Put $M_n(p)=A(T^{n-1}p)\cdots A(p)$ and
+\begin{equation}\label{eq:L} L(\la,E,\om)=\lim_{n\to\infty}\frac1n\int_{\T^2}\log\norm{M_n(p)}\dd p . \end{equation}
+
+\begin{theorem}[every energy]\label{thm:all}
+For every $\la\in[.98-10^{-6},\,.98+10^{-6}]$, every $\om\in[.4494897-10^{-6},\,.4494897+10^{-6}]$ and every real $E$ we have $L(\la,E,\om)\ge.002$.
+\end{theorem}
+Herman's inequality gives $L\ge\log.98=-.0202\ldots$ here, which is less than the trivial $L\ge0$. The interval of frequencies contains the irrational number $\sqrt6-2=.44948974\ldots$ and many others, and also rational numbers; for rational $\om$ the theorem speaks only about the average over $\T^2$ in \eqref{eq:L}. For energies outside of the spectrum, certainly for $\abs E>2+2\la$, positivity of $L$ is classical. The content of the theorem is that no energy \emph{in} the spectrum is an exception.
+\begin{corollary}\label{cor:ac}
+For these $\la$ and every irrational $\om$ in this interval, $H_p$ has no absolutely continuous spectrum, for every $p\in\T^2$.
+\end{corollary}
+\begin{theorem}[energy zero, golden mean]\label{thm:zero}
+Let $g=(\sqrt5-1)/2$ and $\abs{\om-g}\le10^{-9}$. Then $L(\la,0,\om)\ge.2044$ for $\la=.8$, $L(\la,0,\om)\ge.1519$ for $\la=.7$, and $L(\la,0,\om)\ge.0056$ for $\la=\frac14$.
+\end{theorem}
+A positive exponent at a single energy would mean little if that energy were in a gap of the spectrum. This is not so:
+\begin{proposition}\label{prop:spec}
+For every $\la>0$, every irrational $\om$ and every $p$ the energy $0$ belongs to the spectrum of $H_p$.
+\end{proposition}
+
+\subsection{What is not proved}\label{sec:not}
+\begin{itemize}
+\item \emph{Small coupling.} Theorem \ref{thm:all} is one point of the parameter space with a tiny neighborhood, and $\la=.98$ is only two per cent below Herman's threshold. At the couplings of Theorem \ref{thm:zero} we reach one energy only. The conjecture, every energy and every $\la>0$, stays open.
+\item \emph{Localization.} A positive exponent is the first of two steps towards pure point spectrum with decaying eigenfunctions. The second step needs estimates that we do not have.
+\item \emph{Other frequencies.} For the golden mean and all energies the method fails, for a reason given in Section \ref{sec:limits}.
+\item \emph{The true size.} In ordinary floating-point computations at 21 energies $L$ lies between $.21$ and $1.18$. The number $.002$ comes from a loss of the method at energies between $.135$ and $.241$; elsewhere the bound is better (Table \ref{tab:zones}, Figure \ref{fig:L}).
+\end{itemize}
+
+\subsection{The idea}
+Replace the real phase $x$ by $x+is/2\pi$ and let $L(s)$ be the exponent with this complex phase. We call $s$ the \emph{height}. Two facts are used. First, $L(s)$ is a convex function of $s$, so two heights $0<s_1<s_2$ give a lower bound at the height $0$:
+\begin{equation}\label{eq:twointro} L(0)\ge\frac{s_2L(s_1)-s_1L(s_2)}{s_2-s_1} . \end{equation}
+Secondly, at suitable heights the matrix products are \emph{uniformly hyperbolic}: at every point of the torus there are a growing and a decaying direction, separated by a positive angle. Both can be approximated on a grid, and an inequality between neighboring cells, checked finitely often, encloses $L(s)$ from both sides. At the height $0$ and an energy in the spectrum there is no uniform hyperbolicity, and no finite computation of this kind could work directly.
+
+One height is not enough. For large $s$ the exponent is exactly $L(s)=s+\log\la$, and the bound $L(0)\ge L(s)-s$, which is \eqref{eq:twointro} with $s_1=s$ and $s_2\to\infty$, is then Herman's inequality again.
+
+\subsection{Earlier work}\label{sec:earlier}
+We say what each work proves and what we read of it.
+
+\emph{Large coupling.} Bourgain, Goldstein and Schlag \cite{BGS} proved localization for the skew shift with analytic potentials at large coupling, after removal of a small set of frequencies and phases; how large the coupling must be is not explicit. Tao \cite{Tao} and Wang, Peng and Piao \cite{WPP} have positive exponents at sufficiently large coupling for more general maps, the latter at all energies.
+
+\emph{Small coupling.} Bourgain \cite{B87} proved that for every $\la>0$ there is a set of frequencies of positive measure, which shrinks to zero with $\la$, for which some point spectrum is present. In \cite{B1745} Bourgain proved $L>0$ for small $\la$ and most energies if $\om$ is small enough. For skew shifts on tori of high dimension, small $\la$ and most energies, positivity is due to Kr\"uger \cite{Kruger}. We did not have access to \cite{BGS,B87,B1745,Kruger} and rely on the descriptions in the introductions of \cite{HLSeff} and \cite{KrugerEx}. In \cite{KrugerEx} Kr\"uger gave an explicit skew-shift operator with a positive exponent in the spectrum for all positive couplings; its potential, a difference of two cosines, is not \eqref{eq:V}.
+
+\emph{The cosine at the golden mean.} Han, Lemm and Schlag \cite{HLSeff} proved, for $\frac12\le\la\le1$, that three conditions at one finite length would imply $L>0$ at a given energy; the length is $3\cdot10^4$ in one version of the theorem and $2\cdot10^{37}$ in a version with weaker conditions. Kielstra and Lemm \cite{KL} tested two of the conditions numerically at the length $3\cdot10^4$. In \cite{HLSweyl} a natural upper bound for the exponent at energy zero, in second order of perturbation theory, is found to be consistent with $L\sim C\la^2$. A preprint of December 2026 by Liang, Wang and Sun \cite{LWS} treats, according to its title, $\la=1$, the golden mean and energy zero (we did not read more of it).
+
+\emph{Recent papers on small coupling.} Three papers in a public collection curated by P. Ivanisvili, made by an AI system and, as their abstracts say, not checked by a human, treat \eqref{eq:V}. For frequencies close to rational numbers and special small couplings, $L$ is close to the value of the random model outside of small exceptional sets of energies \cite{PIbulk}. Near the edges of the spectrum there is a region without exceptional energies \cite{PIedges}; that paper also uses convexity in the imaginary part of the phase. For almost every $\om$ there are intervals of couplings, arbitrarily close to $0$, at which $L$ is close to the random value at all energies in $[-2,2]$ outside of finitely many short intervals \cite{PIae}. None of the three covers $E=0$, and \cite{PIae} states that it gives nothing for frequencies like the golden mean. Kuang \cite{Kuang} has upper bounds for $L$ at small coupling. We read the abstracts and main theorems.
+
+\emph{Other operators.} Shi and Wen \cite{SW} prove localization at all couplings for the potential $\tan\pi(\theta+n^2\alpha)$ and almost all $(\alpha,\theta)$, and Barez \cite{Barez} treats the kicked rotor, a unitary operator, at every kick strength.
+
+So it is not new that something can be proved below coupling $1$. New, as far as we found, are: a set of parameters below coupling $1$, open and named, on which no energy at all is excluded, with a number (Theorem \ref{thm:all}); and explicit numbers at the golden mean and energy zero at couplings far below $1$ (Theorem \ref{thm:zero}). Our searches (DataCite, Crossref, GitHub, arXiv pages, web search) were made on 31 December 2026 and 1 January 2027; the archive HAL was not searched. Convexity in the imaginary part of a phase is an old tool \cite{Herman,Avila}, and discs of directions that are mapped into each other are a standard way to prove hyperbolicity.
+
+\section{The inequality of two heights}
+For $s\in\R$ let $A_s(p)$ be the matrix \eqref{eq:A} with $V(x)$ replaced by $\la(z+z^{-1})$, $z=e^{2\pi ix-s}$. This is the value of $2\la\cos2\pi x$ at the complex phase $x+is/2\pi$. Let $L(s)$ be the exponent \eqref{eq:L} of the products $M_n^{(s)}(p)=A_s(T^{n-1}p)\cdots A_s(p)$ over the same real map $T$. Then $L(0)=L(\la,E,\om)$.
+\begin{lemma}\label{lem:two}
+The function $L$ is finite, nonnegative and convex on $\R$. For $0<s_1<s_2$ we have
+\begin{equation}\label{eq:two} L(0)\ge\frac{s_2L(s_1)-s_1L(s_2)}{s_2-s_1} .\end{equation}
+\end{lemma}
+\begin{proof}
+Fix $n$ and $y$. The first coordinate of $T^jp$ is $x+jy+\frac{j(j-1)}2\om$, so its complexification multiplies $z$ by a number of modulus $1$ which does not depend on $x$ or $s$. The second coordinates stay real, and the matrix does not depend on them. Hence $M_n^{(s)}(p)=N(z)$ with one function $N$, which is a polynomial in $z$ and $z^{-1}$ with matrix coefficients; it is holomorphic on $\C\setminus\{0\}$ and has determinant $1$. Therefore $\norm{N(z)}\ge1$. For unit vectors $\xi,\eta$ the function $\log\abs{\langle\xi,N(z)\eta\rangle}$ is subharmonic or identically $-\infty$. The supremum over $\xi,\eta$ is $\log\norm{N(z)}$; it is continuous, so it is subharmonic.
+
+Now put $z=e^{i\zeta}$ with $\zeta=2\pi x+is$. As a function of $\zeta\in\C$, $u(x,s)=\log\norm{N(e^{i\zeta})}$ is continuous, subharmonic and has period $1$ in $x$. Let $u_\delta$ be its convolution with a smooth probability density supported in the disc $\abs\zeta<\delta$. It is smooth, subharmonic and has period $1$ in $x$, so $\frac1{4\pi^2}\partial_x^2u_\delta+\partial_s^2u_\delta\ge0$. Integrating over a period we get
+\[ \frac{\mathrm d^2}{\mathrm ds^2}\int_0^1u_\delta(x,s)\dd x\ge0 . \]
+As $\delta\to0$, $u_\delta\to u$ uniformly on compact sets. So $\int_0^1u(x,s)\dd x$ is a convex function of $s$, for each $y$. It is continuous in $(y,s)$ and nonnegative. Hence $I_n(s)=\frac1n\int_{\T^2}\log\norm{M_n^{(s)}(p)}\dd p$ is finite, nonnegative and convex.
+
+Since $T$ preserves the measure and the norm is submultiplicative, $(m+n)I_{m+n}\le mI_m+nI_n$. So $I_n(s)$ converges to $L(s)=\inf_nI_n(s)$, which lies in $[0,\infty)$, and the limit of convex functions is convex. Finally $s_1=\bigl(1-\frac{s_1}{s_2}\bigr)\cdot0+\frac{s_1}{s_2}\,s_2$, so $L(s_1)\le\bigl(1-\frac{s_1}{s_2}\bigr)L(0)+\frac{s_1}{s_2}L(s_2)$. This is \eqref{eq:two}.
+\end{proof}
+A lower bound for $L(0)$ thus needs a \emph{lower} bound at $s_1$ and an \emph{upper} bound at $s_2$.
+
+\section{Enclosing the exponent at one height}
+For $u,v\in\C^2$ let $u\w v=u_1v_2-u_2v_1$. The field $c$ below is an approximation of the growing direction, $t$ of the decaying direction, and $r$ is the radius of a disc of directions around $c$.
+\begin{lemma}[cells]\label{lem:cells}
+Let $\T^2$ be the disjoint union of finitely many half-open rectangles $Q$. On each let $c,t\colon Q\to\C^2$ be bounded and continuous, and let $r>0$ be a number. For $p\in Q$ let $c',t',r'$ be the data of the rectangle that contains $Tp$, taken at $Tp$. Write $A=A_s(p)$. Suppose that there is $\delta>0$ with
+\begin{equation}\label{eq:check}
+\abs{c'\w t'}\ge\delta,\qquad \abs{Ac\w t'}-r\abs{At\w t'}\ge\delta,\qquad \frac{\abs{c'\w Ac}+r\abs{c'\w At}}{\abs{Ac\w t'}-r\abs{At\w t'}}\le r'
+\end{equation}
+for all $p$. Put $k_\pm(p)=\bigl(\abs{Ac\w t'}\pm r\abs{At\w t'}\bigr)/\abs{c'\w t'}$. Then
+\begin{equation}\label{eq:encl}\int_{\T^2}\log k_-\dd p\ \le\ L(s)\ \le\ \int_{\T^2}\log k_+\dd p .\end{equation}
+\end{lemma}
+\begin{proof}
+Let $v=c(p)+b\,t(p)$ with $\abs b\le r$. Since $c'\w t'\ne0$, the vectors $c',t'$ are a basis, and $Av=k(c'+b't')$ if the coefficient $k$ of $c'$ is not $0$. Wedge products with $t'$ and $c'$ give
+\[ k=\frac{Ac\w t'+b\,At\w t'}{c'\w t'},\qquad b'=\frac{c'\w Av}{Av\w t'} .\]
+So $k_-\le\abs k\le k_+$, in particular $k\neq0$, and $\abs{b'}\le r'$ by \eqref{eq:check}. We may therefore repeat the step along the orbit of $p$ and find
+\[ M_n^{(s)}(p)v=k_1\cdots k_n\,(c_n+b_nt_n),\qquad k_-(T^{j-1}p)\le\abs{k_j}\le k_+(T^{j-1}p),\quad\abs{b_n}\le r_n , \]
+where $c_n,t_n,r_n$ are the data at $T^np$. Every point of the torus has the form $Tp$, so $\abs{c\w t}\ge\delta$ everywhere; since $(c_n+b_nt_n)\w t_n=c_n\w t_n$, the norm of $c_n+b_nt_n$ lies between two positive constants. Hence $\log\norm{M_n^{(s)}(p)}\ge\sum_{j<n}\log k_-(T^jp)-C$ with $C$ independent of $n$ and $p$.
+
+For the upper bound take $v_1=c(p)$ and $v_2=c(p)+r\,t(p)$. Since $\abs{v_1\w v_2}=r\abs{c\w t}$ is bounded below, every unit vector is a combination of $v_1,v_2$ with bounded coefficients, and $\log\norm{M_n^{(s)}(p)}\le\sum_{j<n}\log k_+(T^jp)+C$. The functions $\log k_\pm$ are bounded and measurable. Integrate over $p$, use that $T$ preserves the measure, divide by $n$ and let $n\to\infty$.
+\end{proof}
+The lemma does not ask where $c,t,r$ come from: any data that satisfy \eqref{eq:check} will do. No theorem on large deviations and no property of $\om$ is used.
+
+\section{Proof of the theorems from the computed numbers}\label{sec:proof}
+The energy runs through a small interval $E_0+e$, $\abs e\le D$. For one height $s$ the programs of Section \ref{sec:test} return numbers with
+\begin{equation}\label{eq:out}
+ \ell(s)+\sigma(s)e\;\le\;L(s;E_0+e)\;\le\;\upsilon(s)+\sigma(s)e\qquad(\abs e\le D),
+\end{equation}
+valid for all $\la$ and $\om$ in the intervals of the theorem. With Lemma \ref{lem:two} this gives a lower bound for $L(0;E_0+e)$ that is linear in $e$, and the smaller of its values at $e=\pm D$ is a bound on the whole interval $[E_0-D,E_0+D]$. We call such an interval with its two heights a \emph{rectangle}.
+\begin{proof}[Proof of Theorem \ref{thm:all}]
+The map $x\mapsto x+\frac12$ commutes with $T$ and changes the sign of $V$, and
+\[ \begin{pmatrix}-a&-1\\1&0\end{pmatrix}=-S\begin{pmatrix}a&-1\\1&0\end{pmatrix}S,\qquad S=\begin{pmatrix}1&0\\0&-1\end{pmatrix} . \]
+So $L(\la,-E,\om)=L(\la,E,\om)$, and we may take $E\ge0$.
+
+Let $E\ge3.98$. For real phases $\abs{V-E}\ge3.98-1.960002>2.0199$. If $\abs{v_2}\le\abs{v_1}$, then $Av=(w,v_1)$ with $\abs w\ge2.0199\abs{v_1}-\abs{v_2}\ge1.0199\abs{v_1}$. So this cone of vectors is mapped into itself, the first coordinate grows by the factor $1.0199$ at least, and $L\ge\log1.0199>.019$.
+
+The interval $0\le E\le3.98$ is covered by the 298 rectangles of the program \file{quad8}, which are summarized in Table \ref{tab:zones}. Every energy in it lies in a rectangle on which the bound is at least $.0021725$. The rectangles of the program \file{ref4} cover the interval a second time (Table \ref{tab:programs}).
+\end{proof}
+\begin{proof}[Proof of Theorem \ref{thm:zero}] Insert the numbers of Table \ref{tab:points} in \eqref{eq:two}. \end{proof}
+\begin{proof}[Proof of Corollary \ref{cor:ac}]
+For irrational $\om$ the map $T$ is minimal and uniquely ergodic \cite{Furstenberg}. Since $L(E)>0$ for every $E$, there is no absolutely continuous spectrum for almost every $p$ \cite{Ishii,Pastur}. For a minimal system the absolutely continuous spectrum is the same for all $p$ \cite[Theorem 6.1 and the remark after it]{LastSimon}.
+\end{proof}
+
+\section{Zero is in the spectrum}
+\begin{proof}[Proof of Proposition \ref{prop:spec}]
+Let $\om$ be irrational. Then $T$ is minimal and uniquely ergodic \cite{Furstenberg}, the spectrum $\Sigma$ of $H_p$ does not depend on $p$, and it is the support of the measure whose distribution function is the integrated density of states $N$. With $(Uu)_n=(-1)^nu_n$ we have $UH_{(x,y)}U^{-1}=-H_{(x+1/2,y)}$, so this measure is symmetric under $E\mapsto-E$.
+
+Suppose that $0\notin\Sigma$. Then $N$ is constant near $0$, and by symmetry $N(0)=\frac12$. Moreover the products of the matrices $A(p)$ at $E=0$ are uniformly hyperbolic \cite{Johnson}, and the growing direction is a continuous map $U\colon\T^2\to\R\mathrm P^1\cong\R/\Z$ with $A(p)U(p)=U(Tp)$. The map $A\colon\T^2\to SL(2,\R)$ is homotopic to a constant (replace $V$ by $\tau V$, $0\le\tau\le1$). So its action on directions lifts to a continuous $F\colon\T^2\times\R\to\R$ with $F(p,\varphi+1)=F(p,\varphi)+1$. Write $U(p)=m_1x+m_2y+h(p)$ modulo $1$ with integers $m_1,m_2$ and a continuous function $h$ on $\T^2$. On the covering plane we get, with a constant integer $k$,
+\[ m_1(x+y)+m_2(y+\om)+h(Tp)=F\bigl(p,\,m_1x+m_2y+h(p)\bigr)+k . \]
+When $y$ grows by $1$, the left side grows by $m_1+m_2$ and the right side by $m_2$. So $m_1=0$. Then the mean of $F(p,\varphi)-\varphi$ over $p$, with $\varphi=m_2y+h(p)$, equals $m_2\om-k$. This mean is the rotation number per step in half turns. By oscillation theory it agrees with $\pm N(0)$ up to an integer \cite{DelyonSouillard,Johnson}. So $\frac12\in\Z+\om\Z$, which is impossible for irrational $\om$.
+\end{proof}
+
+\section{The finite test}\label{sec:test}
+\subsection{What a program does}
+It cuts the torus into $N_X\times N_Y$ equal cells, and a cell again into $m\times m$ parts where the angle between $c$ and $t$ is small. On every part $Q$ it chooses polynomials $c$ and $t$ in the position $(a,b)$ relative to the center of $Q$ and in the energy offset $e$. The coefficients come from products of about $60$ matrices over the past (for $c$) and over the future (for $t$); by Lemma \ref{lem:cells} no property of them has to be proved. Then \eqref{eq:check} is checked for \emph{all} points of $Q$, all targets $Q'$ that meet $T(Q)$ and all admitted parameters, and the integrals \eqref{eq:encl} are bounded. The radii $r$ start very small and are enlarged where the last inequality of \eqref{eq:check} fails; the check is a complete pass in which nothing is enlarged. If a denominator comes too close to $0$, or a result is not a number, the run is refused. A refused run proves nothing; it has no other consequence. At energy zero \file{cone8} and \file{third} use the symmetry $x\mapsto x+\frac12$ of Section \ref{sec:proof} and compute on one half of the torus.
+
+Four programs were used. The first two are for Theorem \ref{thm:all}. Their names are the names of the files:
+\begin{center}\small\begin{tabular}{lll}\toprule program&arithmetic, fields&used for\\\midrule
+\file{quad8}&balls, polynomials of degree 2 with remainder&Theorem \ref{thm:all}; $\la=\frac14$ in Theorem \ref{thm:zero}\\
+\file{ref4}&balls, second derivatives over the whole box&Theorem \ref{thm:all}, see Table \ref{tab:programs}; $\la=.7,.8$\\
+\file{cone8}&affine fields, rounding bounded in advance&Theorem \ref{thm:zero}\\
+\file{third}&intervals with outward rounding&Theorem \ref{thm:zero}\\\bottomrule\end{tabular}\end{center}
+\noindent Three kinds of error must be controlled: rounding, truncated series, and the widths of the parameter intervals.
+
+\subsection{Rounding}
+All programs use IEEE double precision, $u=2^{-53}$ being half a unit in the last place, without contracted operations. We assume:
+\begin{itemize}\item[(H)] $\sqrt{\ }$ is correctly rounded, as the IEEE standard demands, and the functions $\sin a,\cos a,\exp a,\log a$ and $\log(1+a)$ of the mathematical library are correct up to $4$ units in the last place.\end{itemize}
+In \file{quad8} and \file{ref4} a complex number is a ball, that is, a center and a radius. The roundings are not directed; instead every sum and product adds $10^{-14}=90u$ times the sizes of its factors to the radius. An operation on polynomials makes fewer than $20$ roundings per coefficient, so this is more than enough. The program \file{third} moves both ends of an interval outward after every operation on intervals and computes $\sin,\cos,\exp$ of an interval from their series. Of the library it uses $\sqrt{\ }$, the two logarithms and, for one quotient, $\exp$; their results are enlarged by relative amounts between $10^{-15}$ (for $\sqrt{\ }$) and $10^{-12}$ (for $\exp$). For \file{cone8} see the Appendix.
+
+A special case is the position of $Tp$ relative to the center of $Q'$. Its rounding error, below $14u<1.6\cdot10^{-15}$, is multiplied by the slope of the fields, which can be large. It is contained in an extra $10^{-12}$ (\file{quad8}) or $4\cdot10^{-15}$ (\file{ref4}) that is added to the half width of the position and multiplied by the same slopes.
+
+\subsection{Truncation}\label{sec:trunc}
+Let $\abs a\le\alpha$ in $Q$.
+
+\emph{\file{quad8}.} All quantities are polynomials of degree $2$ in $(a,b,e)$ plus a ball for the rest. For the potential the rest is at most $\frac{(2\pi)^3}6\la(e^s+e^{-s})\alpha^3$. In a product all terms of degree $3$ and $4$ go into the ball. A logarithm is expanded as $\log\abs{1+\eta}=\re(\eta-\frac{\eta^2}2)$ with an error of at most $\abs\eta^3/(3(1-\abs\eta))$ for $\abs\eta<1$.
+
+\emph{\file{ref4}.} There are no polynomials with a truncated tail. For each function $f$ of $v=(a,b,e)$ the program computes balls for $f$ and its gradient at the center of the box and balls that contain all second derivatives in the whole box. Taylor's formula with the integral remainder is
+\[ f(v)=f(0)+\nabla f(0)\cdot v+\int_0^1(1-\tau)\,\langle v,f''(\tau v)v\rangle\dd\tau , \]
+and since balls are convex, the integral lies in the ball obtained from those of the second derivatives. This is right also for complex values, where the form of the remainder with an intermediate point would be wrong.
+
+\subsection{Widths of the parameters}
+A change of $\la$ by at most $10^{-6}$ changes the potential by at most $10^{-6}(e^s+e^{-s})$; this goes into its ball. A change of $\om$ by at most $\Delta=10^{-6}$ moves the second coordinate of $Tp$ by at most $\Delta$. So it changes $c'$ and $t'$ by at most $\Delta$ times a Lipschitz constant, which is a bound for $\abs{\partial_yc'}$ and $\abs{\partial_yt'}$ on the part; this product goes into the balls of $c'$ and $t'$. The programs read the golden mean $g$ as $.6180339887498949$ (two of them print it with eleven digits); the difference, below $10^{-16}$, is contained in the allowances that they add to $\Delta$. The energy is not treated as an error: $e$ is a variable of the polynomials, and the slope $\sigma$ in \eqref{eq:out} is what remains of it.
+
+\subsection{Integrals and sums}
+On $Q$ the functions $\log k_\pm$ depend on the target $Q'$. In \file{quad8} one polynomial, that of one target, is integrated over $Q$ exactly, and the largest deviation of the others from it is added to the error. In \file{ref4} the part $Q$ is cut into the boxes that go to one target each, and the deviations are weighted with the areas of the boxes.
+
+Adding $N$ numbers $h_i$ one after the other and dividing by $N$ makes an error of at most $Nu$ times the mean of $\abs{h_i}$. In \file{quad8} pairs with $\abs{Ac\w t'}-r\abs{At\w t'}\le10^{-3}$ or $\abs{c'\w t'}\le10^{-3}$ are refused, and $c,t$ are close to unit vectors in the runs with moving energy. So the terms of the lower sum are below $11$, those of the upper sum above $-11$. The means are between $0$ and $2$ in all runs used (the last step ignores other runs). Hence the means of $\abs{h_i}$ are below $25$, and every printed number is moved to the safe side by $5\cdot10^{-8}+25Nu$, where the first summand stands for the seven printed digits. In the runs with energy zero $t$ is multiplied by a scale. Its entries are $32$-bit numbers, hence below $3.5\cdot10^{38}$, the means are below $200$, and we use $5\cdot10^{-8}+200Nu$. The programs \file{ref4} and \file{third} contain allowances of their own of $10^{-9}$ or more, and the last step adds $10^{-8}$. The slopes $\sigma$ are used as printed; their rounding changes a bound by less than $10^{-7}$, and the distance from $.0021$ to $.002$ covers this. The last step, \eqref{eq:two} and the union of the energy intervals, is made in rational arithmetic by the program \file{union.py}, which uses only the results printed by the programs and no line of the scripts that started them.
+
+\subsection{Pairs of cells}
+All pairs $Q,Q'$ are visited for which $T(Q)$ can meet $Q'$ for some admitted $\om$; the window is widened by $10^{-7}$ cells. In \file{quad8} the widened window asks at the corner $x=y=0$ also for the column to the left of $x=0$, and the program then reads a wrong cell. This adds a condition and removes none, since the points with $0\le x+y$ belong to the column to the right and are checked there.
+
+\subsection{How different are the programs?}
+\file{ref4} was written from Lemmas \ref{lem:two} and \ref{lem:cells} without code from the others. The directions are functions $q$ with $c=(q,1)$ or $(1,q)$, $\abs q\le1$; the pairs, the refinement and the remainders are computed in another way; and it integrates $\log\abs{Ac\w t'}-\log\abs{c'\w t'}+\log\abs{c'}-\log\abs c$, where the integrals of the last two terms cancel because $T$ preserves the measure. The radii are found afterwards from stored suprema of the three quotients in \eqref{eq:check}. \file{ref4} and \file{quad8} share the two lemmas, the operating system's library and the kind of author.
+
+\section{Numbers}\label{sec:numbers}
+\begin{table}[ht]\caption{Theorem \ref{thm:all}, program \file{quad8}, $\la=.98\pm10^{-6}$, $\om=.4494897\pm10^{-6}$. Third column: least value of the bound, rounded down. Last column: least value of $L$ among one to four sample energies in ordinary floating point; it proves nothing.}\label{tab:zones}
+\small\begin{tabular}{ccc}\toprule energies&$L\ge$ (proved)&$L$ (numerical)\\\midrule
+$0$ to $.13500$&.3508&.357\\
+$.13500$ to $.24072$&.0021&.332\\
+$.24072$ to $.72366$&.0128&.259\\
+$.72366$ to $.78366$&.1822&.229\\
+$.78366$ to $1.48310$&.0528&.213\\
+$1.48310$ to $1.57092$&.2145&.305\\
+$1.57092$ to $1.88000$&.2944&.333\\
+$1.88000$ to $2.46366$&.3668&.405\\
+$2.46366$ to $3.98000$&.5030&.597\\
+above $3.98$ (Section \ref{sec:proof})&.0190&\\\bottomrule\end{tabular}\end{table}
+\begin{table}[ht]\caption{Theorem \ref{thm:all}: energies in $[0,3.98]$ on which the two programs give $L\ge.002$.}\label{tab:programs}
+\small\begin{tabular}{lccc}\toprule program&covered length&rectangles&least bound\\\midrule
+\file{quad8}&$3.98$ of $3.98$&298&.0021\\
+\SecondLine
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[ht]\centering
+\begin{tikzpicture}\begin{semilogyaxis}[width=.93\textwidth,height=7.2cm,xmin=0,xmax=3.98,ymin=.001,ymax=2,xlabel={energy $E$},ylabel={Lyapunov exponent $L$},log ticks with fixed point,legend style={at={(.98,.05)},anchor=south east,font=\small,draw=none},legend cell align=left,unbounded coords=jump]
+\addplot[blue!65!black,thick] table[x=E,y=L]{figures/first.dat};\addlegendentry{proved lower bound, \file{quad8}}
+\addplot[orange!90!black,thick] table[x=E,y=L]{figures/second.dat};\addlegendentry{proved lower bound, \file{ref4}}
+\addplot[only marks,mark=*,mark size=1.3pt,black!75] table[x=E,y=L]{figures/raw.dat};\addlegendentry{numerical value (no proof)}
+\end{semilogyaxis}\end{tikzpicture}
+\caption{Lower bounds for the exponent at $\la=.98$, $\om=.4494897$. Each step is a rectangle. Herman's bound, $-.0202$, is below the picture.}\label{fig:L}\end{figure}
+\begin{table}[ht]\caption{Energy zero, $\abs{\om-g}\le10^{-9}$. The last column is \eqref{eq:two}, rounded down.}\label{tab:points}
+\small\begin{tabular}{clcccc}\toprule $\la$&program&heights $s_1,s_2$&$L(s_1)\ge$&$L(s_2)\le$&$L(0)\ge$\\\midrule
+.8&\file{cone8}&.17, .25&.25848&.28393&.20442\\&\file{third}&.17, .25&.26130&.28178&.21779\\&\file{ref4}&.17, .25&.26177&.28162&.21961\\
+.7&\file{cone8}&.21, .28&.21234&.23247&.15197\\&\file{third}&.21, .28&.21344&.23170&.15867\\&\file{ref4}&.21, .28&.21390&.23146&.16125\\
+.25&\file{cone8}&.4, .6&.03708&.05283&.00561\\&\file{quad8}&.4, .6&.03696&.05208&.00675\\&\file{third}&.4, .6&.03689&.05290&.00488\\\bottomrule\end{tabular}\end{table}
+Where two programs enclose the same number $L(s)$, at the same energy and height, their intervals always meet; this was so in all pairs in the logs. The weakest rectangle of \file{quad8} is $.135\le E\le.13624$ with $s_1=.52$ and $s_2=.62$; there \file{ref4} gives $L\ge.0054$. The bound is small because the two heights are close to each other and the exponent bends between $0$ and $s_1$; the exponent itself is about $.355$ there. In all three rows of Table \ref{tab:points} at least two programs reach the number in Theorem \ref{thm:zero}; \file{third} alone would give $.0048$ at $\la=\frac14$.
+
+\emph{Controls.} The programs must refuse what is false. They refuse coupling $0$ at an energy inside the band, where $L=0$; the golden mean at energy $.3$ and a height at which the two directions meet; a wrong sign in the matrix; and all radii halved after convergence. At coupling $0$ and $E=3$ the exponent is known, $\operatorname{arcosh}\frac32=.96242365\ldots$, and all four programs return it to seven digits. The last step refuses logs from which one rectangle is removed, or in which one rectangle is marked as refused, has a smaller set of couplings, or has a larger upper bound.
+
+\emph{The runs.} The logs of the complete runs, the programs and a script for a short check are in the folder of this paper; the file \file{README.md} says how to repeat everything.
+
+\section{What limits the method, and open questions}\label{sec:limits}
+This section reports ordinary floating-point computations and proves nothing. The directions $c$ and $t$ meet where one complex equation holds, that is, two real equations on a two-dimensional torus. Such points are stable: they persist for whole intervals of heights, energies and couplings, and there Lemma \ref{lem:cells} cannot apply. For the golden mean and $\la$ between $.8$ and $.99$ we found such points at every height tried when $E$ lies between about $.16$ and $.5$. Near $\om=.4495$ every energy that we tried had suitable heights; the smallest angle was about $.045$, near $E=.14$. This is why Theorem \ref{thm:all} is about this frequency. At energy zero and the golden mean the bound \eqref{eq:two} is positive down to about $\la=.19$ and negative at $.18$ for the heights that we know.
+
+Open questions:
+\begin{enumerate}
+\item Is there a version of Lemma \ref{lem:cells} that allows isolated points where $c$ and $t$ meet? It would open the golden mean and all energies.
+\item Can Theorem \ref{thm:all} be proved for all $\la$ in an interval such as $[.9,1]$, or for a set of frequencies that is not tiny? The rectangles are open conditions, so this is a question of computing time as long as suitable heights exist.
+\item Is $L>0$ at all energies for one coupling below $\frac12$?
+\item Does localization hold at the parameters of Theorem \ref{thm:all}? The step from a positive exponent to localization in \cite{BGS} is not explicit.
+\end{enumerate}
+
+\appendix
+\section{Rounding in the program \texttt{cone8}}
+This program is used for Theorem \ref{thm:zero} only. The fields are affine, $f=f_0+af_x+bf_y+ef_e$ for $f=c,t$, where $\abs a\le\alpha$, $\abs b\le\beta$, and $e$ is the offset of the moving parameter (here the coupling), $\abs e\le D$. Let $V_0,V_1,V_e$ be the value and the derivatives of $V-E$ at the center. Then $V-E=V_0+aV_1+eV_e+\rho_0$, where $\abs{\rho_0}\le R_2$ collects the second derivative and the widths of the fixed parameters. The image of a field is
+\[ Af=w+aw_a+bw_b+ew_e+(\text{rest}),\qquad \abs{\text{rest}}\le q=(\alpha\abs{V_1}+D\abs{V_e})d+R_2(\abs{f_{0,1}}+d),\]
+with $d=\alpha\abs{f_{x,1}}+\beta\abs{f_{y,1}}+D\abs{f_{e,1}}$. Let $(\xi,\eta)$ be the image of the center in the coordinates of $Q'$. A field $g$ of $Q'$ at the point $Tp$ is
+\begin{align*}
+ g&=g_0'+ag_x+b(g_x+g_y)+eg_e+(\text{deviation}),\qquad g_0'=g_0+\xi g_x+\eta g_y,\\
+ &\abs{\text{deviation}}\le\kappa_g=\Delta_\om\abs{g_y}+4\cdot10^{-15}\abs{g_x},
+\end{align*}
+where $\Delta_\om$ is the half width of $\om$ enlarged by $10^{-12}$. Let $n_w,l_w$ and $n_g,l_g$ be the norm of the constant part and the bound of the linear part. The program returns $f_0=w\w g_0'$, the linear coefficients $f_a,f_b,f_e$ of $Af\w g$, the numbers $m_0=\abs{f_0}$, $l=\alpha\abs{f_a}+\beta\abs{f_b}+D\abs{f_e}$ and
+\begin{equation}\label{eq:rest} \rho=l_wl_g+q(n_g+l_g+\kappa_g)+(n_w+l_w)\kappa_g+10^{-13}[f][g] ,\end{equation}
+where, with $V_A$ equal to $2$ plus a bound for $\abs{V-E}$,
+\begin{align*}
+ [f]&=V_A\bigl(\abs{f_0}+\alpha\abs{f_x}+\beta\abs{f_y}+D\abs{f_e}\bigr),\\
+ [g]&=\abs{g_0}+(\abs\xi+\alpha+\beta)\abs{g_x}+(\abs\eta+\beta)\abs{g_y}+D\abs{g_e}+\Delta_\om\abs{g_y} .
+\end{align*}
+\begin{lemma}\label{lem:round}
+Assume {\normalfont(H)}, IEEE double precision with rounding to nearest, and no overflow. Then for all $p\in Q$ with $Tp\in Q'$ and all admitted parameters the exact wedge product $W=Af\w g$ satisfies $\abs{W-f_0-af_a-bf_b-ef_e}\le\rho$, and the computed values of $m_0-l-\rho$ and $m_0+l+\rho$ are a lower and an upper bound of $\abs W$, the second up to a factor $1+10^{-14}$. The numbers $f_0,\dots,\rho$ are here the computed ones.
+\end{lemma}
+\begin{proof}
+Without rounding, \eqref{eq:rest} without its last term is the triangle inequality for the products that are not linear in $(a,b,e)$. It remains to count the roundings.
+
+\emph{Offsets.} A center $(i+(j+\frac12)/m)/N$ is computed by four operations; the error is below $3.1u$ for a number below $1$ and below $6.2u$ for one below $2$. The offset $\xi$ therefore has an absolute error below $(3.1+3.1+1+6.2)u<14u<1.6\cdot10^{-15}$, and so has $\eta$. These errors are multiplied by the slopes $g_x$ and $g_y$ and are not small compared with $\abs{g_0}$ when a slope is large. They are contained in $\kappa_g$: in the second term for $\xi$, and in the $10^{-12}$ in $\Delta_\om$ for $\eta$.
+
+\emph{All other roundings} give errors that are a multiple of $u$ times a sum of moduli of products, and by the Cauchy--Schwarz inequality each such sum is at most $[f][g]$. The multiples are at most: $60$ for the potential (the angle $2\pi x_0$ has an error below $38u$, the library adds $6u$, the exponentials $9u$, products and the conversion of $\la$ and $E$ the rest); $5$ for $Af$; $4$ for $g_0'$; $5$ for the wedge product; $10$ for the norms and the half widths; $12$ for the sum $\rho$; $4$ for the last sums. Together this is $100u[f][g]<1.2\cdot10^{-14}[f][g]$, less than the last term of \eqref{eq:rest}. If $\rho>[f][g]$, the lower bound is negative and the pair is refused, and in the upper bound the relative error of $\rho$ is below $10^{-14}$.
+\end{proof}
+If $z=(l+\rho)/m_0\le\frac12$, then
+\[ \Bigl|\log\abs W-\log m_0-\re\frac{af_a+bf_b+ef_e}{f_0}\Bigr|\le\frac{\rho}{m_0}+z^2 ;\]
+for $\frac12<z<1$ the right side is replaced by $z-\log(1-z)$. The quotient $\abs{c'\w At}/\abs{Ac\w t'}$ in \eqref{eq:check} is bounded in two ways: by numerator and denominator, and by the exponential of the difference of the two logarithms, where common slopes cancel. The second way is used only if the exponent is below $50$. The factor $1+10^{-9}$ and the summand $10^{-9}$ in $r'$ cover the rounding here, because $r$ itself is multiplied by $1+10^{-9}$ before use. By these bounds $\log k_\pm$ is on $Q$ an affine function of $(a,b,e)$ up to an error that is computed; the parts linear in $a$ and $b$ have mean zero, and the part linear in $e$ gives the slope. Each part gets a further $10^{-9}$, far more than its own rounding errors.
+
+\begin{thebibliography}{99}\small
+\bibitem{Avila} A. Avila, Global theory of one-frequency Schr\"odinger operators, Acta Math. 215 (2015), 1--54.
+\bibitem{Barez} S. Barez, Exponential dynamical localization for the kicked rotor at arbitrary kick strength, preprint 2612.06939, hexagonmath.org, December 2026.
+\bibitem{B1745} J. Bourgain, Positive Lyapounov exponents for most energies, in: Geometric Aspects of Functional Analysis, Lecture Notes in Math. 1745, Springer, 2000, 37--66.
+\bibitem{B87} J. Bourgain, On the spectrum of lattice Schr\"odinger operators with deterministic potential, J. Anal. Math. 87 (2002), 37--75.
+\bibitem{BGS} J. Bourgain, M. Goldstein, W. Schlag, Anderson localization for Schr\"odinger operators on $\mathbb Z$ with potentials given by the skew-shift, Comm. Math. Phys. 220 (2001), 583--621.
+\bibitem{DelyonSouillard} F. Delyon, B. Souillard, The rotation number for finite difference operators and its properties, Comm. Math. Phys. 89 (1983), 415--426.
+\bibitem{Furstenberg} H. Furstenberg, Strict ergodicity and transformation of the torus, Amer. J. Math. 83 (1961), 573--601.
+\bibitem{GF} M. Griniasty, S. Fishman, Localization by pseudorandom potentials in one dimension, Phys. Rev. Lett. 60 (1988), 1334--1337.
+\bibitem{HLSeff} R. Han, M. Lemm, W. Schlag, Effective multi-scale approach to the Schr\"odinger cocycle over a skew-shift base, Ergodic Theory Dynam. Systems 40 (2020), 2788--2853, \href{https://arxiv.org/abs/1803.02034}{arXiv:1803.02034}.
+\bibitem{HLSweyl} R. Han, M. Lemm, W. Schlag, Weyl sums and the Lyapunov exponent for the skew-shift Schr\"odinger cocycle, J. Spectr. Theory 10 (2020), 1139--1172, \href{https://arxiv.org/abs/1807.00233}{arXiv:1807.00233}.
+\bibitem{Herman} M.-R. Herman, Une m\'ethode pour minorer les exposants de Lyapounov et quelques exemples montrant le caract\`ere local d'un th\'eor\`eme d'Arnold et de Moser sur le tore de dimension 2, Comment. Math. Helv. 58 (1983), 453--502.
+\bibitem{Ishii} K. Ishii, Localization of eigenstates and transport phenomena in the one-dimensional disordered system, Progr. Theoret. Phys. Suppl. 53 (1973), 77--138.
+\bibitem{PIae} P. Ivanisvili (curator), The Lyapunov exponent of the skew-shift Schr\"odinger operator at small coupling: almost every frequency, 31 December 2026, \url{https://github.com/paatai/bourgain-problems}, problem 185.
+\bibitem{PIbulk} P. Ivanisvili (curator), The Lyapunov exponent of the skew-shift Schr\"odinger operator at small coupling: energies inside $(-2,2)$, December 2026, same place.
+\bibitem{PIedges} P. Ivanisvili (curator), Positive Lyapunov exponents near the edges of the spectrum of the skew-shift Schr\"odinger operator at small coupling, December 2026, same place.
+\bibitem{Johnson} R. A. Johnson, Exponential dichotomy, rotation number, and linear differential operators with bounded coefficients, J. Differential Equations 61 (1986), 54--78.
+\bibitem{KL} P. M. Kielstra, M. Lemm, On the finite-size Lyapunov exponent for the Schr\"odinger operator with skew-shift potential, Commun. Math. Sci. 18 (2020), 1305--1314, \href{https://arxiv.org/abs/1904.08871}{arXiv:1904.08871}.
+\bibitem{Kruger} H. Kr\"uger, Multiscale analysis for ergodic Schr\"odinger operators and positivity of Lyapunov exponents, J. Anal. Math. 115 (2011), 343--387.
+\bibitem{KrugerEx} H. Kr\"uger, An explicit skew-shift Schr\"odinger operator with positive Lyapunov exponent at small coupling, \href{https://arxiv.org/abs/1206.1362}{arXiv:1206.1362} (2012).
+\bibitem{Kuang} F. Kuang, Weak-coupling gap, transfer and transport bounds for the cosine skew shift, PC-1126, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/5505}, 23 December 2026.
+\bibitem{LastSimon} Y. Last, B. Simon, Eigenfunctions, transfer matrices, and absolutely continuous spectrum of one-dimensional Schr\"odinger operators, Invent. Math. 135 (1999), 329--367, \href{https://arxiv.org/abs/math-ph/9907023}{arXiv:math-ph/9907023}.
+\bibitem{LWS} C. Liang, Z. Wang, G. Sun, A positive Lyapunov exponent for the cosine skew shift at unit coupling, golden frequency and zero energy, 2026, \href{https://doi.org/10.5281/zenodo.25740753}{doi:10.5281/zenodo.25740753}.
+\bibitem{Pastur} L. A. Pastur, Spectral properties of disordered systems in the one-body approximation, Comm. Math. Phys. 75 (1980), 179--196.
+\bibitem{SW} Y. Shi, L. Wen, All coupling Anderson localization in the quantum kicked rotor model, \href{https://arxiv.org/abs/2611.18320}{arXiv:2611.18320} (2026).
+\bibitem{Tao} K. Tao, Non-perturbative positive Lyapunov exponent of Schr\"odinger equations and its applications to skew-shift, J. Differential Equations 266 (2019), 3559--3579, \href{https://arxiv.org/abs/1712.07900}{arXiv:1712.07900}.
+\bibitem{WPP} C. Wang, Y. Peng, D. Piao, Positivity and continuity of Lyapunov exponents for multi-frequency skew-shift Schr\"odinger operators, \href{https://arxiv.org/abs/2606.23316}{arXiv:2606.23316} (2026).
+\end{thebibliography}
+\end{document}

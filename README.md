@@ -222,6 +222,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Exact omnigenity on an irrational surface of a smooth plasma equilibrium forces quasisymmetry | `omnigenity-forces-quasisymmetry/` | complete |
 | The Prandtl number of a dilute monatomic gas is at most 2/3 | `prandtl-ceiling/` | complete |
 | How precisely can any pulse sequence measure T2? A sharp limit from the Bloch equations, and a common budget with T1 | `t2-precision-limit/` | complete |
+| A positive Lyapunov exponent at every energy for one cosine skew shift below unit coupling: a computer-assisted proof | `skew-shift-every-energy/` | complete |
 
 More papers are added when their last checks are done.
 
