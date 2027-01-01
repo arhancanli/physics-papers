@@ -279,6 +279,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | One local Hamiltonian on the kagome lattice from a gapped spin liquid to pair order at every doping | `one-hamiltonian-from-spin-liquid-to-pair-order/` | complete |
 | Pair order survives the Gutzwiller projection when the certainly filled momenta form a thin set | `pair-order-thin-filled-sets/` | complete |
 | Free spins 1/2 in a gapped two-dimensional magnet with Heisenberg exchange only: an existence proof | `spinons-from-heisenberg-exchange/` | complete |
+| Electrons with hopping and on-site repulsion only: a gapped Mott insulator without order, and states in which one removed electron is split into charge and spin. An existence proof | `mott-insulator-separated-hole/` | complete |
 
 More papers are added when their last checks are done.
 
