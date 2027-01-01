@@ -1,0 +1,294 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.15cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\up}{\uparrow}\newcommand{\dn}{\downarrow}
+\newcommand{\Z}{\mathbb Z}\newcommand{\C}{\mathbb C}\newcommand{\E}{\mathbb E}\newcommand{\vac}{|0\rangle}
+\newcommand{\ev}[1]{\langle #1\rangle}\newcommand{\nrm}[1]{\lVert #1\rVert}\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\Bd}{B^{\dagger}}\newcommand{\cd}{c^{\dagger}}\newcommand{\bS}{\mathbf S}\newcommand{\bsig}{\boldsymbol\sigma}\newcommand{\al}{\boldsymbol\alpha}
+\newcommand{\Pz}{\mathbf P}\newcommand{\cN}{\mathcal N}\newcommand{\vol}[1]{\lvert #1\rvert}
+\begin{document}
+\title[Pair order and certainly filled momenta]{Pair order survives the Gutzwiller projection\\ when the certainly filled momenta form a thin set}
+\author{\PaperAuthor}
+\date{1 January 2027}
+\begin{abstract}
+A projected superconducting state is a paired (BCS) state from which every configuration with a doubly occupied site has been deleted. We prove one law for such states on periodic lattices, in every dimension, for singlet, triplet and mixed pairs and any number of bands. Call a momentum certainly filled if the paired state is certain to hold an electron there. If the certainly filled momenta form a thin set, for example points, curves in two dimensions or surfaces in three, then the projected state has long-range pair order at every mean density $0<n<1$ that a bounded fugacity reaches, with a lower bound independent of the size of the lattice. For singlet pairs in one band every $0<n<1$ is reached under a mild condition. The projected $d$-wave state proposed for the copper oxides, with its node lines, is one case. The heart is a lemma with a five-step proof: a spin that forms a singlet with one site has exactly zero correlation with all others, hence a field of such singlets cannot consist of few momenta. The proof gives nothing for a projected normal Fermi sea, as it must. The law is about states, not about a Hamiltonian or a material.
+\end{abstract}
+\maketitle
+
+\section{In plain words}
+\noindent\textbf{The law in one sentence.} \emph{Take a paired state on a periodic lattice and delete all configurations in which a site holds two electrons: the pair condensate survives at every mean density strictly between zero and one electron per site, as long as the momenta at which the paired state is certain to hold an electron fill no volume} (precisely: they satisfy (A) or (B) of section~\ref{setting}, and the density is reached with a bounded fugacity).
+
+\smallskip\noindent\textbf{Why one asks.} In 1987 Anderson proposed such states for the copper oxides \cite{Anderson87}. Without the deletion the pairs condense. The deletion is a strong interaction; at one electron per site it freezes all motion of charge. Does the condensate survive when some sites are empty and the sample is infinitely large? For many states the answer has been read from Monte Carlo runs on finite lattices, state by state \cite{PRT01,Review}. The hard point are momenta that certainly hold an electron, as on the node lines of a $d$-wave state: there the amplitude $v_p/u_p$ of a pair is infinite.
+
+\smallskip\noindent\textbf{For whom this is useful.} For every group that uses projected states as trial states, for example for $t$-$J$ and Hubbard models on square, triangular, honeycomb or layered lattices. Whether the order survives at a given mean density, with an open number of electrons, can be read from one picture: draw the momenta where the gap vanishes \emph{inside} the Fermi sea. If they form points or lines (in three dimensions also surfaces), the order does not fade to zero with the size of the lattice, and a run of this kind that shows it fading points to a finite-size effect or an error. For runs with one fixed number of electrons the law says less (remark in section~\ref{order}). What remains for the computer is the \emph{strength} of the order. If they fill a volume, as in a normal Fermi sea, this law says nothing.
+
+\smallskip\noindent\textbf{What it does not say.} (1) It is about a \emph{state}. No Hamiltonian and no material is shown to have such a state, and nothing is said about stiffness, critical current or critical temperature. (2) Order means the mean over all distances, not the value at one given distance. (3) The number of electrons is open and a fugacity sets its mean; for a single fixed number see the remark in section~\ref{order}. (4) The proved lower bounds are tiny (section~\ref{checks}) and say nothing about the true size. (5) At exactly one electron per site there is no order. (6) If the certainly filled momenta have a positive volume, as in a normal Fermi sea, the law is silent, except when this volume is very small (section~\ref{stops}). Some very ragged sets of volume zero are not covered either.
+
+\smallskip\noindent\textbf{The idea.} Let $\Phi$ be the paired state. Everything hangs on one number: the weight of all configurations with exactly one doubly occupied site, compared with the weight of those with none. If the ratio is at most a constant times the number $V$ of sites, a thin set of momenta cannot destroy the order. Take one electron away from the double site and keep its spin in mind as an extra spin. It forms an exact singlet with the electron left behind. If the ratio were too large, the position of this singlet would be a wave made only of certainly filled momenta. The next section shows that this is impossible: the extra spin feels one site and no other, and to single out one site a wave needs momenta from everywhere.
+
+\smallskip\noindent\textbf{Nearest earlier work.} Our paper \cite{PO} has the case of square-summable pair functions, and the $d$-wave state with node lines on a lattice whose momenta avoid these lines, by other proofs; for fixed numbers of electrons it says more than the present law. Yunoki \cite{Yunoki} derived rigorous relations for projected BCS states that do not depend on the model; the abstract does not mention long-range order. We found no earlier proof of pair order for a class of projected states with certainly filled momenta (searches: section~\ref{earlier}).
+
+\smallskip\noindent The proofs in this paper were made by AI systems; no human specialist has checked them.
+
+\section{The heart: one spin, many sites, few momenta}\label{heart}
+Let $\Lambda=(\Z/L)^d$ be a periodic lattice. On some of its sites sits a spin $\frac12$, the others are empty. There is one more spin $\frac12$, the \emph{extra spin}, number $0$. For an occupied site $y$ let
+\[
+P_y=\tfrac14-\bS_0\cdot\bS_y
+\]
+be the projection onto the singlet of the extra spin and the spin at $y$; for an empty site $P_y=0$. A \emph{field} is a family $\eta=(\eta_y)_{y\in\Lambda}$ of state vectors of all these spins (and of anything else that may be present), with $\nrm\eta^2=\sum_y\nrm{\eta_y}^2$. It is a \emph{field of singlets} if $P_y\eta_y=\eta_y$ for every $y$: in the vector with label $y$ the extra spin is in a singlet with site $y$. Like a wave function, a field has momenta, $\eta_y=L^{-d/2}\sum_pe^{ipy}\hat\eta_p$. For a set $S$ of momenta let $Q_S$ be the projection that keeps the momenta in $S$. It acts on the label $y$, not on the spins. Let $S-S=\{p-p':p,p'\in S\}$.
+
+\begin{lemma}\label{S}
+Let $\kappa:\Lambda\to\C$ have $\kappa(0)=1$ and a Fourier transform that vanishes on $S-S$, and let $\nrm\kappa_1=\sum_R|\kappa(R)|$. Then for every field of singlets
+\[
+\nrm{(1-Q_S)\eta}\ \ge\ \frac{\nrm\eta}{2\nrm\kappa_1},\qquad\text{hence}\qquad \nrm{Q_S\eta}^2\le\Bigl(1-\frac1{4\nrm\kappa_1^2}\Bigr)\nrm\eta^2 .
+\]
+\end{lemma}
+\begin{proof}
+For a site $z$ let $B_z=-\bS_0\cdot\bS_z$ if $z$ is occupied and $B_z=0$ if it is empty. This operator acts on the spins only, and $\nrm{B_z}\le\frac34$.
+
+\emph{Step 1: the extra spin sees one site.} In $\eta_x$ the extra spin is in a singlet with the spin at $x$. In a singlet each of the two spins has no direction: $P_xS_0^iP_x=0$ for $i=1,2,3$. If $z\ne x$, then $S_z^i$ commutes with $P_x$, so
+\[
+\ev{\eta_x,B_z\eta_x}=-\sum_i\ev{\eta_x,\,S_z^i\,P_xS_0^iP_x\,\eta_x}=0\quad(z\ne x),\qquad \ev{\eta_x,B_x\eta_x}=\tfrac34\nrm{\eta_x}^2 .
+\]
+So for fixed $z$ the function $x\mapsto\ev{\eta_x,B_z\eta_x}$ is zero everywhere except at the one point $x=z$.
+
+\emph{Step 2: test with $\kappa$.} For two fields let $J(f,g)=\sum_z\sum_x\kappa(x-z)\ev{f_x,B_zg_x}$. By step 1 only $x=z$ contributes to $J(\eta,\eta)$, and $\kappa(0)=1$: $J(\eta,\eta)=\frac34\nrm\eta^2$.
+
+\emph{Step 3: few momenta give zero.} If $f$ and $g$ have only momenta in $S$, then for every fixed $z$ the function $x\mapsto\ev{f_x,B_zg_x}$ is a sum of waves $e^{i(p'-p)x}$ with $p,p'\in S$, because $B_z$ does not depend on $x$. The Fourier transform of $\kappa$ vanishes at all these differences, so the sum over $x$ is zero. Thus $J(Q_S\eta,Q_S\eta)=0$.
+
+\emph{Step 4: size.} $|J(f,g)|\le\frac34\sum_x\nrm{f_x}\nrm{g_x}\sum_z|\kappa(x-z)|\le\frac34\nrm\kappa_1\nrm f\nrm g$.
+
+\emph{Step 5: conclusion.} Let $b=(1-Q_S)\eta$ be the part with the other momenta. By steps 2, 3 and 4
+\[
+\tfrac34\nrm\eta^2=J(\eta,\eta)=J(b,\eta)+J(Q_S\eta,b)+0\le\tfrac34\nrm\kappa_1\nrm b\bigl(\nrm\eta+\nrm{Q_S\eta}\bigr)\le\tfrac32\nrm\kappa_1\nrm b\nrm\eta .
+\]
+Divide by $\frac32\nrm\kappa_1\nrm\eta$; the second statement follows from $\nrm{Q_S\eta}^2=\nrm\eta^2-\nrm b^2$.
+\end{proof}
+
+\noindent\textbf{In words.} One site is a point, and a point is made of all momenta. If the differences of the allowed momenta leave out a piece of the zone, no combination of them can be sharp at one site, and the field must have a definite share of other momenta. Without the singlet this is false: for a field with the extra spin up and all sites down one single momentum is enough.
+
+\smallskip\noindent\textbf{A good $\kappa$.} We measure distances in the zone by the largest component, modulo $2\pi$. Suppose the cube with centre $q$ and half side $r$ does not meet $S-S$, and $L\ge2\pi/r$. Let $k$ be the integer part of $rL/2\pi+\frac12$, $q'$ the grid point nearest to $q$, $D(x)=\sum_{l=0}^{k-1}e^{2\pi ilx/L}$ and $\kappa(R)=e^{iq'R}\prod_i|D(R_i)|^2/k^2$. Its Fourier transform lives within $(k-1)2\pi/L\le r-\pi/L$ of $q'$, so inside the cube; $\kappa(0)=1$; and $\nrm\kappa_1=(L/k)^d\le(4\pi/r)^d$. The gap in Lemma~\ref S then depends on $r$ and $d$ only, not on $L$.
+
+\smallskip\noindent\textbf{Several orbitals.} If every cell $R$ carries orbitals $a=1,\dots,m$, with site $y=(R,a)$ and Fourier transform in $R$ only, the lemma and its proof stay the same with $J=\sum_a\sum_{R,R'}\kappa(R-R')\ev{f_{R,a},B_{R',a}\,g_{R,a}}$. If the boundary conditions are antiperiodic in some directions, the products $\ev{f_x,B_zg_x}$ are still periodic, and nothing changes.
+
+\section{Setting and results}\label{setting}
+\noindent\textbf{Lattice.} Cells $R\in(\Z/L)^d$ of any Bravais lattice in its own coordinates, orbitals $a=1,\dots,m$; a site is a pair $y=(R,a)$, $V=mL^d$. In each direction the boundary condition is periodic or antiperiodic, the same for both spins, so that with $p$ also $-p$ is an allowed momentum. $c_p$ is the column of the $2m$ operators $c_{p,a\sigma}=L^{-d/2}\sum_Re^{-ipR}c_{R,a\sigma}$.
+
+\smallskip\noindent\textbf{Paired state.} $\Phi$ is normalised, and for every $p$ there are $2m\times2m$ matrices $U_p,V_p$ with
+\begin{equation}\label{bcs}
+U_p\,c_p\Phi=V_p\,\cd_{-p}\Phi,\qquad U_pU_p^*+V_pV_p^*=1 .
+\end{equation}
+This is the general translation-invariant paired state. For one orbital and singlets, $\Phi=\prod_p(u_p+v_p\cd_{p\up}\cd_{-p\dn})\vac$, one has $U_p=u_p$. Let $u(p)\in[0,1]$ be the smallest singular value of $U_p$; we assume that $(U_p,V_p)$ is given on the whole zone and does not depend on $L$. Where $u(p)>0$, $c_p\Phi=X_p\cd_{-p}\Phi$ with $X_p=U_p^{-1}V_p$ and $\nrm{X_p}=(u(p)^{-2}-1)^{1/2}\le1/u(p)$. The \emph{certainly filled} momenta are
+\[
+\cN=\{p:\ u\text{ comes arbitrarily close to }0\text{ in every neighbourhood of }p\},
+\]
+a closed set. With $\cN_\varepsilon$ the set of momenta at distance at most $\varepsilon$ from $\cN$, compactness gives $\inf\{u(p):p\notin\cN_\varepsilon\}>0$ for every $\varepsilon>0$. By $\vol{\cdot}$ we denote volume in the zone. We assume $\vol\cN=0$ and one of
+
+\smallskip
+\textup{(A)} the set of differences $\cN-\cN$ is not the whole zone;
+
+\textup{(B)} $\vol{\cN_\varepsilon}\log(1/\varepsilon)\to0$ along some sequence $\varepsilon\to0$.
+
+\smallskip\noindent(B) holds for every set of box dimension smaller than $d$: points, curves for $d\ge2$, surfaces for $d\ge3$.
+
+\smallskip\noindent\textbf{Projected state.} $P$ projects onto configurations with at most one electron per site. A fugacity $z>0$ multiplies the part of $\Phi$ with $N$ electrons by $z^{N/2}$; after normalisation this is the state $\Phi_z$, again of the form \eqref{bcs} with $X_p$ replaced by $zX_p$. We write $\Psi=P\Phi_z$, $W=\nrm\Psi^2$, $\ev\cdot$ for the expectation in $\Psi$, $n$ for the mean number of electrons per site and $\delta=1-n$ for the mean doping.
+
+\begin{theorem}[order]\label{law}
+Let $\vol\cN=0$ and let \textup{(A)} or \textup{(B)} hold. Then $P\Phi_z\neq0$ for all large $L$, and for all $n_0>0$ and $z_1\ge1$ there are $\varepsilon>0$ and $L_0$ with the following property. If $L\ge L_0$, $z\le z_1$ and $n\ge n_0$, then, with $u_z$ and $X_{z}=zX$ belonging to $\Phi_z$,
+\[
+|\ev{\Bd}|\ge\tfrac12nV\quad\text{for}\quad \Bd=\sum_{p:\,u_z(p)\ge\varepsilon}\cd_p\cdot X_{z,p}\,\cd_{-p},
+\]
+and the two-electron density matrix \textup{(}of trace $\ev{N(N-1)}/2$\textup{)} has an eigenvalue of at least $(n\varepsilon/4)^2V$.
+\end{theorem}
+
+\begin{theorem}[every density]\label{dens}
+Let there be one orbital and singlet pairs, $L$ even, and let $X$ be continuous outside $\cN$. Let $Q$ be half a reciprocal lattice vector, $Q\ne0$, with $\cN\cap(\cN+Q)=\emptyset$ and $X_p\ne X_{p+Q}$ for almost all $p$. Then for every $0<\delta<1$ there are $z_1$ and $L_0$ such that for every even $L\ge L_0$ the mean doping $\delta$ is reached with some $z\le z_1$, and by Theorem~\ref{law} the projected state has long-range pair order there.
+\end{theorem}
+
+\noindent For several orbitals we have no general condition of this kind; Theorem~\ref{law} then applies to whatever density a bounded fugacity gives.
+
+\begin{theorem}[partial projection]\label{part}
+In the situation of Theorem~\ref{law} let $0<g\le1$ and $\Psi_g=g^{D}\Phi_z$, where $D$ counts the doubly occupied sites. Let $\tilde c^\dagger_{y\sigma}=\cd_{y\sigma}\,g^{n_{y,-\sigma}}$ be the creator with a factor $g$ whenever it makes a double site. If the density of $\Psi_g$ is $n\ge n_0$ and $z\le z_1$, then $|\ev{\sum_{u_z(p)\ge\varepsilon}\tilde c^\dagger_p\cdot X_{z,p}\,\tilde c^\dagger_{-p}}_g|\ge\frac12nV$ for $L\ge L_0$, with $\varepsilon$ and $L_0$ independent of $g$.
+\end{theorem}
+
+\noindent\textbf{The usual $d$-wave state on the square lattice.} Here $u_p^2=\frac12(1+\xi_p/E_p)$, $v_p/u_p=\Delta_p/(\xi_p+E_p)$, $\Delta_p=\Delta(\cos p_1-\cos p_2)$, $E_p=(\xi_p^2+\Delta_p^2)^{1/2}$, with an even continuous band energy $\xi_p$. So $\cN$ consists of the parts of the two zone diagonals on which $\xi_p\le0$ (the end points included). This is a thin set for \emph{every} Fermi surface, closed around $(0,0)$ or around $(\pi,\pi)$, and (B) holds always. If the filled parts are $|s|\le k_F$ on $(s,s)$ and $(s,-s)$, then $\cN-\cN$ consists of the two diagonals up to $2k_F$ and the square $|q_1|+|q_2|\le2k_F$, so (A) holds as long as $k_F<\pi$, that is, $(\pi,\pi)$ is empty. Theorem~\ref{dens} applies with $Q=(\pi,\pi)$ if $k_F<\pi/2$: $X_p$ and $X_{p+Q}$ have opposite signs. For larger $k_F$ the same conclusion holds on lattices that are periodic in one direction and antiperiodic in the other (end of section~\ref{norm}).
+
+\smallskip\noindent\textbf{Other cases.} Fully gapped states ($\cN$ empty); extended $s$-wave with closed lines of zeros; $d+id$ with nearest-neighbour pairs on the triangular lattice, where $\cN$ consists of the centre of the zone and, if they lie inside the sea, its corners; $p$-wave and other triplet pairs with point or line nodes; point, line and surface nodes in three dimensions; several bands, where $\cN$ is the union over the bands.
+
+\section{Thin sets whose differences fill the zone}\label{thin}
+Under (B) the set $\cN-\cN$ may be the whole zone, and Lemma~\ref S says nothing. We need a second way. Let $\Pz$ be the operator $(\Pz\eta)_y=P_y\eta_y$ on fields.
+
+\begin{lemma}\label{U}
+Let $\mathcal B$ be a finite set of sites, $E$ a subspace of $\C^{\mathcal B}$ of dimension $D$, $Q$ the projection onto fields with values in $E$ as functions of the label, $l=\max_b\ev{b|Q|b}$. Then $\nrm{Q\Pz Q}\le\frac58+\frac32\sqrt{2l\log(2D)}$.
+\end{lemma}
+\begin{proof}
+Giving empty sites a spin in a fixed state only enlarges $\Pz$, so let all sites be occupied. Choose unit vectors $\al_b$, $b\in\mathcal B$, independently and uniformly on the sphere. Since $\E\alpha^i\alpha^j=\frac13\delta_{ij}$, $P_b=\frac14-\frac34\E(\bsig_0\cdot\al_b)(\bsig_b\cdot\al_b)$.
+
+Let $\varphi=Q\varphi$ be a unit field. For fixed $\al$ split $\varphi=\sum_\epsilon\varphi^\epsilon$ into the joint eigenvectors of the commuting operators $\bsig_b\cdot\al_b$, with eigenvalues $\epsilon_b=\pm1$. This concerns the spins on the sites only, so each $\varphi^\epsilon$ still has labels in $E$, and
+\[
+-\sum_b\ev{\varphi_b,(\bsig_0\cdot\al_b)(\bsig_b\cdot\al_b)\varphi_b}=-\sum_\epsilon\sum_b\epsilon_b\ev{\varphi^\epsilon_b,\bsig_0\cdot\al_b\,\varphi^\epsilon_b}\le Z(\al):=\max_{s_b=\pm1}\lambda_{\max}\Bigl(\sum_bs_bA_b\Bigr),
+\]
+with $A_b=Q|b\rangle\langle b|Q\otimes\bsig\cdot\al_b$ on $E\otimes\C^2$, a space of dimension $2D$ (all other spins are only a multiplicity). Hence $\ev{\varphi,\Pz\varphi}\le\frac14+\frac34\E Z$.
+
+Write $Z(\al)=\sup_f\sum_b|t_b(f)|$, where $f$ runs through the unit vectors of $E\otimes\C^2$ and $t_b(f)=\ev{f_b,\bsig\cdot\al_b f_b}$. For a spinor $f_b$ this is $|f_b|^2$ times the cosine of a uniformly distributed direction, so $\E|t_b(f)|=\frac12|f_b|^2$ and $\sum_b\E|t_b(f)|=\frac12$. With independent random signs $\xi_b$, symmetrisation gives $\E Z\le\frac12+2\,\E\sup_f\sum_b\xi_b|t_b(f)|$. The modulus can be dropped: for any functions $G$ and $t$ of $f$ and one sign $\xi$,
+\begin{align*}
+\E_\xi\sup_f\bigl(G+\xi|t|\bigr)&=\tfrac12\sup_{f,f'}\bigl(G(f)+G(f')+|t(f)|-|t(f')|\bigr)\\
+&\le\tfrac12\sup_{f,f'}\bigl(G(f)+G(f')+|t(f)-t(f')|\bigr)=\E_\xi\sup_f(G+\xi t);
+\end{align*}
+apply this to one sign after the other (this is the contraction principle \cite{LT}). So $\E Z\le\frac12+2\,\E\lambda_{\max}(\sum_b\xi_bA_b)$. For fixed Hermitian matrices $A_b$ of size $2D$ and random signs, Lemmas 3.4 and 4.3 of \cite{Tropp} give $\E\operatorname{tr}\exp(\theta\sum_b\xi_bA_b)\le2D\,e^{\theta^2v/2}$ with $v=\nrm{\sum_bA_b^2}$ for $\theta>0$; by Jensen's inequality $\E\lambda_{\max}(\sum_b\xi_bA_b)\le\theta^{-1}\log(2D)+\theta v/2$, which is $(2v\log2D)^{1/2}$ for the best $\theta$. Here $A_b^2=\ev{b|Q|b}\,Q|b\rangle\langle b|Q\otimes1$, so $\sum_bA_b^2\le lQ\otimes 1$ and $v\le l$. Together $\E Z\le\frac12+2\sqrt{2l\log2D}$.
+\end{proof}
+
+\noindent A set of momenta of volume share $l$ in a box of side $M$ has $D\approx mlM^d$. Thus the lemma is useful if $l\log M$ is small. This is where the logarithm in (B) comes from. The next lemma carries the bound from one box to a torus of any size.
+
+\begin{lemma}[windows]\label{W}
+Let $2\le M\le L$, $\rho=\mathcal R/M\le\pi$ and let all momenta in $S$ lie in $\cN_{\rho/2}$. Then $\nrm{\Pz Q_S}\le\sqrt{\mu}+\tau$ with $\tau=\sqrt d\,\pi^2/\mathcal R$, $\mu=\frac58+\frac32\sqrt{2l\log(2mlM^d)}$ and $l=(2\pi)^{-d}\vol{\cN_{\rho+\pi/M}}$.
+\end{lemma}
+\begin{proof}
+Let $\mathcal B$ be the box $\{0,\dots,M-1\}^d$ and $k(b)=\prod_i\sqrt{2/M}\sin(\pi b_i/M)$, so $\sum_bk(b)^2=1$. For a cell $R$ look at $\eta$ through the window at $R$: $\varphi^R_{b,a}=k(b)\,\eta_{(R+b,a)}$. Then $\sum_R\nrm{\varphi^R}^2=\nrm\eta^2$, and since $\Pz$ does not mix labels, also $\sum_R\nrm{\Pz\varphi^R}^2=\nrm{\Pz\eta}^2$.
+
+Let $G$ be the set of points $q$ of the grid $(2\pi\Z/M)^d$ with distance at most $\rho$ from $\cN$, $E$ the span of the waves $e^{iqb}$, $q\in G$, on $\mathcal B$, tensored with $\C^m$, and $Q_E$ its projection. Its dimension is $m|G|$, and $\ev{b|Q_E|b}=|G|/M^d\le l$, because the cubes of side $2\pi/M$ around the points of $G$ are disjoint and lie in $\cN_{\rho+\pi/M}$.
+
+For $\eta=Q_S\eta$, Parseval's identity in $R$ gives $\sum_R\nrm{(1-Q_E)\varphi^R}^2=\sum_{p\in S}m(p)\nrm{\hat\eta_p}^2$ with $m(p)=M^{-d}\sum_{q\notin G}|\hat k(q-p)|^2$ and $\hat k(r)=\sum_bk(b)e^{-irb}$. If $q\notin G$ and $p\in\cN_{\rho/2}$, some component has $|q_i-p_i|>\rho/2$ modulo $2\pi$. In one dimension let $f(b)=k(b)e^{ipb}$ on $\Z/M$. Then $f(b)-e^{ip}f(b-1)$ has modulus $|k(b)-k(b-1)|$, also at $b=0$ because $k(0)=0$ and $k(M-1)=k(1)$; so
+\[
+\frac1M\sum_q4\sin^2\tfrac{q-p}2\,|\hat k(q-p)|^2=\sum_b|k(b)-k(b-1)|^2=4\sin^2\tfrac\pi{2M}\le\frac{\pi^2}{M^2} .
+\]
+For $\rho/2\le|x|\le\pi$ one has $4\sin^2(x/2)\ge\rho^2/\pi^2$. Hence $m(p)\le d\pi^4/(M\rho)^2=\tau^2$. Finally $\nrm{\Pz\varphi^R}\le\nrm{\Pz Q_E}\nrm{\varphi^R}+\nrm{(1-Q_E)\varphi^R}$, $\nrm{\Pz Q_E}^2=\nrm{Q_E\Pz Q_E}\le\mu$ by Lemma~\ref U, and the triangle inequality for the sum over $R$ gives the claim.
+\end{proof}
+
+\noindent\textbf{Consequence (uniform gap).} \emph{Under \textup{(A)} or \textup{(B)} there are $\rho>0$, $\mu_*<1$ and $L_0$ that depend only on $\cN$, $d$, $m$ with $\nrm{Q_S\eta}^2\le\mu_*\nrm\eta^2$ for all fields of singlets, all $L\ge L_0$ and all sets $S$ of momenta in $\cN_{\rho}$.} Under (A) the set $\cN-\cN$ is compact and misses some cube of half side $2r$; for $S\subset\cN_{r/2}$ the set $S-S$ misses the cube of half side $r$: Lemma~\ref S. Under (B) take $\mathcal R=100\sqrt d$, so $\tau<0.1$, and for $\varepsilon$ in the sequence let $M$ be the smallest integer with $(\mathcal R+\pi)/M\le\varepsilon$. Then $l\log(2mlM^d)\to0$, and since $\sqrt{5/8}+0.1<1$ one fixed small $\varepsilon$ is enough: Lemma~\ref W with this one $M$ holds for all $L\ge M$. Here $\nrm{Q_S\eta}=\nrm{Q_S\Pz\eta}\le\nrm{\Pz Q_S}\nrm\eta$.
+
+\smallskip\noindent Put $e=\inf\{u(p):p\notin\cN_\rho\}>0$ and $C=1/(e^2(1-\mu_*))$.
+
+\section{States with one doubly occupied site}\label{double}
+In this section $z=1$. Let $\Phi_j$ be the part of $\Phi$ with exactly $j$ doubly occupied sites, so $\Phi_0=\Psi$.
+\begin{lemma}\label{one}
+$2\nrm{\Phi_1}^2\le C(2-n)V\,W$.
+\end{lemma}
+\begin{proof}
+Let $\Phi^{[y]}$ be the part of $\Phi$ with $y$ doubly occupied and no other double site, and $\eta_y=\sum_\sigma|\sigma\rangle\otimes c_{y\sigma}\Phi^{[y]}$, where $|\sigma\rangle$ is the state of an extra spin. Write $\Phi^{[y]}=\cd_{y\up}\cd_{y\dn}\chi_y$ with $y$ empty in $\chi_y$. Then
+\[
+\eta_y=|{\up}\rangle\otimes\cd_{y\dn}\chi_y-|{\dn}\rangle\otimes\cd_{y\up}\chi_y ,\qquad \nrm{\eta_y}^2=2\nrm{\Phi^{[y]}}^2 :
+\]
+$\eta$ is a field of singlets, and $\nrm\eta^2=2\nrm{\Phi_1}^2$. Nothing was assumed here about the pairs being singlets.
+
+A creator cannot remove a double occupancy, an annihilator removes at most one. So $P\cd=P\cd P$ and $Pc_{y\sigma}\Phi=c_{y\sigma}\Psi+c_{y\sigma}\Phi^{[y]}$. Let $\eta_p$ be the column of the components $L^{-d/2}\sum_Re^{-ipR}c_{R,a\sigma}\Phi^{[R,a]}$ of $\hat\eta_p$. Applying $P$ to \eqref{bcs} we get
+\begin{equation}\label{rel}
+U_p\,\eta_p=-U_p\,c_p\Psi+V_p\,P\cd_{-p}\Psi .
+\end{equation}
+Since $(-U_p,V_p)$ has norm one, $u(p)^2\nrm{\eta_p}^2\le\nrm{c_p\Psi}^2+\nrm{P\cd_{-p}\Psi}^2$. Summed over $p$ the right side is $nVW+2(1-n)VW$: one for each electron and two for each empty site. So
+\begin{equation}\label{sum}
+\sum_pu(p)^2\nrm{\eta_p}^2\le(2-n)VW .
+\end{equation}
+Let $S$ be the allowed momenta in $\cN_\rho$. Then $(1-\mu_*)\nrm\eta^2\le\sum_{p\notin S}\nrm{\eta_p}^2\le e^{-2}(2-n)VW$.
+\end{proof}
+
+\section{Order}\label{order}
+\begin{proof}[Proof of Theorem~\ref{law}]
+Let $z=1$; the general case is at the end. For $\varepsilon>0$ let $T$ be the set of allowed momenta with $u(p)<\varepsilon$ and $w=m|T|/V$ their share. The number of electrons $\hat N=\sum_p\cd_p\cdot c_p$ commutes with $P$, so $\hat N\Psi=\sum_pP\,\cd_p\cdot c_p\Phi$. If $p\notin T$, insert $c_p\Phi=X_p\cd_{-p}\Phi$ and use $P\cd\cd=P\cd\cd P$; if $p\in T$, use $P\cd_p\cdot c_p\Phi=P\cd_p\cdot Pc_p\Phi$. This gives the identity
+\begin{equation}\label{id}
+\hat N\Psi=P\Bd\Psi+\sum_{p\in T}P\,\cd_p\cdot(c_p\Psi+\eta_p) .
+\end{equation}
+Take the scalar product with $\Psi$. Since $\sum_{p\in T}\nrm{c_p\Psi}^2\le2m|T|W=2wVW$, Cauchy--Schwarz and Lemma~\ref{one} give
+\begin{equation}\label{ord}
+\Bigl|\frac{\ev{\Bd}}V-n\Bigr|\ \le\ 2w+\sqrt{2w\,C\,(2-n)} .
+\end{equation}
+\emph{The constant $C$ does not depend on $\varepsilon$, and $w$ goes to $0$ with $\varepsilon$:} if $\varepsilon<\inf\{u(p):p\notin\cN_{\rho'}\}$, then $T\subset\cN_{\rho'}$ and $w\le(2\pi)^{-d}\vol{\cN_{\rho'+\pi/L}}$, which for large $L$ and small $\rho'$ is as small as we like, because $\cN$ is closed and $\vol\cN=0$. So for $n\ge n_0$ there is an $\varepsilon$ for which the right side is at most $n/2$ for all large $L$.
+
+For the eigenvalue write $\Bd=\sum_{ij}h_{ij}\cd_i\cd_j$ with an antisymmetric $h$ ($X_{-p}^{T}=-X_p$ follows from \eqref{bcs} and $c_{p,i}c_{-p,j}=-c_{-p,j}c_{p,i}$; for the same reason the matrix with the rows $(U_p,-V_p)$ and $(-\overline{V_{-p}},\overline{U_{-p}})$ is unitary, so $u(-p)=u(p)$ and $T=-T$). Then $\Bd=\sqrt2\,\nrm h\,b^\dagger$ with a normalised pair creator $b^\dagger$, $\nrm h^2=\sum_{p\notin T}\operatorname{tr}X_p^*X_p\le2V/\varepsilon^2$, and $\ev{b^\dagger b}\ge|\ev{\Bd}|^2/(2\nrm h^2)\ge(n\varepsilon/4)^2V$.
+
+General $z$: $u_z^2=u^2/(u^2+z^2(1-u^2))$, so $u_z\ge u/\max(1,z)$. The set $\cN$ is the same, $C$ is replaced by $C\max(1,z^2)$, and $\{u_z<\varepsilon\}\subset\{u<\varepsilon\max(1,z)\}$. For $z\le z_1$ all estimates are uniform. That $P\Phi_z\ne0$ is shown in section~\ref{norm}.
+\end{proof}
+
+\begin{remark}[the open number is not the source of the order]
+Let $a=(n\varepsilon/4)^2$. The operator $b^\dagger b$ conserves the number of electrons and satisfies $b^\dagger b\le N/2\le V/2$ \cite{Yang}. So the parts of $\Psi$ with a fixed number $N$ in which $b^\dagger b$ has an expectation of at least $aV/2$ carry at least the share $a$ of the whole weight, for every $L\ge L_0$. We do not know whether all $N$ near $nV$ belong to them.
+\end{remark}
+
+\section{Norm and fugacity}\label{norm}
+\begin{lemma}\label{rec}
+For $j\ge0$, $(j+1)\nrm{\Phi_{j+1}}^2\le CV\bigl(2\nrm{\Phi_j}^2+\nrm{\Phi_{j-1}}^2\bigr)$ \textup{(}$\Phi_{-1}=0$\textup{)}. Hence $\nrm{P\Phi}^2\ge e^{-(2C+1)V}$.
+\end{lemma}
+\begin{proof}
+Repeat the proof of Lemma~\ref{one} with the projection onto exactly $j$ double sites in place of $P$. The field is $\eta_y=\sum_\sigma|\sigma\rangle\otimes c_{y\sigma}(\text{part of }\Phi_{j+1}\text{ with }y\text{ double})$; double sites carry no spin and count as empty for $P_z$; $\nrm\eta^2=2(j+1)\nrm{\Phi_{j+1}}^2$. On the right of \eqref{rel} stand annihilators on the single sites of $\Phi_j$, creators on the empty sites of $\Phi_j$ and creators on the single sites of $\Phi_{j-1}$; the last two are added with $\nrm{a+b}^2\le2\nrm a^2+2\nrm b^2$. In place of $(2-n)VW$ we get $4V\nrm{\Phi_j}^2+2V\nrm{\Phi_{j-1}}^2$. With $K=2C+1$ induction gives $\nrm{\Phi_j}^2\le\frac{(KV)^j}{j!}\nrm{\Phi_0}^2$: the step needs $2C+Cj/(KV)\le K$, true for $j\le V$. Sum over $j$: $1\le e^{KV}\nrm{\Phi_0}^2$.
+\end{proof}
+
+\noindent\textbf{Small fugacity gives small density.} \emph{For every $n_1>0$ there are $z_0>0$ and $L_0$ such that $P\Phi_z$ has density below $n_1$ for $z\le z_0$, $L\ge L_0$.} For $z\le1$ Lemma~\ref{rec} holds with one and the same $K$. In $\Phi_z$ the electrons sit in $V$ independent pairs of modes; a pair is present with probability at most $z^2/e_1^2$ if its momenta have $u\ge e_1$, and the others are a share $w(e_1)$. So for $s\ge1$ the probability of $N\ge\frac12n_1V$ in the normalised projected state is at most $\exp V[K-\frac12n_1\log s+2w(e_1)\log s+(s^2-1)z^2/e_1^2]$. Choose $e_1$ with $w(e_1)\le n_1/8$, then $s$ with $\frac14n_1\log s=K+2$, then $z_0$ with $(s^2-1)z_0^2\le e_1^2$: the probability is at most $e^{-V}$, and the density at most $\frac12n_1+e^{-V}$.
+
+\begin{proof}[Proof of Theorem~\ref{dens}]
+Let $W_N$ be the weight of the part of $P\Phi$ with $N$ electrons. We show: \emph{there are $c$ and, for $L\ge L_0$, a number $N_*\ge(1-\frac\delta2)V$ with $W_{N_*}\ge e^{-cV}$.} This is enough: $F(t)=\log\sum_Ne^{tN}W_N$ is convex, $F(0)\le0$, and $F'(t)$ is the mean number of electrons at fugacity $z=e^t$. If $F'(t)<(1-\delta)V$ up to $t=t_1$, then $t_1N_*-cV\le F(t_1)\le(1-\delta)Vt_1$, so $t_1\le2c/\delta$. The density is continuous in $z$ and small for small $z$; hence doping $\delta$ is reached with $z\le z_1=e^{2c/\delta}$.
+
+To bound $W_{N_*}$ keep only configurations with up electrons on the sites with $e^{iQy}=1$ and down electrons on the others; $P$ does not act on them. The block of the matrix $X(x-y)=V^{-1}\sum_pX_pe^{ip(x-y)}$ between the two halves has the singular values $\frac12|X_p-X_{p+Q}|$, one for each of the $V/2$ classes $\{p,p+Q\}$. By the Cauchy--Binet formula the weight of all such configurations with $k$ pairs is
+\begin{equation}\label{cb}
+\sum_{|K|=k}\ \prod_{K}\frac{\chi_p^2}4\prod_{\text{not }K}u_p^2u_{p+Q}^2,\qquad \chi_p=|u_{p+Q}v_p-u_pv_{p+Q}| ,
+\end{equation}
+summed over sets $K$ of $k$ classes; by continuity this holds also if some $u_p=0$. Since $\cN$ and $\cN+Q$ are closed and disjoint, $\max(u_p,u_{p+Q})\ge c_1>0$. If $u_p<c_1/4$, then $|v_p|>0.96$ and $\chi_p\ge0.96c_1-\frac14c_1>\frac12c_1$; so $\chi_p<\frac12c_1$ implies $u_p,u_{p+Q}\ge\frac14c_1$. Let $K$ be the set of classes with $\chi_p\ge c_2$, $c_2\le\frac12c_1$. Every factor in \eqref{cb} is bounded below. Outside the null set $\cN\cup(\cN+Q)$ the function $\chi$ is continuous, and it vanishes only where $X_p=X_{p+Q}$; so for small $c_2$ and large $L$ we have $N_*=2|K|\ge(1-\frac\delta2)V$.
+\end{proof}
+
+\noindent\textbf{The $d$-wave state with any Fermi surface.} Let $\xi$ be any even continuous function, $L$ even, and let the lattice be periodic in one direction and antiperiodic in the other. \emph{Then every mean doping $0<\delta<1$ is reached with $z\le(8E/\sqrt3\Delta)^{1/\delta}$, $E=\max_pE_p$.} With $u_p=\cos\theta_p$, $|v_p|=\sin\theta_p$ we have $u_p|v_p|=|\Delta_p|/2E_p$, so $\theta_p$ and $\theta_{p+Q}$ lie in $[s,\frac\pi2-s]$ with $\sin s=|\Delta_p|/2E\le\frac12$. Since $\Delta_{p+Q}=-\Delta_p$, $\chi_p=\sin(\theta_p+\theta_{p+Q})\ge\sin2s\ge\frac{\sqrt3}2|\Delta_p|/E$. By \eqref{cb} with all classes, $W_V\ge\prod_p\frac{\sqrt3}4|\Delta_p|/E$. Here $|\Delta_p|=\frac\Delta2\,|2\sin\frac{p_1+p_2}2|\,|2\sin\frac{p_1-p_2}2|$, and on this grid $\prod_{p_2}|2\sin\frac{p_1\pm p_2}2|=\prod_{k=0}^{L-1}2\sin\frac{\pi(k+1/2)}L=2$ for each $p_1$. So $W_V\ge4^L(\sqrt3\Delta/8E)^V$. Now use the convexity argument with $N_*=V$. (A bound of this kind with a slightly larger constant is in \cite{PO}.)
+
+\section{Partial projection}\label{partial}
+\begin{proof}[Proof of Theorem~\ref{part}]
+Let $z=1$; the rest is as before. Moving $g^D$ through the operators gives $g^D\cd_{y\sigma}\Phi=\tilde c^\dagger_{y\sigma}\Psi_g$ and $g^Dc_{y\sigma}\Phi=(a_{y\sigma}+g^{-1}d_{y\sigma})\Psi_g$, where $a$ and $d$ are the parts of $c$ that act on singly and on doubly occupied sites. As in \eqref{id},
+\[
+\hat N\Psi_g=\sum_{p\notin T}\tilde c^\dagger_p\cdot X_p\tilde c^\dagger_{-p}\Psi_g+\sum_{p\in T}\tilde c^\dagger_p\cdot(a_p+g^{-1}d_p)\Psi_g .
+\]
+Since $\tilde c_{y\sigma}$ and $\tilde c^\dagger_{y'\sigma}$ anticommute for $y\ne y'$ and $\{\tilde c_{y\sigma},\tilde c^\dagger_{y\sigma}\}=g^{2n_{y,-\sigma}}\le1$, each component of $\tilde c_p$ has norm at most one. So $\sum_{p\in T}\nrm{\tilde c_p\Psi_g}^2\le2wV\nrm{\Psi_g}^2$. The part of $\Psi_g$ with $j$ double sites is $g^j\Phi_j$; multiplying Lemma~\ref{rec} by $g^{2j+2}$ and summing over $j$ gives $\ev D_g\le3Cg^2V$. Hence $\sum_p\nrm{(a_p+g^{-1}d_p)\Psi_g}^2\le(V+2g^{-2}\ev D_g)\nrm{\Psi_g}^2\le(1+6C)V\nrm{\Psi_g}^2$, and the dressed pair amplitude per site differs from $n$ by at most $(2w(1+6C))^{1/2}$, whatever $g$ is.
+\end{proof}
+\noindent For $g=1$ the dressed pairs are ordinary pairs, for $g\to0$ they are pairs of projected electrons. For ordinary pairs $\cd\cd$ in $\Psi_g$ the same proof gives order only for $g$ near $0$ and near $1$, where the two kinds differ by a small multiple of $V$. At density one, $z$ has to grow without bound as $g\to0$, and the uniform statement ends.
+
+\section{Where the law stops}\label{stops}
+\noindent\textbf{The normal Fermi sea.} Fill a set $S$ of momenta of positive volume with both spins and leave the others empty. If $S-S$ misses a piece of the zone, Lemma~\ref S and the bound on one double site remain true: they speak about double occupancy, not about pairs. \emph{The proof stops at exactly one place, line \eqref{ord}.} There are no pairs, $\ev{\Bd}=0$, while $n=2|S|/V$ and $w=|S|/V$ for every $\varepsilon\le1$; the line reads $n\le n+\dots$ and gives nothing. A set $\cN$ of volume zero cannot run into this, since then $w\to0$ as $\varepsilon\to0$. Nothing like the law can hold for all sets of positive volume: for a sea with one spin direction $P$ does nothing, and the largest eigenvalue of the two-electron density matrix is $1$. A small sea next to many pairs is allowed: under (A) the order is there as soon as $n>2w+(2wC(2-n))^{1/2}$ for some $\varepsilon$, with $S$ in Lemma~\ref{one} the momenta with $u<e$ for a suitable $e>0$.
+
+\smallskip\noindent\textbf{How many filled momenta are too many?} At finite size there is an exact answer: half of them.
+\begin{theorem}\label{half}
+Let there be one orbital, $V$ sites, and $S$ any set of momenta. There is a field of singlets, not zero, with all momenta in $S$ if and only if $2|S|>V$.
+\end{theorem}
+\begin{proof}
+Let $a_y=(e^{ipy})_{p\in S}$ and $r(Y)=\operatorname{rank}\{a_y:y\in Y\}$. Since $Q_S\le1$, $r(Y)\ge|S||Y|/V$, and the same for subsets of $S$. We use the theorem of Edmonds and Nash-Williams \cite{Edmonds,NW}: the largest size of $A\cup B$ with $\{a_y\}_{A}$ and $\{a'_y\}_{B}$ independent is $\min_Y[r(Y)+r'(Y)+V-|Y|]$.
+
+Let $2|S|>V$. Choose $S_1,S_2\subset S$ with $|S_1|+|S_2|=V+1$; fill $S_1$ with up and $S_2$ with down electrons. The minimum for $(S_1,S_2)$ is $V$, so some bases $A$, $B$ cover all sites and share one. Hence this state $\Phi$ has a configuration with exactly one double site. All its configurations have at least one, $P\Phi=0$, and $\eta_y=\sum_\sigma|\sigma\rangle\otimes Pc_{y\sigma}\Phi$ is a field of singlets, not zero, with momenta in $S_1\cup S_2$.
+
+Let $2|S|\le V$ and let $\eta=Q_S\eta$ be a field of singlets; empty sites may be given any spin. Measure the spin at every site $y$ along its own axis $\al_y$. Each outcome leaves a field $\varphi_y\in\C^2$ of the extra spin, with momenta in $S$ and $\varphi_y$ orthogonal to one of the two spinors $\nu_y=(s_y,t_y)$ belonging to $\pm\al_y$. So $\varphi$, a vector in $\C^{2|S|}$, is orthogonal to the $V$ vectors $a_y\otimes\nu_y$ (up to complex conjugation). These span $\C^{2|S|}$ for almost all axes: a determinant of $2|S|$ of them is $\sum\pm\prod_As_y\prod_Bt_y\det a_A\det a_B$ over the splittings $A\cup B$ of the chosen sites, different splittings give different monomials, and for a suitable choice of sites one product $\det a_A\det a_B$ is not zero, since $2r(Y)+V-|Y|\ge2|S|$ for all $Y$. Each of the $2^V$ outcomes excludes a null set of axes only. For one good choice all $\varphi$ vanish, so $\eta=0$.
+\end{proof}
+\noindent What is missing for a law with positive volume is a gap that does not depend on $V$ when $|S|/V$ stays below one half. On rings of $7$ and $8$ sites with $S=\{0,1,3\}$ and $\{0,1,2,3\}$ (in units $2\pi/V$) the largest possible value of $\nrm{Q_S\eta}^2/\nrm\eta^2$ is $0.862$ and $0.905$.
+
+\smallskip\noindent\textbf{Further limits.}
+\emph{One electron per site:} each site has a sharp occupation and $\ev{\cd_x\cd_{x'}c_{y'}c_y}$ vanishes unless $\{x,x'\}=\{y,y'\}$; no order. In Theorem~\ref{dens} the bound for $z$ and all constants get worse without limit as $\delta\to0$.
+\emph{Pairs on one site:} adding a constant to $X_p$ changes $P\Phi$ by a factor only, because it adds pairs that $P$ deletes. If $X_p$ is constant, $P\Phi$ is the empty lattice and no density is reached; if $X_p$ is constant on a part of the zone, large densities may be out of reach. The condition $X_p\ne X_{p+Q}$ excludes this.
+\emph{Product states:} pairs frozen inside separate cells, each cell in a superposition of ``empty'' and ``one pair'', satisfy the law: the cells share one phase.
+\emph{A completely filled band} makes $\cN$ the whole zone; a flat band as such is no obstacle, since only the occupations matter, not the energies.
+\emph{One dimension:} the theorems hold for $d=1$. This contradicts nothing: theorems against order in one dimension are about ground states or thermal states of Hamiltonians, and here no Hamiltonian is given.
+\emph{Triplet pairs of one spin direction} never doubly occupy a site, and the law is that of the ordinary BCS state.
+\emph{Open:} sets $\cN$ of volume zero for which (A) and (B) both fail.
+
+\section{Checks and the size of the constants}\label{checks}
+\noindent\textbf{Exact sums.} \texttt{programs/exact\_sums.py} builds the states in the full space of $9$ and $10$ sites and sums over all configurations, in double precision: (i) $d+id$ on the triangular lattice with $3\times3$ sites, the centre of the zone certainly filled; (ii) two orbitals in five cells, one band certainly filled at two momenta, all other amplitudes and orbitals random (singlets and triplets mixed); (iii) a square cluster of ten sites with a gap $\cos p_1+\cos p_2-\frac12$, whose closed node line meets four momenta. In all three \eqref{rel}, \eqref{id} and the zero correlation of step 1 hold up to rounding errors below $10^{-11}$, and the inequalities \eqref{sum}, \eqref{ord}, Lemmas~\ref{one} and \ref{rec} hold; in (i) also the identity of section~\ref{partial} for $g=0.6$ and $0.2$, in (iii) also \eqref{cb}. On such small lattices a few momenta are a large share, so \eqref{ord} is a test of the algebra, not of order at infinite size. The program also tests Theorem~\ref{half} on seven sets on rings of 7 to 9 sites. Controls behave as they must: for the normal sea the pair part is $0$ and ``at least $n/2$'' is false; the spin of an electron taken from a \emph{singly} occupied site is correlated with other sites; without the singlet one momentum is enough.
+
+\smallskip\noindent\textbf{Size of the constants.} \texttt{programs/constants.py} evaluates Lemma~\ref S and \eqref{ord} for the $d$-wave state with $\xi_p=-2(\cos p_1+\cos p_2)+1.2\cos p_1\cos p_2-\mu$ on an infinite lattice (grids, double precision, not rigorous). For $\Delta=1$, $\mu=-0.834$ one gets $\nrm\kappa_1\approx100$ and $C\approx1.2\cdot10^5$ (for $L\to\infty$, with a kernel made from a diamond around $(\pi,\pi)$). If the projected state has density $0.875$, the largest eigenvalue is at least about $10^{-9}\,V$; for $\mu=-1.217$ and density $0.75$ about $7\cdot10^{-9}\,V$. Such numbers only show that the constants can be computed. They are no estimates of the true order.
+
+\section{Earlier work}\label{earlier}
+The states are Anderson's \cite{Anderson87}; the review \cite{Review} describes their use, and \cite{PRT01} is a Monte Carlo study of their order as a function of doping. Rigorous relations for projected BCS states are in \cite{Yunoki}. Petrica \cite{Petrica} studies the projection onto one electron per site and its partial version; the abstract does not mention doping or pair order. Our paper \cite{PO} contains the two special cases named in section~1, and for nearest-neighbour pairs a machine-checked proof; nothing in the present paper is machine-checked. Lemma~\ref U uses the contraction principle and a bound for random matrix series, Theorem~\ref{half} the matroid union theorem; these are standard. We searched on 1 January 2027 in the indexes of DataCite and Crossref, in the title lists of arXiv for November and December 2026 and by one web search, with the words of the theorems, and found no such law. Preprint servers that these sources do not cover were not searched.
+
+\begin{thebibliography}{99}\small
+\bibitem{Anderson87} P. W. Anderson, \emph{The resonating valence bond state in La$_2$CuO$_4$ and superconductivity}, Science \textbf{235}, 1196 (1987).
+\bibitem{Review} B. Edegger, V. N. Muthukumar, C. Gros, \emph{Gutzwiller-RVB theory of high-temperature superconductivity}, Adv. Phys. \textbf{56}, 927 (2007), arXiv:0707.1020.
+\bibitem{PRT01} A. Paramekanti, M. Randeria, N. Trivedi, \emph{Projected wavefunctions and high temperature superconductivity}, Phys. Rev. Lett. \textbf{87}, 217002 (2001), arXiv:cond-mat/0101121.
+\bibitem{PO} A. Canli, \emph{Pair order survives the Gutzwiller projection, also for $d$-wave pairs with nodes}, version 2, 1 January 2027, folder \texttt{pair-order-of-projected-bcs-states} in \PaperDataLink.
+\bibitem{Yunoki} S. Yunoki, \emph{Coherent inverse photoemission spectrum for Gutzwiller projected superconductors}, arXiv:cond-mat/0508015 (2005).
+\bibitem{Petrica} G. Petrica, \emph{Gutzwiller projection of spin-1/2 free-fermion states: Lee-Yang zeros, defect-gas field theory, and phase classification}, arXiv:2612.24724 (2026).
+\bibitem{Yang} C. N. Yang, \emph{Concept of off-diagonal long-range order and the quantum phases of liquid He and of superconductors}, Rev. Mod. Phys. \textbf{34}, 694 (1962).
+\bibitem{LT} M. Ledoux, M. Talagrand, \emph{Probability in Banach Spaces}, Springer (1991), Theorem 4.12 and its proof.
+\bibitem{Tropp} J. A. Tropp, \emph{User-friendly tail bounds for sums of random matrices}, Found. Comput. Math. \textbf{12}, 389 (2012), arXiv:1004.4389.
+\bibitem{Edmonds} J. Edmonds, \emph{Matroid partition}, in: Mathematics of the Decision Sciences, Part 1, Amer. Math. Soc. (1968), 335.
+\bibitem{NW} C. St. J. A. Nash-Williams, \emph{An application of matroids to graph theory}, in: Theory of Graphs, Gordon and Breach (1967), 263.
+\end{thebibliography}
+\end{document}
