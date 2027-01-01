@@ -1,0 +1,297 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\bd}{b^{*}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\cov}{\operatorname{cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+
+\title[Off-diagonal correlations bound all local correlations]{Off-diagonal correlations bound all local correlations\\ in easy-plane quantum magnets:\\ explicit inequalities on every finite graph}
+\author{\PaperAuthor}
+\date{1 January 2027}
+\subjclass[2020]{Primary 82B10; Secondary 82B20, 82B26, 82D40, 32A60}
+\keywords{hard-core bosons, XXZ model, Heisenberg antiferromagnet, valence-bond solid, off-diagonal long-range order, topological order, charge gap, stable polynomials, negative association}
+\begin{document}
+\begin{abstract}
+A quantum magnet, or a gas of bosons on a lattice, can order in many ways: in a crystal, in a valence-bond solid, in a pattern of currents, or by a condensate, which for a magnet is order of the spins in the plane. We consider hard-core bosons on an arbitrary finite graph with hopping $t_{xy}\ge0$, interactions $\ab{V_{xy}}\le2t_{xy}$ and arbitrary site energies, that is, easy-plane spin-$\frac12$ magnets with unfrustrated coupling in the plane. We prove, for the ground state with a fixed number of particles and for every grand canonical state: the covariance of any two local operators of norm one, on disjoint sets $P$ and $Q$ of sites, is at most the largest $\av{\bd_xb_y}$ with $x\in P$, $y\in Q$, times an explicit constant that depends only on the sizes of $P$ and $Q$; for the hopping operators and the currents of two bonds it is at most $6.2$ times the sum of the four terms. So in this range no local pattern forms by itself without off-diagonal order. In particular, in the Heisenberg antiferromagnet without field on a bipartite graph with equal halves, dimers cannot order unless the spins do. A bound on the gap at fixed particle number, with a new short proof, excludes insulators (states with a charge gap) with topological degeneracy. On the square lattice the qualitative statement, without a constant, is due to Misaki (hexagonmath.org/abs/2612.06186, 22 December 2026, proof of Theorem 4.3); here it gets an explicit, linear form, on every graph.
+
+\emph{Limits.} We do not prove that any order exists. An insulator without a pattern and with a single ground state is not excluded, nor is a gapless state without order. The proofs in this paper were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{The question and the answer}\label{sec:intro}
+\subsection*{In plain words}
+Hard-core bosons hop between the sites of a lattice and repel each other when they are neighbours. If the repulsion is strong, they can settle into a pattern and stop flowing. Besides the crystal, the literature discusses patterns that the density does not show: valence-bond solids, in which particles resonate on a regular set of bonds or plaquettes, patterns of currents, condensates of pairs, and insulators without any pattern but with several ground states, called topologically ordered. We show that none of them occurs without a condensate of single bosons as long as the repulsion on each bond is at most twice the hopping amplitude of that bond. In this range \emph{the amplitude $G(x,y)=\av{\bd_xb_y}$ for moving one boson from $y$ to $x$ is, up to a constant, the slowest of all correlations}: where it dies out, two distant regions know nothing of each other.
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{.40\textwidth}p{.47\textwidth}l}\toprule
+state \emph{without} off-diagonal order & excluded for $\ab V\le2t$ by the exact statement & \\\midrule
+density wave (crystal) & $S_n(k)\le\rho(1-\rho)+\sqrt{\rho(1-\rho)}\,(a_0-\rho)$, $k\ne0$ & \cite{DW}\\
+valence-bond solid, any pattern of bonds & $S_K(k)\le3+24.8\,a_0$, $k\ne0$ & Cor.~\ref{cor:pattern}\\
+pattern of currents, also uniform & $S_J(k)\le3+24.8\,a_0$, all $k$ & Cor.~\ref{cor:pattern}\\
+pattern of any operator $A$ on $a$ sites & $S_A(k)\le a^2\nm A^2(1+C(a,a)\,a_0)$, $k\ne0$ & Cor.~\ref{cor:pattern}\\
+condensate of pairs of bosons & $\av{\bd_1\bd_2b_3b_4}\le4\max(G_{13}G_{24},G_{14}G_{23})$ & Thm.~\ref{thm:many}\\
+two phases side by side & box mean of $G_\omega\to0$ $\Rightarrow$ $\omega$ is not a mixture of two periodic states & Cor.~\ref{cor:limit}\\
+insulator with topological degeneracy & $E_1(N)-E(N)\ge\frac12\Delta(N)$ & Thm.~\ref{thm:gap}\\
+insulator with gapless neutral excitations & the same & Thm.~\ref{thm:gap}\\\midrule
+insulator, no pattern, one ground state & \textbf{not excluded} & \\
+gapless state without any order & \textbf{not excluded} (the rule for chains) & \\\bottomrule
+\end{tabular}
+\end{center}
+Here $\rho$ is the density, $a_0$ the number of bosons with momentum zero and $S$ a structure factor; definitions follow. The rows with $S$ and with $\omega$ are for couplings on a torus that are invariant under translations, the others for every finite graph. A pattern \emph{together with} off-diagonal order, as in a supersolid, is allowed. Patterns imposed by the site energies or by the couplings are not meant, only those that form by themselves. That some bound on $V/t$ is needed is known from simulations: on the kagome lattice at $V=8t$ hard-core bosons at the densities $\frac13$ and $\frac23$ form a valence-bond solid that does not flow \cite{Isakov}. For every $V>2t$ there are graphs on which already the statement on the density fails \cite{DW}.
+
+\emph{Frustration.} The lattice may contain triangles, as the kagome lattice does, but the hopping must be $\ge0$ on every bond. Antiferromagnetic coupling in the plane on such a lattice means negative hopping and is not covered; nor is an interaction between sites without hopping.
+
+\subsection*{The model}
+Let $\Lambda$ be a finite set of $\ab\Lambda$ sites, $b_x$ the operator that removes a boson at $x$, $n_x=\bd_xb_x\in\{0,1\}$; operators at different sites commute. Let
+\begin{equation}\label{eq:H}
+ H=-\sum_{\{x,y\}}t_{xy}(\bd_xb_y+\bd_yb_x)+\sum_{\{x,y\}}V_{xy}n_xn_y+\sum_xu_xn_x,\qquad \ab{V_{xy}}\le2t_{xy},\quad u_x\in\mathbb R .
+\end{equation}
+For spins $\frac12$ this is the XXZ model with a field along the axis 3. We consider two kinds of states:
+\begin{enumerate}
+\item[(G)] the ground state $f$ with $N$ particles, $0<N<\ab\Lambda$, if the graph of the pairs with $t_{xy}>0$ is connected; then $f$ is unique and can be chosen with $f(T)>0$ for all sets $T$ of $N$ occupied sites;
+\item[(T)] the grand canonical state $\av X=\Tr(Xe^{-\beta H})/\Tr e^{-\beta H}$, $0<\beta<\infty$; the chemical potential is contained in the $u_x$.
+\end{enumerate}
+For $\tau\ge0$ let $\av{X(\tau)Y}=\av{f,Xe^{-\tau(H-E(N))}Yf}$ in (G), and $\Tr(Xe^{-\tau H}Ye^{-(\beta-\tau)H})/\Tr e^{-\beta H}$, $\tau\le\beta$, in (T). Put $\cov_\tau(X,Y)=\av{X(\tau)Y}-\av X\av Y$ and $\cov=\cov_0$.
+
+Let $P$, $Q$ be sets of $a$ and $b$ sites, disjoint if $\tau=0$; for $\tau>0$ they may overlap. The transport of one boson between them is measured by
+\[
+ G^-_\tau(x,y)=\av{\bd_x(\tau)b_y},\qquad G^+_\tau(x,y)=\av{b_x(\tau)\bd_y}\qquad(x\in P,\ y\in Q).
+\]
+These numbers are $\ge0$, and for $\tau=0$ both are equal to $G(x,y)$. Let $S_\pm$ be the sums of $G^\pm_\tau(x,y)$ over $x\in P$, $y\in Q$, let $g_\pm$ be the largest terms, and $S=\sqrt{S_+S_-}$, $g=\sqrt{g_+g_-}$. An operator is \emph{neutral} if it conserves the number of particles. $\nm{\cdot}$ is the operator norm.
+
+Theorems~\ref{thm:bonds} to~\ref{thm:many} hold in both states, for all $\tau\ge0$; in {\rm(T)} all times lie in $[0,\beta]$.
+
+\begin{theorem}[bonds]\label{thm:bonds}
+Let $P=\{1,2\}$, $Q=\{3,4\}$, not necessarily neighbours, $K_P=\bd_1b_2+\bd_2b_1$, $J_P=i(\bd_1b_2-\bd_2b_1)$, and $K_Q$, $J_Q$ in the same way. Then
+\[
+ \ab{\cov_\tau(K_P,K_Q)}\le6.2\,S,\qquad \ab{\av{J_P(\tau)J_Q}}\le6.2\,S,\qquad \av{J_P}=0 .
+\]
+For $\tau=0$, $S=G(1,3)+G(1,4)+G(2,3)+G(2,4)$.
+\end{theorem}
+\begin{theorem}[all local operators]\label{thm:all}
+Let $O_P$, $O_Q$ be operators on $P$ and on $Q$; if $\tau>0$ let them be neutral. Then
+\[
+ \ab{\cov_\tau(O_P,O_Q)}\le C(a,b)\,\nm{O_P}\,\nm{O_Q}\,g,\qquad C(a,b)=32\cdot6^{a+b}\min(a,b)^2\,\frac{m^{2m}}{m!},\quad m=\Bigl\lfloor\frac{a+b}2\Bigr\rfloor .
+\]
+\end{theorem}
+\begin{theorem}[many bosons]\label{thm:many}
+Let $p_1,\dots,p_n,q_1,\dots,q_n$ be different points (site, time), $g_n$ the expectation of the product, ordered in time, of all $\bd(p_i)$ and $b(q_j)$, and $G_{ij}$ the same for the single pair $\bd(p_i)$, $b(q_j)$. Then
+\[
+ g_n\le\frac{n^{2n}}{n!}\max_\pi\prod_iG_{i\pi(i)},\qquad
+ \bigl(\sqrt{G_{11}G_{22}}-\sqrt{G_{12}G_{21}}\bigr)^2\le g_2\le\bigl(\sqrt{G_{11}G_{22}}+\sqrt{G_{12}G_{21}}\bigr)^2 ,
+\]
+where $\pi$ runs through the permutations.
+\end{theorem}
+
+Let $E(N)$ be the lowest energy with $N$ particles, $E_1(N)$ the next eigenvalue with the same $N$, and $\Delta(N)=E(N+1)+E(N-1)-2E(N)$ the charge gap.
+\begin{theorem}[gaps, \cite{DW}]\label{thm:gap}
+If the graph is connected and $0<N<\ab\Lambda$, then $E_1(N)-E(N)\ge\frac12\Delta(N)$.
+\end{theorem}
+So on no graph is there a charge gap $\Delta(N)\ge\delta$ together with a second state of the same $N$ closer than $\delta/2$ to the ground state. A topologically ordered insulator on a torus has both: a charge gap, and several ground states with the same $N$ whose splitting vanishes with the size.
+
+\subsection*{Consequences}
+Let now $\Lambda$ be a torus of dimension $d$ with sides at least $3$ and $t$, $V$, $u$ invariant under translations. Put $a_0=\sum_yG(0,y)$; $a_0/\ab\Lambda$ is the density of the condensate. For an operator $A$ on a set of $a$ sites let $A_x$ be its translates and $S_A(k)=\ab\Lambda^{-1}\av{\ab{\sum_xe^{ikx}A_x}^2}$, $\ab{X}^2=X^*X$. A pattern of $A$ with wave vector $k$ means $S_A(k)\ge s\ab\Lambda$ with $s>0$.
+\begin{corollary}[finite systems]\label{cor:pattern}
+For the bonds $K_x$ between $x$ and $x+e$, $e$ a unit vector, $S_K(k)\le3+24.8\,a_0$ if $k\ne0$; the same holds for $J_x$ and every $k$. For every $A$ and $k\ne0$, $S_A(k)\le a^2\nm A^2\,(1+C(a,a)\,a_0)$. So $S_K(k)\ge s\ab\Lambda$ implies $a_0/\ab\Lambda\ge(s-3/\ab\Lambda)/24.8$.
+\end{corollary}
+\begin{corollary}[infinite systems]\label{cor:limit}
+Let $\omega$ be a limit of states {\rm(G)} or {\rm(T)} on growing tori, and $G_\omega(x,y)=\omega(\bd_xb_y)$. Theorem~\ref{thm:all} holds for $\omega$ with $\tau=0$; so if $G_\omega(x,y)\to0$ as $\ab{x-y}\to\infty$, all covariances of local operators vanish at large distance. Suppose only that the mean of $G_\omega(0,x)$ over $x$ in a box tends to zero as the box grows. Then the mean of $\ab{\omega(O\,O'_x)-\omega(O)\omega(O')}$ tends to zero for all local $O$, $O'$ {\rm(}$\omega$ is weakly mixing{\rm)}, and $\omega$ is not a mixture of two different states that are periodic with a common period.
+\end{corollary}
+Periodic states include density waves, valence-bond solids and states of different density. So if the limit state is a coexistence of two phases, it has off-diagonal order; the corollary does not say in which of the two. The hypothesis is on $\omega$; that $a_0/\ab\Lambda\to0$ on the tori is not known to imply it, because the limits are taken in a different order.
+
+\begin{corollary}[Heisenberg antiferromagnet]\label{cor:AF}
+Let $H=\sum J_{xy}\,\mathbf S_x\!\cdot\!\mathbf S_y$, $J_{xy}\ge0$, for spins $\frac12$ on a connected bipartite graph with two equal halves and bonds only between the halves. In the ground state and at every temperature, for different sites $1,2,3,4$,
+\[
+ \ab{\cov(\mathbf S_1\!\cdot\!\mathbf S_2,\ \mathbf S_3\!\cdot\!\mathbf S_4)}\le4.2\sum_{i\in\{1,2\},\,j\in\{3,4\}}\ab{\av{\mathbf S_i\!\cdot\!\mathbf S_j}} .
+\]
+\end{corollary}
+So on a bipartite lattice such couplings alone do not produce a valence-bond solid unless the N\'eel order is there too. For frustrated couplings this is false: on a ring with second-neighbour coupling $J/2$ the two dimer coverings are ground states, and in the equal mixture of the two ground states the ratio of the two sides grows with the length (Section~\ref{sec:tests}).
+
+\subsection*{Earlier work, and what is added}
+\emph{That the decay of $\av{\bd_xb_y}$ controls all local operators was shown by Misaki \cite[proof of Theorem 4.3]{Misaki}}, in a preprint dated 22 December 2026, on the square lattice with $\ab V\le2t$ and a uniform field: in limits of Gibbs states the generating polynomial of two words in $b$, $\bd$ has no zeros in the product of half planes; if all pairs of letters factorise, so do the words, and by compactness this also holds approximately; it is used there for distances in space and in imaginary time. Without a condensate the covariances of all words vanish in the mean. By further arguments Misaki obtains more for that lattice: if $\ab V<2t$, or if $V=2t$ and the field is not zero, all periodic ground states of the infinite system are rotations of one state or mixtures of them (Theorem 4.5 there), so that no pattern exists at all. The argument by compactness gives no constant and no rate. Added here, as far as we know: a bound that is explicit and linear in $G$, on every finite graph, with arbitrary site energies, $\ab V=2t$ included, for fixed particle number and for the grand canonical state, and in imaginary time; the bounds on structure factors of finite systems; the bounds for $2n$ points; and the reading of Theorem~\ref{thm:gap} as an exclusion of topological degeneracy.
+
+Our preprint \cite{DW} treated the density, with the sharp constant: $\ab{\cov(n_x,n_y)}\le\frac12G(x,y)$; for zero field that is due to Ueltschi \cite{Ueltschi} and Fr\"ohlich and Ueltschi \cite{FU}; on older comparisons of this kind see Bj\"ornberg and Ueltschi \cite{BU}. Theorem~\ref{thm:gap} is also from \cite{DW}; the proof below is new and much shorter. Rayudu and Takahashi \cite{RT} derive a gap from the decay in imaginary time that the absence of zeros gives, for a different situation: a field $h$ that breaks the symmetry opens a gap of at least $h/4$.
+
+The method is the Lee--Yang theorem for quantum spins of Asano \cite{Asano} and Suzuki and Fisher \cite{SF} with the contraction of variables of Lieb and Sokal \cite{LS}, in the language of stable polynomials of Borcea, Br\"and\'en and Liggett \cite{BB,BBL}, whose theorem on negative association is the main tool. Theorem~\ref{thm:many} follows the pattern of Newman's Gaussian inequalities for classical spins \cite{Newman}. On signs of truncated correlations in the quantum XY model see \cite{BLU}. That off-diagonal long-range order closes the charge gap is a theorem of Tasaki and Watanabe \cite{TW}. Our search of the literature is listed in the file \texttt{README.md}; it was limited.
+
+\section{Stable polynomials}\label{sec:stable}
+A polynomial is \emph{stable} if it has no zero with all variables in the open upper half plane $\mathbb H$, or is zero. All polynomials below have degree at most one in each variable (\emph{multi-affine}). Facts:
+\begin{enumerate}
+\item[(S1)] Products of stable polynomials are stable, and so are limits with bounded degree (Hurwitz); a variable may be set to a real value or multiplied by a positive number.
+\item[(S2)] If $F$ is stable, so is $(\partial_z+\partial_w)F|_{z=w=0}$ for two of its variables: with the others fixed in $\mathbb H$, $\sigma\mapsto F(\sigma,\sigma)$ has no zero in $\mathbb H$, and its degree is the same for all choices of the others, because its leading coefficient is stable. So its derivative is zero for every choice or has no zero in $\mathbb H$ (Gauss--Lucas); let $\sigma\to0$.
+\item[(S3)] If $F$ is stable with real coefficients, then $\partial_zF\,\partial_wF\ge F\,\partial_z\partial_wF$ at all real points. With the other variables fixed $F=\alpha+\beta z+\gamma w+\delta zw$; if $\beta\gamma<\alpha\delta$, then $z\mapsto w=-(\alpha+\beta z)/(\gamma+\delta z)$ maps $\mathbb H$ to $\mathbb H$ and $F$ has a zero there.
+\end{enumerate}
+A vector $\psi$ is identified with the polynomial $\psi(z)=\sum_T\psi(T)z^T$, $T\subset\Lambda$ the set of occupied sites, $z^T=\prod_{x\in T}z_x$. The \emph{symbol} of an operator $A$ is $\sum_TA(z^T)\,w^{\Lambda\setminus T}$; that of the identity is $\prod_x(z_x+w_x)$.
+\begin{lemma}[\cite{BB,DW}]\label{lem:symbol}
+Let the symbols of $A$ and $B$ be stable, jointly with further parameters. {\rm(a)} If $\psi$ is stable, also with parameters, then $A\psi$ is stable in $z$ and all parameters. {\rm(b)} The symbol of $AB$ is stable, and so is $\Tr A$ as a polynomial in the parameters. {\rm(c)} $e^{-sH}$ has a stable symbol for $s\ge0$, and $f$ is a stable polynomial. {\rm(d)} $e^{-u\bd_x}$ and $e^{vb_x}$ have symbols stable jointly with $u$, or $v$.
+\end{lemma}
+\begin{proof}
+(a) Multiply the symbol by $\psi(v)$ with new variables $v$ and apply $\prod_x(\partial_{w_x}+\partial_{v_x})$ at $w=v=0$: of $w^{\Lambda\setminus T}v^{T'}$ only $T'=T$ remains. (b) Apply (a) to the symbol of $B$ with its $w$ as parameters; the trace is $\prod_x(\partial_{z_x}+\partial_{w_x})$ of the symbol at $0$. (d) The symbols are, up to factors $z_y+w_y$, $z+w-uzw=zw(\frac1z+\frac1w-u)$ and $z+w+v$.
+
+(c) By Trotter's formula, (S1) and (b) it is enough to treat one bond, $h=-t(\bd_1b_2+\bd_2b_1)+Vn_1n_2$, and $e^{\lambda n_x}$, $\lambda$ real, whose symbol $w+e^\lambda z$ is stable. So we may multiply $e^{-sh}$ by $e^{sV(n_1+n_2)/2}$. The product has the symbol $q=z_1z_2+w_1w_2+\alpha(z_1w_2+z_2w_1)+\gamma(z_1w_1+z_2w_2)$ with $\alpha\pm\gamma=e^{s(V/2\pm t)}$. The matrix of the quadratic form $2q$ has the eigenvalues $1+\alpha+\gamma$, $1-(\alpha+\gamma)$, $-1-(\alpha-\gamma)$, $(\alpha-\gamma)-1$; only the leading one is positive, because $-2t\le V\le2t$. Let $q(r+ir')=0$ with $r$, $r'$ real and all $r'_i>0$. Then $q(r)=q(r')>0$, and $r$, $r'$ are orthogonal for $q$, so $q$ is positive on a plane: impossible. Finally $f$ is the limit of $e^{-sH}e_N$, normalised, where the sum $e_N$ of all $z^T$ with $\ab T=N$ is stable, as a multiple of $\partial_w^{\ab\Lambda-N}\prod_x(z_x+w)$ at $w=0$.
+\end{proof}
+
+\section{Cutting the world lines}\label{sec:cut}
+A general operator $O_P$ destroys stability. We do not insert $O_P$ but \emph{all matrix units of $P$ at once}, each with its own weight. For $T,R\subset P$ let $\ket R\bra T_P$ be the operator that changes the configuration $T$ on $P$ to $R$ and gives zero on other configurations. For variables $\zeta_x$, $\omega_x$, $x\in P$, let
+\[
+ U_P(\zeta,\omega)=\sum_{T,R\subset P}\zeta^T\omega^{P\setminus R}\;\ket R\bra T_P .
+\]
+\begin{lemma}\label{lem:cut}
+The symbol of $U_P$ is $\prod_{x\in P}(\zeta_x+w_x)(z_x+\omega_x)\prod_{x\notin P}(z_x+w_x)$. It is stable in all variables.
+\end{lemma}
+\begin{proof}
+$U_P$ is a product over the sites. On one site $z^c$ goes to $\sum_d\zeta^c\omega^{1-d}z^d$, and $\sum_{c,d}\zeta^cw^{1-c}\,\omega^{1-d}z^d=(w+\zeta)(\omega+z)$.
+\end{proof}
+In words: the world line of the site is cut, $\zeta$ records what arrives at the cut, $\omega$ what leaves it; the cut is stable because the two ends are independent.
+\begin{lemma}\label{lem:F}
+Let $m(T,R;T',R')=\av{(\ket R\bra T_P)(\tau)\;\ket{R'}\bra{T'}_Q}$. The polynomial
+\[
+ F=\av{U_P(\zeta,\omega)(\tau)\,U_Q(\zeta',\omega')}=\sum m(T,R;T',R')\,\zeta^T\omega^{P\setminus R}\zeta'^{T'}\omega'^{Q\setminus R'}
+\]
+in $2a+2b$ variables is stable, has coefficients $m\ge0$, is homogeneous of degree $a+b$, and is not zero.
+\end{lemma}
+\begin{proof}
+In (T) it is the trace of $U_Pe^{-\tau H}U_Qe^{-(\beta-\tau)H}$, divided by a positive number: use (b), (c) of Lemma~\ref{lem:symbol}. In (G), $\psi=U_Pe^{-\tau(H-E(N))}U_Qf$ is stable in $z$ and the parameters, and $F=\sum_Tf(T)\psi(T)$ is $\prod_x(\partial_{z_x}+\partial_{w_x})$ of $\psi(z)\hat f(w)$ at $0$ with $\hat f(w)=\sum_Tf(T)w^{\Lambda\setminus T}=(-1)^N\prod_xw_x\,f(-1/w)$. This is stable because $w\mapsto-1/w$ maps $\mathbb H$ to itself. Use (S2).
+
+The matrix elements of $e^{-sH}$ are $\ge0$ because $t_{xy}\ge0$; those of the matrix units are $0$ or $1$, and $f>0$. So $m\ge0$. As $e^{-sH}$ conserves the number, $m=0$ unless $\ab R+\ab{R'}=\ab T+\ab{T'}$, and then the degree is $\ab T+a-\ab R+\ab{T'}+b-\ab{R'}=a+b$. The sum of all $m(T,T;T',T')$ is $\av{1}=1$.
+\end{proof}
+Let $Z$ be the sum of all $m$. Then $\mu=m/Z$ is a probability on $2a+2b$ bits: for $x\in P$ the bits $\one[x\in T]$ and $\one[x\notin R]$, and the same on $Q$. Its generating polynomial $F/Z$ is stable with real coefficients: $\mu$ is \emph{strongly Rayleigh}. By Borcea, Br\"and\'en and Liggett \cite[Theorem 4.9]{BBL} it is \emph{negatively associated}: $\cov_\mu(\varphi,\psi)\le0$ for nondecreasing $\varphi$, $\psi$ that depend on disjoint sets of bits. Let $q=\ab T-\ab R$. The sum of the bits of $P$ is $a+q$, that of $Q$ is $b-q$.
+\begin{lemma}\label{lem:lip}
+Let $\varphi$, $\psi$ be real functions of the bits of $P$ and of $Q$ that change by at most $L$ and $L'$ if one bit is changed. Then $\ab{\cov_\mu(\varphi,\psi)}\le LL'\,\Var_\mu(q)$.
+\end{lemma}
+\begin{proof}
+Let $\Phi=L\cdot$(sum of the bits of $P$), $\Psi=L'\cdot$(sum of the bits of $Q$). Then $\Phi\pm\varphi$ and $\Psi\pm\psi$ are nondecreasing. Negative association for $(\Phi+\varphi,\Psi+\psi)$ and $(\Phi-\varphi,\Psi-\psi)$ gives in the sum $\cov(\varphi,\psi)\le-\cov(\Phi,\Psi)$; the pairs $(\Phi+\varphi,\Psi-\psi)$, $(\Phi-\varphi,\Psi+\psi)$ give $-\cov(\varphi,\psi)\le-\cov(\Phi,\Psi)$. And $-\cov(\Phi,\Psi)=-LL'\cov(q,-q)$.
+\end{proof}
+This is the heart of the proof. Conservation of the number turns the sum of all covariances between $P$ and $Q$ into the variance of the transported charge; if no boson is transported, there is no correlation.
+\begin{lemma}\label{lem:main}
+Let $w_k$ be the sum of the $m$ with $q=k$, and $W=\sum_kk^2w_k$. Let $O_P$, $O_Q$ be neutral with real matrix elements in the basis of the configurations, and let $l_P$, $l_Q$ be the largest absolute values of the matrix elements of $O_P-\av{O_P}$, $O_Q-\av{O_Q}$. Then
+\[
+ \ab{\cov_\tau(O_P,O_Q)}\le l_P\,l_Q\,(W+ZW^2).
+\]
+This remains true if $w_k$ is replaced by $s^kw_k$ for all $k$, in $W$ and in $Z=\sum_kw_k$, for any $s>0$.
+\end{lemma}
+\begin{proof}
+We may assume $\av{O_P}=\av{O_Q}=0$. Let $\varphi(T,R)=\bra RO_P\ket T$, and $\psi$ the same for $Q$; both vanish for $q\ne0$. Then $O_P=\sum\varphi(T,R)\ket R\bra T_P$, so $\cov_\tau(O_P,O_Q)=Z\,\EE(\varphi\psi)$. Let $\one_P$, $\one_Q$ be the indicators of $T=R$ and of $T'=R'$. As $\sum_{T'}\ket{T'}\bra{T'}_Q=1$, we have $\EE(\varphi\one_Q)=0$, in the same way $\EE(\one_P\psi)=0$, and $Z\,\EE(\one_P\one_Q)=1$; so $\EE\one_P$, $\EE\one_Q\ge1/Z$. If one bit is changed, $q$ changes by one, so at most one of the two configurations has $q=0$: $\varphi$ changes by at most $l_P$, $\psi$ by $l_Q$, $\one_P$ and $\one_Q$ by $1$. Let $v=\Var_\mu(q)$. By Lemma~\ref{lem:lip}, $\ab{\EE\varphi}\,\EE\one_Q=\ab{\cov_\mu(\varphi,\one_Q)}\le l_Pv$, so $\ab{\EE\varphi}\le Zl_Pv$, and $\ab{\EE\psi}\le Zl_Qv$. Therefore
+\[
+ Z\,\ab{\EE(\varphi\psi)}\le Z\,\ab{\cov_\mu(\varphi,\psi)}+Z\,\ab{\EE\varphi}\,\ab{\EE\psi}\le l_Pl_Q\,(Zv+Z\,(Zv)^2),
+\]
+and $Zv\le W$. For the last statement multiply all $\zeta_x$, $\omega_x$ with $x\in P$ by $s$, and $F$ by $s^{-a}$. All properties of $F$ remain, $m$ gets the factor $s^q$, and the elements with $q=0$, which alone enter $\av{O_P(\tau)O_Q}$, $\av{O_P}$, $\av{O_Q}$ and $\av1$, do not change.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:many}}
+Insert $e^{-u_i\bd}$ at $p_i$ and $e^{v_jb}$ at $q_j$, in the order of the times; at equal times the sites differ and the operators commute. By Lemma~\ref{lem:symbol}, as in the proof of Lemma~\ref{lem:F}, the expectation is stable in $u$, $v$. It is
+\[
+ F(u,v)=\sum_{\ab I=\ab J}(-1)^{\ab I}u^Iv^J\,g(I,J),\qquad g(I,J)=\Bigl\langle\,\prod_{i\in I}\bd(p_i)\prod_{j\in J}b(q_j)\Bigr\rangle\ge0,\qquad F(0)=1 .
+\]
+\emph{Two bosons.} (S3) for $u_1,u_2$ at $u=0$ and real $v$ reads $(G_{11}v_1+G_{12}v_2)(G_{21}v_1+G_{22}v_2)\ge v_1v_2\,g_2$. This quadratic form in $v$ is $\ge0$, so $\ab{G_{11}G_{22}+G_{12}G_{21}-g_2}\le2\sqrt{G_{11}G_{21}G_{12}G_{22}}$.
+
+\emph{In general.} Let $\alpha_i,\beta_j>0$. The polynomial $s\mapsto F(s\alpha,s\beta)=\sum_k(-s^2)^kE_k$, $E_k=\sum_{\ab I=\ab J=k}\alpha^I\beta^Jg(I,J)\ge0$, $E_0=1$, has only real zeros. So $\sum_k(-x)^kE_k=\prod_r(1-\lambda_rx)$ with $\lambda_r>0$, and $E_n\le E_1^n/n!$, that is
+\begin{equation}\label{eq:En}
+ g_n\,\prod_i\alpha_i\prod_j\beta_j\le\frac1{n!}\Bigl(\sum_{i,j}\alpha_i\beta_jG_{ij}\Bigr)^n .
+\end{equation}
+Let $G'_{ij}=G_{ij}+\varepsilon$, $\varepsilon>0$, and $M'=\max_\pi\prod_iG'_{i\pi(i)}$. By the duality theorem for the assignment problem with the weights $\log G'_{ij}$ there are $\alpha,\beta>0$ with $\alpha_i\beta_jG'_{ij}\le1$ for all $i,j$ and $\prod\alpha_i\prod\beta_j=1/M'$. So $g_n\le M'n^{2n}/n!$; let $\varepsilon\to0$.\qed
+\begin{remark}
+If one chooses $\alpha,\beta$ such that $(\alpha_i\beta_jG'_{ij})$ is doubly stochastic (Sinkhorn), the right side of \eqref{eq:En} is at most $n^n/n!$, and by the theorem of Egorychev and Falikman $\prod\alpha_i\prod\beta_j\operatorname{per}G'\ge n!/n^n$. So also $g_n\le(n^n/n!)^2\operatorname{per}(G_{ij})$, which contains the bound of the theorem.
+\end{remark}
+
+\section{Proof of Theorems~\ref{thm:bonds} and \ref{thm:all}}
+\emph{When is $g=0$?} In (G), $b_yf$ and $\bd_yf$ are nonzero vectors with entries $\ge0$. For $\tau>0$ all matrix elements of $e^{-\tau H}$ between configurations with the same number are positive; for $\tau=0$ and $x\ne y$, $G(x,y)=\sum_Tf(T\cup x)f(T\cup y)>0$. So $g_\pm>0$. In (T), $G^\pm_\tau(x,y)>0$ exactly if $x$ and $y$ lie in the same component of the graph. So $g_+$ and $g_-$ vanish together, and then the state is a product in which $P$ and $Q$ belong to different factors: all covariances are zero. From now on $g_\pm>0$.
+
+\emph{Patterns.} Let $I=R\setminus T$ be the sites of $P$ with $\bd$, $J=T\setminus R$ those with $b$, and $I'$, $J'$ the same on $Q$. For fixed $I,J,I',J'$ the sum of $m$ over the occupations of the other sites is one of the numbers $g_n$ of Theorem~\ref{thm:many}, because the projections on empty and occupied add up to $1$. So $w_k$ is a sum of at most $3^{a+b}$ such $g_n$, with $\ab J-\ab I=k=\ab{I'}-\ab{J'}$ and $n\le m=\lfloor(a+b)/2\rfloor$; and $w_k=0$ for $\ab k>\min(a,b)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:all}]
+In a product of Theorem~\ref{thm:many} let $p$ pairs have $\bd$ in $P$ and $b$ in $Q$ (factor at most $g_-$) and $r$ pairs $\bd$ in $Q$ and $b$ in $P$ (at most $g_+$); then $r-p=k$. The other pairs lie in $P$ or in $Q$ at one time, with a factor at most $1$. Take $s=(g_-/g_+)^{1/2}$ in Lemma~\ref{lem:main}: $s^{r-p}g_-^{\,p}g_+^{\,r}=g^{p+r}$, and $p+r\ge\ab k$. We may assume $g\le1$, for otherwise the theorem is trivial. So, after scaling,
+\[
+ W\le w\,g,\qquad w=\min(a,b)^2\,3^{a+b}\,m^{2m}/m! .
+\]
+Further $w_0=\av{M_P(\tau)M_Q}$, where $M_P$ is the sum of all $\ket R\bra T_P$ with $\ab R=\ab T$, $\nm{M_P}\le2^a$; so $Z\le2^{a+b}+W$. We used $\ab{\av{X(\tau)Y}}\le\nm X\nm Y$ for neutral $X$, $Y$: in (G) because $e^{-\tau(H-E(N))}\le1$ on $N$ particles, in (T) by H\"older's inequality.
+
+Let $O_P$, $O_Q$ be neutral and real. Then $l_P\le2\nm{O_P}$, $l_Q\le2\nm{O_Q}$. If $W\le1$, Lemma~\ref{lem:main} gives $\ab{\cov_\tau}\le4\nm{O_P}\nm{O_Q}\,(2+2^{a+b})\,W$; if $W>1$, this is true because $\ab{\cov_\tau}\le4\nm{O_P}\nm{O_Q}$. For complex matrix elements split into real and imaginary part, each of norm at most $\nm{O}$: a factor $4$. Now let $\tau=0$ and $O_P=\sum_kO_P^{(k)}$, where $O_P^{(k)}$ contains the matrix elements with $q=k$; $\nm{O_P^{(0)}}\le\nm{O_P}$. Only products of $O_P^{(k)}$ and $O_Q^{(-k)}$ have an expectation, and for $k\ne0$ it is at most $\nm{O_P}\nm{O_Q}w_k$, here with $s=1$ as $g_+=g_-$. Together these terms give at most $\nm{O_P}\nm{O_Q}W$. In all, the constant is at most $(16(2+2^{a+b})+1)\,w\le32\cdot2^{a+b}w=C(a,b)$, because $a+b\ge2$.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:bonds}]
+For $a=b=2$ the charge $q=\pm1$ occurs only with one operator $b$ or $\bd$ on each side: $w_{-1}=S_-$, $w_1=S_+$; after scaling with $s=(S_-/S_+)^{1/2}$ both are $S$. The charge $-2$ occurs in $\av{(\bd_1\bd_2)(\tau)\,b_3b_4}$ only, and by Theorem~\ref{thm:many} this is at most $(\sqrt{G_{13}G_{24}}+\sqrt{G_{14}G_{23}})^2\le\frac14S_-^2$, with $G_{ij}=G^-_\tau(i,j)$; the same for $+2$; after scaling both are at most $S^2/4$. So $W\le2S+2S^2$. As $w_0=\av{(1+K_P)(\tau)(1+K_Q)}\le4$, we have $Z\le4+2S+\frac12S^2$. For $K_P$, $l_P=1$, since $0\le\av{K_P}\le1$. The bound $(2S+2S^2)+(4+2S+\frac12S^2)(2S+2S^2)^2$ is convex in $S$, zero at $S=0$ and less than $1$ at $S=0.1627$; so it is at most $6.15\,S$ for $S\le0.1627$. For larger $S$ use $\ab{\cov_\tau(K_P,K_Q)}\le1$, as both $\av{K_P(\tau)K_Q}$ and $\av{K_P}\av{K_Q}$ lie in $[0,1]$. The operator $iJ_P$ has the real matrix elements $0,\pm1$, and $\av{J_P}=0$ because $f$ and $e^{-sH}$ are real; the same proof applies.
+\end{proof}
+
+\section{Proof of the corollaries and of Theorem~\ref{thm:gap}}
+\begin{proof}[Corollary~\ref{cor:pattern}]
+For $k\ne0$, or if $\av A=0$, $S_A(k)=\sum_xe^{ikx}\cov(A_0^*,A_x)$. At most $a^2$ of the sets $P+x$ meet $P$, and there $\ab{\cov}\le\nm A^2$. For the others use Theorem~\ref{thm:all} and $\sum_x\max_{u,v\in P}G(u,v+x)\le a^2a_0$. For bonds of one direction three of them meet, and the other covariances are at most $6.2$ times four terms $G$, each of which has the sum at most $a_0$ over $x$.
+\end{proof}
+\begin{proof}[Corollary~\ref{cor:limit}]
+The inequality passes to the limit, as both sides contain finitely many local operators. The mean over a box of $\max_{u\in P,v\in Q}G_\omega(u,v+x)$ is at most the sum over $u$, $v$ of means of $G_\omega(0,\cdot)$, up to terms that vanish. Let $\omega=\lambda\omega_1+(1-\lambda)\omega_2$, $0<\lambda<1$, with $\omega_1$, $\omega_2$ invariant under a group $\Gamma$ of translations of finite index and $\omega_1(O)\ne\omega_2(O)$ for a local $O=O^*$. By the ergodic theorem the mean of $\omega_i(O\,O_x)$ over $x\in\Gamma$ in a growing box tends to a number $\ge\omega_i(O)^2$. So the mean of $\omega(OO_x)-\omega(O)^2$ tends to a number at least $\lambda(1-\lambda)(\omega_1(O)-\omega_2(O))^2>0$. But its absolute value is, up to terms that vanish, at most the index of $\Gamma$ times the mean over all $x$ in the box of $\ab{\omega(OO_x)-\omega(O)^2}$, which tends to zero.
+\end{proof}
+\begin{proof}[Corollary~\ref{cor:AF}]
+Rotate the spins of one half by $\pi$ around the axis 3. Then $H$ has the form \eqref{eq:H} with $t_{xy}=\frac12J_{xy}$, $V_{xy}=J_{xy}=2t_{xy}$, $u_x=-\frac12\sum_yV_{xy}$, up to a constant. The ground state has total spin $0$ (Lieb and Mattis \cite{LM}), so $N=\ab\Lambda/2$; both states are invariant under rotations, and $G(i,j)=\ab{\av{S_i^1S_j^1+S_i^2S_j^2}}=\frac23\ab{\av{\mathbf S_i\!\cdot\!\mathbf S_j}}$. The matrix of $\mathbf S_1\!\cdot\!\mathbf S_2$ has diagonal elements $\pm\frac14$ and off-diagonal elements $\pm\frac12$ or $0$, its mean lies in $[-\frac34,\frac14]$; so $l_P\le1$, and $\ab\cov\le\frac14$, because its eigenvalues are $\frac14$ and $-\frac34$. The proof of Theorem~\ref{thm:bonds} gives $6.15\,S$, and $6.15\cdot\frac23<4.2$.
+\end{proof}
+\begin{proof}[Theorem~\ref{thm:gap}]
+Take $P=Q=\Lambda$ in Theorem~\ref{thm:all} and let $\tau\to\infty$. As $b_yf$ has $N-1$ and $\bd_yf$ has $N+1$ particles, $g_-=O(e^{-\tau(E(N-1)-E(N))})$ and $g_+=O(e^{-\tau(E(N+1)-E(N))})$, so $g=O(e^{-\tau\Delta(N)/2})$. Let $f_1$ be a normalised eigenvector of $H$ with $N$ particles and energy $E_1(N)$, orthogonal to $f$. The operators $O_P=\ket f\bra{f_1}$ and $O_Q=\ket{f_1}\bra f$ are neutral, $\av{O_P}=\av{O_Q}=0$, and $\av{O_P(\tau)O_Q}=e^{-\tau(E_1(N)-E(N))}$. So $e^{-\tau(E_1(N)-E(N))}\le C\,e^{-\tau\Delta(N)/2}$ for all $\tau$.
+\end{proof}
+The constants grow quickly with the sets. For sums of densities there is a bound that is uniform in the size.
+\begin{proposition}
+In the states {\rm(G)}, {\rm(T)} let $\alpha$, $\beta$ be real functions on disjoint sets $P$, $Q$, $\alpha\cdot n=\sum_x\alpha_xn_x$, $\nm\alpha_1=\sum_x\ab{\alpha_x}$. Then
+\[
+ \ab{\log\av{e^{\alpha\cdot n+\beta\cdot n}}-\log\av{e^{\alpha\cdot n}}-\log\av{e^{\beta\cdot n}}}\le\tfrac12\,e^{\nm\alpha_1+\nm\beta_1}\sum_{x\in P,\,y\in Q}\ab{\alpha_x\beta_y}\,G(x,y).
+\]
+\end{proposition}
+\begin{proof}
+For real $\theta$ replace $f$ by $e^{\theta\cdot n/2}f$, normalised, or the density matrix $\varrho$ by $e^{\theta\cdot n/2}\varrho\,e^{\theta\cdot n/2}$, normalised. Stability, positivity and conservation of the number remain, and the proof of the density inequality in \cite{DW} uses nothing else. In short: for $P=\{x\}$, $Q=\{y\}$, $\tau=0$ the polynomial $F$ of Lemma~\ref{lem:F} is a stable quadratic form with coefficients $\ge0$, so it has only one positive eigenvalue, its determinant is $\le0$, and this says $\ab{\sqrt{p_{11}p_{00}}-\sqrt{p_{10}p_{01}}}\le G_\theta(x,y)$ for the probabilities $p$ of the occupations of $x$ and $y$; the covariance is $p_{11}p_{00}-p_{10}p_{01}$, and the sum of the two roots is at most $\frac12$. So $\ab{\cov_\theta(n_x,n_y)}\le\frac12G_\theta(x,y)\le\frac12e^{\nm\theta_1}G(x,y)$, since $\theta\cdot n$ varies by at most $\nm\theta_1$. The left side is the absolute value of the integral of $\partial_s\partial_{s'}\log\av{e^{s\alpha\cdot n+s'\beta\cdot n}}=\cov_{s\alpha+s'\beta}(\alpha\cdot n,\beta\cdot n)$ over $[0,1]^2$.
+\end{proof}
+
+\section{Tests}\label{sec:tests}
+The theorems are proved above; programs test them in floating point on small systems. \texttt{local\_patterns\_test.py} takes random graphs with 5 to 7 sites, random couplings and site energies, both kinds of states, equal and imaginary times, pairs and triples of sites, and random neutral operators; it computes ground states by repeated squaring, without an eigenvalue solver. In 80 systems with $\ab V\le2t$ (2805 pairs of operators, 698 pairs of bonds, 5760 tests of stability) there is no violation, and $\ab{\cov_\tau(K_P,K_Q)}\le0.47\,S$: the constant $6.2$ is not the best one. Controls, 40 systems each: at $V=3t$ the stability of $F$ fails in 110 of 2880 tests, while the bounds on covariances, which are generous, still hold; at $V=8t$ Lemma~\ref{lem:main} fails, by a factor up to $8$; at $V=16t$ Theorem~\ref{thm:bonds} fails, with $\ab{\cov_\tau(K_P,K_Q)}$ up to $27\,S$ and $\ab{\av{J_P(\tau)J_Q}}$ up to $320\,S$. \texttt{space\_time\_test.py} was written separately and tests the same inequalities with an eigenvalue solver. \texttt{lines\_and\_thermal\_test.py}, a third program, tests in 30 systems the stability of $F$ by its real zeros on lines, negative association for random splittings of the bits, Theorem~\ref{thm:all} for complex operators that change the number, the bound with permanents, the proposition above and Corollary~\ref{cor:AF}, each in both kinds of states: no violation; its controls are $V=16t$ and $V=3t$.
+
+\texttt{frustrated\_tori\_test.py} computes the two sides of Theorem~\ref{thm:gap} with $t=1$; at $V=20$ (control) the inequality fails:
+\begin{center}\small
+\begin{tabular}{lccccc}\toprule
+& & \multicolumn{2}{c}{$V=2$} & \multicolumn{2}{c}{$V=20$}\\
+torus & $N$ & $E_1-E$ & $\Delta/2$ & $E_1-E$ & $\Delta/2$\\\midrule
+kagome, 12 sites & 4 & 3.722 & 0.922 & \textbf{0.434} & 14.859\\
+triangular, 12 sites & 4 & 6.165 & 1.176 & \textbf{0.575} & 10.115\\
+pyrochlore, 16 sites & 8 & 6.363 & 0.889 & \textbf{1.939} & 11.221\\\bottomrule
+\end{tabular}
+\end{center}
+\texttt{heisenberg\_bipartite\_test.py} tests Corollary~\ref{cor:AF} on 60 random bipartite graphs with 6 and 8 sites: the largest ratio of the covariance to the sum on the right is $0.144$. On rings of 6, 8 and 10 sites with second neighbours at half strength it is $0.8$, $3.05$ and $12$.
+
+The programs and the list of searches are in the folder
+\begin{center}\PaperDataLink, \path{off-diagonal-bounds-local-correlations}.\end{center}
+
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}\small
+\bibitem{Asano} T. Asano, Theorems on the partition functions of the Heisenberg ferromagnets, \emph{J. Phys. Soc. Japan} \textbf{29} (1970), 350--359.
+\bibitem{BLU} C. Benassi, B. Lees and D. Ueltschi, Correlation inequalities for the quantum XY model, \emph{J. Stat. Phys.} \textbf{164} (2016), 1157--1166, \href{https://arxiv.org/abs/1510.03215}{arXiv:1510.03215}.
+\bibitem{BB} J. Borcea and P. Br\"and\'en, The Lee--Yang and P\'olya--Schur programs. I. Linear operators preserving stability, \emph{Invent. Math.} \textbf{177} (2009), 541--569.
+\bibitem{BBL} J. Borcea, P. Br\"and\'en and T. M. Liggett, Negative dependence and the geometry of polynomials, \emph{J. Amer. Math. Soc.} \textbf{22} (2009), 521--567, \href{https://arxiv.org/abs/0707.2340}{arXiv:0707.2340}.
+\bibitem{BU} J. E. Bj\"ornberg and D. Ueltschi, Reflection positivity and infrared bounds for quantum spin systems, in: \emph{The Physics and Mathematics of Elliott Lieb}, EMS Press (2022), 77--108.
+\bibitem{DW} \PaperAuthor, A density wave forces off-diagonal order: an inequality for hard-core bosons with repulsion up to twice the hopping, preprint, 30 December 2026, \PaperDataLink, folder \path{density-wave-forces-pair-order}.
+\bibitem{FU} J. Fr\"ohlich and D. Ueltschi, Some properties of correlations of quantum lattice systems in thermal equilibrium, \emph{J. Math. Phys.} \textbf{56} (2015), 053302, \href{https://arxiv.org/abs/1412.2534}{arXiv:1412.2534}.
+\bibitem{Isakov} S. V. Isakov, S. Wessel, R. G. Melko, K. Sengupta and Y. B. Kim, Hard-core bosons on the kagome lattice: valence-bond solids and their quantum melting, \emph{Phys. Rev. Lett.} \textbf{97} (2006), 147202, \href{https://arxiv.org/abs/cond-mat/0602430}{arXiv:cond-mat/0602430}.
+\bibitem{LM} E. Lieb and D. Mattis, Ordering energy levels of interacting spin systems, \emph{J. Math. Phys.} \textbf{3} (1962), 749--751.
+\bibitem{LS} E. H. Lieb and A. D. Sokal, A general Lee--Yang theorem for one-component and multicomponent ferromagnets, \emph{Commun. Math. Phys.} \textbf{80} (1981), 153--179.
+\bibitem{Misaki} K. Misaki, Ground-state phases, optical Drude weight, and the zero-magnetization plateau in the square-lattice spin-$1/2$ XXZ model, preprint, 22 December 2026, \href{https://hexagonmath.org/abs/2612.06186}{hexagonmath.org/abs/2612.06186}.
+\bibitem{Newman} C. M. Newman, Inequalities for Ising models and field theories which obey the Lee--Yang theorem, \emph{Commun. Math. Phys.} \textbf{41} (1975), 1--9.
+\bibitem{RT} C. Rayudu and J. Takahashi, Spectral gap of Lee--Yang Hamiltonians, preprint, 12 July 2026, \href{https://arxiv.org/abs/2607.10765}{arXiv:2607.10765}.
+\bibitem{SF} M. Suzuki and M. E. Fisher, Zeros of the partition function for the Heisenberg, ferroelectric, and general Ising models, \emph{J. Math. Phys.} \textbf{12} (1971), 235--246.
+\bibitem{TW} H. Tasaki and H. Watanabe, Off-diagonal long-range order implies vanishing charge gap, \emph{Phys. Rev. B} \textbf{104} (2021), L180501, \href{https://arxiv.org/abs/2105.10692}{arXiv:2105.10692}.
+\bibitem{Ueltschi} D. Ueltschi, Random loop representations for quantum spin systems, \emph{J. Math. Phys.} \textbf{54} (2013), 083301, \href{https://arxiv.org/abs/1301.0811}{arXiv:1301.0811}.
+\end{thebibliography}
+\end{document}
