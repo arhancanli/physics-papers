@@ -1,0 +1,194 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.15cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\ev}[1]{\langle #1\rangle}\newcommand{\nrm}[1]{\lVert #1\rVert}\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\cW}{\mathcal W}
+\begin{document}
+\title[Add the four check values at one qubit]{Add the four check values at one qubit:\\ a sharp test for entangled groups and for short circuits}
+\author{\PaperAuthor}
+\date{1 January 2027}
+\begin{abstract}
+A quantum processor prepares a state of the toric code. Add the measured values of the four checks that meet at one qubit. We prove: a sum above $2$ shows that at least three qubits are entangled with one another, a sum above $3$ that at least five are, and no circuit that consists of two layers of gates acting directly between neighbouring code qubits, without auxiliary qubits and without feed-forward, reaches a sum above $3$. All three bounds are attained. Corresponding bounds hold at the boundary of a patch and for the colour code. For deeper circuits we prove $\abs{\ev B}+\abs{\ev W}\le1$ for two loops $B$ and $W$ that cross twice, provided no input of the circuit influences both arcs of $B$ and also $W$; this is sharp too.
+\end{abstract}
+\maketitle
+
+\section{In plain words}
+\noindent\textbf{The question.} My device runs a circuit that should prepare the toric code. How do I know from a few measured numbers that it holds a state that no short circuit, and no collection of small entangled groups, can imitate?
+
+\smallskip\noindent\textbf{The rule.} In the toric code \cite{Kitaev} every qubit $c$ inside the lattice belongs to two star checks (products of $X$) and two plaquette checks (products of $Z$); in the ideal state each has the value $+1$. Measure all qubits along $X$, then, on fresh copies, all along $Z$. Add the four mean values at $c$:
+\[\Sigma_c=\ev{s_1}+\ev{s_2}+\ev{p_1}+\ev{p_2}.\]
+
+\begin{center}
+\begin{minipage}{0.21\textwidth}\centering
+\begin{tikzpicture}[scale=0.86]
+\fill[blue!12] (0,0) rectangle (1,1); \fill[blue!12] (0,-1) rectangle (1,0);
+\draw[gray] (-0.7,0)--(1.7,0) (-0.7,1)--(1.7,1) (-0.7,-1)--(1.7,-1) (0,-1.4)--(0,1.4) (1,-1.4)--(1,1.4);
+\foreach \x/\y in {-0.5/0,1.5/0,0.5/1,0.5/-1} \fill[gray] (\x,\y) circle (0.06);
+\foreach \x/\y in {0/0.5,1/0.5,0/-0.5,1/-0.5} \draw[fill=white,thick] (\x,\y) circle (0.09);
+\fill (0.5,0) circle (0.09); \node[below] at (0.5,0) {$c$};
+\node at (0.5,0.58) {$p_1$}; \node at (0.5,-0.68) {$p_2$};
+\node[above left] at (0,0) {$s_1$}; \node[above right] at (1,0) {$s_2$};
+\end{tikzpicture}\\[2pt]
+{\footnotesize Qubits sit on the edges. Open circles: the four neighbours of $c$.}
+\end{minipage}\hfill
+\begin{minipage}{0.775\textwidth}\footnotesize
+\setlength{\tabcolsep}{3.4pt}\begin{tabular}{@{}llll@{}}\toprule
+qubit & sum of its checks & entangled group of & circuit excluded\\\midrule
+toric code, 4 checks & above 2 & 3 or more & one layer, any pairs\\
+ & above 3 & 5 or more & also two layers, neighbours$^*$\\
+boundary, 3 checks & above 2 & 3 or more & one layer, any pairs\\
+boundary, 2 checks & above 1 & 2 or more & no gates at all\\
+colour code, 6 checks & above 3 & 2 or more & no gates at all\\
+ & above 4 & 6 or more & one layer, any pairs\\
+ & above 5 & 7 or more & one layer, any pairs\\\bottomrule
+\end{tabular}\\[2pt]
+$^*$ Gates directly between neighbouring code qubits. Not proved for circuits with auxiliary qubits.
+\end{minipage}
+\end{center}
+
+\smallskip\noindent All entries are proved, and every number in the second column is attained by states of smaller groups (Theorem~\ref{groups}). ``Entangled group of $5$ or more'' means: the state is not a mixture of product states in which every factor contains at most $4$ qubits. The grouping may change from one term of the mixture to the next, and the groups may consist of distant qubits. In every such decomposition some term has a factor with at least $5$ qubits, one of them $c$.
+
+\smallskip\noindent\textbf{What it does not show.} (1) Not which order the state has, and not a spin liquid or a gap: a few entangled groups of five qubits pass the local test at their centres. (2) The value $2$ alone is a statement about three qubits, not about long range. (3) The circuit column holds for circuits without classical feed-forward. Preparation by measurement and feed-forward passes, rightly; the group column holds for every preparation. A sign that is corrected according to an earlier check measurement is feed-forward, also if the correction is made only in the data. (4) The two-layer entry holds for gates that act directly between neighbouring code qubits. Many devices couple code qubits through auxiliary qubits. For them a sum above $3$ shows a group of at least five code qubits and excludes one layer of gates between any pairs, auxiliary qubits included. Neither the two-layer entry nor the numbers of Theorem~\ref{deep} may be used there; Corollary~\ref{cones} may, with the auxiliary qubits counted among the inputs of the actual circuit. (5) Use raw values of all shots. Readout errors on single qubits are local noise and are covered by the proofs. A readout correction is not: one that is $5$ per cent too strong turns four values $.74$ (sum $2.96$) into a false $3.11$. (6) The values must come from measuring the code qubits one by one. Values read out through auxiliary qubits are not covered: an auxiliary qubit that always reports $0$ gives the check value $+1$ for every state.
+
+\smallskip\noindent\textbf{Shots.} If all four checks have the value $m$, then $n$ shots in each of the two settings put $\Sigma_c$ five standard deviations above the bound, where $n=200(1-m^2)/(4m-3)^2$ for the bound $3$ and $200(1-m^2)/(4m-2)^2$ for the bound $2$ (normal approximation, worst correlation between two checks of one setting):
+\begin{center}\small
+\begin{tabular}{@{}lccccccc@{}}\toprule
+check value $m$ & .60 & .70 & .80 & .85 & .90 & .95\\\midrule
+shots per setting, bound 2 & 800 & 160 & 50 & 29 & 15 & 7\\
+shots per setting, bound 3 & -- & -- & 1800 & 350 & 110 & 31\\\bottomrule
+\end{tabular}
+\end{center}
+Below about $100$ shots the normal approximation is poor; take at least $100$. Name the qubit before looking at the data, or correct for the number of qubits tried.
+
+\smallskip\noindent\textbf{How to report it.} One line per qubit: the four raw values with errors, the sum, the smallest group, the circuit class excluded.
+
+\section{Statements}
+\noindent\textbf{Two halves.} Everything about circuits follows from one inequality.
+\begin{theorem}\label{two}
+Let a finite-dimensional system consist of three parts $A_1,A_2,K$, in a state $\rho$ whose reduced state on $A_1A_2$ is a product $\tau_1\otimes\tau_2$. Let $W=W^\dagger$ act on $A_1A_2$ with $\nrm W\le1$. Let $U_1$ be a unitary on $A_1K$ and $U_2$ a unitary on $A_2K$, both of which reverse $W$: $U_i^\dagger WU_i=-W$. Then
+\[\abs{\ev{U_1^\dagger U_2}}+\abs{\ev W}\le1 .\]
+\end{theorem}
+\noindent Here $B=U_1^\dagger U_2$ is a closed loop cut into two arcs, each of which crosses the loop $W$ an odd number of times. The two arcs may share anything in $K$. What is forbidden is that the two halves of $W$, one touched by the one arc and one by the other, are correlated. The bound is sharp: two qubits in a product state with $\ev{X}^2=b$, $\ev{Z}^2=1-b$ each give $\ev{XX}+\ev{ZZ}=1$ for every $b\in[0,1]$. If the halves are correlated it fails: a Bell pair gives $2$.
+
+\begin{corollary}[three cones]\label{cones}
+Let a circuit of local channels act on independent inputs; the fresh environment of every noisy gate counts as an input. Let $B=SS'$ with unitary $S,S'$ that both anticommute with $W$. If no input influences all three of $S$, $S'$ and $W$, then $\abs{\ev B}+\abs{\ev W}\le1$. The same holds for mixtures of such circuits (shared randomness).
+\end{corollary}
+
+\noindent\textbf{Groups.} A state is \emph{$k$-producible} \cite{GTB} if it is a mixture of product states whose factors live on groups of at most $k$ qubits. The checks are products of $X$ or of $Z$ over sets of qubits. We use only how the sets at one qubit $c$ meet.
+\begin{theorem}\label{groups}
+Let $\Sigma_c$ be the sum of the mean values of all checks at $c$ in a $k$-producible state.
+\begin{enumerate}
+\item[(a)] \emph{Toric code, four checks}: $p_1,p_2$ of one type, $s_1,s_2$ of the other, $p_i\cap s_j=\{c,c_{ij}\}$ with four different $c_{ij}$. Then $\Sigma_c\le2$ for $k\le2$ and $\Sigma_c\le3$ for $k\le4$.
+\item[(b)] \emph{Boundary}: with $p_1,p_2,s_1$ only, $\Sigma_c\le2$ for $k\le2$. With $p_1,s_1$ only, $\Sigma_c\le1$ for $k=1$.
+\item[(c)] \emph{Colour code}: three faces $f_1,f_2,f_3$ with even numbers of qubits, each with an $X$ and a $Z$ check, $f_i\cap f_j=\{c,c_{ij}\}$ with three different $c_{ij}$ and $f_1\cap f_2\cap f_3=\{c\}$. Then $\Sigma_c\le3$ for $k=1$, $\Sigma_c\le4$ for $k\le5$ and $\Sigma_c\le5$ for $k=6$.
+\end{enumerate}
+All these bounds are attained, and groups of $5$ in \textup{(a)}, $3$ and $2$ in \textup{(b)} and $7$ in \textup{(c)} reach the full number of checks.
+\end{theorem}
+\noindent Case (a) covers the square lattice of side at least $3$ and every other lattice in which the sets meet as stated, for example the rotated surface code, which is the square lattice turned by $45$ degrees, and the honeycomb lattice with stars of three and plaquettes of six qubits. Case (b) includes checks of two or three qubits at the edge of a patch. Case (c) covers the tilings $6.6.6$ and $4.8.8$.
+
+\smallskip\noindent\textbf{Layers.} A layer is a set of gates on disjoint pairs of qubits, each gate an arbitrary channel; single-qubit noise and readout errors after the last layer are part of it. Inputs are independent. Shared randomness is allowed, classical feed-forward and postselection are not. In Theorem~\ref{layers}(a) the pairs may include auxiliary qubits, which are discarded at the end; in Theorem~\ref{layers}(b) and in Theorem~\ref{deep} there are code qubits only. On the square lattice two qubits are \emph{neighbours} if their edges are two sides of one corner of a plaquette; every qubit has four neighbours, the qubits $c_{ij}$.
+\begin{theorem}\label{layers}
+Toric code on a patch of the square lattice or on a torus of side at least $3$, $c$ a qubit with four checks.
+\begin{enumerate}
+\item[(a)] One layer of gates between any pairs: $\Sigma_c\le2$. On the torus the mean of all checks is at most $1/2$.
+\item[(b)] Two layers of gates between neighbours: $\Sigma_c\le3$. On the torus the mean of all checks is at most $3/4$; that is, a check is violated with mean probability at least $1/8$.
+\end{enumerate}
+Both are attained at every qubit at once: \textup{(a)} by all qubits in $|{+}\rangle$, \textup{(b)} on a torus of even side by four-qubit GHZ states on every second plaquette. At a single qubit \textup{(b)} is attained for every side.
+\end{theorem}
+\begin{theorem}\label{deep}
+Let $v$ be the mean probability that a check of the toric code on a torus of side at least $20$ is violated. After three layers of gates between neighbouring code qubits $v\ge1/112$, after four layers $v\ge1/198$.
+\end{theorem}
+\noindent Theorem~\ref{deep} uses the loops round $3\times7$ plaquettes and $5\times7$ stars ($20$ and $24$ qubits) for three layers, and $4\times9$ and $7\times9$ ($26$ and $32$ qubits) for four. On a patch that contains them the direct test is $\abs{\ev B}+\abs{\ev W}>1$ for these two loops. The numbers $1/112$ and $1/198$ are not sharp; that such bounds fall like the inverse square of the depth, up to a small correction of the exponent, is known \cite{TK}. Three layers can reach $\Sigma_c=4$ at a single qubit in our numerical search, so the local rule stops at two layers.
+
+\section{Proofs}
+\begin{proof}[Proof of Theorem \ref{two}]
+Write $b=\ev{U_1^\dagger U_2}$, $w=\ev W$. Add a purifying system to $K$; then $\rho=|\psi\rangle\langle\psi|$ and the reduced state on $A_1A_2$ is unchanged.
+
+\emph{Parity.} Write $W=\sum_kM_k\otimes T_k$ with Hermitian $M_k$ on $A_1$ and linearly independent Hermitian $T_k$ on $A_2$. As $U_1$ commutes with $T_k$, $U_1^\dagger WU_1=-W$ gives $U_1^\dagger M_kU_1=-M_k$ for every $k$. So on the algebra $\cW_1$ generated by $1$ and the $M_k$ the map $\alpha_1(M)=U_1^\dagger MU_1$ is an automorphism $\cW_1\to\cW_1$. Define $\cW_2$ and $\alpha_2$ in the same way on $A_2$. Then $W\in\cW_1\otimes\cW_2$, and $\alpha_1\otimes1$ and $1\otimes\alpha_2$ both reverse $W$.
+
+\emph{The loop $W$.} Let $\varphi_i(M)=\tr(\tau_iM)$ and $\delta_i=\varphi_i-\varphi_i\circ\alpha_i$ on $\cW_i$. Expanding, $(\delta_1\otimes\delta_2)(W)=w+w+w+w=4w$. There is a Hermitian $h_i\in\cW_i$ with $\delta_i(M)=\tr(h_iM)$, and $\tr h_i=\delta_i(1)=0$. Let $Q_i\in\cW_i$ be the projection on the positive part of $h_i$ and $D_i=\delta_i(Q_i)\geq0$; then $\tr\abs{h_i}=2D_i$. Hence $4\abs w\le\tr\abs{h_1\otimes h_2}=4D_1D_2$, that is $\abs w\le D_1D_2$.
+
+\emph{The loop $B$.} Put $u_i=U_i\psi$, so $b=\ev{u_1|u_2}$. Let $Q_i^1=Q_i$, $Q_i^0=1-Q_i$. The four projections $Q_1^m\otimes Q_2^n$ add up to $1$, so $\abs b\le\sum_{m,n}\nrm{Q_1^mQ_2^nu_1}\,\nrm{Q_1^mQ_2^nu_2}$. Since $U_1$ commutes with $A_2$ and the state on $A_1A_2$ is a product,
+\[\nrm{Q_1^mQ_2^nu_1}^2=\varphi_1(\alpha_1(Q_1^m))\,\varphi_2(Q_2^n),\qquad \nrm{Q_1^mQ_2^nu_2}^2=\varphi_1(Q_1^m)\,\varphi_2(\alpha_2(Q_2^n)).\]
+So the sum factorises: $\abs b\le F_1F_2$ with $F_i=\sum_m\bigl(\varphi_i(Q_i^m)\,\varphi_i(\alpha_i(Q_i^m))\bigr)^{1/2}$.
+
+\emph{Together.} Write $\varphi_i(Q_i)=\cos^2x$ and $\varphi_i(\alpha_i(Q_i))=\cos^2y$ with $x,y\in[0,\pi/2]$. Then $F_i=\cos(x-y)$ and $D_i=\cos^2x-\cos^2y=\sin(y-x)\sin(x+y)$, so $F_i^2+D_i^2\le1$. By Cauchy and Schwarz $\abs b+\abs w\le F_1F_2+D_1D_2\le1$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary \ref{cones}]
+Write the circuit as a unitary $V$ on inputs in the product state $|0\rangle$ (environments included), and $\hat X=V^\dagger XV$. Let $L(X)$ be the inputs that influence $X$; $\hat X$ acts on them only. Take $K=L(S)\cap L(S')$, $A_1=L(S)\setminus K$ and for $A_2$ all other inputs. By assumption $\hat W$ acts on $A_1A_2$; $\hat S$ acts on $A_1K$ and $\hat S'$ on $A_2K$. Theorem~\ref{two} with $U_1=\hat S^\dagger$, $U_2=\hat S'$ gives the claim. A mixture is covered because $\abs{\ev B}+\abs{\ev W}$ is convex in the state.
+\end{proof}
+
+\begin{lemma}\label{pair}
+Let $P,Q$ be commuting products of Pauli operators and $\rho$ a product of states of groups of qubits. If the parts of $P$ and $Q$ on one group anticommute, then $\abs{\ev P}+\abs{\ev Q}\le1$.
+\end{lemma}
+\begin{proof}
+As $P$ and $Q$ commute, their parts anticommute on a second group as well. For two anticommuting operators with squares $1$ the mean values satisfy $x^2+z^2\le1$. Mean values factorise, so $\abs{\ev P}+\abs{\ev Q}\le\abs{x_1x_2}+\abs{z_1z_2}\le1$. (For product states of single qubits this is the argument of T\'oth and G\"uhne \cite{TG}.)
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{groups}]
+$\Sigma_c$ is linear, so one product state suffices. Let $G$ be the group of $c$.
+
+(a), (b) $p_i$ and $s_j$ share only $c$ and $c_{ij}$, so their parts on $G$ anticommute exactly if $c_{ij}\notin G$; then $\ev{p_i}+\ev{s_j}\le1$ by Lemma~\ref{pair}. If $k\le4$, $G$ misses some $c_{ij}$, and the other two checks add at most $2$: $\Sigma_c\le3$. If $k\le2$, $G$ contains at most one $c_{ij}$, so it misses both of $c_{11},c_{22}$ or both of $c_{12},c_{21}$: $\Sigma_c\le1+1$. In (b) with three checks $G$ misses $c_{11}$ or $c_{21}$, so $\Sigma_c\le1+1$; with two checks and $k=1$ it misses $c_{11}$.
+
+(c) For $i\ne j$ the parts of $X_{f_i}$ and $Z_{f_j}$ on $G$ anticommute exactly if $c_{ij}\notin G$; those of $X_{f_i}$ and $Z_{f_i}$ exactly if $f_i$ has an odd number of qubits in $G$. \emph{$k=1$}: $\Sigma_c=(\ev{X_{f_1}}+\ev{Z_{f_2}})+(\ev{X_{f_2}}+\ev{Z_{f_3}})+(\ev{X_{f_3}}+\ev{Z_{f_1}})\le3$. \emph{Some $c_{ij}\notin G$}: $(\ev{X_{f_i}}+\ev{Z_{f_j}})+(\ev{Z_{f_i}}+\ev{X_{f_j}})\le2$, so $\Sigma_c\le4$. \emph{All $c_{ij}\in G$}: then $G$ consists of these four qubits and $k-4$ more, each of which lies in at most one of the three faces. A face without such an additional qubit has three qubits in $G$, so $\ev{X_{f_i}}+\ev{Z_{f_i}}\le1$. For $k\le5$ there are two such faces and $\Sigma_c\le4$, for $k=6$ there is one and $\Sigma_c\le5$.
+
+\emph{Attained.} (a) $2$: all qubits in $|{+}\rangle$. $3$: the group $\{c,c_{11},c_{12}\}$ in the state with $Z_cZ_{c_{11}}Z_{c_{12}}=X_cX_{c_{11}}=X_cX_{c_{12}}=1$, the last qubits of $p_1$ in $|0\rangle$, all others in $|{+}\rangle$; here $p_i$ is the $Z$ type. $4$: the group $\{c,c_{11},c_{12},c_{21},c_{22}\}$ in a state with $Z_cZ_{c_{i1}}Z_{c_{i2}}=1$ and $X_cX_{c_{1j}}X_{c_{2j}}=1$ (four commuting independent conditions), the other qubits of $p_1,p_2$ in $|0\rangle$, those of $s_1,s_2$ in $|{+}\rangle$. (b) The same states with the missing checks left out; two checks: $c$ and $c_{11}$ in a Bell pair. (c) $3$: all qubits in $|{+}\rangle$. $4$: Bell pairs on $\{c,c_{12}\}$ and on the remaining qubits of $f_1$ and of $f_2$, both even in number. $5$ and $6$: take one more qubit $e_i$ from $f_i$, for $i=1,2$ or for $i=1,2,3$, and the state of the group fixed by $X$ and $Z$ on $f_1\cap G$ and $f_2\cap G$ and by $X$ on $f_3\cap G$, for seven qubits also by $Z$ there. These operators commute and are independent. The remaining qubits of a face are put into Bell pairs if their number is even and into $|{+}\rangle$ otherwise.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{layers}]
+(a) One layer, with single-qubit noise and shared randomness, makes $2$-producible states, and discarding auxiliary qubits keeps them $2$-producible: Theorem~\ref{groups}(a).
+
+(b) Shared randomness is a mixture, so fix one circuit. The second layer divides the qubits into \emph{blocks}, the pairs and single qubits on which its gates act. Before it there is one wire per qubit, and the first layer puts pairs of wires and single wires, the \emph{sources}, into independent states. Let $D(q)$ be the block of $q$. Call $c$ and $q$ \emph{joined} if $D(c)=D(q)$ or if one source has a wire in $D(c)$ and one in $D(q)$.
+
+\emph{Step 1: $c$ has a neighbour $c'$ to which it is not joined.} A gate acts on one horizontal and one vertical edge. Let $c$ be horizontal, $D(c)=\{c,m\}$, and let the sources of the wires $c$ and $m$ be $\{c,x\}$ and $\{m,y\}$. Then $m$ and $x$ are vertical and $y$ is horizontal. The qubits joined to $c$ are $m$, those of $D(x)=\{x,x'\}$ and those of $D(y)=\{y,y'\}$, where $x'$ is horizontal and $y'$ vertical. So at most the three vertical qubits $m,x,y'$ are joined to $c$ (fewer if gates are missing), but $c$ has four vertical neighbours.
+
+\emph{Step 2: $\abs{\ev p}+\abs{\ev s}\le1$ for the plaquette $p$ and the star $s$ that contain $c$ and $c'$.} We have $p\cap s=\{c,c'\}$, and no gate acts on a qubit of $p\setminus s$ and one of $s\setminus p$, because these are never neighbours. Pull all operators back through the second layer; they then act on the wires and on the fresh environments of the blocks. Let $T$ consist of the wires and environments of all blocks that contain a qubit of $s$, and $K$ of everything else, including what purifies the sources. Let $A_1\subset T$ consist of the environment of $D(c)$ and of all wires in $T$ whose source has a wire in $D(c)$, and $A_2=T\setminus A_1$. No source is divided between $A_1$ and $A_2$, so the state on $A_1A_2$ is a product. Take $W=s$; it acts on $T$. Let $U_1$ be the part of $p$ on $D(c)$; it acts on wires and environment of $D(c)$, which are in $A_1$. Let $U_2$ be the rest of $p$. It acts on $D(c')$, which lies in $A_2$ because $c$ and $c'$ are not joined, and on blocks that contain a qubit of $p\setminus s$ but neither $c$ nor $c'$. Such a block contains no qubit of $s$, so it lies in $K$. Finally $U_1$ meets $s$ in $c$ only and $U_2$ in $c'$ only, so both reverse $W$. Theorem~\ref{two} applies.
+
+\emph{Step 3.} The other two checks at $c$ are at most $1$ each, so $\Sigma_c\le3$.
+
+\emph{Means.} On the torus there are as many checks as qubits and each check has four qubits, so the mean check value is the mean of $\Sigma_c/4$. \emph{Attained.} A GHZ state of the four qubits of a plaquette, $Z^{\otimes4}=1$ and $XX=1$ for every pair, needs two layers of gates between neighbours: a Bell pair on two neighbours, then one gate from each of them to the next qubit round the plaquette. If the side is even and every second plaquette carries one, these plaquettes and all stars have the value $1$ and the other plaquettes $0$, so $\Sigma_c=3$ at every $c$. For one given $c$ and any side: the state of $c,c_{11},c_{12}$ from the proof of Theorem~\ref{groups}(a), made by a gate on $c,c_{11}$ and then one on $c,c_{12}$, and product states elsewhere.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{deep}]
+In $t$ layers an input of the first-layer gate on $q,r$ influences at most the qubits at distance at most $t-1$ from $q$ or $r$, counted in steps between neighbours. For the loops named after the theorem a cut of $B$ into $S$ and $S'$ with one crossing each exists such that none of these sets meets $S$, $S'$ and $W$ (finite check, program \texttt{loops.py}; a second program with other coordinates gave the same loops). Corollary~\ref{cones} gives $\abs{\ev B}+\abs{\ev W}\le1$. If $B$ is the product of $n_B$ plaquettes and $W$ of $n_W$ stars with violation probabilities $v_j$, then $\ev B\ge1-2\sum_{j\in B}v_j$ and the same for $W$, so $\sum_{j\in B}v_j+\sum_{j\in W}v_j\ge1/2$. Average over all translations, and over the same loops with stars and plaquettes exchanged: $(n_B+n_W)v\ge1/2$. Here $n_B+n_W=21+35=56$ and $36+63=99$.
+\end{proof}
+
+\section{If an assumption holds only approximately}
+\noindent\emph{Some bad shots.} If a fraction $\eta$ of the shots comes from states outside the assumption (correlated readout errors, crosstalk, a common disturbance), the bounds $2$ and $3$ become at most $2+2\eta$ and $3+\eta$, and $1$ in Theorem~\ref{two} becomes $1+\eta$. At $\eta=.1$ the upper test needs four values above $.775$ instead of $.75$.
+\emph{Small deviation in every shot.} A state at trace distance $d$ (half the trace norm) from an allowed one exceeds a bound for $\Sigma_c$ by at most $8d$.
+\emph{Drift.} The $X$ and the $Z$ setting must see the same state; alternate them shot by shot or in short blocks.
+\emph{Discarded shots.} Keeping only shots with good outcomes of the same measurement makes the test void.
+\emph{Other gates.} With gates also between collinear or opposite edges, or with auxiliary qubits, the proof does not apply as it stands, and we do not claim the bound $3$ for two layers. The group column is not affected.
+
+\section{Earlier work}
+\noindent T\'oth and G\"uhne \cite{TG} proved $\abs{\ev{S}}+\abs{\ev{S'}}\le1$ for states without entanglement and two stabilisers that do not commute locally, and that for a GHZ state of $N$ qubits the sum of its $N$ generators exceeds $N-1$ only with genuine $N$-qubit entanglement. Amaro and M\"uller \cite{AM} carried such witnesses over to a part $\Omega$ of a stabiliser code: they use as many independent stabilisers as $\Omega$ has qubits. Theorem~\ref{groups} applies the argument of \cite[Theorem 1]{TG} to one pair of checks after the other; for $k=1$ it is that theorem. What we add are the group sizes, for groups that may change from term to term and may contain any other qubits, from the four or six checks at one qubit alone, and the proof that they are sharp. Producibility was introduced by G\"uhne, T\'oth and Briegel \cite{GTB}. That crossing loops exclude short circuits for exact code states is an argument of Bravyi, published and extended by Li, Lee and Yoshida \cite{LLY}, who show that the overlap of a toric code state with any state of depth $t$ falls exponentially with its size. Haah \cite{Haah} introduced a product of two crossing operators that detects long-range entanglement; Tikku and Kim \cite{TK} used it to bound the depth from below by the energy, for mixed states and without constants. Depth bounds for low-energy states of other codes are due to Anshu and Nirkhe \cite{AN}. Wang, Xu and G\"uhne \cite{WXG} bound the fidelity of graph states in networks of independent two-party sources, a related assumption. In the works we read we did not find the linear inequality of Theorem~\ref{two}, the group sizes of Theorem~\ref{groups} for the toric and the colour code, or a sharp value for two layers. The search covered title lists and abstracts and is not complete.
+
+\section{Checks}
+\noindent \texttt{verify.sh} runs three programs in about two minutes. \texttt{rules.py} tries to break Theorem~\ref{two} by optimisation (more than $100000$ states, largest value $.99999$), builds the splitting of Step~2 for $30244$ pairs of qubits in random two-layer circuits on tori of side $3$ to $5$, $7556$ of them joined through other qubits, and lists all groups at a qubit for Theorem~\ref{groups}. \texttt{states.py} optimises all gates of one, two and three layers on a block of $3\times3$ qubits; the largest sums are $2.00000$, $3.00000$ and, as a control, $4.00000$. \texttt{loops.py} makes the finite check for Theorem~\ref{deep}; the same loops must fail for one more layer, and do. The optimisations are floating-point tests, not parts of a proof.
+
+\smallskip\noindent The proofs in this paper were made by AI systems; no human specialist has checked them. Programs and source: \PaperDataLink.
+
+\begin{thebibliography}{9}\small
+\bibitem{Kitaev} A. Yu. Kitaev, Fault-tolerant quantum computation by anyons, Ann. Phys. 303, 2 (2003), arXiv:quant-ph/9707021.
+\bibitem{TG} G. T\'oth and O. G\"uhne, Entanglement detection in the stabilizer formalism, Phys. Rev. A 72, 022340 (2005), arXiv:quant-ph/0501020, Theorems 1 and 2.
+\bibitem{AM} D. Amaro and M. M\"uller, Design and experimental performance of local entanglement witness operators, Phys. Rev. A 101, 012317 (2020), arXiv:1911.01144.
+\bibitem{AN} A. Anshu and C. Nirkhe, Circuit lower bounds for low-energy states of quantum code Hamiltonians, arXiv:2011.02044.
+\bibitem{GTB} O. G\"uhne, G. T\'oth and H. J. Briegel, Multipartite entanglement in spin chains, New J. Phys. 7, 229 (2005), arXiv:quant-ph/0502160.
+\bibitem{Haah} J. Haah, An invariant of topologically ordered states under local unitary transformations, Commun. Math. Phys. 342, 771 (2016), arXiv:1407.2926.
+\bibitem{LLY} Z. Li, D. Lee and B. Yoshida, How much entanglement is needed for topological codes and mixed states with anomalous symmetry?, arXiv:2405.07970.
+\bibitem{TK} A. Tikku and I. H. Kim, Circuit depth versus energy in topologically ordered systems, arXiv:2210.06796.
+\bibitem{WXG} Y.-X. Wang, Z.-P. Xu and O. G\"uhne, Quantum LOSR networks cannot generate graph states with high fidelity, npj Quantum Inf. 10 (2024), arXiv:2208.12100.
+\end{thebibliography}
+\end{document}

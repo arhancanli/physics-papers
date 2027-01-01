@@ -275,6 +275,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Almost every uniform spin-1/2 chain of prime length at least five has no two equal energy gaps | `no-equal-gaps-in-spin-chains/` | complete |
 | The kagome resonating state has the four anyons of the toric code | `anyons-of-the-kagome-rvb-state/` | complete |
 | A model metal with half a zone missing: one moment per cell plus links equals two moments per cell, four times | `a-metal-with-half-a-zone-missing/` | complete |
+| Add the four check values at one qubit: a sharp test for entangled groups and for short circuits | `four-check-values-at-one-qubit/` | complete |
 
 More papers are added when their last checks are done.
 
