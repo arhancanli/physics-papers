@@ -287,6 +287,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A gapped magnet with Heisenberg exchange only whose ground states choose a chirality: an existence proof | `chiral-magnet-from-exchange/` | complete |
 | Particles with Coulomb or other fixed pair forces have no equal energy gaps in almost every trap | `no-equal-gaps-in-traps/` | complete |
 | No magnetic flux in the ground state of a designed electron model below a positive applied field, at every doping | `no-flux-every-doping/` | complete |
+| Two independent temperatures in one designed electron model: binding of spins, and order of pairs in finite periodic cubes | `two-temperatures-spins-and-pairs/` | complete |
 
 More papers are added when their last checks are done.
 
