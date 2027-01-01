@@ -225,6 +225,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A positive Lyapunov exponent at every energy for one cosine skew shift below unit coupling: a computer-assisted proof | `skew-shift-every-energy/` | complete |
 | Repeating a charging pulse N times saves at most 12.3/N^2 per cent of the heat in a linear battery | `charging-pulse-trains/` | complete |
 | When is the Wiedemann-Franz value an upper limit? Electrons and phonons in the Boltzmann equation | `wiedemann-franz-ceiling/` | complete |
+| A floor for the cooling time of an ion in a gas from its mobility | `cooling-time-from-mobility/` | complete |
 
 More papers are added when their last checks are done.
 
