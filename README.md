@@ -249,6 +249,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | For every phonon spectrum the maximum of the Eliashberg gap function exceeds (pi/2) k T_c | `gap-function-floor/` | complete |
 | No inner shape fills a battery electrode or a heat store by conduction much faster than plain straight layers | `filling-law-straight-layers/` | complete |
 | The ceiling for laminar cooling by straight channels is plug flow, and sparse thin tubes along the stream come close to it | `cooling-ceiling-straight-channels/` | complete |
+| Nearest-neighbour coherence, a random walk, and the condensate of lattice bosons | `random-walker-condensate/` | complete |
 
 More papers are added when their last checks are done.
 
