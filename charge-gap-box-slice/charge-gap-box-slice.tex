@@ -1,0 +1,298 @@
+% The author line and the link to this folder are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}{Lemma}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\bd}{b^{*}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\cT}{\mathcal T}
+\title[Lower bounds on the charge gap]{A lower bound on the charge gap of hard-core bosons\\ from one imaginary-time slice of the Green function,\\ and a finite-box criterion}
+\author{\PaperAuthor}
+\date{1 January 2027}
+\subjclass[2020]{Primary 82B10; Secondary 82B20, 81V70, 32A60}
+\keywords{hard-core bosons, XXZ model, charge gap, spin gap, Simon--Lieb inequality, Green function, quantum Monte Carlo, stable polynomials}
+\begin{document}
+\begin{abstract}
+We consider hard-core bosons on any finite graph with hopping $t\ge0$, interactions $\ab V\le2t$ on every pair of sites and arbitrary site energies; these are also the spin-$\tfrac12$ XXZ magnets with easy-plane or isotropic coupling, unfrustrated in the plane, in any field along the axis. From the Green functions $G^\mp_T$ at one imaginary time $T$ (removal and addition of a particle) we prove a \emph{lower} bound on the charge gap $\Delta$, without a fit, next to the elementary upper bound from the same function:
+\[
+ \frac2T\log\frac1{4B^-_TB^+_T}\ \le\ \Delta\ \le\ \frac1T\log\frac{n_x(1-n_x)}{G^-_T(x,x)\,G^+_T(x,x)},\qquad B^-_T=\max_x\sum_z\sqrt{n_zG^-_T(x,z)},
+\]
+and $B^+_T$ is the same with $1-n_z$ and $G^+_T$. For the isotropic Heisenberg ladder with 16 sites and exact data at $T\Delta=24.5$ this reads $1.44\,t\le2.23\,t\le2.45\,t$. Noise matters: with simulated counting noise ($10^6$ events) the lower bound is $1.0\,t$, and an absolute error of $10^{-3}$ in $G$ leaves no bound at all. A second theorem needs the Green function only from the centre of one space-time box to its surface: if an explicit sum over the surface is below 1, the Green function decays exponentially in space and time and the gap is bounded below, with constants that do not depend on the size of the system. The Green function is always that of the \emph{large} system, not of an isolated box. The method is a surface inequality of Simon--Lieb type for the quantity $\sqrt G$. The proofs in this paper were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{What is shown, and what is not}
+\subsection*{In plain words}
+A Mott insulator, or a magnet on a plateau, is recognised by its charge gap: the cost of adding one particle plus the cost of removing one. A Monte Carlo simulation does not measure it directly. It gives the Green function at imaginary time $T$, which falls like $e^{-T\cdot\mathrm{gap}}$ at large $T$, and the gap is read off from a fit or from moments \cite{ST,Hen}. At finite $T$ the decay rate of a diagonal correlation is never below the gap, so such data bound the gap from above. Small gaps are the difficult case: has the curve already reached its final slope, or is the system gapless? The inequality above answers from the other side. If the left side is positive, the gap of the simulated system is at least that large. Larger values of $G$ only weaken the bound, so upper confidence limits can be inserted. The data must be good: a relative error of one per cent is harmless, but lines of size $10^{-5}$ and below have to be resolved (Section~\ref{sec:num}).
+
+\subsection*{What is not shown}
+(1) No order and no insulator is proved to exist in a thermodynamic limit: the input is the Green function of the system in question, in its ground state; a simulation at positive temperature has to be converged to it. A small cluster that was diagonalised alone is no certificate for larger systems, because $G$ is not monotone in the coupling to the surroundings (Remark~\ref{rem:switch}). (For $V=0$ and decay in space at positive temperature, \cite{HLRU} does allow the isolated set.) If the same bounds on $G$ in the box hold in every volume, the conclusion holds in every volume. (2) If the bound is not positive, nothing follows; gapless states are not excluded. (3) The bound closes slowly: in the examples of Section~\ref{sec:num} it reaches about half of the gap at $T\Delta\approx16$ and three quarters at $T\Delta\approx32$, where the on-site Green function is about $5\cdot10^{-5}$ and $10^{-8}$. (4) Frustrated hopping ($t<0$ on a graph that is not bipartite), $\ab V>2t$ and electrons are outside the theorems; for interactions up to $6t$ the four-point inequality behind them fails in examples (Section~\ref{sec:num}). (5) On a periodic lattice with \emph{one} site per cell, hopping of finite range and a density strictly between 0 and 1 the charge gap of these models tends to zero in large volumes \cite{Pl}. There the box criterion is never met in all volumes. It is of use for several sites per cell, as in ladders, dimerised lattices and staggered fields.
+
+\subsection*{Where the ideas come from}
+Simon \cite{Simon} bounded the two-point function of an Ising ferromagnet by a sum over a separating surface and obtained a finite criterion for exponential decay; Lieb \cite{Lieb} sharpened it, and Rivasseau \cite{Riv} proved the version for plane rotors. Bj\"ornberg and Grimmett \cite{BG} proved the Simon and the Lieb inequality in continuous space-time for the quantum Ising model in a transverse field (Lemmas 4.7 and 4.8 there, without longitudinal field). Aizenman and Simon \cite{AS} derived such inequalities for rotors from \emph{local Ward identities}; we use this idea, with the conservation of the particle number as the identity. See also \cite{CI} for random currents and \cite{AN} for tree-graph bounds. For the spin-$\frac12$ quantum XY model, which is the case $V=0$ here, Heeney, Lis, Ryan and Ueltschi \cite{HLRU} (22 December 2026) prove the Simon--Lieb inequality in space and imaginary time at positive temperature, in the \emph{linear} form and also with the function of the isolated set on the right side. They write that their method does not give such an inequality for the XXZ model. Theorem~\ref{thm:surf} below holds for all $\ab V\le2t$ and all site energies, but it is weaker in form: it has square roots, and the function of the large system. What we add is this inequality, and the one-slice bound. The surface inequality and the box criterion, with proofs, are also in the preprint \cite{Pl}, where they serve to study magnetization plateaus; they are repeated here because Section~\ref{sec:num} tests them. For the square lattice at half filling Misaki \cite{Mi} gives an exact test for a charge gap on a torus, with the pressure as input: there is a gap if and only if the pressure is an affine function of the chemical potential near the symmetric point (Proposition 11.1 there). The four-point inequality (Lemma~\ref{lem:four}) is taken from the earlier preprint \cite{Off}; its proof is repeated in short form. It rests on the theory of stable polynomials \cite{BB,Br}. That a gap implies decay is the converse direction \cite{HK}; that off-diagonal order closes the charge gap is in \cite{TW}. Criteria of Knabe type \cite{Kn} bound a gap by the gap of a finite cluster, for frustration-free models; the models here are not frustration-free. Strong site fields can also be treated by expansions, see \cite{DFF}. For electrons, which are not treated here, Grover \cite{Gr} bounds the charge gap of the half-filled Hubbard model from below at strong repulsion.
+
+\section{Setting and theorems}
+Let $\Lambda$ be a finite set of sites and
+\[
+H=-\sum_{\{x,y\}}t_{xy}(\bd_xb_y+\bd_yb_x)+\sum_{\{x,y\}}V_{xy}n_xn_y+\sum_xu_xn_x ,\qquad t_{xy}\ge0,\quad \ab{V_{xy}}\le2t_{xy},\quad u_x\in\mathbb R,
+\]
+with at most one particle per site, $(\bd_x)^2=0$. The pairs with $t_{xy}>0$ form a connected graph. $E(N)$ is the lowest energy with $N$ particles, $0<N<\ab\Lambda$, and $f$ the ground state; by Perron--Frobenius it is unique and $f(S)>0$ for every set $S$ of $N$ sites. Averages $\av{\cdot}$ are taken in $f$, $n_x=\av{n_x}$, $k_{xy}=\av{\bd_xb_y}$. For $\tau\ge0$
+\[
+G^-_\tau(x,y)=\av{\bd_x\,e^{-\tau(H-E(N))}\,b_y},\qquad G^+_\tau(x,y)=\av{b_x\,e^{-\tau(H-E(N))}\,\bd_y};
+\]
+both are symmetric and $\ge0$. The removal and addition gaps and the charge gap are $\lambda_-=E(N-1)-E(N)$, $\lambda_+=E(N+1)-E(N)$, $\Delta=\lambda_-+\lambda_+$. A chemical potential $\mu$ (that is $H-\mu n$ for $H$) multiplies $G^\mp_\tau$ by $e^{\mp\mu\tau}$ and replaces $\lambda_\mp$ by $\lambda_\mp\pm\mu$; $\Delta$ does not change. We call $\mu$ \emph{admissible} if $\lambda_-+\mu\ge0$ and $\lambda_+-\mu\ge0$; it exists, as $\Delta\ge0$ by Corollary~\ref{cor:conv}.
+
+\begin{theorem}[one slice]\label{thm:slice}
+For every $T>0$ and every pair of sites $x,y$
+\begin{gather*}
+B^-_T=\max_x\sum_z\big(n_zG^-_T(x,z)\big)^{1/2},\qquad B^+_T=\max_x\sum_z\big((1-n_z)G^+_T(x,z)\big)^{1/2}\qquad\text{satisfy}\\
+\frac2T\log\frac1{2B^-_T}\le\lambda_-\le\frac1T\log\frac{n_x}{G^-_T(x,x)},\qquad \frac2T\log\frac1{2B^+_T}\le\lambda_+\le\frac1T\log\frac{1-n_y}{G^+_T(y,y)},\\
+\frac2T\log\frac1{4B^-_TB^+_T}\ \le\ \Delta\ \le\ \frac1T\log\frac{n_x(1-n_y)}{G^-_T(x,x)G^+_T(y,y)} .
+\end{gather*}
+\end{theorem}
+Write $X=(x,\tau_X)$ for space-time points and $G(X,Y)=\av{\cT\,\bd(X)b(Y)}$ for the time-ordered function, later times to the left: $G(X,Y)=G^-_{\tau_X-\tau_Y}(x,y)$ for $\tau_X>\tau_Y$ and $G^+_{\tau_Y-\tau_X}(y,x)$ for $\tau_X<\tau_Y$.
+\begin{theorem}[products]\label{thm:prod}
+$G(X,Z)\,G(Z,Y)\le\big(\sqrt{n_z}+\sqrt{1-n_z}\big)^2G(X,Y)\le2\,G(X,Y)$ for all distinct $X,Y,Z$.
+\end{theorem}
+\begin{theorem}[box criterion]\label{thm:box}
+Let $\mu$ be admissible. For every site $x$ let $B_x\ni x$ be a set of sites within graph distance $R$ of $x$ and $0<T_1,T_2\le T$ (they may depend on $x$). Put $X=(x,0)$ and, with sums over $z\in B_x$, $z'\notin B_x$ and integrals over $-T_1\le\sigma\le T_2$,
+\begin{align*}
+a_x&=\sum_{z,z'}t_{zz'}\!\int\!G(X,(z,\sigma))\,d\sigma,\\
+b_x&=\sum_{z}\Big[\big((1-n_z)G(X,(z,T_2))\big)^{1/2}+\big(n_zG(X,(z,-T_1))\big)^{1/2}\Big]\\
+&\quad+\sum_{z,z'}t_{zz'}\sqrt{k_{zz'}}\int\!\Big[G(X,(z,\sigma))^{1/2}+G(X,(z',\sigma))^{1/2}\Big]d\sigma .
+\end{align*}
+If $a_x+2b_x<1$ for all $x$, then $q=\max_x\big[b_x+(a_x+b_x^2)^{1/2}\big]<1$, $G(X,Y)\le q^{2m}$ whenever $\ab{x-y}>m(R+1)$ or $\ab{\tau_X-\tau_Y}>mT$ ($m=0,1,2,\dots$), and $\Delta\ge\frac4T\log\frac1q$.
+\end{theorem}
+Nothing in Theorem~\ref{thm:box} depends on $\ab\Lambda$: if the criterion holds with the same $R,T,q$ in a sequence of volumes, decay and gap are uniform. Conversely, on a periodic lattice in $d$ dimensions with bounded hopping of finite range, uniform decay $G(X,Y)\le Ce^{-\nu(\ab{x-y}+\ab{\tau_X-\tau_Y})}$ for an admissible $\mu$ gives $a_x+2b_x\to0$ for large boxes, because the number of sites in a box grows like a power; so the criterion is met by some box. If $H$ is periodic, there is one condition for each site of a unit cell. With one site per cell and density in $(0,1)$ it is not met with fixed $R,T,q$ in all volumes, by \cite{Pl}.
+
+\section{The four-point inequality}
+A polynomial is \emph{stable} if it is zero or has no zero with all variables in the open upper half plane $\mathbb H$. Products and, by Hurwitz, locally uniform limits of stable polynomials are stable, also after variables are set to real values or multiplied by positive numbers. Two more facts.
+
+(a) \emph{If $p$ is stable, so is $(\partial_z+\partial_w)p$.} Fix all variables in $\mathbb H$. The zeros $s_j$ of $h(s)=p(z+s,w+s,\cdot)$ have $\operatorname{Im}s_j<0$, so $h'(0)/h(0)=-\sum_j1/s_j$ has imaginary part $\le0$ and is not $i\varepsilon$, $\varepsilon>0$. So $(\partial_z+\partial_w-i\varepsilon)p$ is stable; let $\varepsilon\to0$.
+
+(b) \emph{If $p$ is real, stable and of degree at most one in $u_1$ and in $u_2$, then $\partial_1p\,\partial_2p\ge p\,\partial_1\partial_2p$ at real points} \cite{Br}. With the other variables real, $p=A+Bu_1+Cu_2+Du_1u_2$. If $BC-AD<0$, the real M\"obius map $u_2\mapsto u_1=-(A+Cu_2)/(B+Du_2)$ has derivative $-(BC-AD)/(B+Du_2)^2$, so it has positive determinant and maps $\mathbb H$ into $\mathbb H$: a zero of $p$ in $\mathbb H^2$.
+
+Identify a vector $\psi$ with the polynomial $\sum_S\psi(S)\prod_{x\in S}z_x$.
+\begin{lemma}\label{lem:gate}
+$e^{-sH}$, $s\ge0$, $1+vb_y$ and $1-u\bd_x$ map stable polynomials to stable ones, jointly in $z$, further parameters, and $v$ or $u$.
+\end{lemma}
+\begin{proof}
+$e^{-su_xn_x}$ rescales $z_x$ by a positive number. On two sites let $h=-t(\bd_1b_2+\bd_2b_1)+Vn_1n_2$, $c=\cosh st$, $\sigma=\sinh st$, $v=e^{-sV}$. Then $e^{-sh}$ maps $1\mapsto1$, $z_1\mapsto cz_1+\sigma z_2$, $z_2\mapsto cz_2+\sigma z_1$, $z_1z_2\mapsto vz_1z_2$, and
+\[
+Q:=e^{-sh}\big[(z_1+w_1)(z_2+w_2)\big]=w_1w_2+c(z_1w_2+z_2w_1)+\sigma(z_1w_1+z_2w_2)+vz_1z_2 .
+\]
+This quadratic form splits under the exchange $1\leftrightarrow2$ into two forms with matrices (up to a factor) $\big(\begin{smallmatrix}1&e^{st}\\e^{st}&v\end{smallmatrix}\big)$ and $-\big(\begin{smallmatrix}1&e^{-st}\\e^{-st}&v\end{smallmatrix}\big)$. Since $e^{-2st}\le v\le e^{2st}$, that is $\ab V\le2t$, the first has one positive eigenvalue and the second none. So $Q$ has exactly one positive direction. Such a form with coefficients $\ge0$ is stable: if $Q(\eta+i\xi)=0$ with $\xi>0$ and $\eta$ real, then $\xi\perp\eta$ with respect to $Q$ and $Q(\eta)=Q(\xi)>0$, two positive directions. For $p$ of degree at most one in each variable, $e^{-sh}p=\prod_{i=1,2}(\partial_{w_i}+\partial_{\zeta_i})\,[Q(z,w)\,p(\zeta_1,\zeta_2,\cdot)]$ at $w=\zeta=0$ (check on monomials), which is stable by (a). Trotter's formula gives $e^{-sH}$. $1+vb_y$ replaces $z_y$ by $z_y+v$. If $p=p_0+p_1z_x$, then $(1-u\bd_x)p=p_0+(p_1-up_0)z_x=z_x\zeta\,(p_0+p_1/\zeta)$ with $\zeta=1/z_x-u$; for $u,z_x\in\mathbb H$ also $1/\zeta\in\mathbb H$, so there is no zero.
+\end{proof}
+The ground state $f$ is stable: $e^{-s(H-E(N))}$ applied to $\sum_{\ab S=N}\prod_{x\in S}z_x$, which is stable by (a) (a derivative of $\prod_x(s+z_x)$), converges to a positive multiple of $f$. And if $f,\psi$ are stable, $f$ real, in $z$ and parameters, then $\av{f,\psi}=\prod_x(\partial_{z_x}+\partial_{w_x})[\psi(z)\hat f(w)]$ at $z=w=0$ is stable in the parameters, where $\hat f(w)=\prod_xw_x\,f(1/w)$ is stable because $f$ has no zero with all variables in the lower half plane.
+\begin{lemma}[four points, \cite{Off}]\label{lem:four}
+Let $X,P$ carry $\bd$ and $Y,Q$ carry $b$, at distinct space-time points. Put $g=G(X,Y)$, $k=G(P,Q)$, $R=G(X,Q)G(P,Y)$ and $C=\av{\cT\bd(X)b(Y)\bd(P)b(Q)}-gk$. Then
+\begin{equation}\label{eq:four}
+R-2\sqrt{gkR}\ \le\ C\ \le\ R+2\sqrt{gkR}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Insert $1-u_1\bd(X)$, $1-u_2\bd(P)$, $1+v_1b(Y)$, $1+v_2b(Q)$ at their times between the factors $e^{-s(H-E(N))}$. By the above the average $F(u,v)$ is real and stable, and by conservation of the number $F=1-\sum u_iv_jG_{ij}+u_1u_2v_1v_2\,g_2$ with $G_{11}=g$, $G_{22}=k$, $G_{12}G_{21}=R$, $g_2=C+gk$. Use (b) at $u=0$: for all real $v_1,v_2$
+\[
+(v_1G_{11}+v_2G_{12})(v_1G_{21}+v_2G_{22})\ge v_1v_2\,g_2 .
+\]
+So the quadratic form $v_1^2G_{11}G_{21}+v_2^2G_{12}G_{22}+v_1v_2(gk+R-g_2)$ is $\ge0$, that is $\ab{R-C}\le2\sqrt{gkR}$.
+\end{proof}
+No sign of $H-E(N)$ in other sectors was used. Two operators at one site $z$ and one time $\sigma$ are limits of distinct times. For $\bd$ just above $b$, $k=n_z$; for $b$ just above $\bd$, $k=1-n_z$ and $C$ changes sign. So with $Z=(z,\sigma)$, $P_Z=G(X,Z)G(Z,Y)$, $C_Z=\av{\cT\bd(X)b(Y)n_z(\sigma)}-gn_z$ the lower bound in \eqref{eq:four}, used twice, gives
+\begin{equation}\label{eq:site}
+P_Z-2\sqrt{gn_zP_Z}\ \le\ C_Z\ \le\ 2\sqrt{g(1-n_z)P_Z}-P_Z .
+\end{equation}
+
+\section{Products, convexity, one slice}
+\begin{proof}[Proof of Theorem~\ref{thm:prod}]
+The left side of \eqref{eq:site} is at most the right side: $2P_Z\le2\sqrt{gP_Z}\,(\sqrt{n_z}+\sqrt{1-n_z})$.
+\end{proof}
+\begin{corollary}\label{cor:conv}
+$E(N+1)+E(N-1)\ge2E(N)$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:prod} with $X=(x,0)$, $Z=(x,\tau)$ and $Y=(x,0^-)$ gives $G^+_\tau(x,x)G^-_\tau(x,x)\le2$ for all $\tau$. The vectors $b_xf$, $\bd_xf$ have coefficients $\ge0$ and are not zero, so they overlap with the positive ground states of the sectors $N\mp1$, and the left side is $\ge ce^{-\tau\Delta}$ with $c>0$. (The real zeros of $\sum_N\zeta^N\Tr_Ne^{-\beta H}$ and Newton's inequalities give the same.)
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:slice}]
+Let $\tau_X>\sigma>\tau_Y$. Between $b(Y)$ and $\bd(X)$ there are $N-1$ particles, so $\sum_zC_Z=(N-1)g-Ng=-g$. The lower bound in \eqref{eq:site}, summed over all $z$, gives $g\le\sum_z\big(2\sqrt{gn_zP_Z}-P_Z\big)\le2\sqrt g\sum_z\sqrt{n_zP_Z}$, hence
+\[
+G^-_{T+s}(x,y)\le4\Big(\sum_z\big(n_zG^-_T(x,z)\,G^-_s(z,y)\big)^{1/2}\Big)^2\le(2B^-_T)^2\max_zG^-_s(z,y).
+\]
+As $G^-_0\le1$, $\max G^-_{jT}\le(2B^-_T)^{2j}$. On the other hand $G^-_{jT}(x,x)\ge ce^{-jT\lambda_-}$ with $c>0$, by the overlap above. Let $j\to\infty$. For $G^+$ take $\tau_X<\sigma<\tau_Y$: there are $N+1$ particles, $\sum_zC_Z=+g$, and the upper bound in \eqref{eq:site} is used. The bounds from above: $G^-_T(x,x)=\av{b_xf,e^{-T(H-E(N))}b_xf}\le e^{-T\lambda_-}\nm{b_xf}^2=e^{-T\lambda_-}n_x$.
+\end{proof}
+\begin{remark}[far sites]\label{rem:far}
+The lower bound stays valid if $G^\pm_T$, $n_z$, $1-n_z$ are replaced by larger numbers. For a site $z$ where $G^-_T(x,z)$ is lost in noise one can insert the Cauchy--Schwarz bound $(G^-_T(x,x)G^-_T(z,z))^{1/2}$. Even if this is done for all sites, only a logarithm of the volume is lost: with $D^\pm=\max_xG^\pm_T(x,x)$
+\[
+\Delta\ \ge\ \frac1T\log\frac1{D^-D^+}-\frac2T\log\Big(4\sum_z\sqrt{n_z}\,\sum_z\sqrt{1-n_z}\Big).
+\]
+Theorem~\ref{thm:prod} does not help here: it bounds lines from below.
+\end{remark}
+\begin{remark}[overlap]
+Let $\varphi$ be the normalised ground state with $N-1$ particles and $c_x=\av{\varphi,b_xf}$. For $T\to\infty$ Theorem~\ref{thm:slice} gives $4\max_xc_x\big(\sum_z\sqrt{n_zc_z}\big)^2\ge1$; in a translation invariant system $\sum_xc_x^2\ge1/(4n\ab\Lambda)$ with $n$ the density. So the overlap of neighbouring ground states falls at most like a power of the volume.
+\end{remark}
+
+\section{The surface inequality and the box criterion}
+\begin{theorem}[surface]\label{thm:surf}
+Let $\Omega=B\times[s_1,s_2]$, $X$ inside ($x\in B$, $s_1<\tau_X<s_2$), $Y\notin\Omega$, $g=G(X,Y)$. Then
+\begin{align*}
+g\le{}&\sum_{z\in B}\Big[2\sqrt{g(1-n_z)P_Z}-P_Z\Big]_{Z=(z,s_2)}+\sum_{z\in B}\Big[2\sqrt{gn_zP_Z}-P_Z\Big]_{Z=(z,s_1)}\\
+&+\sum_{z\in B,\,z'\notin B}t_{zz'}\int_{s_1}^{s_2}\Big\{R_{\rm out}+2\sqrt{gk_{zz'}R_{\rm out}}+2\sqrt{gk_{zz'}R_{\rm in}}-R_{\rm in}\Big\}d\sigma ,
+\end{align*}
+$R_{\rm out}=G(X,Z)G(Z',Y)$, $R_{\rm in}=G(X,Z')G(Z,Y)$, $Z=(z,\sigma)$, $Z'=(z',\sigma)$.
+\end{theorem}
+\begin{proof}
+Let $N_B=\sum_{z\in B}n_z$ and $O(\sigma)=e^{\sigma H}Oe^{-\sigma H}$. The interaction and the site energies commute with $N_B$, and $[\bd_zb_{z'},N_B]=-\bd_zb_{z'}$, $[\bd_{z'}b_z,N_B]=\bd_{z'}b_z$. So
+\begin{equation}\label{eq:ward}
+\frac{d}{d\sigma}N_B(\sigma)=[H,N_B](\sigma)=\sum_{z\in B,z'\notin B}t_{zz'}\big(\bd_zb_{z'}-\bd_{z'}b_z\big)(\sigma).
+\end{equation}
+Let $\Phi(\sigma)=\av{\cT\bd(X)b(Y)N_B(\sigma)}-g\av{N_B}=\sum_{z\in B}C_{(z,\sigma)}$. At $\sigma=\tau_X$ it jumps by $+g$, since $N_B\bd_x=\bd_xN_B+\bd_x$; at $\tau_Y$ it jumps only if $y\in B$, and then $\tau_Y\notin[s_1,s_2]$. Since $f$ is real, $\av{\bd_zb_{z'}}=\av{\bd_{z'}b_z}=k_{zz'}$, so the disconnected parts of the two currents cancel. With $C(P,Q)$ for the $C$ of Lemma~\ref{lem:four},
+\[
+g=\Phi(s_2)-\Phi(s_1)+\sum_{z,z'}t_{zz'}\int_{s_1}^{s_2}\big[C(Z',Z)-C(Z,Z')\big]d\sigma .
+\]
+For $C(Z',Z)$, a particle that leaves $B$, one has $R=G(X,Z)G(Z',Y)=R_{\rm out}$; for $C(Z,Z')$, $R=R_{\rm in}$. Insert the upper bound \eqref{eq:four} for the first, the lower bound for the second, and \eqref{eq:site} for $\Phi(s_2)$ (upper) and $\Phi(s_1)$ (lower). Times $\sigma$ at which two of the points coincide have measure zero.
+\end{proof}
+The theorem is invariant under a change of $\mu$: both sides get the same factor. Its Green functions see only the sectors $N$ and $N\pm1$; the four-point averages in its proof also see $N\pm2$, but Lemma~\ref{lem:four} uses no sign of $H-E(N)$ there. It holds in the same way for thermal states $\Tr(\cdot\,e^{-\beta H})/\Tr e^{-\beta H}$ on the circle of length $\beta$ if $\Omega$ does not wrap around it (the average in Lemma~\ref{lem:four} is then the trace $\prod_x(\partial_{z_x}+\partial_{w_x})$ of a stable polynomial).
+\begin{proof}[Proof of Theorem~\ref{thm:box}]
+As $\mu$ is admissible, $H-\mu n$ is at least $E(N)-\mu N$ in the sectors $N\pm1$ and $G\le1$ by Cauchy--Schwarz. Let $m_j$ be the supremum of $G(X,Y)$ over $\ab{x-y}>j(R+1)$ or $\ab{\tau_X-\tau_Y}>jT$; $m_0\le1$. If $(X,Y)$ is such a pair with $j\ge1$, shift time so that $\tau_X=0$. Then $Y\notin B_x\times[-T_1,T_2]$, and every surface point $W$ ($=Z$ or $Z'$) has distance $\le R+1$ and time $\le T$ from $X$, so $G(W,Y)\le m_{j-1}$. In Theorem~\ref{thm:surf} drop the negative terms: $g\le m_{j-1}a_x+2b_x\sqrt{m_{j-1}g}$. This is a quadratic inequality for $\sqrt{g/m_{j-1}}$ and gives $\sqrt{g/m_{j-1}}\le q$. So $m_j\le q^2m_{j-1}$. Moreover $b+\sqrt{a+b^2}<1$ iff $b<1$ and $a+b^2<(1-b)^2$, that is $a+2b<1$. For the gap compare $G^\mp_\tau(x,x)\ge ce^{-\tau(\lambda_\mp\pm\mu)}$ with $G^\mp_\tau\le q^{2m}$ for $\tau>mT$: both $\lambda_-+\mu$ and $\lambda_+-\mu$ are $\ge\frac2T\log\frac1q$. Add them.
+\end{proof}
+\begin{remark}\label{rem:switch}
+Lieb's version, and \cite{HLRU} for $V=0$, have the correlation function of the isolated box on the right side. In Theorem~\ref{thm:surf} the large system cannot be replaced by the isolated box through monotonicity. Take one particle on the path $x-y-w$ with hopping $1$ and $s$, $\mu=0$. From $s=0$ to $s=1$ the function $k_{xy}$ falls from $\frac12$ to $\frac14\sqrt2=.354$, but $G^+_\tau(x,x)$, which is $\frac12e^{-\tau}$ for $s=0$, tends to $\frac12$ for $s=1$ and $\tau\to\infty$. Whether the constant $4$ and the square roots in Theorem~\ref{thm:slice} can be replaced by a linear inequality is open to our knowledge for $V\ne0$.
+\end{remark}
+
+\section{Strong site fields; correlation length; gapless states}
+\begin{proposition}[strong field, elementary]\label{prop:strong}
+Let the graph be bipartite with parts $F$ and $E$, $\sum_zt_{xz}\le K$ for all $x$, $\mu$ admissible and $w\ge K$ with
+$u_x-\mu+\sum_z\max(V_{xz},0)\le-w$ on $F$ and $u_x-\mu+\sum_z\min(V_{xz},0)\ge w$ on $E$. Then $\Delta\ge2\sqrt{w^2-K^2}$.
+\end{proposition}
+\begin{proof}
+Let $\varphi>0$ be the ground state with $N-1$ particles, $c_x=\av{\varphi,b_xf}>0$, $\lambda=\lambda_-+\mu\ge0$. From $\lambda c_x=\av{\varphi,[H-\mu n,b_x]f}$,
+\[
+\lambda c_x=-(u_x-\mu)c_x-\sum_zV_{xz}\av{\varphi,n_zb_xf}+\sum_zt_{xz}\av{\varphi,(1-2n_x)b_zf}.
+\]
+All matrix elements of $n_zb_x$, $n_xb_z$, $(1-n_x)b_z$ are $\ge0$, so $(w-\lambda)c_x\le\sum_zt_{xz}c_z$ on $F$ and $(w+\lambda)c_x\le\sum_zt_{xz}c_z$ on $E$. With $c_F,c_E$ the maxima: $(w-\lambda)c_F\le Kc_E$, $(w+\lambda)c_E\le Kc_F$, hence $\lambda\ge w$ or $w^2-\lambda^2\le K^2$. The same for $\lambda_+-\mu$ with $\bd_x$ and the roles of $F$ and $E$ exchanged.
+\end{proof}
+For a ring at half filling with $u_x=\mp U/2$ this is $\Delta\ge2\sqrt{(U/2-V)^2-4t^2}$ if $0\le V\le2t$ and $U\ge4t+2V$ ($\mu=V$ is admissible by exchange of particles and holes). It holds in every volume and needs no data. The theorems of Section~2 are for the region where it says nothing, for instance systems without site energies.
+
+\begin{corollary}[correlation length]
+Let $H$ be periodic: $\Lambda_L=(\mathbb Z/L)^d\times A$ with a finite cell $A$, hopping of finite range, couplings that are invariant under $(\mathbb Z/L)^d$ and do not depend on $L$. Let $\mu_L$ be admissible and bounded, and $G=\lim G_L$ along a subsequence $L\to\infty$. Fix $\alpha\in A$ and write $G(v)$ for $G$ between $(0,\alpha)$ at time $0$ and $(x,\alpha)$ at time $\tau$, $v=(x,\tau)\in\mathbb Z^d\times\mathbb R$, $v\neq0$. Put
+\[
+ M(v)=\inf_{j\ge1}\frac1j\log\frac2{G(jv)}\in[0,\infty] .
+\]
+Then $G(v)\le2e^{-M(v)}$, without a prefactor that has to be fitted, and $M(v)=\lim_j-\frac1j\log G(jv)$ if no $G(jv)$ is zero. If the criterion holds with the same $R$, $T$ and $q<1$ for all $L$, then, with $\nm x=\lim_j\frac1j\operatorname{dist}((0,\alpha),(jx,\alpha))$,
+\[
+ 2\log\tfrac1q\ \max\Big(\frac{\nm x}{R+1},\frac{\ab\tau}T\Big)\ \le\ M(x,\tau)\ \le\ \log\frac2{G(x,\tau)} .
+\]
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:prod} $h(j)=\log(2/G(jv))\ge\log2$ is subadditive in $j$; this is Fekete's lemma. As $h(jk)\le k\,h(j)$, the infimum is not changed if only multiples of a large number are used, and for these Theorem~\ref{thm:box} gives the bound from below.
+\end{proof}
+For the ladder and the dimerised ring $\nm x$ is the graph distance itself. With $\ab A=1$ and density in $(0,1)$ the last statement is empty (Section~1, item 5). In the pure time direction Theorem~\ref{thm:slice} has the better upper bound; in space we know of no simpler one.
+
+\begin{corollary}[gapless states]
+(i) If $\Delta\to0$ along a sequence of volumes, then $\liminf4B^-_TB^+_T\ge1$ for every $T$. If in addition $G^\pm_\tau(x,y)\le C(\ab{x-y}+\tau^{1/\theta})^{-\kappa}$ uniformly, for an admissible $\mu$ and some $\theta>0$, on tori in dimension $d$, then $\kappa\le2d$. (ii) On tori with translation invariant $H$, one site per cell, let $S_\tau(y)=(G^-_\tau(0,y)G^+_\tau(0,y))^{1/2}$ and $\chi_L(p)=\sum_y\int e^{ipy}(\av{n_0(\tau)n_y}-n_0n_y)\,d\tau$. If $\chi_L(p)$ does not tend to $0$ for $L\to\infty$ and then $p\to0$, $p\ne0$, then the $S^L_\tau(y)$ have no common majorant that is summable over space-time.
+\end{corollary}
+\begin{proof}
+(i) Theorem~\ref{thm:slice}; if $\kappa>2d$, the sums are $O(T^{(d-\kappa/2)/\theta})$ and tend to $0$ for $T\to\infty$. (ii) \eqref{eq:four} for the pairs at $(0,\tau)$ and $(y,0)$ gives $\ab{\av{n_0(\tau)n_y}-n_0n_y}\le S^2+2\sqrt{n_0n_y}\,S\le\frac52S$, as $S^2\le(n_0n_y(1-n_0)(1-n_y))^{1/2}\le\frac14$. The sum over $y$ at fixed $\tau$ vanishes, so $\ab{\chi_L(p)}\le\frac52\sum_y\int\ab{e^{ipy}-1}S\,d\tau$; dominated convergence.
+\end{proof}
+
+\section{Numbers}\label{sec:num}
+All numbers in this section are floating-point results for small systems. Their gap is known from diagonalisation, so they test the bounds; they do not find a gap that was unknown. Units $t=1$. The ladder has two legs and periodic boundary conditions along the legs; the dimerised ring has hopping $1,\frac12,1,\frac12,\dots$; $V=2t$ on every bond, so these are isotropic Heisenberg antiferromagnets with $J=2t$ (and $\Delta$ is twice the spin gap); all are at half filling. In the rings with a staggered field $u_x=\mp U/2$, the field of the magnet is $h=UJ/4t$. Proposition~\ref{prop:strong} gives nothing for the systems of Table~\ref{tab:slice}.
+
+\begin{table}[h]\small
+\caption{Theorem~\ref{thm:slice} with exact data: lower bound -- upper bound, for four values of $T\Delta$. The last column is the gap of the same finite system. The on-site line $G^-_T$ is about $3\cdot10^{-4}$, $5\cdot10^{-5}$, $7\cdot10^{-7}$, $10^{-8}$ in the four columns (in the last row up to three times larger).}\label{tab:slice}
+\begin{tabular}{lccccc}
+\toprule
+system (16 sites) & $T\Delta\approx12$ & $\approx16$ & $\approx24$ & $\approx32$ & gap $\Delta$\\
+\midrule
+ladder & $0.66$ -- $2.68$ & $1.00$ -- $2.58$ & $1.44$ -- $2.45$ & $1.61$ -- $2.41$ & $2.230$\\
+dimerised ring & $1.03$ -- $3.25$ & $1.42$ -- $3.14$ & $1.82$ -- $3.01$ & $2.02$ -- $2.93$ & $2.632$\\
+ring, $U=1$ ($h=J/4$) & $1.12$ -- $3.93$ & $1.75$ -- $3.78$ & $2.25$ -- $3.63$ & $2.50$ -- $3.54$ & $3.248$\\
+ring, $U=2$ ($h=J/2$) & $2.09$ -- $5.55$ & $2.54$ -- $5.49$ & $3.46$ -- $5.35$ & $3.79$ -- $5.28$ & $4.925$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ratio of lower bound to gap depends mostly on $T\Delta$: $0.30$ to $0.42$, $0.45$ to $0.54$, $0.65$ to $0.70$, $0.72$ to $0.77$ in the four columns. This is the expected form: $B^\mp_T\approx c_\mp e^{-T\lambda_\mp/2}$, so the bound is $\Delta-\frac2T\log(4c_-c_+)$.
+
+\subsection*{Noise}
+A relative error $\delta$ in every entry changes $4B^-_TB^+_T$ by the factor $1+\delta$ and the lower bound by $\frac2T\log(1+\delta)$ only: one per cent is harmless (ladder, $T=11$: $1.440$ instead of $1.444$). An \emph{absolute} error is not, because square roots of small numbers are summed. Table~\ref{tab:noise} simulates this for the ladder. To each entry three standard deviations are added, far sites are cut off with the Cauchy--Schwarz bound of Remark~\ref{rem:far}, and the value of $T$ with the best median of 200 runs is shown. In a real analysis $T$ must be fixed beforehand or the confidence level corrected for the number of values tried.
+\begin{table}[h]\small
+\caption{Ladder, 16 sites, $\Delta=2.230$, noisy data. ``Counting'': $G\cdot M$ events are counted (Poisson).}\label{tab:noise}
+\begin{tabular}{lcccc}
+\toprule
+error of each $G^\pm_T(x,z)$ & $T$ & lower bound & exact data, same $T$ & without the cut\\
+\midrule
+absolute, $10^{-3}$ & any & none & & none\\
+absolute, $10^{-5}$ & 8 & $0.94$ ($0.90$ to $1.02$) & $1.15$ & $0.92$\\
+counting, $M=10^6$ & 9 & $1.04$ ($1.00$ to $1.10$) & $1.27$ & $1.02$\\
+counting, $M=10^9$ & 14 & $1.54$ ($1.52$ to $1.57$) & $1.61$ & $1.53$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+An absolute error of $10^{-3}$, which is $0.2$ per cent of $G_0(x,x)=\frac12$, leaves nothing. Useful data need the on-site line resolved down to $10^{-5}$ or below, and even then about half of the gap is what one can expect (Table~\ref{tab:noise}); algorithms that sample the open line itself give counting errors, for which this is possible.
+
+\subsection*{The box criterion}
+Ring at half filling, $\mu=V$, box $B_x$ of $2r+1$ sites around $x$, $T_1,T_2$ chosen best, integrals by the trapezoidal rule with step $0.05$. A finer rule in a separate program lowers the entries for $r=0$ by up to $0.07$ and changes the others by less than $0.01$ (16 sites, four cases).
+\begin{table}[h]\small
+\caption{$\max_x(a_x+2b_x)$; the gap is proved to be positive if it is below 1. Last line of each block: the smallest field from which on this holds (grid $0.1$ for $V=0$, $0.25$ for $V=2$; there with 12 and 14 sites).}\label{tab:box}
+\begin{tabular}{llcccccc}
+\toprule
+& & $r=0$ & $1$ & $2$ & $4$ & $6$ & $10$\\
+\midrule
+$V=0$, 48 sites & $U=2$ & $2.25$ & $4.75$ & $5.68$ & $3.69$ & $2.36$ & $0.96$\\
+(exact gap $U$) & $U=4$ & $2.16$ & $2.73$ & $1.79$ & $0.77$ & $0.34$ & $0.06$\\
+& $U=8$ & $1.40$ & $0.80$ & $0.39$ & $0.10$ & $0.02$ & $0.001$\\
+& smallest $U$ & $>10$ & $7.1$ & $5.3$ & $3.7$ & $2.9$ & $2.0$\\
+\midrule
+$V=2$, 16 sites & $U=2$ & $2.12$ & $2.21$ & $1.52$ & $0.73$ & &\\
+($h=UJ/4$) & $U=4$ & $1.61$ & $1.10$ & $0.62$ & $0.21$ & &\\
+& $U=8$ & $0.91$ & $0.44$ & $0.19$ & $0.04$ & &\\
+& smallest $U$ & $7.25$ & $4.5$ & $3.0$ & $\le2.0$ & &\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Proposition~\ref{prop:strong} needs $U\ge4$ for $V=0$ and $U\ge8$ for $V=2$. A box of five sites reaches the isotropic magnet down to $h=0.75J$. The gap obtained from the box is weaker than that of one slice: for $V=0$, $U=8$ it is $2.43$ for $r=2$ and $3.81$ for $r=4$, against $5.07$ from the slice at $T=2$, $6.93$ from Proposition~\ref{prop:strong} and the exact value $8$. Its use is that only a neighbourhood of one point enters, so that far sites need not be measured at all.
+
+
+\subsection*{Tests}
+\texttt{check\_inequalities.py} (matrix exponentials in the full space, Gauss quadrature) tests the identity behind Theorem~\ref{thm:surf}, \eqref{eq:four}, \eqref{eq:site}, the inequality for $G_{T+s}$ behind Theorem~\ref{thm:slice}, Theorems~\ref{thm:prod}, \ref{thm:surf} and Corollary~\ref{cor:conv} on 200 ground states and 200 thermal states with 4 to 6 sites, random graphs, couplings and site energies (1200 boxes): the identity holds to $4\cdot10^{-14}$, no inequality is violated, the largest ratio of the two sides in Theorem~\ref{thm:prod} is $0.97$. Control with $V$ up to $6t$ (300 states, 900 boxes): \eqref{eq:four} or \eqref{eq:site} is violated at 2761 points and Corollary~\ref{cor:conv} in 5 systems. In \texttt{second\_check.py} (ground states, 3 to 7 sites) neither Theorem~\ref{thm:surf} nor Theorem~\ref{thm:prod} is violated in 180 cases with $\ab V\le2t$; for $V$ up to $6t$ they are violated 8 and 13 times in 581 cases. \texttt{second\_check.py} was written separately and shares no code. The outputs behind the tables and the tests are in the folder \texttt{logs}. These are checks of the algebra on small systems, not evidence about large ones.
+
+\begin{thebibliography}{99}\footnotesize
+\bibitem{AN} M.~Aizenman, C.~M.~Newman, Tree graph inequalities and critical behavior in percolation models, \emph{J. Stat. Phys.} 36 (1984) 107--143.
+\bibitem{AS} M.~Aizenman, B.~Simon, Local Ward identities and the decay of correlations in ferromagnets, \emph{Commun. Math. Phys.} 77 (1980) 137--143.
+\bibitem{BG} J.~E.~Bj\"ornberg, G.~R.~Grimmett, The phase transition of the quantum Ising model is sharp, \emph{J. Stat. Phys.} 136 (2009) 231--273, arXiv:0901.0328.
+\bibitem{BB} J.~Borcea, P.~Br\"and\'en, The Lee--Yang and P\'olya--Schur programs. I. Linear operators preserving stability, \emph{Invent. Math.} 177 (2009) 541--569.
+\bibitem{Br} P.~Br\"and\'en, Polynomials with the half-plane property and matroid theory, \emph{Adv. Math.} 216 (2007) 302--320.
+\bibitem{CI} N.~Crawford, D.~Ioffe, Random current representation for transverse field Ising model, \emph{Commun. Math. Phys.} 296 (2010) 447--474.
+\bibitem{DFF} N.~Datta, R.~Fern\'andez, J.~Fr\"ohlich, Low-temperature phase diagrams of quantum lattice systems. I, \emph{J. Stat. Phys.} 84 (1996) 455--534.
+\bibitem{Gr} T.~Grover, Rigorous lower bound on the Mott gap in the Hubbard model on arbitrary graphs, preprint, 12 December 2026, arXiv:2612.19847.
+\bibitem{HK} M.~B.~Hastings, T.~Koma, Spectral gap and exponential decay of correlations, \emph{Commun. Math. Phys.} 265 (2006) 781--804.
+\bibitem{HLRU} L.~Heeney, M.~Lis, K.~Ryan, D.~Ueltschi, Geometric correlation inequalities for the quantum XY and dimer models, preprint, 22 December 2026, arXiv:2612.37706.
+\bibitem{Hen} I.~Hen, Excitation gap from optimized correlation functions in quantum Monte Carlo simulations, \emph{Phys. Rev. E} 85 (2012) 036705.
+\bibitem{Kn} S.~Knabe, Energy gaps and elementary excitations for certain VBS-quantum antiferromagnets, \emph{J. Stat. Phys.} 52 (1988) 627--638.
+\bibitem{Lieb} E.~H.~Lieb, A refinement of Simon's correlation inequality, \emph{Commun. Math. Phys.} 77 (1980) 127--135.
+\bibitem{Mi} K.~Misaki, Ground-state phases, optical Drude weight, and the zero-magnetization plateau in the square-lattice spin-1/2 XXZ model, preprint, 22 December 2026, \href{https://hexagonmath.org/abs/2612.06186}{hexagonmath.org/abs/2612.06186}.
+\bibitem{Off} \PaperAuthor, Off-diagonal correlations bound all local correlations in easy-plane quantum magnets, preprint, 1 January 2027, \PaperDataLink.
+\bibitem{Pl} \PaperAuthor, Unfrustrated easy-plane spin-$\frac12$ magnets with one spin per unit cell have no magnetization plateau, preprint, 1 January 2027, \PaperDataLink.
+\bibitem{Riv} V.~Rivasseau, Lieb's correlation inequality for plane rotors, \emph{Commun. Math. Phys.} 77 (1980) 145--147.
+\bibitem{Simon} B.~Simon, Correlation inequalities and the decay of correlations in ferromagnets, \emph{Commun. Math. Phys.} 77 (1980) 111--126.
+\bibitem{ST} H.~Suwa, S.~Todo, Generalized moment method for gap estimation and quantum Monte Carlo level spectroscopy, \emph{Phys. Rev. Lett.} 115 (2015) 080601.
+\bibitem{TW} H.~Tasaki, H.~Watanabe, Off-diagonal long-range order implies vanishing charge gap, \emph{Phys. Rev. B} 104 (2021) L180501.
+\end{thebibliography}
+\end{document}
