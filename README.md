@@ -233,6 +233,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | World lines in the ground state of three-dimensional lattice bosons spread like walks at every density | `world-lines-spread/` | complete |
 | What resistivity says about the scattering rate of a metal: a floor for the total rate, two correction factors for its slope | `slope-and-scattering-rate/` | complete |
 | Off-diagonal correlations bound all local correlations in easy-plane quantum magnets: explicit inequalities on every finite graph | `off-diagonal-bounds-local-correlations/` | complete |
+| Unfrustrated easy-plane spin-1/2 magnets with one spin per unit cell have no magnetization plateau | `no-plateau-easy-plane/` | complete |
 
 More papers are added when their last checks are done.
 
