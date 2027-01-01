@@ -1,0 +1,897 @@
+% The author line, the link to this folder and the date are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers}}
+\newcommand{\PaperDate}{1 January 2027}
+% The last numbers are entered in numbers.tex, nowhere else. The switch \ifcert follows from them.
+\input{numbers.tex}
+\newif\ifcompanion \companionfalse \def\yes{yes}\ifx\companiontext\yes \companiontrue \fi
+\newif\ifcert \certfalse \newif\iffilled \filledtrue \newif\ifonechain \onechainfalse
+% \ifonechain: f(S) is certified by the second chain, and the first chain has no value for it. \onechaintext{yes} in numbers.tex then allows the theorem without ``Assume''.
+\def\emptynumber{}\def\yes{yes}\def\LINE{0}
+\ifx\fSsecond\emptynumber\filledfalse\else \ifx\fSfirst\emptynumber \onechaintrue \fi\fi \ifx\fTtwosecond\emptynumber\filledfalse\fi
+\ifx\fSfirst\emptynumber \ifx\onechaintext\yes\else\filledfalse\fi\fi
+\let\fSone\fSfirst \ifonechain\let\fSone\fSsecond\fi
+\iffilled
+  \ifnum\fTtwosecond>29500 \else \ifnum\fSone>44000 \else \ifnum\fSsecond>44000 \else \def\LINE{C}\fi\fi\fi
+  \ifnum\fTtwosecond>30000 \else \ifnum\fSone>43800 \else \ifnum\fSsecond>43800 \else \def\LINE{B}\fi\fi\fi
+  \ifnum\fTtwosecond>30000 \else \ifnum\fSone>43400 \else \ifnum\fSsecond>43400 \else \def\LINE{A}\fi\fi\fi
+\fi
+\def\zeroline{0}
+\ifx\LINE\zeroline\else \ifx\checkedtext\yes \certtrue \fi\fi
+\newif\iflineA \lineAtrue \def\lA{A}\ifcert\ifx\LINE\lA\else\lineAfalse\fi\fi
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.35cm]{geometry}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{3em}\setlist{nosep}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\C}{\mathbb C}
+\newcommand{\ab}[1]{\lvert #1\rvert}\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\ket}[1]{\lvert #1\rangle}\newcommand{\bra}[1]{\langle #1\rvert}\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\lo}{\mathrm{lo}}\newcommand{\hi}{\mathrm{hi}}\newcommand{\eps}{\varepsilon}\newcommand{\ee}{\mathrm e}
+\newcommand{\cU}{\mathcal U}\newcommand{\cK}{\mathcal K}
+\DeclareMathOperator{\ran}{ran}\DeclareMathOperator{\tr}{tr}\DeclareMathOperator{\depth}{depth}\DeclareMathOperator{\dist}{dist}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\mill}[1]{\ifnum#1<10000 .00#1\else .0#1\fi}
+\newcommand{\orempty}[1]{\ifx#1\emptynumber \textcolor{red!70!black}{open}\else\mill{#1}\fi}
+\newcommand{\orint}[1]{\ifx#1\emptynumber \textcolor{red!70!black}{open}\else #1\fi}
+\newcommand{\openmark}[1]{\textcolor{red!70!black}{\textbf{#1}}}
+\newcommand{\adv}{\mathrm{adv}}
+\input{figures.tex}
+\begin{document}
+\ifcert
+\title[A gap for a designed spin-$1/2$ model on the kagome lattice]{A uniform spectral gap for a designed spin-$1/2$ Hamiltonian with resonating valence-bond ground states on the kagome lattice: a~computer-assisted proof}
+\else
+\title[Matrix inequalities for the kagome RVB state]{Seven matrix inequalities that imply a uniform spectral gap for a designed spin-$1/2$ Hamiltonian with resonating valence-bond ground states on the kagome lattice}
+\fi
+\author{\PaperAuthor}
+\date{\PaperDate}
+\subjclass[2020]{Primary 82B20, 81V70; Secondary 82B43, 65G20}
+\keywords{resonating valence bonds, spin liquid, kagome lattice, spectral gap, parent Hamiltonian, computer-assisted proof}
+\begin{abstract}
+In a resonating valence-bond state the spins of a magnet pair up into singlets in all possible ways at once. It is the oldest picture of a quantum spin liquid, and the kagome lattice, a net of triangles that share corners, is the standard place to look for one.
+\ifcert
+We prove, with computer assistance, that a model of spins $1/2$ on the kagome lattice with these ground states has an energy gap that does not close when the system grows.
+\else
+We study whether a model of spins $1/2$ on the kagome lattice with these ground states has an energy gap that does not close when the system grows, and reduce this question to seven inequalities between finite matrices.
+\fi
+The model is designed for the purpose; it is not the Heisenberg model and not a model of a material, and nothing follows for either. Every site carries one spin $1/2$ and nothing else. The Hamiltonian is the sum of projections, one for each translate of a block of $2\times2$ hexagonal tiles with $43$ spins (two spins of a term are at most $9.2$ nearest-neighbour distances apart), onto the vectors that the pairing state does not produce on this block. It is invariant under all spin rotations and all lattice translations.
+\ifcert
+We show that the gap has a positive lower bound that does not depend on the size, on parallelograms with open boundary and on all large tori. The proof gives no value for this bound. It rests on seven inequalities between finite matrices, the largest for a window with $20$ boundary legs; \ifonechain six of them were verified by two separately written programs, the largest by one program only, always with rigorous bounds for the rounding errors.\else each was verified by two separately written programs with rigorous bounds for the rounding errors.\fi{}
+\else
+\ifx\fTtwosecond\emptynumber Five\else Six\fi{} of the seven inequalities are verified by two separately written programs with rigorous bounds for the rounding errors; \ifx\fTtwosecond\emptynumber a sixth is verified by one program; \fi the largest, for a window with $20$ boundary legs, \ifonechain is verified by one program so far; the check by the other one is not finished. \emph{So the gap is stated here as an implication.}\else is not verified. \emph{So no gap is proved here.}\fi{}
+\fi
+On tori of $a\times b$ tiles, $a,b\ge4$, the ground space has dimension four if $ab$ is even and is zero if $ab$ is odd; this part needs none of the seven inequalities and is known in substance since the work of Schuch, Poilblanc, Cirac and P\'erez-Garc\'{\i}a of 2012.
+\ifcert With the gap we also show that these four states have no magnetic order. \fi
+We do not prove that the four states look alike locally, that all correlations decay, or that the model is in the phase of the toric code.\ifcompanion{} The first two points are the subject of a companion paper, which starts from the present one.\fi{} Section~\ref{sec:lean} says which parts of the proof were also checked by a proof assistant, and which were not. The proofs in this paper were made by AI systems; no human specialist has checked them. The same holds for the programs.
+\end{abstract}
+\maketitle
+\ifcert\else\begin{center}\fbox{\parbox{.9\textwidth}{\centering\small\color{red!70!black} Draft. The text states an implication, not a theorem about a gap. \iffilled The last numbers have been entered, but the final text has not been read.\else \ifonechain The largest window is verified by one program; the check by the other one is not finished.\else The number for the largest window\ifx\fTtwosecond\emptynumber{} and the second certificate of one other window are\else{} is\fi{} missing (file \file{numbers.tex}).\fi\fi}}\end{center}\fi
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}\label{sec:intro}
+\subsection{The physics in one page}
+Most magnets order when they are cooled: the small magnetic moments of the atoms, the spins, point in a fixed pattern. In 1973 Anderson proposed another possibility \cite{Anderson}. Two spins $1/2$ can form a singlet, a pair whose moments cancel. A magnet could put all its spins into singlets, and if there are very many ways to do this, the true ground state could be a superposition of all of them. The bonds then resonate between the patterns, and no pattern is preferred. In 1987, when superconductivity at high temperature had just been found, Anderson proposed such a state as the parent of the superconductor \cite{Anderson87}. Today a magnet that refuses to order down to zero temperature because of quantum fluctuations is called a \emph{quantum spin liquid} \cite{SB}. There are several kinds. In the simplest kind there is a gap: all excitations cost at least a fixed energy, however large the magnet is. Such a liquid has a hidden order of its own. On a torus it has several ground states, and its excitations carry half of what a flipped spin carries.
+
+The kagome lattice (Figure~\ref{fig:lattice}) is the net of corner-sharing triangles known from Japanese baskets. Three neighbouring spins that all want to point in opposite directions cannot do so on a triangle, and with corner-sharing triangles this frustration leaves very much freedom. Numerical work on the Heisenberg model of spins $1/2$ on this lattice, in which neighbours are coupled by $\mathbf S\cdot\mathbf S'$, finds a ground state without magnetic order \cite{YHW}; whether it has a gap is debated, and two calculations of the last weeks point in opposite directions \cite{Arora,Raikos}. The mineral herbertsmithite, ZnCu$_3$(OH)$_6$Cl$_2$, contains copper ions with spin $1/2$ on kagome layers. No magnetic order has been found in it at the lowest temperatures reached, and neutron scattering shows a broad continuum in place of sharp spin waves \cite{Han,Norman}. One nuclear resonance study reported a gap \cite{Fu}, a later one found none \cite{Khuntia}.
+
+A theorem can be asked for in a model whose ground states are known exactly. One takes the resonating state itself and builds from it a Hamiltonian that has it as ground state, a \emph{parent Hamiltonian}. For the sum of all coverings of the kagome lattice by singlets of nearest neighbours this was done by Seidel \cite{Seidel} and, in the language of tensor networks, by Schuch, Poilblanc, Cirac and P\'erez-Garc\'{\i}a \cite{SPCP}, who also joined the state to Kitaev's toric code \cite{Kitaev}, the soluble model of a gapped liquid, by a path of such Hamiltonians. Their numerical study showed no sign of a transition on this path. But the energy gap of a two-dimensional quantum system in the limit of infinite size is not accessible to numerical work alone, and for the resonating state of spins $1/2$ it had not been proved.
+
+\subsection{What is shown}
+\ifcert
+Theorem~\ref{thm:main} proves the gap for one choice of the parent Hamiltonian: the terms act on blocks of $2\times2$ hexagonal tiles with $43$ spins. The bound is uniform: one number $\gamma>0$ serves for all parallelograms, for all large tori and for the limits of their ground states in the infinite system. Together with the known count of the ground states (Proposition~\ref{prop:kernel}) and with Corollary~\ref{cor:order} this gives a model with one spin $1/2$ per site, forces of finite range, full $SU(2)$ symmetry, a gap, four singlet ground states on tori, and no magnetic order. A spin liquid in the full sense has in addition no order of the bonds, and its ground states cannot be told apart by local measurements. This is not proved here (Section~\ref{sec:not}).
+\else
+Theorem~\ref{thm:main} proves an implication: if seven numbers, each defined by one pair of finite matrices, lie below explicit limits, then the Hamiltonian has a uniform gap. Table~\ref{tab:numbers} shows the state of the seven numbers. \ifonechain Six of them are verified by two programs each, the largest by one. As long as the second check of the largest window is not finished, we state the result as an implication.\else \ifx\fTtwosecond\emptynumber Two windows are\else The largest window is\fi{} open, and as long as this is so there is no theorem about a gap.\fi
+\fi
+
+\subsection{What is not shown}\label{sec:not}
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{The Heisenberg model and real materials.} The terms of our Hamiltonian act on $43$ spins and are constructed from the state. The Heisenberg model has another, unknown ground state. Nothing follows for it or for herbertsmithite.
+\item \emph{A value of the gap.} The proof gives $\gamma>0$ and no number. Section~\ref{sec:explicit} says why.
+\item \emph{Local equivalence of the four ground states, decay of all correlations, the phase of the toric code, stability under perturbations.} A hidden order of the bonds is not excluded by our proof. For spins $S\ge5/2$ these points (without the stability) are proved in \cite{HS}.\ifcompanion{} The companion paper \cite{Phase} treats the first two points and the stability against weak perturbations for the present Hamiltonian\ifcert\else, under the assumption of Theorem~\ref{thm:main}\fi; its proofs use the results of this paper. The phase of the toric code stays open there too.\fi
+\item \emph{Smaller terms.} The Hamiltonians on $12$ or $19$ spins of \cite{SPCP,ZWS} have the same ground states on tori, and there is a still simpler one \cite{GCS}; their gap is not treated.
+\item \emph{That gapped $SU(2)$-symmetric models of spins $1/2$ exist} is not new, see below.
+\end{itemize}
+
+\subsection{Earlier and parallel work}\label{sec:earlier}
+\emph{The state.} After Anderson \cite{Anderson,Anderson87}, Rokhsar and Kivelson \cite{RK} introduced dimer models, in which different coverings are orthogonal by definition. Elser and Zeng \cite{EZ} described the coverings of the kagome lattice by arrows. Seidel \cite{Seidel} proved that the coverings by spin singlets are linearly independent and gave a local $SU(2)$-invariant Hamiltonian. Schuch, Poilblanc, Cirac and P\'erez-Garc\'{\i}a \cite{SPCP} gave the tensor network, showed that one star of the lattice is injective up to a parity, that the parent Hamiltonian has four ground states on tori, and studied the path to the toric code. Zhou, Wildeboer and Seidel \cite{ZWS} extended the uniqueness to a Hamiltonian with twelve-site terms, by computations on finite clusters. Giudici, Cirac and Schuch \cite{GCS} found a much simpler parent Hamiltonian, whose terms are products of at most four Heisenberg interactions. Monte Carlo calculations of the correlations are consistent with a gapped liquid \cite{WS}. None of these works proves a gap; Kastoryano, Lucia and P\'erez-Garc\'{\i}a \cite{KLP} name it as the step that is missing on the path to the toric code.
+
+\emph{Near the dimer point.} Three public contributions of the last days, like this paper without peer review, prove a uniform gap on a part of the path from the dimer state ($\theta=1$) towards the RVB state ($\theta=0$): Qian \cite{Qian} for $\theta\ge0.99$ (27 December 2026), Kuang \cite{Kuang} for $\theta\ge0.88$ (29 December 2026) and the account JRMark-Lab \cite{JRM} for $\theta\ge0.83$ (30 December 2026). The gap on the rest of the path, with the RVB point, is listed there as open. Their Hamiltonians are other parent Hamiltonians than ours, so these results do not contain ours, and ours does not contain them.
+
+\emph{Exact liquids of dimers.} Misguich, Serban and Pasquier \cite{MSP} solved a dimer model on the kagome lattice. Yao and Kivelson \cite{YK} constructed gapped liquid ground states of generalised dimer models on the square and honeycomb lattices, and Buerschaper, Morampudi and Pollmann \cite{BMP} a dimer model on the kagome lattice in the double semion phase. A preprint of Xu \cite{Xu} of December 2026 proves a gapped liquid with four ground states in the quantum dimer model on the triangular lattice. There the constituents are dimers, not spins.
+
+\emph{The Heisenberg model in a field.} A public repository of 22 December 2026 \cite{Plateau} contains a proof in Lean of a uniform gap of the Heisenberg antiferromagnet on the kagome lattice on its magnetization plateau at $7/9$ of saturation. The ground states there are ordered patterns of localized magnons, at a field near saturation. We read its description, not its proof.
+
+\emph{Gapped $SU(2)$-invariant models of spins $1/2$.} The soluble models of Yao and Lee \cite{YL} are of this kind; a uniform gap for them is proved in \cite{YLG}. Two designed models with one spin $1/2$ on every site, forces of finite range and a uniform gap appeared within two days: ours for the resonating state of the star lattice \cite{Star,StarPhase} (two papers, public since 25 December 2026) and the one of Goel \cite{Goel} on the square lattice (public since 26 December 2026), with four ground states on tori. The star lattice has six sites in its cell, the square lattice one.
+
+\emph{Methods for gaps.} Finite-size criteria go back to Knabe \cite{Knabe}; for two-dimensional valence-bond models see Abdul-Rahman, Lemm, Lucia, Nachtergaele and Young \cite{ALLNY}, Lemm, Sandvik and Wang \cite{LSW} and Pomata and Wei \cite{PW}. A recent hierarchy of certificates is in \cite{RKE}. We use another way: the reduction of the gap to the influence of the boundary (Kastoryano, Lucia and P\'erez-Garc\'{\i}a \cite{KLP}) and the recursion over scales (Kastoryano and Lucia \cite{KL}).
+
+\emph{Our earlier papers.} For spins $S\ge5/2$ on the same lattice the gap is proved in \cite{HS}. The present paper takes from there the ground states and the reduction of the gap to a statement on boundary conditions, and replaces the central estimate, which fails for spin $1/2$. A fixed pattern of bonds on the kagome lattice is treated in \cite{KVB}, dimers with ring exchange in \cite{KD}.
+
+\emph{Search.} We searched DataCite, Crossref, public repositories and two public forums on 30 December 2026. On 1 January 2027 we repeated this for the two indexes, the repositories and one of the forums, and went through the titles of the arXiv lists quant-ph, cond-mat.str-el and math-ph for November and December 2026 ($8045$ different titles) and of hexagonmath.org for September to December 2026. We found no proof of a gap at the RVB point.
+
+\subsection{Idea of the proof}\label{sec:idea}
+Cut the lattice along a line of sites. If the two sides of the cut respond to each other only weakly, a gap follows. The response is measured by a ratio: how much does the norm of the state change when one more step of the line is cut, and how much does this ratio depend on the boundary far away? To compare two boundary conditions we let a walker cut the lattice step by step on a path that runs once round the given place. Every step is tried in a finite window. With a probability of at least $1-f$ the step is cut in the same way for both boundary conditions. With a probability of at most $f$ it fails, the whole window is given up, and the path is led round it. When the path closes, the inside no longer feels the outside. If $f$ is small enough, the path closes with a probability that is exponentially close to $1$.
+
+The number $f$ of a window is a statement on one pair of finite positive forms. It depends strongly on the size of the window: with $14$ boundary legs it is about $0.2$, with $20$ legs about $0.03$. The walker survives if $f\le\iflineA0.0434\else0.0440\fi$ in the largest window, and somewhat less in six smaller ones that occur at corners. How the walker leads the path round the lost windows, without ever running into older ones, is the combinatorial part of the proof (Sections~\ref{sec:rule} to \ref{sec:circuit}). How the inequality for $20$ legs, a pair of matrices of dimension $3^{20}\approx3.5\cdot10^9$, is certified by matrices for one half of the window is the computational part (Section~\ref{sec:cert}).
+
+\begin{figure}[t]\centering
+\begin{minipage}{.5\textwidth}\centering\FigCover\\[2pt](a)\end{minipage}\hfill\begin{minipage}{.46\textwidth}\centering\FigTerm\\[2pt](b)\end{minipage}
+\caption{(a) The kagome lattice and one covering by singlets of nearest neighbours (thick). The resonating state is the sum of all coverings. At the edge of the picture some spins have their partner outside. (b) The block $F$ of one term of the Hamiltonian: four tiles of six triangles each, $24$ triangles, $43$ spins.}\label{fig:lattice}
+\end{figure}
+
+\section{The model and the theorem}\label{sec:model}
+\subsection{The lattice and its dual picture}
+We draw the hexagons of the kagome lattice as the points of the triangular lattice $\Z^2$ with the six directions
+\[u_0=(1,0),\quad u_1=(0,1),\quad u_2=(-1,1),\qquad u_{d+3}=-u_d,\qquad u_{a+1}=u_a+u_{a+2}.\]
+In the plane $u_d$ has the angle $60d$ degrees. The triangles of the kagome lattice are the triangles of $\Z^2$, and a site is a \emph{step} between two neighbouring points: it belongs to the two triangles on the two sides of the step. So \emph{site} and \emph{step} mean the same. A \emph{tile} is a point $(x,y)$ with $x\equiv y$ modulo $3$ together with its six triangles; every triangle lies in one tile. The parallelogram $R_{a,b}$ consists of $a$ columns and $b$ rows of tiles, where columns run in the direction $u_1+u_2$ and rows in the direction $u_0+u_1$. The block $F=R_{2,2}$ has $24$ triangles and $43$ sites (Figure~\ref{fig:lattice}(b)).
+
+\subsection{Coverings, tensors, Hamiltonian}
+Every site carries a spin $1/2$ with the basis $\ket1,\ket2$. In a covering every spin forms a singlet $(\ket{12}-\ket{21})/\sqrt2$, oriented anticlockwise, with a neighbour; the pair lies in one triangle, and a triangle contains at most one pair. We give each leg of a triangle a \emph{label} $0$, $1$ or $2$, where $0$ means that the spin of this leg is not used in this triangle, and take the tensor
+\begin{equation}\label{tensor}
+\ket{000}+\ket{\text{singlet on two legs}}\ket0\ \text{ summed over the three pairs of legs.}
+\end{equation}
+An \emph{open step} joins two triangles by the map $\sum_s\ket s\bra{g_s}$, $g_s=(0,s)+(s,0)$: the spin is used on exactly one side.
+
+Let $R$ be a finite set of triangles. A \emph{leg} of $R$ is a step with one triangle in $R$; its label is that of the triangle outside. So the label $0$ says that the spin is used inside, and $s$ that it is used outside and has the value $s$. For labels $\lambda$ of all legs let $V_R\ket\lambda$ be the sum of the coverings of $R$ with these labels, a vector for the spins of $R$, and
+\[G_R=\ran V_R,\qquad\rho_R=V_R^*V_R.\]
+If $R$ is connected, $V_R\ket\lambda\ne0$ requires one parity condition on $\lambda$; we speak of labels of the right parity. Now let
+\begin{equation}\label{H}
+H=\sum_{F'}P_{F'},\qquad P_{F'}=1-\text{projection onto }G_{F'}\otimes(\text{all other spins}),
+\end{equation}
+where $F'$ runs over all translates of $F$ by translations of the kagome lattice, and let $H_R$ be the sum of the terms inside $R$. $H$ is a sum of projections with one term for every three sites. It is invariant under all translations and all spin rotations. Energies are measured in units of one projection. A sum over the three rotated blocks would also have the point symmetries, the same ground states and at least the same gap.
+
+\subsection{Windows}\label{sec:windows}
+The \emph{patch} $Q$ of the step $w$ from $(0,0)$ to $u_0$ consists of all triangles with at least one corner among the $22$ points
+\[(-1..2,0),\quad(-2..2,1),\quad(-2..1,2),\quad(-1..3,-1),\quad(0..3,-2).\]
+It has $62$ triangles and $20$ legs. To \emph{cut} a step means to separate its two triangles and to close each of the two ends, on its own label, by the positive functional
+\begin{equation}\label{omega}
+\omega(A)=\bra0A\ket0+r\,(\bra1A\ket1+\bra2A\ket2),\qquad r=\tfrac{67}{64}.
+\end{equation}
+A window is the component of $w$ in $Q$ when the following steps are cut (Figure~\ref{fig:windows}). If one of them is a leg of $Q$, its end in $Q$ is closed by $\omega$ too and is no leg of the window; this happens once, for $T_2$ at the step from $-2u_0$ in the direction $u_2$.
+\begin{itemize}[leftmargin=1.5em]
+\item $S$: the steps behind $w$ on its line. It has $20$ legs.
+\item $T_j$, $j=0,1,2$: the $j$ steps behind $w$ and, from the point $P=-j\,u_0$ at which they begin, three steps in each of the directions $u_2$, $u_5$. It has $11$, $13$, $15$ legs.
+\item $W_j$, $j=0,1,2$: the same with the directions $u_1$, $u_5$. It has $8$, $10$, $12$ legs.
+\end{itemize}
+For a window $X$ with $n$ legs let $\rho_X$ and $\rho_X^w$ be the positive forms on all $3^n$ labels, of both parities, with $w$ open and with $w$ cut, and
+\begin{equation}\label{f}
+f(X)=1-\frac\lo\hi\quad\text{for the best constants in }\ \lo\,\rho_X\le\rho_X^w\le\hi\,\rho_X .
+\end{equation}
+
+\begin{figure}[t]\centering
+\begin{minipage}{.32\textwidth}\centering\FigS\\$S$\end{minipage}\hfill\begin{minipage}{.32\textwidth}\centering\FigTzero\\$T_0$\end{minipage}\hfill\begin{minipage}{.32\textwidth}\centering\FigTtwo\\$T_2$\end{minipage}\\[8pt]
+\begin{minipage}{.4\textwidth}\centering\FigWzero\\$W_0$\end{minipage}\begin{minipage}{.4\textwidth}\centering\FigWtwo\\$W_2$\end{minipage}
+\caption{Five of the seven windows in the dual picture. Triangles are triangles of the kagome lattice, sides are spins. Black: cut steps. Red: the step $w$ that is tried. Shaded: the window, the part of the patch of $62$ triangles that is connected with $w$. Thick blue sides: its open legs ($20$, $11$, $15$, $8$, $12$).}\label{fig:windows}
+\end{figure}
+
+\subsection{The theorem}
+\begin{theorem}\label{thm:main}
+\ifcert The seven numbers \eqref{f} lie below the limits in line \LINE{} of this list (Table~\ref{tab:numbers}\ifonechain; the number for the window $S$ comes from one certified program and is repeated by no second one\fi):\else Assume that the seven numbers \eqref{f} satisfy, with positive $\lo$ and finite $\hi$, one of the lines of\fi
+\begin{equation}\label{needed}
+\begin{array}{c|cccc|c}
+\text{line}&f(T_0),f(W_0)\le&f(T_1),f(W_1)\le&f(T_2),f(W_2)\le&f(S)\le&\text{proof}\\\hline
+A&.0140&.0220&.0300&.0434&\text{Sections \ref{sec:forms} to \ref{sec:circuit}}\\
+B&.0140&.0220&.0300&.0438&\text{and Appendix \ref{app:T}}\\
+C&.0111&.0220&.0295&.0440&\text{and Appendix \ref{app:T}}
+\end{array}
+\end{equation}
+\ifcert Therefore there \else Then there \fi are $\gamma>0$ and $L_0$ with the following properties.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item For all $a,b\ge2$ the kernel of $H_{R_{a,b}}$ is $G_{R_{a,b}}$, and all other eigenvalues are at least $\gamma$.
+\item On every torus of $a\times b$ tiles with $a,b\ge L_0$ all non-zero eigenvalues of $H$ are at least $\gamma$.
+\item Let $R_{n,n}$, $n\to\infty$, be placed so that every site lies in all but finitely many of them. For every weak limit of unit vectors in $G_{R_{n,n}}$ the Hamiltonian of the infinite system in the space of this state has no spectrum in $(0,\gamma)$.
+\end{enumerate}
+\end{theorem}
+The space $G_{R_{a,b}}$ grows with the boundary: there is one ground state for every label of the right parity. On a torus there is no boundary.
+\begin{proposition}[ground states; no condition on the seven numbers]\label{prop:kernel}
+\textup{(i)} $\ker H_{R_{a,b}}=G_{R_{a,b}}$ for all $a,b\ge2$. \textup{(ii)} On the torus of $a\times b$ tiles, $a,b\ge4$, the kernel of $H$ has dimension four if $ab$ is even; it is spanned by the four sums of all coverings in one topological class. If $ab$ is odd, the number $9ab$ of sites is odd, there is no covering, and the kernel is zero.
+\end{proposition}
+Two coverings are in the same class if one is reached from the other by moving bonds around hexagons. Part (ii) is known in substance since \cite{SPCP}, for parent Hamiltonians on two overlapping stars. We include it because it holds for the Hamiltonian \eqref{H} with the proof of \cite{HS}.
+
+\begin{corollary}[no magnetic order\ifcert\else; under the assumption of Theorem~\ref{thm:main}\fi]\label{cor:order}
+Consider the torus of $a\times b$ tiles with $a,b\ge\max(4,L_0)$ and $ab$ even, and let $N=9ab$. Let $\Psi$ be a unit vector in the kernel of $H$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item The total spin of $\Psi$ is zero.
+\item For all real $\eta_x$ with $\ab{\eta_x}\le1$, $\ \bigl\langle\bigl(\tfrac1N\sum_x\eta_xS^z_x\bigr)^2\bigr\rangle_\Psi\le\dfrac{43^2}{12\,\gamma N}$.
+\item There are $C,c>0$, independent of $a$ and $b$, with $\ab{\av{\mathbf S_x\cdot\mathbf S_y}_\Psi}\le C\ee^{-c\,\dist(x,y)}$.
+\end{enumerate}
+\end{corollary}
+By (i) the bound (ii) holds for the components $S^x$ and $S^y$ as well. So no pattern of moments, collinear or not and of whatever period, has long-range order.
+\begin{proof}
+(i) By Proposition~\ref{prop:kernel} $\Psi$ is a sum of products of singlets. (ii) $O=\sum\eta_xS^z_x$ is a component of a vector under rotations, so $O\Psi$ has total spin $1$ and is orthogonal to the kernel of $H$, which has total spin $0$. Let $O_{F'}$ be the part of $O$ on the $43$ spins of $F'$. Since $P_{F'}$ commutes with the rest and $P_{F'}\Psi=0$, we have $P_{F'}O\Psi=P_{F'}O_{F'}\Psi$, whose norm is at most $43/2$. There are $N/3$ terms, so $\gamma\nm{O\Psi}^2\le\av{O\Psi,HO\Psi}\le\frac N3(\frac{43}2)^2$. (iii) The vectors $S^a_y\Psi$ are orthogonal to the kernel in the same way, so the projection onto the ground states drops out of the theorem on exponential clustering \cite{HK,NS}; for Hamiltonians like \eqref{H} see also \cite{GH}.
+\end{proof}
+
+\subsection{The seven numbers}
+Table~\ref{tab:numbers} contains the certified values.\ifonechain{} The number for $S$ comes from one certified program, the one of the second chain; it is not repeated by a second program\ifcert\else{} yet\fi.\fi{} If $E=2r\rho_X-\rho_X^w$ and $-t_-\rho_X^w\le E\le t_+\rho_X^w$, then $(1-t_-)\rho_X^w\le2r\rho_X\le(1+t_+)\rho_X^w$ and
+\begin{equation}\label{fromt}
+f(X)\le1-\frac{1-t_-}{1+t_+}.
+\end{equation}
+The certificates are pairs $(t_-,t_+)$; Table~\ref{tab:int} in Section~\ref{sec:cert} contains them. For $t_-<1$ they include $0<\lo\le\hi<\infty$.
+\begin{table}[h]
+\caption{The seven numbers. \emph{Certified}: upper bounds with rigorous bounds for all rounding errors, for all labels, by two chains of programs\ifonechain{} ($S$ by the second chain only)\fi. \emph{Computed}: best values found from inside in floating point, rounded up; not a bound, not used in the proof, shown to judge the loss of the certificates.}\label{tab:numbers}
+\begin{tabular}{@{}lrllllll@{}}\toprule
+&&\multicolumn{3}{c}{needed in line}&\multicolumn{2}{c}{certified}&\\
+window&legs&A&B&C&first chain&second chain&computed\\\midrule
+$W_0$&8&.0140&.0140&.0111&\mill{9296}&\mill{8166}&.0071\\
+$W_1$&10&.0220&.0220&.0220&\mill{16342}&\mill{15509}&.0123\\
+$W_2$&12&.0300&.0300&.0295&\mill{24706}&\mill{23646}&.0183\\
+$T_0$&11&.0140&.0140&.0111&\mill{13970}&\mill{13932}&.0110\\
+&&&&&\multicolumn{2}{c}{\mill{11070} (one matrix, two programs)}&\\
+$T_1$&13&.0220&.0220&.0220&\mill{21956}&\mill{21923}&.0164\\
+$T_2$&15&.0300&.0300&.0295&\mill{29330}&\orempty{\fTtwosecond}&.0213\\
+$S$&20&.0434&.0438&.0440&\orempty{\fSfirst}&\orempty{\fSsecond}&.0285\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Forms with cut steps}\label{sec:forms}
+Let $B$ be a finite union of tiles and $M$ a set of steps inside $B$. $\rho_B^M$ is the form with the steps in $M$ cut, and $Z_x(M)=\av{x|\rho_B^M|x}$.
+\begin{lemma}[locality]\label{lem:local}
+For a set $X\subset B$ of triangles, $\rho_B^M=\sum_\alpha T_\alpha^*(\rho_X^{M\cap X}\otimes1)T_\alpha$, where the maps $T_\alpha$ do not depend on which steps inside $X$ are cut.
+\end{lemma}
+\begin{proof}
+Give the spins of the open steps between $X$ and $B\setminus X$ to $X$. Then $V_B=(V_X\otimes1)\circ T$, where $T$ contains the tensors of $B\setminus X$, whose labels at these steps are the labels outside $X$ in the definition of $V_X$. A cut step carries two functionals, one at each end. If only one end lies in $X$, one functional belongs to $\rho_X$ and the other to the $T_\alpha$.
+\end{proof}
+\begin{lemma}[one hexagon]\label{lem:hexagon}
+\textup{(i)} $V$ of a hexagon with its six triangles is injective on the $365$ labels of the right parity. \textup{(ii)} If one of the six steps between its triangles is cut, the form is positive on all $729$ labels.
+\end{lemma}
+\begin{proof}
+The Gram matrices are integer matrices up to positive factors. Their ranks modulo two primes are $365$ and $729$ (\file{hexagon\_rank.py}); (i) also by an exact factorisation in fractions (\file{hexagon\_exact.py}). Part (i) is contained in \cite{SPCP}.
+\end{proof}
+\begin{lemma}\label{lem:ratios}
+\textup{(i)} $V_B$ is injective on the labels of the right parity for every finite union $B$ of tiles. \textup{(ii)} $Z_x(M+e)\ge\frac r2Z_x(M)$. \textup{(iii)} There is $h_1$ with $Z_x(M+e)\le h_1Z_x(M)$ in two cases: if $e$ and a step in $M$, both between two triangles of $B$, end at the same point $p$; and if $M=\emptyset$, $e$ is between two triangles of $B$ and $x$ has the right parity.
+\end{lemma}
+\begin{proof}
+(i) is \cite[Lemma 4.3(iv)]{HS}. The proof there needs only that the form of one tile is positive on the labels of the right parity, which is Lemma~\ref{lem:hexagon}(i). (ii) Split the vector $V_Bx$ into the parts $v_1+v_2$ in which the spin of $e$ is used on one or the other side. Then $\nm{v_1+v_2}^2\le2\nm{v_1}^2+2\nm{v_2}^2$, and both squares occur in $Z_x(M+e)$ with the weight $r$. (iii) It is enough to find a set $X\subset B$ that contains the triangles at $e$, such that the form of $X$ with the steps in $M\cap X$ cut is positive on all labels; there are finitely many cases, and Lemma~\ref{lem:local} gives the bound. If the six triangles at $p$ lie in $B$, take them and use Lemma~\ref{lem:hexagon}(ii) and part (ii). Otherwise $p$ lies at the rim, and its triangles in $B$ belong to one or two tiles; let $X$ be these tiles. A tile with a cut inner step is positive on all labels by Lemma~\ref{lem:hexagon}(ii). A tile with one leg closed by a functional $\alpha\bra0\cdot\ket0+\beta\sum_s\bra s\cdot\ket s$, $\alpha,\beta>0$, is positive on all labels of the other legs by Lemma~\ref{lem:hexagon}(i), because the label of this leg can be chosen with the right parity. A cut step closes a leg in this way, and so does an open step to a piece whose form is positive on all labels, because $\sum_s\ket{g_s}\bra{g_s}$ against the identity is $2\ket0\bra0+\sum_s\ket s\bra s$. With (ii) this covers all cases. For $M=\emptyset$ take the two tiles, or the tile, that contain the triangles at $e$; their form is positive on the right parity by (i).
+\end{proof}
+\begin{proof}[Proof of Proposition~\ref{prop:kernel}]
+These are \cite[Propositions 5.1 and 5.4]{HS}. Their proofs use the injectivity of $V_B$ (Lemma~\ref{lem:ratios}(i)), the positivity of the form of one tile without signs, and parity conditions, and nothing else about the spin.
+\end{proof}
+
+\section{From one cut line to the gap}\label{sec:gap}
+Let $X$ and $Y$ be parallelograms of tiles in the same rows, let $R=X\cup Y$ be a parallelogram and $B=X\cap Y$, and let $\Pi_X$ be the projection onto $G_X\otimes\cdots$. Let $K'=(k_1,k_2,\dots)$ be a path of steps through the middle of $B$ from below to above $B$, $k_1$ at the bottom: alternately $3l$ steps $u_1$ and $3l$ steps $u_2$ on the coarse lattice $3\Z^2$ of Section~\ref{sec:rule}, with a large constant $l$. Only its steps between two triangles of $B$ count; they follow each other without a gap, and $k_1$ is the lowest of them. $K'$ divides $B$ into $B_l$, which contains the first columns, and $B_r$, which contains the last ones. For parallelograms in the same columns one uses the reflection that exchanges $u_0$ and $u_2$: it exchanges rows and columns, maps $F$ to a translate of $F$, and does not change the spaces $G$, because it only reverses all singlets.
+\begin{lemma}[one cut line is enough]\label{lem:path}
+If $\varkappa/C_0\le Z_x(K')/Z_x(\emptyset)\le\varkappa C_0$ for all $x\ne0$ of the right parity, then $\nm{\Pi_X\Pi_Y-\Pi_R}^2\le1-C_0^{-2}$.
+\end{lemma}
+\begin{proof}
+If $K'$ is cut, no open step joins $B_l$ and $B_r$. So on the labels of the right parity $\rho_B^{K'}$ is the restriction of $\rho_l\otimes\rho_r$. Both factors are block diagonal in the parity of the labels, because $\omega$ is diagonal, and positive on all labels by Lemma~\ref{lem:ears} below. Put $A=X\setminus B$, $D=Y\setminus B$. As in the proof of \cite[Proposition 5.1]{HS} the injective map $V_B$ carries spaces $\cU=\ran T_A\otimes\cK_D$, $\cU'=\cK_A\otimes\ran T_D$ and $\cU\cap\cU'$ to the ranges of $\Pi_X$, $\Pi_Y$ and $\Pi_R$, where $T_A$ acts only on labels at $B_l$ and $T_D$ only on labels at $B_r$, and both respect the parities. In the metric given by $Z(K')$ the whole space is therefore an orthogonal sum of products in which $\cU$ is (subspace)$\,\otimes\,$(all) and $\cU'$ is (all)$\,\otimes\,$(subspace). So the two projections commute, and $\dist_{K'}(v,\cU\cap\cU')=\dist_{K'}(v,\cU')$ for $v\in\cU$. Changing twice between the metrics gives $\dist_\emptyset(v,\cU\cap\cU')\le C_0\dist_\emptyset(v,\cU')$. For a unit vector $\Phi$ in the range of $\Pi_X$ that is orthogonal to the range of $\Pi_R$ this says $1\le C_0^2(1-\nm{\Pi_Y\Phi}^2)$.
+\end{proof}
+Now $\log(Z_x(K')/Z_x(\emptyset))$ is the sum of $\log r_i(x)$ with
+\[r_i(x)=\frac{Z_x(k_1,\dots,k_i)}{Z_x(k_1,\dots,k_{i-1})}\in[\tfrac r2,h_1]\]
+by Lemma~\ref{lem:ratios}: $k_{i-1}$ and $k_i$ end at the same point. Let $\depth(k_i)$ be the distance of $k_i$ from the complement of $B$.
+\begin{proposition}\label{prop:red}
+Suppose that there are $C,\kappa>0$ such that, for all $B$, all $i\ge2$ and all $x,x'\ne0$ of the right parity,
+\begin{equation}\label{LT}
+\ab{\log r_i(x)-\log r_i(x')}\le C\ee^{-\kappa\depth(k_i)} .
+\end{equation}
+Then the conclusions of Theorem~\ref{thm:main} hold.
+\end{proposition}
+\begin{proof}
+For (i) and (ii) this is \cite[Proposition 6.4]{HS} with $K'$ in place of the path used there. The steps are: the sum of \eqref{LT} over $K'$ is bounded if the overlap has at least $K_0\log(2+b)$ columns, $b$ the number of rows, so $\nm{\Pi_X\Pi_Y-\Pi_R}\le c_*<1$ by Lemma~\ref{lem:path}; for longer overlaps these norms multiply; a parallelogram of length $L$ is divided in about $L^{1/3}$ ways into two overlapping ones of length at most $\frac23L+1$, which loses a factor $1-O(L^{-1/3})$ of the gap; the product over the scales $(4/3)^i$ converges; on tori one compares $H^2$ with the sum of the squares over large blocks. (iii) Let $\psi_n\in G_{R_{n,n}}$ be unit vectors with the weak limit $\Omega$, let $A$ be a local operator, and let $n$ be so large that all terms that act where $A$ acts lie in $R=R_{n,n}$. Then $H_R\psi_n=0$, so $H_RA\psi_n=[H,A]\psi_n$, and $H_R^2\ge\gamma H_R$ gives $\nm{[H,A]\psi_n}^2\ge\gamma\av{A\psi_n,[H,A]\psi_n}$. All operators here are local, so the inequality holds in the limit: $\nm{HA\Omega}^2\ge\gamma\av{A\Omega,HA\Omega}$. The vectors $A\Omega$ form a core of the Hamiltonian of the infinite system, hence $H^2\ge\gamma H$.
+\end{proof}
+The remaining task is \eqref{LT}.
+
+\section{One step of the comparison}\label{sec:step}
+\subsection{States}
+Fix $e_0=k_i$. A \emph{state} $(U,M)$ consists of a union $U$ of \emph{lost cells}, which are sets of triangles, and a set $M$ of cut steps of $B'=B\setminus U$. A \emph{functional} of the state is a map $Z(M')=\tau(\rho_{B'}^{M'})$ with any positive functional $\tau$ on the labels of $B'$ and $Z(M)>0$. Here the spins of the open steps between $B'$ and $U$ belong to $U$, and at these steps the labels are those of $B'$ itself. Let $D(U,M)$ be the supremum of the differences of $Z(M+e_0)/Z(M)$ between two functionals of the state.
+\begin{lemma}[step]\label{lem:step}
+Let $w\ne e_0$ be an open step, and let $X$ be its window in the present state: the component of its patch, cut by $M$, that contains $w$. Suppose that $X$ does not contain $e_0$ and has no triangle and no uncut step in common with $U$. If $\lo\,\rho_X\le\rho_X^w\le\hi\,\rho_X$, then for every $f\ge1-\lo/\hi$, $f<1$,
+\[D(U,M)\le(1-f)\,D(U,M+w)+f\,D(U\cup X,\,M\text{ without the steps inside }X).\]
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:local} a functional $Z$ of the state is a positive functional of $\rho_X$. Put $p=1/\hi$ and $P=p\,Z(M+w)/Z(M)$. Then $P\in[\lo/\hi,1]\subset[1-f,1]$. Hence
+\[\rho_X=\frac{1-f}P\,p\,\rho_X^w+\sigma,\qquad\sigma=\Bigl(1-\frac{1-f}P\Bigr)p\,\rho_X^w+(\rho_X-p\,\rho_X^w)\ge0 .\]
+Insert this into $Z$. The first term is a multiple of the functional with $w$ cut, and its value at $M$ is $(1-f)Z(M)$. The second has the value $f\,Z(M)$ at $M$ and is a functional of the state in which $X$ is lost, because $\sigma$ is an arbitrary positive form on the labels of $X$, which are the labels of $B'\setminus X$ at the common steps. So $Z(M+e_0)/Z(M)$ is the average of the two corresponding ratios with the weights $1-f$ and $f$, and these are the same for all functionals.
+\end{proof}
+\emph{Remarks.} (1) A leg of $X$ may be a cut step of an older line. It is closed by $\omega$ in $\rho_X$ and in $\rho_X^w$ alike, so the inequality for open legs covers this case. (2) A cut step with only one of its triangles in $X$ stays cut for the triangle on its other side. So a complete cut line shields what lies behind it. (3) Any larger number may be used in place of $f(X)$. (4) If $f$ of the lemma is chosen positive, both parts have $Z(M)>0$.
+
+\subsection{Independent coins}\label{sec:coins}
+Let $p$ be the common end point of $k_{i-1}$ and $k_i$. We have $D\le h_1$ as long as the lost cells have no triangle and no uncut step in common with the six triangles at $p$ (Lemma~\ref{lem:ratios}(iii); $k_{i-1}$ stays cut). The walk of Section~\ref{sec:circuit} stays at a distance of at least $2^{-17}n$ from $e_0$, $n=\depth(e_0)$; so this condition holds for all large $n$, and for the other $n$ \eqref{LT} holds with a larger $C$, because all $r_i$ lie in $[\frac r2,h_1]$. We have $D=0$ if a closed circuit of cut steps surrounds $e_0$ and all lost cells are outside: then $\rho_{B'}^M$ is a tensor product of the inside and the outside, and the ratio depends on the inside only. So let a \emph{rule} say which step is tried next. Iterating Lemma~\ref{lem:step} from the state $(\emptyset,\{k_1,\dots,k_{i-1}\})$ we get
+\begin{equation}\label{P}
+\sup_{x,x'}\ab{r_i(x)-r_i(x')}\le h_1\,\mathbb P(\text{no circuit}),
+\end{equation}
+where the tries are independent coins, and a try fails with probability exactly $f$, a number that depends only on the type of the window. What remains is a rule for which $\mathbb P(\text{no circuit})\le C\ee^{-c\depth(e_0)}$.
+
+\section{The rule}\label{sec:rule}
+\subsection{Coarse edges and dead nodes}
+\emph{Nodes} are the points of $3\Z^2$. A \emph{coarse edge} consists of the three steps $0,1,2$ from a node $O$ to $O_1=O+3u_d$. They are tried one after the other, step $j$ in the patch $Q$ centred at it. \emph{In Sections~\ref{sec:rule} to \ref{sec:circuit} and in the appendices coordinates and the vectors $u_d$ refer to the coarse lattice, so $O_1=O+u_d$.}
+\begin{lemma}[geometry]\label{lem:geo}
+Let $e=(O,O_1)$ have the direction $u_0$, $O=(0,0)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item If a step of a coarse edge lies between two triangles of a patch of $e$, this coarse edge ends at $O$ or $O_1$.
+\item If a line through $O$ is cut for one coarse edge on both sides of $O$, it is cut from rim to rim of the patch.
+\item Let step $j$ of $e$ be lost. All coarse edges with both ends outside a set $Z_j$ of \emph{dead nodes} have patches without a common triangle or step (legs included) with the lost patch, and every cut coarse edge with an end outside $Z_j$ keeps its three steps. Here $Z_j$ is the set of the nodes $(x,y)$ in none of the half-planes
+\[x\le A_j,\quad x+y\le A_j,\quad y\ge3,\quad y\le-3,\quad x+y\ge B_j,\quad x\ge B_j,\]
+$A=(-3,-2,-2)$, $B=(3,3,4)$; it has $19$, $14$, $19$ nodes.
+\item Let the ray of $e$ begin at the corner $S_0=O-mu_0$, $m\ge0$. At every corner the older line is cut for one coarse edge on both sides; at $S_0$ let it have the direction $u_1$ \textup{(}a right corner, or a left corner of $120$ degrees, see below\textup{)} or $u_{-1}$ \textup{(}a left corner of $60$ degrees\textup{)}. A coarse edge is called \emph{allowed} if its three windows have no triangle and no uncut step in common with the lost cell. By \textup{(iii)} every edge without a dead end is allowed. An edge with a dead end that ends neither at $O_1$ nor on one of the cut edges named here is allowed in the following cases.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=1.8em]
+\item Both ends lie in $x\le-1-m$, or both in $x+y\le-2-m$, if the older line has the direction $u_1$; both lie in $x+y\le-1-m$, or both in $x\le-2-m$, if it has the direction $u_{-1}$.
+\item Both ends have $y\ge2$, and the edges from $(-\min(m,2)-1,1)$ to $(1,1)$ are cut.
+\item $m\ge1$, both ends have $x+y\ge3$, and the edge from $(2,0)$ to $(1,1)$ is cut.
+\end{enumerate}
+For $m\le2$ rays may start at $S_0$ to the left. \textup{(}Behind a right corner the half-plane $x\le-1-m$ contains $7,3,3$ dead nodes for $m=0$ and $3,0,0$ for $m=1$, for $j=0,1,2$. The programs of Section~\ref{sec:weights} let new plans use these and no other dead nodes.\textup{)}
+\item Every step of the line $K'$ has at most one of its two triangles in a window whose coarse edge begins or ends on $K'$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Finite enumerations with integers, by two sets of programs with separate geometry: \file{geo.py}, \file{shield.py}, \file{blocks.py}, \file{allowed.py}, and \file{g5.py}, \file{g5b.py}, \file{g5c.py}, \file{allowed2.py}. Without the cut edges named in (iv) the lists (a) to (c) fail, as they must.
+\end{proof}
+
+\subsection{Chain and plan}
+The \emph{chain} $C$ is the path of cut rays, from its base on $K'$ to its \emph{front}. \emph{Left corner} at $y$: the new ray leaves a line of $C$ that is cut on both sides of $y$, to the left, by $60$ or $120$ degrees. The next node of the older ray is called the \emph{end of the older line} at $y$. \emph{Right corner} at $Z'$: first the old ray, of direction $c$, is continued by one coarse edge, the \emph{overshoot}, whose end $Z'+u_c$ is called a \emph{tip}; it is also the end of the older line at $Z'$; then the new ray leaves $Z'$ in the direction $c-1$. Rays between two right corners have at least two coarse edges.
+
+The \emph{plan} $F$ is the way ahead. It starts at the front, or at a node of $C$ to its left, or straight on at a tip. After that it has only right corners. It ends with a ray of direction $g$, the \emph{final direction}, on the \emph{target line}, a line of direction $g+1$ far ahead. Its start is a node or a tip of $C$; a node of $C$ at which it starts may be dead. Its rays and overshoots use only free nodes, and no dead nodes except on allowed edges (Lemma~\ref{lem:geo}(iv)). The ends of the older lines, tips included, are different from each other and lie neither on $C$ nor on $F$; only a tip at which a plan starts becomes a node of the new chain. Directions are counted with winding in units of $60$ degrees, and the last $34$ edges of $C$ have directions $\ge g-1$ (Section~\ref{sec:circuit}(b)); the pictures of Section~\ref{sec:weights} do not look back farther. The first ray of $C$, or for $g\ge4$ of the part $\widehat C$ of $C$ that is used then (Section~\ref{sec:old}), has a direction $\le g+2$: it is $0$ for $g\le3$, and $2$ or $3$ for $g\ge4$. One start is excluded: straight on at a known tip if the first node is a known node or tip of $C$. (It is never needed: with $T'=Z'+u_c$ the tip met after one step from the tip $P_0$ one has $Z'=P_0+u_{c-2}$, and the corner to which $P_0$ belongs comes before $Z'$ on $C$. So $T'$ is known whenever $P_0$ is, and the replacements of Section~\ref{sec:old} never produce such a start.)
+
+The walker follows the plan. If a step is lost, it takes a cheapest new plan whose rays avoid the dead nodes, except on allowed edges; what ``cheap'' means is said in Section~\ref{sec:weights}.
+\begin{lemma}[only seven windows]\label{lem:seven}
+On the first coarse edge of a ray at a corner the windows are $T_0,T_1,T_2$ or their mirror images, or $W_0,W_1,W_2$ if another cut edge leaves $O$ at $60$ degrees on the right; on all other coarse edges they are $S$. The mirror image of a window has the same $f$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:geo}(i), (ii) the window depends only on the set of the cut coarse edges at $O$. All $31$ sets are listed by \file{g5.py}; the rule produces only those named. A mirror image reverses the orientation of all singlets, which acts on the labels as a diagonal unitary matrix: each singlet changes its sign, that is, each spin label gets a factor $\mathrm i$.
+\end{proof}
+So Table~\ref{tab:numbers} gives the coin of every step, except where a second cut line lies ahead, at the start and at the end of the walk; there $f<1$ is enough, and Lemma~\ref{lem:ears} provides it.
+
+\begin{figure}[t]\centering
+\begin{minipage}{.6\textwidth}\centering\FigRule\\(a)\end{minipage}\hfill\begin{minipage}{.38\textwidth}\centering
+\begin{tikzpicture}[scale=0.62,line cap=round,line join=round]
+\foreach \y in {-4,-3,-2,-1} \draw[line width=1.6pt] (0,\y)--++(.28,.5)--++(-.28,.5);
+\fill[red!75!black] (0,0) circle (3.2pt) node[above right]{$e_0$};
+\node at (.75,-3.8) {$K'$};
+\draw[blue!70!black,line width=1.6pt] (.05,-1.95)--(1.7,-1.95)--(2.6,-.4)--(2.6,.5)--(1.7,2)--(-.6,2.1)--(-2,1.4)--(-2.5,-.4)--(-1.9,-2.2)--(-1.2,-2.7)--(0,-2.98);
+\node[blue!70!black] at (3.05,.1) {$C$};
+\node at (-.45,-1.95) {$\mathsf A$};\node at (-.5,-3.35) {$\mathsf B$};
+\foreach \x/\y in {2.7/-1.6,3.3/1.4,.5/2.9,-2.6/2.2,-3.2/-.9} \filldraw[fill=gray!30,draw=gray!60] (\x,\y) circle (.42);
+\end{tikzpicture}\\(b)\end{minipage}
+\caption{(a) The rule on the coarse lattice. Black: the chain $C$ (with the continued line at the left corner and the tip at the right corner). Black dashed: the old plan $F$. The red edge at the front $O$ was lost at its step $0$; the $19$ red nodes are dead. Blue dashed: a new plan $N$, here straight on at the tip. Overshoots of plans are not drawn. (b) Schematic: the walk starts at $\mathsf A$ on the line $K'$ and returns to $K'$ at $\mathsf B$. Lost cells (grey) lie on the right of the chain, outside the circuit round $e_0$.}\label{fig:rule}
+\end{figure}
+
+\section{Old rays never disturb}\label{sec:old}
+\subsection{The base path}
+Let $\adv_g(v)$ be the number of steps by which a step $v$ leads towards the target line that belongs to the final direction $g$. It is $1$ for $u_g$ and $u_{g-1}$, $0$ for $u_{g+1}$ and $u_{g-2}$, and $-1$ for the other two. On the coarse lattice we write $e_0$ also for the node of $K'$ nearest to the step $e_0$. For a node $p$ let $\adv_g(p)$ be the number of steps by which $p$ lies in front of $e_0$, counted in the same way. Let $h$ be the half-line from $e_0$ in the direction $u_1$.
+
+With every final direction $g$ goes a \emph{base path} $\Sigma_g$, which ends at the first node $a$ of the chain.
+\begin{itemize}[leftmargin=1.5em]
+\item For $g=0$ the node $a$ is the place $\mathsf A$ on $K'$ at which the walk starts, and $\Sigma_0$ is $h$ from above down to $e_0$ and then $K'$ down to $\mathsf A$.
+\item For $g=1,2,3$ again $a=\mathsf A$, and $\Sigma_g$ is $K'$ from below up to $\mathsf A$.
+\item For $g=4,5$ let $a$ be the last node of $C$ on $h$. Then $\Sigma_g$ is $h$ from above down to $a$, and $C$ is replaced by its part $\widehat C$ behind $a$. In this section and in Section~\ref{sec:weights} we then write $C$ for $\widehat C$.
+\end{itemize}
+We ask of the chain and of every plan:
+\begin{equation}\label{base}
+\text{$\Sigma_g+C$ is a simple path, and no node of the plan is nearer than four steps to $\Sigma_g$.}
+\end{equation}
+Lemma~\ref{lem:drift}(ii) shows that this is so. Going back from $a$ along $\Sigma_g$ one finds the steps $u_1,u_2$ with $\adv_0=0,-1$ for $g=0$; the steps $u_4,u_5$ with $\adv_g=-1,0$ for $g=1$, $-1,-1$ for $g=2$ and $0,-1$ for $g=3$; the step $u_1$ with $\adv_g=-1$ for $g=4,5$. So no node of $\Sigma_g$ is in front of $a$. (For $g=0$ the line $K'$ below $\mathsf A$ would not do, since $\adv_0(u_5)=1$.) The first node of $\Sigma_g$ lies behind all nodes of the chain and of the plan: for $g\ge1$ if the path is made long enough, and for $g=0$ because no node of them lies behind $\mathsf A$ (Lemma~\ref{lem:drift}(ii)).
+
+\subsection{Virtual plans}
+Let $\Gamma=C+F$. By \eqref{base} the path $\Sigma_g+\Gamma$, with its last ray prolonged, is simple and divides the plane. Let $L$ be its left and $R$ its right side.
+
+\smallskip\noindent\textbf{Invariant.} \emph{No lost cell and no cut step outside $C$ and its tips meets the closure of $L$, except behind a complete cut line of $C$, and except that a coarse edge that was given up earlier may begin at a node of $C$, which it leaves to the right.}
+
+\smallskip
+Let a step of the coarse edge $e=(O,O_1)$ in $F$ be lost. Let $0$ be the direction of $e$ and let the rays of $F$ behind $e$ have the directions $0,-1,\dots,g$ on lines that we also call $0,-1,\dots,g$.
+
+A \emph{virtual plan} $N$ starts at a node $P_0$ of $C$ before $O$, or straight on at a tip. It has right corners only and assigned directions $d_0,d_0-1,\dots,g$, avoids the dead nodes except on allowed edges, satisfies \eqref{base}, ends on the target line, which it reaches only there, and
+\begin{itemize}[leftmargin=2.4em]
+\item[($\alpha$)] $N$ behind its last node on $C$, with its last ray prolonged, is simple;
+\item[($\beta$)] a ray of $N$ with a direction $-i$ that occurs in $F$ lies on or left of the line $-i$ of $F$;
+\item[($\gamma$)] a ray of $N$ with a direction $>0$ contains no node of $F$, its last node included; this too is asked only behind the last node of $N$ on $C$.
+\end{itemize}
+Whether $N$ meets $C$ is ignored. The point of this section is that a virtual plan can always be replaced by a legal one that costs hardly more. The program of Section~\ref{sec:weights} then never needs to know old parts of $C$.
+\begin{lemma}[turning]\label{lem:turn}
+Two simple arcs in a disc between the same two points of its rim, with the same directions at both ends, have the same total turning.
+\end{lemma}
+\begin{proof}
+Close both by the same arc outside the disc. A simple closed curve turns by $+6$ or $-6$ units, and the outer arc fixes the sign.
+\end{proof}
+We use the lemma in this form: if a simple path begins at a node that lies behind or level with all its nodes and ends at a node that lies in front of or level with all of them, its last direction is determined by its first one as an integer, not only modulo $6$; the disc is the strip between the two lines. This can also be seen without topology. For $i<j$ the angle of $p_j-p_i$, in units of $30$ degrees and with an odd number for every direction between two of the $u_d$, has a lift to the integers that changes by at most $2$ when $i$ or $j$ changes by one, because four such changes round a square of index pairs have a sum that is divisible by $12$ and at most $8$ in modulus.
+\begin{lemma}\label{lem:left}
+Let \eqref{base} hold for $F$ and for $N$, and let $y$ be the last node of $N$ on $C$. Then the direction of $N$ at $y$, counted along $C$, is the assigned one, $N$ leaves $C$ at $y$ to the left, and $N$ behind $y$ lies in the closure of $L$. Whenever a node of $N$ behind $y$ lies on $\Gamma$ and the next nodes differ, $N$ leaves $\Gamma$ to the left. The end of $N$ on the target line is the end of $F$ or lies in the direction $g+1$ from it.
+\end{lemma}
+\begin{proof}
+\emph{(1)} ``$\Sigma_g$, $C$ up to $y$, then $N$'' is a simple path by the choice of $y$, \eqref{base} and ($\alpha$), and it begins and ends like $\Sigma_g+\Gamma$. By Lemma~\ref{lem:turn} the last ray of $N$, counted along $C$, has the direction $g$. Behind $y$ the plan $N$ turns by $g-d$, where $d$ is its assigned direction at $y$. So $d$ is also the counted direction.
+
+\emph{(2)} Suppose $N$ leaves $C$ to the right. By ($\beta$) its end is on or left of the line $g$, so it meets $F$ behind $y$. Let $B$ be the first such node, $-m$ the direction of $F$ on its way into $B$ and $-i$ that of $N$. The path $\Gamma$ from $y$ to $B$ and $N$ back from $B$ to $y$ form a simple polygon that is run clockwise, so its turns have the sum $-6$. Let $c$ be the direction in which $C$ leaves $y$, and $d=c-x$, $1\le x\le5$. The turns are $-m-c$ along $\Gamma$, $d+i$ along $N$, $x-3$ at $y$, and at $B$ a number $z\in\{-2,\dots,2\}$ with $z\equiv m-i+3$ modulo $6$. So $z=m-i-3$ and $1\le m-i\le5$. As $N$ comes from the right side of $F$, $m-i$ is $1$ or $2$ inside a ray of $F$ and $1$ at a right corner. If $i\ge0$, ($\beta$) puts $B$ on or left of the line $-i$; but the nodes of the next two rays of $F$ behind the end of its ray $-i$ lie strictly right of this line, and the end itself is entered along the ray $-i$. If $i<0$, ($\gamma$) is violated.
+
+\emph{(3)} So $N$ leaves to the left. At its first node $B$ on $F$ the polygon is run anticlockwise, the sum is $+6$, and $z=m-i+3$ with $m-i\in\{-1,\dots,-5\}$. Inside the ray $-m$ of $F$ only $-1$ and $-2$ are possible, at the right corner between the rays $-m$ and $-(m+1)$ also $-3$. The nodes of the ray $-m$ before its end, and for $-2$ and $-3$ also the corner, lie strictly right of the line $-i$, against ($\beta$). There remains the corner at which $N$ continues on the ray $-(m+1)$ of $F$, or $N$ runs along $F$. After that $N$ can leave $F$ only to the left, because a right corner of $N$ before the one of $F$ would put its next ray right of the line of $F$. Then the same argument applies again.
+
+\emph{(4)} By ($\beta$) the last ray of $N$ lies on or left of the line $g$, on which $F$ ends. This is the last claim.
+\end{proof}
+
+\subsection{The last contact}
+There are four kinds of contacts of $N$ with $C$, which we take in the order along $N$, the end of an overshoot before the corner to which it belongs: (A) a node of $N$ is a node of $C$; (B) the overshoot of $N$ ends at a node $y$ of $C$; (C) a node of $N$ is a tip $T'=Z'+u_c$ of $C$; (D) the overshoot of $N$ ends at a tip $T'$.
+\begin{lemma}[replacement]\label{lem:contact}
+Consider the last contact of $N$ with $C$. There is a legal start on $C$ and a plan $N'$ from there that agrees with $N$ from the ray after next on, as listed in the proof. We say that $N$ \emph{avoids} a node if it is neither a node of $N$ nor the end of an overshoot of $N$. Let $N'$ start at a dead node $y'$ that $N$ avoids, inside a ray or at a right corner of $C$, where $C$ arrives in the direction $c$. If the node $y'+u_{c+1}$ can be reached from $O$ by steps to dead nodes that $N$ avoids, of which at most the last one lies on $C$, then $N'$ does not start by $120$ degrees.
+\end{lemma}
+\begin{proof}
+The end of the older line at a left corner of $C$ is not in this list of contacts: it does not lie on $F$, because $F$ was legal, so it lies in $R$, and $N$ behind its last node on $C$ lies in the closure of $L$ (Lemma~\ref{lem:left}). So no node and no overshoot of $N$ is there.
+
+\textbf{(A)} The node $y$ lies on a complete line of $C$: inside a ray; at a left corner, where the older ray goes on; at a right corner, because of the overshoot. By Lemma~\ref{lem:geo}(iii) this line is still cut. By Lemma~\ref{lem:left} $N$ starts there to the left. This is a legal start with a window $T_j$ or $W_j$. The first ray of $N'$ is a part of a ray of $N$, now with a left start.
+
+\textbf{(B)} Let the ray of $N$ that ends at $Z_N$ have the direction $d$, $y=Z_N+u_d$, and let the next ray, of direction $d-1$, have $M$ edges. The arc ``$C$ up to $y$, the edge from $y$ to $Z_N$, $N$ behind $Z_N$'' is simple, so by Lemma~\ref{lem:turn} the edge from $y$ to $Z_N$ has the counted direction $d-3$. Let $c'$ be the direction in which $C$ arrives at $y$. The edge leaves $C$ to the left. If $Z_N$ is not a node of $F$, this is shown as in Lemma~\ref{lem:left}, since ($\beta$) and ($\gamma$) hold for all edges of $N$ behind $Z_N$. If $Z_N$ is a node of $F$ and the edge leaves to the right, then $\Gamma$ from $y$ to $Z_N$ and the edge form a simple closed curve that is run clockwise. Behind $Z_N$ the plan $N$ begins inside of this curve and has to leave it; it has no node on $C$ there, so it arrives from the right side at a node of $F$ before $Z_N$, against ($\beta$) or ($\gamma$). So $d-3$ is $c'+1$ or $c'+2$, or it is $c'$, if $y$ is a right corner of $C$ and $Z_N$ its tip; in the last case (C) with $x=2$ applies. If $d-3=c'+2$, the next node of $N$ is $y-u_{c'}$, a node of $C$, against the choice of the last contact. Let $d-3=c'+1$. Then the next ray of $N$ runs back along the ray of $C$ that arrives at $y$, at distance one on its left. Take $c'=0$, $y=0$. $N$ has the nodes $(0,1),(-1,1),\dots,(-M,1)$. If the ray of $C$ began at $(-q,0)$ with $q\le M-1$, the node of $C$ before it, $(-q-1,1)$ or $(-q,1)$, or the tip $(-q,1)$ there, would lie on $N$. So $q\ge M$, and $y'=(-(M-1),0)$ lies inside this ray. The ray of $N$ after next lies on the line through $(-M,1)$ and $y'$. \emph{New plan:} start at $y'$ to the left, by $120$ degrees, in the direction of this ray. It is one edge longer at its beginning, and two rays are saved. (If the ray that runs back is the last ray of $N$, the target line through $(-M,1)$ contains the node $(-M,0)$ of $C$; but $C$ has no node on or behind the target line.)
+
+\textbf{(C)} The arc ``$C$ up to $Z'$, the edge to $T'$, $N$ behind $T'$'' is simple, so the direction of $N$ at $T'$ is $d=c+x$ with $x\in\{-2,\dots,2\}$. Let $N$ have $L$ edges on this ray behind $T'$.
+\begin{itemize}[leftmargin=1.5em]
+\item $x=-2$: the next node of $N$ is the next node of $C$ behind $Z'$: excluded.
+\item $x=0$: go straight on at the tip; the window is $S$.
+\item $x=1$: start at $Z'$ in the direction $c+1$. The ray moves by one to the left and loses the part before $T'$; the next ray begins one edge earlier.
+\item $x=2$: start at $Z'$ in the direction $c+2$. The ray has $L-1$ edges, the next one is one edge longer. If $L=1$, start at $Z'$ at once in the direction $c+1$.
+\item $x=-1$: take $Z'=(0,0)$, $c-1=0$, $c=1$, $T'=(0,1)$. $N$ has the nodes $(0,1),\dots,(L,1)$ and then $(L+1,0)$. The ray of $C$ that leaves $Z'$ has the nodes $(1,0),(2,0),\dots$. It does not contain $(L+1,0)$, because there is no contact behind $T'$. A left corner of $C$ at $(q,0)$ would lead to $(q,1)$ or $(q-1,1)$ on $N$ or to $T'$ itself. If $(q,0)=O$ is the front with the lost edge in this direction, $(q-1,1)$ and $(q,1)$ are dead. So the ray ends with a right corner at some $(q,0)$, whose tip $(q+1,0)$ is not $(L+1,0)$: $2\le q\le L-1$ and $L\ge3$. The line is cut from $(0,0)$ to $(q+1,0)$ and is complete at $y_1=(1,0)$. A first edge that starts at $y_1$ to the left has its window on the left side of this line, and the lost cell lies on the right side, even if $y_1$ is dead. \emph{New plan:} from $y_1$ one edge to $(1,1)$, overshoot to $(1,2)$, then the ray of $N$ with $L-1\ge2$ edges. If $(1,2)$ is a node or tip of $C$, case (B) or (D) follows.
+
+This is used if at least two edges of $N$ lie before $T'$ on this ray, or a whole ray. Now let only one edge of $N$ lie before $T'$. Then $N$ began at $P_0=Z'+u_{c+1}$ with a left start, since the start straight on at a tip is excluded by the rule. The complete line at $P_0$ has the direction $c_0=c-2$ or $c-3$. If $c_0=c-2$, the next node on it is $Z'$. $C$ does not go straight from $P_0$ to $Z'$, because it reaches $Z'$ in the direction $c$. If $P_0$ is a right corner of $C$ and comes before $Z'$, then $Z'$ is the tip that belongs to it, but $C$ has no node at a known tip. In all other cases the edge between $P_0$ and $Z'$ closes a part of $C$ to a simple closed curve, whose turning $\pm6$ gives $c_0=c-2\pm6$: excluded. If $c_0=c-3$, start one node earlier, at $P_0'=P_0+u_c$, in the same direction: the ray moves by one to the left and loses one edge, the next one gains one. If $C$ has a corner at $P_0'$, its older line there has the direction $c_0+1$ (right corner, legal start), or $c_0-1$ (then the shifted ray runs back along the older ray of $C$; as in (B), start where the next ray of $N$ meets it, and the first ray is saved), or $c_0-2$ (then the node of $C$ before $P_0'$ is $T'$: excluded).
+\end{itemize}
+
+\textbf{(D)} Let $T'=Z_N+u_d$ and let the next ray, of direction $d-1$, have $M$ edges. As in (B) the edge from $T'$ to $Z_N$ has the counted direction $d-3=c+x$. For $x=-2$ the node $Z_N$ is a node of $C$, for $x=2$ the next node of $N$ is $Z'$: both excluded. $x=-1$: start at $Z'$ in the direction $c+1$ with $M-1$ edges; the ray after it is two edges longer. $x=0$: start at $Z'$ in the direction $c+2$ with $M-2$ edges, the ray after it two edges longer; for $M=2$ start at once in the direction $c+1$. $x=1$: the next ray runs back along the ray of $C$ that arrives at $Z'$; as in (B), start at $y'=Z'-(M-2)u_c$ in the direction $c+2$; two rays are saved, one edge is added. In all three cases the ray of $N$ with the overshoot to $T'$ is saved.
+
+\emph{Starts at dead nodes.} We have to show the last claim. In (A) the start is a node of $N$, so there is nothing to show. In (C) the start by $120$ degrees belongs to $x=2$: $N$ runs from $T'$ in the direction $c+2$, and its next node is $Z'+u_{c+1}$. In (B), and in (D) for $x=1$, the node $y'+u_{c+1}$ lies on the ray of $N$ that runs back beside $C$. So in these cases it is a node of $N$. There remains (D) with $x=0$. Here $Z'+u_{c+1}$ lies inside the region that is bounded by the edges from $Z'$ to $T'$ and to $Z_N$, by $N$ behind $Z_N$, and by $N'$. The node $O$ lies outside, and $N$, which has no node on $C$ behind $Z_N$, separates $N'$ from $O$ together with $C$. So every way from $O$ to $Z'+u_{c+1}$ passes a node of $C$ before its end, or $T'$, or a node of $N$.
+
+All identities between nodes in this list were also tested by program for all directions and lengths (\file{shiftcheck.py}, $294$ cases).
+\end{proof}
+
+\subsection{Cost of the replacement}
+The cost of a plan is the sum of the costs of its rays. Let $R_0(L)$ and $R_1(L)$ be the cost of a ray of $L$ coarse edges that began at a left or a right corner and ends at a right corner, overshoot included, and $R_*(L)$ the cost of a run that goes straight on at a tip for $L$ edges up to its corner. This last cost depends on the side of the corner to which the tip belongs and on the number $2$ or $\ge3$ of edges before it; in (a) to (f) below the smallest of the four values is meant for the old plan and the largest one for the new plan. Let
+\begin{equation}\label{E}
+E=\max\bigl(0,\ R_0(L-i)+R_1(M+i)-R_0(L)-R_1(M)\bigr)\quad\text{over }1\le i<L,\ M\ge2 .
+\end{equation}
+\begin{lemma}\label{lem:legal}
+Suppose the costs satisfy the finite list of inequalities \textup{(a)} to \textup{(f)} below. Then for every virtual plan $N$ there is a legal plan $N^*$ that keeps the invariant, with $\mathrm{cost}(N^*)\le\mathrm{cost}(N)+E$.
+\end{lemma}
+\begin{proof}
+Replace $N$ by $N'$ as in Lemma~\ref{lem:contact}. Rays move only to the left, away from the dead nodes, and $N$ behind the contact separates $N'$ from $F$. So ($\alpha$) to ($\gamma$) stay true. If $N'$ meets $C$ again, take its last contact, and so on. Every replacement moves the plan strictly to the left inside a finite region. So the procedure ends, with a plan whose only contact is a legal start.
+
+\emph{Cost.} A replacement does not change $N$ behind the ray after next. If the last contact moves on to a later ray of $N$, all earlier changes are dropped together with at least one whole ray. If it stays on the same ray, this ray has lost at least as many edges as the next one has gained; this is $E$. The other comparisons are, always also with a last ray as the next ray:
+\begin{itemize}[leftmargin=2.2em]
+\item[(a)] a shorter first ray after a left corner costs at most as much as any longer ray, and $R_0\le R_1$;
+\item[(b)] a shift in which the first ray vanishes;
+\item[(c)] a whole ray against two more edges on the ray after next, with $M$, $M-1$, $M-2$ edges on the next one;
+\item[(d)] two rays against one edge;
+\item[(e)] straight on at a tip after at least one edge, or after a saved ray;
+\item[(f)] $\min(R_0,R_1,R_*)(L+j)+E\ge R_0(1)+R_1(L-1)$ for $j\ge2$, $L\ge3$, and the same with one more ray on the left side for $j\ge0$.
+\end{itemize}
+\emph{Invariant.} $N^*$ behind its start cuts the closure of $L$. The edge $e$, the lost cell and $C$ behind the start are on its right: the lost cell lies in the coarse triangles at $O$ and $O_1$, and no edge of $C$ before $O$ and no edge of $N^*$ cuts them. If the dead nodes reach over an older piece of $C$, this piece is cut and shields its left side.
+
+\emph{The first edge.} By Lemma~\ref{lem:geo}(iii), (iv) the windows of all edges of $N^*$ that do not begin at a dead node, and of the allowed ones, are free of the lost cell. Let $N^*$ start at a dead node $y'$ that $N$ avoids, and let its first edge end at $E$. The older line is cut on both sides of $y'$, so the windows of this edge lie on the left of this line, in the coarse triangles at $y'$ and at $E$. The lost cell lies on the right of the new path. If it reaches into a coarse triangle, or touches a triangle there in an uncut step, all corners of this coarse triangle lie on $C$, on a cut edge named in Lemma~\ref{lem:geo}(iv), or at dead nodes that are joined to $O$; this is a finite check. So it is no coarse triangle at $E$. What remains between the older line and the first edge is one coarse triangle, and only for a start by $120$ degrees. Its third corner is $y'+u_{c+1}$. If this node can be reached from $O$ on dead nodes as in Lemma~\ref{lem:contact}, the start is excluded by the last claim there, where $N$ is the plan before the last replacement. Otherwise every such way passes $N$ or the end of an overshoot of $N$. By the list in the proof of Lemma~\ref{lem:contact} the coarse triangle lies between $C$ and $N$, on the left of $N$. The edges of $N$ behind the contact see no lost cell, by induction over the replacements, so the lost cell lies on the right of $N$. The program \file{start.py} makes this check, and builds all these windows, for every piece of $C$ with up to five edges before $O$: no window meets the lost cell, and without the last claim of Lemma~\ref{lem:contact} some do. That this holds for chains of every length is a part of the statement (P4) of Section~\ref{sec:lean}, which is proved in Lean.
+\end{proof}
+
+\section{Weights}\label{sec:weights}
+\subsection{Units and costs}
+Let $m$ be the number of coarse edges of a run after its first edge, overshoot included; they are cut in windows $S$. A run is divided into \emph{units} of one or two coarse edges, tried step by step:
+\[K_0=T_0T_1T_2,\qquad K_1=T_0T_1T_2S_0S_1S_2,\qquad K_2=S_0S_1S_2S_0S_1S_2,\qquad K_3=S_0S_1S_2 .\]
+A run with a first edge at a corner is $K_0$ followed by units $K_2$ if $m$ is even, and $K_1$ followed by units $K_2$ if $m$ is odd. A run that goes straight on at a tip is a sequence of $K_2$, after one $K_3$ if $m$ is odd. The last ray is $K_0$ followed by $K_2$ without end; behind a tip it has no $K_0$. $W_j$ in place of $T_j$ changes nothing. Every step lies in exactly one unit. (After $K_0$ an even number of edges is left, overshoot included; so a unit $K_3$ never begins one edge behind a corner.)
+
+A unit $K$ costs $H(K,t,n,k)$, where $t$ is the type (left, right) of the corner where the ray began, $n$ the number of coarse edges of the ray before the unit, capped at $3$, and $k$ the number of coarse edges behind its first edge up to the corner, capped at $4$ and counted in pairs. These are $4\cdot2\cdot4\cdot3=96$ numbers. The \emph{last ray} is paid only up to the target line: its units have $k=4$, and if a single edge is left before the target line it costs one half of a unit $K_2$. So all costs are finite. For the losses $f_1,\dots,f_s$ of the steps of a unit let
+\[p_i=f_i\prod_{j<i}(1-f_j),\qquad q=\prod_i(1-f_i).\]
+Let $V$ be the cost of the plan from the beginning of the unit, and $V_i$ the sum of $E$ and the cost of the cheapest virtual plan after the loss of step $i$. The condition is
+\begin{equation}\label{I}
+\sum_ip_i\,(V_i-V)\ \le\ q\,\bigl(H(K,t,n,k)-\text{number of coarse edges of the unit}\bigr)
+\end{equation}
+for every unit in every \emph{picture}, that is: for all $t,n,k$, all rays of $F$ behind the unit, and all pieces of $C$ behind the front. If a unit succeeds, the cost falls by $H$. So \eqref{I} says that the cost falls on average by at least $q$ per coarse edge. Of $V_i$ we use only that there is a legal plan that costs at most $V_i$; any such number may be taken. A picture that violates \eqref{I}, or has no plan, is continued backwards by every possible node of $C$; it counts only if the chain can go on. \emph{Possible} means that the rules of Section~\ref{sec:rule} are kept. In particular the older line at a left corner goes on by at least one cut edge, whose end was free before, so it lies neither on the chain nor on $F$. If \eqref{I} holds with the plans that start on a known piece of $C$, it holds for the whole chain, because the $V_i$ stay upper bounds for the cost of legal plans.
+
+\emph{The target line is far ahead:} we keep it so that every node of $C$, also every later one, is at least nine coarse steps before it, measured in the direction $g$ (Section~\ref{sec:circuit}, (b) and (f)). The programs do not use this condition, so they also treat pictures in which a node of $C$ is close to the target line; such pictures do not occur in the walk. In some of them ($146$ of the $35\,423$ different plans of line A, all with a start at most three steps before the target line) the plan that is used touches the target line before its last corner and is not a virtual plan. For all other plans in the lists this does not happen. Without these pictures the tree for line A has $76\,634$ pictures for the short rays and $32\,688$ for the long ones, in place of $83\,969$ and $34\,256$, and the worst values are the same.
+\begin{lemma}\label{lem:lastray}
+\textup{(i)} The last corner of a plan is not in front of its last node $y$ on $C$. So the last ray has at least as many edges as $y$ has steps to the target line, that is at least nine, and at least eight if the plan starts at a tip and has no node on $C$. \textup{(ii)} Let \eqref{base} hold. No node of a plan up to its last corner is in front of all nodes of $C$. So a step of a plan that brings the front nearer to the target line than all nodes of $C$ lies on the last ray. The same holds for a tip at which a plan starts.
+\end{lemma}
+\begin{proof}
+(i) Let $y$ be the last node of the plan on $C$, or the tip at which it starts; a tip is one step from a node of $C$, so $y$ is at least eight steps before the target line. Let $\ell$ be the line through $y$ of direction $g+1$, parallel to the target line, and $Z$ the last corner behind $y$; if there is none, $y$ lies on the last ray. Suppose that $Z$ lies strictly in front of $\ell$. Let $v$ be the last node of the plan on $\ell$. Behind $v$ the plan, with its last ray prolonged, stays in front of $\ell$. It leaves $v$ in one of the two directions that lead forward, $g$ or $g-1$ modulo $6$. As $v$ lies before $Z$, the counted direction there is larger than $g$, so it is at least $g+5$, and behind $v$ the plan turns by at most $-5$. But the region in front of $\ell$ is a disc, and there is a simple arc from $v$ with the same directions at both ends and the turning $0$ or $+1$. This contradicts Lemma~\ref{lem:turn}. So $Z$ is as far from the target line as $y$, or farther, and the last ray has at least as many edges as there are steps from $y$ to the line.
+
+(ii) First let the plan $N$ start at a node of $C$, with the last node $y$ on $C$, and suppose the contrary. Let $\ell'$ be the line of direction $g+1$ through the nearest nodes that $N$ has between $y$ and its last corner $Z$. So $C$ lies strictly behind $\ell'$, and so does $Z$ by (i). Let $v_1$ be the last node of the first stretch of $N$ on $\ell'$. Up to $Z$ the plan does not go beyond $\ell'$, it has right corners only, and it goes back behind $\ell'$ after $v_1$. So it arrives at $v_1$ along $\ell'$ in the direction $g-2$ and leaves it in the direction $g-3$, modulo $6$. By \eqref{base} the base path lies behind $\ell'$ and is crossed neither by $C$ nor by $N$. So the path ``$\Sigma_g$, $C$ up to $y$, $N$ up to $v_1$'' divides the region behind $\ell'$ into two parts, and $N$ goes on in the right one, which meets $\ell'$ only beyond $v_1$, in the direction $g-2$. Let $v_2$ be the next node of $N$ on $\ell'$; there is one, since $N$ ends in front of $\ell'$. The part of $N$ from $v_1$ to $v_2$ and the piece of $\ell'$ from $v_2$ back to $v_1$ form a simple polygon, which lies on the left of this piece. So it turns by $+6$. But it turns by at most $+2$ at $v_2$ and at $v_1$, and it has right corners elsewhere: a contradiction.
+
+If $N$ starts at a tip $T'=Z'+u_c$, the same proof gives the claim with $T'$ counted as a node of $C$. $T'$ is nearer to the target line than $Z'$ only if $c$ is $g$ or $g-1$ modulo $6$. In the first case the next node $Z'+u_{c-1}$ of $C$ is as near as $T'$; it exists, because $T'$ is dead if the first edge behind $Z'$ was lost. In the second case $c\ge g+5$, so $N$ goes on from $T'$ to a nearer node before its last corner, which we have just excluded.
+\end{proof}
+\begin{remark}
+Without \eqref{base} part (ii) is false for $g=0$. Take $e_0=(0,0)$, let $K'$ go down with the steps $u_4,u_4,u_4,u_5,u_5,u_5,\dots$, and let $\mathsf A=(3,-8)$. Let $C$ consist of $2,9,2,6,11$ steps in the directions $0,1,2,3,4$ and the plan of $10,3,15,2,30,26$ steps in the directions $5,4,3,2,1,0$. This path is simple and does not meet $K'$ again. But $\adv_0\le5$ on $C$, and $\adv_0=7$ at the node $(7,-21)$ of the plan: it has passed below $\mathsf A$, two steps from $K'$. \textup{(}$C$ meets $h$ at $(0,3)$, so $\Sigma_0+C$ is not simple; \file{rays.py}.\textup{)}
+\end{remark}
+
+\subsection{Finite lists}
+The \emph{beginning} $(k,l_1,\dots,l_j)$ is the set of all plans whose first ray has $k+1$ edges and whose next rays have $l_1,\dots,l_j$ edges. We write $c_j$ for the corner behind the $j$-th ray.
+\begin{lemma}[beginnings]\label{lem:lists}
+Let \eqref{base} hold for $F$, and let $j\ge1$, or let at least four edges of the first ray lie behind $O$. Suppose that all pictures with the beginning $(k,l_1,\dots,l_j)$ satisfy \eqref{I} with new plans that arrive at $c_j$ along the $j$-th ray of $F$ and turn there with $F$, where $C$ has to avoid only the nodes and tips of $F$ up to $c_j$ and the next two edges of $F$, and old rays of $C$ of every direction are admitted. Then \eqref{I} holds for all plans with this beginning.
+\end{lemma}
+\begin{proof}
+Let $F'$ be $F$ behind $c_j$, with its last ray prolonged, and let the new plan $N$ be followed by $F'$. Every ray between two right corners and every last ray has at least two edges, so the next two edges belong to $F'$ for every plan with this beginning. The costs behind $c_j$ are equal, so $V_i-V$ does not depend on $F'$. ($\beta$) is trivial behind $c_j$. The final direction of a longer plan is lower, which is why old rays of every direction must be admitted. Let $y$ be the last node of $N$ on $C$. We show that $N$ between $y$ and $c_j$ does not meet $F'$, that no overshoot of $N$ or $F'$ ends on the other one, and that the edges of $F'$ are allowed. Then ($\alpha$) and ($\gamma$) hold for the whole plan, and it is a virtual plan.
+
+\emph{Nodes.} Follow $N$ back from $c_j$, where $N$ and $F$ arrive together. Suppose that $N$ and $F$ leave a common node with the same direction $f$ and arrive there by different edges. Then one of them has a corner there and the other goes straight. $N$ does not have the corner: its ray of direction $f+1$ would end at a node of $F$ that lies strictly right of the line $f+1$ of $F$, against ($\beta$), or $f+1$ would be larger than all directions of $F$, against ($\gamma$). So $F$ has the corner and $N$ arrives straight. Let $z$ be the node of $\Gamma$ that $N$ visited last before. If $z$ came later on $\Gamma$, the sum of the turns of the closed path along $\Gamma$ to $z$ and back along $N$ would require a turn of $N$ to the left. So $z$ is older, and by Lemma~\ref{lem:left} $N$ leaves $\Gamma$ at $z$ to the left, with a direction that is at most two units larger than that with which $\Gamma$ arrives. If $z\ne y$, $N$ arrives at $z$ with the direction with which $F$ arrives, or with one that is larger by at most three units; the latter is excluded by ($\beta$) and ($\gamma$) as before. So $N$ and $F$ arrive at $z$ together, and we repeat the argument from there until we reach $y$. All common nodes on the way belong to $F$ up to $c_j$, so $F'$ does not meet $N$ before $c_j$. It also follows that the assigned directions of $N$ are the counted ones.
+
+\emph{Overshoots.} Let the tip $t=Z+u_d$ of a corner $Z$ of $N$ lie on $F'$. If $Z$ lies on $F$, it is a corner of $F$ with the same tip; but no tip of $F$ lies on $\Gamma$. Otherwise $N$ had left $\Gamma$ to the left before $Z$, and by Lemma~\ref{lem:turn} $F'$ arrives at $t$ with a direction larger than $d$; but the directions of $F'$ are not larger than those of $N$. The same argument with exchanged roles excludes a tip of $F'$, or of $c_j$, on $N$.
+
+\emph{Dead nodes.} $F'$ can pass dead nodes. By Lemma~\ref{lem:rest} in Appendix~\ref{app:rest} all its edges and overshoots are allowed.
+\end{proof}
+
+It remains to bound the lengths of the rays. Let $\eta=\frac12H(K_2,\cdot,3,4)$ be the cost of one edge in the middle of a long ray. For the weights below
+\begin{equation}\label{period}
+R(L+2)=R(L)+2\eta\qquad(L\ge6)
+\end{equation}
+for the costs $R=R_0,R_1,R_*$ of rays, for the costs $I_0,I_1$ of last rays, and for the first ray of $F$ in every class $(t,n)$, because the units in the middle of such a ray have $n=3$ and $k=4$. For the same reason the maximum \eqref{E}, the inequalities (a) to (f) of Lemma~\ref{lem:legal} and those of Appendix~\ref{app:T}, which are stated for all lengths, are finite lists: if a length or a shift beyond $7$ is raised by $2$, both sides grow alike, or the larger one grows more. So lengths up to $14$ are enough; \file{families.py} compares them with lengths up to $25$. Long rays make no difference in the cost. They could make one in the geometry: an old antiparallel ray of $C$ may form a narrow channel with a long ray of $F$, in which the new plans that work near the front do not fit. We treat this case first.
+
+Let the ray of $F$ of direction $-a$ be \emph{long}. We describe a node by $(x,y)$ if it is the point $c+x\,u_{-a}+y\,u_{-a+1}$, where $c$ is the node at which this ray begins, and put $s=x+y$. If the ray has $l$ edges, it runs from $(0,0)$ to its end $e=(l,0)$; its left side is $y>0$, and the next ray, prolonged backwards, is the line $s=l$.
+\begin{lemma}[channel]\label{lem:channel}
+Let the ray have $l\ge7$ edges, and let all dead nodes and all nodes of $F$ before this ray have $s\le6$. If a node of $C$ lies in the strip $7\le s\le l$, $1\le y\le4$, then \eqref{I} holds.
+\end{lemma}
+\begin{proof}
+For $7\le s\le l$ let $b(s)\ge1$ be the smallest $y$ for which $(s-y,y)$ is a node of $C$. Let $s^*$ be the largest $s$ with $b(s)\le4$ and $b=b(s^*)$, $P_0=(s^*-b,b)$. Let $N$ start at $P_0$, run parallel to the long ray to the point $(l-b,b)$ of the line $s=l$, turn right, and run on this line to $e$ and on with $F$. If $s^*=l$, it starts on the line $s=l$ at once. If the long ray is the last one, $N$ runs from $P_0$ straight to the target line.
+
+\emph{$N$ is a virtual plan after the loss of any step of the unit.} Up to $e$ it avoids the dead nodes, since $s\ge7$. Behind $e$ its edges are allowed by Lemma~\ref{lem:rest}: if the long ray is the first one, at least six of its edges lie behind $O$; otherwise $a\ge1$, and the lemma is used with $j=a$. It has right corners only. ($\beta$) holds because the ray at the height $b$ is on the left of the long ray, and the other rays lie on the lines of $F$. ($\gamma$) is empty, because $N$ has no ray of positive direction. By the choice of $s^*$ and $b$ it has no node on $C$ except $P_0$, and it arrives behind $e$ along the next ray of $F$. So ($\alpha$) is Lemma~\ref{lem:lists} with the first node of $F$ behind $e$ in place of $c_j$. If the long ray is the last one, ($\alpha$) is clear.
+
+\emph{Cost.} Let $u=l-s^*$, and let $l'$ be the length of the next ray of $F$. By Lemma~\ref{lem:legal} there is a legal plan that costs at most $\mathrm{cost}(N)+E$. We claim that this is at most $V$, that is,
+\begin{equation}\label{channel}
+\begin{aligned}
+E+R_0(u)+R_1(l'+b)&\le R(l)+R_1(l')\quad(u\ge1),\qquad E+R_0(l'+b)\le R(l)+R_1(l')\quad(u=0),\\
+E+I_0(u+b)&\le I(l),
+\end{aligned}
+\end{equation}
+where the first line is also needed with $I$ in place of $R$ for the next ray, the second line is for a long ray that is the last one, and $R(l)$, $I(l)$ are the smallest costs of the long ray in any class. Note that $l=u+b+D$ with $D=s^*-b\ge3$. By \eqref{period} it is enough to check \eqref{channel} for $u,b,l'\le7$ and $D=3,4$: if one of these numbers is raised by $2$, the right side rises by at least as much as the left side. In the last line $u+b\ge7$ by the choice of the target line. The smallest margin is larger than $2.7\,\eta$ for each of the three sets of weights (\file{channel.py}). So we may take $V_i\le V$ for all steps $i$ of the unit, the left side of \eqref{I} is at most $0$, and the right side is positive.
+\end{proof}
+
+\emph{The check for long rays.} Let $F^\circ$ be a plan with a long ray of $l^\circ$ edges, $l^\circ\in\{11,12\}$, or $l^\circ\in\{9,10\}$ if it is the last ray. Call a node \emph{near} if $x<l^\circ$ and $s<l^\circ$. The chain $C$ is continued backwards node by node until \eqref{I} holds, with the following changes. ($1$) $C$ has no node in the strip $7\le s\le l^\circ$, $1\le y\le4$. ($2$) Only the near nodes and tips of $F^\circ$ are forbidden for $C$. ($3$) Every new plan has a ray of direction $-a$, and everything before this ray is near. ($4$) If this ray has $m$ edges, its cost is replaced by the largest value of $\mathrm{cost}(m+2i)-2i\eta$ over $i\ge0$, allowance included. The check is \emph{passed} if \eqref{I} is reached before $C$ has a node that is not near.
+\begin{lemma}[long rays]\label{lem:long}
+Let $\beta$ be a beginning for which all dead nodes and all nodes of $F$ before the next ray have $s\le6$. Suppose that the check is passed for the long ray behind $\beta$ and both values of $l^\circ$, either with new plans that arrive at its end $e$ along the long ray, or for all lengths $2,\dots,7$ of the next ray, and $7,8$ if the next ray is the last one, with new plans that arrive at the end of this next ray along it (or, if it is the last one, at the target line). Suppose the same for the long ray as the last ray. Then \eqref{I} holds for all plans in which $\beta$ is followed by a ray of at least $11$ edges, or by a last ray of at least $9$ edges.
+\end{lemma}
+\begin{proof}
+Let $F$ be such a plan, let its long ray have $l=l^\circ+2i$ edges, and let $C$ be any chain for $F$. If $C$ has a node in the strip $7\le s\le l$, $1\le y\le4$, Lemma~\ref{lem:channel} applies. Otherwise let $F^\circ$ be the plan with $l^\circ$ in place of $l$; if the next ray is used and has more than $7$ edges ($8$ if it is the last one), replace its length by the number $6$ or $7$ ($7$ or $8$) of the same parity.
+
+Go back along $C$. All nodes of $F^\circ$ and $F$ up to the long ray, and the near nodes of this ray, are the same. So as long as the pieces of $C$ are near they occur in the check for $F^\circ$. Hence the check decides one of them, before $C$ leaves the near nodes, with new plans $N^\circ_1,N^\circ_2,\dots$ for the steps of the unit. Lengthen the ray of direction $-a$ of $N^\circ_j$ by $2i$ edges and move everything behind it by $2i\,u_{-a}$. Let $N_j$ be the result, followed by the rest of $F$.
+
+\emph{$N_j$ is a virtual plan for $F$.} The nodes that were added or moved have $s\ge l^\circ$, since the ray that follows lies on the line $s=l^\circ$ or on its left; so they are not dead. ($\beta$) is preserved: the lines of $F$ up to the long ray and the rays of $N^\circ_j$ on their left did not move, and the later ones moved together. What lies before the long ray of $N_j$ is near and did not change; the nodes behind its near part are not near, so $N_j$ stays simple, and its rays of positive direction meet no node of $F$ up to the end of the ray at which $N_j$ joins $F$. By Lemma~\ref{lem:lists} the rest of $F$ makes no difference.
+
+\emph{Cost.} By \eqref{period} $V$ grows by $2i\eta$, and by ($4$) the cost of the long ray of the new plan grows by at most $2i\eta$. If the next ray is used, $N_j$ runs on it with the length $l'+b$, $b\ge0$; by \eqref{period} $R_1(l'+b)-R_1(l')$ depends for $l'\ge6$ only on the parity of $l'$, and similarly for $I_1$. So all $V_j-V$ are at most as large as for $F^\circ$, and \eqref{I} holds.
+\end{proof}
+
+\begin{proposition}\label{prop:weights}
+For each of the three lines of \eqref{needed} there are $96$ explicit positive numbers for which \eqref{I} holds in every picture and the inequalities of Lemma~\ref{lem:legal} hold. In lines B and C the allowance $E$ is used only for the starts named in Appendix~\ref{app:T}, and the inequalities given there hold as well.
+\end{proposition}
+\begin{proof}
+The numbers are integers in units of $1/1000$, the losses are integers in units of $1/10000$, and the check uses integers only (Table~\ref{tab:weights}).
+
+\emph{Short rays.} We begin with $k=0,\dots,9$, and with $k=7,8$ for a first ray that is also the last one. A beginning that has a picture not decided is refined by the next ray of length $2$ to $10$, or by ``the next ray is the last one'' with $7$ or $8$ edges. In all three lines the tree ends with $639$ beginnings, and no picture is violated. $57$ beginnings had to be refined; they are the same in the three lines:
+\[(k),\quad(0,l),(1,l),(2,l),\quad(0,2,l),(0,3,l),\quad(0,2,2,2),\quad(0,2,2,2,2),\qquad0\le k\le9,\ 2\le l\le10 .\]
+Every beginning $(k)$ with $k\le9$ is refined, unless the first ray is the last one, so Lemma~\ref{lem:lists} is used with $j\ge1$. It proves \eqref{I} for all plans whose rays have at most $10$ edges, except a last ray with at most $8$ edges, or $9$ if it is the first one.
+
+\emph{Long rays.} Let the first longer ray of a plan be the one behind $\beta$. If a beginning that contains $\beta$ was decided in the tree, there is nothing to show. Otherwise $\beta$ is empty or one of the $57$ refined beginnings. For these $58$ beginnings the dead nodes and the nodes of $F$ before the next ray have $s\le4$, and the check of Lemma~\ref{lem:long} is passed in all $232$ cases, $218$ of them without the next ray. By Lemma~\ref{lem:lastray} last rays with less than seven edges do not occur. So \eqref{I} holds for all plans.
+\end{proof}
+\begin{table}[h]\caption{Exact checks of \eqref{I}. \emph{Worst}: largest left side minus right side over all pictures, divided by $q$, must be $\le0$. The programs \file{wA3s}, \file{wB3s} and \file{wA3Tr} use $.999$ per coarse edge in place of $1$, so their worst values are lower by $.001$ or $.002$. \emph{Long rays}: cases of Lemma~\ref{lem:long} not decided, and worst value. \emph{Refused}: with this value of $f(S)$ the same weights fail, as they must.}\label{tab:weights}
+\begin{tabular}{@{}llrrlr@{}}\toprule
+line, file&programs&pictures, violated&worst&long rays&refused\\\midrule
+A, \file{weights\_S434.txt}&\file{w5.cpp}&46\,355, 0&$-.047943$&0, $-.158709$&.0436\\
+&\file{s8.cpp}&83\,969, 0&$-.047943$&0, $-.158709$&.0436\\
+&\file{lr3.cpp}&83\,969, 0&$-.047943$&0, $-.158709$&\\
+&\file{wA3s.cpp}&209\,359, 0&$-.049943$&&.0436\\
+&\file{wB3s.py}&216\,499, 0&$-.049943$&&\\
+B, \file{weights\_L438.txt}&\file{w5T.cpp}&86\,995, 0&$-.103249$&0, $-.150973$&.0442\\
+&\file{s8.cpp}&86\,995, 0&$-.103249$&0, $-.150973$&\\
+&\file{lr3.cpp}&86\,995, 0&$-.103249$&0, $-.150973$&\\
+&\file{wA3Tr.cpp}&216\,512, 0&$-.104249$&&\\
+C, \file{weights\_L440.txt}&\file{w5T.cpp}&86\,995, 0&$-.078666$&0, $-.093776$&.0444\\
+&\file{s8.cpp}&86\,995, 0&$-.078666$&0, $-.093776$&.0444\\
+&\file{lr3.cpp}&86\,995, 0&$-.078666$&0, $-.093776$&\\
+&\file{wA3Tr.cpp}&216\,512, 0&$-.079666$&&\\\bottomrule
+\end{tabular}\end{table}
+The programs count pictures in different ways: \file{w5}, \file{s8} and \file{lr3} stop as soon as a picture is decided. The check for long rays is in \file{w5}, \file{w5T}, \file{s8} and \file{lr3}, with separate tables and searches; the last one was written from the text by a reader who knew the others. The programs refuse a list with a gap between the short and the long rays. The check can fail: without the strip in ($1$), that is, with channels admitted, $24$ cases are not decided, the same number in all programs. \emph{A test that does not use Lemmas~\ref{lem:channel} and \ref{lem:long}:} \file{s8} with rays up to $17$ edges, $k\le16$, finds no violated picture and the same worst values in all three lines, $1801$ beginnings and about $4.6\cdot10^5$ pictures each. In line A one edge of a long ray costs $\eta=616.2$, $E=75.5$, and the smallest margin in (f) is $194.8$. Such large weights do no harm; only their finiteness is used. For $f(S)=.0435$ with the other losses of line A no weights were found, and we do not know whether they exist.
+
+\section{The circuit}\label{sec:circuit}
+Put $n=\depth(e_0)$ and let $\ab\cdot$ be the distance from $e_0$. The line $K'$ comes from below to $e_0$; its pieces have the angles $60$ and $120$ degrees. Let $t$ be the angle of the anticlockwise tangent at the front, counted with winding from $t=0$ at the start.
+\begin{lemma}[drift and cone]\label{lem:drift}
+Let $g$ be fixed, $V$ the cost of the present plan, $r$ the number of steps from the nearest node of $C$ to the target line, and $X=V-\eta r$. For $g\ge4$ read $\widehat C$ in place of $C$, see \textup{(c)} below. Let $0<\eps<1$. \emph{With high probability} means: except with a probability of at most $c^{-1}\ee^{-cn}$, where $c>0$ may depend on $\eps$. The other constants $q_{\min},J,K$ do not.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item $V$ falls on average by at least $q_{\min}$ for each tried unit and rises by at most $J$.
+\item \emph{No long detours.} If $X\le K\eps^2n$ when $g$ was fixed, then with high probability $X\le(K+1)\eps^2n$ after each of the next $Kn$ units, as long as $g$ stays the same. If $X\le(K+1)\eps^2n$, the plan has at most $\bar K\eps^2n$ edges before its last ray, and the front is at most $\bar K\eps^2n$ steps farther from the target line than the nearest node of $C$; $\bar K$ depends only on $K$.
+\item \emph{Drift and cone.} In the situation of \textup{(ii)}, with high probability $r$ falls by at least $\frac{q_{\min}}{4\eta}T-\bar K\eps^2n$ over any $T$ of these units, and over distances $\ge\eps n$ the walk moves in directions between $60g$ and $60g+60$ degrees, up to $O(\eps)$.
+\end{enumerate}
+For $g=0$ the statements (ii) and (iii) hold as long as the try has not failed, see (a) below: the events are ``the try has not failed and $X>(K+1)\eps^2n$'', and so on.
+\end{lemma}
+\begin{proof}
+(i) The first claim is \eqref{I} with Lemma~\ref{lem:legal}: the legal plan costs at most $V_i$. The rise is bounded, because $V_i-V$ takes finitely many values in the pictures of the finite lists, does not grow with the length of long rays (Lemma~\ref{lem:long}), and may be taken $\le0$ in Lemma~\ref{lem:channel}. The fall is not bounded: a new plan that starts far ahead in a channel saves a long ray. So let $p$ be the smallest of the $p_i$ and $q$, $J'=(J+q_{\min})/p$ and $Y=\max(V'-V,-J')$. If no value of $V'-V$ is below $-J'$, the mean of $Y$ is at most $-q_{\min}$ by \eqref{I}. Otherwise $Y=-J'$ with a probability of at least $p$, and the mean is at most $-pJ'+J=-q_{\min}$. So $Y$ is bounded and $\mathbb E\,\ee^{\theta(V'-V)}\le\mathbb E\,\ee^{\theta Y}\le\ee^{-\theta q_{\min}/2}$ for a small $\theta>0$.
+
+(ii) \emph{The base path is not met.} Every ray costs at least $\eta$ per edge (\file{families.py}), the first and the last one up to a constant. So there is a constant $K_1$ such that a plan with $m$ edges costs at least $\eta m-K_1$. Let $\Delta$ be the number of steps by which the nearest node of the chain is in front of its first node $a$. No node of $\Sigma_g$ is in front of $a$, and an edge leads at most one step towards the target line. So a plan with a node that is not in front of $a$, or that is nearer than four steps to $\Sigma_g$, has at least $r+\Delta-3$ edges and costs at least $\eta(r+\Delta-3)-K_1$. A new plan, also a virtual one, costs at most $V+J=\eta r+X+J$. So \eqref{base} holds for all plans as long as
+\begin{equation}\label{Dcond}X+J+K_1+3\eta<\eta\Delta .\end{equation}
+For $g\ge1$ the node $e_0$ lies between $a$ and the front: $a$ lies on $K'$ below $e_0$ if $g\le3$ and on $h$ above $e_0$ if $g\ge4$, and in both cases it is not in front of $e_0$, by the values of $\adv_g$ in Section~\ref{sec:old}. The front is at least $c_1n$ steps in front of $e_0$, because it is at a distance $\ge2^{-16}n$ from $e_0$ and $60g\le t\le60g+60$ up to $O(\eps)$, as we shall see in (b). So $\Delta\ge c_1n$, and \eqref{Dcond} is a condition on $\eps$, which is chosen last. For $g=0$ the chain begins at $\mathsf A$ itself; there \eqref{Dcond} holds as long as the try has not failed, see (a).
+
+\emph{No long detours.} Let $k$ be the first unit after which $X>(K+1)\eps^2n$, if there is one. What is said about a unit is used only up to this one, so \eqref{base} holds. By Lemma~\ref{lem:lastray}(ii) no node of a plan before its last corner is nearer to the target line than the nearest node of $C$. So a unit can make $r$ smaller only if it lies on the last ray and begins at most one step behind the nearest node of $C$. Then $V\le\eta r+K_1$ before the unit and $X\le K_1$ after it, if $K_1$ is large enough. In all other units $r$ does not become smaller (it becomes larger if a new plan starts at an older node of $C$), so $X$ rises by at most as much as $V$. Therefore, if $\eps^2n>K_1$, there is an $l\le k$ such that $V$ has risen by at least $\eps^2n-K_1$ in the units $l+1,\dots,k$. By (i) and Markov's inequality this has a probability of at most $\ee^{-\theta(\eps^2n-K_1)-\theta q_{\min}(k-l)/2}$ for given $k,l$; we take the sum over all $l\le k\le Kn$. For the second claim: the plan has at most $r+(X+K_1)/\eta$ edges. At least $r$ of them lie on the last ray, again by Lemma~\ref{lem:lastray}(ii), and the plan needs at least as many edges as the front has steps to the target line.
+
+(iii) By (i) and Markov's inequality, with high probability $V$ falls by at least $q_{\min}(k'-k)/4-\eps^2n$ between any two units $k<k'\le Kn$, and $\eta r-K_1\le V\le\eta r+(K+1)\eps^2n$ by (ii) and because the last ray has at least $r$ edges. This is the drift. Now the cone. The end $z$ of the plan on the target line moves only in the direction $g+1$ (Lemma~\ref{lem:left}). By (ii) the front is at both times $z-r\,u_g$ up to a constant times $\eps^2n$, and by the drift $r$ does not grow by more than a constant times $\eps^2n$. So the front moves by $m\,u_{g+1}+m'u_g$ with $m\ge0$ and $m'\ge-\mathrm{const}\cdot\eps^2n$, up to the same error.
+\end{proof}
+\begin{lemma}[ears]\label{lem:ears}
+Close both ends of a row of $m\le5$ triangles by functionals $\alpha\bra0\cdot\ket0+\beta\sum_s\bra s\cdot\ket s$ with $\alpha,\beta>0$. The resulting form is positive on all $3^m$ labels of the other legs. Every window with any sets of cut coarse edges at $O$ and $O_1$, and the regions $B_l$, $B_r$ of Section~\ref{sec:gap}, are built up by such ears with $m\le4$. So their forms are positive, and $0<\lo\le\hi<\infty$, $f<1$ for all windows with a second cut line ahead.
+\end{lemma}
+\begin{proof}
+The first part is the full rank of $32$ integer matrices, the second a search in $384$ windows (\file{ears.py}). An open step to a piece whose form is positive on all labels acts as such a functional, as in the proof of Lemma~\ref{lem:ratios}(iii). In $B_l$ and $B_r$ the tiles of one row form a connected row that ends at $K'$. Its last member is a piece of $2$, $3$ or $4$ triangles between two cut steps, which is an ear, or a tile with a cut leg. Going away from $K'$ along the row, every further tile has a leg at a piece that is already positive on all labels, so it is positive as well, by the case of one closed leg in that proof. Open steps between the rows do no harm for the same reason. This holds for all sizes.
+\end{proof}
+Now we describe the walk.
+
+\emph{(a) Start.} Let $\mathsf A$ be a node inside a straight piece of $K'$ with $2^{-9}n\le\ab{\mathsf A}\le2^{-8}n$. A ray leaves $K'$ at $\mathsf A$ to the right, in the direction $0$. A \emph{try} consists of $3\lambda$ successful steps, that is $\lambda$ coarse edges, and then of the rule with $g=0$. Let $X$ and $\Delta$ be as in Lemma~\ref{lem:drift}; here $\Delta$ is the number of columns by which the foremost node of $C$ lies to the right of $\mathsf A$. After $k$ units the try has \emph{failed} if $X>\delta(\lambda+k)$ or $\Delta<c_2(\lambda+k)$. The constants $c_2=\min(\frac14,\frac{q_{\min}}{4\eta})$ and $\delta=\frac12\eta c_2$ are fixed first, and then $\lambda$ is large. As long as the try has not failed, $X\le\delta(\lambda+k)\le\frac12\eta\Delta$, so \eqref{Dcond} holds with any constant to spare. Hence no picture needs $C$ before $\mathsf A$, and by the count in the proof of Lemma~\ref{lem:drift}(ii) the front and the plan stay at least six columns to the right of $\mathsf A$. They also stay at least six columns to the right of $K'$. Above $\mathsf A$ this is clear, because no node of $K'$ there lies to the right of $\mathsf A$. Below the horizontal line through $\mathsf A$ there is no node of the chain or of a plan at all: all their directions are $\ge0$, but the first step below this line would have the direction $-1$ or $-2$, by Lemma~\ref{lem:turn} for the path from $\mathsf A$ to this step and the straight path on the line. To bound the probability of a failure, consider
+\[\Phi=\ee^{-\theta(\delta(\lambda+k)-X)}+b\,\ee^{-\theta\delta(\lambda+k)}+\ee^{\theta(X-\eta\Delta+\frac14q_{\min}k+\frac12\eta\lambda)},\qquad b=\frac{\ee^{\theta K_1}}{\ee^{\theta\delta/2}-1}.\]
+By Lemma~\ref{lem:drift}(i), and because $X\le K_1$ after a unit that lowers $r$, the mean of $\Phi$ falls by a factor $\ee^{-\theta\delta/2}$ in every unit. We have $\Phi\ge1$ if the try has failed, and $\Phi\le\frac18$ after the first $3\lambda$ steps if $\lambda$ is large. So a try never fails with a probability $p_1>0$, and the lengths of the tries that fail have exponential tails.
+
+After a failed try the next start lies nearer to $e_0$ on $K'$, so high that the horizontal line through it is above all nodes and tips of the earlier tries and above every dead node of their lost cells. So no window of its first ray has a triangle or an open step in common with them, and they lie on its right side. The interval of the starts has a length $\ge cn$. So all tries fail with a probability of at most $\ee^{-cn}$.
+
+\emph{(b) Once round.} Until step (f) the target line has a distance $\ge2n$ from $e_0$, so it is far ahead of all nodes of $C$. We keep $t-60<60g\le t$. When $t$ has turned far enough, the final direction is raised from $g$ to $g+1$ and the walker takes a new plan, whose last ray has the direction $g+1$.
+\begin{itemize}[leftmargin=1.5em]
+\item If the front lies before the last corner of the plan, the last ray is dropped and the ray of direction $g+1$ before it is prolonged.
+\item If the last two coarse edges of $C$ lie on the last ray, the new plan starts at the node before the front, to the left by $60$ degrees, and goes straight on. The line through this node is cut one edge farther, so this is a legal start.
+\item If the front is the last corner $Z$, reached in the direction $g+1$, or the node behind it, the new plan takes the \emph{way out}: it starts at $Z$ to the left by $60$ degrees, makes one edge in the direction $g+2$, turns right and goes on in the direction $g+1$. So its last ray runs one step to the left of the line that leads straight on. It does not go straight on at $Z$, because the edge from $Z$ in this direction, the overshoot, is cut already; its end would be a node of the plan and the end of an older line at once. (A start straight on at the tip, as in Section~\ref{sec:rule}, would serve as well, but we do not use it.)
+\item In the remaining case the last ray began with a left corner, and fewer than two of its edges are cut. One edge is not enough: if the ray before has only one edge and follows a right corner of a ray of direction $g$, the tip of this corner would be the first node of the new ray. So one waits. The next units are ordinary units of the last ray, $K_0$ and then $K_2$. Each satisfies \eqref{I}, so Lemma~\ref{lem:drift} holds for them, and after at most two completed units in a row the second case is there. So the waiting time has an exponential tail. (With high probability this case does not occur: as we shall see, $C$ has directions $\ge g$ near the front when $g$ is raised, so the ray behind a left corner there has a direction $\ge g+1$. But the rule has to be given for every path.)
+\end{itemize}
+
+\emph{The cost.} The new plan has at most $\bar K\eps^2n+1$ edges before its last ray, by Lemma~\ref{lem:drift}(ii). A ray with $m$ edges costs at most $\eta m+6\eta$, whatever its first corner is and also if some of its edges are cut; this holds for the weights of all three lines, and $3\eta$ in place of $6\eta$ would be enough (\file{rays.py}). A plan with $m\ge1$ edges before its last ray has at most $m+1$ rays, and each of these $m$ edges leads at most one step back. So, if the steps to the new target line are counted from the front, $X\le6\eta(m+1)+2\eta m$ with $m\le\bar K\eps^2n+1$. By the cones no node of $C$ is nearer to the new target line than the front, up to $O(\eps^2n)$: the walk has moved towards this line or parallel to it since the final direction $g-1$ was fixed; what is older lies farther away for $g+1=3$, on the other side of $e_0$, and does not belong to $\widehat C$ for $g+1\ge4$. So $X\le K\eps^2n$ for the new target line, with a larger $K$, and Lemma~\ref{lem:drift} applies again; this happens five times. At the start, after the $3\lambda$ steps, $X$ is bounded. We take $K\ge8\eta/q_{\min}$, so that the final direction is raised within $Kn$ units.
+
+\emph{The distances.} How far does the walk drift inwards or outwards? Put $s=t-60g\in[0,60]$. The walk moves at an angle $\chi$ to the tangent with $-s\le\chi\le60-s$, and the change of $\log\ab\cdot$ per unit of angle is $-\tan\chi$. The integral of the tangent function from $0$ to $60$ degrees is $\log2$. So while $g$ is fixed the distance changes at most by a factor $2(1+O(\eps))$. For the six values $g=0,\dots,5$ all distances stay between $2^{-16}n$ and $n/3$. Since $\cos\chi\ge\frac12$ the walk always turns.
+
+\emph{The sectors.} The line from $e_0$ to the front has the angle $t-90$ degrees. So with high probability the front satisfies $\adv_{g-1}\ge2^{-19}n$ and $\adv_g\ge2^{-19}n$ at all times at which $g$ is the final direction, and also $\adv_{g+1}\ge2^{-19}n$ when $g$ is raised. On all other paths, which belong to the improbable event, the rule stops. Let a node of $C$ be cut while the final direction was $g'<g$. Since $\adv_{d+3}=-\adv_d$, it satisfies
+\[\adv_{g+1}\le-2^{-19}n\ \ (g'=g-1),\qquad \adv_g\le-2^{-19}n\ \ (g'=g-2\text{ or }g-3),\]
+and no other $g'$ occurs, because for $g\ge4$ the chain begins on $h$. Here we use that $\adv_0=0$ on $h$, and $\adv_0>0$ at all nodes that were cut while the final direction was $0$ or $1$; so no such node lies on $h$ or on its left side. The front passes from the right side of $h$ to its left side while the final direction is $2$ or $3$. So the chain crosses $h$, $\widehat C$ contains only nodes that were cut while it was at least $2$, and its first ray, which leaves $h$ to the left, has the direction $2$ or $3$. We draw two conclusions. First, a ray of $C$ of a direction smaller than $g-1$ was cut while $g'\le g-2$, so its distance from the front is at least $2^{-19}n$. Hence the last $34$ edges of $C$ have directions $\ge g-1$, and the programs may leave out the other rays when $g$ is known. Secondly, all nodes at which $\adv_g$ and $\adv_{g+1}$ are positive were cut under the present $g$, and $C$ has directions $\ge g$ there.
+
+\emph{The new plan is legal.} Let $x$ be the node at which the new ray of direction $g+1$ leaves $\Gamma$, with $x=Z$ for the way out, and let $\ell$ be the half-line from $x$ in this direction. The new last ray lies on $\ell$ or, for the way out, one step to the left of it. Along $\ell$ the advance $\adv_g$ stays the same and $\adv_{g+1}$ grows, so both are positive on $\ell$ and next to it, and $\Gamma$ has directions $\ge g$ there. Suppose that a node $p$ of $\Gamma$ before $x$ lies on $\ell$, or that $p=q+u_{g+2}$ with a node $q$ of $\ell$. Go along $\ell$, and if necessary from $q$ to $p$, and then along $\Gamma$ from $p$ to $x$; we may assume that this closed curve is simple. The old plan leaves $x$ on the right of $\ell$ and does not meet $\ell$ again, so the inside is on the left and the turning is $+6$, as in Lemma~\ref{lem:left}. It gives $\Gamma$ a direction $\le g-2$ at $p$, a contradiction. For the way out the end $t=x+2u_{g+2}$ of the overshoot is a neighbour of $x+u_{g+2}$. If $t$ lay on $\Gamma$, the curve from $x$ through $x+u_{g+2}$ to $t$ and back along $\Gamma$ would give a direction $\le g-2$ at $t$ in the same way. Now suppose that the end $T$ of an older line lies on the new last ray. Let $Z'$ be its corner, and add the edge from $T$ to $Z'$ to the curve. The same count gives a direction smaller than $g$ behind $Z'$, with one exception: $T=q+u_{g+2}$, and $Z'=q+u_{g+3}$ is a right corner at which $C$ turns from $g+1$ to $g$. If $q\ne x$, this $Z'$ is itself a left neighbour of a node of $\ell$, which was excluded. If $q=x$, $C$ goes from $Z'$ to $x=Z$ in the direction $g$; but $Z$ was reached in the direction $g+1$. If $T=t$, the count leaves only the right corner $Z'=x+u_{g+2}+u_{g+3}$, and then the next node of $C$ is $x+u_{g+2}$, which was excluded. (Random test of this paragraph and the next ones, with controls: \file{walks.py}.)
+
+\emph{The new edges are allowed.} A lost cell lies on the right of $\Gamma$, and it touches no uncut step of $F$, because the edges of $F$ are allowed. So a window of a new edge $e'$ can reach a lost cell only through a step of an uncut edge of $F$ that lies between two triangles of its patch. By Lemma~\ref{lem:geo}(i) this edge of $F$ has an end in common with $e'$, and this can only be $x$. If the new ray goes straight on at $Z$, then $e'$ is the overshoot of the old plan, which was allowed. In the other cases the line through $x$ is cut on both sides of $x$, so by Lemma~\ref{lem:geo}(ii) the windows of $e'$ lie on the left of this line, and $F$ goes on along it or to its right.
+
+\emph{The base path changes twice.} When $g$ becomes $1$, we go back to the base path along $K'$ from below. All nodes of $C$ and of the plan, except the first ones next to $\mathsf A$, were at least six columns to the right of $K'$; so they meet neither $h$ nor $K'$ below $\mathsf A$, and no end of an older line lies there. 
+
+When $g$ becomes $4$, the base path is $h$ down to the last node $a$ of $C$ on $h$, and the part of $C$ before $a$ is erased. In the coordinates $(x,y)$ with origin $e_0$ the half-line $h$ lies on $x=0$, with $x<0$ on its left. By the sectors all edges of $C$ with an end in $x\le0$ have directions $\ge2$, and $C$ leaves $a$ in the direction $2$ or $3$. (Why not $8$ or $9$: all nodes of $C$ on $x=0$ lie on $h$, because $x=\adv_0$ is positive at the nodes that were cut under $0$ or $1$ and negative at those cut under $3$, and $\adv_2$ is positive at those cut under $2$. So $C$ behind $a$ lies in $x<0$, and so does the plan. The path that comes down on $h$ to $a$ in the direction $4$ and goes on with $\widehat C$ and the plan is simple, and Lemma~\ref{lem:turn} for the final direction $3$ gives its steps the same counted directions as on the old path.) \emph{The node $a$ is also the lowest one: no node of the old path $\Sigma_3+C$ lies on $x=0$ below $a$.} Otherwise let $p$ be the highest of these nodes. Follow the old path to $p$ and then go up on $x=0$ to $a$. This path is simple and arrives at $a$ in a direction $\equiv1$ modulo $6$. Counted along the path it differs by at most two units from the direction in which $C$ leaves $a$, so it is $1$. As $C$ leaves $p$ in a direction $\ge2$, the way up begins on the right side of the old path. So it also arrives at $a$ from this side, and the direction in which $C$ arrives at $a$ is smaller than $1$; but it is $\ge2$.
+
+From this we get the invariant of Section~\ref{sec:old} for the new path $\Sigma_4+\widehat C$. First, no node on $x=0$ below $a$ lies on the right of the old path: one can go up to the neighbour of $a$ below it without meeting the old path, and this neighbour lies on the left of $C$, which arrives at $a$ in a direction $\ge2$ and leaves it in the direction $2$ or $3$. Secondly, every erased node with $x<0$ lies on the right of the new path: the erased part of $C$ enters $x<0$ only from nodes of $h$ above $a$, and there $x<0$ is the right side of the base path, which comes down on $h$. So a node with $x<0$ that lay on the right of the old path lies on the right of the new one: join it to the old path on the right side of this path; the way does not cross $x=0$ below $a$, and $h$, the erased nodes and $\widehat C$ are all met from the right side of the new path.
+
+Now the ends of the older lines. At a left corner the end lies on the right of the old path, so it does not lie on $x=0$ below $a$. A tip lies on the left of the path, and it can lie there, for example if $C$ comes down to $a$ on $h$ and turns right. This does no harm: $\Sigma_4$ ends at $a$, and no later plan starts at such a tip, because $\adv_g$ is smaller there than at the front by at least $2^{-19}n$, so the plan would cost more than $V+J$. Suppose now that the end $T$ of an older line of $\widehat C$ lies on $h$ above $a$. Its corner is not $a$, because then $C$ would arrive at $a$ from the node below it. So $C$ from $a$ to the corner of $T$, the edge to $T$ and $h$ back to $a$ form a simple closed curve. Behind $a$ the chain lies in $x<0$, so the curve lies in $x\le0$; it comes down on $h$ with its inside on the right, that is, it is run clockwise. Its turning $-6$ gives the older line a direction $\le0$; but $\widehat C$ has directions $\ge2$.
+
+\emph{(c) Return.} After one turn the walk comes back to $K'$ from the left with $g=5$; its directions lie between $300$ and $360$ degrees. We erase $K'$ from the plane until a step ends on it: by Lemma~\ref{lem:geo}(i) no other window sees it. The target line is horizontal and lies behind $K'$. From the moment at which $g=4$ is fixed the base path is $h$ from above to the last node of $C$ on $h$, and $K'$ and the part of $C$ before this node are erased; Sections~\ref{sec:old} and \ref{sec:weights} hold for $\widehat C$. For $g\le3$ the base path is the one of Section~\ref{sec:old}, with all of $C$. What was erased is not met: up to its first node on $K'$ the plan stays left of $K'$ and $h$, where the erased part of $C$ has a distance $\ge cn$ from the front, so all its steps stay cut, which is used in (d); and what lies on the right of $K'$ is separated from every window by the cut line $K'$. Behind $K'$ the plan is only a number in $V$. While $g=5$, every end of an older line of $\widehat C$ lies strictly to the left of $K'$: one that was cut before is far from $K'$, and a later one on $K'$ would have closed the circuit with the unit that cut it.
+
+\emph{(d) Success.} Let the three steps that end at a node $\mathsf B$ of $K'$ succeed. The \emph{arm} is the whole path of cut rays from $\mathsf A$ to $\mathsf B$, with the part that was erased in (c). Together with the piece of $K'$ between $\mathsf A$ and $\mathsf B$ it is a closed path of cut steps, whether $\mathsf B$ is nearer to $e_0$ than $\mathsf A$ or not. By the cones the arm crosses the horizontal half-line to the right of $e_0$ once, counted with sign, and the piece of $K'$ lies below $e_0$. So the closed path has the winding number $1$ round $e_0$. By Lemma~\ref{lem:geo}(v) no lost cell crosses $K'$, and all steps of $K'$ stay cut. By the invariant all lost cells lie on the right of the arm, or below the last target line and left of $K'$ (see (f)); those of failed tries lie on the right of its first ray. So the closed path has the winding number $0$ round every lost cell. Both numbers are constant on triangles that are joined by uncut steps. So the part that contains $e_0$ is separated from all lost cells. This is what Section~\ref{sec:coins} calls a circuit; the path need not be simple.
+
+The edge that ends at $\mathsf B$ can be the overshoot at a right corner $v$ of the plan. Then the arm is the chain up to $v$ with this overshoot, and the plan goes on from $v$ in the next direction to the right. A point between the plan and $K'$ below $\mathsf B$ lies on an edge whose ends are nodes of the plan or neighbours of it on its left side. So it is not a point of a lost cell, which lies on the right side. Hence the arm with the overshoot separates the same lost cells as the plan.
+
+\emph{(e) Loss at $\mathsf B$.} Then $V$ rises by at most $J$, $K'$ stays cut, the new plan passes the dead nodes on their left side, and the next step that ends on $K'$ ends between $e_0$ and $\mathsf B$.
+
+\emph{(f) Enough tries.} The target line is now horizontal, and $r$ is the number of steps from the lowest node of $\widehat C$ to it. When the front comes near $K'$, with high probability the plan has at most $C\eps n$ edges before its last ray, and the lowest node of $\widehat C$ is at most $C\eps n$ below the front (Lemma~\ref{lem:drift}(ii)).
+
+As soon as the front is within a constant distance of $K'$, the target line is put anew: as high as possible, but at least nine coarse steps below every node of $\widehat C$ and below the place where the plan crosses $K'$. So $V\le C\eps n$ for this line, by the same count of costs as in (b). The constant is so large that no node of the chain lies on $K'$ at this moment; six coarse steps more than the largest distance of $K'$ from the vertical line through $e_0$ are enough. All later nodes of $\widehat C$ are at least nine steps above the line as well, as Lemma~\ref{lem:lastray} needs: the nodes of a plan before its last corner are not lower than the lowest node of $\widehat C$, those on its last ray are not lower than the place on $K'$, and new plans, which lie on the left of the old ones, do not cross $K'$ at a lower place (random test: \file{target.py}).
+
+A cell that was lost before this moment lay on the right of the arm at the time of its loss. It may now lie below the new target line. All later nodes of $\widehat C$ and of the plans up to $K'$ are at least nine coarse steps above this line, so no later window sees such a cell, and no later piece of the arm passes below it. The region left of $K'$ and below the line is joined to infinity without meeting the circuit, since the older arm lies on the right of $K'$, above, and on the left at a distance $\ge cn$. So the cell lies outside.
+
+How many tries are there? Every unit that does not touch $K'$ lowers $V$ by $q_{\min}$ on average, a loss at $K'$ raises it by at most $J$, and $V\ge0$ before $K'$ is passed. So $T\ge C'\eps n$ units contain at least $c'T$ tries to close, except with a probability of at most $\ee^{-cT}$. Each of them succeeds with a probability of at least $p_c>0$ by Lemma~\ref{lem:ears}. With $T=c''n$, a small $c''$ and $\eps$ much smaller than $c''$ the walk stays between $2^{-17}n$ and $n/2$.
+
+\emph{Order of the constants.} They are chosen in this order: the weights, $\eta$, $q_{\min}$, $J$, $K_1$, and the smallest probability of a result of a unit; $\theta$; $c_2$ and $\delta$; $\lambda$; the probability of the first $3\lambda$ steps, $p_c$, and the constants that depend on $\lambda$; $K$ for $g=0,\dots,5$ one after the other; $c''$; $\eps$; $c$, $C$ and the smallest $n$ for which the argument is used. None depends on a later one. We have proved:
+\begin{proposition}\label{prop:circuit}
+If the seven numbers satisfy one line of \eqref{needed}, there are $C,c>0$ with $\mathbb P(\text{no circuit})\le C\ee^{-c\depth(e_0)}$ for all $B$ and all $e_0=k_i$, $i\ge2$.
+\end{proposition}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:circuit} and \eqref{P} give \eqref{LT}, since all $r_i$ lie in $[\frac r2,h_1]$. Then Proposition~\ref{prop:red} applies.
+\end{proof}
+\subsection{Why there is no number for the gap}\label{sec:explicit}
+The proof gives $\gamma$ as a convergent product over the scales above some size $L_0$, times the smallest gap of the finitely many parallelograms below this size. $L_0$ contains the constants $C,c$ of Proposition~\ref{prop:circuit}, that is $\lambda$, $\theta$, $J$, $\eps$ and the weights. One could bound all of them, but the finite systems below $L_0$ would be far beyond any computation. A number would need another end of the proof.
+
+\section{The certificates}\label{sec:cert}
+\subsection{One positive matrix for each half}
+The largest window has $20$ legs. But in all seven windows the steps behind $w$ are cut, so only three open steps, $w$ and the next two on its line, join the upper and the lower half, and each half has at most $10$ legs. In the labels of the two ends of an open step
+\begin{equation}\label{words}
+\sum_s\ket{g_s}\bra{g_s}=p\otimes q+q\otimes p+\sum_s(m_s\otimes m_s^T+m_s^T\otimes m_s),\quad p=\ket0\bra0,\ q=\sum_s\ket s\bra s,\ m_s=\ket0\bra s .
+\end{equation}
+So there are six words $p,q,m_1,m_2,m_1^T,m_2^T$ for one end of one step and $216$ words $k$ for the three steps. Let $A_k$ and $B_k$ be the forms of the upper and the lower half with the word $k$ at the open steps, matrices on the labels of the legs of each half. Let $\nu$ be the vector of the word expansion of $\omega\otimes\omega\otimes\omega$ and $N_U=\sum\nu_kA_k$, $N_L=\sum\nu_kB_k$. For $s=\pm1$ we want
+\[K:=t\,\rho_X^w-s\,(2r\rho_X-\rho_X^w)=\sum_{k,l}C_{kl}\,A_k\otimes B_l\ \ge\ 0,\]
+with an explicit $216\times216$ matrix $C$.
+\begin{lemma}\label{lem:half}
+Let $M_U,M_L$ be symmetric matrices and $l_U,l_L$ vectors on the $216$ words, and let $Z_U,Z_L$ be symmetric matrices on the labels of the two halves. Suppose
+\begin{align}
+&\begin{pmatrix}M_U&C'\\C'^T&M_L\end{pmatrix}\ge0,\qquad C'=C-l_U\nu^T-\nu\,l_L^T,\label{C1}\\
+&Z_U>0,\quad Z_L>0,\label{C2}\\
+&\mathcal LZN+NZ\mathcal L-\tfrac12\bigl(\Phi(Z)+\Phi^*(Z)\bigr)>0\ \text{ for each half,}\label{C3}
+\end{align}
+where, for the upper half, $\mathcal L$ is the symmetric part of $\sum_k l_{U,k}A_k$, $\Phi(Z)=\sum_{kl}(M_U)_{kl}A_kZA_l^T$, $\Phi^*(Z)=\sum_{kl}(M_U)_{kl}A_k^TZA_l$, $N=N_U$, $Z=Z_U$, and similarly for the lower half. Then $K\ge0$ on all labels, of both parities.
+\end{lemma}
+\begin{proof}
+$N\ge0$, because $\omega$ is a positive functional. If $Nx=0$, then \eqref{C3} between $x$ and $x$ is $-\frac12\av{x|\Phi(Z)+\Phi^*(Z)|x}\le0$, so $x=0$ and $N>0$. We multiply all $A_k$ by $N^{-1/2}$ on both sides. Then $N=1$, $Y=N^{1/2}ZN^{1/2}>0$, and \eqref{C3} says $D(Y)<0$ for
+\[D(P)=\tfrac12(\Phi(P)+\Phi^*(P))-\mathcal LP-P\mathcal L .\]
+Let $X$ be a real vector, written as a matrix with the singular value decomposition $X=\sum_i s_i\ket{u_i}\bra{v_i}$, and $P=\sum s_i\ket{u_i}\bra{u_i}$, $Q=\sum s_i\ket{v_i}\bra{v_i}$. Then $\av{X|A\otimes B|X}=\sum_{ij}s_is_j\av{u_i|A|u_j}\av{v_i|B|v_j}$. With the vectors $a_{ij}=(\av{u_i|A_k|u_j})_k$ and $b_{ij}=(\av{v_i|B_l|v_j})_l$, \eqref{C1} gives $a^TC'b\ge-\frac12(a^TM_Ua+b^TM_Lb)$. The two terms with $\nu$ in $C=C'+l_U\nu^T+\nu l_L^T$ give $\tr(\mathcal L_UP^2)+\tr(\mathcal L_LQ^2)$. Together
+\[\av{X|K|X}\ge-\tfrac12\tr\bigl(P\,D_U(P)\bigr)-\tfrac12\tr\bigl(Q\,D_L(Q)\bigr).\]
+$D$ is self-adjoint for the product $\tr(PQ)$ on symmetric matrices, and $\ee^{sD}$, $s>0$, maps positive matrices to positive matrices. $D(Y)<0$ gives $\ee^{sD}Y\le Y$. Every symmetric $P$ lies between $-cY$ and $cY$, so $\ee^{sD}P$ stays bounded for $s\to\infty$, and $D$ has no positive eigenvalue. So both terms are $\ge0$.
+\end{proof}
+The matrices $M$, $l$, $Z$ are found by a numerical search; nothing about the search enters the proof. A bad candidate can only fail.
+
+\emph{Symmetries.} The rotation $1\to2$, $2\to-1$ on all legs keeps the singlets and maps the sector with twice the total $S^z$ equal to $m$ to the sector $-m$. If $M$ and $l$ are invariant, it is enough to check \eqref{C3} for $m\ge0$. The windows $S$ and $W_j$ are symmetric under the reflection $(x,y)\mapsto(x+y,-y)$, which exchanges the halves and reverses the singlets; so one half is enough. The programs test both symmetries of the candidate, the geometry and the tensors exactly, that is, bit by bit.
+
+\subsection{Rounding}
+All numbers are IEEE double precision, $u=2^{-53}$. \emph{First chain.} The form that belongs to a row of a square root of $M$ is computed by a contraction of the tensors of one half. Its error is bounded entry by entry by the same contraction with absolute values, times a constant of at least $400u$ per tensor. Matrix products are bounded in the same way. All errors are collected in a symmetric matrix with entries $\ge0$, which is replaced by the diagonal matrix of its row sums; this is allowed because $2\ab{x_ix_j}\le x_i^2+x_j^2$. The diagonal matrix is subtracted, and the positivity of the rest is proved by a Cholesky factorisation in floating point with its a priori error bound \cite{Rump}. For $S$ this general constant is too crude: the bound is as large as the smallest eigenvalue of \eqref{C3}, and an earlier version of the program could not decide. The version that checked $S$, \file{two30s.py} with \file{half30.py}, counts the roundings that a term of every contraction and of every product can meet; on the version of $S$ with $14$ legs its bound is $34$ times smaller. \emph{Second chain.} Here $Z:=RR^T$ exactly, where $R$ is the computed Cholesky factor, so $Z$ is not rounded at all. For $X=V R+\mathcal E$, the computed product of a form with $R$, one uses $(VR)(VR)^T\le(1+\delta)XX^T+(1+\delta^{-1})\mathcal E\mathcal E^T$ with $\delta=10^{-7}$. So the errors of the forms enter in second order only.
+
+\subsection{Two chains of programs}\label{sec:two}
+The \emph{first chain} consists of a search and two checking programs, \file{verify30.py} and \file{two30.py}, with separate geometry, tensors and order of contraction; for $S$ the version \file{two30s.py} with \file{half30.py} uses the two symmetries, and \file{joinS.py} joins the sectors. \ifx\Tonefile\yes$W_0,W_1,W_2,T_0$ were checked by both programs, \ifonechain$T_1$ and $T_2$ by one of them; for $S$ this chain gives no value\ifcert\else{} yet\fi.\else$T_1,T_2$ and $S$ by one of them.\fi\else$W_0,W_1,W_2,T_0,T_1$ were checked by both programs, $T_2$ and $S$ by one of them. The value of the first chain for $T_1$ belongs to a candidate that was not kept; the published file is another candidate of the same search, checked by the second chain.\fi{} The checking program of the \emph{second chain}, \file{cert.py}, was written from the text of Section~\ref{sec:model}, without use of the programs of the first; \file{certT.py} and \file{certconv.py} translate candidates of the first chain for it. It has its own geometry, integer tensors, words, order of contraction, sectors and rounding. For $W_j$ it also has its own search; for $T_j$ and $S$ it checks the candidates of the first chain. \emph{Common to both chains} are Lemma~\ref{lem:half} and Section~\ref{sec:windows}, nothing else. The second value for $T_0$ in Table~\ref{tab:numbers} was computed without Lemma~\ref{lem:half}: the whole window as one matrix of dimension $3^{11}$, by two further programs (about $17$ GB of memory each). Line C of \eqref{needed} rests on this value. The end values of $W_0$, $W_1$, $T_0$ and of a smaller version of $S$ with $14$ legs were also computed by a third program in floating point and agree.
+
+\emph{Controls.} The programs compare what a file says about itself with what is claimed: the window, the patch, $r=67/64$, the place of $w$. Files with a false window, a false $r$ or another patch are refused (\file{ctl\_fields.py}). Every program must also refuse false statements about $f$. In the first chain the interval that is $3$ per cent shorter than the certified one was refused for all windows from $W_0$ to $T_2$. In the second chain values of $t$ beyond the computed ends were refused for $W_0$, $T_0$, $T_1$, $T_2$ and a version of $S$ with $14$ legs. These statements are false. So the programs for $S$ were tested in this way on its small version only. Where the first condition \eqref{C1} refused them, $M$ was enlarged until \eqref{C1} was true; then \eqref{C3} failed, as it must.
+
+\emph{Parts.} The check of $S$ is done sector by sector in several runs. A run for a part proves nothing about $f(S)$. The bound counts only if the joining program has found both signs $s$, every sector $m=0,\dots,10$, one checksum of the candidate for each sign, the same $r$, and the symmetries tested.
+\begin{table}[h]\caption{The certified intervals $[-t_-,t_+]$ for $(2r\rho_X-\rho_X^w)/\rho_X^w$, rounded outwards to five digits; $f$ in Table~\ref{tab:numbers} follows from \eqref{fromt}. Full digits, dates and checksums are in \file{programs/certificates/LIST.txt}.}\label{tab:int}
+\begin{tabular}{@{}lllll@{}}\toprule
+window&first chain&second chain&largest block&computed ends\\\midrule
+$W_0$&$[.01821,.02777]$&$[.01919,.02759]$&19&$[.01989,.02713]$\\
+$W_1$&$[.01805,.03497]$&$[.01865,.03470]$&51&$[.02015,.03284]$\\
+$W_2$&$[.01269,.03835]$&$[.01347,.03803]$&141&$[.01628,.03512]$\\
+$T_0$&$[.01810,.03254]$&$[.01812,.03251]$&393&$[.01934,.03063]$\\
+$T_1$&$[.01509,.03789]$&$[.01510,.03787]$&1107&$[.01766,.03454]$\\
+$T_2$&$[.01091,.04146]$&\orint{\iTtwosecond}&3139&$[.01471,.03678]$\\
+$S$&\orint{\iSfirst}&\orint{\iSsecond}&8953&$[.01119,.04081]$\\\bottomrule
+\end{tabular}\end{table}
+
+\emph{Size.} The certificate of $S$ consists of matrices for one half with $3^{10}=59\,049$ labels, in $21$ sectors, the largest of dimension $8953$. The check of one sign takes of the order of $10^{15}$ operations. \ifx\shaS\emptynumber\else Checksums of the two candidates: \file{\shaS}.\fi
+
+\section{What has been checked by a proof assistant}\label{sec:lean}
+A part of the proof was also written in the language of the proof assistant Lean~4, with its library Mathlib. There a small program, the kernel, checks every single step of a deduction. Only the three usual axioms of the library are used (extensionality of propositions, the axiom of choice, quotients). This section describes the state of 1 January 2027.
+
+\emph{The theorem.} The lattice, the tensors, the Hamiltonian $H_R$ on parallelograms, the windows and the forms with cut steps are defined in Lean as in Section~\ref{sec:model}. The theorem proved there is an implication. Its only premise is that the seven inequalities of line A hold, (P2) below. Its conclusion is Theorem~\ref{thm:main}(i), for parallelograms with open boundary: there is one $\gamma>0$ such that for all $a,b\ge2$ the kernel of $H_{R_{a,b}}$ is $G_{R_{a,b}}$ and all other eigenvalues are at least $\gamma$. The last point is written as $\gamma\,(\nm\psi^2-\nm{P\psi}^2)\le\av{\psi,H_{R_{a,b}}\psi}$ for all vectors $\psi$, where $P$ is the projection onto $G_{R_{a,b}}$. As in the text, there is no value for $\gamma$. The proof goes through five statements, all for line A of \eqref{needed} and for the line $K'$ of Section~\ref{sec:gap} with $l=1$.
+\begin{enumerate}[label=(P\arabic*),leftmargin=2.9em]
+\item \emph{The pictures.} Every plan has a beginning for which \eqref{I} holds in all pictures (Section~\ref{sec:weights}).
+\item \emph{The seven numbers.} The inequalities \eqref{needed} for $T_j$, $W_j$ and $S$.
+\item \emph{The other windows.} For every window with any set of cut coarse edges at $O$, not empty, and any set at $O_1$ there is an $f<1$ (Lemma~\ref{lem:ears}).
+\item \emph{The replacements.} After every loss there is a legal plan whose cost is at most that of the cheapest virtual plan plus $E$, and its windows are free of the lost cells (Section~\ref{sec:old}).
+\item \emph{The walk.} A list of statements on single moves of the walk of Section~\ref{sec:circuit}: the start, a completed unit, a loss, the raises of the final direction, the change of the last target line, the closing at $K'$.
+\end{enumerate}
+
+\emph{What is proved in Lean.} (P1), (P3), (P4) and (P5). For (P1) the kernel has evaluated the trees of pictures for all $911$ beginnings of line A and accepted them, and it is proved that these beginnings cover all plans. For (P3) it has evaluated the ears of all $2976$ windows, with $w$ open and with $w$ cut, and it is proved that a window with such ears has an $f<1$; no value of $f$ comes out. The following steps are proved as well: the passage from \eqref{LT} to the gap (Section~\ref{sec:gap}, including the injectivity of $V_R$ and the kernel), the comparison of boundary conditions by independent coins (Section~\ref{sec:step}), and the estimate of the probability that no circuit is found. \statusjoin
+
+\emph{What is a premise.} (P2), a statement about seven pairs of finite matrices. It is not proved in Lean. It is proved by the two chains of programs of Section~\ref{sec:cert}, outside Lean, with rigorous bounds for the rounding errors. \statuswindow{} That the programs speak about the same matrices as Lean was tested in floating point: a separate program evaluated the forms as they are written in Lean and compared them with the forms in the checking programs of both chains. They agree for all seven windows, up to positive factors that do not change $f$. (This test is not in the folder.)
+
+\emph{Compilation.} \statusrebuild
+
+\emph{What is not in Lean.} The seven inequalities themselves. Parts (ii) and (iii) of Theorem~\ref{thm:main}, so nothing on tori and nothing on the infinite system. Proposition~\ref{prop:kernel}(ii) and Corollary~\ref{cor:order}, so not the absence of magnetic order. The lines B and C with Appendix~\ref{app:T}. For all this we rely on the proofs in the text and on the programs. \statusfolder
+
+% ---------- room for a section ``A stable phase'': it is read from the file stable-phase.tex if this file exists
+\InputIfFileExists{stable-phase.tex}{}{}
+\section{Limits and open questions}\label{sec:open}
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \emph{The Heisenberg model} on the kagome lattice without a magnetic field stays open, also the question whether it has a gap at all.
+\item \emph{The four ground states.} Are they the same for all local measurements, and do all correlations decay exponentially? In \cite{HS} this is proved for $S\ge5/2$ from a condition without any cut line. That condition is a different finite inequality, and for spin $1/2$ it has not been tried with windows of this size.\ifcompanion{} The companion paper \cite{Phase} takes another way.\fi
+\item \emph{The path to the toric code.} With a second spin on every site one can deform the state into the toric code as in \cite{SPCP}. Our seven inequalities would have to be proved along the path.
+\item \emph{Smaller terms, a value for the gap, stability.} See Sections~\ref{sec:not} and \ref{sec:explicit}. A gap for $H$ passes to every frustration-free Hamiltonian of finite range whose kernel on the block $F$ is $G_F$. For the Hamiltonian of \cite{SPCP} on $19$ spins one would have to know this kernel on the open block.
+\item \emph{A proof that people can check by hand.} The certificates for the seven windows cannot be read. A smaller window, or a better rule for the walker, would make the computer part shorter.
+\end{enumerate}
+
+\appendix
+\section{The allowance \texorpdfstring{$E$}{E} belongs to few starts}\label{app:T}
+\ifcert\iflineA\emph{This appendix is not needed for the theorem in line A. It shows how much room there is.} \else\emph{This appendix is a part of the proof.} \fi\fi
+In Section~\ref{sec:weights} the allowance $E$ of \eqref{E} was added to the cost of every new plan. For most starts it is not needed, and without it the walker survives larger losses. We use the notation of Lemma~\ref{lem:contact}. Let $N$ start at the node $P_0$ of $C$, let $c_0$ be the direction in which $C$ arrives at $P_0$, and let the first ray of $N$ have the direction $c_0+v$, $v=1$ ($60$ degrees) or $v=2$ ($120$ degrees), or let $N$ go straight on at a tip $z$. Let the $j$-th node $T'$ of this ray be a tip of $C$, with its corner $Z'=T'-u_c$, and let the direction of the ray be $c+x$. In this appendix one more start is excluded:
+\begin{equation}\label{R5}
+\text{\emph{a $120$ degree start whose first node is a known tip of $C$ is not admitted.}}
+\end{equation}
+\begin{lemma}\label{lem:T}
+Let $c_0$ be known, and for $v=2$ let the node before $P_0$ on $C$ not be a right corner. Then every shift of Lemma~\ref{lem:contact}\textup{(C)}, $x=1,2$, takes at least two edges from the first ray and gives one to the next, and ``straight on at a tip'' \textup{(}$x=0$\textup{)} occurs only for $j\ge2$.
+\end{lemma}
+\begin{proof}
+A shift with $x=1$ takes the $j$ edges before $T'$ from the first ray, so let $x=1$, $j=1$. For $v=1$ we have $c=c_0$ and $Z'=P_0+u_{c_0+2}$; from $Z'$ the chain goes on in the direction $c_0-1$ to $P_0$, so it does not arrive there in the direction $c_0$. For $v=2$, $Z'=P_0-u_{c_0}$ is the node before $P_0$ and a right corner: excluded. For a tip, $Z'=z+u_{c_0+1}$ and the chain goes on to $z$, which is a tip and not a node of $C$: impossible. For $x=2$ the first ray keeps at most $L-2$ edges. For $x=0$, $j=1$ either $Z'=P_0$, with arrival in the direction $c_0+v$ and not $c_0$, or $Z'=z$ is a tip: impossible. For $x=-1$, $j=1$ we have $v=2$ and $T'=P_0+u_{c_0+2}$, the start \eqref{R5}. After a shift the new start is the right corner $Z'$, whose arrival is known, and two right corners are at least two edges apart; so the lemma applies again. After a contact (A) at the $j$-th node the first ray has already lost $j\ge1$ edges, so together with a later shift by one edge it loses at least two. After (A), (B), (D) the arrival at the new start is known, and its first node lies on $N$ behind the last contact, so it is no tip.
+\end{proof}
+The exclusion \eqref{R5} costs nothing. In that case $Z'=P_0+u_{c_0+1}$ comes after $P_0$ on $C$: otherwise closing $C$ from $Z'$ to $P_0$ by the edge between them gives a simple closed curve, whose turning $\pm6$ leads to $c_0=c+3$ or $c-9$, while $c_0=c-3$. So $T'$ is known whenever $P_0$ is, and no replacement produces such a start.
+
+So for these starts Lemma~\ref{lem:legal} holds with $E=0$ if, for all $L,M\ge2$ and $i\ge1$, and with $R_t$ also replaced by $R_*$ and with last rays,
+\begin{gather*}
+R_0(L')\le R_t(L)\ (L'<L),\qquad R_0(L')+R_1(M+i)\le R_t(L)+R_1(M)\ (1\le L'\le L-2i),\\
+R_0(M+i)\le R_t(L)+R_1(M)\ (L\ge2i),\qquad R_*(L')\le R_t(L)\ (L'\le L-2),
+\end{gather*}
+and if (c), (d), (f) of Lemma~\ref{lem:legal} hold without $E$. The allowance, now the maximum over $i$ and $M$ at the given length $L$ of the first ray, stays for: the oldest known node of the chain, whose arrival is not known; $120$ degree starts one edge behind a right corner or with only one known edge behind; starts inside the shield; starts at the far end of a channel. The inequalities were checked in integers for the weights of lines B and C (\file{ineqR.py}, \file{ineqT.py}). As a test, not a proof, a random walk with true lost cells compared the cheapest legal with the cheapest virtual plan for $2.12$ million starts without allowance: the legal plan was never dearer (\file{walkT.cpp}).
+
+\section{The rest of a plan and the lost cell}\label{app:rest}
+In Lemmas~\ref{lem:lists} and \ref{lem:channel} a new plan joins the old plan $F$ at a corner $c_j$ and follows it from there. Some nodes of $F$ behind $c_j$ can be dead in the sense of Lemma~\ref{lem:geo}(iii). We show that all edges there are nevertheless allowed in the sense of Lemma~\ref{lem:geo}(iv).
+
+\subsection{Setting}
+Let $O=(0,0)$, and let the lost edge $e$ have the direction $u_0$. \emph{Ray $0$} is the ray of $e$. It begins at the corner $S_0=(-m,0)$, $m\ge0$, and ends at $c_0=(l_0,0)$, $l_0\ge0$. If $l_0=0$, then $e$ is the lost overshoot at $c_0=O$, and $m\ge1$, because every run has at least one edge before its overshoot. \emph{Ray $-i$}, $i\ge1$, runs from $c_{i-1}$ to $c_i$ and has $l_i\ge2$ edges; the last ray of $F$ is prolonged to infinity. The rays $-1,\dots,-9$ lie on the lines
+\[x+y=l_0,\quad x=l_0+l_1,\quad y=y_3,\quad x+y=s_4,\quad x=x_5,\quad y=y_6,\quad x+y=s_7,\quad x=x_8,\quad y=y_9,\]
+in this order, with
+\[y_3=-l_1-l_2\le-4,\qquad s_4=l_0-l_2-l_3\le l_0-4,\qquad x_5=l_0+l_1-l_3-l_4,\qquad y_6=y_3+l_4+l_5 .\]
+We use two properties of $\Gamma=C+F$. By \eqref{base} the path $\Sigma_g+\Gamma$ is simple, and it begins outside every bounded polygon that occurs below; the first node of $C$ is not within three steps of $O$, so every node of $C$ within three steps of $O$, except $O$, has two neighbours on $C$. And no end of an older line of $C$ and no tip of $F$ lies on $\Gamma$.
+
+\subsection{Three lemmas on spirals}
+\begin{lemma}[no way back]\label{lem:back}
+Let $i\ge1$, and let $\ell$ be the half-line from $c_{i-1}$ in the direction of ray $-i$. Then $\ell$ contains no node of $\Gamma$ between $S_0$ and $c_{i-1}$.
+\end{lemma}
+\begin{proof}
+Otherwise let $a$ be the nearest one to $c_{i-1}$, and let $\Gamma$ leave $a$ in the direction $-i'$, $0\le i'<i$. Then $\Gamma$ from $a$ to $c_{i-1}$ and $\ell$ back to $a$ form a simple polygon $P$. Its turns are $-(i-i')$ up to and including $c_{i-1}$, and a number $z\in\{-2,\dots,2\}$ at $a$. The sum is $\pm6$, and $-(i-i')+z\le1$, so it is $-6$: $P$ is run clockwise, with its inside on the right. Ray $-i$ does not contain $a$. So it is not the last ray, and it ends at a node $b$ of $\ell$ strictly between $c_{i-1}$ and $a$, where $F$ turns right, into the inside of $P$. Behind $b$ the plan does not meet $\Gamma$ between $a$ and $b$. If it meets $\ell$ between $b$ and $a$, let $v$ be the first such node. Then $F$ from $b$ to $v$ and $\ell$ back to $b$ form a simple polygon inside $P$. Its side on $\ell$ is run against $P$, so the inside is on the left, and the turning is $+6$. But $F$ has right corners, and the turns at $v$ and $b$ are at most $+2$ each. So $F$ stays inside $P$ for ever, which contradicts the prolonged last ray.
+\end{proof}
+\begin{lemma}[outward spiral]\label{lem:spiral}
+Ray $-(i+6)$ lies strictly to the left of the line of ray $-i$, for every $i\ge0$.
+\end{lemma}
+\begin{proof}
+Turn and move the picture so that ray $-i$ runs from $(0,0)$ to $(l,0)$; here $l\ge1$, also for $i=0$, where the ray is taken from $S_0$. Number the next rays again from $1$. Then the formulas above hold with $l$ in place of $l_0$, and $s_4<l$, $x_5<l+l_1$. The ray of direction $-5$ goes on $x=x_5$ from the height $w=y_3+l_4$ up to $y_6=w+l_5>y_3$. We have to show $y_6>0$. Suppose $y_6\le0$, so $w\le-2$. The half-line of this ray meets $(x_5,0)$ if $0\le x_5\le l$, and it meets $(x_5,l-x_5)$ on the ray of direction $-1$ if $l<x_5<l+l_1$, because $l-x_5>s_4-x_5=w$. Both contradict Lemma~\ref{lem:back}. So $x_5\le-1$. Then the half-line of the next ray, from $(x_5,y_6)$ to the right, meets $(0,0)$ if $y_6=0$, the ray of direction $-1$ at $(l-y_6,y_6)$ if $-l_1\le y_6<0$, and the ray of direction $-2$ at $(l+l_1,y_6)$ if $y_3<y_6<-l_1$. This contradicts Lemma~\ref{lem:back} again.
+\end{proof}
+\begin{lemma}[from which side $C$ comes]\label{lem:side}
+Let $a$ be a node of ray $0$ that is $c_0$ or at most three steps from $O$, and let $b$ be a node of $F$ behind it such that the straight segment from $b$ to $a$ has no inner node on $\Sigma_g+\Gamma$. If $\Gamma$ from $a$ to $b$ and this segment form a polygon $P$ with the turning $-6$, then $\Gamma$ arrives at $a$ on the left side of $P$.
+\end{lemma}
+\begin{proof}
+$P$ is run clockwise, so its inside is on the right. The path $\Sigma_g+\Gamma$ before $a$ begins outside and meets $P$ only at $a$.
+\end{proof}
+At $a$ the path $\Gamma$ does not arrive from $u_0$, and at $c_0$ it arrives from $u_3$. Therefore the following three cases are impossible. We give the turns between $a$ and $b$, at $b$ and at $a$.
+\begin{itemize}[leftmargin=2.6em]
+\item[(E1)] $a=c_0$, $b$ on ray $-7$, the segment on $y=0$: turns $-6,-2,+2$. On the left side at $a$, between $u_{-1}$ and $u_0$, there is no direction.
+\item[(E2)] $a=(x,0)$ with $x<l_0$, $b=(x,y)$ on ray $-6$: turns $-6,-2,+2$. Between $u_0$ and $u_1$ there is no direction.
+\item[(E3)] $a=c_0$, $b=(l_0,y)$ on ray $-6$: turns $-5,-2,+1$. Between $u_{-1}$ and $u_1$ there is only $u_0$.
+\end{itemize}
+
+\subsection{The rest of the plan is allowed}
+\begin{lemma}\label{lem:rest}
+Let $j\ge1$, or $j=0$ and $l_0\ge4$. For $j\le1$ let $c_j$ not be dead. Then every edge of $F$ behind $c_j$ and every overshoot at $c_{j+1},c_{j+2},\dots$ is allowed.
+\end{lemma}
+The assumption on $c_j$ holds if a new plan passes it: a dead $c_1$ is $(2,-2)$ or $(3,-2)$, and no case of Lemma~\ref{lem:geo}(iv) lets a plan use these nodes.
+\begin{proof}
+\emph{(1)} $s_4\le-1-m$. The half-line of ray $-4$ begins at the height $y_3$ and would reach $(s_4,0)$, a node of $\Gamma$ if $-m\le s_4\le l_0$, against Lemma~\ref{lem:back}; and $s_4<l_0$.
+
+\emph{(2)} $x_5\le-1-m$. Ray $-5$ begins at the height $s_4-x_5$. If this is $\ge0$, then $x_5\le s_4$. Otherwise its half-line meets ray $0$ if $-m\le x_5\le l_0$ and ray $-1$ if $l_0<x_5<l_0+l_1$, against Lemma~\ref{lem:back}; and $x_5<l_0+l_1$.
+
+\emph{(3)} $y_6\ge2$, $s_7\ge l_0+3$, $x_8\ge l_0+l_1+1$, and $x_8\ge l_1+2$ if $l_0=0$. Lemma~\ref{lem:spiral} gives $y_6\ge1$, $s_7\ge l_0+1$, $x_8\ge l_0+l_1+1$. So ray $-7$ comes down from the height $y_6\ge1$ to $s_7-x_8$, or for ever. If $s_7\le l_0+2$, then $s_7-x_8\le1-l_1<0$, and $(s_7,0)$ lies on ray $-7$. For $s_7=l_0+1$ this is the tip at $c_0$, which does not lie on $\Gamma$. For $s_7=l_0+2$ only this tip lies between $(s_7,0)$ and $c_0$, which is (E1). If $y_6=1$, ray $-6$ runs from $x_5\le-1-m$ to $s_7-1\ge l_0+2$, so it contains $(x,1)$ with $x=0$ if $l_0\ge1$ and $x=-1$ if $l_0=0$, which is (E2). Finally let $l_0=0$ and $x_8=l_1+1$. Ray $-8$ comes down from the height $s_7-l_1-1\ge2-l_1$ to $y_9<y_3\le-l_1-2$ (Lemma~\ref{lem:spiral}), or for ever. So it contains $(l_1+1,-l_1-1)$, the tip at $c_1$, which does not lie on $\Gamma$.
+
+\emph{(4)} \emph{Let $y_6=2$. Then the edges on $y=1$ from $(-\min(m,2)-1,1)$ to $(1,1)$ are cut, and for $l_0\ge1$ also the one to $(2,1)$.} Ray $-6$ contains $(x,2)$ for $-m-1\le x\le l_0+1$. Let $-\min(m,2)\le x\le\min(l_0,2)$. If $(x,1)$ were not on $\Gamma$, this would be (E2) for $x<l_0$ and (E3) for $x=l_0$. So $(x,1)$ lies on $\Gamma$. No ray of $F$ contains it: rays $0$ to $-3$ have $y\le0$; $x+1>s_4$ and $x>x_5$; $1<y_6$; $x+1<s_7$; $x<x_8$; and the rays $-9,-10,\dots$ lie farther out by Lemma~\ref{lem:spiral}. So it lies on $C$, it is not the front, and it has two neighbours on $C$. Of its six neighbours $(x-1,2)$ and $(x,2)$ lie on $F$; $(x,0)$ and $(x+1,0)$ are nodes of ray $0$ or the tip at $c_0$, and the nodes of ray $0$ are joined on $C$ only to each other, except $S_0$. So for $x>-m$ the node $(x,1)$ is joined on $C$ to $(x-1,1)$ and $(x+1,1)$. For $x=-m$ one neighbour is $(x+1,1)$, because $C$ never turns right by $120$ degrees. The other one is $(-m-1,1)$ or $S_0$; in the last case $C$ has a left corner of $60$ degrees at $(-m,1)$, and its older line is cut up to $(-m-1,1)$.
+
+\emph{(5)} \emph{Let $l_0=0$ and $s_7=3$. Then the edge from $(2,0)$ to $(1,1)$ is cut.} By (3) ray $-7$ contains $(1,2)$, $(2,1)$ and $(3,0)$. Between $(3,0)$ and $O=c_0$ lie only $(2,0)$ and the tip $(1,0)$; so $(2,0)$ lies on $\Gamma$ by (E1). No ray of $F$ contains it: ray $0$ has $x\le0$, ray $-1$ has $x+y=0$, rays $-2$ and $-3$ have $y\le-2$, and $s_4\le-4$, $x_5\le-2$, $y_6\ge2$, $s_7=3$, $x_8\ge4$; later rays lie farther out. So $(2,0)$ lies on $C$, and it is neither $O$ nor the first node of $C$. Consider the simple polygon $P$ that consists of $\Gamma$ from $O$ to $(3,0)$ and the segment from there to $O$. It is run clockwise. Before $O$ the path $\Sigma_g+C$ meets it only at $(2,0)$. It begins outside and arrives at $O$ from $u_3$, that is from the inside. So at $(2,0)$ it passes from the left side of $P$, where $y<0$, to the right side, where $y>0$. The next node is $(1,1)$ or $(2,1)$, and $(2,1)$ lies on $F$. So it is $(1,1)$.
+
+\emph{(6)} Table~\ref{tab:rest} treats the rays one by one. An overshoot lies on the line of its ray and is included.
+\end{proof}
+\begin{table}[h]\caption{Lemma~\ref{lem:rest}: why ray $-i$ of $F$, with its overshoot, is allowed behind $c_j$. ``Free'' means that no node on it is dead. (a), (b), (c) are the cases of Lemma~\ref{lem:geo}(iv), (1) to (5) the steps of the proof.}\label{tab:rest}
+\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.17\textwidth}>{\raggedright\arraybackslash}p{.42\textwidth}>{\raggedright\arraybackslash}p{.34\textwidth}@{}}\toprule
+ray&$l_0\ge1$&$l_0=0$, lost overshoot, $m\ge1$\\\midrule
+$-1$, only for $j=0$&$x+y=l_0\ge4$: free&does not occur, $j\ge1$\\
+$-2$&behind $c_1$ $y\le-l_1-1\le-3$: free; $c_1$ by assumption, or $x+y=l_0\ge4$&$y\le-3$ behind $c_1$: free\\
+$-3$&$y=y_3\le-4$: free&the same\\
+$-4,-5$; $m\ge2$&$s_4,x_5\le-3$: free&the same\\
+$-4,-5$; $m\le1$, older line $u_1$&$(-m,-1)$ lies on $C$ or is the end of the older line, so not on $F$. For $s_4=-1-m$ it would lie on ray $-4$, which goes from the height $y_3$ to $s_4-x_5\ge0$. So $s_4\le-2-m$, $x_5\le-1-m$: (a)&$m=1$: the same\\
+$-4,-5$; $m\le1$, older line $u_{-1}$&$s_4\le-1-m$. The node $(-1-m,1)$ is the one of $C$ before $S_0$. For $x_5=-1-m$ it would lie on ray $-5$, which goes from $s_4-x_5\le0$ to $y_6\ge2$. So $x_5\le-2-m$: (a)&$m=1$: the same\\
+$-6$&$y_6\ge3$: free; $y_6=2$: (4) and (b)&the same\\
+$-7$&$x+y\ge l_0+3\ge4$: free&$s_7\ge4$: free; $s_7=3$: (5) and (c)\\
+$-8$&$x\ge l_0+l_1+1\ge4$: free&$x\ge l_1+2\ge4$: free\\
+$-9$&$y<y_3$: free&the same\\
+$-10,-11$&$s$ and $x$ are smaller than for $-4$, $-5$: free or (a)&the same\\
+$-12,-13,-14$&$y\ge3$, $x+y\ge5$, $x\ge5$: free&$y\ge3$, $x+y\ge4$, $x\ge5$: free\\
+$-15,-16,\dots$&Lemma~\ref{lem:spiral}, by induction&the same\\\bottomrule
+\end{tabular}\end{table}
+\emph{Later plans.} The lost cell meets no edge of the new path $\Gamma$, so it lies on its right, and the replacements of Section~\ref{sec:old} move rays to the left only. On the left of $F$ near the dead nodes a later edge has both ends in $y\ge2$, or both in $x+y\ge3$, or both on the left side of the right corner $c_4$. In the last case both ends lie in one of the two half-planes of (a), because no edge leads from $x\le x_5$, $x+y>s_4$ to $x>x_5$, $x+y\le s_4$. So such an edge is allowed as well.
+
+
+\section*{Programs, data and the use of AI tools}
+The proofs, the programs, the internal checks and the text were produced by AI systems under the author's direction. No human specialist has reviewed them. The way from the seven inequalities to Theorem~\ref{thm:main} was read several times by separate AI systems with programs of their own; the errors found were repaired. The programs, the certificates of the small windows, checksums of the large ones and a script are in the folder \file{programs} at \PaperDataLink. The five large certificates \file{T0.npz}, \file{T1.npz}, \file{T2.npz}, \file{S\_p.npz} and \file{S\_m.npz}, together $558$ MB, are not in this folder; \file{fetch\_large.sh} loads them from a release at the same place and compares the checksums. The script has a short mode, which repeats in minutes all exact checks and the certificates of $W_0$, $W_1$ and $W_2$ in both chains, with controls that must fail, and a full mode for all windows.
+
+\begin{thebibliography}{99}\footnotesize
+\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{ALLNY} H. Abdul-Rahman, M. Lemm, A. Lucia, B. Nachtergaele and A. Young, \emph{A class of two-dimensional AKLT models with a gap}, Contemp. Math. \textbf{741}, 1--21 (2020), arXiv:1901.09297.
+\bibitem{Anderson} P. W. Anderson, \emph{Resonating valence bonds: a new kind of insulator?}, Mater. Res. Bull. \textbf{8}, 153--160 (1973).
+\bibitem{Anderson87} P. W. Anderson, \emph{The resonating valence bond state in La$_2$CuO$_4$ and superconductivity}, Science \textbf{235}, 1196--1198 (1987).
+\bibitem{Arora} A. Arora, P. Pari, A. D. S. Richards, P. Springer, D. Lowell, P. Narang, B. Khailany and T. L. Patti, \emph{The kagome Heisenberg antiferromagnet may be a gapped spin liquid: evidence from memory-efficient parallelized tensor-network calculations}, arXiv:2612.24942 (2026).
+\bibitem{BMP} O. Buerschaper, S. C. Morampudi and F. Pollmann, \emph{Double semion phase in an exactly solvable quantum dimer model on the kagome lattice}, Phys. Rev. B \textbf{90}, 195148 (2014).
+\bibitem{EZ} V. Elser and C. Zeng, \emph{Kagom\'e spin-$1/2$ antiferromagnets in the hyperbolic plane}, Phys. Rev. B \textbf{48}, 13647--13650 (1993).
+\bibitem{Fu} M. Fu, T. Imai, T.-H. Han and Y. S. Lee, \emph{Evidence for a gapped spin-liquid ground state in a kagome Heisenberg antiferromagnet}, Science \textbf{350}, 655--658 (2015).
+\bibitem{Goel} D. Goel, \emph{One spin-$1/2$ per site suffices for a gapped $SU(2)$-invariant spin liquid on the square lattice}, public repository (26 December 2026), \url{https://github.com/david44hello/paper_square-lattice-su2-gapped-spin-liquid}.
+\bibitem{GCS} G. Giudici, J. I. Cirac and N. Schuch, \emph{Locality optimization for parent Hamiltonians of tensor networks}, Phys. Rev. B \textbf{106}, 035109 (2022), arXiv:2203.07443.
+\bibitem{GH} D. Gosset and Y. Huang, \emph{Correlation length versus gap in frustration-free systems}, Phys. Rev. Lett. \textbf{116}, 097202 (2016).
+\bibitem{Han} T.-H. Han, J. S. Helton, S. Chu, D. G. Nocera, J. A. Rodriguez-Rivera, C. Broholm and Y. S. Lee, \emph{Fractionalized excitations in the spin-liquid state of a kagome-lattice antiferromagnet}, Nature \textbf{492}, 406--410 (2012).
+\bibitem{HK} M. B. Hastings and T. Koma, \emph{Spectral gap and exponential decay of correlations}, Commun. Math. Phys. \textbf{265}, 781--804 (2006).
+\bibitem{HS} \PaperAuthor, \emph{A uniform spectral gap for nearest-neighbour resonating valence-bond states of spins $S\ge5/2$ on the kagome lattice} (2026), folder \file{kagome-higher-spin-gap} at \PaperDataLink.
+\bibitem{KD} \PaperAuthor, \emph{Explicit gap bounds for a dimer model with positive ring exchange on the kagome lattice} (2026), folder \file{kagome-dimers} at \PaperDataLink.
+\bibitem{KVB} \PaperAuthor, \emph{A uniform spectral gap for valence-bond states on the kagome lattice with a fixed bond pattern} (2026), folder \file{kagome-valence-bond-gap} at \PaperDataLink.
+\bibitem{Star} \PaperAuthor, \emph{A uniform spectral gap for the nearest-neighbour resonating valence-bond state of spins $1/2$ on the star lattice} (2026), folder \file{spin-half-star-lattice} at \PaperDataLink.
+\bibitem{StarPhase} \PaperAuthor, \emph{The resonating valence-bond phase on the star lattice: stability and spin-$1/2$ excitations} (2026), folder \file{star-lattice-spinons} at \PaperDataLink.
+\ifcompanion\bibitem{Phase} \PaperAuthor, \emph{Stability and superselection sectors of the spin-$1/2$ resonating valence-bond state on the kagome lattice} (2026), folder \file{kagome-stable-phase} at \PaperDataLink.\fi
+\bibitem{YLG} \PaperAuthor, \emph{A uniform gap for $SU(2)$-symmetric chiral spin liquids of Yao--Lee type} (2026), folder \file{su2-spin-liquid} at \PaperDataLink.
+\bibitem{KL} M. J. Kastoryano and A. Lucia, \emph{Divide and conquer method for proving gaps of frustration free Hamiltonians}, J. Stat. Mech. (2018) 033105, arXiv:1705.09491.
+\bibitem{KLP} M. J. Kastoryano, A. Lucia and D. P\'erez-Garc\'{\i}a, \emph{Locality at the boundary implies gap in the bulk for 2D PEPS}, Commun. Math. Phys. \textbf{366}, 895--926 (2019), arXiv:1709.07691.
+\bibitem{Khuntia} P. Khuntia et al., \emph{Gapless ground state in the archetypal quantum kagome antiferromagnet ZnCu$_3$(OH)$_6$Cl$_2$}, Nature Phys. \textbf{16}, 469--474 (2020).
+\bibitem{Kitaev} A. Yu. Kitaev, \emph{Fault-tolerant quantum computation by anyons}, Ann. Phys. \textbf{303}, 2--30 (2003).
+\bibitem{Knabe} S. Knabe, \emph{Energy gaps and elementary excitations for certain VBS-quantum antiferromagnets}, J. Stat. Phys. \textbf{52}, 627--638 (1988).
+\bibitem{JRM} JRMark-Lab (name of the account), \emph{A uniform kagome dimer--RVB gap for $\theta\ge0.83$ by singlet overlaps and grouped penalties}, public forum Physics Commons, entry 15449 (30 December 2026), \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/15449}.
+\bibitem{Kuang} F.-Y. Kuang, \emph{A shared-star angle bound extends the kagome dimer--RVB gap interval to $\theta\ge0.88$}, public forum Physics Commons, entry 13852 (29 December 2026), \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/13852}.
+\bibitem{LSW} M. Lemm, A. W. Sandvik and L. Wang, \emph{Existence of a spectral gap in the Affleck--Kennedy--Lieb--Tasaki model on the hexagonal lattice}, Phys. Rev. Lett. \textbf{124}, 177204 (2020), arXiv:1910.11810.
+\bibitem{MSP} G. Misguich, D. Serban and V. Pasquier, \emph{Quantum dimer model on the kagome lattice: solvable dimer-liquid and Ising gauge theory}, Phys. Rev. Lett. \textbf{89}, 137202 (2002).
+\bibitem{NS} B. Nachtergaele and R. Sims, \emph{Lieb--Robinson bounds and the exponential clustering theorem}, Commun. Math. Phys. \textbf{265}, 119--130 (2006).
+\bibitem{Norman} M. R. Norman, \emph{Colloquium: Herbertsmithite and the search for the quantum spin liquid}, Rev. Mod. Phys. \textbf{88}, 041002 (2016).
+\bibitem{Plateau} takkyu2 (name of the account), \emph{The $7/9$ magnetization plateau and full spectral gap in the spin-$1/2$ kagome Heisenberg and XXZ antiferromagnets}, public repository (22 December 2026), \url{https://github.com/takkyu2/kagome-plateau-lean}.
+\bibitem{PW} N. Pomata and T.-C. Wei, \emph{Demonstrating the AKLT spectral gap on 2D degree-3 lattices}, Phys. Rev. Lett. \textbf{124}, 177203 (2020), arXiv:1911.01410.
+\bibitem{Qian} Q. Qian, \emph{A uniform gap of at least $3/4$ for the kagome interpolation at $0.99\le\theta\le1$}, public forum Physics Commons, entry 10983 (27 December 2026), \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/10983}.
+\bibitem{Raikos} A. Raikos, A. Sinibaldi, R. Rende, G. Carleo, F. Becca and L. L. Viteritti, \emph{Gapless nature of spin liquid in the $S=1/2$ kagome Heisenberg antiferromagnet with neural-network quantum states}, arXiv:2611.18840 (2026).
+\bibitem{RKE} K. S. Rai, I. Kull, P. Emonts, J. Tura, N. Schuch and F. Baccari, \emph{A hierarchy of spectral gap certificates for frustration-free spin systems}, Quantum \textbf{10}, 2065 (2026).
+\bibitem{RK} D. S. Rokhsar and S. A. Kivelson, \emph{Superconductivity and the quantum hard-core dimer gas}, Phys. Rev. Lett. \textbf{61}, 2376--2379 (1988).
+\bibitem{Rump} S. M. Rump, \emph{Verification of positive definiteness}, BIT Numer. Math. \textbf{46}, 433--452 (2006).
+\bibitem{SB} L. Savary and L. Balents, \emph{Quantum spin liquids: a review}, Rep. Prog. Phys. \textbf{80}, 016502 (2017).
+\bibitem{SPCP} N. Schuch, D. Poilblanc, J. I. Cirac and D. P\'erez-Garc\'{\i}a, \emph{Resonating valence bond states in the PEPS formalism}, Phys. Rev. B \textbf{86}, 115108 (2012), arXiv:1203.4816.
+\bibitem{Seidel} A. Seidel, \emph{Linear independence of nearest-neighbor valence-bond states on the kagome lattice and construction of $SU(2)$-invariant spin-$1/2$-Hamiltonian with a Sutherland--Rokhsar--Kivelson quantum liquid ground state}, Phys. Rev. B \textbf{80}, 165131 (2009), arXiv:0906.0357.
+\bibitem{WS} J. Wildeboer and A. Seidel, \emph{Correlation functions in $SU(2)$-invariant resonating-valence-bond spin liquids on nonbipartite lattices}, Phys. Rev. Lett. \textbf{109}, 147208 (2012), arXiv:1203.6621.
+\bibitem{Xu} Y. Xu, \emph{Spectral gap, stability, and $\mathbb Z_2$ topological order for isotropic and anisotropic triangular-lattice quantum dimer models}, arXiv:2612.02204 (2026).
+\bibitem{YHW} S. Yan, D. A. Huse and S. R. White, \emph{Spin-liquid ground state of the $S=1/2$ kagome Heisenberg antiferromagnet}, Science \textbf{332}, 1173--1176 (2011).
+\bibitem{YK} H. Yao and S. A. Kivelson, \emph{Exact spin liquid ground states of the quantum dimer model on the square and honeycomb lattices}, Phys. Rev. Lett. \textbf{108}, 247206 (2012), arXiv:1112.1702.
+\bibitem{YL} H. Yao and D.-H. Lee, \emph{Fermionic magnons, non-Abelian spinons, and the spin quantum Hall effect from an exactly solvable spin-$1/2$ Kitaev model with $SU(2)$ symmetry}, Phys. Rev. Lett. \textbf{107}, 087205 (2011), arXiv:1010.3724.
+\bibitem{ZWS} Z. Zhou, J. Wildeboer and A. Seidel, \emph{Ground-state uniqueness of the twelve-site RVB spin-liquid parent Hamiltonian on the kagome lattice}, Phys. Rev. B \textbf{89}, 035123 (2014), arXiv:1310.8000.
+\end{thebibliography}
+\end{document}

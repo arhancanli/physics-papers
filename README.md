@@ -264,6 +264,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Long-range order of electron pairs from exchange between two layers, at a small fixed hopping in a designed lattice model | `pairs-from-exchange-between-layers/` | complete |
 | Finite quantum Hall double layers at total filling one: a unique ground state at every layer distance | `quantum-hall-double-layer/` | complete |
 | Which glue makes which pair: a sign test for a class of models | `which-glue-makes-which-pair/` | complete |
+| A uniform spectral gap for a designed spin-1/2 Hamiltonian with resonating valence-bond ground states on the kagome lattice: a computer-assisted proof | `kagome-spin-half-rvb/` | complete |
 
 More papers are added when their last checks are done.
 
