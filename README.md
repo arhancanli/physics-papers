@@ -278,6 +278,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Add the four check values at one qubit: a sharp test for entangled groups and for short circuits | `four-check-values-at-one-qubit/` | complete |
 | One local Hamiltonian on the kagome lattice from a gapped spin liquid to pair order at every doping | `one-hamiltonian-from-spin-liquid-to-pair-order/` | complete |
 | Pair order survives the Gutzwiller projection when the certainly filled momenta form a thin set | `pair-order-thin-filled-sets/` | complete |
+| Free spins 1/2 in a gapped two-dimensional magnet with Heisenberg exchange only: an existence proof | `spinons-from-heisenberg-exchange/` | complete |
 
 More papers are added when their last checks are done.
 
