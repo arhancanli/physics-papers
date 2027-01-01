@@ -268,6 +268,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | How far unevenness can go: channel counts, nonlocal signals and four-wire readings | `how-far-unevenness-can-go/` | complete |
 | Hall conductivity of uneven films from rim potentials | `hall-conductivity-from-a-rim-curve/` | complete |
 | Bulk samples and false zero resistance | `bulk-samples-and-false-zero-resistance/` | complete |
+| On a neutral honeycomb sheet the electrons pull two equal defects on opposite sublattices together along a bond direction, whatever the on-site repulsion | `equal-defects-attract/` | complete |
 
 More papers are added when their last checks are done.
 
