@@ -253,6 +253,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Bose-Einstein condensation of hard-core lattice bosons: a criterion at one length, and certificates by finite computation | `one-cube-criterion/` | complete |
 | How much can a new core shape save? A loss floor for transformers, and twelve catalogue cores compared with the best plain closed core | `transformer-loss-floor/` | complete |
 | How hard can permanent magnets push? An upper limit for levitation over a superconductor | `magnet-force-ceiling/` | complete |
+| Size ceilings for the photon lifetime of hollow metal cavities | `hollow-cavity-ceiling/` | complete |
 
 More papers are added when their last checks are done.
 
