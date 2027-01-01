@@ -247,6 +247,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Unfrustrated easy-plane magnets in thermal equilibrium sense a phase no better than independent spins | `no-phase-gain-in-equilibrium/` | complete |
 | A lattice Bose gas in its ground state condenses exactly when one site cannot be known from all the others | `one-covered-site/` | complete |
 | For every phonon spectrum the maximum of the Eliashberg gap function exceeds (pi/2) k T_c | `gap-function-floor/` | complete |
+| No inner shape fills a battery electrode or a heat store by conduction much faster than plain straight layers | `filling-law-straight-layers/` | complete |
 
 More papers are added when their last checks are done.
 
