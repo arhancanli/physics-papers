@@ -33,7 +33,7 @@ The paper takes the sum of all pairings of nearest neighbours on this lattice, w
 
 1. The gap has a positive lower bound that does not depend on the size, on parallelograms with open boundary, on large tori and for the infinite system.
 2. Without any condition: on tori of a x b tiles, a, b >= 4, there are exactly four ground states if ab is even and no covering if ab is odd. (Known in substance since Schuch, Poilblanc, Cirac and Perez-Garcia, 2012.)
-3. The four states have no magnetic order of any pattern, and spin correlations decay exponentially.
+3. The four states have no magnetic order of any pattern, and spin correlations decay exponentially. (That there is no magnetic long-range order was stated before, for every superposition of nearest-neighbour coverings, in the public repository udybawe/kagome-nnvb-no-magnetic-order of 13 December 2026.)
 
 4. Part 1 for parallelograms with open boundary was also written in the proof assistant Lean 4 with Mathlib (folder `lean/`). The theorem there is an implication: its premise is that the seven inequalities hold, and these are checked by the programs of this folder, not by Lean. Tori, the infinite system and part 3 are not in Lean. Section 11 of the paper gives the state of the compilation.
 
@@ -41,7 +41,7 @@ The paper takes the sum of all pairings of nearest neighbours on this lattice, w
 
 - The Hamiltonian is made for the state. Its terms act on 43 spins; two spins of one term are at most 9.2 nearest-neighbour distances apart. It is not the Heisenberg model and not a model of a material such as herbertsmithite. Nothing follows for these.
 - The proof gives no value for the gap.
-- Not proved: that the four states look the same locally, decay of all correlations, the phase of the toric code, stability, a gap for the smaller Hamiltonians on 12 or 19 spins.
+- Not proved here: that the four states look the same locally, decay of all correlations and stability (these three are the subject of the companion folder `kagome-stable-phase`); the phase of the toric code; a gap for the smaller Hamiltonians on 12 or 19 spins.
 - Near the dimer end of the path to the toric code others proved a gap in the last days: Q. Qian (27 December 2026), F.-Y. Kuang (29 December 2026) and the account JRMark-Lab (30 December 2026). For spins S >= 5/2 see our paper `kagome-higher-spin-gap`.
 - Gapped models with one spin 1/2 on every site and full rotation symmetry are not new: our model on the star lattice (25 December 2026) and the model of D. Goel on the square lattice (26 December 2026).
 - The proofs in this paper were made by AI systems; no human specialist has checked them. The same holds for the programs.
