@@ -237,6 +237,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A lower bound on the charge gap of hard-core bosons from one imaginary-time slice of the Green function, and a finite-box criterion | `charge-gap-box-slice/` | complete |
 | An unfrustrated magnet has no excited singlet below its spin gap | `no-singlet-below-the-spin-gap/` | complete |
 | Excited singlets and the lowest triplet of alternant molecules in Hubbard models | `alternant-singlet-triplet-rule/` | complete |
+| The one-body density matrix g of hard-core bosons in the ground state satisfies g^2 >= g entry by entry | `hard-core-bosons-g-squared/` | complete |
 
 More papers are added when their last checks are done.
 
