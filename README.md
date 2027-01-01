@@ -242,6 +242,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | How weak can the noise of a wire in local equilibrium be? | `weak-noise-and-heat/` | complete |
 | An upper bound for the smallest gap of a superconductor from the exponent of its penetration depth | `smallest-gap-from-penetration-depth/` | complete |
 | How much superconductor does a screening signal prove? | `screening-signal/` | complete |
+| Trapped and gained magnetic moment in magnets and superconductors | `trapped-and-gained-moment/` | complete |
 
 More papers are added when their last checks are done.
 
