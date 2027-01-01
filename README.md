@@ -245,6 +245,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Trapped and gained magnetic moment in magnets and superconductors | `trapped-and-gained-moment/` | complete |
 | Superfluid weight against residual heat: a map and a lever rule for dirty d-wave superconductors | `superfluid-heat-map/` | complete |
 | Unfrustrated easy-plane magnets in thermal equilibrium sense a phase no better than independent spins | `no-phase-gain-in-equilibrium/` | complete |
+| A lattice Bose gas in its ground state condenses exactly when one site cannot be known from all the others | `one-covered-site/` | complete |
 
 More papers are added when their last checks are done.
 
