@@ -226,6 +226,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Repeating a charging pulse N times saves at most 12.3/N^2 per cent of the heat in a linear battery | `charging-pulse-trains/` | complete |
 | When is the Wiedemann-Franz value an upper limit? Electrons and phonons in the Boltzmann equation | `wiedemann-franz-ceiling/` | complete |
 | A floor for the cooling time of an ion in a gas from its mobility | `cooling-time-from-mobility/` | complete |
+| Titov's conductance peak in neutral graphene with a gate line of finite width: numbers for an experiment | `graphene-gate-line/` | complete |
 
 More papers are added when their last checks are done.
 
