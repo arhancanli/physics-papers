@@ -291,6 +291,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A resonating state of singlet pairs with holes on 24 kagome sites: a circuit for 96 ion qubits, and the readings that tell it from simpler states | `resonating-pairs-with-holes-on-ion-qubits/` | complete |
 | Electrons with real hopping and one on-site repulsion: a gapped state that chooses a chirality, currents in it, and a non-Abelian exchange of defects. An existence proof | `chiral-state-from-hopping/` | complete |
 | Fractional Hall conductance of both signs at zero field in an electron model with time reversal symmetry and one on-site repulsion, given a gap theorem of K. Misaki | `fractional-hall-two-signs/` | complete |
+| Majorana modes in h/2e flux tubes of a designed electron model with a fixed number of electrons | `majorana-modes-at-fixed-electron-number/` | complete |
 
 More papers are added when their last checks are done.
 
