@@ -1,7 +1,7 @@
 #!/bin/sh
 # Short check, below 5 minutes and 300 MB: cover of the region, tests of the building blocks, the three stored certificates, the boxes at the tip, the thinnest boxes and the boxes of the table in the paper again with all three programs, boxes that must be refused.
 # Needs a C++17 compiler and Python 3 with numpy, scipy and python-flint. PYTHON=... chooses the interpreter, RUN=... is a command put in front of every program.
-# "./verify.sh all" computes all 914 boxes again with all three programs: about 20 minutes, 55 minutes and an estimated 1 hour (program 3 has not yet been run on all boxes), at most two threads.
+# "./verify.sh all" computes all 914 boxes again with all three programs: 14, 53 and 25 minutes of computing on our machine, which had other work at the same time; at most two threads.
 cd "$(dirname "$0")/programs" || exit 1
 mkdir -p logs; P="${PYTHON:-python3}"; bad=0; T=$(mktemp -d); export OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 GMIN=0.3 ORD=0.4
 "${CXX:-c++}" -std=c++17 -O2 -ffp-contract=off -pthread -o "$T/cert2" cert2.cpp || { echo "cert2.cpp not compiled"; exit 1; }
@@ -11,8 +11,7 @@ boxes() { # LIST NUMBER NAME : all three programs on the list, results in logs/N
 run cover "RESULT tiling OK" "$P" -B tiling.py 4 boxes.txt
 run test_ring "RESULT .*OK" "$P" -B test_ring.py
 run test3 "RESULT test3 OK" "$P" -B test3.py
-run stored "RESULT summary OK" "$P" -B summary.py boxes.txt logs/all_boxes_program1.txt logs/all_boxes_program2.txt
-run stored3 "RESULT summary OK" "$P" -B summary.py boxes3.txt logs/boxes_program3.txt
+run stored "RESULT summary OK" "$P" -B summary.py boxes.txt logs/all_boxes_program1.txt logs/all_boxes_program2.txt logs/all_boxes_program3.txt
 ns=$(grep -vc '^#' short.txt); nt=$(grep -vc '^#' table.txt); nr=$(grep -vc '^#' refuse.txt)
 boxes short.txt "$ns" short; run short_summary "RESULT summary OK" "$P" -B summary.py short.txt logs/short_1.txt logs/short_2.txt logs/short_3.txt
 boxes table.txt "$nt" table; run table_summary "RESULT summary OK" "$P" -B summary.py table.txt logs/table_1.txt logs/table_2.txt logs/table_3.txt

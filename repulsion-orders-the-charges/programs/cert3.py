@@ -113,7 +113,9 @@ def mat(bl,U,V):
 def eig(A,L,U,V,vec=False):
     """levels with a proved error: Q^T A Q = Lam + E Lam + Q^T R, Ostrowski for the factor Q"""
     n=len(A); rown=4*L+abs(V)*2*L+abs(U)/2*L           # bound of the row sums of |H|
-    lam,Q=la.eigh(A,driver="evd"); g=(n+4)*EPS*1.1
+    try: lam,Q=la.eigh(A,driver="evd")
+    except la.LinAlgError: lam,Q=la.eigh(A,driver="ev")      # "evd" can stop without converging; the error bound below is computed from Q and does not use how Q was found
+    g=(n+4)*EPS*1.1
     fA=np.linalg.norm(A); fQ=np.linalg.norm(Q)
     E=np.linalg.norm(Q.T@Q-np.eye(n))*1.01+g*fQ*fQ+1e-15; Rr=np.linalg.norm(A@Q-Q*lam)*1.01+g*fA*fQ+2*EPS*fQ*np.abs(lam).max()
     if not E<1e-3: raise SystemExit("bad eigenvectors")
