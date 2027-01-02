@@ -55,20 +55,15 @@ def Z(h,T,VV,quad=1.):
 for VV in ([1,1,1,.4,.4],):
     for T in (.15,.8):
         f=Z(np.zeros(4),T,VV); w=min(Z(s_*rng.normal(size=4),T,VV)-f for s_ in (.1,.5,1.)); v_=Z(.5*rng.normal(size=4),T,VV,0.)-f; check("domination, ring of 4, T = %.2f"%T,w>-1e-10,"%.1e"%w); check("control: without the square of the field, must fail",v_<0,"%.1e"%v_)
-# ---- star caps, centre + 6 neighbours, matrix-free
-def star(r,Ns,d=6):
-    st=set(range(3)) if Ns==3 else {3,4}; V=[1. if k in st else r for k in range(5)]
-    co={(i,j):((V[j] if i in st else 0)+(V[i] if j in st else 0))/Ns for i in range(5) for j in range(i+1,5)}; sh=(5,)*(d+1)
-    def mv(v):
-        v=v.reshape(sh); o=np.zeros(sh)
-        for y in range(1,d+1):
-            vv=np.moveaxis(v,y,1); oo=np.moveaxis(o,y,1)
-            for (i,j),c in co.items():   # A=|i><j|-|j><i| ; A x A
-                if c: oo[i,i]+=c*vv[j,j]; oo[j,j]+=c*vv[i,i]; oo[i,j]-=c*vv[j,i]; oo[j,i]-=c*vv[i,j]
-        return o.ravel()
-    m=5**(d+1); return sl.eigsh(sl.LinearOperator((m,m),matvec=mv,dtype=float),k=1,which="LA",ncv=12,tol=1e-6)[0][0]
-for r in (0.,.5,1.):
-    a_,b_=star(r,3),star(r,2); check("star of seven units, r = %.1f"%r,a_<=14/3+2*r/3+1e-6 and b_<=6+1.5*r+1e-6,"magnet %.4f <= %.4f, pairs %.4f <= %.4f"%(a_,14/3+2*r/3,b_,6+1.5*r))
+# ---- the corner inequality of step (d): thermal states of a ring of four
+def corner(VV,T):
+    H=sp.csr_matrix((1296,1296)); s=0 if VV[0]>=VV[4] else 3; M=sp.csr_matrix((1296,1296))
+    for b in range(4):
+        x,y=b,(b+1)%4; H=H-sum(VV[k]*N4[x][k]@N4[y][k] for k in range(5))
+        M=M+sum(VV[k]*(N4[x][k]@N4[y][k]-com(N4[x][s],N4[x][k])@com(N4[y][s],N4[y][k])) for k in range(5) if k!=s)/4
+    e,u=np.linalg.eigh(H.toarray()); p=np.exp(-(e-e[0])/T); g=((M@u)*u).sum(0); return p@g/p.sum(),g[-1]
+w=[corner(VV,T) for VV in ([1,1,1,1,1],[1,1,1,.3,.3],[.5,.5,.5,1,1]) for T in (.05,.5,3.)]
+check("corner inequality, ring of 4, three choices of the couplings, three temperatures",min(x[0] for x in w)>0,"smallest %.3f"%min(x[0] for x in w)); check("control: false in the state of highest energy",max(x[1] for x in w)<0,"%.3f"%max(x[1] for x in w))
 # ---- units with one or three electrons
 idx=np.where((qd==1))[0]; G=[x[np.ix_(idx,idx)] for x in n]; 
 def sop(ms,L):
