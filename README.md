@@ -320,6 +320,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | A circuit that behaves like one atom: order from a gap, and the lowest levels of two islands of lattice electrons with their own electromagnetic field | `a-circuit-that-behaves-like-one-atom/` | complete |
 | Doping this magnet does not make it a superconductor: two phases side by side in an electron model with weak pair hopping | `doping-a-magnet-two-phases-no-pairs/` | complete |
 | One coupling turns a magnet into a superconductor: stiffness and field expulsion in an electron model in three dimensions | `magnet-to-superconductor-stiffness-and-field-expulsion/` | complete |
+| How a magnetic field enters electrons that only repel each other: bounds of London's form in the bulk and for two slabs with surfaces | `london-law-from-repulsion/` | complete |
 
 More papers are added when their last checks are done.
 
