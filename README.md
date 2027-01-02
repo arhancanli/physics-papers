@@ -303,6 +303,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Stiffness of electron pairs above zero temperature, with flux period h/2e, in a designed model in which each hop moves one site electron and one edge electron | `pair-stiffness-above-zero-temperature/` | complete |
 | With fixed protons the ion H3+ is not linear: a computer-assisted proof | `three-protons-not-a-line/` | complete |
 | The critical current of arrays of Josephson junctions: long-lived states at fixed current density | `critical-current-of-junction-arrays/` | complete |
+| Energy gaps of chains of neutral atoms under Rydberg blockade, for every number of atoms | `rydberg-blockade-chain-gaps/` | complete |
 
 More papers are added when their last checks are done.
 
