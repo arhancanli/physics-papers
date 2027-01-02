@@ -318,6 +318,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | One phase for every repulsion: the strongly dimerised Hubbard ring at half filling | `one-phase-for-every-repulsion/` | complete |
 | The Anderson mechanism in a designed electron Hamiltonian at strong coupling: a gap with the quantised electromagnetic field and none without it | `photon-mass-from-electrons/` | complete |
 | A circuit that behaves like one atom: order from a gap, and the lowest levels of two islands of lattice electrons with their own electromagnetic field | `a-circuit-that-behaves-like-one-atom/` | complete |
+| Doping this magnet does not make it a superconductor: two phases side by side in an electron model with weak pair hopping | `doping-a-magnet-two-phases-no-pairs/` | complete |
 
 More papers are added when their last checks are done.
 
