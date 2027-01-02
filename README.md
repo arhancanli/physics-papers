@@ -297,6 +297,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | No free moment is left: a spin 1/2 coupled to the free electrons of a metal by an antiferromagnetic exchange of any strength | `no-free-moment-in-a-metal/` | complete |
 | A designed electron Hamiltonian with d-wave pair order and four nodes at every doping | `d-wave-order-with-nodes-at-every-doping/` | complete |
 | No quark condensate at high temperature in SU(3) lattice gauge theory with one staggered field, at every gauge coupling | `no-quark-condensate-when-hot/` | complete |
+| Kinks that carry charge and no spin: a theorem for a Peierls chain with exponential springs | `kinks-with-charge-without-spin/` | complete |
 
 More papers are added when their last checks are done.
 
