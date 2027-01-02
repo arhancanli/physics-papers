@@ -310,6 +310,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | How deep a weak magnetic field enters a slab of a designed electron model, at every doping | `how-deep-a-field-enters/` | complete |
 | A magnetic field that enters only in part: a proof at temperature zero for a designed model of electron pairs in a classical static field | `field-enters-in-part/` | complete |
 | How much coherence a light source can hand over with at most n stored quanta | `coherence-from-a-finite-store/` | complete |
+| From antiferromagnet to pair order by one ratio of couplings: order, exclusion and a jump in an electron model in three dimensions | `magnet-to-superconductor-by-one-coupling/` | complete |
 
 More papers are added when their last checks are done.
 
