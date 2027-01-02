@@ -313,6 +313,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | From antiferromagnet to pair order by one ratio of couplings: order, exclusion and a jump in an electron model in three dimensions | `magnet-to-superconductor-by-one-coupling/` | complete |
 | Josephson's cosine law with one error bound for contacts of every area: lattice electrons with pair hopping, and arrays of rotors | `josephson-law-for-every-area/` | complete |
 | A weak magnetic field stays out of the bulk of a thick slab above zero temperature: proofs for a designed electron model and for hard-core pairs | `meissner-effect-with-a-surface/` | complete |
+| Electrons that only repel each other expel a weak magnetic field: a proof at temperature zero for a designed crystal, with the field on every face | `meissner-from-repulsion/` | complete |
 
 More papers are added when their last checks are done.
 
