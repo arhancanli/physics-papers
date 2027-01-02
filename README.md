@@ -304,6 +304,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | With fixed protons the ion H3+ is not linear: a computer-assisted proof | `three-protons-not-a-line/` | complete |
 | The critical current of arrays of Josephson junctions: long-lived states at fixed current density | `critical-current-of-junction-arrays/` | complete |
 | Energy gaps of chains of neutral atoms under Rydberg blockade, for every number of atoms | `rydberg-blockade-chain-gaps/` | complete |
+| Antiferromagnetic order at every fixed strong repulsion in the honeycomb Hubbard model, conditional on order in the Heisenberg magnet | `honeycomb-hubbard-conditional-order/` | complete |
 
 More papers are added when their last checks are done.
 
