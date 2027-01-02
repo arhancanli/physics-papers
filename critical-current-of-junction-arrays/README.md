@@ -1,0 +1,17 @@
+# The critical current of arrays of Josephson junctions: long-lived states at fixed current density
+
+Paper: `critical-current-of-junction-arrays.pdf` (source `critical-current-of-junction-arrays.tex`).
+
+**The question.** How large may a current in an array of superconducting islands be, and how long does it last? Each junction carries I_0 sin(phi), where phi is the phase difference, so at most I_0. The phases fluctuate, and a phase difference can slip by 2 pi through quantum tunnelling; every slip lowers the current.
+
+**What is proved**, in the quantum rotor model (charging energy U, Josephson energy J), at temperature zero and without an environment:
+- For every phase difference q below 90 degrees per junction that fits the periodic array (with a suitable static flux: every q) there is a state with a current of about I_0 sin q in every junction along the current. The mean current through a given junction stays within any fixed tolerance for a time of at least exp(c sqrt(J/U))/J if J/U is large, with an explicit c > 0 that depends on q and on the dimension. This holds in every dimension and for every set of static offset charges; for capacitances to ground it holds for every size, for junction capacitances the time is divided by the number of junctions.
+- No junction carries more than I_0. So the critical current per junction tends to I_0 as U/J goes to 0.
+- In a ring of unequal junctions the weakest junction sets the critical current.
+- In three dimensions the potential barrier at fixed current density does not grow with the size.
+
+**What is not shown.** The array is isolated, periodic and at temperature zero: no edges, no heat bath, no leads, no dynamical magnetic field, no quasiparticles. The theorem is about one well-chosen state for each q. The life is finite and the bound does not grow with the size. The exponent is 33 to 47 times smaller than the semiclassical one for an array of given size, and d+1 times smaller again in the bound for every size (d the dimension). At a current of 0.29 I_0 the bound becomes useful only from E_J/E_C of about 300000 on (1000 junctions) or 10000000 (any size). Unequal junctions are covered only in a ring, and there only from E_J/E_C of about 700000 to 40000000 on (six examples). There are no electrons in the model; for a bulk metal superconductor nothing follows. That phases slip rarely when E_J is much larger than E_C is old knowledge; the paper gives a proof with constants. For present junction chains the paper has only a semiclassical estimate: in a ring of 100 junctions the current that lives one second is about 0.3 I_0 at E_J/E_C = 100 and 0.7 I_0 at 1000.
+
+**Check it.** `./verify.sh` (Python 3 with numpy and scipy, a C compiler; some minutes, each program below 280 MB; `PYTHON=...` chooses the interpreter). `programs/constants_check.py` and `programs/constants2.c`: all constants and both parts of the table, written separately. `programs/rings.py`: rings of 3 to 6 islands against the lemmas and the true dynamics, with controls that must fail. `programs/arrays.py` (written separately from the statements): six rings of unequal junctions that meet every assumption of Theorem 2, and 3 x 3 islands (two dimensions). `programs/square_dynamics.c`: the true dynamics of 3 x 3 islands, with a control that must lose the current. `programs/barrier.py`: the barrier of a vortex ring. Small arrays do not test the independence of the size; that rests on the proof.
+
+The proofs in this paper were made by AI systems; no human specialist has checked them.
