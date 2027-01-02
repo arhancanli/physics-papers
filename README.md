@@ -293,6 +293,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Fractional Hall conductance of both signs at zero field in an electron model with time reversal symmetry and one on-site repulsion, given a gap theorem of K. Misaki | `fractional-hall-two-signs/` | complete |
 | Majorana modes in h/2e flux tubes of a designed electron model with a fixed number of electrons | `majorana-modes-at-fixed-electron-number/` | complete |
 | Pairs of electrons that keep their order against a static Coulomb repulsion between all electrons: a designed lattice model at hole density one half | `pairs-with-coulomb-repulsion/` | complete |
+| Long-range order of electron pairs above zero temperature, in infinite volume, in a designed model in which each hop moves one site electron and one edge electron | `pair-order-above-zero-temperature/` | complete |
 
 More papers are added when their last checks are done.
 
