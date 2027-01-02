@@ -26,7 +26,7 @@ In items 1 and 2 the model is a Hubbard model on blocks of three square plaquett
 - The word d-wave refers to the symmetry of one plaquette; the graph itself has no quarter-turn symmetry.
 - In two dimensions only density 3/4 is proved here.
 - That coupled plaquettes give a d-wave superconductor on doping has been known in physics since the work of Tsai and Kivelson (2006) and Yao, Tsai and Kivelson (2007). Order of the XY magnet at zero field is a theorem of Kennedy, Lieb and Shastry (1988).
-- The treatment of the bosons follows the method of K. Misaki (preprint, December 2026), who treats two dimensions. The paper says which lemmas are his. Other preprints of December 2026 treat small densities in three dimensions. Our search of the literature was limited.
+- The treatment of the bosons follows the method of K. Misaki (preprint, December 2026), who treats two dimensions. The paper says which lemmas are theirs. Other preprints of December 2026 treat small densities in three dimensions. Our search of the literature was limited.
 - The proof has not been reviewed by a human specialist. The programs check finite inequalities only; that these imply the theorems is proved in the text, and this part has to be read.
 
 ## How to verify

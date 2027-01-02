@@ -38,7 +38,7 @@ not, with t <= 0.099 (A), 0.171 (B), 0.042 (C).
   due to V. Hoang, M. Plum and C. Wieners in two dimensions (2009); H. Behnke, V. Hoang and M. Plum described the strategy in three
   dimensions in 2008. A two-page note of 2009 on the three-dimensional problem by Behnke, Brown, Hoang and Plum could not be read by us.
 - Covering the zone by cubes with a second-order test is also done by A. Itin (arXiv:2611.32789v2, 14 December 2026), in floating point and for
-  finite plane-wave models; he does not present it as a proof for Maxwell's equations.
+  finite plane-wave models; the paper does not present it as a proof for Maxwell's equations.
 - No human specialist has reviewed the proof or the programs. The programs check finite inequalities only; that these imply the
   theorem is proved in the text, and this part has to be read.
 
