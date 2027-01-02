@@ -307,6 +307,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Antiferromagnetic order at every fixed strong repulsion in the honeycomb Hubbard model, conditional on order in the Heisenberg magnet | `honeycomb-hubbard-conditional-order/` | complete |
 | One or two vacua in lattice quantum electrodynamics in one space dimension at theta = pi | `one-or-two-vacua/` | complete |
 | Weak magnetic fields stay out above zero temperature: a proof for a designed model of electron pairs in a classical static field | `field-expulsion-above-zero-temperature/` | complete |
+| How deep a weak magnetic field enters a slab of a designed electron model, at every doping | `how-deep-a-field-enters/` | complete |
 
 More papers are added when their last checks are done.
 
