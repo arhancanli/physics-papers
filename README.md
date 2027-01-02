@@ -309,6 +309,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Weak magnetic fields stay out above zero temperature: a proof for a designed model of electron pairs in a classical static field | `field-expulsion-above-zero-temperature/` | complete |
 | How deep a weak magnetic field enters a slab of a designed electron model, at every doping | `how-deep-a-field-enters/` | complete |
 | A magnetic field that enters only in part: a proof at temperature zero for a designed model of electron pairs in a classical static field | `field-enters-in-part/` | complete |
+| How much coherence a light source can hand over with at most n stored quanta | `coherence-from-a-finite-store/` | complete |
 
 More papers are added when their last checks are done.
 
