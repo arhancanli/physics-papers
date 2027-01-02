@@ -295,6 +295,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Pairs of electrons that keep their order against a static Coulomb repulsion between all electrons: a designed lattice model at hole density one half | `pairs-with-coulomb-repulsion/` | complete |
 | Long-range order of electron pairs above zero temperature, in infinite volume, in a designed model in which each hop moves one site electron and one edge electron | `pair-order-above-zero-temperature/` | complete |
 | No free moment is left: a spin 1/2 coupled to the free electrons of a metal by an antiferromagnetic exchange of any strength | `no-free-moment-in-a-metal/` | complete |
+| A designed electron Hamiltonian with d-wave pair order and four nodes at every doping | `d-wave-order-with-nodes-at-every-doping/` | complete |
 
 More papers are added when their last checks are done.
 
