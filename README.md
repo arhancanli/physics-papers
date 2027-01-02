@@ -300,6 +300,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Kinks that carry charge and no spin: a theorem for a Peierls chain with exponential springs | `kinks-with-charge-without-spin/` | complete |
 | Stiffness, and absence of a weak magnetic field, in a designed electron model with the static Coulomb repulsion between all electrons | `stiffness-with-coulomb-repulsion/` | complete |
 | A designed electron model with pair order that chooses one of two senses, without currents, magnetic moments or a Hall response in the bulk | `pair-order-with-a-chosen-sense/` | complete |
+| Stiffness of electron pairs above zero temperature, with flux period h/2e, in a designed model in which each hop moves one site electron and one edge electron | `pair-stiffness-above-zero-temperature/` | complete |
 
 More papers are added when their last checks are done.
 
