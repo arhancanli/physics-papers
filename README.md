@@ -299,6 +299,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | No quark condensate at high temperature in SU(3) lattice gauge theory with one staggered field, at every gauge coupling | `no-quark-condensate-when-hot/` | complete |
 | Kinks that carry charge and no spin: a theorem for a Peierls chain with exponential springs | `kinks-with-charge-without-spin/` | complete |
 | Stiffness, and absence of a weak magnetic field, in a designed electron model with the static Coulomb repulsion between all electrons | `stiffness-with-coulomb-repulsion/` | complete |
+| A designed electron model with pair order that chooses one of two senses, without currents, magnetic moments or a Hall response in the bulk | `pair-order-with-a-chosen-sense/` | complete |
 
 More papers are added when their last checks are done.
 
