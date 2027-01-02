@@ -312,6 +312,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | How much coherence a light source can hand over with at most n stored quanta | `coherence-from-a-finite-store/` | complete |
 | From antiferromagnet to pair order by one ratio of couplings: order, exclusion and a jump in an electron model in three dimensions | `magnet-to-superconductor-by-one-coupling/` | complete |
 | Josephson's cosine law with one error bound for contacts of every area: lattice electrons with pair hopping, and arrays of rotors | `josephson-law-for-every-area/` | complete |
+| A weak magnetic field stays out of the bulk of a thick slab above zero temperature: proofs for a designed electron model and for hard-core pairs | `meissner-effect-with-a-surface/` | complete |
 
 More papers are added when their last checks are done.
 
