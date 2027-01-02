@@ -1,0 +1,32 @@
+import Heat.Sanity
+/-! Axioms of the main statements and of the steps. -/
+#print axioms Heat.infraredBound_zero
+#print axioms Heat.pairOrderAboveZero_zero
+#print axioms Heat.fock
+#print axioms Heat.order_explicit
+#print axioms Heat.order_interval
+#print axioms Heat.spin_real
+#print axioms Heat.spin₁_herm
+#print axioms Heat.spin₂_herm
+#print axioms Heat.torus_nonpos
+#print axioms Heat.Jet.two_mul_le
+#print axioms Heat.disc
+#print axioms Heat.limit_ineq
+#print axioms Heat.trace_exp
+#print axioms Heat.trace_pair
+#print axioms Heat.trace_signs
+#print axioms Heat.trace_signs_pair
+#print axioms Heat.single_total
+#print axioms Heat.thermal_eq
+#print axioms Heat.thermal_diag
+#print axioms Heat.order_sum
+#print axioms Heat.Gm_ge
+#print axioms Heat.em_ge
+#print axioms Heat.pm_le
+#print axioms Heat.gg_diag
+#print axioms Heat.order_model
+#print axioms Potts.LS.green_le_sharp
+#print axioms Heat.good_proj
+#print axioms Heat.ham_self
+#print axioms Heat.partition_pos
+#print axioms Heat.pair_ne
