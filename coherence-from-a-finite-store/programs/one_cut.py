@@ -1,4 +1,4 @@
-# Theorem 1 (one cut), written from the statement alone. FLOATING POINT.
+# Theorem 2 (one cut), written from the statement alone. FLOATING POINT.
 # For a covariant device E (store K=0..n, inner states free) the law for ALL past states at once is the operator inequality
 #   A^+ b + b^+ A <= c (A^+A + E(B^+B) + 1),  c = cos(pi/(n+2)),
 # block diagonal in q = (past photons)+(store charge). We print the largest generalised eigenvalue rho = max (A^+b+b^+A)/(A^+A+E(B^+B)+1); law: rho <= c.

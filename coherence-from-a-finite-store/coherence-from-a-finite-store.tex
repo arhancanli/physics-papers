@@ -6,7 +6,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage[margin=2.1cm]{geometry}
-\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,array,tikz}
+\usepackage{amssymb,mathtools,booktabs,xcolor,microtype,array,tikz,alltt}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 \setlength{\emergencystretch}{3em}
 \newtheorem{theorem}{Theorem}
@@ -23,6 +23,7 @@
 \date{\PaperDate}
 \begin{abstract}
 A source of light keeps the phase of its beam only through what it stores. We show what this costs if the store never holds more than $n$ quanta and no phase comes from outside. For one cut in time, any mode $A$ of the beam before and any mode $B$ after the cut obey $\abs{\ev{A^\dagger B}}\le\cos\frac\pi{n+2}\,(N_A+N_B+1)/2$, where $N_A,N_B$ are the mean photon numbers; the constant is the best one. For a stationary beam it follows that $(N_y+\frac12)\,y^{\cos(\pi/(n+2))}$ never decreases with the width $y$ of a Lorentzian filter, $N_y$ being the photon number per filter mode. A beam with a Lorentzian line then has at most $\cC=\frac12\big(\cot^4\frac{\pi}{2(n+2)}-1\big)$ photons in its best mode: $4$ for $n=1$, $16.5$ for $n=2$, about $0.082\,(n+2)^4$ for large $n$. Nothing is assumed about intensity correlations or about large numbers. Without a condition on the line no such power law exists: a row of $n$ two-level atoms can reach $\cC$ close to $\frac43\big[(\frac{25}{16})^n-1\big]$. For a line of any shape the photon number of an exponential mode of length $T$ grows at most like $T^{n/(n+2)}$. To compare the beam before and after a cut through the store is an idea of Baker, Saadatmand, Berry and Wiseman, whose limits with the fourth power of the mean number need conditions on the correlations of the beam. For ordinary lasers, with thousands of quanta, our limit is empty; whether stationary sources can reach it for $n\ge2$ is open.
+The inequality for one cut, its best constant, and the step from it to the two bounds for beams are also proved in the proof assistant Lean.
 \end{abstract}
 \maketitle
 
@@ -49,13 +50,15 @@ same, best simple ladder found numerically&1.0&3.5&8.4&16.9&&49.5&&113&&\\\botto
 
 \smallskip\noindent\textbf{How to test it.} Count the store: excited atoms, all resonators, everything that can send light back; $n$ is the largest minus the smallest number. Then let the beam interfere with itself, or, simpler, send it through two Lorentzian filters of half widths $y'<y$ (in rad/s, same centre, same peak transmission) and measure the powers $P_y$ in photons per second. Losses do no harm; an amplifier whose gain is not corrected does. With $N_y=2P_y/y$ the law reads $(N_{y'}+\frac12)/(N_y+\frac12)\le(y/y')^{c_n}$. If this fails, a phase comes in from outside or a part of the store was not counted. No assumption about the line shape is needed. The single-line formula of Table~\ref{tab} must \emph{not} be used for a line that stands on a broader background; Section~\ref{test} says what small errors do. In particular \emph{at most} is meant strictly: a small weight of one more quantum moves the limit towards that for $n+1$.
 
-\smallskip\noindent\textbf{What is not shown.} The proofs in this paper were made by AI systems; no human specialist has checked them.
+\smallskip\noindent\textbf{What is not shown.} The proofs in this paper were made by AI systems; no human specialist has checked them. The proof assistant Lean has checked Theorem~\ref{one} with its device, and the step from it to Theorem~\ref{stat} and to Corollary~\ref{lor}(a) without the formula for large $n$ (Section~\ref{formal}); nothing else in this paper.
 \begin{itemize}\itemsep1pt
 \item \emph{The optimum for stationary sources} with $n\ge2$ is open. The best devices without inner states that we found stay below the limit of Table~\ref{tab} by factors of $4$ to $8$. For $n=1$ and a source without memory in its surroundings the true maximum is $\cC=1$ (Theorem~\ref{none}), not $4$.
 \item \emph{Ordinary lasers.} With thousands of stored quanta the limit is far away and says nothing useful.
 \item \emph{Experiments.} We found no device for which both a counted store of a few quanta and the flux together with the line width are published. Section~\ref{test} says what is missing for one recent maser.
 \item \emph{The exponent $n/(n+2)$} for lines of any shape: whether a device reaches it is open.
 \end{itemize}
+
+\smallskip\noindent\textbf{Version 2, 2 January 2027.} New: the formal proof (Section~\ref{formal}); a weaker condition (H3) on the inputs, which may now be correlated with the past as long as the correlation carries no phase; for this a new Lemma~\ref{lem} and a shorter proof of the upper bound in Theorem~\ref{one}, without the map from the store to the later mode and without the inequality of Kadison and Schwarz (the old form is now a remark); the program \texttt{inputs.py}. The theorems and the numbers of version~1 are unchanged, apart from the weaker condition.
 
 \section{Setting}\label{setting}
 \begin{figure}[h]\centering
@@ -64,7 +67,7 @@ same, best simple ladder found numerically&1.0&3.5&8.4&16.9&&49.5&&113&&\\\botto
 \draw[thick,fill=orange!20] (-.95,-.6) rectangle (.95,.6); \node[align=center] at (0,0) {store $S$\\ $0\le K\le n$};
 \draw[dashed] (-1.25,-1.1)--(-1.25,1.0) node[above] {cut at time $s$};
 \draw[->] (1.05,0)--(1.75,0); \draw[fill=blue!8] (1.85,-.35) rectangle (6.9,.35); \node at (4.37,0) {beam emitted later: mode $B$};
-\draw[->] (0,-1.25)--(0,-.68); \node[below] at (0,-1.2) {inputs without phase, independent of $S$ and $A$};
+\draw[->] (0,-1.25)--(0,-.68); \node[below] at (0,-1.2) {inputs without phase};
 \end{tikzpicture}
 \caption{One cut. What can interfere between $A$ and $B$ has to pass through the store.}
 \end{figure}
@@ -72,23 +75,23 @@ Choose a time $s$ and a plane through which the light leaves and never comes bac
 \begin{itemize}\itemsep1pt
 \item[(H1)] \emph{Count.} There is a charge, equal to $1$ for each photon of the beam, that is conserved by everything that happens after $s$. $K$ is the charge of the store and has the values $0,1,\dots,n$ (after a shift). Each value may have any number of inner states, which carry no charge; they are not counted. (This contains the rotating-wave approximation: processes that create a beam photon and an excitation of the store together have to be negligible.)
 \item[(H2)] \emph{No outside phase after the cut.} Classical drives occur only in terms that do not change the charge. A seed beam, an injection lock or squeezed light breaks this, and so does a voltage-biased Josephson junction that creates beam photons directly, because the superconductor brings a phase.
-\item[(H3)] \emph{Inputs.} At time $s$ the joint state is $\rho_{RS}\otimes\rho_I$, and $\rho_I$ commutes with its charge. Number states, inverted atoms and broadband thermal light are allowed. Two parts of thermal light from \emph{one} lamp, one before and one after the cut, are correlated; such light has to be counted in $S$.
+\item[(H3)] \emph{Inputs.} At time $s$ the joint state of $R$, $S$ and $I$ commutes with the charge of $I$: it has no coherence between different charges of the inputs. This holds for a product $\rho_{RS}\otimes\rho_I$ if $\rho_I$ commutes with its charge: number states, inverted atoms and broadband thermal light are allowed. It also holds for every mixture of such products. So the inputs may be correlated with the past, for instance through a pump whose strength fluctuates and has acted on the store before, as long as the correlation carries no phase. Two parts of thermal light from \emph{one} lamp, one before and one after the cut, are excluded: their state is a mixture too, but of coherent states with a common phase; such light has to be counted in $S$.
 \end{itemize}
-Nothing is asked of $\rho_{RS}$: before the cut the device may have been locked to anything. A memory in the surroundings is allowed if it is counted. The pump is allowed any number of quanta; those that arrive after $s$ are input, those that are inside at $s$ are store.
+Nothing is asked of the state of $R$ and $S$: before the cut the device may have been locked to anything. A memory in the surroundings is allowed if it is counted. The pump is allowed any number of quanta; those that arrive after $s$ are input, those that are inside at $s$ are store.
 
 $A$ is any operator on $R$ with $[A,A^\dagger]=1$, for instance a wave packet of the beam. $B=\sum_j\int_{t>s}g_j^*(t)b_j(t)\,\dd t$ is a wave packet of the later beam, $\norm g=1$, so $[B,B^\dagger]=1$. (As usual for light in a narrow band, wave packets may end exactly at the cut; the corrections are of the order of one over the number of optical periods in them.) We write $\ev\cdot$ for the mean in the joint state, $N_A=\ev{A^\dagger A}$ and $N_B=\ev{B^\dagger B}$, both finite. Losses between device and detector can be put into the device; the law then holds with the photon numbers after the loss.
 
-Let $\cE(Y)$ be the mean of a later operator $Y$ over the inputs, an operator on $S$. $\cE$ is completely positive with $\cE(1)=1$.
+We write all operators at the time of the cut: from here on $B$ is the later mode followed back to $s$; it acts on $S$ and $I$. Let $P_k$ be the projector on $K=k$ and
+\[\alpha_k=\ev{A^\dagger AP_k},\qquad\beta_k=\ev{P_kB^\dagger BP_k},\qquad q_k=\ev{P_k}.\]
 \begin{lemma}\label{lem}
-Let $b=\cE(B)$ and $P_k$ the projector on $K=k$. Then $P_jbP_k=0$ unless $j=k-1$; $\cE(B^\dagger B)$ commutes with $K$; $\ev{A^\dagger B}=\ev{A^\dagger b}$; and
-\[b^\dagger b\le\cE(B^\dagger B),\qquad bb^\dagger\le\cE(BB^\dagger)=\cE(B^\dagger B)+1.\]
+$\sum_k\alpha_k=N_A$, $\sum_k\beta_k=N_B$, $\sum_kq_k=1$, and $\ev{A^\dagger B}=\sum_{k\ge1}\ev{A^\dagger P_{k-1}BP_k}$.
 \end{lemma}
 \begin{proof}
-By (H1)--(H3) the evolution commutes with the total charge and $\rho_I$ with its charge, so $\cE(\ee^{\ii tQ}Y\ee^{-\ii tQ})=\ee^{\ii tK}\cE(Y)\ee^{-\ii tK}$ with $Q$ the charge of everything after the evolution. $B$ lowers $Q$ by one and $B^\dagger B$ leaves it unchanged; this gives the two selection rules. The state is a product between $RS$ and $I$, which gives $\ev{A^\dagger B}=\ev{A^\dagger\cE(B)}$. The inequalities are those of Kadison and Schwarz, $\cE(Y)^\dagger\cE(Y)\le\cE(Y^\dagger Y)$, for $Y=B$ and $Y=B^\dagger$. For the unbounded $B$ use $B_\epsilon=B(1+\epsilon B^\dagger B)^{-1/2}$, which also lowers $Q$ by one, with $B_\epsilon^\dagger B_\epsilon\le B^\dagger B$ and $B_\epsilon B_\epsilon^\dagger\le BB^\dagger$, and let $\epsilon\to0$; the same for $A$. All means converge because $N_A$ and $N_B$ are finite.
+The sums of $\alpha_k$ and $q_k$ are clear, because $\sum_kP_k=1$. By (H1) and (H2) the evolution after $s$ conserves the charge of $S$ and $I$ together, so $B$ lowers this total charge by one. By (H3) the state is a mixture of pure states $\psi$ with a definite charge $m$ of $I$. Then $P_k\psi$ is the part of $\psi$ with the total charge $k+m$, and $BP_k\psi$ has the total charge $k+m-1$. So the vectors $BP_k\psi$ with different $k$ are orthogonal; this gives $\sum_k\beta_k=N_B$. $A$ acts on $R$ only, so $P_jA\psi$ has the total charge $j+m$ and is orthogonal to $BP_k\psi$ unless $j=k-1$; this gives the last formula. $N_A$ and $N_B$ are finite, so $A\psi$ and $B\psi$ exist, and $BP_k\psi$ exists because $B^\dagger B$ commutes with the total charge.
 \end{proof}
 
 \section{One cut}
-Let $s_k=\sin\frac{\pi(k+1)}{n+2}$, so $s_{-1}=s_{n+1}=0$, $s_k>0$ for $0\le k\le n$, and $s_{k-1}+s_{k+1}=2c_ns_k$. Let $q_k=\ev{P_k}$.
+Let $s_k=\sin\frac{\pi(k+1)}{n+2}$, so $s_{-1}=s_{n+1}=0$, $s_k>0$ for $0\le k\le n$, and $s_{k-1}+s_{k+1}=2c_ns_k$.
 \begin{theorem}\label{one}
 For $n\ge1$ let $r=\frac1{2c_n}\sum_{k=1}^nq_k\,s_{k-1}/s_k\in[0,1]$, a number that depends on the store only. Then
 \begin{equation}\label{law}
@@ -99,10 +102,10 @@ For $n=0$, $\ev{A^\dagger B}=0$. The constant $c_n$ is the best one: for each $N
 which is equality with \eqref{law} for $n=1$ and tends to $c_n$ for every $n$ when $N\to\infty$.
 \end{theorem}
 \begin{proof}
-Let $\alpha_k=\ev{A^\dagger AP_k}$, $\beta_k=\ev{\cE(B^\dagger B)P_k}$, $X_k=\abs{\ev{A^\dagger P_{k-1}bP_k}}$. By the lemma $\abs{\ev{A^\dagger B}}\le\sum_{k=1}^nX_k$, $\sum\alpha_k=N_A$, $\sum\beta_k=N_B$. $A$ commutes with $b$ and $P_k$. We use the Cauchy--Schwarz inequality in both orders:
+Let $X_k=\abs{\ev{A^\dagger P_{k-1}BP_k}}$. By the lemma $\abs{\ev{A^\dagger B}}\le\sum_{k=1}^nX_k$. $A$ and $A^\dagger$ commute with $B$ and $P_k$. We use the Cauchy--Schwarz inequality in both orders, and $AA^\dagger=A^\dagger A+1$, $BB^\dagger=B^\dagger B+1$:
 \begin{align*}
-X_k^2&\le\ev{A^\dagger P_{k-1}A}\,\ev{P_kb^\dagger bP_k}\le\alpha_{k-1}\beta_k,\\
-X_k^2=\abs{\ev{(P_{k-1}b)(A^\dagger P_k)}}^2&\le\ev{P_{k-1}bb^\dagger P_{k-1}}\,\ev{P_kAA^\dagger P_k}\le(\beta_{k-1}+q_{k-1})(\alpha_k+q_k).
+X_k^2&\le\ev{A^\dagger P_{k-1}A}\,\ev{P_kB^\dagger BP_k}=\alpha_{k-1}\beta_k,\\
+X_k^2=\abs{\ev{(P_{k-1}B)(A^\dagger P_k)}}^2&\le\ev{P_{k-1}BB^\dagger P_{k-1}}\,\ev{P_kAA^\dagger P_k}=(\beta_{k-1}+q_{k-1})(\alpha_k+q_k).
 \end{align*}
 So $X_k$ is at most the mean of the two roots. For $t>0$ use $2\sqrt{xy}\le ux+y/u$ with $u=ts_k/s_{k-1}$, $x=\alpha_{k-1}$ in the former and $u=ts_{k-1}/s_k$, $x=\alpha_k+q_k$ in the latter case. In the sum over $k$ each $\alpha_k$ and each $\beta_k$ gets the factor $(s_{k-1}+s_{k+1})/s_k=2c_n$, hence
 \[\sum_kX_k\le\frac{c_n}2\Big[t\,(N_A+r)+\frac1t\,(N_B+1-r)\Big],\]
@@ -112,10 +115,15 @@ where we used $\sum_kq_k(s_{k-1}+s_{k+1})/s_k=2c_n$. Minimise over $t$. The last
 \[\ev{A^\dagger B}=\sum_{k=1}^n\hat s_{k-1}\hat s_k\sqrt{(q-k+1)(m+k)}=\sum_{k=1}^n\hat s_{k-1}\hat s_k\sqrt{\big(N+\tfrac12\big)^2-\big(\tfrac{n+1}2-k\big)^2}.\]
 Since $\sum_k\hat s_{k-1}\hat s_k=c_n$ and $\abs{\frac{n+1}2-k}\le\frac{n-1}2$, the bound follows; for $n=1$ the root is $N+\frac12$.
 \end{proof}
-The count is needed at the cut only; while this device hands over, the $m$ pump quanta run through it. The term $1$ is the vacuum and cannot be made smaller, as $n=1$ shows.
+\noindent\textbf{Remark (the store alone).} If the state is a product $\rho_{RS}\otimes\rho_I$, the later mode can be replaced by operators on the store; this was the proof in version~1. Let $\cE(Y)$ be the mean of a later operator $Y$ over the inputs, an operator on $S$. $\cE$ is completely positive with $\cE(1)=1$. For $b=\cE(B)$ one has $P_jbP_k=0$ unless $j=k-1$, $\cE(B^\dagger B)$ commutes with $K$, $\ev{A^\dagger B}=\ev{A^\dagger b}$, and by the inequality of Kadison and Schwarz $b^\dagger b\le\cE(B^\dagger B)$ and $bb^\dagger\le\cE(B^\dagger B)+1$. For a fixed device \eqref{law} for \emph{all} states before the cut is then one matrix inequality,
+\begin{equation}\label{matrix}
+A^\dagger b+b^\dagger A\le c_n\big(A^\dagger A+\cE(B^\dagger B)+1\big).
+\end{equation}
+
+\smallskip The count is needed at the cut only; while this device hands over, the $m$ pump quanta run through it. The term $1$ is the vacuum and cannot be made smaller, as $n=1$ shows.
 
 \begin{theorem}[Mean instead of largest number]\label{mean}
-Let $K$ have the values $0,1,2,\dots$ without an upper end. Put $W=N_A+N_B+1$ and $M=\big(\ev{A^\dagger AK}+\ev{\cE(B^\dagger B)K}+\ev K\big)/W$. Then
+Let $K$ have the values $0,1,2,\dots$ without an upper end. Put $W=N_A+N_B+1$ and $M=\frac1W\sum_kk\,(\alpha_k+\beta_k+q_k)$. Then
 \[\abs{\ev{A^\dagger B}}\le\frac W2f(M),\qquad f(M)=\inf_{v>-1}\frac{v+1+M}{j_{v,1}},\]
 with $j_{v,1}$ the smallest positive zero of the Bessel function $J_v$. For $M\to\infty$, $1-f(M)=(0.9468+o(1))/M^2$.
 \end{theorem}
@@ -220,16 +228,53 @@ Each charging event leaves a quantum in a pump field at its time. These fields a
 
 \section{Numbers}\label{num}
 All numbers here are floating point; the programs are in the folder of this paper (\PaperDataLink).
-For a fixed device \eqref{law} for \emph{all} states before the cut is one matrix inequality, $A^\dagger b+b^\dagger A\le c_n(A^\dagger A+\cE(B^\dagger B)+1)$. \texttt{one\_cut.py} tests it for $360$ random devices with $n=1,\dots,6$ and inner states: no violation, largest ratio of the two sides $.95$; climbing from random starts reaches $1.000000$ for $n=1$ and $.996$ for $n=2$, never more than $1$; the device of Theorem~\ref{one} reaches $1$ up to $2\cdot10^{-6}$ for $n=2$ and $m=300$. Controls that must fail do fail: an outside oscillator, a device that does not conserve charge, a store counted one quantum too small, a smaller vacuum term, and one lamp before and after the cut.
+\texttt{one\_cut.py} tests the matrix inequality \eqref{matrix} for $360$ random devices with $n=1,\dots,6$ and inner states: no violation, largest ratio of the two sides $.95$; climbing from random starts reaches $1.000000$ for $n=1$ and $.996$ for $n=2$, never more than $1$; the device of Theorem~\ref{one} reaches $1$ up to $2\cdot10^{-6}$ for $n=2$ and $m=300$. Controls that must fail do fail: an outside oscillator, a device that does not conserve charge, a store counted one quantum too small, a smaller vacuum term, and one lamp before and after the cut.
+
+\texttt{inputs.py} tests Theorem~\ref{one} under the condition (H3) as it is now, in the whole space of $R$, $S$ and $I$, where past, store and inputs may be entangled inside one charge of the inputs: $504$ cases with $n=1,2,3$, no violation, largest ratio of the two sides $1.000000$ for $n=1$ and $.996$ for $n=2$. Control: with coherence between different charges of the inputs the ratio reaches $1.82$ for $n=1$ and $1.29$ for $n=2$.
 
 \texttt{beams.py} solves the equations of rows of atoms. With rates $1,R,R^2$, $R=10^4$, the peaks are $0.75000$, $1.92184$, $3.75280$ for $n=1,2,3$; Theorem~\ref{chain} gives $0.75$, $1.921875$, $3.752930$ in the limit. $240$ random stationary devices with inner states obey \eqref{growth} and Theorem~\ref{any}; the largest ratio in \eqref{growth} is $.54$, so random devices are far from the limit. Climbing with two inner states per level for $n=1$ ends at $\cC=1.000000$. Controls: an atom driven from outside violates \eqref{growth}, and a ladder of $16$ quanta counted as $1$ or $2$ does.
 
 \texttt{tables.py} makes Table~\ref{tab}, computes $f$ in two ways, and searches for the best ladders, that is devices with one state per level and rates $k\to k-1$ into the beam and $k-1\to k$ for the pump. They reach $\cC=1.000$, $3.509$, $8.444$, $16.88$, $113.5$, $400.0$ for $n=1,2,3,4,8,12$, which is $0.21$ of the limit for $n=2$ and $0.13$ for $n=12$. In the growth law \eqref{growth} itself the two sides come closer: the largest ratio over all filters is $.54$, $.68$, $.77$, $.83$ for $n=1,2,3,4$ and $.96$ for $n=12$.
 
+\section{The formal proof}\label{formal}
+\textbf{What is proved.} The folder \texttt{lean} contains a proof of Theorem~\ref{one} in Lean~4 \cite{Lean} with the library Mathlib \cite{Mathlib}. It holds for every complex Hilbert space, in which $R$, $S$ and $I$ live together, and for unbounded modes $A$ and $B$ with their domains. The main definitions and the statement (file \texttt{Handover/Statement.lean}; comments and some fields are left out):
+{\footnotesize
+\begin{alltt}
+structure Mode (H) where
+  dom : Submodule \(\mathbb{C}\) H   -- dense
+  a  : dom \(\to\)\(\sb{l}\)[\(\mathbb{C}\)] H
+  ad : dom \(\to\)\(\sb{l}\)[\(\mathbb{C}\)] H   -- the adjoint of a
+  ccr : \(\forall\) x y : dom, \(\langle\)ad x, ad y\(\rangle\) = \(\langle\)a x, a y\(\rangle\) + \(\langle\)x, y\(\rangle\)
+structure Cut (n : \(\mathbb{N}\)) (H) where
+  A : Mode H
+  B : Mode H
+  P : Fin (n + 1) \(\to\) H \(\to\)L[\(\mathbb{C}\)] H   -- "the store holds k quanta"
+  Q : \(\mathbb{Z}\) \(\to\) H \(\to\)L[\(\mathbb{C}\)] H   -- "the inputs have the charge m"
+  P_sum : \(\sum\) k, P k = 1   -- P, Q: commuting projections; A commutes with P k, Q m and B
+  charge : \(\forall\) (M : \(\mathbb{Z}\)) (x : B.dom), \(\exists\) h : total P Q M x \(\in\) B.dom,
+    B.a \(\langle\)total P Q M x, h\(\rangle\) = total P Q (M - 1) (B.a x)
+def OneCut : Prop :=
+  \(\forall\) (H : Type u) [NormedAddCommGroup H] [InnerProductSpace \(\mathbb{C}\) H] [CompleteSpace H]
+    (n : \(\mathbb{N}\)) (C : Cut n H) (\(\iota\) : Type v) (\(\omega\) : State C \(\iota\)),
+    0 \(\le\) \(\omega\).r \(\wedge\) \(\omega\).r \(\le\) 1 \(\wedge\)
+    \(\|\)\(\omega\).coh\(\|\) \(\le\) c n * \(\surd\)((\(\omega\).NA + \(\omega\).r) * (\(\omega\).NB + 1 - \(\omega\).r)) \(\wedge\)
+    c n * \(\surd\)((\(\omega\).NA + \(\omega\).r) * (\(\omega\).NB + 1 - \(\omega\).r)) \(\le\) c n * ((\(\omega\).NA + \(\omega\).NB + 1) / 2)
+theorem one_cut : OneCut
+\end{alltt}}
+\noindent Here \texttt{total P Q M} is the projection on the charge $M$ of store and inputs together, so \texttt{charge} says that $B$ lowers it by one. A \texttt{State} is a density operator $\sum_i\ket{\Psi_i}\langle\Psi_i|$ with finite photon numbers in which each $\Psi_i$ has a definite charge of the inputs; this is (H3). \texttt{coh} is $\ev{A^\dagger B}$, and \texttt{NA}, \texttt{NB}, \texttt{r}, \texttt{c n} are $N_A$, $N_B$, $r$, $c_n$.
+
+Also proved are: the device and the best constant (\texttt{Device}, \texttt{BestConstant}); equality for $n=1$ (\texttt{OneQuantum}); that the bound with $c_n$ is false for a store with $n+1$ quanta (\texttt{Control}); that $c_n$ grows strictly to $1$ (\texttt{LargeStores}). For beams: from the inequality \eqref{law} for the exponential modes follow \eqref{growth} and its monotone form (\texttt{Growth}); for a Lorentzian line \eqref{growth} holds for all $y>0$ exactly if $1+2\cC\le\cot^4\frac\pi{2(n+2)}$ (\texttt{LorentzAlgebra}, \texttt{LorentzBeam}). For bounded operators: the remark after Theorem~\ref{one} (\texttt{OneCutStore}, \texttt{MapLemma}).
+
+\smallskip\noindent\textbf{What is not in Lean.} (i) That a wave packet of a real beam is a \texttt{Mode}, that $A$ commutes with everything on the side of the device, and that the evolution after the cut conserves the charge. These are the hypotheses in \texttt{Cut}. (ii) That a density operator which commutes with the charge of the inputs is a sum of $\ket{\Psi_i}\langle\Psi_i|$ as above (the spectral theorem). (iii) That the exponential modes of a stationary beam have the photon number $N_y$ and the coherence $2y\int_0^\infty\tau\ee^{-y\tau}G(-\tau)\dd\tau$: this is a hypothesis of \texttt{Growth} and \texttt{LorentzBeam}. (iv) The remark after Theorem~\ref{one} for unbounded operators. (v) Theorems~\ref{mean}, \ref{any}, \ref{chain} and~\ref{none}, parts (b) and (c) of Corollary~\ref{lor}, its formula for large $n$, Table~\ref{tab}, and Section~\ref{test}.
+
+\smallskip\noindent\textbf{Does the formal statement say what it should?} An AI system that had not written the files compared the definitions and statements with this paper and found no contradiction; after that the file of statements was changed only by \texttt{LargeStores} and by comments. The hypotheses are not empty: \texttt{Device} gives a cut with two exact modes for every $n\ge1$, and the file \texttt{Example.lean} has examples for the other hypotheses. Its example of a beam (one quantum, a Lorentzian line with $\cC=\frac12$) gives a cut with the right three numbers for each $y$, not one device that emits the whole beam.
+
+\smallskip\noindent\textbf{Axioms and check.} The proof has nine files with about $2200$ lines. Lean reports for all $14$ statements listed in \texttt{Check.lean} only the three usual axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; \texttt{sorry} and \texttt{native\_decide} do not occur. All files were compiled from nothing with Lean 4.35.0 and Mathlib v4.35.0, one after the other, and then checked a second time by the kernel alone (\texttt{leanchecker}); each needs less than $0.5$ GB of memory of its own. To repeat this, go to the folder \texttt{lean} and run \texttt{lake exe cache get} (compiled Mathlib, several GB), \texttt{lake build}, \texttt{lake env lean Check.lean} and \texttt{lake env leanchecker Handover.OneCut}. Our compiled Mathlib was already there, so the command \texttt{lake exe cache get} was not tried for this folder.
+
 \section{Earlier work}\label{known}
 The idea to compare the beam before a cut with the beam after it, and to limit this by what the laser stores, is that of Baker, Saadatmand, Berry and Wiseman \cite{Baker}. They prove $\cC\lesssim2.9748\,\mu^4$ for large mean number $\mu$ if the coherence functions of the beam, $g^{(1)}$ and $g^{(2)}$, are close to those of an ideal laser, and give devices with $\cC\propto\mu^4$. In 2022 the conditions were relaxed, with $\cC=O(\mu^4)$ without a constant \cite{Ost1,Ost2}; in 2025 the constant became $1.1156$ for an ideal beam \cite{Ost3}. Our constant for a mean, $2.231\,M^4$, is exactly twice as large and needs the photon-weighted mean; for an ideal laser beam theirs is the better one. What we add is finite $n$, any intensity correlations, any line, and the exact maximum for one cut. A superradiant laser with $\cC\propto\mu^{8/3}$ was proposed in November 2026 \cite{Som}.
 
-The number $\cos\frac\pi{n+2}$ is well known: it is the largest mean of the phase factor for a state with at most $n$ quanta, used by Bartlett, Rudolph, Spekkens and Turner \cite{BRST} for a bounded phase reference, and the bound of Haagerup and de la Harpe \cite{HH} for $\abs{\langle x,Tx\rangle}$ when $T$ is a contraction with $T^{n+1}=0$. What is not in these works is the step to two emitted modes with any photon numbers, where the map $b$ is not a contraction and the past may weight the store in any way; the two orders in the proof of Theorem~\ref{one} are needed for this.
+The number $\cos\frac\pi{n+2}$ is well known: it is the largest mean of the phase factor for a state with at most $n$ quanta, used by Bartlett, Rudolph, Spekkens and Turner \cite{BRST} for a bounded phase reference, and the bound of Haagerup and de la Harpe \cite{HH} for $\abs{\langle x,Tx\rangle}$ when $T$ is a contraction with $T^{n+1}=0$. What is not in these works is the step to two emitted modes with any photon numbers, where $B$ is not a contraction and the past may weight the store in any way; the two orders in the proof of Theorem~\ref{one} are needed for this.
 
 Clocks with a store of finite dimension $d$ ask a similar question: Yang and Renner \cite{YR} show that the sharpness of a time signal from a device of dimension $d$ grows at most like $d^2$, and Woods, Silva, P\"utz, Stupar and Renner \cite{Woods} that quantum clocks come close to this. There the dimension is limited and inner states count; here only the charge is limited, and the quantity is the coherence of a field. Conservation laws limit measurements (Wigner, Araki, Yanase; Ozawa \cite{Oz}), and covariant maps cannot create the modes of asymmetry of a state \cite{MS}; we found no bound for field modes with their photon numbers there. That optical coherence can be described without a true phase was stressed by M\o lmer \cite{Mol}; our statement is about $\ev{A^\dagger B}$ and does not depend on that choice.
 
@@ -252,6 +297,8 @@ We searched Crossref and DataCite with $42$ queries, $8170$ titles of November a
 \bibitem{Mol} K. M\o lmer, Optical coherence: a convenient fiction, \emph{Phys. Rev. A} 55 (1997) 3195. Not read.
 \bibitem{Gar} C. W. Gardiner, Driving a quantum system with the output field from another driven quantum system, \emph{Phys. Rev. Lett.} 70 (1993) 2269. Not read.
 \bibitem{Carm} H. J. Carmichael, Quantum trajectory theory for cascaded open systems, \emph{Phys. Rev. Lett.} 70 (1993) 2273. Not read.
+\bibitem{Lean} L. de Moura, S. Ullrich, The Lean 4 theorem prover and programming language, in: Automated Deduction -- CADE 28, Springer (2021) 625.
+\bibitem{Mathlib} The mathlib community, The Lean mathematical library, in: Certified Programs and Proofs (CPP 2020), ACM (2020) 367.
 \bibitem{Mucci} M. Mucci et al., A superconducting quantum circuit single artificial atom maser, arXiv:2604.05105 (2026).
 \end{thebibliography}
 \end{document}
