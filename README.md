@@ -314,6 +314,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Josephson's cosine law with one error bound for contacts of every area: lattice electrons with pair hopping, and arrays of rotors | `josephson-law-for-every-area/` | complete |
 | A weak magnetic field stays out of the bulk of a thick slab above zero temperature: proofs for a designed electron model and for hard-core pairs | `meissner-effect-with-a-surface/` | complete |
 | Electrons that only repel each other expel a weak magnetic field: a proof at temperature zero for a designed crystal, with the field on every face | `meissner-from-repulsion/` | complete |
+| Repulsion between neighbours orders the charges of a half-filled ring of electrons, for every on-site force | `repulsion-orders-the-charges/` | complete |
 
 More papers are added when their last checks are done.
 
