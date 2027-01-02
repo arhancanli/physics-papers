@@ -1,0 +1,513 @@
+% The author line and the link to the programs are set here.
+\newcommand{\PaperAuthor}{Arhan Canli}
+\newcommand{\PaperDataLink}{\url{https://github.com/arhancanli/physics-papers/tree/main/three-protons-not-a-line}}
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{ragged2e}
+\usepackage{amssymb,mathtools,booktabs,array,xcolor,microtype,enumitem,graphicx,tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\half}{\tfrac12}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\rtw}{r_{12}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Ro}{R_0}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\title[With fixed protons the ion H$_3^+$ is not linear]{With fixed protons the ion $\mathrm H_3^+$ is not linear:\\ a computer-assisted proof}
+\author{\PaperAuthor}
+\date{2 January 2027}
+\subjclass[2020]{Primary 81V55; Secondary 81Q10, 35P15, 65G30}
+\keywords{trihydrogen cation, molecular geometry, Born--Oppenheimer energy, lower bounds for eigenvalues, virial theorem, computer-assisted proof, interval arithmetic}
+\raggedbottom
+\begin{document}
+\begin{abstract}
+Two electrons hold three protons together: this is the ion $\mathrm H_3^+$. In which arrangement do the protons lie when the energy is lowest? Computations have given an equilateral triangle for decades. A computation of this kind, however, gives energies from above and at finitely many arrangements; it does not exclude that some arrangement on a line lies lower. We prove with computer assistance that none does. The protons are held fixed at three distinct points, the two electrons repel each other with their full Coulomb force, and $E$ is the lowest energy of the electrons together with the repulsion of the protons. Then every arrangement of the three protons on one line, at all distances, has $E>-1.3433$ hartree, while a triangle with three sides between $1.65$ and $1.65002$ Bohr radii has $E\le-1.343606$ hartree. The minimum of $E$ over all arrangements exists, and every arrangement at which it is reached is a genuine triangle. In short: with fixed protons, $\mathrm H_3^+$ is not linear.
+
+Limits: ``not linear'' does not mean ``equilateral''. We do not prove that the lowest triangle is equilateral, nor that it is the only one, nor how far it is from a line. The protons do not move, so there are no vibrations and no rotations, and there are no relativistic effects. The numbers are not new; what is added is the proof.
+
+The key steps are lower bounds for the energy with the full repulsion of the electrons at $146$ arrangements, and an inequality, based on the virial theorem, by which each of them excludes a whole neighbourhood of arrangements. Every bound at the $146$ arrangements is certified by two programs that share the trial functions and the mathematics of this paper. The proofs in this paper were made by AI systems; no human specialist has checked them.
+\end{abstract}
+\maketitle
+
+\section{The question and the result}
+\subsection{The model}
+We use atomic units: lengths in Bohr radii ($0.529177$\,\AA), energies in hartree ($27.2114$\,eV). Three protons sit at distinct points $A_1,A_2,A_3\in\R^3$; we write $X=(A_1,A_2,A_3)$ and call $X$ an \emph{arrangement}. For electrons at $x_1,x_2\in\R^3$ let $\rtw=\abs{x_1-x_2}$ and
+\begin{equation}\label{H}
+H(X)=h_1+h_2+\frac1{\rtw}+U(X),\quad h=-\half\Delta-\sum_{K=1}^3\frac1{\abs{x-A_K}},\quad U(X)=\sum_{K<L}\frac1{\abs{A_K-A_L}},
+\end{equation}
+as an operator on $L^2(\R^6)$, where $h_i$ is $h$ for the electron $i$. Let
+\[
+E(X)=\inf\operatorname{spec}H(X).
+\]
+$E(X)$ depends only on the three distances between the protons. In the Born--Oppenheimer picture \cite{BO} the protons, which are $1836$ times heavier than the electrons, move slowly in the potential $E$, and the \emph{shape} of the molecule is the arrangement at which $E$ is smallest.
+
+\subsection{The result}
+\begin{theorem}\label{main}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item If the three protons lie on one line, then $E(X)>-1.3433$. This holds for every arrangement on a line, at all distances.
+\item The triangle $X_*$ with the corners $(0,0)$, $(1.65,0)$, $(0.825,\,1.428955078125)$ has $E(X_*)\le-1.343606$. Its sides are $1.65$ and twice $1.65001\ldots$
+\item The minimum of $E$ over all triples of distinct points is attained, and no arrangement at which it is attained lies on a line.
+\end{enumerate}
+\end{theorem}
+The infimum is taken over all functions of the two positions. It is reached by a function that is symmetric in $x_1,x_2$ (Lemma~\ref{setting}), so the ground state is a spin singlet; states with parallel spins have energies that are not lower.
+
+So in this model $\mathrm H_3^+$ has a shape, and the shape is not linear. The proved difference between the lines and the triangle is $0.0003$ hartree, about $8$ millielectronvolts. This is a bound that is sufficient and not an estimate of the true difference: the best trial function that we have for a line gives about $-1.277$, at $a=b=1.54$ in the notation of Figure~\ref{geo} (floating point), so the true difference is about $0.066$ hartree, or $1.8$ electron volts. Figure~\ref{map} shows the certified lower bounds.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.35]
+\draw[gray] (-1.65,0) -- (3.0,0);
+\foreach \x in {-1.375,0,2.35} \fill[red!65!black] (\x,0) circle (2.4pt);
+\node[above,font=\small] at (-1.375,.08) {$A$};\node[above,font=\small] at (0,.08) {$B$};\node[above,font=\small] at (2.35,.08) {$C$};
+\draw[<->,>=stealth] (-1.33,-.25) -- (-.04,-.25) node[midway,below,font=\small] {$a$};
+\draw[<->,>=stealth] (.04,-.25) -- (2.31,-.25) node[midway,below,font=\small] {$b\ge a$};
+\node[font=\small] at (.5,-.95) {on a line: $E>-1.3433$ for all $a,b$};
+\begin{scope}[shift={(5.2,-.35)}]
+\draw[gray] (0,0) -- (1.65,0) -- (.825,1.429) -- cycle;
+\foreach \p in {(0,0),(1.65,0),(.825,1.429)} \fill[red!65!black] \p circle (2.4pt);
+\node[below,font=\small] at (.825,-.02) {$1.65$};
+\node[font=\small] at (.825,-.6) {triangle $X_*$: $E\le-1.343606$};
+\end{scope}
+\end{tikzpicture}
+\caption{The two arrangements that are compared. Every arrangement on a line has, after a reflection, two neighbouring distances $a\le b$. The proof has to treat all of them.}\label{geo}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{map.pdf}
+\caption{(a) The arrangements on a line, $a\le b$ (both axes logarithmic). Dots: the $146$ arrangements at which a lower bound for $E$ is certified by both programs; colour: how far this bound lies above the certified energy $-1.343606$ of the triangle. Small cells: the $4756$ rectangles of the covering. In a blue cell the proof uses a two-electron function, in a grey cell only levels of one electron. A dot is a bound for $E$ at one point; a cell is a set of arrangements that are excluded as places of a minimum $\le-1.3433$ (Lemma~\ref{node}); it is not a set on which $E$ is bounded by the colour of a dot. Beyond $b=19$ or $20$ Section~\ref{sec:far} applies, below $a=1/8$ Lemma~\ref{setting}. (b) The same lower bounds (filled) and, where they were computed, the energies of the trial functions (open; floating point, upper bounds) against the length $a+b$. Bounds above $-0.9$ are not drawn.}\label{map}
+\end{figure}
+
+\subsection{What is not shown}\label{sec:limits}
+The words ``the shape of $\mathrm H_3^+$'' may suggest more than Theorem~\ref{main} says.
+\begin{itemize}[leftmargin=1.6em]
+\item \emph{Not equilateral, not unique.} We prove that the lowest arrangement is not on a line. We do not prove that it is an equilateral triangle, that there is only one such triangle, or how much it is bent. The triangle in (b) is nearly equilateral; it is an example with a low energy and is not claimed to be the minimum.
+\item \emph{Local minima.} The argument uses the global minimum over all lines. It does not say that $E$ has no local minimum on a line, or how $E$ behaves between a line and the triangle.
+\item \emph{Fixed protons.} Vibrations, rotations and the accuracy of the Born--Oppenheimer picture are not treated. In nature the protons move; about the quantum state of the three moving protons nothing is said here (for its existence see \cite{Dil}).
+\item \emph{No relativistic or radiative effects}, protons as points, ground state only. No other molecule.
+\item \emph{No new digits.} The computed energy of the triangle is $-1.3438$ (Section~\ref{sec:prior}).
+\item \emph{Two imported numbers.} For a far proton we use lower bounds for the energy of two protons with two electrons and with one electron from two earlier papers of the author \cite{Two,One}, which are also computer-assisted and were not checked by human specialists either.
+\item \emph{Computer-assisted.} The proof is as reliable as the written argument and the programs (Section~\ref{sec:prog}). Nothing is verified in a proof assistant.
+\end{itemize}
+
+\subsection{Why computed energies do not decide the question}
+The usual energies come from trial functions and are upper bounds. For the triangle this is what is needed, and (b) is easy. For a line it is useless: one has to know that no function, however complicated, reaches a lower energy, and this at every one of a two-parameter family of arrangements that is not bounded. Two gaps have to be closed: from upper to lower bounds at one arrangement, and from finitely many arrangements to all of them.
+
+A symmetry argument does not help. For one electron the electronic part of the energy decreases when the nuclei approach each other \cite{LS,Lieb}, but the repulsion of the protons works in the opposite direction, and on the line as well as in the triangle the molecule is a compromise. The proof has to use numbers.
+
+\subsection{The three steps}\label{sec:steps}
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \emph{A lower bound at one arrangement} (Sections~\ref{sec:lower} and \ref{sec:levels}). In $H-z$ the repulsion $1/\rtw$ and a thousandth part of the kinetic energy are positive; the rest separates into two problems of one electron. If the rest has at most $N$ negative directions, and an explicit quadratic form is negative on $N$ trial functions, then $E\ge z$. The error is quadratic in the residual of the trial functions. This uses an idea that goes back to Bazley \cite{Baz}.
+\item \emph{From one arrangement to its neighbourhood} (Section~\ref{sec:node}). Suppose the minimum over all lines were $m\le-1.3433$, reached at $X_0$. At a minimum the virial theorem gives the kinetic energy exactly, $T=-m$, and all first derivatives with respect to the positions of the protons vanish. Moving the electrons together with the protons from $X_0$ to a neighbouring arrangement $X_1$ then raises the energy at most by a quadratic amount. So $E(X_1)$ is below an explicit number $v$. A certified bound $E(X_1)>v$ is a contradiction, and $X_1$ excludes all $X_0$ in a neighbourhood. No interpolation between arrangements is needed.
+\item \emph{The rest} (Sections~\ref{sec:cover} and \ref{sec:far}). $4756$ rectangles around the $146$ arrangements cover the region of moderate distances. If one proton is at a distance of at least $20$ from both others, at most two electrons are left for the other two protons, and the energy of the hydrogen molecule is a lower bound with small corrections. If two protons are closer than $0.13$, their repulsion decides.
+\end{enumerate}
+
+\subsection{Earlier work}\label{sec:prior}
+\emph{Numerical.} The electronic structure of the ion was treated by Coulson \cite{Cou} in 1935. In 1964 Christoffersen, Hagstrom and Prosser \cite{CHP}, Conroy \cite{Con} and Christoffersen \cite{Chr} computed energies for several arrangements; the last paper reports a deep minimum at the bond angle $60^\circ$ and the equilateral triangle with side $1.6575$ and energy $-1.33264$ as the most stable geometry (we have read the abstract). Later work gives the energy near the side $1.65$ with about nine digits, about $-1.343836$ (Pavanello and Adamowicz \cite{PA}, and with co-workers \cite{PTLA}); simple functions with few parameters reach $-1.34159$ \cite{TLM}. Experiments: the infrared spectrum of Oka \cite{Oka} and the explosion of fast ions in a foil \cite{Gai}. All computed energies are upper bounds or numbers without an error bound. None of this is in doubt here; it is the reason to expect Theorem~\ref{main}.
+
+\emph{Proofs.} For one electron Lieb and Simon \cite{LS} (two nuclei, 1978) and Lieb \cite{Lieb} (several nuclei, 1982) proved that the electronic part of the energy does not decrease when the nuclei move apart. That molecules have an equilibrium arrangement at all, for neutral systems and under conditions, is the subject of work on compactness by Lieb and Thirring \cite{LT}, Lewin \cite{Lew} and Anapolitanos and Lewin \cite{AL}; for the present system it is elementary (Section~\ref{sec:far}). The curves of two protons with one and with two electrons, and that each has exactly one minimum, are treated in \cite{One,Two} (25 and 30 December 2026). For $\mathrm H_3^+$ itself Dilker \cite{Dil} (23 December 2026, a preprint with a computer-assisted proof, not peer reviewed) states another theorem, on stability: with all five particles moving and at the physical masses, the ion has a bound state below every threshold for breaking up. An upper bound of $-1.311891$ hartree for the energy is compared with a lower bound of $-1.2586229$ hartree for all thresholds; deuterons, tritons and mixtures are included. The summary makes no statement on the arrangement of the protons. We have read the summary and have not checked the proof. The two results are independent: there the protons move and nothing is said about a shape, here they are fixed and nothing is said about the moving system. Eriksson \cite{Eri} (29 December 2026, not peer reviewed) counts the stationary points for one electron and two equal charges (we have read the abstract). Lower bounds of the kind of Section~\ref{sec:lower} are due to Bazley \cite{Baz} and Bazley and Fox \cite{BF}; certified energies for one electron are in Liu \cite{Liu}. The virial theorem from scaling is due to Fock \cite{Fock}, its use for molecules to Slater \cite{Sla}; moving trial functions with the nuclei is a known tool, see Hunziker \cite{Hun}. Problem 12 in Simon's list of open problems \cite{Sim} asks whether the present techniques for determining molecular configurations can be justified from first principles. Our theorem is a statement about one molecule and does not answer this question.
+
+\emph{Search.} On 30 and 31 December 2026 and on 2 January 2027 we searched DataCite and Crossref (preprints and journals, about fifty word lists, and the records registered in DataCite since 28 October 2026 by groups of words; mostly titles were read), public repositories, issues and pull requests on GitHub, the arXiv listings from November 2026 to 1 January 2027 in mathematical physics, chemical physics, atomic physics, computational physics and spectral theory, a collection of papers written by AI systems (airr.science), and the web for a proof that a molecule with three nuclei and more than one electron is not linear, or of any proved shape of $\mathrm H_3^+$. We found none. Besides \cite{Dil}, the nearest neighbour is an entry in the public collection Physics Commons (issue 2504, 19 December 2026) on attained reaction paths for neutral molecules, after \cite{AL}; it concerns another question. Some indexes (HAL, OpenAlex) were not searched, and a limited search does not show that none exists. Older papers are cited from their bibliographic records and abstracts.
+
+\section{Setting}\label{sec:setting}
+Throughout, $T_i=-\half\Delta_i$, $V=\sum_{i,K}1/\abs{x_i-A_K}$, $W=1/\rtw$, so that $H=T_1+T_2-V+W+U$. We write $\Ro=1.3433$.
+\begin{lemma}\label{setting}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item If $d$ is the smallest distance between two protons, then $E(X)>\frac1d-9$. In particular $E(X)>-1.3433$ if $d\le0.1305$.
+\item $E$ is continuous on the set of triples of distinct points.
+\item $E(X)$ is a simple eigenvalue below the essential spectrum of $H(X)$. Its normalised eigenfunction can be chosen positive; it is symmetric in $x_1,x_2$ and, if the protons lie on a line, invariant under rotations about this line.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) $\frac13T-\frac1{\abs{x-A_K}}\ge-\frac32$, because $\kappa T-1/r\ge-1/(2\kappa)$. The sum over $K$ gives $h\ge-\frac92$, and $W\ge0$, $U>1/d$. For $d\le0.1305$ the bound is above $-1.3372$.
+
+(ii) If the protons move by at most $\delta$, then by Hardy's inequality $r^{-2}\le8T$
+\[
+\Bigl|\frac1{\abs{x-A}}-\frac1{\abs{x-A'}}\Bigr|\le\frac{\delta}{\abs{x-A}\,\abs{x-A'}}\le\frac\delta2\Bigl(\frac1{\abs{x-A}^2}+\frac1{\abs{x-A'}^2}\Bigr)\le8\delta\,T .
+\]
+So the two operators differ by at most $24\delta(T_1+T_2)$ and the change of $U$. As in (i), $\frac12T-\sum_K\abs{x-A_K}^{-1}\ge-9$, hence $T_1+T_2\le2(H+18)$, and near the bottom of the spectrum the kinetic energy is bounded. This gives continuity.
+
+(iii) $h$ has a ground state $\varphi>0$ with energy $e_1$, and the essential spectrum of $H(X)$ begins at $e_1+U$ \cite[Theorem XIII.17]{RS}. Let $g_L(x)=L^{-3/2}g(x/L)$ with $g$ smooth, normalised, radial and supported in $1<\abs x<2$. In the state $\varphi(x_1)g_L(x_2)$ and for $L>\max\abs{A_K}$, Newton's theorem gives for the second electron the attraction $-3\av{1/\abs x}$ and a repulsion of at most $\av{1/\abs x}$, both of order $1/L$, while its kinetic energy is of order $1/L^2$. So $E(X)<e_1+U$ (this is a case of the theorem of Zhislin). Positivity and simplicity: \cite[Section XIII.12]{RS}. A simple positive eigenfunction has every symmetry of $H(X)$.
+\end{proof}
+
+\noindent\emph{Proof of Theorem~\ref{main}(b).} Correlated Gaussian functions, defined in Section~\ref{sec:gauss}, give explicit integrals. The trial function has $1066$ terms, found in floating point; its exponents, centres and coefficients are in the file \texttt{records/triangle.txt}. The quotient $\av{\psi,H\psi}/\norm\psi^2$ is evaluated with error bounds by two programs; both give $E(X_*)\le-1.34360634$. \qed
+
+\section{A lower bound at one arrangement}\label{sec:lower}
+\subsection{The comparison}
+Fix $X$ on a line, a number $z$, and $\eps=1/1000$. Put $\lambda=z-U(X)$ and
+\begin{equation}\label{split}
+H(X)-z=A+B,\qquad A=(1-\eps)(T_1+T_2)-V-\lambda,\qquad B=\frac1{\rtw}+\eps(T_1+T_2)>0 .
+\end{equation}
+$A$ contains no interaction of the electrons. Let $\mathcal S$ be the space of functions that are symmetric in $x_1,x_2$ and invariant under rotations about the line. By Lemma~\ref{setting}(iii) it is enough to consider $H(X)$ on $\mathcal S$. A form has \emph{at most $N$ negative directions} on $\mathcal S$ if it is not negative definite on any subspace of dimension $N+1$.
+\begin{lemma}\label{baz}
+Let $A$ have at most $N$ negative directions on $\mathcal S$, and let $\mathcal M\subset\mathcal S$ be a space of dimension $N$ in the domain of $H$, on which
+\begin{equation}\label{neg}
+\av{\psi,A\psi}+\av{A\psi,B^{-1}A\psi}<0\qquad(0\ne\psi\in\mathcal M).
+\end{equation}
+Then $E(X)\ge z$.
+\end{lemma}
+\begin{proof}
+Suppose $\av{\phi,(A+B)\phi}<0$ for some $\phi\in\mathcal S$; let $w^2=\av{\phi,B\phi}$, so $\av{\phi,A\phi}<-w^2$. For $\psi\in\mathcal M$ let $p=-\av{\psi,A\psi}$ and $q^2=\av{A\psi,B^{-1}A\psi}$, so $p>q^2$ if $\psi\ne0$, and $\abs{\av{A\psi,\phi}}\le qw$. For $c\in\mathbb C$, unless $\psi=0$ and $c=0$,
+\[
+\av{\psi+c\phi,A(\psi+c\phi)}\le-p+2qw\abs c-w^2\abs c^2=-(p-q^2)-(q-w\abs c)^2,
+\]
+with a strict inequality if $c\ne0$; so the left side is negative. If $\phi$ were in $\mathcal M$, then for $\psi=\phi$ we had $p>w^2$, $p>q^2$ and $p\le qw$, a contradiction. So $A$ is negative on a space of dimension $N+1$, against the assumption.
+\end{proof}
+Let $\rho=(H(X)-z)\psi$ be the residual. Since $A\psi=\rho-B\psi$, the left side of \eqref{neg} equals $\av{\rho,B^{-1}\rho}-\av{\rho,\psi}$. For any splitting $\rho=\rho_1+\rho_2$
+\begin{equation}\label{two}
+\av{\rho,B^{-1}\rho}\le\int\rtw\,\rho_1^2+\av{\rho_2,(\eps(T_1+T_2))^{-1}\rho_2},
+\end{equation}
+because $\av{\rho,(P+Q)^{-1}\rho}\le\av{\rho_1,P^{-1}\rho_1}+\av{\rho_2,Q^{-1}\rho_2}$ for positive $P,Q$. The part $\rho_2$ is small and arises from the next step.
+
+\subsection{The Coulomb attraction as a sum of Gaussians}\label{sec:gsum}
+The integral of $\rtw\,\rho^2$ contains products of two attractions, for which there is no simple closed formula. We replace $1/r$ by a sum $C(r)$ of Gaussians and put the difference $\Delta(r)=\frac1r-C(r)$ into $\rho_2$. The start is
+\[
+\frac1r=\frac2{\sqrt\pi}\int_{-\infty}^\infty e^{u}\exp(-r^2e^{2u})\dd u\approx\sum_{j\in\mathbb Z}w_je^{-p_j^2r^2},\qquad w_j=\frac{2H}{\sqrt\pi}p_j ,
+\]
+with $p_j=e^{jH}$ (program A) or $p_j=e^{(j+1/2)H}$ (program B). By Poisson's formula and $\abs{\Gamma(\half+iy)}^2=\pi/\cosh\pi y$ the relative error of the infinite sum is at most $\eta=2\sum_{k\ge1}\cosh(\pi^2k/H)^{-1/2}$, less than $5\cdot10^{-5}$ for the values $H=0.45$ and $H=0.42$. The sum is cut off above. Below, the terms with $j<J$ are replaced, in program A by the constant $c=\sum_{j<J}w_j$, and in program B by one Gaussian $we^{-qr^2}$ with $w=\sum_{j<J}w_j$, $wq=\sum_{j<J}w_jp_j^2$. With $\tau(r)$ the sum of the terms that are cut off above,
+\begin{equation}\label{delta}
+\abs{\Delta(r)}\le\frac\eta r+\tau(r)+\begin{cases}c\,p_{J-1}^2\,r^2&\text{(A)}\\[2pt]\half r^4\sum_{j<J}w_jp_j^4&\text{(B)}\end{cases},\qquad r^2\tau(r)^2\le1.02\,e^{-p^2r^2},
+\end{equation}
+where $p$ is the smallest of the $p_j$ in $\tau$. For (B): $0\le\sum w_je^{-p_j^2r^2}-we^{-qr^2}\le\half r^4\sum w_jp_j^4$, by the convexity of the exponential function and by $1-s\le e^{-s}\le1-s+\half s^2$. The bound for $\tau$ is checked in ball arithmetic for $y=pr$ between $0.002$ and $7$ (largest value of $r^2\tau^2e^{y^2}$: $0.998$); below, $r\tau\le1+\eta$, and above the first term dominates.
+
+Now let $\psi$ be real, $\mathcal C=\sum_{i,K}C(\abs{x_i-A_K})$, and
+\[
+\rho_1=(T_1+T_2-\lambda-\mathcal C+W)\psi,\qquad\rho_2=-\sum_{i,K}\Delta(\abs{x_i-A_K})\,\psi .
+\]
+Hardy's inequality gives $T_1+T_2\ge\sum_{i,K}\frac1{24}\abs{x_i-A_K}^{-2}$, hence $\av{\rho_2,(\eps(T_1+T_2))^{-1}\rho_2}\le\frac{24}\eps\sum_{i,K}\int r_{iK}^2\Delta(r_{iK})^2\psi^2$ with $r_{iK}=\abs{x_i-A_K}$. By \eqref{delta} and Cauchy's inequality $r^2\Delta^2$ is bounded by a constant plus two Gaussians, for example in program A by
+\[
+3\bigl(\eta^2+c^2p_{J-1}^4\,(3/(es))^3e^{sr^2}+1.02\,e^{-p^2r^2}\bigr),\qquad s=\tfrac1{10}\text{ or }\tfrac1{100},
+\]
+because $r^6\le(3/(es))^3e^{sr^2}$; call this majorant $\overline M(r)$. In the sum of \eqref{two} and $-\av{\rho,\psi}$ the terms with $1/\rtw$ cancel, and the left side of \eqref{neg} is at most
+\begin{equation}\label{Q}
+Q(\psi)=\int\rtw\,\bigl|(T_1+T_2-\lambda-\mathcal C)\psi\bigr|^2+\av{\psi,(T_1+T_2-\lambda+V-2\mathcal C)\psi}+\frac{24}\eps\sum_{i,K}\int\overline M(r_{iK})\,\psi^2 .
+\end{equation}
+
+\subsection{The trial functions}\label{sec:gauss}
+$\psi$ is a linear combination of correlated Gaussians
+\[
+\exp\bigl(-\alpha\abs{x_1-s}^2-2\beta(x_1-s)\cdot(x_2-t)-\gamma\abs{x_2-t}^2\bigr)+(x_1\leftrightarrow x_2),\qquad\alpha\gamma>\beta^2 ,
+\]
+with centres $s,t$ on the line (in the plane for the triangle). All integrals in \eqref{Q} are finite sums of moments of $\abs{x_1-x_2}$ in Gaussian distributions, times polynomials; they are elementary functions and the integrals $\int_0^1t^{2n}e^{-xt^2}\dd t$. The programs compute the symmetric matrix of $Q$ on $N$ functions with error bounds and check that it is negative definite for every matrix within these bounds. The functions are chosen by a search in floating point ($68$ to $738$ terms are kept). How they were found has no influence on the proof.
+
+\section{Levels of one electron}\label{sec:levels}
+It remains to bound the number $N$ of negative directions of $A$. Let $h'=(1-\eps)T-\sum_K1/\abs{x-A_K}$ for one electron.
+\begin{lemma}\label{count}
+Let $M\ge1$, $\nu<0$, $\kappa=\sqrt{-2\nu/(1-\eps)}$ and $\Theta=T+\frac{\kappa^2}2$. For each proton $K$ let $\chi_{K,n}$ (with further indices $l,m$) be the hydrogen-like functions with $\Theta\chi=\kappa n\abs{x-A_K}^{-1}\chi$, $n\le M$, normalised by $\av{\chi,\Theta\chi}=1$. If the number
+\[
+\vartheta=1-\eps-\frac3{\kappa(M+1)}
+\]
+is positive, then the number of levels of $h'$ below $\nu$ is at most the number of eigenvalues above $\vartheta$
+of the finite matrix $\Lambda^{1/2}S\Lambda^{1/2}$, where $S$ is the matrix of all products $\av{\chi,\Theta\chi'}$ and $\Lambda$ is diagonal with the entries $\frac1{\kappa n}-\frac1{\kappa(M+1)}$. The same holds for a fixed angular momentum $m$ about the line, with the functions of this $m$.
+\end{lemma}
+\begin{proof}
+$\Theta^{-1/2}\abs{x-A_K}^{-1}\Theta^{-1/2}$ has the eigenvalues $\frac1{\kappa n}$, $n=1,2,\dots$, with the eigenfunctions $\Theta^{1/2}\chi_{K,n}$. So
+\[
+\frac1{\abs{x-A_K}}\le\sum_{n\le M}\Bigl(\frac1{\kappa n}-\frac1{\kappa(M+1)}\Bigr)\,\lvert\Theta\chi_{K,n}\rangle\langle\Theta\chi_{K,n}\rvert+\frac1{\kappa(M+1)}\,\Theta .
+\]
+$h'-\nu=(1-\eps)\Theta-\sum_K\abs{x-A_K}^{-1}$; its negative directions are therefore at most those of $\vartheta\Theta-FF^*$ with $F$ the row of the vectors $\Lambda^{1/2}\Theta\chi$. After multiplication by $\Theta^{-1/2}$ from both sides, the number is that of the eigenvalues of $\Theta^{-1/2}FF^*\Theta^{-1/2}$ above $\vartheta>0$, and this operator has the same positive eigenvalues as $F^*\Theta^{-1}F=\Lambda^{1/2}S\Lambda^{1/2}$.
+\end{proof}
+The products $\av{\chi,\Theta\chi'}$ for two different protons are integrals of polynomials times exponentials in spheroidal coordinates, for which Gauss quadrature with enclosed nodes is exact. We use $M=12$, and $M=16$ for one arrangement with a far proton. Both programs refuse a level with $\vartheta\le0$.
+
+From levels of one electron to pairs: let numbers $a_1\le\dots\le a_{J+1}<0$ and $b_1$ be given such that $h'$ has at most $i-1$ levels below $a_i$ with $m=0$ ($i\le J+1$) and no level below $b_1$ with $m=1$.
+\begin{lemma}\label{pairs}
+If $a_1+a_{J+1}\ge\lambda$ and $2b_1\ge\lambda$, then $A$ has at most $N=\#\{1\le i\le k\le J:\ a_i+a_k<\lambda\}$ negative directions on $\mathcal S$. Moreover, for $\eps=0$, $E(X)\ge2a_1+U(X)$.
+\end{lemma}
+\begin{proof}
+In $\mathcal S$ the angular momenta of the two electrons are $m$ and $-m$, and $A=h'_1+h'_2-\lambda$ does not mix different $\abs m$. The lowest level for given $m$ grows with $\abs m$, so for $m\ne0$ we have $A\ge2b_1-\lambda\ge0$. For $m=0$ let $\mu_1\le\mu_2\le\dots$ be the levels of $h'$, $\mu_i\ge a_i$ for $i\le J+1$. If one electron is orthogonal to the first $J$ eigenfunctions, then $A\ge a_1+a_{J+1}-\lambda\ge0$. On the symmetric products of these eigenfunctions $A$ has the eigenvalues $\mu_i+\mu_k-\lambda$ with $i\le k\le J$, of which at most $N$ are negative. The last statement is $h_1+h_2\ge2a_1$ and $W\ge0$.
+\end{proof}
+So a certificate for $E(X)\ge z$ consists of the numbers $a_i,b_1$, each proved by Lemma~\ref{count}, and, if $N\ge1$, the matrix of $Q$ for $N$ functions. We call an arrangement with such a certificate a \emph{node}. Where the bound $2a_1+U$ is enough, no two-electron function is needed ($N=0$).
+
+\section{From a node to its neighbourhood}\label{sec:node}
+We write an arrangement on a line as $(a,b)$: protons at $-a$, $0$, $b$ on the $z$ axis, $a,b>0$; $U(a,b)=\frac1a+\frac1b+\frac1{a+b}$. Suppose in this section that $E$, restricted to all arrangements on lines, attains its minimum $m\le-\Ro$ at $X_0=(a_0,b_0)$. Let $\psi_0$ be the eigenfunction of Lemma~\ref{setting}, $T=\av{T_1+T_2}$ and $P=\av{-V+W}+U(X_0)$ in this state, and $R=-m\ge\Ro$.
+
+\subsection{What is known at a minimum}
+For $t>0$ the function $t^3\psi_0(tx_1,tx_2)$ is a trial function for the arrangement $X_0/t$, which is again on a line: $m\le E(X_0/t)\le t^2T+tP$, with equality at $t=1$. Hence
+\begin{equation}\label{virial}
+2T+P=0,\qquad T+P=m,\qquad\text{so}\quad T=R,\quad P=-2R .
+\end{equation}
+Next we move the outer protons. Let $Y=(a_0(1+\alpha),\,b_0(1+\beta))$, and let $w:[0,1]\to[0,1]$ be the function with $w(1)=1$, $w'(1)=0$ and $w''=-\frac{29}5,-\frac{12}5,-\frac{17}{10},-\frac32$ on the four quarters of $[0,1]$. Then $w(0)=0$, $w'(0)=\frac{57}{20}$, $w$ is increasing and concave, and $\mu=1-\int_0^1w=\frac{23}{80}$. We put $w=1$ on $[1,\infty)$. For $f,g\in(0,1]$ let
+\[
+e_A=\frac{\abs\alpha}{1-\mu f},\qquad e_B=\frac{\abs\beta}{1-\mu g},\qquad s_1=\max(e_A,e_B),\qquad s_2=\frac{57}{20}\max\Bigl(\frac{e_A}{fa_0},\frac{e_B}{gb_0}\Bigr),
+\]
+and assume $s_1<1$. Let $\omega$ be the function on the $z$ axis with $\omega(0)=0$ and
+\[
+\omega'(z)=\operatorname{sgn}(\alpha)\,e_A\,w\Bigl(\frac{\abs z}{fa_0}\Bigr)\ (z<0),\qquad\omega'(z)=\operatorname{sgn}(\beta)\,e_B\,w\Bigl(\frac z{gb_0}\Bigr)\ (z>0).
+\]
+Then $\omega(-a_0)=-\alpha a_0$ and $\omega(b_0)=\beta b_0$: the map $z\mapsto z+\omega(z)$ carries the protons of $X_0$ to those of $Y$. Moreover $\abs{\omega'}\le s_1$ and $\abs{\omega''}\le s_2$. For $s\in[0,1]$, and for small negative $s$, let $\psi_s$ be $\psi_0$ with the $z$ coordinate of each electron moved by $z\mapsto z+s\omega(z)$ and multiplied by $(1+s\omega')^{-1/2}$ for each electron, so that the norm is kept. Let $T(s)$ and $P(s)$ be its kinetic energy and its potential energy, including $U$, for the arrangement $X_0+s(Y-X_0)$. Since $T(s)+P(s)\ge m$ with equality at $s=0$, and both functions are differentiable,
+\begin{equation}\label{grad}
+T'(0)+P'(0)=0 .
+\end{equation}
+\begin{lemma}\label{rem}
+Let $\sigma_A=\operatorname{sgn}\alpha$, $\sigma_B=\operatorname{sgn}\beta$ and
+\[
+k_\sigma(e)=\frac{e^2(3+2\sigma e)}{(1+\sigma e)^2},\qquad
+G_\sigma(e)=\sup_{0\le e'\le e,\ 0\le x\le1}\Bigl[\frac{\abs{w''(x)}}4\,e'\,\bigl|(1+\sigma e'w)^{-3}-1\bigr|-\frac58\,\frac{e'^2w'(x)^2}{(1+\sigma e'w)^{4}}\Bigr].
+\]
+Then $\abs{T'(0)}\le2s_1R+s_2\sqrt R$, and
+\begin{align*}
+T(1)-T(0)-T'(0)\le\mathcal L&:=R\max\bigl(k_{\sigma_A}(e_A),k_{\sigma_B}(e_B)\bigr)+2\max\Bigl(\frac{G_{\sigma_A}(e_A)}{(fa_0)^2},\frac{G_{\sigma_B}(e_B)}{(gb_0)^2}\Bigr),\\
+P(1)-P(0)-P'(0)&\le\frac{s_1^2}{(1-s_1)^3}\Bigl(\sqrt R+\frac{\sqrt R+2R+U(X_0)}{24}\Bigr)\\
+&\qquad+\frac{\alpha^2}{a_0(1+\alpha)}+\frac{\beta^2}{b_0(1+\beta)}+\frac{\gamma^2}{(a_0+b_0)(1+\gamma)},
+\end{align*}
+where $(a_0+b_0)(1+\gamma)=a_0(1+\alpha)+b_0(1+\beta)$.
+\end{lemma}
+\begin{proof}
+\emph{Kinetic energy.} Only the $z$ derivatives change. With $J=1+s\omega'$ (at the electron $i$)
+\begin{align*}
+T(s)-T(0)&=\frac12\sum_i\int\Bigl[\frac1{J^2}\Bigl(\partial_i\psi_0-\frac{s\omega''}{2J}\psi_0\Bigr)^2-(\partial_i\psi_0)^2\Bigr],\\
+T'(0)&=-\sum_i\int\bigl(\omega'(\partial_i\psi_0)^2+\half\omega''\psi_0\partial_i\psi_0\bigr).
+\end{align*}
+Let $T_z\le T$ be the part of the kinetic energy with $z$ derivatives. Then $\sum_i\norm{\partial_i\psi_0}\le2\sqrt{T_z}$, and $\abs{T'(0)}\le2s_1T+s_2\sqrt T$. In the mixed term we write $\psi_0\partial_i\psi_0=\half\partial_i\psi_0^2$ and integrate by parts. At $s=1$ the result is
+\[
+\sum_i\int\Bigl[\frac{(\partial_i\psi_0)^2}2\bigl(J^{-2}-1+2\omega'\bigr)+\psi_0^2\Bigl(\frac{\omega'''}4\bigl(J^{-3}-1\bigr)-\frac58\,\frac{\omega''^2}{J^4}\Bigr)\Bigr]
+\]
+for $T(1)-T(0)-T'(0)$; $\omega''$ jumps at $z=0$, but there $J=1$, and the jump does not contribute. Since $(1+y)^{-2}-1+2y=y^2(3+2y)/(1+y)^2$ increases with $\abs y$ for each sign of $y$, the first part is at most $T_z\max k$. In the second part $\omega'''=\sigma e\,w''/(fa_0)^2$ has the sign opposite to $\sigma$, and $J^{-3}-1$ as well; so its first term is positive, and the bracket is at most $G_\sigma(e)$ divided by $(fa_0)^2$ or $(gb_0)^2$. There are two electrons.
+
+\emph{Attraction.} Let $d$ be the difference of the $z$ coordinates of an electron and a proton, and $\varrho$ the distance to the axis. After the motion the square of the distance is $\varrho^2+d^2(1+sx)^2$, where $x$ is a mean of $\omega'$, $\abs x\le s_1$. With $r$ the moved distance and $c=d^2(1+sx)^2/r^2\le1$, the second derivative of $-1/r$ in $s$ is
+\[
+\frac{x^2}{(1+sx)^2}\,\frac{c(1-3c)}r\le\frac{s_1^2}{12(1-s_1)^2\,r}\le\frac{s_1^2}{12(1-s_1)^3\,r_0},
+\]
+where $r_0$ is the distance at $s=0$. Taylor's formula gives a remainder of at most $s_1^2(1-s_1)^{-3}V/24$. \emph{Repulsion.} The second derivative of $+1/r$ is at most $2s_1^2(1-s_1)^{-3}/r_0$ in the same way, and the remainder at most $s_1^2(1-s_1)^{-3}W$. Finally $\av W\le\sqrt T$, because $T_1+T_2\ge p^2$ for the relative momentum $p$, and $p^2-g/\rtw\ge-g^2/4$ for every $g>0$; and $\av V=\av W+U-P=\av W+U+2R$ by \eqref{virial}. \emph{Protons.} $\frac1y-\frac1x+\frac{y-x}{x^2}=\frac{(y-x)^2}{x^2y}$.
+\end{proof}
+
+\subsection{The inequality}
+\begin{lemma}\label{node}
+Let $X_1=(a_1,b_1)$ be a node with $E(X_1)\ge z$, and let $t\in(0,2)$, $f,g\in(0,1]$. Take $Y=tX_1$, that is $\alpha=\frac{ta_1}{a_0}-1$, $\beta=\frac{tb_1}{b_0}-1$, $\gamma=\frac{t(a_1+b_1)}{a_0+b_0}-1$, assume $s_1<1$, and put
+\begin{multline}\label{v}
+v(R)=-R(2t-t^2)+\abs{t^2-t}\,(2s_1R+s_2\sqrt R)+t^2\mathcal L\\
++\frac{t\,s_1^2}{(1-s_1)^3}\Bigl(\sqrt R+\frac{\sqrt R+2R+U(X_0)}{24}\Bigr)+\frac{\alpha^2}{a_1}+\frac{\beta^2}{b_1}+\frac{\gamma^2}{a_1+b_1}.
+\end{multline}
+If $v(\Ro)\le0$ and $v(\Ro)<z$, then $X_0$ is not an arrangement at which the minimum over all lines is attained with a value $m\le-\Ro$.
+\end{lemma}
+\begin{proof}
+Assume it is. The function $\psi_1$ belongs to $Y=tX_1$; scaled by $t$ it is a trial function for $X_1$. With \eqref{virial}, \eqref{grad} and Lemma~\ref{rem}
+\begin{align*}
+E(X_1)&\le t^2T(1)+tP(1)\\
+&\le t^2T+tP+(t^2-t)T'(0)+t^2\mathcal L+t\bigl(P(1)-P(0)-P'(0)\bigr)\le v(R),
+\end{align*}
+since $t^2T+tP=-R(2t-t^2)$ and $a_0(1+\alpha)=ta_1$, and so on. In $v(R)$ all terms except the first are $R$, $\sqrt R$ or $1$ times coefficients $\ge0$. So $v'(R)\le v(R)/R$, and $v(R)/R$ does not increase. From $v(\Ro)\le0$ we get $v(R)\le\frac R{\Ro}v(\Ro)\le v(\Ro)<z\le E(X_1)$ for all $R\ge\Ro$, a contradiction.
+\end{proof}
+For $X_0$ and $X_1$ of the same shape ($\alpha=\beta=\gamma=0$) nothing is lost: $v=-\Ro(1-(1-t)^2)$. So one level $z<0$ excludes all sizes $t$ of this shape with $(1-t)^2<1-\abs z/\Ro$, and a level $z\ge0$ all $t$ in $(0,2)$. For example $z=-1.2928$ gives $\abs{1-t}<0.19$. A change of the ratio costs more: if one of the distances $a=b=1.5$ is made $2$ per cent longer, the loss is about $6$ times the square of the relative change, against $1.34$ times for a change of the size. This is why few nodes are enough.
+
+\section{The covering}\label{sec:cover}
+\begin{proposition}\label{prop}
+There are $146$ nodes $(a_1,b_1)$ with levels $z$, certified by both programs, and $4756$ rectangles $[a_-,a_+]\times[b_-,b_+]$, each with one of these nodes (or its mirror image) and with numbers $t,f,g$, such that
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item for every $X_0=(a_0,b_0)$ in a rectangle the conditions $v(\Ro)\le0$ and $v(\Ro)<z$ of Lemma~\ref{node} hold;
+\item the rectangles cover $\{\frac18\le a\le b\le19\}\cup\{11\le a\le b,\ 19\le b\le20\}$.
+\end{enumerate}
+\end{proposition}
+The nodes are listed in Table~\ref{nodes} of the appendix, the rectangles in the file \texttt{cover.json} of the records. Of the nodes $44$ need levels of one electron only ($N=0$); $58$ have $N=1$, $39$ have $N=2$ and $5$ have $N=3$ two-electron functions. All together $399$ statements on levels of one electron are used. The lowest certified level is $z=-1.32469$; it belongs to a node with one far proton, $(1.984,12.66)$. The certified level lies between $0.016$ and $0.24$ below the energy of the trial function at the same node. Table~\ref{some} shows some nodes.
+
+Condition (i) is checked by two programs in different ways: with rational numbers, by the monotonicity of each term of $v$ in $a_0$, $b_0$, at the worst corner; and in ball arithmetic, with the whole rectangle inserted for $X_0$, cut into pieces where necessary. Each reads the records of both programs of Section~\ref{sec:prog} and checks again the conditions of Lemma~\ref{pairs} and the negative definiteness. The smallest reserve $\min(z,0)-v$ is $1.25\cdot10^{-4}$ in the second one. A third program, written separately from the formulas, confirms the inequality and the absence of holes for the levels of the list.
+
+\begin{table}[b]\footnotesize
+\caption{Some of the nodes. $n$: number of terms of the trial functions. The energy is that of the best trial function, in floating point; it is not used in the proof. The last column is the largest eigenvalue of the form \eqref{Q} on the $N$ functions, relative to a natural norm, in floating point; it has to be negative. The levels are those of the first records; three of them ($-1.22595$, $-1.27147$, $-1.28513$) are higher by $0.00001$ than the levels of the list, which the complete run of Section~\ref{sec:prog} certified.}\label{some}
+\begin{tabular}{@{}rrrrrrr@{}}\toprule
+$a$&$b$&$E\ge z$&$N$&$n$&energy (upper bound)&form\\\midrule
+$0.25$&$0.828125$&$0.16481$&$0$&--&--&--\\
+$1$&$1.375$&$-1.22595$&$2$&567&$-1.21012$&$-0.00089$\\
+$1.25$&$1.25$&$-1.27147$&$2$&500&$-1.25351$&$-0.00185$\\
+$1.375$&$1.5625$&$-1.29276$&$2$&460&$-1.27463$&$-0.00187$\\
+$1.6875$&$1.6875$&$-1.29261$&$2$&467&$-1.27443$&$-0.00165$\\
+$1.5625$&$1.984375$&$-1.28294$&$2$&546&$-1.26467$&$-0.00148$\\
+$2.375$&$9.21875$&$-1.31682$&$1$&77&$-1.10425$&$-0.02932$\\
+$1.984375$&$12.65625$&$-1.32469$&$1$&68&$-1.13923$&$-0.03130$\\
+$3.3125$&$9.21875$&$-1.29904$&$1$&86&$-1.06666$&$-0.01856$\\
+$5$&$17.34375$&$-1.31229$&$0$&--&--&--\\
+$5$&$20.15625$&$-1.28513$&$0$&--&--&--\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{A far proton}\label{sec:far}
+In this section $X$ is any arrangement, not necessarily on a line. We number the protons such that $AB$ is the shortest side, and put $D=\min(\abs{CA},\abs{CB})$, so $\abs{AB}\le D$. We use
+\begin{equation}\label{import}
+E_{\mathrm H_2}(d)\ge-1.1779,\qquad E_{\mathrm H_2^+}(d)\ge-0.60264\qquad\text{for all }d>0
+\end{equation}
+for the lowest energies of two protons at the distance $d$ with two electrons and with one electron, including the repulsion of the protons. The second number is in \cite{One}. The first is the weaker one of two bounds in \cite{Two}: there one program gives $-1.174621$ and the other one $-1.1779$ (rounded away from zero), and we use the number that both reach.
+\begin{lemma}\label{radial}
+Let $D\ge19$. For every $f\in H^1_0$ of the ball $r=\abs{x-C}<0.9D$
+\[
+\Bigl\langle f,\Bigl(T-\frac1r-\frac2{D-r}\Bigr)f\Bigr\rangle\ge\Bigl(-\frac12-\frac2D-\frac1{50}\Bigr)\norm f^2 .
+\]
+\end{lemma}
+\begin{proof}
+Put $q(r)=\frac2{D-r}-\frac2D=\frac{2r}{D(D-r)}$. It is enough to find a positive continuously differentiable function $F$ on $(0,0.9D]$ with $F''\le c\,F$ piecewise, $c=2\bigl(\frac12+\frac1{50}-\frac1r-q\bigr)$; then $F/r$ is a positive supersolution and the inequality follows by writing $f=(F/r)u$. For $r\le1$ take $F=re^{-r}$, for which $F''=(1-\frac2r)F$, and $q\le\frac1{50}$. For $r\ge1$ the programs continue with $F(1)=e^{-1}$, $F'(1)=0$. Program 1 solves $F''=c_iF$ on small intervals with constants $c_i\le c$ in ball arithmetic. Program 2 bounds $y=F'/F$, which satisfies $y'=c-y^2$, from below by a piecewise linear function. Both treat $D\in[19,50]$ in pieces. For $D\ge50$ they go up to $r=8$, with the worst value $D=50$; from there on $\frac1r\le\frac18$ and $q\le\frac{18}D$ give $c>0$, and $F$ increases.
+\end{proof}
+\begin{lemma}\label{far}
+$E(X)>-1.3433$ in each of the following cases:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item $D\ge20$, for every arrangement;
+\item the protons lie on a line, $19\le b\le20$ and $a\le11$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $0<x<0.9$. Take smooth or piecewise smooth functions $u^2+v^2=1$ of $r=\abs{\,\cdot\,-C}$ with $v=0$ for $r\le xD$ and $u=0$ for $r\ge0.9D$, $u=\cos\theta$, $v=\sin\theta$ with $\theta$ linear between. The localisation formula gives for each electron the error $\half\theta'^2$, for both $\delta=(\pi/2)^2/((0.9-x)D)^2$. So $E(X)$ is at least the smallest of the energies in the following three cases, minus $\delta$.
+
+\emph{Both electrons in the region of $v$}: each is attracted by $C$ with at most $\frac1{xD}$; the rest of $H$ is the hydrogen molecule $AB$ and the repulsion $U_C=\frac1{\abs{CA}}+\frac1{\abs{CB}}$. The energy is at least $-1.1779-\frac2{xD}+U_C$.
+
+\emph{One electron in each region}: the one near $C$ has at least the energy of Lemma~\ref{radial}, because $\abs{y-A},\abs{y-B}\ge D-r$; the other one has at least $-0.60264-\frac1{xD}$, with the repulsion $1/\abs{AB}$ included. We drop $1/\rtw\ge0$, and the energy is at least $-\frac12-\frac2D-\frac1{50}-0.60264-\frac1{xD}+U_C$.
+
+\emph{Both near $C$}: at least $2(-\frac12-\frac2D-\frac1{50})+U_C$, since $1/\abs{AB}>0$.
+
+(i) $U_C\ge\frac1D+\frac1{2D}$, because the longer of the two sides is at most $D+\abs{AB}\le2D$. All three bounds increase with $D$, since the coefficients of $1/D$ and $1/D^2$ are negative. At $D=20$ they are, with $\delta$ subtracted, at least
+\[
+\begin{aligned}&-1.3382,&&-1.2996,&&-1.2336&&(x=0.6,\text{ program 1}),\\&-1.3351,&&-1.2890,&&-1.2154&&(x=0.55,\text{ program 2}).\end{aligned}
+\]
+(ii) Here $D=b$ and $U_C=\frac1b+\frac1{a+b}\ge\frac1b+\frac1{b+11}$. The interval $19\le b\le20$ is cut into $8$ or $32$ pieces, with the smaller end in the terms that increase with $b$ and the larger end in $U_C$. In the same order, both electrons away from $C$, one near $C$, both near $C$, the three energies are, with $\delta$ subtracted, at least
+\[
+\begin{aligned}&-1.3397,&&-1.2940,&&-1.2209&&(x=0.55,\text{ program 1}),\\&-1.3392,&&-1.2952,&&-1.2239&&(x=0.56,\text{ program 2}),\end{aligned}
+\]
+and all are above $-1.3433$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+(b) was shown in Section~\ref{sec:setting}. (a) Suppose $E(X)\le-\Ro$ for some arrangement on a line. By Lemma~\ref{setting}(i) and Lemma~\ref{far} all arrangements $(a,b)$, $a\le b$, with $E\le-\Ro$ lie in the compact set
+\[
+\{0.1305\le a\le b\le20,\ \ b\le19\text{ or }a\ge11\},
+\]
+on which $E$ is continuous. So $E$ attains its minimum $m\le-\Ro$ over all lines at some $X_0$ in this set. By Proposition~\ref{prop} $X_0$ lies in one of the rectangles, and Lemma~\ref{node} gives a contradiction.
+
+(c) Let $X$ be any arrangement with $E(X)\le-1.343606$; by (b) there is one. In the notation of Section~\ref{sec:far}, Lemma~\ref{far}(i) gives $D<20$, so all three distances are below $40$, and by Lemma~\ref{setting}(i) they are above $0.1305$. Up to translations these arrangements lie in a compact set of triples of distinct points, on which $E$ is continuous. So the minimum is attained. It is at most $-1.343606$, and by (a) it is not attained on a line.
+\end{proof}
+
+\section{The programs}\label{sec:prog}
+The programs, the records and the logs are at \PaperDataLink. Two pairs of programs are used, and in each pair the two parts were written separately.
+\begin{table}[ht]\footnotesize
+\caption{What each program does. ``Ball'' and ``interval'': every rounding error is enclosed.}\label{tab:prog}
+\begin{tabular}{@{}L{3.2cm}L{5.7cm}L{5.7cm}@{}}\toprule
+part&program A / 1&program B / 2\\\midrule
+matrix of $Q$; energy at the triangle&\texttt{a\_form.cpp}: balls in double precision, closed formulas with derivatives, sum of Gaussians with $H=0.45$&\texttt{b\_form.cpp}: intervals, moments by conditioning on $x_1-x_2$, $H=0.42$, other treatment of the small exponents\\[3pt]
+levels of one electron&\texttt{a\_levels.cpp}: a shifted matrix is positive definite (Cholesky in balls)&\texttt{b\_levels.py}: approximate eigenvectors with a bound for the residual (python-flint)\\[3pt]
+covering&\texttt{cover\_1.py}: rational numbers&\texttt{cover\_2.py}: balls; \texttt{cover\_3.py}: additional check\\[3pt]
+far proton&\texttt{far\_1.py}&\texttt{far\_2.py}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{What the two programs have in common.} The trial functions and the proposed numbers $a_i$, $b_1$ come from one search and are given to both. The mathematics of this paper is common: Lemmas~\ref{baz} to \ref{pairs}, the form \eqref{Q} up to the choice of the sum of Gaussians, the inequality \eqref{v}. A mistake in these would not be seen by a comparison of the programs. The matrices of $Q$ from A and B are not equal, because the sums of Gaussians differ; the largest difference of an entry at the $102$ nodes of the complete run described below is $5.3\cdot10^{-4}$.
+
+\emph{What is recorded.} The records contain, for every node, the levels and the matrix of $Q$ with its error bounds, for both programs, together with the eight attempts that failed. The trial functions of the $102$ nodes with $N\ge1$, with the proposed levels, are in the folder \texttt{records/functions}. They come from the complete run described below, and the records of this run are in the same folder; so every matrix can be computed again without a search. The function for the triangle is stored as well. Every record is bound to its node: the matrix and every level carry the distances $a,b$ for which they were computed, and the covering programs compare them with the node and with the level $z$; in addition each record carries a checksum of its contents. One limit remains: whoever changes the level in all places of a record and computes a new checksum is not noticed by the covering programs, only by a new computation of the matrix. So the covering programs prove Proposition~\ref{prop} \emph{from the recorded matrices}; that these are the matrices of the form~\eqref{Q} is known only from the runs that computed them.
+
+\emph{Running.} \texttt{verify.sh} examines all records with both covering programs, certifies all $399$ levels again with both programs, evaluates the triangle, computes three nodes from the beginning ($N=2$ at $a=1.375$, $b=1.5625$ and at $a=2.890625$, $b=20.15625$; $N=0$ at $a=5$, $b=20.15625$) and runs the far-proton programs and the controls. For the $44$ nodes with $N=0$ this is the whole certificate. For the $102$ others it proves again only the levels of one electron: apart from the two nodes just named, their matrices are read from the records and not computed. The short run is therefore a proof of the covering, but not of the bounds $E\ge z$ at these $100$ nodes. It took eight to nine minutes on a laptop with two threads, with at most $411$ MB in one process. With the option \texttt{full} it computes all $146$ nodes from the beginning and repeats the covering with the new records; with \texttt{group} and \texttt{join} the same work is divided among several machines or sessions, and with \texttt{stored} the search is left out and the matrices are computed from the stored trial functions.
+
+\emph{Complete run.} All $146$ nodes were computed from the beginning by both programs, with exactly the released program files and the option \texttt{group}, on Linux machines with four threads at $2.2$ GHz, one thread for each group. In a first session with twelve groups every group was stopped by a time limit of three hours; at that time $88$ nodes were finished. The other $58$ nodes were computed in two more sessions, each node as a group of its own. Added up, the nodes took $54$ hours of one thread, the longest one $93$ minutes. At every node both programs certified the level of Table~\ref{nodes}. At one node, $(0.625,0.71875)$, program B refused the functions of the first search; those of the second search were accepted by both programs. The joined records were examined by \texttt{verify.sh} with the option \texttt{join} (12 minutes on the laptop with two threads): all levels were certified again, and both covering programs found the covering complete with the new records of A and with those of B.
+
+The records that \texttt{verify.sh} reads without an option are those of the first runs on a laptop, which add up to about $3.5$ hours with three threads, $1.6$ hours of them for the certificates and the rest for the search. So each program has certified every node in two separate runs. The search starts from the same fixed seeds, and the entries of the matrices of the two runs differ by at most $1.0\cdot10^{-4}$: the complete run repeats the computation on another machine and is not an independent test of the formulas.
+
+\emph{Controls.} \texttt{controls.py} applies $93$ tests that must fail or must hold. Damaged records (a failed attempt, a record moved to another node, a level that is raised by $0.01$, a changed sign, an error bound that is too large, a missing or unproved level) are refused by both covering programs, also with a new and fitting checksum; the change named above, in all places of a record, is refused because of the old checksum; a covering without one node, without one rectangle, without the strip $19\le b\le20$, with a wrong $t$ or with a rectangle that is too wide is refused by both. For a false statement, $E\ge-1.2700$ at the arrangement $(1.375,1.5625)$, where $E\le-1.2746$, the form is not negative in A and in B. Levels that are $0.003$ too high are refused by both programs. In addition all files are compared with their checksums, so that a changed record is refused also where the change would still give a valid inequality.
+
+\emph{A third evaluation.} Since the algebra of \eqref{Q} is common to both programs, a separate check evaluated $\psi$ and $H\psi$ point by point, without any integral formula, and integrated by the Monte Carlo method, at $(0.625,1.0625)$, $(1.6875,1.6875)$, $(5,5.78125)$ and $(2.8125,4.84375)$. The seven values of the form on the trial functions, between $-0.043$ and $-0.0004$, agree with those of program B up to at most $1.2\cdot10^{-4}$. This is a test in floating point and not a part of the proof; its program is not in the folder.
+
+\emph{How this was made.} The proofs, the programs and the text were made by AI systems. The lemma of Section~\ref{sec:node} and the lower bound of Section~\ref{sec:lower} were derived again by other AI systems than the ones that wrote them. No human specialist has checked the paper.
+
+\section{What remains open}
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item Is every lowest arrangement close to the equilateral triangle with side $1.65$, is it equilateral, and is it unique? The same tools apply to triangles, with three parameters instead of two and with a margin that becomes small near the minimum. There one needs the second derivatives of $E$.
+\item Is there no local minimum and no other stationary arrangement on a line, or anywhere else?
+\item A bound state of three moving protons and two electrons is the subject of \cite{Dil}. In which sense does it have the shape of a triangle?
+\item Other molecules, in particular three nuclei with more electrons, where the shape may be a line or an angle.
+\end{enumerate}
+
+\clearpage
+\appendix
+\section{The nodes}
+\begin{table}[h]\scriptsize\setlength{\tabcolsep}{3.4pt}
+\caption{The $146$ arrangements $(a,b)$ with the certified bounds $E\ge z$ used in the covering ($z$ rounded down in the last digit) and the number $N$ of two-electron functions.}\label{nodes}
+\begin{tabular}{@{}rrrc@{\qquad}rrrc@{\qquad}rrrc@{}}\toprule
+$a$&$b$&$z$&$N$&$a$&$b$&$z$&$N$&$a$&$b$&$z$&$N$\\\midrule
+$0.15625$&$17.34375$&$2.3032$&0&$1.0625$&$2.9375$&$-1.1943$&2&$2.34375$&$5.46875$&$-1.1451$&3\\
+$0.25$&$0.828125$&$0.1648$&0&$1.0625$&$17.34375$&$-1.1711$&1&$2.375$&$9.21875$&$-1.3169$&1\\
+$0.25$&$1.828125$&$0.1644$&0&$1.1875$&$1.4375$&$-1.2744$&2&$2.5$&$14.0625$&$-1.2287$&2\\
+$0.25$&$3.3125$&$0.1807$&0&$1.1875$&$1.6875$&$-1.2724$&2&$2.578125$&$2.578125$&$-1.2167$&2\\
+$0.25$&$5.78125$&$0.1558$&0&$1.1875$&$2.625$&$-1.2327$&2&$2.578125$&$20.15625$&$-1.2518$&2\\
+$0.25$&$10.78125$&$0.0878$&0&$1.1875$&$3.53125$&$-1.2025$&2&$2.625$&$7.8125$&$-1.3107$&1\\
+$0.25$&$14.84375$&$0.0404$&0&$1.1875$&$5$&$-1.2374$&1&$2.8125$&$4.84375$&$-1.1249$&3\\
+$0.25$&$20.15625$&$0.0054$&0&$1.1875$&$13.75$&$-1.1927$&1&$2.890625$&$4.53125$&$-1.1306$&3\\
+$0.296875$&$0.34375$&$0.7851$&0&$1.1875$&$14.84375$&$-1.1927$&1&$2.890625$&$20.15625$&$-1.2401$&2\\
+$0.296875$&$0.46875$&$0.1174$&0&$1.1875$&$16.09375$&$-1.2008$&1&$2.9375$&$6.71875$&$-1.3016$&1\\
+$0.296875$&$0.546875$&$-0.1023$&0&$1.25$&$1.25$&$-1.2715$&2&$2.9375$&$7.8125$&$-1.3051$&1\\
+$0.296875$&$0.625$&$-0.2416$&0&$1.25$&$1.3125$&$-1.2769$&2&$2.96875$&$3.59375$&$-1.1617$&3\\
+$0.296875$&$0.71875$&$-0.3433$&0&$1.25$&$1.984375$&$-1.2685$&2&$2.96875$&$10.15625$&$-1.2084$&2\\
+$0.296875$&$0.828125$&$-0.4075$&0&$1.3125$&$3.53125$&$-1.2146$&2&$2.96875$&$12.5$&$-1.2083$&2\\
+$0.296875$&$1.1875$&$-0.4481$&0&$1.3125$&$7.8125$&$-1.2054$&1&$3.3125$&$6.71875$&$-1.2900$&1\\
+$0.296875$&$1.4375$&$-0.4319$&0&$1.3125$&$10$&$-1.2019$&1&$3.3125$&$9.21875$&$-1.2991$&1\\
+$0.296875$&$1.828125$&$-0.4067$&0&$1.3125$&$12.65625$&$-1.2193$&1&$3.3125$&$14.84375$&$-1.2102$&2\\
+$0.296875$&$2.9375$&$-0.3883$&0&$1.375$&$1.5625$&$-1.2928$&2&$3.59375$&$19.53125$&$-1.2196$&2\\
+$0.296875$&$10.78125$&$-0.4793$&0&$1.4375$&$2.15625$&$-1.2726$&2&$3.75$&$6.71875$&$-1.2735$&1\\
+$0.34375$&$0.46875$&$-0.2924$&0&$1.4375$&$6.71875$&$-1.2389$&1&$3.75$&$7.8125$&$-1.2770$&1\\
+$0.34375$&$5.78125$&$-0.8083$&0&$1.4375$&$7.8125$&$-1.2257$&1&$3.75$&$9.21875$&$-1.2823$&1\\
+$0.40625$&$0.40625$&$-0.4119$&0&$1.46875$&$16.484375$&$-1.2867$&1&$3.75$&$14.84375$&$-1.2102$&2\\
+$0.40625$&$2.375$&$-1.1516$&0&$1.46875$&$17.109375$&$-1.2905$&1&$4.296875$&$5.78125$&$-1.2503$&1\\
+$0.46875$&$1.0625$&$-0.4971$&1&$1.484375$&$4.6875$&$-1.2125$&2&$4.296875$&$10.78125$&$-1.2674$&1\\
+$0.46875$&$3.75$&$-0.4558$&1&$1.53125$&$16.484375$&$-1.2992$&1&$4.296875$&$12.65625$&$-1.2761$&1\\
+$0.46875$&$17.34375$&$-0.4511$&1&$1.5625$&$1.984375$&$-1.2830$&2&$4.640625$&$4.640625$&$-1.2482$&1\\
+$0.546875$&$14.84375$&$-0.6841$&1&$1.5625$&$5.78125$&$-1.2725$&1&$5$&$5.78125$&$-1.2253$&1\\
+$0.59375$&$1.4375$&$-0.8622$&1&$1.6875$&$1.6875$&$-1.2927$&2&$5$&$7.8125$&$-1.2889$&0\\
+$0.59375$&$1.875$&$-0.8475$&1&$1.6875$&$2.9375$&$-1.2381$&2&$5$&$9.21875$&$-1.2869$&0\\
+$0.625$&$0.71875$&$-0.6851$&1&$1.6875$&$3.3125$&$-1.2230$&2&$5$&$10.78125$&$-1.2887$&0\\
+$0.625$&$1.0625$&$-0.8783$&1&$1.6875$&$3.75$&$-1.2112$&2&$5$&$16.09375$&$-1.3067$&0\\
+$0.625$&$2.9375$&$-0.8921$&1&$1.6875$&$6.71875$&$-1.2677$&1&$5$&$17.34375$&$-1.3123$&0\\
+$0.625$&$7.8125$&$-0.8435$&1&$1.6875$&$10.78125$&$-1.2837$&1&$5$&$20.15625$&$-1.2852$&0\\
+$0.625$&$11.71875$&$-0.8434$&1&$1.828125$&$2.15625$&$-1.2683$&2&$5.78125$&$5.78125$&$-1.2821$&0\\
+$0.71875$&$7.265625$&$-0.9730$&1&$1.828125$&$2.625$&$-1.2484$&2&$5.78125$&$6.71875$&$-1.2664$&0\\
+$0.765625$&$1.1875$&$-1.0767$&1&$1.828125$&$6.71875$&$-1.2814$&1&$5.78125$&$9.21875$&$-1.2511$&0\\
+$0.765625$&$5$&$-1.0214$&1&$1.828125$&$7.8125$&$-1.2837$&1&$5.78125$&$14.84375$&$-1.2600$&0\\
+$0.828125$&$0.9375$&$-1.0640$&1&$1.828125$&$10.78125$&$-1.2999$&1&$6.71875$&$9.21875$&$-1.2278$&0\\
+$0.828125$&$1.4375$&$-1.1417$&1&$1.90625$&$15.625$&$-1.2482$&2&$6.71875$&$20.15625$&$-1.2496$&0\\
+$0.875$&$1.984375$&$-1.1550$&2&$1.9375$&$14.0625$&$-1.2416$&2&$7.8125$&$9.21875$&$-1.2133$&0\\
+$0.9375$&$6.71875$&$-1.1305$&1&$1.984375$&$2.15625$&$-1.2616$&2&$7.8125$&$14.84375$&$-1.2108$&0\\
+$0.9375$&$8.515625$&$-1.1303$&1&$1.984375$&$7.8125$&$-1.2964$&1&$7.8125$&$17.34375$&$-1.2178$&0\\
+$0.9375$&$14.84375$&$-1.1303$&1&$1.984375$&$12.65625$&$-1.3247$&1&$9.21875$&$9.21875$&$-1.2031$&0\\
+$0.9375$&$20.15625$&$-1.1303$&1&$2.03125$&$5.46875$&$-1.1679$&3&$9.21875$&$14.84375$&$-1.1982$&0\\
+$1$&$1.375$&$-1.2260$&2&$2.03125$&$17.96875$&$-1.2578$&2&$10.78125$&$14.84375$&$-1.1914$&0\\
+$1$&$3.3125$&$-1.1645$&2&$2.03125$&$19.6875$&$-1.2654$&2&$12.65625$&$14.84375$&$-1.1885$&0\\
+$1$&$3.75$&$-1.1565$&2&$2.15625$&$6.71875$&$-1.3019$&1&$12.65625$&$20.15625$&$-1.2009$&0\\
+$1$&$5$&$-1.1668$&1&$2.15625$&$7.8125$&$-1.3052$&1&$17.34375$&$20.15625$&$-1.2050$&0\\
+$1.0625$&$1.984375$&$-1.2335$&2&$2.15625$&$10.78125$&$-1.2325$&2&&&&\\
+\bottomrule\end{tabular}
+\end{table}
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{AL} I. Anapolitanos, M. Lewin, Compactness of molecular reaction paths in quantum mechanics, Arch. Ration. Mech. Anal. 236 (2020), 505--576; arXiv:1809.06110.
+\bibitem{Baz} N. W. Bazley, Lower bounds for eigenvalues with application to the helium atom, Phys. Rev. 120 (1960), 144--149.
+\bibitem{BF} N. W. Bazley, D. W. Fox, Lower bounds for eigenvalues of Schr\"odinger's equation, Phys. Rev. 124 (1961), 483--492.
+\bibitem{BO} M. Born, R. Oppenheimer, Zur Quantentheorie der Molekeln, Ann. Phys. 389 (1927), 457--484.
+\bibitem{One} \PaperAuthor, One electron, two protons, one bond length, 25 December 2026, \url{https://github.com/arhancanli/physics-papers/tree/main/one-electron-one-bond-length}.
+\bibitem{Two} \PaperAuthor, Two electrons, two protons, one bond length, 30 December 2026, \url{https://github.com/arhancanli/physics-papers/tree/main/two-electrons-one-bond-length}.
+\bibitem{Chr} R. E. Christoffersen, Configuration-interaction study of the ground state of the $\mathrm H_3^+$ molecule, J. Chem. Phys. 41 (1964), 960--971.
+\bibitem{CHP} R. E. Christoffersen, S. Hagstrom, F. Prosser, $\mathrm H_3^+$ molecule ion. Its structure and energy, J. Chem. Phys. 40 (1964), 236--237.
+\bibitem{Con} H. Conroy, Potential energy surfaces for the $\mathrm H_3^+$ molecule-ion, J. Chem. Phys. 40 (1964), 603--604.
+\bibitem{Cou} C. A. Coulson, The electronic structure of $\mathrm H_3^+$, Math. Proc. Cambridge Philos. Soc. 31 (1935), 244--259.
+\bibitem{Dil} K. Dilker, A computer-assisted proof that $\mathrm H_3^+$ is stable with all five particles moving, Zenodo, 23 December 2026 (preprint, not peer reviewed), \url{https://doi.org/10.5281/zenodo.25573201}.
+\bibitem{Eri} L. Eriksson, The sharp charge for loss of the one-electron molecular well, AIRR.SCIENCE, ARR-2026-60K08M8XMF9S0A7J (29 December 2026, not peer reviewed), \url{https://airr.science/papers/ARR-2026-60K08M8XMF9S0A7J/}.
+\bibitem{Fock} V. Fock, Bemerkung zum Virialsatz, Z. Phys. 63 (1930), 855--858.
+\bibitem{Gai} M. J. Gaillard, D. S. Gemmell, G. Goldring, and others, Experimental determination of the structure of $\mathrm H_3^+$, Phys. Rev. A 17 (1978), 1797.
+\bibitem{Hun} W. Hunziker, Distortion analyticity and molecular resonance curves, Ann. Inst. H. Poincar\'e Phys. Th\'eor. 45 (1986), 339--358.
+\bibitem{Lew} M. Lewin, A mountain pass for reacting molecules, Ann. Henri Poincar\'e 5 (2004), 477--521.
+\bibitem{Lieb} E. H. Lieb, Monotonicity of the molecular electronic energy in the nuclear coordinates, J. Phys. B 15 (1982), L63--L66.
+\bibitem{LS} E. H. Lieb, B. Simon, Monotonicity of the electronic contribution to the Born--Oppenheimer energy, J. Phys. B 11 (1978), L537--L542.
+\bibitem{LT} E. H. Lieb, W. E. Thirring, Universal nature of van der Waals forces for Coulomb systems, Phys. Rev. A 34 (1986), 40--46.
+\bibitem{Liu} X. Liu, From estimate to proof: certified ground-state energy bounds for singular Schr\"odinger operators on $\mathbb R^3$, arXiv:2608.25760 (2026).
+\bibitem{TLM} J. C. Lopez Vieyra, A. V. Turbiner, H. Medel Cobaxin, A note about the ground state of the $\mathrm H_3^+$ hydrogen molecular ion, arXiv:1105.5435; J. Phys. B 44 (2011), 195101.
+\bibitem{Oka} T. Oka, Observation of the infrared spectrum of $\mathrm H_3^+$, Phys. Rev. Lett. 45 (1980), 531--534.
+\bibitem{PA} M. Pavanello, L. Adamowicz, High-accuracy calculations of the ground, $1\,{}^1A_1'$, and the $2\,{}^1A_1'$, $2\,{}^3A_1'$, and $1\,{}^1E'$ excited states of $\mathrm H_3^+$, J. Chem. Phys. 130 (2009), \url{https://doi.org/10.1063/1.3058634}.
+\bibitem{PTLA} M. Pavanello, W.-C. Tung, F. Leonarski, L. Adamowicz, New more accurate calculations of the ground state potential energy surface of $\mathrm H_3^+$, J. Chem. Phys. 130 (2009), \url{https://doi.org/10.1063/1.3077193}.
+\bibitem{RS} M. Reed, B. Simon, Methods of Modern Mathematical Physics IV: Analysis of Operators, Academic Press, New York, 1978.
+\bibitem{Sim} B. Simon, Schr\"odinger operators in the twenty-first century, in: Mathematical Physics 2000, Imperial College Press, London, 2000, 283--288.
+\bibitem{Sla} J. C. Slater, The virial and molecular structure, J. Chem. Phys. 1 (1933), 687--691.
+\end{thebibliography}
+\end{document}

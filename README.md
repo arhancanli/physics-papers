@@ -301,6 +301,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Stiffness, and absence of a weak magnetic field, in a designed electron model with the static Coulomb repulsion between all electrons | `stiffness-with-coulomb-repulsion/` | complete |
 | A designed electron model with pair order that chooses one of two senses, without currents, magnetic moments or a Hall response in the bulk | `pair-order-with-a-chosen-sense/` | complete |
 | Stiffness of electron pairs above zero temperature, with flux period h/2e, in a designed model in which each hop moves one site electron and one edge electron | `pair-stiffness-above-zero-temperature/` | complete |
+| With fixed protons the ion H3+ is not linear: a computer-assisted proof | `three-protons-not-a-line/` | complete |
 
 More papers are added when their last checks are done.
 
