@@ -316,6 +316,7 @@ Proofs about quantum many-body systems, with the programs that check their compu
 | Electrons that only repel each other expel a weak magnetic field: a proof at temperature zero for a designed crystal, with the field on every face | `meissner-from-repulsion/` | complete |
 | Repulsion between neighbours orders the charges of a half-filled ring of electrons, for every on-site force | `repulsion-orders-the-charges/` | complete |
 | One phase for every repulsion: the strongly dimerised Hubbard ring at half filling | `one-phase-for-every-repulsion/` | complete |
+| The Anderson mechanism in a designed electron Hamiltonian at strong coupling: a gap with the quantised electromagnetic field and none without it | `photon-mass-from-electrons/` | complete |
 
 More papers are added when their last checks are done.
 
